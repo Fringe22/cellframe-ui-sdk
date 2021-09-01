@@ -5,6 +5,7 @@
 #include <DapToken.h>
 
 typedef unsigned __int128 balance_t;
+Q_DECLARE_METATYPE(balance_t);
 
 #define DATOSHI_EXP 9
 #define DATOSHI_KOEF  pow(10, DATOSHI_EXP)

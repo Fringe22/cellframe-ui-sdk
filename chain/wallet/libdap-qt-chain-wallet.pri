@@ -27,6 +27,7 @@ HEADERS += \
     $$PWD/DapWallet.h \
     $$PWD/DapWalletHistoryEvent.h \
     $$PWD/DapWalletToken.h \
+    $$PWD/VpnOrder.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.h \
     $$PWD/handlers/CertificateManager/DapCertificateType.h \
@@ -59,13 +60,15 @@ HEADERS += \
     $$PWD/models/DapVpnOrdersModel.h \
     $$PWD/models/DapWalletBalanceModel.h \
     $$PWD/models/DapWalletModel.h \
+    $$PWD/models/VpnOrdersModel.h \
     $$PWD/serviceClient/DapServiceClient.h \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.h \
     $$PWD/serviceClient/DapServiceClientNativeLinux.h \
     $$PWD/serviceClient/DapServiceClientNativeMacOS.h \
     $$PWD/serviceClient/DapServiceClientNativeWin.h \
     $$PWD/DapErrors.h \
-    $$PWD/handlers/DapGetTransactionsHistoryCommand.h
+    $$PWD/handlers/DapGetTransactionsHistoryCommand.h \
+    $$PWD/DapNetworksList.h
 
 SOURCES += \
     $$PWD/CellframeNodeConfig.cpp \
@@ -81,6 +84,7 @@ SOURCES += \
     $$PWD/DapWallet.cpp \
     $$PWD/DapWalletHistoryEvent.cpp \
     $$PWD/DapWalletToken.cpp \
+    $$PWD/VpnOrder.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.cpp \
     $$PWD/handlers/DapAbstractCommand.cpp \
@@ -112,13 +116,15 @@ SOURCES += \
     $$PWD/models/DapVpnOrdersModel.cpp \
     $$PWD/models/DapWalletBalanceModel.cpp \
     $$PWD/models/DapWalletModel.cpp \
+    $$PWD/models/VpnOrdersModel.cpp \
     $$PWD/serviceClient/DapServiceClient.cpp \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.cpp \
     $$PWD/serviceClient/DapServiceClientNativeLinux.cpp \
     $$PWD/serviceClient/DapServiceClientNativeMacOS.cpp \
     $$PWD/serviceClient/DapServiceClientNativeWin.cpp \
     $$PWD/DapErrors.cpp \
-    $$PWD/handlers/DapGetTransactionsHistoryCommand.cpp
+    $$PWD/handlers/DapGetTransactionsHistoryCommand.cpp \
+    $$PWD/DapNetworksList.cpp
 
 
 
