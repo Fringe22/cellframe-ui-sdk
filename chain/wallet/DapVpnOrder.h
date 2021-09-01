@@ -59,5 +59,5 @@ private:
     UnitType  m_type = UnitType::Unknown;
     DapTokenValue m_tokenValue;
 };
-
+Q_DECLARE_METATYPE(DapVpnOrder);
 #endif // DAPVPNORDER_H

@@ -18,6 +18,7 @@ DapVpnOrder::DapVpnOrder(QObject *parent)
 }
 
 DapVpnOrder::DapVpnOrder(const DapVpnOrder &aOrder):
+    QObject ( aOrder.parent()),
     m_name(aOrder.m_name),
     m_created(aOrder.m_created),
     m_units(aOrder.m_units),
