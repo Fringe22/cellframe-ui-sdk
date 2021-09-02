@@ -1,3 +1,4 @@
+#include <QtDebug>
 #include "DapGetWalletsInfoCommand.h"
 
 /// Overloaded constructor.
@@ -62,7 +63,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
         {
 
             wallet.addNetwork(*begin);
-
+            qDebug() << "Wallet "<<walletName<<" added network "<<*begin;
             QProcess process_token;
             process_token.start(QString("%1 wallet info -w %2 -net %3")
                                 .arg(m_sCliPath)
@@ -71,29 +72,24 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
             process_token.waitForFinished(-1);
             QByteArray result_tokens = process_token.readAll();
-            QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
+            qDebug() << "Result token " << QString::fromLatin1(result_tokens);
 
-            int pos = 0;
-            DapWalletToken *token {nullptr};
-            while((pos = regex.indexIn(result_tokens, pos)) != -1)
-            {
-
-                if(!regex.cap(2).isEmpty())
-                {
-                    wallet.addAddress(regex.cap(2), *begin);
-                }
-                else
-                {
+            //Name:
+            QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
+            QRegularExpressionMatch match = regex.match(result_tokens);
+            if (!match.hasMatch()) {
+                qWarning() << "Can't parse result";
+            }else{
+                wallet.addAddress(match.captured(2), *begin);
+                qDebug() << "Wallet"<<walletName<< " address "<< match.captured(2);
+                /*
                     token = new DapWalletToken();
-                    token->setName(regex.cap(6).trimmed());
-                    token->setBalance(regex.cap(4).toDouble());
-                    QString str = regex.cap(5);
-                    token->setEmission(regex.cap(5).toULongLong());
+                    token->setName(regex.cap(7).trimmed());
+                    token->setBalance(regex.cap(5).toDouble());
+                    QString str = regex.cap(6);
+                    token->setEmission(regex.cap(8).toULongLong());
                     token->setNetwork(*begin);
-                    wallet.addToken(token);
-                }
-
-                pos += regex.matchedLength();
+                    wallet.addToken(token);*/
             }
 
         }

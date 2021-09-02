@@ -35,7 +35,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
 
-    //qDebug() << "DapGetListNetworksCommand::respondToClient" << result << result.isEmpty();
+    qDebug() << "DapGetListNetworksCommand::respondToClient" << result << result.isEmpty();
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
         QStringList str = result.remove(" ").remove("\n").remove("\r").split(":").at(1).split(",");

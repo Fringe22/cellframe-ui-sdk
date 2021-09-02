@@ -30,5 +30,7 @@
         <file>resources/fonts/Blinker/Blinker-Light.ttf</file>
         <file>resources/fonts/Blinker/Blinker-ExtraLight.ttf</file>
         <file>resources/fonts/Blinker/Blinker-Thin.ttf</file>
+        <file>resources/QML/DapFontQuicksand.qml</file>
+	<file>resources/QML/DapFontRoboto.qml</file>
     </qresource>
 </RCC>

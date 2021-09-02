@@ -18,8 +18,6 @@ SOURCES += \
     $$PWD/DapSettings.cpp \
     $$PWD/DapSystemTrayIcon.cpp \
 
-RESOURCES += \
-    $$PWD/libdap-qt-ui-chain-wallet.qrc
 
 
 

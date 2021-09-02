@@ -1,3 +1,5 @@
+#include <QtDebug>
+#include "DapNetwork.h"
 #include "DapNetworksList.h"
 
 /**
@@ -16,7 +18,9 @@ DapNetworksList::DapNetworksList(QObject *parent) : QObject(parent)
  */
 DapNetwork * DapNetworksList::addIfNotExist(const QString& a_name)
 {
-    return nullptr;
+    DapNetwork * network = new DapNetwork(a_name,this);
+    m_list[a_name] = network;
+    return network;
 }
 
 /**
@@ -30,5 +34,4 @@ void DapNetworksList::fill(const QVariant& networkList)
 
 void DapNetworksList::setNetworkProperties(const QVariantMap& a_networkProps)
 {
-
 }

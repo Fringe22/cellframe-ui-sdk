@@ -109,7 +109,8 @@ QString DapWallet::findAddress(const QString &asNetwork) const
     if(asNetwork.isNull() || asNetwork.isNull())
         return QString();
 
-    QString s=m_aAddresses.find(asNetwork).value();
+    auto findIter = m_aAddresses.find(asNetwork);
+    QString s=findIter.value();
     return m_aAddresses.find(asNetwork) != m_aAddresses.end() ? m_aAddresses.find(asNetwork).value() : QString();
 }
 
