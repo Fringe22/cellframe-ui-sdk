@@ -9,12 +9,10 @@ win32{
 DISTFILES +=
 
 HEADERS += \
-
     $$PWD/DapSystemTrayIcon.h 
 
 SOURCES += \
-
-    $$PWD/DapSystemTrayIcon.cpp \
+    $$PWD/DapSystemTrayIcon.cpp
 
 
 
