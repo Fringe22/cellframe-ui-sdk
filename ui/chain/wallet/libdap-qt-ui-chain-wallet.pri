@@ -9,13 +9,11 @@ win32{
 DISTFILES +=
 
 HEADERS += \
-    $$PWD/DapHelper.h \
-    $$PWD/DapSettings.h \
+
     $$PWD/DapSystemTrayIcon.h 
 
 SOURCES += \
-    $$PWD/DapHelper.cpp \
-    $$PWD/DapSettings.cpp \
+
     $$PWD/DapSystemTrayIcon.cpp \
 
 

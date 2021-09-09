@@ -1,6 +1,8 @@
 INCLUDEPATH += $$PWD
 
 HEADERS += \
+#    $$PWD/../DapHelper.h \
+#    $$PWD/../DapSettings.h \
     $$PWD/DapRpcAbstractServer.h \
     $$PWD/DapRpcLocalServer.h \
     $$PWD/DapRpcMessage.h \
@@ -12,6 +14,8 @@ HEADERS += \
     $$PWD/DapRpcTCPServer.h
 
 SOURCES += \
+#    $$PWD/../DapHelper.cpp \
+#    $$PWD/../DapSettings.cpp \
     $$PWD/DapRpcAbstractServer.cpp \
     $$PWD/DapRpcLocalServer.cpp \
     $$PWD/DapRpcMessage.cpp \

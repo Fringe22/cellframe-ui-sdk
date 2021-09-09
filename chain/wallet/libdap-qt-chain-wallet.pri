@@ -68,7 +68,9 @@ HEADERS += \
     $$PWD/serviceClient/DapServiceClientNativeWin.h \
     $$PWD/DapErrors.h \
     $$PWD/handlers/DapGetTransactionsHistoryCommand.h \
-    $$PWD/DapNetworksList.h
+    $$PWD/DapNetworksList.h \
+    $$PWD/DapHelper.h \
+    $$PWD/DapSettings.h
 
 SOURCES += \
     $$PWD/CellframeNodeConfig.cpp \
@@ -124,7 +126,9 @@ SOURCES += \
     $$PWD/serviceClient/DapServiceClientNativeWin.cpp \
     $$PWD/DapErrors.cpp \
     $$PWD/handlers/DapGetTransactionsHistoryCommand.cpp \
-    $$PWD/DapNetworksList.cpp
+    $$PWD/DapNetworksList.cpp \
+    $$PWD/DapHelper.cpp \
+    $$PWD/DapSettings.cpp
 
 
 

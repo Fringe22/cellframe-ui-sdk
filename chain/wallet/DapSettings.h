@@ -14,8 +14,8 @@
 
 #include <QObject>
 #include <QFile>
-#include <QQmlEngine>
-#include <QJSEngine>
+//#include <QQmlEngine>
+//#include <QJSEngine>
 #include <QJsonDocument>
 #include <QDebug>
 
@@ -142,7 +142,7 @@ public slots:
     /// Method that implements the singleton pattern for the qml layer.
     /// @param engine QML application.
     /// @param scriptEngine The QJSEngine class provides an environment for evaluating JavaScript code.
-    static QObject *singletonProvider(QQmlEngine *engine, QJSEngine *scriptEngine);
+//    static QObject *singletonProvider(QQmlEngine *engine, QJSEngine *scriptEngine);
 };
 
 #endif // DAPSETTINGS_H

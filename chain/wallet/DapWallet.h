@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QList>
-#include <QQmlEngine>
+//#include <QQmlEngine>
 
 #include "DapWalletToken.h"
 #include "DapWalletBalanceModel.h"

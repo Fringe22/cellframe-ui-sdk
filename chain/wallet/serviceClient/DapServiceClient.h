@@ -3,7 +3,7 @@
 
 #include <QObject>
 #include <QTimer>
-#include <QMessageBox>
+//#include <QMessageBox>
 #include <QLocalSocket>
 #include <QLocalServer>
 
