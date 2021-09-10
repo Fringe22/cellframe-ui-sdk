@@ -9,9 +9,13 @@ win32{
 DISTFILES +=
 
 HEADERS += \
-    $$PWD/DapSystemTrayIcon.h 
+    $$PWD/DapServiceClientMessage.h \
+    $$PWD/DapSettingsSingletonProvider.h \
+    $$PWD/DapSystemTrayIcon.h
 
 SOURCES += \
+    $$PWD/DapServiceClientMessage.cpp \
+    $$PWD/DapSettingsSingletonProvider.cpp \
     $$PWD/DapSystemTrayIcon.cpp
 
 

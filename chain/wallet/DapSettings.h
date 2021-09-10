@@ -14,8 +14,6 @@
 
 #include <QObject>
 #include <QFile>
-//#include <QQmlEngine>
-//#include <QJSEngine>
 #include <QJsonDocument>
 #include <QDebug>
 
@@ -138,11 +136,6 @@ signals:
     /// The signal is emitted when file needs to close;
     void fileNeedClosed();
     
-public slots:
-    /// Method that implements the singleton pattern for the qml layer.
-    /// @param engine QML application.
-    /// @param scriptEngine The QJSEngine class provides an environment for evaluating JavaScript code.
-//    static QObject *singletonProvider(QQmlEngine *engine, QJSEngine *scriptEngine);
 };
 
 #endif // DAPSETTINGS_H

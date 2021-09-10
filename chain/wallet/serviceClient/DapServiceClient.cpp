@@ -77,7 +77,7 @@ void DapServiceClient::reconnectToService()
     if(m_launchAttemptCounter == NUMBER_LAUNCH_ATTEMPTS)
     {
         qCritical() << "Server not running after `serviceStart` operation";
-//        QMessageBox::critical(Q_NULLPTR, DAP_BRAND, "Unable to start service", QMessageBox::Ok);
+        emit sendMessageBox("Unable to start service");
         exit(-1);
     }
     else
@@ -109,10 +109,10 @@ void DapServiceClient::handleServiceError(DapServiceError aServiceEror)
         case DapServiceError::NO_ERRORS:
             break;
         case DapServiceError::USER_COMMAND_ABORT:
-//            QMessageBox::critical(Q_NULLPTR, DAP_BRAND, "User abort service comand", QMessageBox::Ok);
+            emit sendMessageBox("User abort service comand");
             exit(-1);
         case DapServiceError::UNABLE_START_SERVICE:
-//            QMessageBox::critical(Q_NULLPTR, DAP_BRAND, "Start the service with administrator rights", QMessageBox::Ok);
+            emit sendMessageBox("Start the service with administrator rights");
             qCritical() << "Start the service with administrator rights";
             break;
         case DapServiceError::UNABLE_STOP_SERVICE:
