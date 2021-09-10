@@ -1,5 +1,7 @@
 #include "DapWallet.h"
 
+#include <QDebug>
+
 DapWallet::DapWallet(QObject * parent)
     : QObject(parent)
     , m_balanceModel(new DapWalletBalanceModel(this))
@@ -106,12 +108,12 @@ void DapWallet::addAddress(const QString& aiAddress, const QString &asNetwork)
 
 QString DapWallet::findAddress(const QString &asNetwork) const
 {
-    if(asNetwork.isNull() || asNetwork.isNull())
+    if(m_aAddresses.isEmpty() || asNetwork.isEmpty())
         return QString();
 
     auto findIter = m_aAddresses.find(asNetwork);
-    QString s=findIter.value();
-    return m_aAddresses.find(asNetwork) != m_aAddresses.end() ? m_aAddresses.find(asNetwork).value() : QString();
+
+    return findIter != m_aAddresses.end() ? findIter.value() : QString();
 }
 
 QMap<QString, QString> DapWallet::getAddresses() const

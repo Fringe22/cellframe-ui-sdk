@@ -182,18 +182,17 @@ void DapAbstractCommand::requestToService(const QVariant &arg1, const QVariant &
                                               const QVariant &arg8, const QVariant &arg9,
                                               const QVariant &arg10)
 {
-    QVariantList params;             //а это тут зачем? for delete
-    if (arg1.isValid()) params.append(arg1);
-    if (arg2.isValid()) params.append(arg2);
-    if (arg3.isValid()) params.append(arg3);
-    if (arg4.isValid()) params.append(arg4);
-    if (arg5.isValid()) params.append(arg5);
-    if (arg6.isValid()) params.append(arg6);
-    if (arg7.isValid()) params.append(arg7);
-    if (arg8.isValid()) params.append(arg8);
-    if (arg9.isValid()) params.append(arg9);
-    if (arg10.isValid()) params.append(arg10);
-
+//    QVariantList params;             //а это тут зачем? for delete
+//    if (arg1.isValid()) params.append(arg1);
+//    if (arg2.isValid()) params.append(arg2);
+//    if (arg3.isValid()) params.append(arg3);
+//    if (arg4.isValid()) params.append(arg4);
+//    if (arg5.isValid()) params.append(arg5);
+//    if (arg6.isValid()) params.append(arg6);
+//    if (arg7.isValid()) params.append(arg7);
+//    if (arg8.isValid()) params.append(arg8);
+//    if (arg9.isValid()) params.append(arg9);
+//    if (arg10.isValid()) params.append(arg10);
 
     DapRpcServiceReply *reply = dynamic_cast<DapRpcSocket *>(m_parent)->invokeRemoteMethod(
                                             QString("%1.%2").arg(this->getName()).arg("respondToClient"),
