@@ -62,10 +62,14 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
 
 
         //Name:
+#ifdef Q_OS_WIN
+        QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
+#else
         QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
+#endif
         QRegularExpressionMatch match = regex.match(result);
         if (!match.hasMatch()) {
-            qWarning() << "Can't parse result";
+            qWarning() << "Can't parse result" << result;
             return {};
         }
         returnValue.insert(WALLET_NAME, match.captured(1));
