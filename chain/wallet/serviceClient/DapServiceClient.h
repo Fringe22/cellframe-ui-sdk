@@ -3,7 +3,7 @@
 
 #include <QObject>
 #include <QTimer>
-#include <QMessageBox>
+//#include <QMessageBox>
 #include <QLocalSocket>
 #include <QLocalServer>
 
@@ -25,7 +25,7 @@ typedef QLocalSocket::LocalSocketError DapUiSocketError;
 class DapServiceClient : public QObject, public DapServiceClientNative
 {
     Q_OBJECT
-    Q_DISABLE_COPY(DapServiceClient)
+//    Q_DISABLE_COPY(DapServiceClient)
     
     /// Reconnect interval.
     const int RECONNECT_TIMEOUT_MS {5000};
@@ -88,6 +88,9 @@ public slots:
     void connectToService();
     /// Handle service outage.
     void disconnectFromService();
+
+signals:
+    void sendMessageBox(QString);
 };
 
 #endif // DAPSERVICECLIENT_H
