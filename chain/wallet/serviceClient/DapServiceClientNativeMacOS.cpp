@@ -1,7 +1,7 @@
 #include "DapServiceClientNativeMacOS.h"
 
 #include <QtDebug>
-#include <QMessageBox>
+//#include <QMessageBox>
 
 DapServiceClientNativeMacOS::DapServiceClientNativeMacOS(const QString &asServiceName)
     : DapServiceClientNativeAbstract(asServiceName)
