@@ -75,11 +75,18 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
             qDebug() << "Result token " << QString::fromLatin1(result_tokens);
 
             //Name:
+#ifdef Q_OS_WIN
+            QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
+#else
             QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
+#endif
             QRegularExpressionMatch match = regex.match(result_tokens);
-            if (!match.hasMatch()) {
-                qWarning() << "Can't parse result";
-            }else{
+            if (!match.hasMatch())
+            {
+                qWarning() << "Can't parse result" << result_tokens;
+            }
+            else
+            {
                 wallet.addAddress(match.captured(2), *begin);
                 qDebug() << "Wallet"<<walletName<< " address "<< match.captured(2);
                 /*
