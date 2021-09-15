@@ -3,6 +3,8 @@
 
 #include <QObject>
 #include <QList>
+#include <QMap>
+#include <QVariantMap>
 class DapNetwork;
 class DapNetworksList : public QObject
 {
