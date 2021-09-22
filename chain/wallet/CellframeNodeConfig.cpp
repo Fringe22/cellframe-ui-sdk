@@ -1,4 +1,13 @@
 #include "CellframeNodeConfig.h"
+#ifdef Q_OS_WIN
+#include "registry.h"
+#endif
+
+//#if defined (Q_OS_MACOS)
+#include "dap_common.h"
+//#endif
+
+#include <QDebug>
 
 CellframeNodeConfig::CellframeNodeConfig(QObject *parent) : QObject(parent)
 {
@@ -17,14 +26,50 @@ CellframeNodeConfig *CellframeNodeConfig::instance(const QString &cfgPath)
 
 QString CellframeNodeConfig::getDefaultCADir()
 {
-    //WARNING only Linux default
+    qDebug() << "CellframeNodeConfig::getDefaultCADir";
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     return "/opt/cellframe-node/var/lib/ca";
+#elif defined (Q_OS_MACOS)
+    char * l_username = NULL;
+    exec_with_ret(&l_username,"whoami|tr -d '\n'");
+    if (!l_username)
+    {
+        qWarning() << "Fatal Error: Can't obtain username";
+        return "";
+    }
+    return QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca").arg(l_username);
+#elif defined (Q_OS_WIN)
+    return QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());
+#elif defined Q_OS_ANDROID
+    return QString("/sdcard/cellframe-node/var/lib/ca");
+#else
+    return QString();
+#endif
 }
 
 QString CellframeNodeConfig::getShareCADir()
 {
-    //WARNING only Linux default
+    qDebug() << "CellframeNodeConfig::getShareCADir";
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     return "/opt/cellframe-node/share/ca";
+#elif defined(Q_OS_MACOS)
+    char * l_username = NULL;
+    exec_with_ret(&l_username,"whoami|tr -d '\n'");
+    if (!l_username)
+    {
+        qWarning() << "Fatal Error: Can't obtain username";
+        return "";
+    }
+    return QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/share/ca").arg(l_username);
+#elif defined (Q_OS_WIN)
+    return QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath());
+#elif defined Q_OS_ANDROID
+    return QString("/sdcard/cellframe-node/share/ca");
+#else
+    return QString();
+#endif
 }
 
 bool CellframeNodeConfig::parseConfig(const QString &cfgPath)
