@@ -32,6 +32,8 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
+    qDebug() << "DapGetWalletsInfoCommand::respondToClient";
+
     QList<DapWallet> wallets;
 
     QStringList list;
@@ -40,10 +42,13 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     processN.waitForFinished(-1);
     QString result = QString::fromLatin1(processN.readAll());
     result.remove(' ');
+    result.remove("\r");
+    result.remove("Networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
-        list = result.remove("\n").remove("\r").split(":").at(1).split(",");
+        list = result.split("\n", QString::SkipEmptyParts);
     }
+    qDebug() << "list" << list;
 
     QProcess process;
     process.start(QString("%1 wallet list").arg(m_sCliPath));
