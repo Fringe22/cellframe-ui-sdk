@@ -36,10 +36,16 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     QString result = QString::fromLatin1(process.readAll());
 
     qDebug() << "DapGetListNetworksCommand::respondToClient" << result << result.isEmpty();
+
+    QStringList list;
+
+    result.remove(' ');
+    result.remove("\r");
+    result.remove("Networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
-        QStringList str = result.remove(" ").remove("\n").remove("\r").split(":").at(1).split(",");
-        return str;
+        list = result.split("\n", QString::SkipEmptyParts);
     }
-    return QString();
+    qDebug() << "list" << list;
+    return list;
 }
