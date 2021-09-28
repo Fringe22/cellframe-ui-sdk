@@ -29,7 +29,7 @@ QString CellframeNodeConfig::getDefaultCADir()
     qDebug() << "CellframeNodeConfig::getDefaultCADir";
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    return "/opt/cellframe-node/var/lib/ca";
+    return QString("/opt/%1-node/var/lib/ca").arg(DAP_BRAND);
 #elif defined (Q_OS_MACOS)
     char * l_username = NULL;
     exec_with_ret(&l_username,"whoami|tr -d '\n'");
@@ -53,7 +53,7 @@ QString CellframeNodeConfig::getShareCADir()
     qDebug() << "CellframeNodeConfig::getShareCADir";
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    return "/opt/cellframe-node/share/ca";
+    return QString("/opt/%1-node/share/ca").arg(DAP_BRAND);
 #elif defined(Q_OS_MACOS)
     char * l_username = NULL;
     exec_with_ret(&l_username,"whoami|tr -d '\n'");
