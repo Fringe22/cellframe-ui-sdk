@@ -67,9 +67,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
         auto end = list.end();
         for(; begin != end; ++begin)
         {
-
-            wallet.addNetwork(*begin);
-            qDebug() << "Wallet "<<walletName<<" added network "<<*begin;
+            qDebug() << "Wallet" << walletName << "added network:" << *begin;
             QProcess process_token;
             process_token.start(QString("%1 wallet info -w %2 -net %3")
                                 .arg(m_sCliPath)
@@ -93,8 +91,34 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
             }
             else
             {
+                QString network = match.captured(3);
+                if (network != *begin)
+                    continue;
+
+                wallet.addNetwork(*begin);
+
                 wallet.addAddress(match.captured(2), *begin);
-                qDebug() << "Wallet"<<walletName<< " address "<< match.captured(2);
+                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+                         << "network" << match.captured(3);
+
+                QRegularExpression balanceRegex(R"((\d+.\d+) \((\d+)\) (\w+))");
+                QRegularExpressionMatchIterator matchIt = balanceRegex.globalMatch(result_tokens);
+
+                while (matchIt.hasNext())
+                {
+                    QRegularExpressionMatch match = matchIt.next();
+                    qDebug() << "Token:" << match.captured(3)
+                             << match.captured(1) << match.captured(2);
+
+                    DapWalletToken *token = new DapWalletToken();
+                    token->setName(match.captured(3));
+                    token->setBalance(match.captured(1).toDouble());
+                    token->setEmission(match.captured(2).toULongLong());
+                    token->setNetwork(*begin);
+
+                    wallet.addToken(token);
+                }
+
                 /*
                     token = new DapWalletToken();
                     token->setName(regex.cap(7).trimmed());
