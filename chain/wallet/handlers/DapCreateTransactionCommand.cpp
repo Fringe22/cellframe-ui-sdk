@@ -33,24 +33,44 @@ DapCreateTransactionCommand::DapCreateTransactionCommand(const QString &asServic
 /// @return Reply to client.
 QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
 {
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
     Q_UNUSED(arg7)
     Q_UNUSED(arg8)
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    QVariantMap dataMap = arg1.toMap();
+    qDebug() << "DapCreateTransactionCommand::respondToClient";
 
-    QString command = QString("%1 tx_create -net %2 -chain bronze -from_wallet %3 -to_addr %4 -token %5 -value %6").arg(m_sCliPath);
-    command = command.arg(dataMap.value(NETWORK).toString());
-    command = command.arg(dataMap.value(WALLET_NAME).toString());
-    command = command.arg(dataMap.value(RECIEVER_ADDRESS).toString());
-    command = command.arg(dataMap.value(TOKEN).toString());
-    command = command.arg(dataMap.value(AMOUNT).toLongLong());
+//    QVariantMap dataMap = arg1.toMap();
+    QString net = arg1.toString();
+    QString chain = arg2.toString();
+    QString wallet_name = arg3.toString();
+    QString reciever_address = arg4.toString();
+    QString token = arg5.toString();
+    long long value = arg6.toLongLong();
+
+
+    qDebug() << "arg1" << net
+             << "arg2" << chain
+             << "arg3" << wallet_name
+             << "arg4" << reciever_address
+             << "arg5" << token
+             << "arg6" << value;
+
+    QString command = QString("%1 tx_create -net %2 -chain %3 -from_wallet %4 "
+                              "-to_addr %5 -token %6 -value %7").arg(m_sCliPath);
+    command = command.arg(net);
+    command = command.arg(chain);
+    command = command.arg(wallet_name);
+    command = command.arg(reciever_address);
+    command = command.arg(token);
+    command = command.arg(value);
+//    command = command.arg(dataMap.value(NETWORK).toString());
+//    command = command.arg(dataMap.value(WALLET_NAME).toString());
+//    command = command.arg(dataMap.value(RECIEVER_ADDRESS).toString());
+//    command = command.arg(dataMap.value(TOKEN).toString());
+//    command = command.arg(dataMap.value(AMOUNT).toLongLong());
+
+    qDebug() << "command:" << command;
 
     QProcess processCreate;
     processCreate.start(command);
@@ -67,12 +87,12 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
         rxHash.indexIn(result, 0);
 
         QSettings settings(DAP_BRAND + QString(".ini"), QSettings::IniFormat);
-        settings.beginGroup(dataMap.value(WALLET_NAME).toString());
+        settings.beginGroup(wallet_name);
             settings.beginGroup(rxHash.cap(1));
                 settings.setValue(DapGetTransactionsHistoryCommand::TIME,       "");
-                settings.setValue(DapGetTransactionsHistoryCommand::AMOUNT,     "-" + dataMap.value(AMOUNT).toString());
-                settings.setValue(DapGetTransactionsHistoryCommand::TOKEN,      dataMap.value(TOKEN).toString());
-                settings.setValue(DapGetTransactionsHistoryCommand::ADDRESS,    dataMap.value(RECIEVER_ADDRESS).toString());
+                settings.setValue(DapGetTransactionsHistoryCommand::AMOUNT,     "-" + QString::number(value));
+                settings.setValue(DapGetTransactionsHistoryCommand::TOKEN,      token);
+                settings.setValue(DapGetTransactionsHistoryCommand::ADDRESS,    reciever_address);
             settings.endGroup();
         settings.endGroup();
 
