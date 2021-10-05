@@ -35,8 +35,6 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include <QTcpSocket>
 #include <QTcpServer>
 
-
-
 #define STREAM_SF_PACKET_OP_CODE_CONNECTED 0x000000a9
 #define STREAM_SF_PACKET_OP_CODE_CONNECT 0x000000aa
 #define STREAM_SF_PACKET_OP_CODE_DISCONNECT 0x000000ab
@@ -73,6 +71,7 @@ namespace Dap {
             Q_OBJECT
         public:
         private:
+            static ChChainNetSrvVpn *_instance;
             // DATAS
             DapStreamer * m_streamer;
             DapSession * m_mainDapSession;
@@ -111,7 +110,9 @@ namespace Dap {
 
         public:
             ChChainNetSrvVpn(DapStreamer * a_streamer, DapSession * mainDapSession);
-
+            static ChChainNetSrvVpn *instance() {
+                return _instance;
+            }
             bool isTunCreated(){return tun->isCreated();}
             void addNewUpstreamRoute(const QString &a_dest) {
                 tun->addNewUpstreamRoute(a_dest);
@@ -131,10 +132,13 @@ namespace Dap {
         signals:
             void netConfigReceived(QString,QString);
             void netConfigReceivedSame();
+#ifdef Q_OS_ANDROID
+            //void androidSocketProvided(int);
+            void androidPermissionDenied();
+#endif
             void tunCreated();
             void tunDestroyed();
             void tunError(const QString&);
-            void androidPermissionDenied();
             void tunWriteData();
 
             void sendCmdAll(const QString&);

@@ -44,6 +44,7 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #endif
 
 #ifdef Q_OS_ANDROID
+#include <jni.h>
 #include <QtAndroid>
 #include <QAndroidJniEnvironment>
 #include <QAndroidJniObject>
@@ -63,6 +64,9 @@ using namespace Dap::Stream;
 /**
  * @brief ChChainNetSrvVpn::delForwardingAll
  */
+
+ChChainNetSrvVpn *ChChainNetSrvVpn::_instance;
+
 void ChChainNetSrvVpn::delForwardingAll()
 {
     for (auto s : m_socketsIn)
@@ -223,6 +227,7 @@ ChChainNetSrvVpn::ChChainNetSrvVpn(DapStreamer * a_streamer, DapSession * mainDa
     connect(tun, &DapTunNative::bytesWrite,             this, &ChChainNetSrvVpn::bytesWrite);
     connect(tun, &DapTunNative::nativeCreateRequest,    this, &ChChainNetSrvVpn::sigTunNativeCreate);
     connect(tun, &DapTunNative::nativeDestroyRequest,   this, &ChChainNetSrvVpn::sigNativeDestroy);
+    _instance = this;
 }
 
 /**
@@ -304,26 +309,12 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
  */
 void ChChainNetSrvVpn::tunCreate()
 {
-    qDebug()<< "tunCreate()";
     tun->create(m_addr,
                 m_gw,
                 m_mainDapSession->upstreamAddress(),
                 m_mainDapSession->upstreamPort(),
                 streamer()->upstreamSocket());
-#ifdef ANDROID
-    jint tunSocket = 0;
-    for (; tunSocket == 0;) {
-        QThread::msleep(1000);
-        tunSocket = QtAndroid::androidService().callMethod<jint>("getTunSocket");
-    }
-    if (tunSocket == -1) {
-        qCritical() << "Permission denied!";
-        emit androidPermissionDenied();
-        return;
-    }
-    qInfo() << "Socket num: " << tunSocket;
-    workerStart(tunSocket);
-#else
+#ifndef ANDROID
     tun->workerStart();
 #endif
 }
@@ -427,6 +418,14 @@ void ChChainNetSrvVpn::saveCurrentServer(const DapServerInfoList &nodelist)
 }
 
 
+extern "C" JNIEXPORT void JNICALL Java_com_KelVPN_KelVPNService_startWorker(JNIEnv *env, jobject instance, jint socket) {
 
+    if (socket > 0) {
+        ChChainNetSrvVpn::instance()->workerStart(socket);
+    } else {
+        qCritical() << "Permission denied!";
+        emit ChChainNetSrvVpn::instance()->androidPermissionDenied();
+    }
+}
 
 
