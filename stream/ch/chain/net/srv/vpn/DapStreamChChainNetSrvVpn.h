@@ -155,6 +155,5 @@ namespace Dap {
 
             void saveCurrentServer(const DapServerInfoList &nodelist);
         };
-
     }
 }

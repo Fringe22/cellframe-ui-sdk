@@ -417,7 +417,7 @@ void ChChainNetSrvVpn::saveCurrentServer(const DapServerInfoList &nodelist)
     }
 }
 
-
+#ifdef ANDROID
 extern "C" JNIEXPORT void JNICALL Java_com_KelVPN_KelVPNService_startWorker(JNIEnv *env, jobject instance, jint socket) {
 
     if (socket > 0) {
@@ -427,5 +427,5 @@ extern "C" JNIEXPORT void JNICALL Java_com_KelVPN_KelVPNService_startWorker(JNIE
         emit ChChainNetSrvVpn::instance()->androidPermissionDenied();
     }
 }
-
+#endif
 
