@@ -19,16 +19,16 @@ QVariant DapVpnOrdersModel::data(const QModelIndex &index, int role) const
     switch (role) {
     case Qt::DisplayRole:
         return QVariant::fromValue(m_orders.at(index.row()));
-    case NameDisplayRole:
-        return m_orders.at(index.row())->name();
-    case DateDisplayRole:
-        return m_orders.at(index.row())->date().toString();
-    case UnitsDisplayRole:
-        return QString::number(m_orders.at(index.row())->units());
-    case TypeDisplayRole:
-        return m_orders.at(index.row())->type();
-    case TokenValueDisplayRole:
-        return QVariant::fromValue<QObject*>(m_orders.at(index.row())->tokenValue());
+//    case NameDisplayRole:
+//        return m_orders.at(index.row())->name();
+//    case DateDisplayRole:
+//        return m_orders.at(index.row())->date().toString();
+//    case UnitsDisplayRole:
+//        return QString::number(m_orders.at(index.row())->units());
+//    case TypeDisplayRole:
+//        return m_orders.at(index.row())->type();
+//    case TokenValueDisplayRole:
+//        return QVariant::fromValue<QObject*>(m_orders.at(index.row())->tokenValue());
     }
     return QVariant();
 }

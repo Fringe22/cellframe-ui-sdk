@@ -39,6 +39,7 @@ HEADERS += \
     $$PWD/handlers/DapExportLogCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
+    $$PWD/handlers/DapGetListOdersCommand.h \
     $$PWD/handlers/DapGetListWalletsCommand.h \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
     $$PWD/handlers/DapGetWalletsInfoCommand.h \
@@ -97,6 +98,7 @@ SOURCES += \
     $$PWD/handlers/DapExportLogCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
+    $$PWD/handlers/DapGetListOdersCommand.cpp \
     $$PWD/handlers/DapGetListWalletsCommand.cpp \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
     $$PWD/handlers/DapGetWalletsInfoCommand.cpp \
