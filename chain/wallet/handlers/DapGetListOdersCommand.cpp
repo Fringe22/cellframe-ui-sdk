@@ -48,7 +48,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
         listNetworks = result.split("\n", QString::SkipEmptyParts);
     }
     qDebug() << "list" << listNetworks;
-
+#if defined(Q_OS_LINUX) || defined (Q_OS_MACOS)
     for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
     {
         QProcess process;
@@ -120,6 +120,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
             orders.append(order);
         }
     }
+#endif
     QByteArray datas;
     QDataStream out(&datas, QIODevice::WriteOnly);
     out << orders;
