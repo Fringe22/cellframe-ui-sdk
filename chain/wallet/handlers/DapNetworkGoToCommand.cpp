@@ -41,9 +41,11 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &arg1, const QVar
     QString target = arg2.toBool() ? "online" : "offline";
     command = command.arg(target);
 
+    qInfo() << "DapNetworkGoToCommand command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
+    qInfo() << "DapNetworkGoToCommand result:" << result;
 
     QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
     QRegularExpressionMatch match = rx.match(result);
