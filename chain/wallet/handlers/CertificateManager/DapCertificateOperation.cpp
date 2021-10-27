@@ -52,10 +52,10 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
 //        }
 
         args = args.toLatin1();
-
+        qInfo() << "DapCertificateOperation::addMetaDataToCert command:" << args;
         process.start(args);
         process.waitForFinished(-1);
-        qDebug() << args << "\naddMetaDataToCert result:" << process.readAll();
+        qInfo() << "DapCertificateOperation::addMetaDataToCert result:" << process.readAll();
 
         ++iterator;
     }   //
@@ -109,9 +109,12 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
 
     QProcess process;
     auto args = QString("%1 cert create %2 %3").arg(s_toolPath).arg(certName).arg(signatureType);
+    qInfo() << "DapCertificateOperation::createCertificate command:" << args;
     process.start(args);
     process.waitForFinished(-1);
     process.close();
+    qInfo() << "DapCertificateOperation::createCertificate result:" << process.readAll();
+
     //QString processResult = QString::fromLatin1(process.readAll());
 
     info.refresh();
@@ -279,9 +282,12 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 bool DapCertificateOperation::existsCertificate(const QString &certName, const QString &s_toolPath)
 {
     QProcess process;
-    process.start(QString("%1 cert dump %2").arg(s_toolPath).arg(certName));
+    QString command = QString("%1 cert dump %2").arg(s_toolPath).arg(certName);
+    qInfo() << "DapCertificateOperation::existsCertificate command:" << command;
+    process.start(command);
     process.waitForFinished(-1);
     QString result(QString::fromLatin1(process.readAll()));
+    qInfo() << "DapCertificateOperation::existsCertificate result:" << result;
     //qDebug() << "DapCertificateOperation::existsCertificate" << certName << s_toolPath << result;
     return !result.isEmpty();
 }
@@ -308,10 +314,12 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 
     QProcess process;
     QString args(QString("%1 cert create_cert_pkey %2 %3").arg(s_toolPath).arg(certName).arg(newCertName));
+    qInfo() << "DapCertificateOperation::exportPublicCertificateToFile command:" << args;
     process.start(args);
     process.waitForFinished(-1);
 
     QString result(process.readAll());
+    qInfo() << "DapCertificateOperation::exportPublicCertificateToFile result:" << result;
     //WARNING в результате всегда пусто!
     if (!result.isEmpty()) {
         //TODO check process result

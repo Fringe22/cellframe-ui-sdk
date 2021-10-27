@@ -70,7 +70,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 //    command = command.arg(dataMap.value(TOKEN).toString());
 //    command = command.arg(dataMap.value(AMOUNT).toLongLong());
 
-    qDebug() << "command:" << command;
+    qInfo() << "DapCreateTransactionCommand command:" << command;
 
     QProcess processCreate;
     processCreate.start(command);
@@ -78,6 +78,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 
     QJsonObject resultObj;
     QString result = QString::fromLatin1(processCreate.readAll());
+    qInfo() << "DapCreateTransactionCommand result:" << result;
     QRegExp rx("transfer=(\\w+)");
     rx.indexIn(result, 0);
 
