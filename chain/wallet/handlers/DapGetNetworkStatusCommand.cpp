@@ -41,9 +41,11 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &arg1, const
 
     QProcess process;
     QString command(QString("%1 net -net %2 get status").arg(m_sCliPath).arg(arg1.toString()));
+    qInfo() << "DapGetNetworkStatusCommand command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
+    qInfo() << "DapGetListWalletsCommand result:" << result;
 
     // ---------- State & TargetState ----------------
 

@@ -31,10 +31,13 @@ QVariant DapMempoolProcessCommand::respondToClient(const QVariant &arg1, const Q
     Q_UNUSED(arg10)
 
     QProcess process;
-    process.start(QString("%1 mempool_proc -net %2 -chain %3").arg(m_sCliPath).arg(arg1.toString()).arg(arg2.toString()));
+    QString command = QString("%1 mempool_proc -net %2 -chain %3").arg(m_sCliPath).arg(arg1.toString()).arg(arg2.toString());
+    qInfo() << "DapMempoolProcessCommand command:" << command;
+    process.start(command);
     process.waitForFinished(-1);
-    process.readAll();
+//    process.readAll();
     QString result = QString::fromLatin1(process.readAll());
+    qInfo() << "DapMempoolProcessCommand result:" << result;
     if(result.isEmpty() || result.isNull() || result.contains("No records in mempool") )
     {
         return false;

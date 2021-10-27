@@ -55,17 +55,22 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &arg1,
     QProcess processCreate;
     for (QString chain: {"zerochain", "bronze"})
     {
+        qInfo() << "DapGetTransactionsHistoryCommand command:" << command.arg(chain);
         processCreate.start(command.arg(chain));
 
         processCreate.waitForFinished(-1);
-        DapGetTransactionsHistoryCommand::parseTxHistoryResultAndAdd(QString::fromLatin1(processCreate.readAll()), resultMap);
+        QString result = QString::fromLatin1(processCreate.readAll());
+        qInfo() << "DapGetTransactionsHistoryCommand result:" << result;
+        DapGetTransactionsHistoryCommand::parseTxHistoryResultAndAdd(result, resultMap);
     }
 
     //------------------- Nempool: -------------------
 
-    processCreate.start(QString("%1 mempool_list -net %2")
-                        .arg(m_sCliPath)
-                        .arg(networkName));
+    command = QString("%1 mempool_list -net %2")
+            .arg(m_sCliPath)
+            .arg(networkName);
+    qInfo() << "DapGetTransactionsHistoryCommand command:" << command;
+    processCreate.start(command);
 
     processCreate.waitForFinished(-1);
 
@@ -78,6 +83,7 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &arg1,
         return QJsonObject::fromVariantMap(resultMap); // No sense for continue
 
     QStringList resultMempoolList = QString(processCreate.readAll()).split("\n");
+    qInfo() << "DapGetTransactionsHistoryCommand result:" << resultMempoolList;
 
     auto settingsKey = QString("%1/%2/%3").arg(walletName);
     QString hashSettingsKey;

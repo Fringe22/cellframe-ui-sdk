@@ -38,9 +38,12 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
     QStringList list;
     QProcess processN;
-    processN.start(QString("%1 net list").arg(m_sCliPath));
+    QString command = QString("%1 net list").arg(m_sCliPath);
+    qInfo() << "DapGetWalletsInfoCommand command:" << command;
+    processN.start(command);
     processN.waitForFinished(-1);
     QString result = QString::fromLatin1(processN.readAll());
+    qInfo() << "DapGetWalletsInfoCommand result:" << result;
     result.remove(' ');
     result.remove("\r");
     result.remove("Networks:");
@@ -51,9 +54,12 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     qDebug() << "list" << list;
 
     QProcess process;
-    process.start(QString("%1 wallet list").arg(m_sCliPath));
+    command = QString("%1 wallet list").arg(m_sCliPath);
+    qInfo() << "DapGetWalletsInfoCommand command:" << command;
+    process.start(command);
     process.waitForFinished(-1);
     QString res = QString::fromLocal8Bit(process.readAll());
+    qInfo() << "DapGetWalletsInfoCommand result:" << res;
     res.remove("\r");
     QRegularExpression rx("wallet:\\s(.+)\\s", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
@@ -69,14 +75,16 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
         {
             qDebug() << "Wallet" << walletName << "added network:" << *begin;
             QProcess process_token;
-            process_token.start(QString("%1 wallet info -w %2 -net %3")
-                                .arg(m_sCliPath)
-                                .arg(walletName)
-                                .arg(*begin));
+            command = QString("%1 wallet info -w %2 -net %3")
+                    .arg(m_sCliPath)
+                    .arg(walletName)
+                    .arg(*begin);
+            qInfo() << "DapGetWalletsInfoCommand command:" << command;
+            process_token.start(command);
 
             process_token.waitForFinished(-1);
             QByteArray result_tokens = process_token.readAll();
-            qDebug() << "Result token " << QString::fromLatin1(result_tokens);
+            qInfo() << "DapGetWalletsInfoCommand result:" << result_tokens;
 
             //Name:
 #ifdef Q_OS_WIN
