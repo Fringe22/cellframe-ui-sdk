@@ -38,11 +38,11 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
 #if defined(Q_OS_LINUX) || defined (Q_OS_MACOS)
     QProcess processN;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    qInfo() << "DapGetListOrdersCommand command:" << command;
+    qInfo() << "command:" << command;
     processN.start(command);
     processN.waitForFinished(-1);
     QString result = QString::fromLatin1(processN.readAll());
-    qInfo() << "DapGetListOrdersCommand result:" << result;
+    qInfo() << "result:" << result;
     result.remove(' ');
     result.remove("\r");
     result.remove("Networks:");
@@ -56,11 +56,11 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
     {
         QProcess process;
         QString command = QString("%1 net_srv -net %2 order find").arg(m_sCliPath).arg(listNetworks[itr_network]);
-        qInfo() << "DapGetListOrdersCommand command:" << command;
+        qInfo() << "command:" << command;
         process.start(command);
         process.waitForFinished(-1);
         QString res = QString::fromLocal8Bit(process.readAll());
-        qInfo() << "DapGetListOrdersCommand result:" << res;
+        qInfo() << "result:" << res;
         res.remove("\r");
         QStringList res_split = res.split("== ");
         res_split.removeFirst();

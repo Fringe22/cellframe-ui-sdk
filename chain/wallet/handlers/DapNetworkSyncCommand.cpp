@@ -36,6 +36,8 @@ QVariant DapNetworkSyncCommand::respondToClient(const QVariant &arg1, const QVar
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
+    qDebug() << "DapNetworkSyncCommand::respondToClient";
+
     QString network = arg1.toString();
 
     QProcess process;
@@ -44,11 +46,11 @@ QVariant DapNetworkSyncCommand::respondToClient(const QVariant &arg1, const QVar
     QString target = arg2.toBool() ? "online" : "offline";
     command = command.arg(target);
 
-    qInfo() << "DapNetworkSyncCommand command:" << command;
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
-    qInfo() << "DapNetworkSyncCommand result:" << result;
+    qInfo() << "result:" << result;
 
     QRegularExpression rx(R"(^SYNC_ALL state requested to state machine\. Current state: (\S+))");
     QRegularExpressionMatch match = rx.match(result);

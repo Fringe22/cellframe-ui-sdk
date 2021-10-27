@@ -31,14 +31,16 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
+    qDebug() << "DapGetWalletHistoryCommand::respondToClient";
+
     QList<DapWalletHistoryEvent> events;
     QProcess process;
     QString command = QString("%1 tx_history -net %2 -chain %3 -addr %4").arg(m_sCliPath).arg(arg1.toString()).arg(arg2.toString()).arg(arg3.toString());
-    qInfo() << "DapGetWalletHistoryCommand command:" << command;
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QByteArray result = process.readAll();
-    qInfo() << "DapGetWalletHistoryCommand result:" << result;
+    qInfo() << "result:" << result;
     if(!result.isEmpty())
     {
         QRegularExpression regular("((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
