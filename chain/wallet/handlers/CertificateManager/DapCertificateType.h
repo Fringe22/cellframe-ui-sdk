@@ -12,8 +12,9 @@ public:
     //certificate type access
     enum AccessKeyType{
         Public = 0,
-        Private,
-        Both
+        PublicAndPrivate = 1, // this type is called "Private" !!!
+        Both = 2, // used only for filtering !!!
+        Error = -1
     };
     Q_ENUM(AccessKeyType);
 
