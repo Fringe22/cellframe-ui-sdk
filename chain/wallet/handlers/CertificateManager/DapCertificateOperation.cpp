@@ -51,11 +51,12 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
                                                                        );
 //        }
 
+        qDebug() << "DapCertificateOperation::addMetaDataToCert";
         args = args.toLatin1();
-        qInfo() << "DapCertificateOperation::addMetaDataToCert command:" << args;
+        qInfo() << "command:" << args;
         process.start(args);
         process.waitForFinished(-1);
-        qInfo() << "DapCertificateOperation::addMetaDataToCert result:" << process.readAll();
+        qInfo() << "result:" << process.readAll();
 
         ++iterator;
     }   //
@@ -107,12 +108,14 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
                                                                         , { "tesla", DAP_ENC_KEY_TYPE_SIG_TESLA }
                                                                     });
 
+    qDebug() << "DapCertificateOperation::createCertificate";
+
     QProcess process;
     auto args = QString("%1 cert create %2 %3").arg(s_toolPath).arg(certName).arg(signatureType);
-    qInfo() << "DapCertificateOperation::createCertificate command:" << args;
+    qInfo() << "command:" << args;
     process.start(args);
     process.waitForFinished(-1);
-    qInfo() << "DapCertificateOperation::createCertificate result:" << process.readAll();
+    qInfo() << "result:" << process.readAll();
     process.close();
 
     //QString processResult = QString::fromLatin1(process.readAll());
@@ -281,13 +284,15 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 
 bool DapCertificateOperation::existsCertificate(const QString &certName, const QString &s_toolPath)
 {
+    qDebug() << "DapCertificateOperation::existsCertificate";
+
     QProcess process;
     QString command = QString("%1 cert dump %2").arg(s_toolPath).arg(certName);
-    qInfo() << "DapCertificateOperation::existsCertificate command:" << command;
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result(QString::fromLatin1(process.readAll()));
-    qInfo() << "DapCertificateOperation::existsCertificate result:" << result;
+    qInfo() << "result:" << result;
     //qDebug() << "DapCertificateOperation::existsCertificate" << certName << s_toolPath << result;
     return !result.isEmpty();
 }
@@ -313,14 +318,16 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
                   });
     }
 
+    qDebug() << "DapCertificateOperation::exportPublicCertificateToFile";
+
     QProcess process;
     QString args(QString("%1 cert create_cert_pkey %2 %3").arg(s_toolPath).arg(certName).arg(newCertName));
-    qInfo() << "DapCertificateOperation::exportPublicCertificateToFile command:" << args;
+    qInfo() << "command:" << args;
     process.start(args);
     process.waitForFinished(-1);
 
     QString result(process.readAll());
-    qInfo() << "DapCertificateOperation::exportPublicCertificateToFile result:" << result;
+    qInfo() << "result:" << result;
     //WARNING в результате всегда пусто!
     if (!result.isEmpty()) {
         //TODO check process result

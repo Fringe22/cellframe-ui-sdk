@@ -29,16 +29,15 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     Q_UNUSED(arg10)
 
 
+    qDebug() << "DapGetListNetworksCommand::respondToClient";
     QStringList networkList;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    qInfo() << "DapGetListNetworksCommand command:" << command;
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
-    qInfo() << "DapGetListNetworksCommand result:" << result;
-
-    qDebug() << "DapGetListNetworksCommand::respondToClient" << result << result.isEmpty();
+    qInfo() << "result:" << result;
 
     QStringList list;
 
