@@ -33,13 +33,17 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &arg1, const Q
 
     QStringList wallets;
 
+    qDebug() << "DapGetListWalletsCommand::respondToClient";
+
     QProcess process;
     QString command = QString("%1 wallet list").arg(m_sCliPath);
-    qInfo() << "DapGetListWalletsCommand command:" << command;
+
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString resources = QString::fromLocal8Bit(process.readAll());
-    qInfo() << "DapGetListWalletsCommand result:" << resources;
+    qInfo() << "result:" << resources;
+
     QRegularExpression rx("wallet:\\s(.+)\\s", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
     while (itr.hasNext())

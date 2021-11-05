@@ -35,17 +35,20 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &arg1, const QVar
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
+    qDebug() << "DapNetworkGoToCommand::respondToClient";
+
     QProcess process;
     QString command(QString("%1 net -net %2 go %3").arg(m_sCliPath).arg(arg1.toString()));
 
     QString target = arg2.toBool() ? "online" : "offline";
     command = command.arg(target);
 
-    qInfo() << "DapNetworkGoToCommand command:" << command;
+
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
-    qInfo() << "DapNetworkGoToCommand result:" << result;
+    qInfo() << "result:" << result;
 
     QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
     QRegularExpressionMatch match = rx.match(result);

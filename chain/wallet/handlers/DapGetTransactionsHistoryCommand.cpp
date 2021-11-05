@@ -52,15 +52,21 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &arg1,
     command = command.arg(walletName);
     command = command.arg(networkName);
 
+    qDebug() << "DapGetTransactionsHistoryCommand::respondToClient";
+
     QProcess processCreate;
     for (QString chain: {"zerochain", "bronze"})
     {
-        qInfo() << "DapGetTransactionsHistoryCommand command:" << command.arg(chain);
+
+        qInfo() << "command:" << command.arg(chain);
+
         processCreate.start(command.arg(chain));
 
         processCreate.waitForFinished(-1);
         QString result = QString::fromLatin1(processCreate.readAll());
-        qInfo() << "DapGetTransactionsHistoryCommand result:" << result;
+
+        qInfo() << "result:" << result;
+
         DapGetTransactionsHistoryCommand::parseTxHistoryResultAndAdd(result, resultMap);
     }
 
@@ -69,7 +75,8 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &arg1,
     command = QString("%1 mempool_list -net %2")
             .arg(m_sCliPath)
             .arg(networkName);
-    qInfo() << "DapGetTransactionsHistoryCommand command:" << command;
+
+    qInfo() << "command:" << command;
     processCreate.start(command);
 
     processCreate.waitForFinished(-1);

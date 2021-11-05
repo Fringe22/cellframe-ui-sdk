@@ -51,11 +51,12 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
                                                                        );
 //        }
 
+        qDebug() << "DapCertificateOperation::addMetaDataToCert";
         args = args.toLatin1();
-
+        qInfo() << "command:" << args;
         process.start(args);
         process.waitForFinished(-1);
-        qDebug() << args << "\naddMetaDataToCert result:" << process.readAll();
+        qInfo() << "result:" << process.readAll();
 
         ++iterator;
     }   //
@@ -107,11 +108,16 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
                                                                         , { "tesla", DAP_ENC_KEY_TYPE_SIG_TESLA }
                                                                     });
 
+    qDebug() << "DapCertificateOperation::createCertificate";
+
     QProcess process;
     auto args = QString("%1 cert create %2 %3").arg(s_toolPath).arg(certName).arg(signatureType);
+    qInfo() << "command:" << args;
     process.start(args);
     process.waitForFinished(-1);
+    qInfo() << "result:" << process.readAll();
     process.close();
+
     //QString processResult = QString::fromLatin1(process.readAll());
 
     info.refresh();
@@ -127,7 +133,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
                              , { "completeBaseName", info.completeBaseName() }
                              , { "filePath", info.filePath() }
                              , { "dirType", DapCertificateType::DefaultDir }
-                             , { "accessKeyType", DapCertificateType::Both  }     //getAccessKeyType(newCert)
+                             , { "accessKeyType", DapCertificateType::PublicAndPrivate  }     //getAccessKeyType(newCert)
                          });
     } else {
         status = DapCertificateCommands::statusFAIL();
@@ -278,10 +284,15 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 
 bool DapCertificateOperation::existsCertificate(const QString &certName, const QString &s_toolPath)
 {
+    qDebug() << "DapCertificateOperation::existsCertificate";
+
     QProcess process;
-    process.start(QString("%1 cert dump %2").arg(s_toolPath).arg(certName));
+    QString command = QString("%1 cert dump %2").arg(s_toolPath).arg(certName);
+    qInfo() << "command:" << command;
+    process.start(command);
     process.waitForFinished(-1);
     QString result(QString::fromLatin1(process.readAll()));
+    qInfo() << "result:" << result;
     //qDebug() << "DapCertificateOperation::existsCertificate" << certName << s_toolPath << result;
     return !result.isEmpty();
 }
@@ -302,16 +313,21 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
                       , { "completeBaseName", newCertName }
                       , { "filePath", filePath }
                       , { "dirType", DapCertificateType::DefaultDir }
-                      , { "accessKeyType", DapCertificateType::Public }     //getAccessKeyType(newCert)
+                      , { "accessKeyType", getAccessKeyType(filePath) }     //getAccessKeyType(newCert)
+//                      , { "accessKeyType", DapCertificateType::PublicAndPrivate }     //getAccessKeyType(newCert)
                   });
     }
 
+    qDebug() << "DapCertificateOperation::exportPublicCertificateToFile";
+
     QProcess process;
     QString args(QString("%1 cert create_cert_pkey %2 %3").arg(s_toolPath).arg(certName).arg(newCertName));
+    qInfo() << "command:" << args;
     process.start(args);
     process.waitForFinished(-1);
 
     QString result(process.readAll());
+    qInfo() << "result:" << result;
     //WARNING в результате всегда пусто!
     if (!result.isEmpty()) {
         //TODO check process result
@@ -352,7 +368,7 @@ DapCertificateType::AccessKeyType DapCertificateOperation::getAccessKeyType(cons
     dap_cert_t* certFile = dap_cert_file_load(qPrintable(certFilePath));
     if (certFile == nullptr){
         qCritical() << "file not open" << certFilePath;
-        return DapCertificateType::Public;
+        return DapCertificateType::Error;
         //WARNING нужна более продвинутая обработка ошибок, но по умолчанию вызов этой функции проиходит сразу после получение списка файлов
     }
 
@@ -367,13 +383,22 @@ DapCertificateType::AccessKeyType DapCertificateOperation::getAccessKeyType(dap_
     int privateKeySize = certFile->enc_key->priv_key_data_size;
     int publicKeySize = certFile->enc_key->pub_key_data_size;
 
-    if (privateKeySize > 0 && publicKeySize > 0) {
-        return DapCertificateType::Both;
-    } else if (publicKeySize > 0){
-        return DapCertificateType::Public;
-    }
+    qDebug() << "DapCertificateOperation::getAccessKeyType"
+             << "name" << certFile->name
+             << "privateKeySize" << privateKeySize
+             << "publicKeySize" << publicKeySize;
 
-    return DapCertificateType::Private;
+    if (privateKeySize == 0 && publicKeySize > 0)
+        return DapCertificateType::Public;
+    else
+    if (privateKeySize > 0 && publicKeySize > 0)
+        return DapCertificateType::PublicAndPrivate;
+    else
+    {
+        qWarning() << "Wrong Certificate!" << "privateKeySize" << privateKeySize
+                   << "publicKeySize" << publicKeySize;
+        return DapCertificateType::Error;
+    }
 }
 
 

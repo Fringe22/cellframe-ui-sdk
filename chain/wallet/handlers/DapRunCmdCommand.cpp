@@ -29,14 +29,17 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &arg1, const QVariant 
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
+    qDebug() << "DapRunCmdCommand::respondToClient";
 
     QProcess process;
     QString command = QString("%1 %2").arg(m_sCliPath).arg(arg1.toString());
-    qInfo() << "DapRunCmdCommand command:" << command;
+
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
-    qInfo() << "DapRunCmdCommand result:" << result;
+    qInfo() << "result:" << result;
+
     QJsonArray response;
     response.append(QJsonValue(arg1.toString()));
     response.append(QJsonValue(result));

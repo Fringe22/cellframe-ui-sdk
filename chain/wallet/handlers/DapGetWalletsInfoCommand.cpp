@@ -39,11 +39,13 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     QStringList list;
     QProcess processN;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    qInfo() << "DapGetWalletsInfoCommand command:" << command;
+
+    qInfo() << "command:" << command;
     processN.start(command);
     processN.waitForFinished(-1);
     QString result = QString::fromLatin1(processN.readAll());
-    qInfo() << "DapGetWalletsInfoCommand result:" << result;
+    qInfo() << "result:" << result;
+
     result.remove(' ');
     result.remove("\r");
     result.remove("Networks:");
@@ -55,11 +57,13 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
     QProcess process;
     command = QString("%1 wallet list").arg(m_sCliPath);
-    qInfo() << "DapGetWalletsInfoCommand command:" << command;
+
+    qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString res = QString::fromLocal8Bit(process.readAll());
-    qInfo() << "DapGetWalletsInfoCommand result:" << res;
+    qInfo() << "result:" << res;
+
     res.remove("\r");
     QRegularExpression rx("wallet:\\s(.+)\\s", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
@@ -79,12 +83,12 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
                     .arg(m_sCliPath)
                     .arg(walletName)
                     .arg(*begin);
-            qInfo() << "DapGetWalletsInfoCommand command:" << command;
+            qInfo() << "command:" << command;
             process_token.start(command);
 
             process_token.waitForFinished(-1);
             QByteArray result_tokens = process_token.readAll();
-            qInfo() << "DapGetWalletsInfoCommand result:" << result_tokens;
+            qInfo() << "result:" << result_tokens;
 
             //Name:
 #ifdef Q_OS_WIN

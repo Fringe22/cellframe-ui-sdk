@@ -45,8 +45,11 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &arg1, const QVaria
 
     auto command = QString("%1 wallet new -w %2 -sign %3").arg(CLI_PATH).arg(arg1.toString()).arg(arg2.toString());
 
-//    command = command.arg(requestData.value(WALLET_NAME).toString());
-//    command = command.arg(requestData.value(SIGNATURE_TYPE).toString());
+    if (!arg3.toString().isEmpty())
+    {
+        command += " -restore "+arg3.toString();
+    }
+    qInfo()<<"command: " << command;
 
     process.start(command);
     process.waitForFinished(-1);
