@@ -39,6 +39,8 @@ QVariant DapGetWalletAddressesCommand::respondToClient(const QVariant &arg1, con
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
+    qDebug() << "DapGetWalletAddressesCommand::respondToClient";
+
     QStringList walletAddress;
     QStringList networkList = arg2.toStringList();
     if(!networkList.isEmpty())
@@ -46,9 +48,13 @@ QVariant DapGetWalletAddressesCommand::respondToClient(const QVariant &arg1, con
         for(int i{0}; i < networkList.count(); ++i)
         {
             QProcess process;
-            process.start(QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(arg1.toString()).arg(networkList[i]));
+            QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(arg1.toString()).arg(networkList[i]);
+            qInfo() << "command:" << command;
+            process.start(command);
             process.waitForFinished(-1);
             QByteArray result = process.readAll();
+            qInfo() << "result:" << QString::fromLatin1(result);
+
             QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
 
             int pos = 0;
