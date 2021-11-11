@@ -6,8 +6,11 @@ DapWalletHistoryEvent::DapWalletHistoryEvent(QObject *parent) : QObject(parent)
 }
 
 DapWalletHistoryEvent::DapWalletHistoryEvent(const DapWalletHistoryEvent &aHistoryEvent)
-    : QObject(aHistoryEvent.parent()),m_sWallet(aHistoryEvent.m_sWallet), m_sName(aHistoryEvent.m_sName), m_sStatus(aHistoryEvent.m_sStatus),
-      m_dAmount(aHistoryEvent.m_dAmount), m_sDate(aHistoryEvent.m_sDate)
+    : QObject(aHistoryEvent.parent()),
+      m_sWallet(aHistoryEvent.m_sWallet), m_sNetwork(aHistoryEvent.m_sNetwork),
+      m_sName(aHistoryEvent.m_sName), m_sStatus(aHistoryEvent.m_sStatus),
+      m_dAmount(aHistoryEvent.m_dAmount), m_sDate(aHistoryEvent.m_sDate),
+      m_SecsSinceEpoch(aHistoryEvent.m_SecsSinceEpoch)
 {
 
 }
@@ -15,20 +18,24 @@ DapWalletHistoryEvent::DapWalletHistoryEvent(const DapWalletHistoryEvent &aHisto
 DapWalletHistoryEvent &DapWalletHistoryEvent::operator=(const DapWalletHistoryEvent &aHistoryEvent)
 {
     m_sWallet = aHistoryEvent.m_sWallet;
+    m_sNetwork = aHistoryEvent.m_sNetwork;
     m_sName = aHistoryEvent.m_sName;
     m_sStatus = aHistoryEvent.m_sStatus;
     m_dAmount = aHistoryEvent.m_dAmount;
     m_sDate = aHistoryEvent.m_sDate;
+    m_SecsSinceEpoch = aHistoryEvent.m_SecsSinceEpoch;
     return (*this);
 }
 
 bool DapWalletHistoryEvent::operator==(const DapWalletHistoryEvent &aHistoryEvent) const
 {
     return (m_sWallet == aHistoryEvent.m_sWallet)
+            && (m_sNetwork == aHistoryEvent.m_sNetwork)
             && (m_sName == aHistoryEvent.m_sName)
             && (m_sStatus == aHistoryEvent.m_sStatus)
             && (m_dAmount == aHistoryEvent.m_dAmount)
-            && (m_sDate == aHistoryEvent.m_sDate);
+            && (m_sDate == aHistoryEvent.m_sDate)
+            && (m_SecsSinceEpoch == aHistoryEvent.m_SecsSinceEpoch);
 }
 
 QString DapWalletHistoryEvent::getWallet() const
@@ -42,6 +49,19 @@ void DapWalletHistoryEvent::setWallet(const QString &sWallet)
 
     emit walletChanged(m_sWallet);
 }
+
+QString DapWalletHistoryEvent::getNetwork() const
+{
+    return m_sNetwork;
+}
+
+void DapWalletHistoryEvent::setNetwork(const QString &sNetwork)
+{
+    m_sNetwork = sNetwork;
+
+    emit nameChanged(m_sNetwork);
+}
+
 
 QString DapWalletHistoryEvent::getName() const
 {
@@ -91,23 +111,39 @@ void DapWalletHistoryEvent::setDate(const QString &sDate)
     emit dateChanged(m_sDate);
 }
 
+qint64 DapWalletHistoryEvent::getSecsSinceEpoch() const
+{
+    return m_SecsSinceEpoch;
+}
+
+void DapWalletHistoryEvent::setSecsSinceEpoch(qint64 iSecsSinceEpoch)
+{
+    m_SecsSinceEpoch = iSecsSinceEpoch;
+
+    emit secsSinceEpochChanged(m_SecsSinceEpoch);
+}
+
 QDataStream& operator << (QDataStream& aOut, const DapWalletHistoryEvent& aHistoryEvent)
 {
     aOut << aHistoryEvent.m_sWallet
+         << aHistoryEvent.m_sNetwork
          << aHistoryEvent.m_sName
          << aHistoryEvent.m_dAmount
          << aHistoryEvent.m_sStatus
-         << aHistoryEvent.m_sDate;
+         << aHistoryEvent.m_sDate
+         << aHistoryEvent.m_SecsSinceEpoch;
     return aOut;
 }
 
 QDataStream& operator >> (QDataStream& aOut, DapWalletHistoryEvent& aHistoryEvent)
 {
     aOut >> aHistoryEvent.m_sWallet
+         >> aHistoryEvent.m_sNetwork
          >> aHistoryEvent.m_sName;
     aOut.setFloatingPointPrecision(QDataStream::DoublePrecision);
     aOut >> aHistoryEvent.m_dAmount;
     aOut >> aHistoryEvent.m_sStatus
-         >> aHistoryEvent.m_sDate;
+         >> aHistoryEvent.m_sDate
+         >> aHistoryEvent.m_SecsSinceEpoch;
     return aOut;
 }
