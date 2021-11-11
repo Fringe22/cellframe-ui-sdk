@@ -51,11 +51,19 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
             DapWalletHistoryEvent event;
             QRegularExpressionMatch match = matchItr.next();
             QLocale setLocale  = QLocale(QLocale::English, QLocale::UnitedStates);
-            event.setDate(setLocale.toDateTime(match.captured(1), "ddd MMM  d hh:mm:ss yyyy").toString("yyyy-MM-dd"));
+            event.setDate(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toString("yyyy-MM-dd"));
             event.setStatus(match.captured(4) == "send" ? "Sent" : "Received");
             event.setAmount(match.captured(5).toDouble());
             event.setName(match.captured(6));
             event.setWallet(arg4.toString());
+            event.setNetwork(arg1.toString());
+            event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
+
+            qDebug() << "DapWalletHistoryEvent" << match.captured(1)
+                     << event.getName() << event.getNetwork()
+                     << event.getAmount() << event.getStatus()
+                     << event.getDate() << event.getSecsSinceEpoch();
+
             events.append(event);
         }
     }
@@ -64,5 +72,5 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
     QDataStream out(&datas, QIODevice::WriteOnly);
     out << events;
 
-    return QJsonValue::fromVariant(datas.toHex());;
+    return QJsonValue::fromVariant(datas.toHex());
 }
