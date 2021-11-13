@@ -20,10 +20,10 @@ DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicen
 /// @return Reply to client.
 QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
+//    Q_UNUSED(arg1)
+//    Q_UNUSED(arg2)
+//    Q_UNUSED(arg3)
+//    Q_UNUSED(arg4)
     Q_UNUSED(arg5)
     Q_UNUSED(arg6)
     Q_UNUSED(arg7)
@@ -59,9 +59,10 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
             event.setNetwork(arg1.toString());
             event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
 
-            qDebug() << "DapWalletHistoryEvent" << match.captured(1)
+            qDebug() << "DapWalletHistoryEvent" << event.getWallet()
                      << event.getName() << event.getNetwork()
                      << event.getAmount() << event.getStatus()
+                     << match.captured(1)
                      << event.getDate() << event.getSecsSinceEpoch();
 
             events.append(event);
