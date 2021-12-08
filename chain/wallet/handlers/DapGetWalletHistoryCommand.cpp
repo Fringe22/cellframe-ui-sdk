@@ -41,6 +41,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
     process.waitForFinished(-1);
     QByteArray result = process.readAll();
     qInfo() << "result:" << result;
+    result.replace("\t", "");
     if(!result.isEmpty())
     {
         QRegularExpression regular("((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
