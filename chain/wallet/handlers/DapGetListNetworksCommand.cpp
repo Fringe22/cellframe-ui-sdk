@@ -43,6 +43,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
 
     result.remove(' ');
     result.remove("\r");
+    result.remove("\t");
     result.remove("Networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
