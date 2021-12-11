@@ -35,7 +35,6 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
 
     QList<DapVpnOrder> orders;
     QStringList listNetworks;
-#if defined(Q_OS_LINUX) || defined (Q_OS_MACOS)
     QProcess processN;
     QString command = QString("%1 net list").arg(m_sCliPath);
     qInfo() << "command:" << command;
@@ -45,6 +44,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
     qInfo() << "result:" << result;
     result.remove(' ');
     result.remove("\r");
+    result.remove("\t");
     result.remove("Networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
@@ -126,7 +126,6 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
             orders.append(order);
         }
     }
-#endif
     QByteArray datas;
     QDataStream out(&datas, QIODevice::WriteOnly);
     out << orders;
