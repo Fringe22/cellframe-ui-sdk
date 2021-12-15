@@ -23,6 +23,7 @@ DapWallet::DapWallet(const DapWallet &aWallet)
     , m_sAddress(aWallet.m_sAddress)
     , m_aNetworks(aWallet.m_aNetworks)
     , m_aAddresses(aWallet.m_aAddresses)
+    , m_aChains(aWallet.m_aChains)
     , m_aTokens(aWallet.m_aTokens)
 {
 }
@@ -35,7 +36,9 @@ DapWallet &DapWallet::operator=(const DapWallet &aWallet)
     m_sAddress = aWallet.m_sAddress;
     m_aNetworks = aWallet.m_aNetworks;
     m_aAddresses = aWallet.m_aAddresses;
+    m_aChains = aWallet.m_aChains;
     m_aTokens = aWallet.m_aTokens;
+
     return (*this);
 }
 
@@ -90,7 +93,6 @@ QStringList DapWallet::getNetworks() const
 
 void DapWallet::setAddress(const QString &asNetwork)
 {
-    //m_sAddress = m_aAddresses.find(asNetwork).value();
     m_sAddress = asNetwork;
 
     emit addressChanged(m_sAddress);
@@ -101,19 +103,32 @@ QString DapWallet::getAddress() const
     return m_sAddress;
 }
 
-void DapWallet::addAddress(const QString& aiAddress, const QString &asNetwork)
+void DapWallet::addAddress(const QString &asNetwork, const QString& aiAddress)
 {
     m_aAddresses.insert(asNetwork, aiAddress);
 }
 
+void DapWallet::addChains(const QString &asNetwork, const QStringList &aiChains)
+{
+    m_aChains[asNetwork] = aiChains;
+}
+
 QString DapWallet::findAddress(const QString &asNetwork) const
 {
-    if(m_aAddresses.isEmpty() || asNetwork.isEmpty())
+    if (m_aAddresses.isEmpty() || asNetwork.isEmpty())
         return QString();
 
     auto findIter = m_aAddresses.find(asNetwork);
 
     return findIter != m_aAddresses.end() ? findIter.value() : QString();
+}
+
+QStringList DapWallet::getChains(const QString &asNetwork) const
+{
+    if (m_aChains.contains(asNetwork))
+        return m_aChains.value(asNetwork);
+    else
+        return QStringList();
 }
 
 QMap<QString, QString> DapWallet::getAddresses() const
@@ -213,6 +228,7 @@ QDataStream& operator << (QDataStream& aOut, const DapWallet& aWallet)
             << aWallet.m_sAddress
             << aWallet.m_aNetworks
             << aWallet.m_aAddresses
+            << aWallet.m_aChains
             << tokens;
 
     return aOut;
@@ -229,6 +245,7 @@ QDataStream& operator >> (QDataStream& aIn, DapWallet& aWallet)
             >> aWallet.m_sAddress
             >> aWallet.m_aNetworks
             >> aWallet.m_aAddresses
+            >> aWallet.m_aChains
             >> tokens;
 
 

@@ -33,22 +33,65 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     QStringList networkList;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
+    if (arg1.toString() == "chains")
+        command += " chains";
     qInfo() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
     qInfo() << "result:" << result;
 
-    QStringList list;
-
-    result.remove(' ');
-    result.remove("\r");
-    result.remove("\t");
-    result.remove("Networks:");
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+    if (arg1.toString() == "chains")
     {
-        list = result.split("\n", QString::SkipEmptyParts);
+        QStringList list;
+
+        result.remove(' ');
+        result.remove('\r');
+        result.remove("Networks:");
+        result.remove(':');
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            list = result.split('\n', QString::SkipEmptyParts);
+        }
+
+        int i = 0;
+        while (i < list.size())
+        {
+            if (list.at(i).at(0) == '\t')
+                list[i].remove(0, 1);
+
+            // network name
+            if (list.at(i).at(0) != '\t')
+            {
+                list.insert(i, "[net]");
+                ++i;
+            }
+            // chain name
+            else
+            {
+                list[i].remove(0, 1);
+                list.insert(i, "[chain]");
+                ++i;
+            }
+            ++i;
+        }
+        qDebug() << "list" << list;
+        return list;
     }
-    qDebug() << "list" << list;
-    return list;
+    else
+    {
+        QStringList list;
+
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            list = result.split('\n', QString::SkipEmptyParts);
+        }
+        qDebug() << "list" << list;
+
+        return list;
+    }
 }

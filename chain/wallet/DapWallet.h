@@ -61,8 +61,10 @@ public slots:
     QStringList getNetworks() const;
     Q_INVOKABLE void setAddress(const QString& asNetwork);
     QString getAddress() const;
-    void addAddress(const QString &aiAddress, const QString& asNetwork);
+    void addAddress(const QString& asNetwork, const QString &aiAddress);
+    void addChains(const QString& asNetwork, const QStringList &aiChains);
     Q_INVOKABLE QString findAddress(const QString &asNetwork) const;
+    Q_INVOKABLE QStringList getChains(const QString &asNetwork) const;
     QMap<QString, QString> getAddresses() const;
     void addToken(DapWalletToken *asToken);
     Q_INVOKABLE QList<DapWalletToken*> findTokens(const QString& asNetwork);
@@ -77,6 +79,7 @@ private:
     QString         m_sAddress;
     QStringList     m_aNetworks;
     QMap<QString, QString>   m_aAddresses;
+    QMap<QString, QStringList>   m_aChains;
     mutable QList<DapWalletToken*>   m_aTokens;
 };
 
