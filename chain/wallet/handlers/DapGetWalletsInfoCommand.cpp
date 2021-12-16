@@ -36,9 +36,11 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
     QList<DapWallet> wallets;
 
-    QStringList list;
+    QStringList netlist;
+    QMap<QString, QStringList> chains;
+
     QProcess processN;
-    QString command = QString("%1 net list").arg(m_sCliPath);
+    QString command = QString("%1 net list chains").arg(m_sCliPath);
     qInfo() << "command:" << command;
     processN.start(command);
     processN.waitForFinished(-1);
@@ -48,11 +50,43 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     result.remove("\r");
     result.remove("\t");
     result.remove("Networks:");
+    result.remove(':');
+    QStringList list;
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
         list = result.split("\n", QString::SkipEmptyParts);
     }
-    qDebug() << "list" << list;
+    qDebug() << "Result list" << list;
+    for (QString str: list)
+    {
+        if (str.at(0) == '\t')
+            str.remove(0, 1);
+
+        // network name
+        if (str.at(0) != '\t')
+        {
+            netlist.append(str);
+            qDebug() << "network name" << str;
+        }
+        // chain name
+        else
+        {
+            str.remove(0, 1);
+
+            if (netlist.isEmpty())
+                continue;
+
+            qDebug() << "chain name" << str;
+
+            if (chains.contains(netlist.last()))
+                chains[netlist.last()].append(str);
+            else
+                chains[netlist.last()] = QStringList(str);
+        }
+    }
+
+    qDebug() << "netlist" << netlist;
+    qDebug() << "chains" << chains;
 
     QProcess process;
     command = QString("%1 wallet list").arg(m_sCliPath);
@@ -70,16 +104,15 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
         QString walletName = match.captured(1);
         DapWallet wallet;
         wallet.setName(walletName);
-        auto begin = list.begin();
-        auto end = list.end();
-        for(; begin != end; ++begin)
+
+        for (QString net: netlist)
         {
-            qDebug() << "Wallet" << walletName << "added network:" << *begin;
+            qDebug() << "Wallet" << walletName << "added network:" << net;
             QProcess process_token;
             command = QString("%1 wallet info -w %2 -net %3")
                     .arg(m_sCliPath)
                     .arg(walletName)
-                    .arg(*begin);
+                    .arg(net);
             qInfo() << "command:" << command;
             process_token.start(command);
 
@@ -101,12 +134,16 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
             else
             {
                 QString network = match.captured(3);
-                if (network != *begin)
+                if (network != net)
                     continue;
 
-                wallet.addNetwork(*begin);
+                wallet.addNetwork(net);
 
-                wallet.addAddress(match.captured(2), *begin);
+                wallet.addAddress(net, match.captured(2));
+
+                if (chains.contains(net))
+                    wallet.addChains(net, chains.value(net));
+
                 qDebug() << "Wallet" << walletName << "address" << match.captured(2)
                          << "network" << match.captured(3);
 
@@ -123,7 +160,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
                     token->setName(match.captured(3));
                     token->setBalance(match.captured(1).toDouble());
                     token->setEmission(match.captured(2).toULongLong());
-                    token->setNetwork(*begin);
+                    token->setNetwork(net);
 
                     wallet.addToken(token);
                 }
@@ -134,7 +171,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
                     token->setBalance(regex.cap(5).toDouble());
                     QString str = regex.cap(6);
                     token->setEmission(regex.cap(8).toULongLong());
-                    token->setNetwork(*begin);
+                    token->setNetwork(net);
                     wallet.addToken(token);*/
             }
 
