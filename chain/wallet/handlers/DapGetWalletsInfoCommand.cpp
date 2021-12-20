@@ -47,8 +47,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     QString result = QString::fromLatin1(processN.readAll());
     qInfo() << "result:" << result;
     result.remove(' ');
-    result.remove("\r");
-    result.remove("\t");
+    result.remove('\r');
     result.remove("Networks:");
     result.remove(':');
     QStringList list;
