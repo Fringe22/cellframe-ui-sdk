@@ -38,28 +38,79 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
 
     QString walletName = arg1.toString();
 
-    QStringList networkLists;
-    if (!arg2.canConvert<QStringList>())
-        networkLists.append(arg2.toString());
-    else
-        networkLists = arg2.toStringList();
+    QStringList netlist;
+    QMap<QString, QStringList> chains;
 
+//    QStringList networkLists;
+    if (!arg2.canConvert<QStringList>())
+        netlist.append(arg2.toString());
+    else
+    {
+        QStringList tempList = arg2.toStringList();
+
+        int i = 0;
+        int net = -1;
+
+        while (i < tempList.size())
+        {
+            if (tempList.at(i) == "[net]")
+            {
+                ++i;
+                if (i >= tempList.size())
+                    break;
+
+                ++net;
+                netlist.append(tempList.at(i));
+
+                ++i;
+                if (i >= tempList.size())
+                    break;
+
+                while (i < tempList.size()
+                       && tempList.at(i) == "[chain]")
+                {
+                    ++i;
+                    if (i >= tempList.size())
+                        break;
+
+                    if (chains.contains(netlist.last()))
+                        chains[netlist.last()].append(tempList.at(i));
+                    else
+                        chains[netlist.last()] = QStringList(tempList.at(i));
+
+                    ++i;
+                    if (i >= tempList.size())
+                        break;
+                }
+            }
+            else
+                ++i;
+        }
+    }
+
+    qDebug() << "DapGetWalletInfoCommand::respondToClient"
+             << "walletName" << walletName
+             << "netlist" << netlist
+             << "chains" << chains;
 
     QProcess process;
     QString command(QString("%1 wallet info -w %2 -net %3")
                     .arg(m_sCliPath)
                     .arg(walletName));
 
-    QJsonObject returnValue;
-    QJsonObject networks;
-    for (const QString& network: networkLists)
+    DapWallet wallet;
+    wallet.setName(walletName);
+
+    for (const QString& net: netlist)
     {
-        QString networkCommand = command.arg(network);
+        QString networkCommand = command.arg(net);
+
+        qInfo() << "command:" << networkCommand;
         process.start(networkCommand);
-
         process.waitForFinished(-1);
-        QString result(process.readAll());
 
+        QString result(process.readAll());
+        qInfo() << "result:" << result;
 
         //Name:
 #ifdef Q_OS_WIN
@@ -68,33 +119,49 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
         QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
 #endif
         QRegularExpressionMatch match = regex.match(result);
-        if (!match.hasMatch()) {
-            qWarning() << "Can't parse result" << result;
-            return {};
-        }
-        returnValue.insert(WALLET_NAME, match.captured(1));
-
-        QString networkName = match.captured(3);
-        QJsonObject networkInfo {{
-            ADDRESS, match.captured(2)
-        }};
-
-        //Balance:
-        QRegularExpression balanceRegex(R"((\d+.\d+) \((\d+)\) (\w+))");
-        QRegularExpressionMatchIterator matchIt = balanceRegex.globalMatch(result);
-
-        QJsonObject balance;
-        while (matchIt.hasNext())
+        if (!match.hasMatch())
         {
-            QRegularExpressionMatch match = matchIt.next();
-            QString amount = match.captured(2);
-            QString token = match.captured(3);
-            balance.insert(token, amount);
+            qWarning() << "Can't parse result" << result;
         }
+        else
+        {
+            QString network = match.captured(3);
+            if (network != net)
+                continue;
 
-        networkInfo.insert(BALANCE, balance);
-        networks.insert(networkName, networkInfo);
+            wallet.addNetwork(net);
+
+            wallet.addAddress(net, match.captured(2));
+
+            if (chains.contains(net))
+                wallet.addChains(net, chains.value(net));
+
+            qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+                     << "network" << match.captured(3);
+
+            QRegularExpression balanceRegex(R"((\d+.\d+) \((\d+)\) (\w+))");
+            QRegularExpressionMatchIterator matchIt = balanceRegex.globalMatch(result);
+
+            while (matchIt.hasNext())
+            {
+                QRegularExpressionMatch match = matchIt.next();
+                qDebug() << "Token:" << match.captured(3)
+                         << match.captured(1) << match.captured(2);
+
+                DapWalletToken *token = new DapWalletToken();
+                token->setName(match.captured(3));
+                token->setBalance(match.captured(1).toDouble());
+                token->setEmission(match.captured(2).toULongLong());
+                token->setNetwork(net);
+
+                wallet.addToken(token);
+            }
+        }
     }
-    returnValue.insert(NETWORKS_INFO, networks);
-    return returnValue;
+
+    QByteArray datas;
+    QDataStream out(&datas, QIODevice::WriteOnly);
+    out << wallet;
+
+    return QJsonValue::fromVariant(datas.toHex());
 }

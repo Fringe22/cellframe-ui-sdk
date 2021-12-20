@@ -163,15 +163,6 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
                     wallet.addToken(token);
                 }
-
-                /*
-                    token = new DapWalletToken();
-                    token->setName(regex.cap(7).trimmed());
-                    token->setBalance(regex.cap(5).toDouble());
-                    QString str = regex.cap(6);
-                    token->setEmission(regex.cap(8).toULongLong());
-                    token->setNetwork(net);
-                    wallet.addToken(token);*/
             }
 
         }
