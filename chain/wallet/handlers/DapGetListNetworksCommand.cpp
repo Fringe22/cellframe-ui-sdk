@@ -1,14 +1,19 @@
 #include "DapGetListNetworksCommand.h"
 
+#include "dapconfigreader.h"
+
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath),
+    reading_chains(false)
 {
+    DapConfigReader configReader;
 
+    reading_chains = configReader.getItemBool("general", "reading_chains", false);
 }
 
 /// Send a response to the client.
@@ -33,7 +38,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     QStringList networkList;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    if (arg1.toString() == "chains")
+    if (arg1.toString() == "chains" && reading_chains)
         command += " chains";
     qInfo() << "command:" << command;
     process.start(command);
@@ -41,46 +46,75 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     QString result = QString::fromLatin1(process.readAll());
     qInfo() << "result:" << result;
 
+    QStringList list;
+
     if (arg1.toString() == "chains")
     {
-        QStringList list;
-
-        result.remove(' ');
-        result.remove('\r');
-        result.remove("Networks:");
-        result.remove(':');
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        if (reading_chains)
         {
-            list = result.split('\n', QString::SkipEmptyParts);
-        }
-
-        int i = 0;
-        while (i < list.size())
-        {
-            if (list.at(i).at(0) == '\t')
-                list[i].remove(0, 1);
-            // network name
-            if (list.at(i).at(0) != '\t')
+            result.remove(' ');
+            result.remove('\r');
+            result.remove("Networks:");
+            result.remove(':');
+            if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
             {
-                list.insert(i, "[net]");
+                list = result.split('\n', QString::SkipEmptyParts);
+            }
+
+            int i = 0;
+            while (i < list.size())
+            {
+                if (list.at(i).at(0) == '\t')
+                    list[i].remove(0, 1);
+                // network name
+                if (list.at(i).at(0) != '\t')
+                {
+                    list.insert(i, "[net]");
+                    ++i;
+                }
+                // chain name
+                else
+                {
+                    list[i].remove(0, 1);
+                    list.insert(i, "[chain]");
+                    ++i;
+                }
                 ++i;
             }
-            // chain name
-            else
-            {
-                list[i].remove(0, 1);
-                list.insert(i, "[chain]");
-                ++i;
-            }
-            ++i;
         }
-        qDebug() << "list" << list;
-        return list;
+        else
+        {
+            QStringList list;
+
+            result.remove(' ');
+            result.remove('\r');
+            result.remove('\t');
+            result.remove("Networks:");
+            if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+            {
+                list = result.split('\n', QString::SkipEmptyParts);
+            }
+
+            QStringList outList;
+
+            for (QString net : list)
+            {
+                outList.append("[net]");
+                outList.append(net);
+
+                outList.append("[chain]");
+
+                if (net == "subzero")
+                    outList.append("support");
+                else
+                    outList.append("plasma");
+            }
+
+            list = outList;
+        }
     }
     else
     {
-        QStringList list;
-
         result.remove(' ');
         result.remove('\r');
         result.remove('\t');
@@ -89,8 +123,9 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
         {
             list = result.split('\n', QString::SkipEmptyParts);
         }
-        qDebug() << "list" << list;
-
-        return list;
     }
+
+    qDebug() << "list" << list;
+
+    return list;
 }
