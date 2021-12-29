@@ -29,68 +29,107 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     Q_UNUSED(arg10)
 
 
-    qDebug() << "DapGetListNetworksCommand::respondToClient";
-    QStringList networkList;
+    QStringList networksList;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    if (arg1.toString() == "chains")
-        command += " chains";
-    qInfo() << "command:" << command;
+    qInfo() << "DapGetListNetworksCommand command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
-    qInfo() << "result:" << result;
+    qInfo() << "DapGetListNetworksCommand result:" << result;
 
-    if (arg1.toString() == "chains")
+    qDebug() << "DapGetListNetworksCommand::respondToClient" << result << result.isEmpty();
+
+    QStringList listNetworks;
+
+    result.remove(' ');
+    result.remove("\r");
+    result.remove("Networks:");
+    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
-        QStringList list;
-
-        result.remove(' ');
-        result.remove('\r');
-        result.remove("Networks:");
-        result.remove(':');
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-        {
-            list = result.split('\n', QString::SkipEmptyParts);
-        }
-
-        int i = 0;
-        while (i < list.size())
-        {
-            if (list.at(i).at(0) == '\t')
-                list[i].remove(0, 1);
-            // network name
-            if (list.at(i).at(0) != '\t')
-            {
-                list.insert(i, "[net]");
-                ++i;
-            }
-            // chain name
-            else
-            {
-                list[i].remove(0, 1);
-                list.insert(i, "[chain]");
-                ++i;
-            }
-            ++i;
-        }
-        qDebug() << "list" << list;
-        return list;
+        listNetworks = result.split("\n", QString::SkipEmptyParts);
     }
-    else
+    qDebug() << "list" << listNetworks;
+
+    for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
     {
-        QStringList list;
-
-        result.remove(' ');
-        result.remove('\r');
-        result.remove('\t');
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        QProcess process;
+        /*!!!*/QString command = QString("%1 net_srv -net %2 order find").arg(m_sCliPath).arg(listNetworks[itr_network]);
+        qInfo() << "DapGetListNetworksCommand command:" << command;
+        process.start(command);
+        process.waitForFinished(-1);
+        QString res = QString::fromLocal8Bit(process.readAll());
+        qInfo() << "DapGetListNetworksCommand result:" << res;
+        res.remove("\r");
+        QStringList res_split = res.split("== ");
+        res_split.removeFirst();
+        for(int itr_networks = 0; itr_networks < res_split.length(); itr_networks++ )
         {
-            list = result.split('\n', QString::SkipEmptyParts);
-        }
-        qDebug() << "list" << list;
+            DapNetwork network;
+            res_split[itr_networks].remove(' ');
+            QByteArray networks_bytes = res_split[itr_networks].toUtf8();
+/*
+            QRegularExpression addr("Order(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_addr = addr.match(orders_bytes);
 
-        return list;
+            QRegularExpression version("version:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_ver = version.match(orders_bytes);
+
+            QRegularExpression location("location:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_loc = location.match(orders_bytes);
+
+            QRegularExpression price("price:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_price = price.match(orders_bytes);
+
+            QStringList splitPrice1 = m_price.captured(1).split("(");
+            QStringList splitPrice2 = splitPrice1[1].split(")");
+            QString price_str =  splitPrice2[0];
+
+            QRegularExpression direction("direction:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_direction = direction.match(orders_bytes);
+
+            QRegularExpression srvUid("srv_uid:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_srvUid = srvUid.match(orders_bytes);
+
+            QRegularExpression priceUnit("price_unit:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_priceUnit = priceUnit.match(orders_bytes);
+
+            QRegularExpression nodeAddr("node_addr:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_nodeAddr = nodeAddr.match(orders_bytes);
+
+            QRegularExpression ext("ext:(.+)", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch m_ext = ext.match(orders_bytes);
+
+            QString orderNetwork = listNetworks[itr_network];
+
+            order.setIndex(QString::number(orders.length()+1));
+            order.setAddr(m_addr.captured(1));
+            order.setVersion(m_ver.captured(1).toInt());
+            order.setPrice(price_str);
+            order.setNetwork(orderNetwork);
+            order.setNodeLocation(m_loc.captured(1));
+            order.setNodeAddr(m_nodeAddr.captured(1));
+            order.setSrvUid(m_srvUid.captured(1));
+            order.setPriceUnit(m_priceUnit.captured(1));
+            order.setExt(m_ext.captured(1));
+            order.setDirection(m_direction.captured(1));
+            order.setTotalPrice(m_priceUnit.captured(1));
+
+            orders.append(order);*/
+        }
     }
+
+    return listNetworks;
+}
+
+/// Reply from service.
+/// @details Performed on the service side.
+/// @return Service reply.
+QVariant DapGetListNetworksCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+
+    emit serviceResponded(reply->response().toJsonValue().toVariant().toByteArray());
+
+    return reply->response().toJsonValue().toVariant();
 }
