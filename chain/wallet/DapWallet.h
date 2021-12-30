@@ -21,7 +21,6 @@ public:
 
 
     Q_PROPERTY(QString Name MEMBER m_sName READ getName WRITE setName NOTIFY nameChanged)
-    Q_PROPERTY(double Balance MEMBER m_dBalance READ getBalance WRITE setBalance NOTIFY balanceChanged)
     Q_PROPERTY(QString Icon MEMBER m_sIcon READ getIcon WRITE setIcon NOTIFY iconChanged)
     Q_PROPERTY(QString Address MEMBER m_sAddress READ getAddress NOTIFY addressChanged)
     Q_PROPERTY(QStringList Networks MEMBER m_aNetworks READ getNetworks NOTIFY networksChanged)
@@ -42,7 +41,6 @@ public:
     
 signals:
     void nameChanged(const QString& asName);
-    void balanceChanged(const double& adBalance);
     void iconChanged(const QString &asIcon);
     void addressChanged(const QString& asAddress);
     void networkAdded(const QString& asNetwork);
@@ -53,8 +51,6 @@ signals:
 public slots:
     QString getName() const;
     void setName(const QString &asName);
-    double getBalance() const;
-    void setBalance(const double& adBalance);
     QString getIcon() const;
     void setIcon(const QString &sIcon);
     void addNetwork(const QString& asNetwork);
@@ -74,7 +70,6 @@ private:
     DapWalletBalanceModel* m_balanceModel;
 
     QString         m_sName;
-    double          m_dBalance {0.0};
     QString         m_sIcon;
     QString         m_sAddress;
     QStringList     m_aNetworks;
