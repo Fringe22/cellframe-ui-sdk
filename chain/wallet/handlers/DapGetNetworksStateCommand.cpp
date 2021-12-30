@@ -31,7 +31,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    QStringList networksList;
+    QList<DapNetwork> networks;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
     qInfo() << "DapGetNetworksStateCommand command:" << command;
@@ -64,65 +64,24 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
         qInfo() << "DapGetNetworksStateCommand result:" << res;
         res.remove("\r");
 
-        QStringList res_split = res.split("== ");
-        res_split.removeFirst();
-        for(int itr_networks = 0; itr_networks < res_split.length(); itr_networks++ )
-        {
-            DapNetwork network;
-            res_split[itr_networks].remove(' ');
-            QByteArray networks_bytes = res_split[itr_networks].toUtf8();
-/*
-            QRegularExpression addr("Order(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_addr = addr.match(orders_bytes);
+        DapNetwork network;
 
-            QRegularExpression version("version:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_ver = version.match(orders_bytes);
+        //TODO: parse result for network
 
-            QRegularExpression location("location:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_loc = location.match(orders_bytes);
+        network.setLinksCount(2);
+        network.setActiveLinksCount(1);
+        network.setNodeAddress("1234::0000::0001::0002");
+        network.setName("Testnet" + QString::number(itr_network));
+        network.setState(DapNetwork::ONLINE);
 
-            QRegularExpression price("price:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_price = price.match(orders_bytes);
-
-            QStringList splitPrice1 = m_price.captured(1).split("(");
-            QStringList splitPrice2 = splitPrice1[1].split(")");
-            QString price_str =  splitPrice2[0];
-
-            QRegularExpression direction("direction:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_direction = direction.match(orders_bytes);
-
-            QRegularExpression srvUid("srv_uid:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_srvUid = srvUid.match(orders_bytes);
-
-            QRegularExpression priceUnit("price_unit:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_priceUnit = priceUnit.match(orders_bytes);
-
-            QRegularExpression nodeAddr("node_addr:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_nodeAddr = nodeAddr.match(orders_bytes);
-
-            QRegularExpression ext("ext:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_ext = ext.match(orders_bytes);
-
-            QString orderNetwork = listNetworks[itr_network];
-
-            order.setIndex(QString::number(orders.length()+1));
-            order.setAddr(m_addr.captured(1));
-            order.setVersion(m_ver.captured(1).toInt());
-            order.setPrice(price_str);
-            order.setNetwork(orderNetwork);
-            order.setNodeLocation(m_loc.captured(1));
-            order.setNodeAddr(m_nodeAddr.captured(1));
-            order.setSrvUid(m_srvUid.captured(1));
-            order.setPriceUnit(m_priceUnit.captured(1));
-            order.setExt(m_ext.captured(1));
-            order.setDirection(m_direction.captured(1));
-            order.setTotalPrice(m_priceUnit.captured(1));
-
-            orders.append(order);*/
-        }
+        networks.append(network);
     }
 
-    return listNetworks;
+    QByteArray datas;
+    QDataStream out(&datas, QIODevice::WriteOnly);
+    out << networks;
+
+    return QJsonValue::fromVariant(datas.toHex());
 }
 
 /// Reply from service.
