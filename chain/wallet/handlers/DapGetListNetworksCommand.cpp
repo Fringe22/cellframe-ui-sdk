@@ -54,7 +54,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
     {
         QProcess process;
-        /*!!!*/QString command = QString("%1 net_srv -net %2 order find").arg(m_sCliPath).arg(listNetworks[itr_network]);
+        /*!!!*/QString command = QString("%1 net -net %2 get status").arg(m_sCliPath).arg(listNetworks[itr_network]);
         qInfo() << "DapGetListNetworksCommand command:" << command;
         process.start(command);
         process.waitForFinished(-1);

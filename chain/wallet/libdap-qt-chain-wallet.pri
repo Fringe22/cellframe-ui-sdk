@@ -42,6 +42,7 @@ HEADERS += \
     $$PWD/handlers/DapGetListOdersCommand.h \
     $$PWD/handlers/DapGetListWalletsCommand.h \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
+    $$PWD/handlers/DapGetNetworksStateCommand.h \
     $$PWD/handlers/DapGetWalletsInfoCommand.h \
     $$PWD/handlers/DapGetWalletAddressesCommand.h \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
@@ -101,6 +102,7 @@ SOURCES += \
     $$PWD/handlers/DapGetListOdersCommand.cpp \
     $$PWD/handlers/DapGetListWalletsCommand.cpp \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
+    $$PWD/handlers/DapGetNetworksStateCommand.cpp \
     $$PWD/handlers/DapGetWalletsInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletAddressesCommand.cpp \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
