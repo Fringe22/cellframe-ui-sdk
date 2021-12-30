@@ -1,14 +1,19 @@
 #include "DapGetListNetworksCommand.h"
 
+#include "dapconfigreader.h"
+
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath),
+    reading_chains(false)
 {
+    DapConfigReader configReader;
 
+    reading_chains = configReader.getItemBool("general", "reading_chains", false);
 }
 
 /// Send a response to the client.
@@ -32,104 +37,96 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     QStringList networksList;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    qInfo() << "DapGetListNetworksCommand command:" << command;
+
+    if (arg1.toString() == "chains" && reading_chains)
+        command += " chains";
+    qInfo() << "command:" << command;
+
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
     qInfo() << "DapGetListNetworksCommand result:" << result;
 
-    qDebug() << "DapGetListNetworksCommand::respondToClient" << result << result.isEmpty();
+    QStringList list;
 
-    QStringList listNetworks;
-
-    result.remove(' ');
-    result.remove("\r");
-    result.remove("Networks:");
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+    if (arg1.toString() == "chains")
     {
-        listNetworks = result.split("\n", QString::SkipEmptyParts);
-    }
-    qDebug() << "list" << listNetworks;
-
-    for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
-    {
-        QProcess process;
-        /*!!!*/QString command = QString("%1 net -net %2 get status").arg(m_sCliPath).arg(listNetworks[itr_network]);
-        qInfo() << "DapGetListNetworksCommand command:" << command;
-        process.start(command);
-        process.waitForFinished(-1);
-        QString res = QString::fromLocal8Bit(process.readAll());
-        qInfo() << "DapGetListNetworksCommand result:" << res;
-        res.remove("\r");
-        QStringList res_split = res.split("== ");
-        res_split.removeFirst();
-        for(int itr_networks = 0; itr_networks < res_split.length(); itr_networks++ )
+        if (reading_chains)
         {
-            DapNetwork network;
-            res_split[itr_networks].remove(' ');
-            QByteArray networks_bytes = res_split[itr_networks].toUtf8();
-/*
-            QRegularExpression addr("Order(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_addr = addr.match(orders_bytes);
+            result.remove(' ');
+            result.remove('\r');
+            result.remove("Networks:");
+            result.remove(':');
+            if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+            {
+                list = result.split('\n', QString::SkipEmptyParts);
+            }
 
-            QRegularExpression version("version:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_ver = version.match(orders_bytes);
+            int i = 0;
+            while (i < list.size())
+            {
+                if (list.at(i).at(0) == '\t')
+                    list[i].remove(0, 1);
+                // network name
+                if (list.at(i).at(0) != '\t')
+                {
+                    list.insert(i, "[net]");
+                    ++i;
+                }
+                // chain name
+                else
+                {
+                    list[i].remove(0, 1);
+                    list.insert(i, "[chain]");
+                    ++i;
+                }
+                ++i;
+            }
+        }
+        else
+        {
+            QStringList list;
 
-            QRegularExpression location("location:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_loc = location.match(orders_bytes);
+            result.remove(' ');
+            result.remove('\r');
+            result.remove('\t');
+            result.remove("Networks:");
+            if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+            {
+                list = result.split('\n', QString::SkipEmptyParts);
+            }
 
-            QRegularExpression price("price:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_price = price.match(orders_bytes);
+            QStringList outList;
 
-            QStringList splitPrice1 = m_price.captured(1).split("(");
-            QStringList splitPrice2 = splitPrice1[1].split(")");
-            QString price_str =  splitPrice2[0];
+            for (QString net : list)
+            {
+                outList.append("[net]");
+                outList.append(net);
 
-            QRegularExpression direction("direction:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_direction = direction.match(orders_bytes);
+                outList.append("[chain]");
 
-            QRegularExpression srvUid("srv_uid:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_srvUid = srvUid.match(orders_bytes);
+                if (net == "subzero")
+                    outList.append("support");
+                else
+                    outList.append("plasma");
+            }
 
-            QRegularExpression priceUnit("price_unit:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_priceUnit = priceUnit.match(orders_bytes);
-
-            QRegularExpression nodeAddr("node_addr:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_nodeAddr = nodeAddr.match(orders_bytes);
-
-            QRegularExpression ext("ext:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_ext = ext.match(orders_bytes);
-
-            QString orderNetwork = listNetworks[itr_network];
-
-            order.setIndex(QString::number(orders.length()+1));
-            order.setAddr(m_addr.captured(1));
-            order.setVersion(m_ver.captured(1).toInt());
-            order.setPrice(price_str);
-            order.setNetwork(orderNetwork);
-            order.setNodeLocation(m_loc.captured(1));
-            order.setNodeAddr(m_nodeAddr.captured(1));
-            order.setSrvUid(m_srvUid.captured(1));
-            order.setPriceUnit(m_priceUnit.captured(1));
-            order.setExt(m_ext.captured(1));
-            order.setDirection(m_direction.captured(1));
-            order.setTotalPrice(m_priceUnit.captured(1));
-
-            orders.append(order);*/
+            list = outList;
+        }
+    }
+    else
+    {
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            list = result.split('\n', QString::SkipEmptyParts);
         }
     }
 
-    return listNetworks;
-}
+    qDebug() << "list" << list;
 
-/// Reply from service.
-/// @details Performed on the service side.
-/// @return Service reply.
-QVariant DapGetListNetworksCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-
-    emit serviceResponded(reply->response().toJsonValue().toVariant().toByteArray());
-
-    return reply->response().toJsonValue().toVariant();
+    return list;
 }

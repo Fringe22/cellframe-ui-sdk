@@ -28,6 +28,7 @@ HEADERS += \
     $$PWD/DapWalletHistoryEvent.h \
     $$PWD/DapWalletToken.h \
     $$PWD/VpnOrder.h \
+    $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.h \
     $$PWD/handlers/CertificateManager/DapCertificateType.h \
@@ -89,6 +90,7 @@ SOURCES += \
     $$PWD/DapWalletHistoryEvent.cpp \
     $$PWD/DapWalletToken.cpp \
     $$PWD/VpnOrder.cpp \
+    $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.cpp \
     $$PWD/handlers/DapAbstractCommand.cpp \
