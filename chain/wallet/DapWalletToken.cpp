@@ -7,8 +7,11 @@ DapWalletToken::DapWalletToken(const QString &asName, QObject *parent)
 }
 
 DapWalletToken::DapWalletToken(const DapWalletToken &aToken)
-    : QObject(aToken.parent()), m_sName(aToken.m_sName), m_dBalance(aToken.m_dBalance),
-      m_iEmission(aToken.m_iEmission), m_sNetwork(aToken.m_sNetwork)
+    : QObject(aToken.parent()), m_sName(aToken.m_sName),
+      m_sFullBalance(aToken.m_sFullBalance),
+      m_sBalanceWithoutZeros(aToken.m_sBalanceWithoutZeros),
+      m_sDatoshi(aToken.m_sDatoshi),
+      m_sNetwork(aToken.m_sNetwork)
 {
 
 }
@@ -16,8 +19,9 @@ DapWalletToken::DapWalletToken(const DapWalletToken &aToken)
 DapWalletToken &DapWalletToken::operator=(const DapWalletToken &aToken)
 {
     m_sName = aToken.m_sName;
-    m_dBalance = aToken.m_dBalance;
-    m_iEmission = aToken.m_iEmission;
+    m_sFullBalance = aToken.m_sFullBalance;
+    m_sBalanceWithoutZeros = aToken.m_sBalanceWithoutZeros;
+    m_sDatoshi = aToken.m_sDatoshi;
     m_sNetwork = aToken.m_sNetwork;
     return (*this);
 }
@@ -25,8 +29,9 @@ DapWalletToken &DapWalletToken::operator=(const DapWalletToken &aToken)
 bool DapWalletToken::operator==(const DapWalletToken &aToken) const
 {
     return m_sName == aToken.m_sName
-         && m_dBalance == aToken.m_dBalance
-         && m_iEmission == aToken.m_iEmission
+         && m_sFullBalance == aToken.m_sFullBalance
+         && m_sBalanceWithoutZeros == aToken.m_sBalanceWithoutZeros
+         && m_sDatoshi == aToken.m_sDatoshi
          && m_sNetwork == aToken.m_sNetwork;
 }
 
@@ -42,28 +47,40 @@ void DapWalletToken::setName(const QString &sName)
     emit nameChanged(m_sName);
 }
 
-double DapWalletToken::getBalance() const
+QString DapWalletToken::getFullBalance() const
 {
-    return m_dBalance;
+    return m_sFullBalance;
 }
 
-void DapWalletToken::setBalance(double dBalance)
+void DapWalletToken::setFullBalance(const QString &sFullBalance)
 {
-    m_dBalance = dBalance;
+    m_sFullBalance = sFullBalance;
 
-    emit balanceChanged(m_dBalance);
+    emit fullBalanceChanged(m_sFullBalance);
 }
 
-quint64 DapWalletToken::getEmission() const
+QString DapWalletToken::getBalanceWithoutZeros() const
 {
-    return m_iEmission;
+    return m_sBalanceWithoutZeros;
 }
 
-void DapWalletToken::setEmission(const quint64 &iEmission)
+void DapWalletToken::setBalanceWithoutZeros(const QString &sBalanceWithoutZeros)
 {
-    m_iEmission = iEmission;
+    m_sBalanceWithoutZeros = sBalanceWithoutZeros;
 
-    emit emissionChanged(m_iEmission);
+    emit balanceWithoutZerosChanged(m_sBalanceWithoutZeros);
+}
+
+QString DapWalletToken::getDatoshi() const
+{
+    return m_sDatoshi;
+}
+
+void DapWalletToken::setDatoshi(const QString &sDatoshi)
+{
+    m_sDatoshi = sDatoshi;
+
+    emit datoshiChanged(m_sDatoshi);
 }
 
 QString DapWalletToken::getNetwork() const
@@ -93,19 +110,19 @@ void DapWalletToken::setIcon(const QString &sIcon)
 QDataStream& operator << (QDataStream& aOut, const DapWalletToken& aToken)
 {
     aOut << aToken.m_sName
-         << aToken.m_dBalance
-         << aToken.m_iEmission
+         << aToken.m_sFullBalance
+         << aToken.m_sBalanceWithoutZeros
+         << aToken.m_sDatoshi
          << aToken.m_sNetwork;
     return aOut;
 }
 
 QDataStream& operator >> (QDataStream& aOut, DapWalletToken& aToken)
 {
-    aOut >> aToken.m_sName;
-    aOut.setFloatingPointPrecision(QDataStream::DoublePrecision);
-    aOut >> aToken.m_dBalance;
-    aOut.setFloatingPointPrecision(QDataStream::SinglePrecision);
-    aOut >> aToken.m_iEmission
+    aOut >> aToken.m_sName
+         >> aToken.m_sFullBalance
+         >> aToken.m_sBalanceWithoutZeros
+         >> aToken.m_sDatoshi
          >> aToken.m_sNetwork;
     return aOut;
 }
