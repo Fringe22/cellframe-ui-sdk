@@ -21,7 +21,7 @@ public:
     {
         NameDisplayRole = Qt::UserRole,
         AddressDisplayRole,
-        BalanceDisplayRole,
+//        BalanceDisplayRole,
         IconDisplayRole,
         NetworksDisplayRole,
         TokensDisplayRole,

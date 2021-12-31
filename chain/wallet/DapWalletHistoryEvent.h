@@ -14,10 +14,14 @@ class DapWalletHistoryEvent : public QObject
     QString m_sNetwork;
     /// Token name.
     QString m_sName;
-    /// Token balance.
-    QString  m_sStatus;
 
-    double  m_dAmount {0.0};
+    QString m_sAmountWithoutZeros;
+
+    QString m_sDatoshi;
+
+//    double  m_dAmount {0.0};
+
+    QString  m_sStatus;
 
     QString m_sDate;
 
@@ -32,7 +36,8 @@ public:
     Q_PROPERTY(QString Wallet MEMBER m_sWallet READ getWallet WRITE setWallet NOTIFY walletChanged)
     Q_PROPERTY(QString Network MEMBER m_sNetwork READ getNetwork WRITE setNetwork NOTIFY networkChanged)
     Q_PROPERTY(QString Name MEMBER m_sName READ getName WRITE setName NOTIFY nameChanged)
-    Q_PROPERTY(double Amount MEMBER m_dAmount READ getAmount WRITE setAmount NOTIFY amountChanged)
+    Q_PROPERTY(QString AmountWithoutZeros MEMBER m_sName READ getAmountWithoutZeros WRITE setAmountWithoutZeros NOTIFY amountWithoutZerosChanged)
+    Q_PROPERTY(QString Datoshi MEMBER m_sName READ getDatoshi WRITE setDatoshi NOTIFY datoshiChanged)
     Q_PROPERTY(QString Status MEMBER m_sName READ getStatus WRITE setStatus NOTIFY statusChanged)
     Q_PROPERTY(QString Date MEMBER m_sDate READ getDate WRITE setDate NOTIFY dateChanged)
     Q_PROPERTY(qint64 SecsSinceEpoch MEMBER m_SecsSinceEpoch READ getSecsSinceEpoch WRITE setSecsSinceEpoch NOTIFY secsSinceEpochChanged)
@@ -44,7 +49,8 @@ signals:
     void walletChanged(const QString& asWallet);
     void networkChanged(const QString& asNetwork);
     void nameChanged(const QString& asName);
-    void amountChanged(const double& adAmount);
+    void amountWithoutZerosChanged(const QString& asAmountWithoutZeros);
+    void datoshiChanged(const QString& asDatoshi);
     void statusChanged(const QString& asStatus);
     void dateChanged(const QString& asDate);
     void secsSinceEpochChanged(qint64 aSecsSinceEpoch);
@@ -56,8 +62,10 @@ public slots:
     void setNetwork(const QString &sNetwork);
     QString getName() const;
     void setName(const QString &sName);
-    double getAmount() const;
-    void setAmount(double dAmount);
+    QString getAmountWithoutZeros() const;
+    void setAmountWithoutZeros(const QString &sAmountWithoutZeros);
+    QString getDatoshi() const;
+    void setDatoshi(const QString &sDatoshi);
     QString getStatus() const;
     void setStatus(const QString &sStatus);
     QString getDate() const;
