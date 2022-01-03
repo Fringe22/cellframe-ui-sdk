@@ -130,8 +130,10 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
             if (net == "subzero")
                 chains[netlist.last()] = QStringList("support");
-            else
+            else if(net == "kelvin-testnet")
                 chains[netlist.last()] = QStringList("plasma");
+            else
+                chains[netlist.last()] = QStringList("zero");
         }
 
         list = outList;
