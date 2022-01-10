@@ -19,6 +19,7 @@ HEADERS += \
     $$PWD/DapHistoryType.h \
     $$PWD/DapLogMessage.h \
     $$PWD/DapNetwork.h \
+    $$PWD/DapNetworkStr.h \
     $$PWD/DapNodeType.h \
     $$PWD/DapToken.h \
     $$PWD/DapTransaction.h \
@@ -82,6 +83,7 @@ SOURCES += \
     $$PWD/DapHistoryType.cpp \
     $$PWD/DapLogMessage.cpp \
     $$PWD/DapNetwork.cpp \
+    $$PWD/DapNetworkStr.cpp \
     $$PWD/DapToken.cpp \
     $$PWD/DapTransaction.cpp \
     $$PWD/DapTokenValue.cpp \

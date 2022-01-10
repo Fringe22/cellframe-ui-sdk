@@ -1,5 +1,12 @@
 #include "DapGetNetworksStateCommand.h"
-
+/*
+const QString NAME = "name";
+const QString STATE = "state";
+const QString TARGET_STATE = "targetState";
+const QString ACTIVE_LINKS_COUNT = "activeLinksCount";
+const QString LINKS_COUNT = "linksCount";
+const QString NODE_ADDRESS = "nodeAddress";
+*/
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.
@@ -31,48 +38,50 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    QList<DapNetwork> networks;
+    QList<DapNetworkStr> networks;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    qInfo() << "DapGetNetworksStateCommand command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
-    qInfo() << "DapGetNetworksStateCommand result:" << result;
-
-    qDebug() << "DapGetNetworksStateCommand::respondToClient" << result << result.isEmpty();
 
     QStringList listNetworks;
-
     result.remove(' ');
     result.remove("\r");
+    result.remove("\n");
     result.remove("Networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
-        listNetworks = result.split("\n", QString::SkipEmptyParts);
+        listNetworks = result.split("\t", QString::SkipEmptyParts);
     }
-    qDebug() << "list" << listNetworks;
 
-    for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
+    for(int i = 0 ; i < listNetworks.length(); i++)
     {
-        QProcess process;
-        /*!!!*/QString command = QString("%1 net -net %2 get status").arg(m_sCliPath).arg(listNetworks[itr_network]);
-        qInfo() << "DapGetNetworksStateCommand command:" << command;
+        command = QString("%1 net -net %2 get status").arg(m_sCliPath).arg(listNetworks[i]);
         process.start(command);
         process.waitForFinished(-1);
-        QString res = QString::fromLocal8Bit(process.readAll());
-        qInfo() << "DapGetNetworksStateCommand result:" << res;
-        res.remove("\r");
+        result = QString::fromLocal8Bit(process.readAll());
 
-        DapNetwork network;
+        QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
+        QRegularExpressionMatch match = rx.match(result);
+        if (!match.hasMatch()) {
+            return {};
+        }
+        DapNetworkStr network;
+        network.setName(match.captured(1));
+        network.setState(DapNetworkStr::fromStateStringToShortStateString(match.captured(2)));
+        network.setTargetState(DapNetworkStr::fromStateStringToShortStateString(match.captured(3)));
+        network.setNodeAddress(match.captured(4) + QString::number(i));
 
-        //TODO: parse result for network
-
-        network.setLinksCount(2);
-        network.setActiveLinksCount(1);
-        network.setNodeAddress("1234::0000::0001::0002");
-        network.setName("Testnet" + QString::number(itr_network));
-        network.setState(DapNetwork::ONLINE);
+        QRegularExpression rxLinks(R"(\), active links (\d+) from (\d+),)");
+        match = rxLinks.match(result);
+        if (match.hasMatch()) {
+            network.setLinksCount(match.captured(2));
+            network.setActiveLinksCount(match.captured(1));
+        } else {
+            network.setLinksCount("0");
+            network.setActiveLinksCount("0");
+        }
 
         networks.append(network);
     }

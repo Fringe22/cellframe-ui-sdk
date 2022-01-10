@@ -10,7 +10,7 @@
 #include <QTextCodec>
 
 #include "DapAbstractCommand.h"
-#include "DapNetwork.h"
+#include "DapNetworkStr.h"
 
 class DapGetNetworksStateCommand : public DapAbstractCommand
 {

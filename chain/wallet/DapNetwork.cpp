@@ -29,64 +29,6 @@ DapNetwork::DapNetwork(const QString& a_name, QObject * a_parent /*= nullptr*/)
 {
 }
 
-DapNetwork::DapNetwork(const DapNetwork &aNetwork):
-    QObject (aNetwork.parent()),
-    m_name(aNetwork.m_name),
-    m_state(aNetwork.m_state),
-    m_targetState(aNetwork.m_targetState),
-    m_linksCount(aNetwork.m_linksCount),
-    m_activeLinksCount(aNetwork.m_activeLinksCount),
-    m_nodeAddress(aNetwork.m_nodeAddress)
-
-{
-// TODO проинициализировать
-//    static const QMap<QString, State> s_stateStrings;
-//    static const QMap<State, QString> s_stateRepresentations;
-}
-
-DapNetwork &DapNetwork::operator=(const DapNetwork &aNetwork)
-{
-    if (aNetwork.m_nodeAddress != m_nodeAddress) {
-        m_name = aNetwork.m_name;
-        m_state = aNetwork.m_state;
-        m_targetState = aNetwork.m_targetState;
-        m_linksCount = aNetwork.m_linksCount;
-        m_activeLinksCount = aNetwork.m_activeLinksCount;
-        m_nodeAddress = aNetwork.m_nodeAddress;
-
-        // TODO проинициализировать
-        //    static const QMap<QString, State> s_stateStrings;
-        //    static const QMap<State, QString> s_stateRepresentations;
-    }
-    return (*this);
-}
-
-QDataStream& operator << (QDataStream& aOut, const DapNetwork& aNetwork)
-{
-    aOut   << aNetwork.m_name
-// TODO числовые значения
-//           << aNetwork.m_linksCount
-  //         << aNetwork.m_activeLinksCount
-    //       << aNetwork.m_state
-      //     << aNetwork.m_targetState
-           << aNetwork.m_nodeAddress;
-
-    return aOut;
-}
-
-QDataStream& operator >> (QDataStream& aIn, DapNetwork& aNetwork)
-{
-    aIn >> aNetwork.m_name
-    // TODO числовые значения
-    //           >> aNetwork.m_linksCount
-      //         >> aNetwork.m_activeLinksCount
-        //       >> aNetwork.m_state
-          //     >> aNetwork.m_targetState
-    >> aNetwork.m_nodeAddress;
-
-    return aIn;
-}
-
 int DapNetwork::linksCount() const
 {
     return m_linksCount;
@@ -192,4 +134,3 @@ QString DapNetwork::toRepresentation(DapNetwork::State a_state)
 {
     return s_stateRepresentations.value(a_state);
 }
-

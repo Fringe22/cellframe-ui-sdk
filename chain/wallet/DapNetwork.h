@@ -21,9 +21,7 @@ public:
     };
 
     Q_INVOKABLE explicit DapNetwork(const QString& a_name, QObject * a_parent = nullptr);
-    Q_INVOKABLE explicit DapNetwork(QObject * a_parent = nullptr) : QObject(a_parent){}
-    Q_INVOKABLE DapNetwork(const DapNetwork& aNetwork);
-    Q_INVOKABLE DapNetwork& operator=(const DapNetwork& aNetwork);
+    explicit DapNetwork(QObject * a_parent = nullptr) : QObject(a_parent){}
 
     Q_PROPERTY(QString  name                        READ name                       WRITE setName NOTIFY nameChanged)
 
@@ -38,8 +36,6 @@ public:
 
     Q_PROPERTY(QString  nodeAddress                 READ nodeAddress                WRITE setNodeAddress NOTIFY nodeAddressChanged)
 
-    friend QDataStream& operator << (QDataStream& aOut, const DapNetwork& aNetwork);
-    friend QDataStream& operator >> (QDataStream& aIn, DapNetwork& aNetwork);
 
     int linksCount() const;
     void setLinksCount(int a_linksCount);
