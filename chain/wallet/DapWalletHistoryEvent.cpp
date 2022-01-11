@@ -8,8 +8,11 @@ DapWalletHistoryEvent::DapWalletHistoryEvent(QObject *parent) : QObject(parent)
 DapWalletHistoryEvent::DapWalletHistoryEvent(const DapWalletHistoryEvent &aHistoryEvent)
     : QObject(aHistoryEvent.parent()),
       m_sWallet(aHistoryEvent.m_sWallet), m_sNetwork(aHistoryEvent.m_sNetwork),
-      m_sName(aHistoryEvent.m_sName), m_sStatus(aHistoryEvent.m_sStatus),
-      m_dAmount(aHistoryEvent.m_dAmount), m_sDate(aHistoryEvent.m_sDate),
+      m_sName(aHistoryEvent.m_sName),
+      m_sAmountWithoutZeros(aHistoryEvent.m_sAmountWithoutZeros),
+      m_sDatoshi(aHistoryEvent.m_sDatoshi),
+      m_sStatus(aHistoryEvent.m_sStatus),
+      m_sDate(aHistoryEvent.m_sDate),
       m_SecsSinceEpoch(aHistoryEvent.m_SecsSinceEpoch)
 {
 
@@ -20,8 +23,9 @@ DapWalletHistoryEvent &DapWalletHistoryEvent::operator=(const DapWalletHistoryEv
     m_sWallet = aHistoryEvent.m_sWallet;
     m_sNetwork = aHistoryEvent.m_sNetwork;
     m_sName = aHistoryEvent.m_sName;
+    m_sAmountWithoutZeros = aHistoryEvent.m_sAmountWithoutZeros;
+    m_sDatoshi = aHistoryEvent.m_sDatoshi;
     m_sStatus = aHistoryEvent.m_sStatus;
-    m_dAmount = aHistoryEvent.m_dAmount;
     m_sDate = aHistoryEvent.m_sDate;
     m_SecsSinceEpoch = aHistoryEvent.m_SecsSinceEpoch;
     return (*this);
@@ -32,8 +36,9 @@ bool DapWalletHistoryEvent::operator==(const DapWalletHistoryEvent &aHistoryEven
     return (m_sWallet == aHistoryEvent.m_sWallet)
             && (m_sNetwork == aHistoryEvent.m_sNetwork)
             && (m_sName == aHistoryEvent.m_sName)
+            && (m_sAmountWithoutZeros == aHistoryEvent.m_sAmountWithoutZeros)
+            && (m_sDatoshi == aHistoryEvent.m_sDatoshi)
             && (m_sStatus == aHistoryEvent.m_sStatus)
-            && (m_dAmount == aHistoryEvent.m_dAmount)
             && (m_sDate == aHistoryEvent.m_sDate)
             && (m_SecsSinceEpoch == aHistoryEvent.m_SecsSinceEpoch);
 }
@@ -75,16 +80,28 @@ void DapWalletHistoryEvent::setName(const QString &sName)
     emit nameChanged(m_sName);
 }
 
-double DapWalletHistoryEvent::getAmount() const
+QString DapWalletHistoryEvent::getAmountWithoutZeros() const
 {
-    return m_dAmount;
+    return m_sAmountWithoutZeros;
 }
 
-void DapWalletHistoryEvent::setAmount(double dAmount)
+void DapWalletHistoryEvent::setAmountWithoutZeros(const QString &sAmountWithoutZeros)
 {
-    m_dAmount = dAmount;
+    m_sAmountWithoutZeros = sAmountWithoutZeros;
 
-    emit amountChanged(m_dAmount);
+    emit amountWithoutZerosChanged(m_sAmountWithoutZeros);
+}
+
+QString DapWalletHistoryEvent::getDatoshi() const
+{
+    return m_sDatoshi;
+}
+
+void DapWalletHistoryEvent::setDatoshi(const QString &sDatoshi)
+{
+    m_sDatoshi = sDatoshi;
+
+    emit datoshiChanged(m_sDatoshi);
 }
 
 QString DapWalletHistoryEvent::getStatus() const
@@ -128,7 +145,8 @@ QDataStream& operator << (QDataStream& aOut, const DapWalletHistoryEvent& aHisto
     aOut << aHistoryEvent.m_sWallet
          << aHistoryEvent.m_sNetwork
          << aHistoryEvent.m_sName
-         << aHistoryEvent.m_dAmount
+         << aHistoryEvent.m_sAmountWithoutZeros
+         << aHistoryEvent.m_sDatoshi
          << aHistoryEvent.m_sStatus
          << aHistoryEvent.m_sDate
          << aHistoryEvent.m_SecsSinceEpoch;
@@ -139,10 +157,10 @@ QDataStream& operator >> (QDataStream& aOut, DapWalletHistoryEvent& aHistoryEven
 {
     aOut >> aHistoryEvent.m_sWallet
          >> aHistoryEvent.m_sNetwork
-         >> aHistoryEvent.m_sName;
-    aOut.setFloatingPointPrecision(QDataStream::DoublePrecision);
-    aOut >> aHistoryEvent.m_dAmount;
-    aOut >> aHistoryEvent.m_sStatus
+         >> aHistoryEvent.m_sName
+         >> aHistoryEvent.m_sAmountWithoutZeros
+         >> aHistoryEvent.m_sDatoshi
+         >> aHistoryEvent.m_sStatus
          >> aHistoryEvent.m_sDate
          >> aHistoryEvent.m_SecsSinceEpoch;
     return aOut;

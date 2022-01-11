@@ -33,6 +33,9 @@ public slots:
                              const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
                              const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
     QVariant replyFromService() override;
+
+private:
+    bool reading_chains;
 };
 
 #endif // DAPGETWALLETSINFOCOMMAND_H
