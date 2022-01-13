@@ -13,7 +13,7 @@ public:
     Q_INVOKABLE DapNetworkStr& operator=(const DapNetworkStr& aNetwork);
 
     Q_PROPERTY(QString  name                            READ getName)
-    Q_PROPERTY(QString  state                           READ getState)
+    Q_PROPERTY(QString  networkState                    READ getNetworkState)
     Q_PROPERTY(QString  targetState                     READ getTargetState)
     Q_PROPERTY(QString  stateColor                      READ getStateColor)
     Q_PROPERTY(QString  errorMessage                    READ getErrorMessage)
@@ -25,7 +25,7 @@ public:
     friend QDataStream& operator >> (QDataStream& aIn, DapNetworkStr& aNetwork);
 
     QString getName() const;
-    QString getState() const;
+    QString getNetworkState() const;
     QString getTargetState() const;
     QString getStateColor() const;
     QString getErrorMessage() const;
@@ -36,7 +36,7 @@ public:
     static QString fromStateStringToShortStateString(const QString &a_state);
 
     void setName(const QString &a_name);
-    void setState(const QString &a_state);
+    void setNetworkState(const QString &a_networkState);
     void setTargetState(const QString &a_targetState);
     void setStateColor(const QString &a_state);
     void setErrorMessage(const QString &a_error);
@@ -46,7 +46,7 @@ public:
 
 private:
     QString m_name;
-    QString m_state;
+    QString m_networkState;
     QString m_targetState;
     QString m_StateColor;
     QString m_ErrorMessage;

@@ -9,7 +9,6 @@ const QString DapGetNetworkStatusCommand::ACTIVE_LINKS_COUNT = "activeLinksCount
 const QString DapGetNetworkStatusCommand::LINKS_COUNT = "linksCount";
 const QString DapGetNetworkStatusCommand::NODE_ADDRESS = "nodeAddress";
 
-
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.

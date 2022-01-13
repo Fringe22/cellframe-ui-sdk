@@ -20,7 +20,7 @@ DapNetworkStr::DapNetworkStr(const QString& a_name, QObject * a_parent /*= nullp
 DapNetworkStr::DapNetworkStr(const DapNetworkStr &aNetwork):
     QObject (aNetwork.parent()),
     m_name(aNetwork.m_name),
-    m_state(aNetwork.m_state),
+    m_networkState(aNetwork.m_networkState),
     m_targetState(aNetwork.m_targetState),
     m_StateColor(aNetwork.m_StateColor),
     m_linksCount(aNetwork.m_linksCount),
@@ -34,7 +34,7 @@ DapNetworkStr &DapNetworkStr::operator=(const DapNetworkStr &aNetwork)
 {
     if (aNetwork.m_nodeAddress != m_nodeAddress) {
         m_name = aNetwork.m_name;
-        m_state = aNetwork.m_state;
+        m_networkState = aNetwork.m_networkState;
         m_targetState = aNetwork.m_targetState;
         m_StateColor = aNetwork.m_StateColor;
         m_linksCount = aNetwork.m_linksCount;
@@ -49,7 +49,7 @@ QDataStream& operator << (QDataStream& aOut, const DapNetworkStr& aNetwork)
     aOut   << aNetwork.m_name
            << aNetwork.m_linksCount
            << aNetwork.m_activeLinksCount
-           << aNetwork.m_state
+           << aNetwork.m_networkState
            << aNetwork.m_targetState
            << aNetwork.m_StateColor
            << aNetwork.m_nodeAddress;
@@ -62,7 +62,7 @@ QDataStream& operator >> (QDataStream& aIn, DapNetworkStr& aNetwork)
     aIn >> aNetwork.m_name
         >> aNetwork.m_linksCount
         >> aNetwork.m_activeLinksCount
-        >> aNetwork.m_state
+        >> aNetwork.m_networkState
         >> aNetwork.m_targetState
         >> aNetwork.m_StateColor
         >> aNetwork.m_nodeAddress;
@@ -75,9 +75,9 @@ QString DapNetworkStr::getName() const
     return m_name;
 }
 
-QString DapNetworkStr::getState() const
+QString DapNetworkStr::getNetworkState() const
 {
-    return m_state;
+    return m_networkState;
 }
 
 QString DapNetworkStr::getTargetState() const
@@ -121,11 +121,11 @@ void DapNetworkStr::setName(const QString &a_name)
         m_name = a_name;
 }
 
-void DapNetworkStr::setState(const QString &a_state)
+void DapNetworkStr::setNetworkState(const QString &a_networkState)
 {
-    if (m_state != a_state) {
-        m_state = a_state;
-        setStateColor(a_state);
+    if (m_networkState != a_networkState) {
+        m_networkState = a_networkState;
+        setStateColor(a_networkState);
     }
 }
 

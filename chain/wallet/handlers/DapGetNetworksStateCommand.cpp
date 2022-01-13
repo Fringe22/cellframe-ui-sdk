@@ -1,12 +1,5 @@
 #include "DapGetNetworksStateCommand.h"
-/*
-const QString NAME = "name";
-const QString STATE = "state";
-const QString TARGET_STATE = "targetState";
-const QString ACTIVE_LINKS_COUNT = "activeLinksCount";
-const QString LINKS_COUNT = "linksCount";
-const QString NODE_ADDRESS = "nodeAddress";
-*/
+
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.
@@ -15,7 +8,6 @@ const QString NODE_ADDRESS = "nodeAddress";
 DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
 }
 
 /// Send a response to the client.
@@ -38,6 +30,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
+    QString qqq = arg1.toString();
     QList<DapNetworkStr> networks;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
@@ -68,10 +61,11 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
             return {};
         }
         DapNetworkStr network;
+
         network.setName(match.captured(1));
-        network.setState(DapNetworkStr::fromStateStringToShortStateString(match.captured(2)));
+        network.setNetworkState(DapNetworkStr::fromStateStringToShortStateString(match.captured(2)));
         network.setTargetState(DapNetworkStr::fromStateStringToShortStateString(match.captured(3)));
-        network.setNodeAddress(match.captured(4) + QString::number(i));
+        network.setNodeAddress(match.captured(4));
 
         QRegularExpression rxLinks(R"(\), active links (\d+) from (\d+),)");
         match = rxLinks.match(result);
