@@ -34,17 +34,18 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
     Q_UNUSED(arg10)
 
 
-    qDebug() << "DapGetListNetworksCommand::respondToClient";
-    QStringList networkList;
+    QStringList networksList;
     QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
+
     if (arg1.toString() == "chains" && reading_chains)
         command += " chains";
     qInfo() << "command:" << command;
+
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
-    qInfo() << "result:" << result;
+    qInfo() << "DapGetListNetworksCommand result:" << result;
 
     QStringList list;
 

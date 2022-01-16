@@ -19,6 +19,7 @@ HEADERS += \
     $$PWD/DapHistoryType.h \
     $$PWD/DapLogMessage.h \
     $$PWD/DapNetwork.h \
+    $$PWD/DapNetworkStr.h \
     $$PWD/DapNodeType.h \
     $$PWD/DapToken.h \
     $$PWD/DapTransaction.h \
@@ -43,6 +44,7 @@ HEADERS += \
     $$PWD/handlers/DapGetListOdersCommand.h \
     $$PWD/handlers/DapGetListWalletsCommand.h \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
+    $$PWD/handlers/DapGetNetworksStateCommand.h \
     $$PWD/handlers/DapGetWalletsInfoCommand.h \
     $$PWD/handlers/DapGetWalletAddressesCommand.h \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
@@ -50,6 +52,7 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
     $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
+    $$PWD/handlers/DapNetworkSingleSyncCommand.h \
     $$PWD/handlers/DapNetworkSyncCommand.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
@@ -81,6 +84,7 @@ SOURCES += \
     $$PWD/DapHistoryType.cpp \
     $$PWD/DapLogMessage.cpp \
     $$PWD/DapNetwork.cpp \
+    $$PWD/DapNetworkStr.cpp \
     $$PWD/DapToken.cpp \
     $$PWD/DapTransaction.cpp \
     $$PWD/DapTokenValue.cpp \
@@ -103,6 +107,7 @@ SOURCES += \
     $$PWD/handlers/DapGetListOdersCommand.cpp \
     $$PWD/handlers/DapGetListWalletsCommand.cpp \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
+    $$PWD/handlers/DapGetNetworksStateCommand.cpp \
     $$PWD/handlers/DapGetWalletsInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletAddressesCommand.cpp \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
@@ -110,6 +115,7 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
     $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
+    $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
     $$PWD/handlers/DapNetworkSyncCommand.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \

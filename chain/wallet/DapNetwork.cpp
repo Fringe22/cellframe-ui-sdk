@@ -134,4 +134,3 @@ QString DapNetwork::toRepresentation(DapNetwork::State a_state)
 {
     return s_stateRepresentations.value(a_state);
 }
-

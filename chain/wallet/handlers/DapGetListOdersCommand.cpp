@@ -70,13 +70,6 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
             res_split[itr_orders].remove(' ');
             QByteArray orders_bytes = res_split[itr_orders].toUtf8();
 
-//            QRegularExpression regex(R"(^version: (\S+)\nlocation: (\S+)\nprice: )");
-//            QRegularExpressionMatch match = regex.match(orders_bytes);
-//            QString text_1 = match.captured(1);
-//            QString text_2 = match.captured(2);
-//            QString text_3 = match.captured(3);
-//            QString text_4 = match.captured(4);
-
             QRegularExpression addr("Order(.+)", QRegularExpression::MultilineOption);
             QRegularExpressionMatch m_addr = addr.match(orders_bytes);
 

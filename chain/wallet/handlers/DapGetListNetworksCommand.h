@@ -4,6 +4,7 @@
 #include <QProcess>
 
 #include "DapAbstractCommand.h"
+#include "DapNetwork.h"
 
 class DapGetListNetworksCommand : public DapAbstractCommand
 {
