@@ -9,6 +9,7 @@ function parceStringFromLog(string)
 //This function converts the string representation of time to the Date format
 function parceTime(thisTime)
 {
+    if (typeof thisTime != 'string') return "error";
     var aDate = thisTime.split('-');
     var aDay = aDate[0].split('/');
     var aTime = aDate[1].split(':');

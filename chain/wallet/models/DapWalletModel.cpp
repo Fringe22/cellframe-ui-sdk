@@ -27,7 +27,7 @@ QVariant DapWalletModel::data(const QModelIndex &index, int role) const
     switch (role)
     {
         case NameDisplayRole:       return m_wallets[index.row()]->getName();
-        case BalanceDisplayRole:    return m_wallets[index.row()]->getBalance();
+//        case BalanceDisplayRole:    return m_wallets[index.row()]->getBalance();
         case AddressDisplayRole:    return m_wallets[index.row()]->getAddress();
         case IconDisplayRole:       return m_wallets[index.row()]->getIcon();
         case NetworksDisplayRole:   return m_wallets[index.row()]->getNetworks();
@@ -131,7 +131,7 @@ QHash<int, QByteArray> DapWalletModel::roleNames() const
     static const QHash<int, QByteArray> roles
     {
         { NameDisplayRole,      "name"       },
-        { BalanceDisplayRole,   "balance"    },
+//        { BalanceDisplayRole,   "balance"    },
         { AddressDisplayRole,   "address"    },
         { IconDisplayRole,      "iconPath"   },
         { NetworksDisplayRole,  "networks"   },
