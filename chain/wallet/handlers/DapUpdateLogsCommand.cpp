@@ -25,6 +25,7 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
 
         connect(m_watcherLogFile, &QFileSystemWatcher::fileChanged, this, [&]
         {
+            QThread::msleep(5000);
             if(m_isNoifyClient)
             {
                 readLogFile();
