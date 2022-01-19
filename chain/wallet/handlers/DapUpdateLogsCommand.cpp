@@ -26,7 +26,7 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
 
         connect(m_watcherLogFile, &QFileSystemWatcher::fileChanged, this, [&]
         {
-            u_int64_t currentTime = QDateTime::currentSecsSinceEpoch();
+            uint64_t currentTime = QDateTime::currentSecsSinceEpoch();
 
             if((currentTime - m_saveTime) >= 5)
             {

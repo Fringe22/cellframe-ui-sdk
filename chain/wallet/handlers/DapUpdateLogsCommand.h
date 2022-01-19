@@ -25,7 +25,7 @@ class DapUpdateLogsCommand : public DapAbstractCommand
 
     bool m_isNoifyClient {false};
 
-    u_int64_t m_saveTime;
+    uint64_t m_saveTime;
 
 public:
     /// Overloaded constructor.
