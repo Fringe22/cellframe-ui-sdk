@@ -4,7 +4,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
-#include <QThread>
+#include <QDateTime>
 
 #include "DapAbstractCommand.h"
 
@@ -24,6 +24,8 @@ class DapUpdateLogsCommand : public DapAbstractCommand
     QFileSystemWatcher *m_watcherLogFile {nullptr};
 
     bool m_isNoifyClient {false};
+
+    u_int64_t m_saveTime;
 
 public:
     /// Overloaded constructor.

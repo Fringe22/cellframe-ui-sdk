@@ -439,6 +439,12 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
     parseDir(CellframeNodeConfig::instance()->getDefaultCADir(), DapCertificateType::DefaultDir );
     parseDir(CellframeNodeConfig::instance()->getShareCADir(), DapCertificateType::ShareDir );
 
+    for(int i = 0; i < result.count(); i++)
+    {
+        QJsonObject obj = result.at(i).toObject();
+        qDebug()<<obj.value("fileName");
+    }
+
 
     return result;
 }

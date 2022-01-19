@@ -17,6 +17,7 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
         QFileInfo fileInfo(m_csLogFile);
         m_watcherLogFile->addPath(m_csLogFile);
         m_watcherLogFile->addPath(fileInfo.absolutePath());
+        m_saveTime = QDateTime::currentSecsSinceEpoch();
 
         if (!(m_watcherLogFile->addPath(m_csLogFile) || fileInfo.exists()))
         {
@@ -25,15 +26,20 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
 
         connect(m_watcherLogFile, &QFileSystemWatcher::fileChanged, this, [&]
         {
-            QThread::msleep(5000);
-            if(m_isNoifyClient)
+            u_int64_t currentTime = QDateTime::currentSecsSinceEpoch();
+
+            if((currentTime - m_saveTime) >= 5)
             {
-                readLogFile();
-                notifyToClient(m_bufLog);
-            }
-            if(!m_watcherLogFile->files().contains(m_csLogFile))
-            {
-                m_watcherLogFile->addPath(m_csLogFile);
+                if(m_isNoifyClient)
+                {
+                    readLogFile();
+                    notifyToClient(m_bufLog);
+                }
+                if(!m_watcherLogFile->files().contains(m_csLogFile))
+                {
+                    m_watcherLogFile->addPath(m_csLogFile);
+                }
+                m_saveTime = currentTime;
             }
         });
         // Signal-slot connection restoring control over the log file of the node
