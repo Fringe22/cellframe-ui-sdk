@@ -417,6 +417,14 @@ void ChChainNetSrvVpn::saveCurrentServer(const DapServerInfoList &nodelist)
     }
 }
 
+void ChChainNetSrvVpn::saveCurrentServerFromAdress(const DapServerInfoList &nodelist, const QString &a_adress)
+{
+    for(auto server : nodelist) {
+        if (server.address == a_adress && server.name != "Auto")
+            m_currentServer = server;
+    }
+}
+
 #ifdef ANDROID
 extern "C" JNIEXPORT void JNICALL Java_com_KelVPN_KelVPNService_startWorker(JNIEnv *env, jobject instance, jint socket) {
 
