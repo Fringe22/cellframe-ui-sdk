@@ -1,15 +1,20 @@
 #include <QtDebug>
 #include "DapGetWalletsInfoCommand.h"
 
+#include "dapconfigreader.h"
+
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapGetWalletsInfoCommand::DapGetWalletsInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath),
+      reading_chains(false)
 {
+    DapConfigReader configReader;
 
+    reading_chains = configReader.getItemBool("general", "reading_chains", false);
 }
 
 /// Send a response to the client.
@@ -40,48 +45,98 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     QMap<QString, QStringList> chains;
 
     QProcess processN;
-    QString command = QString("%1 net list chains").arg(m_sCliPath);
+    QString command;
+    if (reading_chains)
+        command = QString("%1 net list chains").arg(m_sCliPath);
+    else
+        command = QString("%1 net list").arg(m_sCliPath);
+
     qInfo() << "command:" << command;
     processN.start(command);
     processN.waitForFinished(-1);
     QString result = QString::fromLatin1(processN.readAll());
     qInfo() << "result:" << result;
-    result.remove(' ');
-    result.remove('\r');
-    result.remove("Networks:");
-    result.remove(':');
-    QStringList list;
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-    {
-        list = result.split("\n", QString::SkipEmptyParts);
-    }
-    qDebug() << "Result list" << list;
-    for (QString str: list)
-    {
-        if (str.at(0) == '\t')
-            str.remove(0, 1);
 
-        // network name
-        if (str.at(0) != '\t')
+    if (reading_chains)
+    {
+        result.remove(' ');
+        result.remove('\r');
+        result.remove("Networks:");
+        result.remove(':');
+
+        QStringList list;
+
+
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
         {
-            netlist.append(str);
-            qDebug() << "network name" << str;
+            list = result.split("\n", QString::SkipEmptyParts);
         }
-        // chain name
-        else
+
+        qDebug() << "Result list" << list;
+
+        for (QString str: list)
         {
-            str.remove(0, 1);
+            if (str.at(0) == '\t')
+                str.remove(0, 1);
 
-            if (netlist.isEmpty())
-                continue;
-
-            qDebug() << "chain name" << str;
-
-            if (chains.contains(netlist.last()))
-                chains[netlist.last()].append(str);
+            // network name
+            if (str.at(0) != '\t')
+            {
+                netlist.append(str);
+                qDebug() << "network name" << str;
+            }
+            // chain name
             else
-                chains[netlist.last()] = QStringList(str);
+            {
+                str.remove(0, 1);
+
+                if (netlist.isEmpty())
+                    continue;
+
+                qDebug() << "chain name" << str;
+
+                if (chains.contains(netlist.last()))
+                    chains[netlist.last()].append(str);
+                else
+                    chains[netlist.last()] = QStringList(str);
+            }
         }
+    }
+    else
+    {
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+
+        QStringList list;
+
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            list = result.split('\n', QString::SkipEmptyParts);
+        }
+
+        QStringList outList;
+
+        for (QString net : list)
+        {
+            netlist.append(net);
+
+
+            outList.append("[net]");
+            outList.append(net);
+
+            outList.append("[chain]");
+
+            if (net == "subzero")
+                chains[netlist.last()] = QStringList("support");
+            else if(net == "kelvin-testnet")
+                chains[netlist.last()] = QStringList("plasma");
+            else
+                chains[netlist.last()] = QStringList("zero");
+        }
+
+        list = outList;
     }
 
     qDebug() << "netlist" << netlist;
@@ -157,21 +212,26 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
                     DapWalletToken *token = new DapWalletToken();
                     token->setName(match.captured(3));
-                    token->setBalance(match.captured(1).toDouble());
-                    token->setEmission(match.captured(2).toULongLong());
+                    token->setFullBalance(match.captured(1));
+                    token->setDatoshi(match.captured(2));
+//                    token->setBalance(match.captured(1).toDouble());
+//                    token->setEmission(match.captured(2).toULongLong());
                     token->setNetwork(net);
+
+                    QString balanceWithoutZeros = match.captured(1);
+                    while (balanceWithoutZeros.back() == '0')
+                        balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
+                    if (balanceWithoutZeros.back() == '.')
+                        balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
+
+                    token->setBalanceWithoutZeros(balanceWithoutZeros);
+
+                    qDebug() << "FullBalance" << token->getFullBalance()
+                        << "BalanceWithoutZeros" << token->getBalanceWithoutZeros()
+                        << "Datoshi" << token->getDatoshi();
 
                     wallet.addToken(token);
                 }
-
-                /*
-                    token = new DapWalletToken();
-                    token->setName(regex.cap(7).trimmed());
-                    token->setBalance(regex.cap(5).toDouble());
-                    QString str = regex.cap(6);
-                    token->setEmission(regex.cap(8).toULongLong());
-                    token->setNetwork(net);
-                    wallet.addToken(token);*/
             }
 
         }

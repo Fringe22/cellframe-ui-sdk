@@ -26,11 +26,24 @@ Item
         id:dapFontsObjects
 
 
+        property font dapFontQuicksandBold12:                  Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[0].name,
+                                                                        bold: true,
+                                                                        italic: false,
+                                                                        pixelSize: 12 * dapFactor
+                                                                    })
         property font dapFontQuicksandBold14:                  Qt.font({
                                                                         family: dapFonts.dapProjectFonts[0].name,
                                                                         bold: true,
                                                                         italic: false,
                                                                         pixelSize: 14 * dapFactor
+                                                                    })
+
+        property font dapFontQuicksandBold15:                  Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[0].name,
+                                                                        bold: true,
+                                                                        italic: false,
+                                                                        pixelSize: 15 * dapFactor
                                                                     })
 
         ///@details dapFontQuicksandLight10 Font of Quicksand font family (light, 10pt)
@@ -103,12 +116,26 @@ Item
                                                                         pixelSize: 12 * dapFactor
                                                                     })
 
+        property font dapFontQuicksandMedium13:                Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[2].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 13 * dapFactor
+                                                                    })
+
 
         property font dapFontQuicksandMedium14:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
                                                                         bold: false,
                                                                         italic: false,
                                                                         pixelSize: 14 * dapFactor
+                                                                    })
+
+        property font dapFontQuicksandMedium15:                Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[2].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 15 * dapFactor
                                                                     })
 
 
@@ -127,6 +154,13 @@ Item
                                                                         pixelSize: 18 * dapFactor
                                                                     })
 
+        property font dapFontQuicksandMedium20:                Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[2].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 20 * dapFactor
+                                                                    })
+
 
         property font dapFontQuicksandMedium26:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
@@ -141,6 +175,13 @@ Item
                                                                         bold: false,
                                                                         italic: false,
                                                                         pixelSize: 27 * dapFactor
+                                                                    })
+
+        property font dapFontQuicksandMedium28:                Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[2].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 28 * dapFactor
                                                                     })
 
         property font dapFontQuicksandMediumBold16:            Qt.font({
@@ -179,6 +220,13 @@ Item
                                                                         bold: false,
                                                                         italic: false,
                                                                         pixelSize: 14 * dapFactor
+                                                                    })
+
+        property font dapFontQuicksandRegular15:               Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[3].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 15 * dapFactor
                                                                     })
 
         property font dapFontQuicksandRegular16:               Qt.font({

@@ -439,6 +439,23 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
     parseDir(CellframeNodeConfig::instance()->getDefaultCADir(), DapCertificateType::DefaultDir );
     parseDir(CellframeNodeConfig::instance()->getShareCADir(), DapCertificateType::ShareDir );
 
+    for(int i = 0; i < result.count(); i++)
+    {
+        for(int j = 0; j < result.count(); j++)
+        {
+            if(result.at(i).toObject().value("fileName").toString() == result.at(j).toObject().value("fileName").toString() &&
+               result.at(i).toObject().value("dirType").toInt() != result.at(j).toObject().value("dirType").toInt())
+            {
+                if(result.at(i).toObject().value("dirType").toInt())
+                    result.removeAt(i);
+                else
+                    result.removeAt(j);
+                i--;
+                j--;
+            }
+        }
+    }
+
 
     return result;
 }

@@ -18,7 +18,6 @@ DapWallet::DapWallet(const QString &a_name, QObject *parent)
 DapWallet::DapWallet(const DapWallet &aWallet)
     : m_balanceModel(new DapWalletBalanceModel(this))
     , m_sName(aWallet.m_sName)
-    , m_dBalance(aWallet.m_dBalance)
     , m_sIcon(aWallet.m_sIcon)
     , m_sAddress(aWallet.m_sAddress)
     , m_aNetworks(aWallet.m_aNetworks)
@@ -31,7 +30,6 @@ DapWallet::DapWallet(const DapWallet &aWallet)
 DapWallet &DapWallet::operator=(const DapWallet &aWallet)
 {
     m_sName = aWallet.m_sName;
-    m_dBalance = aWallet.m_dBalance;
     m_sIcon = aWallet.m_sIcon;
     m_sAddress = aWallet.m_sAddress;
     m_aNetworks = aWallet.m_aNetworks;
@@ -52,18 +50,6 @@ void DapWallet::setName(const QString &asName)
     m_sName = asName;
 
     emit nameChanged(m_sName);
-}
-
-double DapWallet::getBalance() const
-{
-    return m_dBalance;
-}
-
-void DapWallet::setBalance(const double& adBalance)
-{
-    m_dBalance = adBalance;
-
-    emit balanceChanged(m_dBalance);
 }
 
 QString DapWallet::getIcon() const
@@ -223,7 +209,6 @@ QDataStream& operator << (QDataStream& aOut, const DapWallet& aWallet)
     }
 
      aOut   << aWallet.m_sName
-            << aWallet.m_dBalance
             << aWallet.m_sIcon
             << aWallet.m_sAddress
             << aWallet.m_aNetworks
@@ -238,9 +223,7 @@ QDataStream& operator >> (QDataStream& aIn, DapWallet& aWallet)
 {
     QList<DapWalletToken> tokens;
 
-        aIn >> aWallet.m_sName;
-        aIn.setFloatingPointPrecision(QDataStream::DoublePrecision);
-        aIn >> aWallet.m_dBalance
+        aIn >> aWallet.m_sName
             >> aWallet.m_sIcon
             >> aWallet.m_sAddress
             >> aWallet.m_aNetworks

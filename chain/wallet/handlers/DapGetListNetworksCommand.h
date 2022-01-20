@@ -4,6 +4,7 @@
 #include <QProcess>
 
 #include "DapAbstractCommand.h"
+#include "DapNetwork.h"
 
 class DapGetListNetworksCommand : public DapAbstractCommand
 {
@@ -25,6 +26,9 @@ public slots:
                              const QVariant &arg5 = QVariant(), const QVariant &arg6 = QVariant(),
                              const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
                              const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
+
+private:
+    bool reading_chains;
 };
 
 #endif // DAPGETLISTNETWORKSCOMMAND_H
