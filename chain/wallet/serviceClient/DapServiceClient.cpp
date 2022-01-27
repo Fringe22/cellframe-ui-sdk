@@ -136,8 +136,13 @@ void DapServiceClient::connectToService()
 {
     if(m_pClientSocket->state() == QAbstractSocket::ConnectedState)
         return;
+#ifdef ANDROID
+    qInfo() << "Connecting to service...";
+    m_pClientSocket->connectToHost(QHostAddress::LocalHost, 22150);
+#else
     qInfo() << "with parametr: " << DAP_BRAND;
     m_pClientSocket->connectToServer(DAP_BRAND);
+#endif
 }
 
 /// Handle service outage.

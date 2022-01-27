@@ -4,8 +4,6 @@
 #include <QObject>
 #include <QTimer>
 //#include <QMessageBox>
-#include <QLocalSocket>
-#include <QLocalServer>
 
 #if defined(Q_OS_LINUX)
 #include "DapServiceClientNativeLinux.h"
@@ -18,9 +16,19 @@ typedef class DapServiceClientNativeWin DapServiceClientNative;
 typedef class DapServiceClientNativeMacOS DapServiceClientNative;
 #endif
 
+#ifdef Q_OS_ANDROID
+#include <QTcpSocket>
+#include <QTcpServer>
+typedef QTcpSocket DapUiSocket;
+typedef QTcpServer DapUiServer;
+typedef QTcpSocket::SocketError DapUiSocketError;
+#else
+#include <QLocalSocket>
+#include <QLocalServer>
 typedef QLocalSocket DapUiSocket;
 typedef QLocalServer DapUiServer;
 typedef QLocalSocket::LocalSocketError DapUiSocketError;
+#endif
 
 class DapServiceClient : public QObject, public DapServiceClientNative
 {
