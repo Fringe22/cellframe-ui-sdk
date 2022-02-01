@@ -72,7 +72,7 @@ void DapServiceClient::handleSocketError(DapUiSocketError aSocketEror)
 /// Reconnect service.
 void DapServiceClient::reconnectToService()
 {
-    ++m_launchAttemptCounter;
+/*    ++m_launchAttemptCounter;
     DapServiceError resultInit = DapServiceError::NO_ERRORS;
     if(m_launchAttemptCounter == NUMBER_LAUNCH_ATTEMPTS)
     {
@@ -87,7 +87,7 @@ void DapServiceClient::reconnectToService()
     if(resultInit == DapServiceError::NO_ERRORS)
     {
         connectToService();
-    }
+    }*/
 }
 
 /// Initiate the service monitor.
