@@ -426,8 +426,11 @@ void ChChainNetSrvVpn::saveCurrentServerFromAdress(const DapServerInfoList &node
 }
 
 #ifdef ANDROID
-extern "C" JNIEXPORT void JNICALL Java_com_KelVPN_KelVPNService_startWorker(JNIEnv *env, jobject instance, jint socket) {
+#define JAVA_MANGLE_BRAND1(b) Java_com_##b##_##b##Service_startWorker
+#define JAVA_MANGLE_BRAND(b) JAVA_MANGLE_BRAND1(b)
+#define Java_startWorker JAVA_MANGLE_BRAND(BRAND_LITERAL)
 
+extern "C" JNIEXPORT void JNICALL Java_startWorker(JNIEnv *env, jobject instance, jint socket) {
     if (socket > 0) {
         ChChainNetSrvVpn::instance()->workerStart(socket);
     } else {
