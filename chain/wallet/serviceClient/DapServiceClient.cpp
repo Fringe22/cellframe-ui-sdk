@@ -13,7 +13,7 @@ DapServiceClient::DapServiceClient(const QString& asServiceName, QObject *apPare
     // Signal-slot connection transmitting a signal to disconnect from the service
     connect(m_pClientSocket,SIGNAL(disconnected()), this, SLOT(disconnectFromService()));
     // Signal-slot connection that reconnects to the service
-    //connect(&m_reconnectTimer, SIGNAL(timeout()), this, SLOT(reconnectToService()));
+    connect(&m_reconnectTimer, SIGNAL(timeout()), this, SLOT(reconnectToService()));
 }
 
 /// Get a socket pointer.
