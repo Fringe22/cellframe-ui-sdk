@@ -28,7 +28,15 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &arg1, const QVaria
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    QFile saveDapLog(arg1.toString());
+    QString path = arg1.toString();
+
+#ifdef Q_OS_WIN
+    path.remove(0,1);
+#endif
+
+    QFile saveDapLog(path);
+    qDebug()<<arg1.toString();
+
     if (!saveDapLog.open(QIODevice::WriteOnly | QIODevice::Text))
     {
         qCritical("The file does not write.");
