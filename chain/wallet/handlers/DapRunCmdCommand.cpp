@@ -39,7 +39,7 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &arg1, const QVariant 
     qInfo() << "result:" << result;
 
 
-    if(arg2.toBool())
+    if(arg2.toString() == "isConsole")
     {
         if(result.length() > 8000)
         {
