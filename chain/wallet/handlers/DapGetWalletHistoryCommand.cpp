@@ -58,6 +58,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
             event.setName(match.captured(6));
             event.setWallet(arg4.toString());
             event.setNetwork(arg1.toString());
+            event.setHash("0x000"); //TODO
             event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
 
             QString amountWithoutZeros = match.captured(5);
