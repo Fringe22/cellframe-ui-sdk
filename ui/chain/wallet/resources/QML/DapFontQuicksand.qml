@@ -221,6 +221,13 @@ Item
                                                                         pixelSize: 12 * dapFactor
                                                                     })
 
+        property font dapFontQuicksandRegular13:               Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[3].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 13 * dapFactor
+                                                                    })
+
 
         property font dapFontQuicksandRegular14:               Qt.font({
                                                                         family: dapFonts.dapProjectFonts[3].name,
