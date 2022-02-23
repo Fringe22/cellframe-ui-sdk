@@ -131,8 +131,11 @@ void ChChainNetSrv::onPktIn(DapChannelPacket* a_pkt)
             if(!err)
                 m_txBack = l_tx_hash;
             emit sigSendTxHash(m_txBack.value().raw); */
-            if (strlen((const char*)l_success->custom_data) > 1)
+            if (strlen((const char*)l_success->custom_data) == DAP_CHAIN_HASH_FAST_STR_SIZE - 1) {
+                qDebug() << "Tx out:" << (const char*)l_success->custom_data;
+                emit sigSaveTxOutHash(QString::fromUtf8((const char*)l_success->custom_data));
                 emit sigSendTxHash(QString::fromUtf8((const char*)l_success->custom_data));
+            }
              else {
                 qDebug() << "No cashback";
             }
@@ -165,7 +168,7 @@ void ChChainNetSrv::sendRequest(Chain::NetId a_netId,// Network id wheither to r
     l_request->hdr.tx_cond  = a_txCond.value();
     l_request->hdr.srv_uid  = a_srvUid;
     strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
-    qDebug() << "2791: Service req: net_id = " << a_netId.value().uint64 << "tx_cond = " << a_txCond.value().raw;
+    qDebug() << "Requesting for service: net_id = " << a_netId.value().uint64 << "tx_cond = " << a_txCond.value().raw;
     sendPacket( get_id(),ChChainNetSrvPktType::REQUEST,l_request,sizeof(*l_request));
     qInfo() << "Sent request for service " << a_srvUid.toString();
 }

@@ -216,11 +216,11 @@ namespace Dap {
             void sigReceiptToSign(Chain::Receipt * receipt );
             void sigProvideSuccess (Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId );
             void sigProvideError(Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId,quint32 a_errorCode);
+            void sigSaveTxOutHash(const QString &tx);
             void sigSendTxHash(const QString &tx);
             void sigNotifyStopped(); // Service stopped
         public slots:
             void onPktIn(DapChannelPacket* a_pkt) override;
-
             void sendReceipt(Chain::Receipt * receipt );
             void sendRequest(Chain::NetId a_netId,// Network id wheither to request
                 Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
