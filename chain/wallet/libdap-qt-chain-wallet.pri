@@ -131,7 +131,7 @@ SOURCES += \
     $$PWD/DapHelper.cpp \
     $$PWD/DapSettings.cpp
 
-unix: !mac: !android {
+unix: !mac{
     HEADERS += $$PWD/serviceClient/DapServiceClientNativeLinux.h
     SOURCES += $$PWD/serviceClient/DapServiceClientNativeLinux.cpp
 }
