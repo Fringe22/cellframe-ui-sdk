@@ -27,6 +27,8 @@ class DapWalletHistoryEvent : public QObject
 
     qint64 m_SecsSinceEpoch;
 
+    QString m_sTxHash;
+
 public:
     explicit DapWalletHistoryEvent(QObject *parent = nullptr);
     DapWalletHistoryEvent(const DapWalletHistoryEvent& aHistoryEvent);
@@ -41,6 +43,7 @@ public:
     Q_PROPERTY(QString Status MEMBER m_sName READ getStatus WRITE setStatus NOTIFY statusChanged)
     Q_PROPERTY(QString Date MEMBER m_sDate READ getDate WRITE setDate NOTIFY dateChanged)
     Q_PROPERTY(qint64 SecsSinceEpoch MEMBER m_SecsSinceEpoch READ getSecsSinceEpoch WRITE setSecsSinceEpoch NOTIFY secsSinceEpochChanged)
+    Q_PROPERTY(QString Hash MEMBER m_sTxHash READ getHash WRITE setHash NOTIFY hashChanged)
 
     friend QDataStream& operator << (QDataStream& aOut, const DapWalletHistoryEvent& aHistoryEvent);
     friend QDataStream& operator >> (QDataStream& aOut, DapWalletHistoryEvent& aHistoryEvent);
@@ -54,6 +57,7 @@ signals:
     void statusChanged(const QString& asStatus);
     void dateChanged(const QString& asDate);
     void secsSinceEpochChanged(qint64 aSecsSinceEpoch);
+    void hashChanged(const QString& asHash);
 
 public slots:
     QString getWallet() const;
@@ -72,6 +76,8 @@ public slots:
     void setDate(const QString &sDate);
     qint64 getSecsSinceEpoch() const;
     void setSecsSinceEpoch(qint64 iSecsSinceEpoch);
+    QString getHash() const;
+    void setHash(const QString &sHash);
 };
 
 #endif // DAPWALLETHISTORYEVENT_H
