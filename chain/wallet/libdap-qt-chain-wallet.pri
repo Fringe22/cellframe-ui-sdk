@@ -3,14 +3,11 @@ QT += core
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
 
-
 include (dapRPCProtocol/DapRPCProtocol.pri)
 
 win32{
     QMAKE_CXXFLAGS +=  -mno-ms-bitfields
 }
-
-DISTFILES +=
 
 HEADERS += \
     $$PWD/CellframeNodeConfig.h \
@@ -68,9 +65,6 @@ HEADERS += \
     $$PWD/models/VpnOrdersModel.h \
     $$PWD/serviceClient/DapServiceClient.h \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.h \
-    $$PWD/serviceClient/DapServiceClientNativeLinux.h \
-    $$PWD/serviceClient/DapServiceClientNativeMacOS.h \
-    $$PWD/serviceClient/DapServiceClientNativeWin.h \
     $$PWD/DapErrors.h \
     $$PWD/handlers/DapGetTransactionsHistoryCommand.h \
     $$PWD/DapNetworksList.h \
@@ -131,14 +125,23 @@ SOURCES += \
     $$PWD/models/VpnOrdersModel.cpp \
     $$PWD/serviceClient/DapServiceClient.cpp \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.cpp \
-    $$PWD/serviceClient/DapServiceClientNativeLinux.cpp \
-    $$PWD/serviceClient/DapServiceClientNativeMacOS.cpp \
-    $$PWD/serviceClient/DapServiceClientNativeWin.cpp \
     $$PWD/DapErrors.cpp \
     $$PWD/handlers/DapGetTransactionsHistoryCommand.cpp \
     $$PWD/DapNetworksList.cpp \
     $$PWD/DapHelper.cpp \
     $$PWD/DapSettings.cpp
 
+unix: !mac: !android {
+    HEADERS += $$PWD/serviceClient/DapServiceClientNativeLinux.h
+    SOURCES += $$PWD/serviceClient/DapServiceClientNativeLinux.cpp
+}
 
+mac {
+    HEADERS += $$PWD/serviceClient/DapServiceClientNativeMacOS.h
+    SOURCES += $$PWD/serviceClient/DapServiceClientNativeMacOS.cpp
+}
 
+win32 {
+    HEADERS += $$PWD/serviceClient/DapServiceClientNativeWin.h
+    SOURCES += $$PWD/serviceClient/DapServiceClientNativeWin.cpp
+}
