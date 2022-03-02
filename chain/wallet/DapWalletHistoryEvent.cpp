@@ -13,7 +13,8 @@ DapWalletHistoryEvent::DapWalletHistoryEvent(const DapWalletHistoryEvent &aHisto
       m_sDatoshi(aHistoryEvent.m_sDatoshi),
       m_sStatus(aHistoryEvent.m_sStatus),
       m_sDate(aHistoryEvent.m_sDate),
-      m_SecsSinceEpoch(aHistoryEvent.m_SecsSinceEpoch)
+      m_SecsSinceEpoch(aHistoryEvent.m_SecsSinceEpoch),
+      m_sTxHash(aHistoryEvent.m_sTxHash)
 {
 
 }
@@ -28,6 +29,7 @@ DapWalletHistoryEvent &DapWalletHistoryEvent::operator=(const DapWalletHistoryEv
     m_sStatus = aHistoryEvent.m_sStatus;
     m_sDate = aHistoryEvent.m_sDate;
     m_SecsSinceEpoch = aHistoryEvent.m_SecsSinceEpoch;
+    m_sTxHash = aHistoryEvent.m_sTxHash;
     return (*this);
 }
 
@@ -40,7 +42,8 @@ bool DapWalletHistoryEvent::operator==(const DapWalletHistoryEvent &aHistoryEven
             && (m_sDatoshi == aHistoryEvent.m_sDatoshi)
             && (m_sStatus == aHistoryEvent.m_sStatus)
             && (m_sDate == aHistoryEvent.m_sDate)
-            && (m_SecsSinceEpoch == aHistoryEvent.m_SecsSinceEpoch);
+            && (m_SecsSinceEpoch == aHistoryEvent.m_SecsSinceEpoch)
+            && (m_sTxHash == aHistoryEvent.m_sTxHash);
 }
 
 QString DapWalletHistoryEvent::getWallet() const
@@ -140,6 +143,19 @@ void DapWalletHistoryEvent::setSecsSinceEpoch(qint64 iSecsSinceEpoch)
     emit secsSinceEpochChanged(m_SecsSinceEpoch);
 }
 
+QString DapWalletHistoryEvent::getHash() const
+{
+    return m_sTxHash;
+}
+
+void DapWalletHistoryEvent::setHash(const QString &sHash)
+{
+    m_sTxHash = sHash;
+
+    emit dateChanged(m_sTxHash);
+}
+
+
 QDataStream& operator << (QDataStream& aOut, const DapWalletHistoryEvent& aHistoryEvent)
 {
     aOut << aHistoryEvent.m_sWallet
@@ -149,7 +165,8 @@ QDataStream& operator << (QDataStream& aOut, const DapWalletHistoryEvent& aHisto
          << aHistoryEvent.m_sDatoshi
          << aHistoryEvent.m_sStatus
          << aHistoryEvent.m_sDate
-         << aHistoryEvent.m_SecsSinceEpoch;
+         << aHistoryEvent.m_SecsSinceEpoch
+         << aHistoryEvent.m_sTxHash;
     return aOut;
 }
 
@@ -162,6 +179,7 @@ QDataStream& operator >> (QDataStream& aOut, DapWalletHistoryEvent& aHistoryEven
          >> aHistoryEvent.m_sDatoshi
          >> aHistoryEvent.m_sStatus
          >> aHistoryEvent.m_sDate
-         >> aHistoryEvent.m_SecsSinceEpoch;
+         >> aHistoryEvent.m_SecsSinceEpoch
+         >> aHistoryEvent.m_sTxHash;
     return aOut;
 }

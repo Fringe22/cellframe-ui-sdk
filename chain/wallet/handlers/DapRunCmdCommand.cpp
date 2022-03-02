@@ -30,7 +30,6 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &arg1, const QVariant 
     Q_UNUSED(arg10)
 
     qDebug() << "DapRunCmdCommand::respondToClient";
-
     QProcess process;
     QString command = QString("%1 %2").arg(m_sCliPath).arg(arg1.toString());
     qInfo() << "command:" << command;
@@ -38,9 +37,22 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &arg1, const QVariant 
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
     qInfo() << "result:" << result;
+
+
+    if(arg2.toString() == "isConsole")
+    {
+        if(result.length() > 8000)
+        {
+            int deleteLen = result.length() - 8000;
+            result.remove(0,deleteLen);
+        }
+    }
+
     QJsonArray response;
     response.append(QJsonValue(arg1.toString()));
     response.append(QJsonValue(result));
+
+
 
     return response;
 }
