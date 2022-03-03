@@ -11,6 +11,8 @@ public:
     DapConfigReader();
 
     bool getItemBool(const char * a_section_path, const char * a_item_name, bool a_default);
+    QString getItemString(const char * a_section_path, const char * a_item_name,  const char * a_default);
+    int getItemInt(const char * a_section_path, const char * a_item_name, int a_default);
 
 private:
     QString getConfigPath();
