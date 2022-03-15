@@ -32,6 +32,24 @@ bool DapConfigReader::getItemBool(const char *a_section_path, const char *a_item
         return a_default;
 }
 
+QString DapConfigReader::getItemString(const char *a_section_path, const char *a_item_name, const char * a_default)
+{
+    if (config != NULL)
+        return QString::fromLatin1(dap_config_get_item_str_default(
+                    config, a_section_path, a_item_name, a_default));
+    else
+        return a_default;
+}
+
+int DapConfigReader::getItemInt(const char *a_section_path, const char *a_item_name, int a_default)
+{
+    if (config != NULL)
+        return dap_config_get_item_int32_default(
+                    config, a_section_path, a_item_name, a_default);
+    else
+        return a_default;
+}
+
 QString DapConfigReader::getConfigPath()
 {
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
