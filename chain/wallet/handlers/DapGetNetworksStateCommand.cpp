@@ -83,7 +83,6 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
     QByteArray datas;
     QDataStream out(&datas, QIODevice::WriteOnly);
     out << networks;
-
     return QJsonValue::fromVariant(datas.toHex());
 }
 
