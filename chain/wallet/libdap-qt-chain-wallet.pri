@@ -52,6 +52,7 @@ HEADERS += \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
     $$PWD/handlers/DapNetworkSyncCommand.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
+    $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
@@ -112,6 +113,7 @@ SOURCES += \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
     $$PWD/handlers/DapNetworkSyncCommand.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
+    $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
