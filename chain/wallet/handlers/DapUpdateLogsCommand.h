@@ -23,8 +23,6 @@ class DapUpdateLogsCommand : public DapAbstractCommand
     ///Monitors changes in the log file.
     QFileSystemWatcher *m_watcherLogFile {nullptr};
 
-    bool m_isNoifyClient {false};
-
     uint64_t m_saveTime;
 
 public:
