@@ -23,35 +23,6 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
         {
             qWarning() << "Node log file not found";
         }
-
-        connect(m_watcherLogFile, &QFileSystemWatcher::fileChanged, this, [&]
-        {
-            uint64_t currentTime = QDateTime::currentSecsSinceEpoch();
-
-            if((currentTime - m_saveTime) >= 5)
-            {
-                if(m_isNoifyClient)
-                {
-                    readLogFile();
-                    notifyToClient(m_bufLog);
-                }
-                if(!m_watcherLogFile->files().contains(m_csLogFile))
-                {
-                    m_watcherLogFile->addPath(m_csLogFile);
-                }
-                m_saveTime = currentTime;
-            }
-        });
-        // Signal-slot connection restoring control over the log file of the node
-        // if it is deleted during the operation of the service
-        connect(m_watcherLogFile, &QFileSystemWatcher::directoryChanged, this, [=]
-        {
-            qDebug() << "Log file directory changed";
-            if(!m_watcherLogFile->files().contains(m_csLogFile))
-            {
-                m_watcherLogFile->addPath(m_csLogFile);
-            }
-        });
     }
 }
 
@@ -73,19 +44,9 @@ void DapUpdateLogsCommand::notifedFromClient(const QVariant &arg1, const QVarian
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-
-
-    if(arg1.toString() == "start")
-    {
-        m_isNoifyClient = true;
-        m_bufferSize = arg2.toInt();
-        readLogFile();
-        notifyToClient(m_bufLog);
-    }
-    else if(arg1.toString() == "stop")
-    {
-        m_isNoifyClient = false;
-    }
+    m_bufferSize = arg1.toInt();
+    readLogFile();
+    notifyToClient(m_bufLog);
 }
 
 ///The slot reads logs to the buffer.
