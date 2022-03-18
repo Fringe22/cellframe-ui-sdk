@@ -7,23 +7,6 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
     : DapAbstractCommand(asServiceName, parent), m_csLogFile(asLogFile)
 {
     qInfo() << "Initialization of DapUpdateLogsCommand...";
-    DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
-
-    // Watcher is created only on the service side
-    if(server)
-    {
-        // Initialize the watcher for the log file of the node
-        m_watcherLogFile = new QFileSystemWatcher(this);
-        QFileInfo fileInfo(m_csLogFile);
-        m_watcherLogFile->addPath(m_csLogFile);
-        m_watcherLogFile->addPath(fileInfo.absolutePath());
-        m_saveTime = QDateTime::currentSecsSinceEpoch();
-
-        if (!(m_watcherLogFile->addPath(m_csLogFile) || fileInfo.exists()))
-        {
-            qWarning() << "Node log file not found";
-        }
-    }
 }
 
 /// Process the notification from the client on the service side.

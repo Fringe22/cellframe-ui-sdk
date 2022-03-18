@@ -21,7 +21,6 @@ class DapUpdateLogsCommand : public DapAbstractCommand
 
     const QString m_csLogFile;
     ///Monitors changes in the log file.
-    QFileSystemWatcher *m_watcherLogFile {nullptr};
 
     uint64_t m_saveTime;
 
