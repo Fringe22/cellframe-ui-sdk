@@ -84,7 +84,14 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
 
             QStringList splitPrice1 = m_price.captured(1).split("(");
             QStringList splitPrice2 = splitPrice1[1].split(")");
-            QString price_str =  splitPrice2[0];
+//            QString price_str =  splitPrice2[1]; // datoshi
+            QString price_str =  splitPrice1[0]; //full
+
+            //delete zeros
+            while (price_str.back() == '0')
+                price_str.remove(price_str.length()-1, 1);
+            if (price_str.back() == '.')
+                price_str.remove(price_str.length()-1, 1);
 
             QRegularExpression direction("direction:(.+)", QRegularExpression::MultilineOption);
             QRegularExpressionMatch m_direction = direction.match(orders_bytes);

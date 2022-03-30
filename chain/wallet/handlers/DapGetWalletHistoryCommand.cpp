@@ -66,15 +66,15 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
 
             QString amountWithoutZeros = match.captured(5);
 
-            if (amountWithoutZeros.length() <= 9)
+            if (amountWithoutZeros.length() <= 18)
             {
-                while (amountWithoutZeros.length() < 9)
+                while (amountWithoutZeros.length() < 18)
                     amountWithoutZeros.prepend('0');
                 amountWithoutZeros.prepend("0.");
             }
             else
             {
-                amountWithoutZeros.insert(amountWithoutZeros.length()-9, '.');
+                amountWithoutZeros.insert(amountWithoutZeros.length()-18, '.');
             }
 
             while (amountWithoutZeros.back() == '0')

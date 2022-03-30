@@ -56,7 +56,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
             if(!result.isEmpty())
             {
-                QRegularExpression regular("((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
+                QRegularExpression regular("\\w*\\s+\\w*((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
                 QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
                 while (matchItr.hasNext())
@@ -72,17 +72,21 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                     event.setNetwork(networkinfo.at(0));
                     event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
 
+                    QStringList s = match.capturedTexts();
+                    QString txHash = s[0].split(" ")[0].split("\n")[0];
+                    event.setHash(txHash);
+
                     QString amountWithoutZeros = match.captured(5);
 
-                    if (amountWithoutZeros.length() <= 9)
+                    if (amountWithoutZeros.length() <= 18)
                     {
-                        while (amountWithoutZeros.length() < 9)
+                        while (amountWithoutZeros.length() < 18)
                             amountWithoutZeros.prepend('0');
                         amountWithoutZeros.prepend("0.");
                     }
                     else
                     {
-                        amountWithoutZeros.insert(amountWithoutZeros.length()-9, '.');
+                        amountWithoutZeros.insert(amountWithoutZeros.length()-18, '.');
                     }
 
                     while (amountWithoutZeros.back() == '0')
