@@ -71,7 +71,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                     event.setStatus(match.captured(4) == "send" ? "Sent" : "Received");
                     event.setDatoshi(match.captured(5));
                     event.setName(match.captured(6));
-                    event.setWallet("");
+                    event.setWallet(arg2.toString());
                     event.setNetwork(networkinfo.at(0));
 //                    event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
                     event.setSecsSinceEpoch(date.toSecsSinceEpoch());
@@ -101,6 +101,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                     event.setAmountWithoutZeros(amountWithoutZeros);
 
                     qDebug() << "DapWalletHistoryEvent" << match.captured(1)
+                             << event.getWallet()
                              << event.getName() << event.getNetwork()
                              << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
                              << event.getDate() << event.getSecsSinceEpoch();
