@@ -48,9 +48,9 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
     QString reciever_address = arg4.toString();
     QString token = arg5.toString();
     QString value = arg6.toString();
-    QString cert = arg7.toString();
-    QString nodeAddress = arg8.toString();
-    QString commission = arg9.toString();
+//    QString cert = arg7.toString();
+//    QString nodeAddress = arg8.toString();
+    QString commission = arg7.toString();
 
 
     qDebug() << "arg1" << net
@@ -59,52 +59,54 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
              << "arg4" << reciever_address
              << "arg5" << token
              << "arg6" << value
-             << "arg7" << cert
-             << "arg8" << nodeAddress
+//             << "arg7" << cert
+//             << "arg8" << nodeAddress
              << "arg9" << commission;
 
-    //COND
-    QString commandCondCreate = QString("%1 tx_cond_create -net %2 -token %3 -wallet %4 "
-                              "-cert %5 -value %6 -unit mb -srv_uid 5").arg(m_sCliPath);
+//    //COND
+//    QString commandCondCreate = QString("%1 tx_cond_create -net %2 -token %3 -wallet %4 "
+//                              "-cert %5 -value %6 -unit mb -srv_uid 5").arg(m_sCliPath);
 
-    commandCondCreate = commandCondCreate.arg(net);
-    commandCondCreate = commandCondCreate.arg(token);
-    commandCondCreate = commandCondCreate.arg(wallet_name);
-    commandCondCreate = commandCondCreate.arg(cert.split(".")[0]);
-    commandCondCreate = commandCondCreate.arg(commission);
+//    commandCondCreate = commandCondCreate.arg(net);
+//    commandCondCreate = commandCondCreate.arg(token);
+//    commandCondCreate = commandCondCreate.arg(wallet_name);
+//    commandCondCreate = commandCondCreate.arg(cert.split(".")[0]);
+//    commandCondCreate = commandCondCreate.arg(commission);
 
-    qInfo() << "commandCondCreate:" << commandCondCreate;
+//    qInfo() << "commandCondCreate:" << commandCondCreate;
 
-    QProcess precess;
-    precess.start(commandCondCreate);
-    precess.waitForFinished(-1);
-    QString result = QString::fromLatin1(precess.readAll());
-    qDebug()<< result;
+//    QProcess precess;
+//    precess.start(commandCondCreate);
+//    precess.waitForFinished(-1);
+//    QString result = QString::fromLatin1(precess.readAll());
+//    qDebug()<< result;
 
-    QRegExp condHash("hash=0x(\\w+)");
-    condHash.indexIn(result, 0);
-    QString condHashString = condHash.cap(1);
+//    QRegExp condHash("hash=0x(\\w+)");
+//    condHash.indexIn(result, 0);
+//    QString condHashString = condHash.cap(1);
 
-    if(!condHashString.length()){
-        QJsonObject error;
-        error.insert(SUCCESS,false);
-        error.insert(ERROR_MESSAGE,DapErrors::Error::UNKNOWN_ERROR);
-        return error;
-    }
+//    if(!condHashString.length()){
+//        QJsonObject error;
+//        error.insert(SUCCESS,false);
+//        error.insert(ERROR_MESSAGE,DapErrors::Error::UNKNOWN_ERROR);
+//        return error;
+//    }
 
 
     //TX
     QString txCommand = QString("%1 tx_create -net %2 -chain %3 -from_wallet %4 "
-                              "-to_addr %5 -token %6 -value %7").arg(m_sCliPath);
+                              "-to_addr %5 -token %6 -value %7 -fee %8 ").arg(m_sCliPath);
     txCommand = txCommand.arg(net);
     txCommand = txCommand.arg(chain);
     txCommand = txCommand.arg(wallet_name);
     txCommand = txCommand.arg(reciever_address);
     txCommand = txCommand.arg(token);
     txCommand = txCommand.arg(value);
+    txCommand = txCommand.arg(commission);
 
     qInfo() << "txCommand:" << txCommand;
 
+    QProcess precess;
     precess.start(txCommand);
     precess.waitForFinished(-1);
     QString resultTx = QString::fromLatin1(precess.readAll());
@@ -112,7 +114,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 
     QRegExp txHash("tx_hash=0x(\\w+)");
     txHash.indexIn(resultTx, 0);
-    QString txHashString = txHash.cap(1);
+//    QString txHashString = txHash.cap(1);
 
     //Result return in QML form
     QJsonObject resultObj;
@@ -150,23 +152,23 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
         return resultObj;
     }
 
-    //ORDER
-    QString orderCreateCommand = QString("%1 net_srv -net %2 order create -direction buy -srv_uid 5 -price %3 -price_unit 0x00000001  -price_token %4"
-                                         "-node_addr %5 -tx_cond %6 -cert %7 -ext %8").arg(m_sCliPath);
-    orderCreateCommand = orderCreateCommand.arg(net);
-    orderCreateCommand = orderCreateCommand.arg(commission);
-    orderCreateCommand = orderCreateCommand.arg(token);
-    orderCreateCommand = orderCreateCommand.arg(nodeAddress);
-    orderCreateCommand = orderCreateCommand.arg(condHashString);
-    orderCreateCommand = orderCreateCommand.arg(cert.split(".")[0]);
-    orderCreateCommand = orderCreateCommand.arg(txHashString);
+//    //ORDER
+//    QString orderCreateCommand = QString("%1 net_srv -net %2 order create -direction buy -srv_uid 5 -price %3 -price_unit 0x00000001  -price_token %4"
+//                                         "-node_addr %5 -tx_cond %6 -cert %7 -ext %8").arg(m_sCliPath);
+//    orderCreateCommand = orderCreateCommand.arg(net);
+//    orderCreateCommand = orderCreateCommand.arg(commission);
+//    orderCreateCommand = orderCreateCommand.arg(token);
+//    orderCreateCommand = orderCreateCommand.arg(nodeAddress);
+//    orderCreateCommand = orderCreateCommand.arg(condHashString);
+//    orderCreateCommand = orderCreateCommand.arg(cert.split(".")[0]);
+//    orderCreateCommand = orderCreateCommand.arg(txHashString);
 
-    qInfo() << "orderCreateCommand:" << orderCreateCommand;
+//    qInfo() << "orderCreateCommand:" << orderCreateCommand;
 
-    precess.start(orderCreateCommand);
-    precess.waitForFinished(-1);
-    result = QString::fromLatin1(precess.readAll());
-    qDebug()<< result;
+//    precess.start(orderCreateCommand);
+//    precess.waitForFinished(-1);
+//    result = QString::fromLatin1(precess.readAll());
+//    qDebug()<< result;
 
     return resultObj;
 }
