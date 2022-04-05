@@ -59,39 +59,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
              << "arg4" << reciever_address
              << "arg5" << token
              << "arg6" << value
-//             << "arg7" << cert
-//             << "arg8" << nodeAddress
-             << "arg9" << commission;
-
-//    //COND
-//    QString commandCondCreate = QString("%1 tx_cond_create -net %2 -token %3 -wallet %4 "
-//                              "-cert %5 -value %6 -unit mb -srv_uid 5").arg(m_sCliPath);
-
-//    commandCondCreate = commandCondCreate.arg(net);
-//    commandCondCreate = commandCondCreate.arg(token);
-//    commandCondCreate = commandCondCreate.arg(wallet_name);
-//    commandCondCreate = commandCondCreate.arg(cert.split(".")[0]);
-//    commandCondCreate = commandCondCreate.arg(commission);
-
-//    qInfo() << "commandCondCreate:" << commandCondCreate;
-
-//    QProcess precess;
-//    precess.start(commandCondCreate);
-//    precess.waitForFinished(-1);
-//    QString result = QString::fromLatin1(precess.readAll());
-//    qDebug()<< result;
-
-//    QRegExp condHash("hash=0x(\\w+)");
-//    condHash.indexIn(result, 0);
-//    QString condHashString = condHash.cap(1);
-
-//    if(!condHashString.length()){
-//        QJsonObject error;
-//        error.insert(SUCCESS,false);
-//        error.insert(ERROR_MESSAGE,DapErrors::Error::UNKNOWN_ERROR);
-//        return error;
-//    }
-
+             << "arg7" << commission;
 
     //TX
     QString txCommand = QString("%1 tx_create -net %2 -chain %3 -from_wallet %4 "
@@ -114,7 +82,6 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 
     QRegExp txHash("tx_hash=0x(\\w+)");
     txHash.indexIn(resultTx, 0);
-//    QString txHashString = txHash.cap(1);
 
     //Result return in QML form
     QJsonObject resultObj;
@@ -148,27 +115,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
             resultObj.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
         else
              resultObj.insert(ERROR_MESSAGE,DapErrors::Error::UNKNOWN_ERROR);
-
-        return resultObj;
     }
-
-//    //ORDER
-//    QString orderCreateCommand = QString("%1 net_srv -net %2 order create -direction buy -srv_uid 5 -price %3 -price_unit 0x00000001  -price_token %4"
-//                                         "-node_addr %5 -tx_cond %6 -cert %7 -ext %8").arg(m_sCliPath);
-//    orderCreateCommand = orderCreateCommand.arg(net);
-//    orderCreateCommand = orderCreateCommand.arg(commission);
-//    orderCreateCommand = orderCreateCommand.arg(token);
-//    orderCreateCommand = orderCreateCommand.arg(nodeAddress);
-//    orderCreateCommand = orderCreateCommand.arg(condHashString);
-//    orderCreateCommand = orderCreateCommand.arg(cert.split(".")[0]);
-//    orderCreateCommand = orderCreateCommand.arg(txHashString);
-
-//    qInfo() << "orderCreateCommand:" << orderCreateCommand;
-
-//    precess.start(orderCreateCommand);
-//    precess.waitForFinished(-1);
-//    result = QString::fromLatin1(precess.readAll());
-//    qDebug()<< result;
 
     return resultObj;
 }
