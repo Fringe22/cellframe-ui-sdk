@@ -3,8 +3,8 @@ import "qrc:/"
 
 Item
 {
-    ///@details dapMainFontTheme ID of item with all project fonts.
-    property alias dapMainFontTheme: dapFontsObjects
+    ///@details dapFont ID of item with all project fonts.
+    property alias dapFont: dapFontsObjects
     ///@details dapFactor Scaling factor.
     property int dapFactor: 1
 
