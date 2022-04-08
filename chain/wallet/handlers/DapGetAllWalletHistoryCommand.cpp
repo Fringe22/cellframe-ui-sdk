@@ -56,33 +56,41 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
             if(!result.isEmpty())
             {
-                QRegularExpression regular("((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
+                QRegularExpression regular("\\w*\\s+\\w*((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
                 QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
                 while (matchItr.hasNext())
                 {
                     DapWalletHistoryEvent event;
                     QRegularExpressionMatch match = matchItr.next();
+
+                    QDateTime date = QDateTime::fromString(match.captured(1));
                     QLocale setLocale  = QLocale(QLocale::English, QLocale::UnitedStates);
-                    event.setDate(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toString("yyyy-MM-dd"));
+//                    event.setDate(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toString("yyyy-MM-dd"));
+                    event.setDate(date.toString("yyyy-MM-dd"));
                     event.setStatus(match.captured(4) == "send" ? "Sent" : "Received");
                     event.setDatoshi(match.captured(5));
                     event.setName(match.captured(6));
-                    event.setWallet("");
+                    event.setWallet(arg2.toString());
                     event.setNetwork(networkinfo.at(0));
-                    event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
+//                    event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
+                    event.setSecsSinceEpoch(date.toSecsSinceEpoch());
+
+                    QStringList s = match.capturedTexts();
+                    QString txHash = s[0].split(" ")[0].split("\n")[0];
+                    event.setHash(txHash);
 
                     QString amountWithoutZeros = match.captured(5);
 
-                    if (amountWithoutZeros.length() <= 9)
+                    if (amountWithoutZeros.length() <= 18)
                     {
-                        while (amountWithoutZeros.length() < 9)
+                        while (amountWithoutZeros.length() < 18)
                             amountWithoutZeros.prepend('0');
                         amountWithoutZeros.prepend("0.");
                     }
                     else
                     {
-                        amountWithoutZeros.insert(amountWithoutZeros.length()-9, '.');
+                        amountWithoutZeros.insert(amountWithoutZeros.length()-18, '.');
                     }
 
                     while (amountWithoutZeros.back() == '0')
@@ -93,6 +101,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                     event.setAmountWithoutZeros(amountWithoutZeros);
 
                     qDebug() << "DapWalletHistoryEvent" << match.captured(1)
+                             << event.getWallet()
                              << event.getName() << event.getNetwork()
                              << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
                              << event.getDate() << event.getSecsSinceEpoch();
