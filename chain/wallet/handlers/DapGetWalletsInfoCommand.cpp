@@ -224,6 +224,10 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
                     if (balanceWithoutZeros.back() == '.')
                         balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
 
+                    balanceWithoutZeros.remove( QRegExp("^[0]*") );
+                    if(balanceWithoutZeros.at(0) == '.')
+                        balanceWithoutZeros.insert(0,'0');
+
                     token->setBalanceWithoutZeros(balanceWithoutZeros);
 
                     qDebug() << "FullBalance" << token->getFullBalance()

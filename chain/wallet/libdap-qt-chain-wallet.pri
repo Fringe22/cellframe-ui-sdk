@@ -36,6 +36,7 @@ HEADERS += \
     $$PWD/handlers/DapCertificateManagerCommands.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
+    $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
     $$PWD/handlers/DapGetListOdersCommand.h \
@@ -97,6 +98,7 @@ SOURCES += \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
     $$PWD/handlers/DapExportLogCommand.cpp \
+    $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
     $$PWD/handlers/DapGetListOdersCommand.cpp \
