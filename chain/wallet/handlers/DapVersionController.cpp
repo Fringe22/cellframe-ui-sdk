@@ -1,0 +1,165 @@
+#include "DapVersionController.h"
+
+const QString DapVersionController::LAST_VERSION = "lastVersion";
+const QString DapVersionController::HAS_UPDATE = "hasUpdate";
+const QString DapVersionController::MESSAGE = "message";
+
+DapVersionController::DapVersionController(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
+{
+#ifdef Q_OS_WIN
+#define DOWNLOAD_PATH QString("%1/").arg(regGetUsrPath())
+#define SCRIPT_PATH QString("%1/").arg(regGetUsrPath())
+    s_urlPath = QString("https://pub.cellframe.net/windows/Dashboard-latest/");
+    s_suffix =  QString(".exe");
+
+#elif defined Q_OS_LINUX
+#define DOWNLOAD_PATH QString("/opt/")
+#define SCRIPT_PATH QString("/opt/")
+    s_urlPath = QString("https://pub.cellframe.net/linux/cellframe-dashboard-latest/");
+    s_suffix =  QString(".deb");
+
+#elif defined Q_OS_MAC
+#define DOWNLOAD_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
+#define SCRIPT_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
+    s_urlPath = QString("https://pub.cellframe.net/macos/Dashboard-latest/");
+    s_suffix =  QString(".pkg");
+
+#elif defined Q_OS_ANDROID
+    s_urlPath = QString("https://pub.cellframe.net/android/Cellframe-Dashboard-arm64-v8a-latest/");
+    s_suffix =  QString(".apk");
+#endif
+
+    s_netManager = new QNetworkAccessManager(this);
+    checkUpdate();
+}
+
+
+/// Send a response to the client.
+/// @details Performed on the service side.
+/// @param arg1...arg10 Parameters.
+/// @return Reply to client.
+QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
+                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
+                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
+                                              const QVariant &arg10)
+{
+    Q_UNUSED(arg2)
+    Q_UNUSED(arg3)
+    Q_UNUSED(arg4)
+    Q_UNUSED(arg5)
+    Q_UNUSED(arg6)
+    Q_UNUSED(arg7)
+    Q_UNUSED(arg8)
+    Q_UNUSED(arg9)
+    Q_UNUSED(arg10)
+
+    qDebug() << "DapVersionController::respondToClient";
+
+    QJsonObject resultObj;
+
+    if(arg1.toString() == "version")
+    {
+        checkUpdate();
+
+        while(!s_flagWait){QCoreApplication::processEvents(QEventLoop::AllEvents);}
+
+        resultObj.insert(LAST_VERSION,QJsonValue(s_lastVersion.toString().split("_").at(1)));
+        resultObj.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
+        resultObj.insert(MESSAGE,QJsonValue("Reply version"));
+
+    }
+    else if(arg1.toString() == "update")
+    {
+        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
+        installPack();
+    }
+    return resultObj;
+}
+
+void DapVersionController::checkUpdate()
+{
+    s_flagWait = false;
+    QNetworkRequest request;
+    request.setUrl(QUrl(s_urlPath));
+
+    QNetworkReply *reply = s_netManager->get(request);
+    connect(reply, &QNetworkReply::finished, this, &DapVersionController::rcvVersion);
+}
+
+void DapVersionController::rcvVersion()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
+
+    if (reply->error() == QNetworkReply::NoError){
+        QByteArray content= reply->readAll();
+        QTextCodec *codec = QTextCodec::codecForName("utf8");
+        QString str = codec->toUnicode(content.data());
+        QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
+        QString fileName;
+        rw.indexIn(str);
+        fileName = rw.cap(0);
+
+        if(fileName != ""){
+            s_lastVersion = fileName;
+            s_hasUpdate = compareVersion();
+        }
+    }else
+        qWarning()<<reply->errorString();
+
+    reply->deleteLater();
+    s_flagWait = true;
+}
+
+bool DapVersionController::compareVersion()
+{
+    QString lastVersion = s_lastVersion.toString().split("_").at(1);
+    QString currVersion = DAP_VERSION;
+
+    return lastVersion > currVersion ? true : false;
+}
+
+void DapVersionController::installPack()
+{
+#ifdef Q_OS_LINUX
+    createInstallScript();
+    system("chmod 777 /opt/installScript.sh");
+    system("/opt/installScript.sh &");
+#endif
+}
+
+void DapVersionController::createInstallScript()
+{
+    QString path = SCRIPT_PATH + "installScript.sh";
+    s_installScript = new QFile(path);
+
+    if(s_installScript->exists())
+    {
+        s_installScript->remove();
+        s_installScript->deleteLater();
+        s_installScript = new QFile(path);
+    }
+    if(s_installScript->open(QIODevice::ReadWrite | QIODevice::Append))
+    {
+        QTextStream out(s_installScript);
+        out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
+        out <<"  I=$( wget -O cellframe-dashboard.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
+        out <<" P='cellframe-dashboard.deb'" << endl;
+        out <<" sudo dpkg -i $P" << endl;
+        out <<"J=`dpkg -s cellframe-dashboard | grep \"/Status\"/ `"<< endl;
+        out <<"if [ -n \"/$J\"/ ]"<< endl;
+        out <<"then" << endl;
+        out <<"    echo \"/==============================================================\"/"<< endl;
+        out <<"    echo                            $J                                  "<< endl;
+        out <<"    echo \"/==============================================================\"/"<< endl;
+        out <<"else"<< endl;
+        out <<"    echo \"/==============================================================\"/"<< endl;
+        out <<"    echo                            $J                                  "<< endl;
+        out <<"    echo \"/==============================================================\"/"<< endl;
+        out <<"fi"<< endl;
+        out <<"rm $P"<< endl;
+        out <<"cd /opt/cellframe-dashboard/bin/"<<endl;
+        out <<"nohup  ./Cellframe-Dashboard"<<endl;
+        s_installScript->close();
+    }
+}
