@@ -6,6 +6,8 @@
 #include <QString>
 #include <QTextCodec>
 #include <QCoreApplication>
+#include <QFile>
+
 
 #include "DapAbstractCommand.h"
 
