@@ -75,7 +75,7 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
     else if(arg1.toString() == "update")
     {
         resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
-        installPack();
+        return installPack() ? resultObj:resultObj;
     }
     return resultObj;
 }
@@ -106,7 +106,7 @@ void DapVersionController::rcvVersion()
         if(fileName != ""){
             s_lastVersion = fileName;
             s_hasUpdate = compareVersion();
-            installPack();
+//            installPack(); FOR DEBUG WIN
         }
     }else
         qWarning()<<reply->errorString();
@@ -128,7 +128,7 @@ bool DapVersionController::compareVersion()
     return s_numberVersion > currVersion ? true : false;
 }
 
-void DapVersionController::installPack()
+bool DapVersionController::installPack()
 {
 #ifdef Q_OS_LINUX
     createInstallScript();
@@ -155,6 +155,8 @@ void DapVersionController::installPack()
     connect(reply, &QNetworkReply::finished,this, &DapVersionController::downloadPack);
 
 #endif
+
+    return true;
 }
 
 

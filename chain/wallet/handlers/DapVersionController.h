@@ -49,7 +49,7 @@ private:
     void checkUpdate();
     bool compareVersion();
     void createInstallScript();
-    void installPack();
+    bool installPack();
 
 private slots:
     void rcvVersion();
