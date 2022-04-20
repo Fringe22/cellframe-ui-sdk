@@ -7,7 +7,7 @@
 #include <QTextCodec>
 #include <QCoreApplication>
 #include <QFile>
-
+#include <QProcess>
 
 #include "DapAbstractCommand.h"
 
@@ -40,6 +40,7 @@ private:
     QString s_suffix;
     QString s_downloadFilePath;
     QVariant s_lastVersion;
+    QString s_numberVersion;
     QNetworkAccessManager* s_netManager;
     QFile* s_installScript;
     QFile* s_downloadfile;

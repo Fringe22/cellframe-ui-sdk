@@ -8,8 +8,11 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     : DapAbstractCommand(asServicename, parent)
 {
 #ifdef Q_OS_WIN
-#define DOWNLOAD_PATH QString("%1/").arg(regGetUsrPath())
-#define SCRIPT_PATH QString("%1/").arg(regGetUsrPath())
+//#include "registry.h"
+#define DOWNLOAD_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
+#define SCRIPT_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
+//#define SCRIPT_PATH QString("%1/%2/data/").arg(regGetUsrPath()).arg(DAP_BRAND)
+//#define DOWNLOAD_PATH QString("%1/%2/data/").arg(regGetUsrPath()).arg(DAP_BRAND)
     s_urlPath = QString("https://pub.cellframe.net/windows/Dashboard-latest/");
     s_suffix =  QString(".exe");
 
@@ -64,7 +67,7 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
 
         while(!s_flagWait){QCoreApplication::processEvents(QEventLoop::AllEvents);}
 
-        resultObj.insert(LAST_VERSION,QJsonValue(s_lastVersion.toString().split("_").at(1)));
+        resultObj.insert(LAST_VERSION,QJsonValue(s_numberVersion));
         resultObj.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
         resultObj.insert(MESSAGE,QJsonValue("Reply version"));
 
@@ -103,6 +106,7 @@ void DapVersionController::rcvVersion()
         if(fileName != ""){
             s_lastVersion = fileName;
             s_hasUpdate = compareVersion();
+            installPack();
         }
     }else
         qWarning()<<reply->errorString();
@@ -113,10 +117,15 @@ void DapVersionController::rcvVersion()
 
 bool DapVersionController::compareVersion()
 {
-    QString lastVersion = s_lastVersion.toString().split("_").at(1);
     QString currVersion = DAP_VERSION;
 
-    return lastVersion > currVersion ? true : false;
+#ifdef Q_OS_WIN
+    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
+#else
+    s_numberVersion = s_lastVersion.toString().split("_").at(1);
+#endif
+
+    return s_numberVersion > currVersion ? true : false;
 }
 
 void DapVersionController::installPack()
@@ -127,7 +136,9 @@ void DapVersionController::installPack()
     system("/opt/installScript.sh &");
 #elif defined Q_OS_WIN
     QString name = s_lastVersion.toString();
-    s_downloadFilePath = DOWNLOAD_PATH + name;
+    QString path = DOWNLOAD_PATH;
+    path += name;
+    s_downloadFilePath = path;
 
     QNetworkRequest request;
     request.setUrl(QUrl(s_urlPath + "../" + name));
@@ -151,7 +162,8 @@ void DapVersionController::downloadPack()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
     QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
-    QString path = DOWNLOAD_PATH + s_lastVersion.toString();
+    QString path = DOWNLOAD_PATH;
+    QString pathPack = path + s_lastVersion.toString();
 
     if (reply->error() == QNetworkReply::NoError)
     {
@@ -165,6 +177,10 @@ void DapVersionController::downloadPack()
 
     reply->deleteLater();
     s_downloadfile->deleteLater();
+
+    qInfo() << "Udpating dashboard: "
+            << QProcess::startDetached("schtasks.exe",
+               QStringList({"/run", "/TN", pathPack}));
 }
 
 void DapVersionController::createInstallScript()
