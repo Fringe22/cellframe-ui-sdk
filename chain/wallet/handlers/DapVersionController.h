@@ -36,9 +36,11 @@ private:
     bool s_hasUpdate;
     QString s_urlPath;
     QString s_suffix;
+    QString s_downloadFilePath;
     QVariant s_lastVersion;
     QNetworkAccessManager* s_netManager;
     QFile* s_installScript;
+    QFile* s_downloadfile;
 
 private:
     void checkUpdate();
@@ -48,6 +50,7 @@ private:
 
 private slots:
     void rcvVersion();
+    void downloadPack();
 
 };
 

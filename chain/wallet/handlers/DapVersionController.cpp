@@ -125,7 +125,46 @@ void DapVersionController::installPack()
     createInstallScript();
     system("chmod 777 /opt/installScript.sh");
     system("/opt/installScript.sh &");
+#elif defined Q_OS_WIN
+    QString name = s_lastVersion.toString();
+    s_downloadFilePath = DOWNLOAD_PATH + name;
+
+    QNetworkRequest request;
+    request.setUrl(QUrl(s_urlPath + "../" + name));
+
+    s_downloadfile = new QFile(s_downloadFilePath);
+    if(s_downloadfile->exists())
+    {
+        s_downloadfile->remove();
+        s_downloadfile->deleteLater();
+        s_downloadfile = new QFile(s_downloadFilePath);
+    }
+    s_downloadfile->open(QIODevice::ReadWrite | QIODevice::Append);
+    QNetworkReply *reply = s_netManager->get(request);
+    connect(reply, &QNetworkReply::finished,this, &DapVersionController::downloadPack);
+
 #endif
+}
+
+
+void DapVersionController::downloadPack()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
+    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
+    QString path = DOWNLOAD_PATH + s_lastVersion.toString();
+
+    if (reply->error() == QNetworkReply::NoError)
+    {
+        s_downloadfile->write(reply->readAll());
+        s_downloadfile->close();
+    }
+    else
+        qWarning()<<"Download error";
+
+    qInfo()<<"Reply finished. Status code: " << statusCode.toInt();
+
+    reply->deleteLater();
+    s_downloadfile->deleteLater();
 }
 
 void DapVersionController::createInstallScript()
