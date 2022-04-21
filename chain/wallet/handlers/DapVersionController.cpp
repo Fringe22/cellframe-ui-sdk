@@ -3,6 +3,7 @@
 const QString DapVersionController::LAST_VERSION = "lastVersion";
 const QString DapVersionController::HAS_UPDATE = "hasUpdate";
 const QString DapVersionController::MESSAGE = "message";
+const QString DapVersionController::URL = "url";
 
 DapVersionController::DapVersionController(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -70,12 +71,14 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
         resultObj.insert(LAST_VERSION,QJsonValue(s_numberVersion));
         resultObj.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
         resultObj.insert(MESSAGE,QJsonValue("Reply version"));
+        resultObj.insert(URL,QJsonValue(QString(s_urlPath + "../" + s_lastVersion.toString())));
 
     }
     else if(arg1.toString() == "update")
     {
-        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
-        return installPack() ? resultObj:resultObj;
+        //TODO
+//        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
+//        return installPack() ? resultObj:resultObj;
     }
     return resultObj;
 }

@@ -18,6 +18,7 @@ public:
     static const QString LAST_VERSION;
     static const QString HAS_UPDATE;
     static const QString MESSAGE;
+    static const QString URL;
 
     explicit DapVersionController(const QString &asServicename, QObject *parent = nullptr);
 
