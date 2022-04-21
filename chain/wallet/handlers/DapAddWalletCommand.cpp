@@ -71,7 +71,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &arg1, const QVaria
     else
     {
         resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue("Creating wallet error"));
+        resultObj.insert(MESSAGE,QJsonValue(result));
     }
     return resultObj;
 }
