@@ -124,8 +124,10 @@ bool DapVersionController::compareVersion()
 
 #ifdef Q_OS_WIN
     s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
-#else
+#elif defined Q_OS_LINUX
     s_numberVersion = s_lastVersion.toString().split("_").at(1);
+#elif defined Q_OS_MAC
+    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split("-x86_64").at(0).split(s_suffix).at(0);
 #endif
 
     return s_numberVersion > currVersion ? true : false;
