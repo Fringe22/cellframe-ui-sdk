@@ -131,7 +131,27 @@ bool DapVersionController::compareVersion()
     s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split("-x86_64").at(0).split(s_suffix).at(0);
 #endif
 
-    return s_numberVersion > currVersion ? true : false;
+    //Test operator >
+    //    return s_numberVersion > currVersion ? true : false;
+    //    int res = QString::compare(s_numberVersion, currVersion);
+
+    int lastMaj = s_numberVersion.split(".").at(0).toInt();
+    int currMaj = currVersion.split(".").at(0).toInt();
+
+    int lastMin = s_numberVersion.split(".").at(1).split("-").at(0).toInt();
+    int currMin = currVersion.split(".").at(1).split("-").at(0).toInt();
+
+    int lastPat = s_numberVersion.split(".").at(1).split("-").at(1).toInt();
+    int currPat = currVersion.split(".").at(1).split("-").at(1).toInt();
+
+    if(lastMaj > currMaj)
+        return true;
+    if(lastMin > currMin)
+        return true;
+    if(lastPat > currPat)
+        return true;
+
+    return false;
 }
 
 bool DapVersionController::installPack()
