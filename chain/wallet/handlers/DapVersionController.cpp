@@ -144,12 +144,23 @@ bool DapVersionController::compareVersion()
     int lastPat = s_numberVersion.split(".").at(1).split("-").at(1).toInt();
     int currPat = currVersion.split(".").at(1).split("-").at(1).toInt();
 
+    qDebug()<<"Last " << lastMaj << "." << lastMin << "-" <<lastPat << " ---- " <<
+              "Curr " << currMaj << "." << currMin << "-" <<currPat;
+
     if(lastMaj > currMaj)
         return true;
+    else if(lastMaj < currMaj)
+        return false;
+
     if(lastMin > currMin)
         return true;
+    else if(lastMin < currMin)
+        return false;
+
     if(lastPat > currPat)
         return true;
+    else if(lastPat < currPat)
+        return false;
 
     return false;
 }
