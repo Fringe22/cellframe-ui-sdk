@@ -201,8 +201,11 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
                 qDebug() << "Wallet" << walletName << "address" << match.captured(2)
                          << "network" << match.captured(3);
 
-                QRegularExpression balanceRegex(R"((\d+.\d+) \((\d+)\) (\w+))");
-                QRegularExpressionMatchIterator matchIt = balanceRegex.globalMatch(result_tokens);
+                QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
+                QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
+                QRegularExpressionMatchIterator matchIt1 = balanceRegex1.globalMatch(result_tokens);
+                QRegularExpressionMatchIterator matchIt2 = balanceRegex2.globalMatch(result_tokens);
+                QRegularExpressionMatchIterator matchIt = matchIt1.hasNext() ? matchIt1 : matchIt2;
 
                 while (matchIt.hasNext())
                 {
