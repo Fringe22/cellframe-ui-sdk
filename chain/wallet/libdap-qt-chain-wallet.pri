@@ -52,11 +52,13 @@ HEADERS += \
     $$PWD/handlers/DapNetworkGoToCommand.h \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
     $$PWD/handlers/DapNetworkSyncCommand.h \
+    $$PWD/handlers/DapNodeConfigController.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
+    $$PWD/handlers/DapVersionController.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -114,11 +116,13 @@ SOURCES += \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
     $$PWD/handlers/DapNetworkSyncCommand.cpp \
+    $$PWD/handlers/DapNodeConfigController.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
+    $$PWD/handlers/DapVersionController.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \
