@@ -9,6 +9,9 @@ DapServiceClientNativeWin::DapServiceClientNativeWin(const QString& asServiceNam
 
 bool DapServiceClientNativeWin::isServiceRunning()
 {
+#ifdef QT_DEBUG
+    return true;
+#endif
     SC_HANDLE schSCManager;
     SC_HANDLE schService;
     DWORD size;
@@ -49,7 +52,11 @@ bool DapServiceClientNativeWin::isServiceRunning()
 }
 
 DapServiceError DapServiceClientNativeWin::serviceInstallAndRun() {
+#ifdef QT_DEBUG
+    return DapServiceError::NO_ERRORS;
+#else
     return serviceStart();
+#endif
 }
 
 DapServiceError DapServiceClientNativeWin::serviceStart() {
