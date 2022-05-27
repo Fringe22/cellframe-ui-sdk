@@ -37,6 +37,7 @@ public slots:
 private:
     bool s_flagWait;
     bool s_hasUpdate;
+    QString s_error;
     QString s_urlPath;
     QString s_suffix;
     QString s_downloadFilePath;
