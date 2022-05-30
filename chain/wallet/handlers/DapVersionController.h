@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QProcess>
+#include <QTimer>
 
 #include "DapAbstractCommand.h"
 

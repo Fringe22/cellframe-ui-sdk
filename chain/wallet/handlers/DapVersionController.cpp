@@ -65,8 +65,19 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
     if(arg1.toString() == "version")
     {
         checkUpdate();
+        quint64 savedTime = QDateTime::currentSecsSinceEpoch();
 
-        while(!s_flagWait){QCoreApplication::processEvents(QEventLoop::AllEvents);}
+        while(!s_flagWait){
+
+            if(QDateTime::currentSecsSinceEpoch() - savedTime >= 10)
+            {
+                qWarning()<<"Excessive waiting time for a response from the site";
+                s_error = "Excessive waiting time for a response from the site";
+                s_flagWait = true;
+            }
+
+            QCoreApplication::processEvents(QEventLoop::AllEvents);
+        }
         if(s_error == ""){
             resultObj.insert(LAST_VERSION,QJsonValue(s_numberVersion));
             resultObj.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
@@ -75,7 +86,6 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
         }else{
             resultObj.insert(MESSAGE,QJsonValue("Error. " + s_error));
         }
-
     }
     else if(arg1.toString() == "update")
     {
@@ -83,6 +93,7 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
 //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
 //        return installPack() ? resultObj:resultObj;
     }
+
     return resultObj;
 }
 
@@ -121,7 +132,8 @@ void DapVersionController::rcvVersion()
     }
 
     reply->deleteLater();
-    s_flagWait = true;
+    if(!s_flagWait)
+        s_flagWait = true;
 }
 
 bool DapVersionController::compareVersion()
