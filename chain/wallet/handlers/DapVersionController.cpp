@@ -65,14 +65,27 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
     if(arg1.toString() == "version")
     {
         checkUpdate();
+        quint64 savedTime = QDateTime::currentSecsSinceEpoch();
 
-        while(!s_flagWait){QCoreApplication::processEvents(QEventLoop::AllEvents);}
+        while(!s_flagWait){
 
-        resultObj.insert(LAST_VERSION,QJsonValue(s_numberVersion));
-        resultObj.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
-        resultObj.insert(MESSAGE,QJsonValue("Reply version"));
-        resultObj.insert(URL,QJsonValue(QString(s_urlPath + "../" + s_lastVersion.toString())));
+            if(QDateTime::currentSecsSinceEpoch() - savedTime >= 10)
+            {
+                qWarning()<<"Excessive waiting time for a response from the site";
+                s_error = "Excessive waiting time for a response from the site";
+                s_flagWait = true;
+            }
 
+            QCoreApplication::processEvents(QEventLoop::AllEvents);
+        }
+        if(s_error == ""){
+            resultObj.insert(LAST_VERSION,QJsonValue(s_numberVersion));
+            resultObj.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
+            resultObj.insert(MESSAGE,QJsonValue("Reply version"));
+            resultObj.insert(URL,QJsonValue(QString(s_urlPath + "../" + s_lastVersion.toString())));
+        }else{
+            resultObj.insert(MESSAGE,QJsonValue("Error. " + s_error));
+        }
     }
     else if(arg1.toString() == "update")
     {
@@ -80,6 +93,7 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
 //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
 //        return installPack() ? resultObj:resultObj;
     }
+
     return resultObj;
 }
 
@@ -96,6 +110,7 @@ void DapVersionController::checkUpdate()
 void DapVersionController::rcvVersion()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
+    s_error = "";
 
     if (reply->error() == QNetworkReply::NoError){
         QByteArray content= reply->readAll();
@@ -111,11 +126,14 @@ void DapVersionController::rcvVersion()
             s_hasUpdate = compareVersion();
 //            installPack(); FOR DEBUG WIN
         }
-    }else
+    }else{
         qWarning()<<reply->errorString();
+        s_error = reply->errorString();
+    }
 
     reply->deleteLater();
-    s_flagWait = true;
+    if(!s_flagWait)
+        s_flagWait = true;
 }
 
 bool DapVersionController::compareVersion()
