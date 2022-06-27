@@ -419,7 +419,7 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
                 return false;
             }
 
-            dir.setFilter(QDir::Files);      //only files in derictory
+            dir.setFilter(QDir::Files | QDir::Hidden);      //only files in derictory
             dir.setSorting(QDir::Name);      //set sort by name
 
             QFileInfoList list = dir.entryInfoList();   // get all QFileInfo for files in dir
@@ -443,6 +443,7 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
     {
         for(int j = 0; j < result.count(); j++)
         {
+
             if(result.at(i).toObject().value("fileName").toString() == result.at(j).toObject().value("fileName").toString())
             {
                 if(result.at(i).toObject().value("dirType").toInt() != result.at(j).toObject().value("dirType").toInt())
@@ -456,7 +457,7 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
                 }
 
                 QString names = result.at(j).toObject().value("fileName").toString();
-                QRegExp exp("[А-Яа-я\d./]*");
+                QRegExp exp("[А-Яа-я\\d]*");
                 exp.indexIn(names);
                 auto check = exp.cap(0);
 
