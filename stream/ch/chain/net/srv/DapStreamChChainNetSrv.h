@@ -134,7 +134,7 @@ namespace Dap {
             NetSrv::UnitType getUnitType() { return m_value ?static_cast<NetSrv::UnitType>(m_value->receipt_info.units_type.uint32):
                                                              NetSrv::UNIT_TYPE_UNDEFINED ; }
             quint64 getUnits() { return  m_value? m_value->receipt_info.units : 0; }
-            quint64 getValueDatoshi() { return  m_value ? m_value->receipt_info.value_datoshi: 0; }
+            uint256_t getValueDatoshi() { static uint256_t retNill={0}; return  m_value ? m_value->receipt_info.value_datoshi: retNill; }
 
             void signAdd(Crypto::Key& a_key){
 		dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
