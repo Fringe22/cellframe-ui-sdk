@@ -59,6 +59,7 @@ HEADERS += \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
+    $$PWD/handlers/DapWebConnectRequest.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -123,6 +124,7 @@ SOURCES += \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
+    $$PWD/handlers/DapWebConnectRequest.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \
