@@ -129,7 +129,12 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
             outList.append("[chain]");
 
             if (net != "private")
-                chains[netlist.last()] = QStringList("main");
+            {
+                if(net == "subzero")
+                    chains[netlist.last()] = QStringList("support");
+                else
+                    chains[netlist.last()] = QStringList("main");
+            }
             else
                 chains[netlist.last()] = QStringList("zero");
         }
