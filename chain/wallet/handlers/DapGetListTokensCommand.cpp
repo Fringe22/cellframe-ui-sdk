@@ -89,11 +89,19 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
                 QStringList supply = match.captured(6).split("/");
                 tokenObject.insert("current_supply", supply[0]);
                 tokenObject.insert("total_supply", supply[1]);
+                tokenObject.insert("current_supply_with_dot", deleteZeros(supply[0]));
+                tokenObject.insert("total_supply_with_dot", deleteZeros(supply[1]));
+                tokenObject.insert("decimals", "18");
             }
-            else
+            else{
                 tokenObject.insert("decimals", match.captured(5));
+                tokenObject.insert("current_supply", "0");
+                tokenObject.insert("total_supply", "0");
+                tokenObject.insert("current_supply_with_dot", "0");
+                tokenObject.insert("total_supply_with_dot", "0");
+            }
 
-            tokenObject.insert("auth signs", match.captured(7));
+            tokenObject.insert("auth_signs", match.captured(7));
             tokenObject.insert("total_emissions", match.captured(8));
 
             /*
@@ -116,4 +124,28 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
     docResult.setArray(array);
 
     return docResult.toJson();
+}
+
+QString DapGetListTokensCommand::deleteZeros(QString balance)
+{
+    if(balance == "0") return balance;
+    if(balance.length() > 19)
+        balance.insert(balance.length()-18,'.');
+    else{
+        int size = balance.length();
+        for(int i = 0; i < 18-size; i++)
+            balance.insert(0,'0');
+        balance.insert(0,'.');
+    }
+
+    while (balance.back() == '0')
+        balance.remove(balance.length()-1, 1);
+    if (balance.back() == '.')
+        balance.remove(balance.length()-1, 1);
+
+    balance.remove( QRegExp("^[0]*") );
+    if(balance.at(0) == '.')
+        balance.insert(0,'0');
+
+    return balance;
 }
