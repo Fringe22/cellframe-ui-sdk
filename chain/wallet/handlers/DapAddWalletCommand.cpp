@@ -23,43 +23,33 @@ DapAddWalletCommand::DapAddWalletCommand(const QString &asServicename, QObject *
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-//QVariant DapAddWalletCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-//                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-//                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-//                                              const QVariant &arg10)
-template <typename... Args>
-QVariant DapAddWalletCommand::respondToClient(Args ...args)
+QVariant DapAddWalletCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
+                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
+                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
+                                              const QVariant &arg10)
 {
 //    Q_UNUSED(arg2)
-//    Q_UNUSED(arg3)
-//    Q_UNUSED(arg4)
-//    Q_UNUSED(arg5)
-//    Q_UNUSED(arg6)
-//    Q_UNUSED(arg7)
-//    Q_UNUSED(arg8)
-//    Q_UNUSED(arg9)
-//    Q_UNUSED(arg10)
+    Q_UNUSED(arg3)
+    Q_UNUSED(arg4)
+    Q_UNUSED(arg5)
+    Q_UNUSED(arg6)
+    Q_UNUSED(arg7)
+    Q_UNUSED(arg8)
+    Q_UNUSED(arg9)
+    Q_UNUSED(arg10)
 
-//    auto xobj = {args...};
-//    constexpr auto numargs{ sizeof...(args) };
-//    QVariant argArr[numargs];
-//    int itr = 0;
-//    for (auto c : xobj)
-//        argArr[itr] = c;
-
-//    qDebug() << "DapAddWalletCommand::respondToClient";
-    QVariantList argList = {(QVariant)args...};
+    qDebug() << "DapAddWalletCommand::respondToClient";
 
     QJsonObject resultObj;
     QProcess process;
 
 //    auto requestData = arg1.toMap();
 
-    auto command = QString("%1 wallet new -w %2 -sign %3").arg(CLI_PATH).arg(argList[0].toString()).arg(argList[1].toString());
+    auto command = QString("%1 wallet new -w %2 -sign %3").arg(CLI_PATH).arg(arg1.toString()).arg(arg2.toString());
 
-    if (!argList[2].toString().isEmpty())
+    if (!arg3.toString().isEmpty())
     {
-        command += " -restore "+argList[2].toString();
+        command += " -restore "+arg3.toString();
     }
 
     qInfo() << "command:" << command;
@@ -76,7 +66,7 @@ QVariant DapAddWalletCommand::respondToClient(Args ...args)
     {
         resultObj.insert(SUCCESS,QJsonValue(true));
         resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
-        resultObj.insert(WALLET_NAME,QJsonValue(argList[0].toString()));
+        resultObj.insert(WALLET_NAME,QJsonValue(arg1.toString()));
     }
     else
     {

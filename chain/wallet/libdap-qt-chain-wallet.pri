@@ -58,6 +58,8 @@ HEADERS += \
     $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
+    $$PWD/handlers/DapTokenDeclCommand.h \
+    $$PWD/handlers/DapTokenEmissionCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
     $$PWD/handlers/DapWebConnectRequest.h \
@@ -124,6 +126,8 @@ SOURCES += \
     $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
+    $$PWD/handlers/DapTokenDeclCommand.cpp \
+    $$PWD/handlers/DapTokenEmissionCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
     $$PWD/handlers/DapWebConnectRequest.cpp \
