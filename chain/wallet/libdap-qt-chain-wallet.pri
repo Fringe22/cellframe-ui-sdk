@@ -49,6 +49,7 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
+    $$PWD/handlers/DapGetXchangeTxList.h \
     $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
@@ -63,6 +64,7 @@ HEADERS += \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
     $$PWD/handlers/DapWebConnectRequest.h \
+    $$PWD/handlers/DapXchangeOrderCommand.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -117,6 +119,7 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
+    $$PWD/handlers/DapGetXchangeTxList.cpp \
     $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
@@ -131,6 +134,7 @@ SOURCES += \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
     $$PWD/handlers/DapWebConnectRequest.cpp \
+    $$PWD/handlers/DapXchangeOrderCommand.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \
