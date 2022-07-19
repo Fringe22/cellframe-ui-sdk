@@ -64,7 +64,8 @@ HEADERS += \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
     $$PWD/handlers/DapWebConnectRequest.h \
-    $$PWD/handlers/DapXchangeOrderCommand.h \
+    $$PWD/handlers/DapXchangeOrderPurchase.h \
+    $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -134,7 +135,8 @@ SOURCES += \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
     $$PWD/handlers/DapWebConnectRequest.cpp \
-    $$PWD/handlers/DapXchangeOrderCommand.cpp \
+    $$PWD/handlers/DapXchangeOrderPurchase.cpp \
+    $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \

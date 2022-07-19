@@ -12,7 +12,6 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 
-#include "DapWallet.h"
 #include "DapAbstractCommand.h"
 
 class DapGetListTokensCommand : public DapAbstractCommand
