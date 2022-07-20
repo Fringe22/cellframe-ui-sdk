@@ -49,6 +49,9 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
+    $$PWD/handlers/DapGetXchangeTokenPair.h \
+    $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
+    $$PWD/handlers/DapGetXchangeTokenPriceHistory.h \
     $$PWD/handlers/DapGetXchangeTxList.h \
     $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
@@ -121,6 +124,9 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
+    $$PWD/handlers/DapGetXchangeTokenPair.cpp \
+    $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \
+    $$PWD/handlers/DapGetXchangeTokenPriceHistory.cpp \
     $$PWD/handlers/DapGetXchangeTxList.cpp \
     $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
