@@ -29,6 +29,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
     qDebug() << "DapGetXchangeTokenPair::respondToClient";
 
     QString net = arg1.toString();
+    QString fullInfo = arg2.toString();
 
     QString command = QString("%1 srv_xchange token_pair -net %2 list all")
             .arg(m_sCliPath).arg(net);
@@ -60,6 +61,31 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
             QJsonObject orderObj;
             orderObj.insert("token1", pair.first());
             orderObj.insert("token2", pair.last());
+
+            if (fullInfo == "full_info")
+            {
+                command = QString("%1 srv_xchange token_pair -net %2 price average"
+                                  " -token1 %3 -token2 %4")
+                        .arg(m_sCliPath).arg(net)
+                        .arg(pair.first()).arg(pair.last());
+
+//                qDebug() << "command:" << command;
+                process.start(command);
+                process.waitForFinished(-1);
+                result = QString::fromLatin1(process.readAll());
+
+//                qDebug() << "result:" << result;
+
+                QRegularExpression regex(R"([\d\.]+)");
+                QRegularExpressionMatch match = regex.match(result);
+
+                qDebug() << "rate" << match.captured(0);
+
+                orderObj.insert("rate", match.captured(0));
+
+                orderObj.insert("change", "0%");
+            }
+
             arrPairs.append(orderObj);
         }
     }
