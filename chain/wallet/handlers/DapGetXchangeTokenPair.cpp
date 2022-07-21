@@ -69,12 +69,12 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
                         .arg(m_sCliPath).arg(net)
                         .arg(pair.first()).arg(pair.last());
 
-//                qDebug() << "command:" << command;
+                qDebug() << "command:" << command;
                 process.start(command);
                 process.waitForFinished(-1);
                 result = QString::fromLatin1(process.readAll());
 
-//                qDebug() << "result:" << result;
+                qDebug() << "result:" << result;
 
                 QRegularExpression regex(R"([\d\.]+)");
                 QRegularExpressionMatch match = regex.match(result);
@@ -82,6 +82,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
                 qDebug() << "rate" << match.captured(0);
 
                 orderObj.insert("rate", match.captured(0));
+
+                orderObj.insert("network",  net);
 
                 orderObj.insert("change", "0%");
             }
