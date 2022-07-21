@@ -72,7 +72,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &arg1, const QV
             for(auto l : list)
             {
                 QJsonObject tokenObject;
-                QRegularExpression regex("(0x[A-F\\d]+)\\s(\\w+)\\s(\\w+)\\s(\\w+)\\s(\\w+)\\s([\\d\\.]+)\\s([\\d\\.]+)");
+//                QRegularExpression regex("(0x[A-F\\d]+)\\s(\\w+)\\s(\\w+)\\s(\\w+)\\s(\\w+)\\s([\\d\\.]+)\\s([\\d\\.]+)");
+                QRegularExpression regex(R"(^orderHash:(.+) tokSel: (.+), netSel: (.+), tokBuy: (.+), netBuy: (.+), sell: (.+), buy: (.+) buy\/sell: (.+))");
                 QRegularExpressionMatch match = regex.match(l);
 
                 tokenObject.insert("order_hash", match.captured(1));
@@ -80,8 +81,9 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &arg1, const QV
                 tokenObject.insert("sell_net", match.captured(3));
                 tokenObject.insert("buy_token", match.captured(4));
                 tokenObject.insert("buy_net", match.captured(5));
-                tokenObject.insert("amount", match.captured(6));
-                tokenObject.insert("rate", match.captured(7));
+                tokenObject.insert("sell_amount", match.captured(6));
+                tokenObject.insert("buy_amount", match.captured(7));
+                tokenObject.insert("rate", match.captured(8));
 
                 arrTokens.append(tokenObject);
             }
