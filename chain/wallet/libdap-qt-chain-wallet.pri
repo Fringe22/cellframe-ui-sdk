@@ -40,6 +40,7 @@ HEADERS += \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
     $$PWD/handlers/DapGetListOdersCommand.h \
+    $$PWD/handlers/DapGetListTokensCommand.h \
     $$PWD/handlers/DapGetListWalletsCommand.h \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
     $$PWD/handlers/DapGetNetworksStateCommand.h \
@@ -48,6 +49,11 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
+    $$PWD/handlers/DapGetXchangeOrdersList.h \
+    $$PWD/handlers/DapGetXchangeTokenPair.h \
+    $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
+    $$PWD/handlers/DapGetXchangeTokenPriceHistory.h \
+    $$PWD/handlers/DapGetXchangeTxList.h \
     $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
@@ -57,8 +63,14 @@ HEADERS += \
     $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
+    $$PWD/handlers/DapTokenDeclCommand.h \
+    $$PWD/handlers/DapTokenEmissionCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
+    $$PWD/handlers/DapWebConnectRequest.h \
+    $$PWD/handlers/DapXchangeOrderCreate.h \
+    $$PWD/handlers/DapXchangeOrderPurchase.h \
+    $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -104,6 +116,7 @@ SOURCES += \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
     $$PWD/handlers/DapGetListOdersCommand.cpp \
+    $$PWD/handlers/DapGetListTokensCommand.cpp \
     $$PWD/handlers/DapGetListWalletsCommand.cpp \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
     $$PWD/handlers/DapGetNetworksStateCommand.cpp \
@@ -112,6 +125,11 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
+    $$PWD/handlers/DapGetXchangeOrdersList.cpp \
+    $$PWD/handlers/DapGetXchangeTokenPair.cpp \
+    $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \
+    $$PWD/handlers/DapGetXchangeTokenPriceHistory.cpp \
+    $$PWD/handlers/DapGetXchangeTxList.cpp \
     $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
@@ -121,8 +139,14 @@ SOURCES += \
     $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
+    $$PWD/handlers/DapTokenDeclCommand.cpp \
+    $$PWD/handlers/DapTokenEmissionCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
+    $$PWD/handlers/DapWebConnectRequest.cpp \
+    $$PWD/handlers/DapXchangeOrderCreate.cpp \
+    $$PWD/handlers/DapXchangeOrderPurchase.cpp \
+    $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \

@@ -109,8 +109,10 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
                     outList.append("support");
                 else if(net == "kelvin-testnet")
                     outList.append("plasma");
+                else if(net != "private")
+                    outList.append("main");
                 else
-                    outList.append("zero");
+                    outList.append("support");
             }
 
             list = outList;

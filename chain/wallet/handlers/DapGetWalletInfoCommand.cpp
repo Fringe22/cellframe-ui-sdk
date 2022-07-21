@@ -123,8 +123,12 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
                      << "chain" << chain;
 
             if(network != "private")
-                chain = "main";
-
+            {
+                if(network != "subzero")
+                    chain = "main";
+                else
+                    chain = "support";
+            }
 
             if (!netlist.contains(network))
                 netlist.append(network);
