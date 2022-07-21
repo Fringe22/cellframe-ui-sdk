@@ -130,8 +130,6 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
                     chain = "support";
             }
 
-
-
             if (!netlist.contains(network))
                 netlist.append(network);
 
