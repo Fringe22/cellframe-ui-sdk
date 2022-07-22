@@ -25,7 +25,15 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &arg1, const QVar
 
     QString wallet = arg4.toString();
     QString coins = arg5.toString();
-    QString rate = arg6.toString();
+
+    QString checkPut = arg6.toString();
+
+    QString rate;
+
+    if(checkPut.contains(".") && checkPut[checkPut.length() - 1] != ".")
+        rate = checkPut;
+    else
+        rate = QString::number(arg6.toDouble(), 'f', 1);
 
     qDebug() << "DapXchangeOrderCreate::respondToClient";
 
