@@ -60,8 +60,6 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
 
     QString rate = match.captured(0);
 
-    qDebug() << "rate" << rate;
-
     if (arg4.toString() == "simulation")
     {
         if (lastPrice.isEmpty())
@@ -75,7 +73,12 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
         lastPrice = rate;
     }
 
+    qDebug() << "rate" << rate;
+
     QJsonObject resultObj;
+    resultObj.insert("token1",QJsonValue(token1));
+    resultObj.insert("token2",QJsonValue(token2));
+    resultObj.insert("network",QJsonValue(net));
     resultObj.insert("rate",QJsonValue(rate));
 
     return resultObj;
