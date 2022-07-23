@@ -1,4 +1,5 @@
 #include "DapGetXchangeTokenPriceAverage.h"
+#include <QRandomGenerator>
 
 DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -57,10 +58,25 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
     QRegularExpression regex(R"([\d\.]+)");
     QRegularExpressionMatch match = regex.match(result);
 
-    qDebug() << match.captured(0);
+    QString rate = match.captured(0);
+
+    qDebug() << "rate" << rate;
+
+    if (arg4.toString() == "simulation")
+    {
+        if (lastPrice.isEmpty())
+            currentTokenPrice = 2.5631;
+        else
+            currentTokenPrice +=
+                QRandomGenerator::global()->generateDouble()*0.00004 - 0.00002;
+
+        rate = QString::number(currentTokenPrice, 'f', 6);
+
+        lastPrice = rate;
+    }
 
     QJsonObject resultObj;
-    resultObj.insert("rate",QJsonValue(match.captured(0)));
+    resultObj.insert("rate",QJsonValue(rate));
 
     return resultObj;
 }
