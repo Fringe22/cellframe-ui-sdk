@@ -99,12 +99,14 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
 
                         qDebug() << "result:" << result;
 
-                        QRegularExpression regex(R"([\d\.]+)");
+
+//                        QRegularExpression regex(R"([\d\.]+)");
+                        QRegularExpression regex(R"(Last rate: ([0-9\.]+))");
                         QRegularExpressionMatch match = regex.match(result);
 
                         qDebug() << "rate" << match.captured(0);
 
-                        orderObj.insert("rate", match.captured(0));
+                        orderObj.insert("rate", match.captured(1));
 
                         orderObj.insert("network",  net);
 

@@ -55,10 +55,11 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
 
     qDebug() << "result:" << result;
 
-    QRegularExpression regex(R"([\d\.]+)");
+//  QRegularExpression regex(R"([\d\.]+)");
+    QRegularExpression regex(R"(Last rate: ([0-9\.]+))");
     QRegularExpressionMatch match = regex.match(result);
 
-    QString rate = match.captured(0);
+    QString rate = match.captured(1);
 
     if (arg4.toString() == "simulation")
     {

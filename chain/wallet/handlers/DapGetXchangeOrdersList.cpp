@@ -62,9 +62,6 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &arg1, const QV
         process.waitForFinished(-1);
         QString result = QString::fromLatin1(process.readAll());
 
-
-        qDebug()<< result;
-
         if(!result.contains("No orders found"))
         {
             result.remove("\r");

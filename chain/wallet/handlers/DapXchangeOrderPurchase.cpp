@@ -36,7 +36,7 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &arg1, const QV
 
 //    auto requestData = arg1.toMap();
 
-    auto command = QString("%1 srv_xchange purchase -order %2 -net %3 -wallet %4 -coins %5").arg(CLI_PATH).arg(arg1.toString());
+    auto command = QString("%1 srv_xchange purchase -order %2 -net %3 -wallet %4 -coins %5").arg(CLI_PATH);
     command = command.arg(orderHash);
     command = command.arg(net);
     command = command.arg(wallet);
@@ -48,10 +48,10 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &arg1, const QV
     QString result = QString::fromLatin1(precess.readAll());
     qDebug()<< result;
 
-    if(result.contains("successfully created"))
+    if(result.contains("Exchange transaction has done"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));
-        resultObj.insert(MESSAGE,QJsonValue("Order successfully created"));
+        resultObj.insert(MESSAGE,QJsonValue("Exchange transaction has done"));
     }
     else
     {
