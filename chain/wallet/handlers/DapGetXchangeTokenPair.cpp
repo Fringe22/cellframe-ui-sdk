@@ -51,7 +51,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
     for (QString net : netlist)
     {
         //TODO:: only subzero for debud. Node crash
-        if(net == "subzero")
+//        if(net == "subzero")
         {
 
             QString fullInfo = arg1.toString();
