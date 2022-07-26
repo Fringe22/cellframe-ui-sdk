@@ -52,13 +52,16 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
 
+    qDebug() << "result:" << result;
+
     QJsonArray arrHistory;
 
 //    ts_created: (.+)\n(.+) Rate: (.+)
 
     if(!result.isEmpty() && !result.contains("zero price history"))
     {
-        QRegularExpression regular("ts_created: (.+)\n\n(.+) Rate: (.+)", QRegularExpression::MultilineOption);
+        QRegularExpression regular("ts_created: (.+)\\s+(.+) Rate: (.+)",
+            QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
         while (matchItr.hasNext())
