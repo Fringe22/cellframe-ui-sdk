@@ -46,6 +46,7 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &arg1, const QV
     precess.start(command);
     precess.waitForFinished(-1);
     QString result = QString::fromLatin1(precess.readAll());
+    qDebug()<< command;
     qDebug()<< result;
 
     if(result.contains("Exchange transaction has done"))

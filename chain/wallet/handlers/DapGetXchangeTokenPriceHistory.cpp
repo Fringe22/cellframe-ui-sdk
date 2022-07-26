@@ -52,10 +52,38 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
 
-    qDebug() << "result:" << result;
+    QJsonArray arrHistory;
 
-    QJsonObject resultObj;
-    resultObj.insert("result",QJsonValue(result));
+//    ts_created: (.+)\n(.+) Rate: (.+)
 
-    return resultObj;
+    if(!result.isEmpty() && !result.contains("zero price history"))
+    {
+        QRegularExpression regular("ts_created: (.+)\n\n(.+) Rate: (.+)", QRegularExpression::MultilineOption);
+        QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
+
+        while (matchItr.hasNext())
+        {
+            QRegularExpressionMatch match = matchItr.next();
+            QJsonObject historyObj;
+
+            QDateTime date = QDateTime::fromString(match.captured(1));
+
+            historyObj.insert("date", QString::number(date.toMSecsSinceEpoch()));
+            historyObj.insert("rate", match.captured(3));
+
+            arrHistory.append(historyObj);
+        }
+
+        QJsonObject resultObject;
+        resultObject.insert("history", arrHistory);
+        resultObject.insert("token1", token1);
+        resultObject.insert("token2", token2);
+        resultObject.insert("network", net);
+
+        QJsonDocument docResult;
+        docResult.setObject(resultObject);
+
+        return docResult.toJson();
+    }
+    return "";
 }

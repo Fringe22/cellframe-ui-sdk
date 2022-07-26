@@ -8,6 +8,8 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QDateTime>
+#include <QLocale>
 
 #include "DapAbstractCommand.h"
 
