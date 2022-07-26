@@ -69,7 +69,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
             currentTokenPrice +=
                 QRandomGenerator::global()->generateDouble()*0.00004 - 0.00002;
 
-        rate = QString::number(currentTokenPrice, 'f', 6);
+        rate = QString::number(currentTokenPrice, 'f', 7);
 
         lastPrice = rate;
     }
