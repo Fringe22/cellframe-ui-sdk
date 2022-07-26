@@ -74,14 +74,14 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
             arrHistory.append(historyObj);
         }
 
-        QJsonObject resultObject;
-        resultObject.insert("history", arrHistory);
-        resultObject.insert("token1", token1);
-        resultObject.insert("token2", token2);
-        resultObject.insert("network", net);
+//        QJsonObject resultObject;
+//        resultObject.insert("history", arrHistory);
+//        resultObject.insert("token1", token1);
+//        resultObject.insert("token2", token2);
+//        resultObject.insert("network", net);
 
         QJsonDocument docResult;
-        docResult.setObject(resultObject);
+        docResult.setArray(arrHistory);
 
         return docResult.toJson();
     }
