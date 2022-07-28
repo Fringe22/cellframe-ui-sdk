@@ -60,7 +60,7 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
 
     if(!result.isEmpty() && !result.contains("zero price history"))
     {
-        QRegularExpression regular("ts_created: (.+)\\s+(.+) Rate: (.+)",
+        QRegularExpression regular("ts_closed: (.+)\\s+(.+) Rate: (.+)",
             QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 

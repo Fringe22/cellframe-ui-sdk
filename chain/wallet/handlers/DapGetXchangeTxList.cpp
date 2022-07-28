@@ -35,15 +35,10 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &arg1, const QVaria
 
     QProcess process;
 
-    if(cmd != "")
-    {
-        if(cmd == "GetOpenOrdersPrivate")
-            command += QString(" -addr %1 -status open").arg(addr);
-        else if(cmd == "GetClosedOrdersPrivate")
-            command += QString(" -addr %1 -status closed").arg(addr);
-        else if(cmd == "GetOpenOrders")
-            command += QString(" -status open");
-    }
+
+    if(cmd == "GetOrdersPrivate")
+        command += QString(" -addr %1 ").arg(addr);
+
 
     if(timeFrom != "" && timeTo != "")
         command += QString(" -time_from %1 -time_to %2").arg(timeFrom).arg(timeTo);
