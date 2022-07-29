@@ -66,20 +66,20 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
             process.waitForFinished(-1);
             QString result = QString::fromLatin1(process.readAll());
 
-            qDebug() << "result:" << result;
+//            qDebug() << "result:" << result;
 
             int index = result.indexOf("\n");
 
             QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
 
-            qDebug() << "pairs:";
+//            qDebug() << "pairs:";
 
             for(auto p : pairs)
             {
                 if (p.contains(":"))
                 {
                     QStringList pair = p.split(":");
-                    qDebug() << pair;
+//                    qDebug() << pair;
 
                     QJsonObject orderObj;
                     orderObj.insert("token1", pair.first());
@@ -92,19 +92,19 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
                                 .arg(m_sCliPath).arg(net)
                                 .arg(pair.first()).arg(pair.last());
 
-                        qDebug() << "command:" << command;
+//                        qDebug() << "command:" << command;
                         process.start(command);
                         process.waitForFinished(-1);
                         result = QString::fromLatin1(process.readAll());
 
-                        qDebug() << "result:" << result;
+//                        qDebug() << "result:" << result;
 
 
 //                        QRegularExpression regex(R"([\d\.]+)");
                         QRegularExpression regex(R"(Last rate: ([0-9\.]+))");
                         QRegularExpressionMatch match = regex.match(result);
 
-                        qDebug() << "rate" << match.captured(0);
+//                        qDebug() << "rate" << match.captured(0);
 
                         orderObj.insert("rate", match.captured(1));
 

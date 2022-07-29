@@ -53,7 +53,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
 
-    qDebug() << "result:" << result;
+//    qDebug() << "result:" << result;
 
 //  QRegularExpression regex(R"([\d\.]+)");
     QRegularExpression regex(R"(Last rate: ([0-9\.]+))");
@@ -74,7 +74,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
         lastPrice = rate;
     }
 
-    qDebug() << "rate" << rate;
+//    qDebug() << "rate" << rate;
 
     QJsonObject resultObj;
     resultObj.insert("token1",QJsonValue(token1));

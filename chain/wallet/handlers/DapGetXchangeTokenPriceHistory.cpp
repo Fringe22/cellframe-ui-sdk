@@ -52,7 +52,7 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
 
-    qDebug() << "result:" << result;
+//    qDebug() << "result:" << result;
 
     QJsonArray arrHistory;
 
