@@ -51,14 +51,17 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
         {
             DapWalletHistoryEvent event;
             QRegularExpressionMatch match = matchItr.next();
+            QDateTime date = QDateTime::fromString(match.captured(1));
             QLocale setLocale  = QLocale(QLocale::English, QLocale::UnitedStates);
-            event.setDate(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toString("yyyy-MM-dd"));
+//            event.setDate(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toString("yyyy-MM-dd"));
+            event.setDate(date.toString("yyyy-MM-dd"));
             event.setStatus(match.captured(4) == "send" ? "Sent" : "Received");
             event.setDatoshi(match.captured(5));
             event.setName(match.captured(6));
             event.setWallet(arg4.toString());
             event.setNetwork(arg1.toString());
-            event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
+//            event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
+            event.setSecsSinceEpoch(date.toSecsSinceEpoch());
 
             QStringList s = match.capturedTexts();
             QString txHash = s[0].split(" ")[0].split("\n")[0];
