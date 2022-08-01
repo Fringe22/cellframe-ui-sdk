@@ -37,11 +37,11 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
     QString command;
     if (time_from.isEmpty() && time_to.isEmpty())
         command = QString("%1 srv_xchange token_pair -net %2 price history"
-                          " -token1 %3 -token2 %4")
+                          " -token_from %3 -token_to %4")
                 .arg(m_sCliPath).arg(net).arg(token1).arg(token2);
     else
         command = QString("%1 srv_xchange token_pair -net %2 price history"
-                          " -token1 %3 -token2 %4 -time_from %5 -time_to %6")
+                          " -token_from %3 -token_to %4 -time_from %5 -time_to %6")
                 .arg(m_sCliPath).arg(net).arg(token1).arg(token2)
                 .arg(time_from).arg(time_to);
 
@@ -60,7 +60,7 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
 
     if(!result.isEmpty() && !result.contains("zero price history"))
     {
-        QRegularExpression regular("ts_closed: (.+)\\s+(.+) Rate: (.+)",
+        QRegularExpression regular("ts_closed: (.+)\\s+(.+) Price: (.+)",
             QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 

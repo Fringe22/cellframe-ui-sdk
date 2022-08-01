@@ -221,20 +221,25 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 //                    token->setEmission(match.captured(2).toULongLong());
                     token->setNetwork(net);
 
-                    QString balanceWithoutZeros = match.captured(1);
-                    while (balanceWithoutZeros.back() == '0')
-                        balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
-                    if (balanceWithoutZeros.back() == '.')
-                        balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
+//                    QString balanceWithoutZeros = match.captured(1);
+//                    while (balanceWithoutZeros.back() == '0')
+//                        balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
+//                    if (balanceWithoutZeros.back() == '.')
+//                        balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
 
-                    balanceWithoutZeros.remove( QRegExp("^[0]*") );
-                    if(!balanceWithoutZeros.isEmpty() && balanceWithoutZeros.at(0) == '.')
-                        balanceWithoutZeros.insert(0,'0');
+//                    balanceWithoutZeros.remove( QRegExp("^[0]*") );
+//                    if(!balanceWithoutZeros.isEmpty())
+//                    {
+//                        if (balanceWithoutZeros.at(0) == '.')
+//                            balanceWithoutZeros.insert(0,'0');
+//                    }
+//                    else
+//                        balanceWithoutZeros.insert(0,'0');
 
-                    token->setBalanceWithoutZeros(balanceWithoutZeros);
+//                    token->setBalanceWithoutZeros(balanceWithoutZeros);
 
                     qDebug() << "FullBalance" << token->getFullBalance()
-                        << "BalanceWithoutZeros" << token->getBalanceWithoutZeros()
+//                        << "BalanceWithoutZeros" << token->getBalanceWithoutZeros()
                         << "Datoshi" << token->getDatoshi();
 
                     wallet.addToken(token);

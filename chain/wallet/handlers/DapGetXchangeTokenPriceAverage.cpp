@@ -38,11 +38,11 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
     QString command;
     if (time_from.isEmpty() && time_to.isEmpty())
         command = QString("%1 srv_xchange token_pair -net %2 price average"
-                          " -token1 %3 -token2 %4")
+                          " -token_from %3 -token_to %4")
                 .arg(m_sCliPath).arg(net).arg(token1).arg(token2);
     else
         command = QString("%1 srv_xchange token_pair -net %2 price average"
-                          " -token1 %3 -token2 %4 -time_from %5 -time_to %6")
+                          " -token_from %3 -token_to %4 -time_from %5 -time_to %6")
                 .arg(m_sCliPath).arg(net).arg(token1).arg(token2)
                 .arg(time_from).arg(time_to);
 
@@ -56,7 +56,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &arg1, c
 //    qDebug() << "result:" << result;
 
 //  QRegularExpression regex(R"([\d\.]+)");
-    QRegularExpression regex(R"(Last rate: ([0-9\.]+))");
+    QRegularExpression regex(R"(Last price: ([0-9\.]+))");
     QRegularExpressionMatch match = regex.match(result);
 
     QString rate = match.captured(1);

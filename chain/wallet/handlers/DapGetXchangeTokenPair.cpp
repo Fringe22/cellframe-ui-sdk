@@ -88,7 +88,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
                     if (fullInfo == "full_info")
                     {
                         command = QString("%1 srv_xchange token_pair -net %2 price average"
-                                          " -token1 %3 -token2 %4")
+                                          " -token_from %3 -token_to %4")
                                 .arg(m_sCliPath).arg(net)
                                 .arg(pair.first()).arg(pair.last());
 
@@ -101,7 +101,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
 
 
 //                        QRegularExpression regex(R"([\d\.]+)");
-                        QRegularExpression regex(R"(Last rate: ([0-9\.]+))");
+                        QRegularExpression regex(R"(Last price: ([0-9\.]+))");
                         QRegularExpressionMatch match = regex.match(result);
 
 //                        qDebug() << "rate" << match.captured(0);
