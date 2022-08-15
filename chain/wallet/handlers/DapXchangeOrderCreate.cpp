@@ -25,14 +25,22 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &arg1, const QVar
 
     QString wallet = arg4.toString();
     QString coins = arg5.toString();
-    QString rate = arg6.toString();
+
+    QString checkPut = arg6.toString();
+
+    QString rate;
+
+    if(checkPut.contains(".") && checkPut[checkPut.length() - 1] != ".")
+        rate = checkPut;
+    else
+        rate = QString::number(arg6.toDouble(), 'f', 1);
 
     qDebug() << "DapXchangeOrderCreate::respondToClient";
 
     QJsonObject resultObj;
     QProcess process;
 
-    auto command = QString("%1 srv_xchange price create -net_sell %2 -token_sell %3 -net_buy %2 -token_buy %4 -wallet %5 -coins %6 -rate %7").arg(CLI_PATH);
+    auto command = QString("%1 srv_xchange order create -net %2 -token_sell %3 -token_buy %4 -wallet %5 -coins %6 -rate %7").arg(CLI_PATH);
     command = command.arg(net);
     command = command.arg(tokenSell);
     command = command.arg(tokenBuy);

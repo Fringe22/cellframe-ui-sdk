@@ -80,6 +80,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
             QRegularExpressionMatch match = itr.next();
 
             QJsonObject tokenObject;
+
             tokenObject.insert("name", match.captured(1));
             tokenObject.insert("type", match.captured(2));
             tokenObject.insert("flags", match.captured(3));
@@ -88,17 +89,21 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
             {
                 QStringList supply = match.captured(6).split("/");
                 tokenObject.insert("current_supply", supply[0]);
+
+#ifdef Q_OS_WINDOWS
+                supply[1] = supply[1].remove("\r");
+#endif
                 tokenObject.insert("total_supply", supply[1]);
-                tokenObject.insert("current_supply_with_dot", deleteZeros(supply[0]));
-                tokenObject.insert("total_supply_with_dot", deleteZeros(supply[1]));
+//                tokenObject.insert("current_supply_with_dot", deleteZeros(supply[0]));
+//                tokenObject.insert("total_supply_with_dot", deleteZeros(supply[1]));
                 tokenObject.insert("decimals", "18");
             }
             else{
                 tokenObject.insert("decimals", match.captured(5));
                 tokenObject.insert("current_supply", "0");
                 tokenObject.insert("total_supply", "0");
-                tokenObject.insert("current_supply_with_dot", "0");
-                tokenObject.insert("total_supply_with_dot", "0");
+//                tokenObject.insert("current_supply_with_dot", "0");
+//                tokenObject.insert("total_supply_with_dot", "0");
             }
 
             tokenObject.insert("auth_signs", match.captured(7));
