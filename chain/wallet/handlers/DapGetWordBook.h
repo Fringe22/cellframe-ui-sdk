@@ -12,6 +12,8 @@
 #include <QRegularExpressionMatch>
 #include <QRegularExpressionMatchIterator>
 #include <DapWallet.h>
+#include <QDataStream>
+#include <QIODevice>
 
 #include "DapAbstractCommand.h"
 
@@ -77,14 +79,14 @@ public:
 private:
 
     void initBook();
-    QString cmdCommand(QString command);
+    QStringList cmdCommand(QString command);
     void parseTree(QString command);
 
     QString leftOrCommand(QString command, int i);
     QString rightOrCommand(QString command, int i);
 
     void parseAllCommands(const QString& asAnswer);
-    void parseAllCommandsParams(const QString& asAnswer);
+    void parseAllCommandsParams(const QStringList& asAnswer);
 
     QVariantList getTreeWords(QString value);
     int maxLengthText(QVariantList list);

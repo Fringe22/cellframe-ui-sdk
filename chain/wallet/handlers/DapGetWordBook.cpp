@@ -4,7 +4,19 @@ DapGetWordBook::DapGetWordBook(const QString &asServicename, QObject *parent, co
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
     isInit = false;
-    initBook();
+//    initBook();
+
+//    QVariantList res = getTreeWords("w");
+//    res = getTreeWords("wa");
+//    res = getTreeWords("wal");
+//    res = getTreeWords("wall");
+//    res = getTreeWords("walle");
+//    res = getTreeWords("wallet");
+//    res = getTreeWords("wallet ");
+//    res = getTreeWords("wallet info");
+//    res = getTreeWords("wallet info -w ");
+
+//    qDebug()<<"";
 }
 
 QString DapGetWordBook::rightOrCommand(QString command, int i)
@@ -64,7 +76,7 @@ void DapGetWordBook::initBook()
         _getChains();
         _getMempoolTokens();
 
-        QString result = cmdCommand("help");
+        QString result = cmdCommand("help")[1];
         parseAllCommands(result);
         isInit = true;
     }
@@ -83,19 +95,19 @@ void DapGetWordBook::parseAllCommands(const QString &asAnswer)
         if (!tmp.empty() && tmp[0] != "" && tmp[0] != "\r")
         {
             commands.append(tmp[0]);
-            QString result = cmdCommand("help " + tmp[0]);
+            QStringList result = cmdCommand("help " + tmp[0]);
 
             parseAllCommandsParams(result);
         }
     }
 }
 
-void DapGetWordBook::parseAllCommandsParams(const QString &asAnswer)
+void DapGetWordBook::parseAllCommandsParams(const QStringList &asAnswer)
 {
-    QString command = asAnswer;
+    QString command = asAnswer[0];
     command = command.right(command.length() - 5);
 
-    QString str = asAnswer;
+    QString str = asAnswer[1];
 
     str = str.right(str.size());
 
@@ -146,13 +158,21 @@ QVariant DapGetWordBook::respondToClient(const QVariant &arg1, const QVariant &a
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    qDebug() << "DapAddWalletCommand::respondToClient";
+    qDebug() << "DapGetWordBook::respondToClient";
 
-    QJsonObject resultObj;
-    QProcess process;
+    QVariantList res;
 
+    if(arg1.toString() == "init" && !isInit)
+        initBook();
+    else
+    {
+        res = getTreeWords(arg1.toString());
+    }
+    QByteArray resByte;
+    QDataStream streamer(&resByte, QIODevice::WriteOnly);
+    streamer << res;
 
-    return resultObj;
+    return resByte.toHex();
 }
 
 void DapGetWordBook::parseTree(QString command)
@@ -343,6 +363,151 @@ void DapGetWordBook::parseTree(QString command)
         return;
 }
 
+QVariantList DapGetWordBook::getTreeWords(QString value)
+{
+
+    QStringList list = value.split(" ");
+
+    QVariantList res;
+
+    if (value == "")
+        return res;
+
+    QVariantMap map;
+
+    QStringList checkChainList;
+
+    if (list.length() == 1)
+    {
+        for (int i = 0; i < commands.length(); ++i)
+            if (commands[i].startsWith(value))
+            {
+                map["word"] = QVariant::fromValue(commands[i]);
+                checkChainList.append(commands[i]);
+                map["str"] = QVariant::fromValue(commands[i] + " ");
+                res.append(map);
+            }
+        return res;
+    }
+
+
+    QString key = list[0];
+    commandTree *tree = &words[key];
+
+    for (int i = 1; i < list.length(); ++i)
+    {
+        for (int j = 0; j < tree->children.length(); ++j)
+            if (tree->children[j]->data == list[i])
+            {
+                tree = tree->children[j];
+                break;
+            }
+    }
+
+    if (!value.endsWith(tree->data))
+    {
+        int k = value.length() - 1;
+        while (value[k] != " ")
+                --k;
+        value = value.left(k);
+    }
+
+    for (int i = 0; i < tree->children.length(); ++i)
+    {
+        QString str = tree->children[i]->data;
+        if (str.startsWith(" "))
+            str.remove(0, 1);
+
+        if (str != "" && str != " " && (str.startsWith(list[list.length() - 1]) || tree->data == list[list.length() - 1]))
+        {
+            map["word"] = QVariant::fromValue(str);
+            checkChainList.append(str);
+            if (!value.endsWith(" "))
+                value += " ";
+            map["str"] = QVariant::fromValue(value + str);
+            res.append(map);
+        }
+    }
+
+
+    QStringList chainsList = getAllChains();
+    bool isEqual = false;
+
+    if (checkChainList.length() == chainsList.length() && checkChainList.length() != 0 && value.contains("-net"))
+    {
+        isEqual = true;
+        for (int k = 0; k < checkChainList.length(); ++k)
+            if (!checkChainList.contains(chainsList[k]))
+                isEqual = false;
+    }
+
+    if (isEqual)
+    {
+        int idx = value.indexOf("-net") + 5;
+        while (value[idx] == " ")
+            ++idx;
+
+        QString netName = "";
+        while (value[idx] != " ")
+        {
+            netName.push_back(value[idx]);
+            ++idx;
+        }
+
+        QStringList netChains = getChainsByNetwork(netName);
+        QVariantList chainsRes;
+
+        for (int k = 0; k < res.length(); ++k)
+        {
+            if (netChains.contains(res[k].toMap()["word"].toString()))
+                chainsRes.append(res[k]);
+        }
+
+        return chainsRes;
+
+    }
+
+
+    QStringList netsList = getNetworks();
+    bool isNetEqual = false;
+
+    if (checkChainList.length() == netsList.length() && checkChainList.length() != 0 && value.contains("-chain"))
+    {
+        isNetEqual = true;
+        for (int k = 0; k < checkChainList.length(); ++k)
+            if (!checkChainList.contains(netsList[k]))
+                isNetEqual = false;
+    }
+
+    if (isNetEqual)
+    {
+        int idx = value.indexOf("-chain") + 7;
+        while (value[idx] == " ")
+            ++idx;
+
+        QString chainName = "";
+        while (value[idx] != " ")
+        {
+            chainName.push_back(value[idx]);
+            ++idx;
+        }
+
+        QStringList chainNets = getNetworkByChain(chainName);
+        QVariantList netsRes;
+
+        for (int k = 0; k < res.length(); ++k)
+        {
+            if (chainNets.contains(res[k].toMap()["word"].toString()))
+                netsRes.append(res[k]);
+        }
+
+        return netsRes;
+
+    }
+
+    return res;
+}
+
 void DapGetWordBook::_getCerts()
 {
     QDir pubDir(PUB_CERT_PATH);
@@ -446,7 +611,7 @@ void DapGetWordBook::_getWallets()
 {
     QStringList netlist;
 
-    QString result = cmdCommand(QString("%1 net list").arg(m_sCliPath));
+    QString result = cmdCommand(QString("net list"))[1];
 
     result.remove(' ');
     result.remove('\r');
@@ -458,7 +623,7 @@ void DapGetWordBook::_getWallets()
 
     networks = netlist;
 
-    QString res = cmdCommand(QString("%1 wallet list").arg(m_sCliPath));
+    QString res = cmdCommand(QString("wallet list"))[1];
     res.remove("\r");
     QRegularExpression rx("wallet:\\s(.+)\\s", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
@@ -471,10 +636,9 @@ void DapGetWordBook::_getWallets()
 
         for (QString net: netlist)
         {
-            QByteArray result_tokens = cmdCommand(QString("%1 wallet info -w %2 -net %3")
-                                                  .arg(m_sCliPath)
+            QByteArray result_tokens = cmdCommand(QString("wallet info -w %1 -net %2")
                                                   .arg(walletName)
-                                                  .arg(net)).toStdString().data();
+                                                  .arg(net))[1].toStdString().data();
 #ifdef Q_OS_WIN
             QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
 #else
@@ -573,13 +737,18 @@ void DapGetWordBook::commandTree::debugTree(commandTree *tree)
     }
 }
 
-QString DapGetWordBook::cmdCommand(QString cmd)
+QStringList DapGetWordBook::cmdCommand(QString cmd)
 {
     QProcess process;
     QString command = QString("%1 %2").arg(m_sCliPath).arg(cmd);
     process.start(command);
     process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+//    QStringList result = QString::fromLatin1(process.readAll());
+    QStringList result;
+    result.append(cmd);
+    result.append(QString::fromLatin1(process.readAll()));
+
+
 
     return result;
 }
