@@ -247,6 +247,9 @@ void DapGetWordBook::parseTree(QString command)
                     rS = rS.insert(idx, certsList[i]);
                     parseTree(rS);
                 }
+                QString rS = s;
+                rS = rS.insert(idx, "<empty>");
+                parseTree(rS);
             }
         }
         else
@@ -264,6 +267,9 @@ void DapGetWordBook::parseTree(QString command)
                     rS = rS.insert(idx, certsList[i]);
                     parseTree(rS);
                 }
+                QString rS = s;
+                rS = rS.insert(idx, "<empty>");
+                parseTree(rS);
             }
         }
         else
@@ -301,6 +307,9 @@ void DapGetWordBook::parseTree(QString command)
                     rS = rS.insert(idx, walletList[i]);
                     parseTree(rS);
                 }
+                QString rS = s;
+                rS = rS.insert(idx, "<empty>");
+                parseTree(rS);
             }
         }
         else
@@ -318,6 +327,9 @@ void DapGetWordBook::parseTree(QString command)
                     rS = rS.insert(idx, tokenList[i]);
                     parseTree(rS);
                 }
+                QString rS = s;
+                rS = rS.insert(idx, "<empty>");
+                parseTree(rS);
             }
         }
         else
@@ -335,6 +347,9 @@ void DapGetWordBook::parseTree(QString command)
                     rS = rS.insert(idx, tokenList[i]);
                     parseTree(rS);
                 }
+                QString rS = s;
+                rS = rS.insert(idx, "<empty>");
+                parseTree(rS);
             }
         }
         else
@@ -352,6 +367,9 @@ void DapGetWordBook::parseTree(QString command)
                     rS = rS.insert(idx, chaintList[i]);
                     parseTree(rS);
                 }
+                QString rS = s;
+                rS = rS.insert(idx, "<empty>");
+                parseTree(rS);
             }
         }
         else return;
