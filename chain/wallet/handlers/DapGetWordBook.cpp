@@ -7,16 +7,63 @@ DapGetWordBook::DapGetWordBook(const QString &asServicename, QObject *parent, co
 //    initBook();
 
 //    QVariantList res = getTreeWords("w");
-//    res = getTreeWords("wa");
-//    res = getTreeWords("wal");
-//    res = getTreeWords("wall");
-//    res = getTreeWords("walle");
-//    res = getTreeWords("wallet");
 //    res = getTreeWords("wallet ");
-//    res = getTreeWords("wallet info");
 //    res = getTreeWords("wallet info -w ");
 
 //    qDebug()<<"";
+}
+
+/// Send a response to the client.
+/// @details Performed on the service side.
+/// @param arg1...arg10 Parameters.
+/// @return Reply to client.
+QVariant DapGetWordBook::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
+                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
+                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
+                                              const QVariant &arg10)
+{
+    Q_UNUSED(arg2)
+    Q_UNUSED(arg3)
+    Q_UNUSED(arg4)
+    Q_UNUSED(arg5)
+    Q_UNUSED(arg6)
+    Q_UNUSED(arg7)
+    Q_UNUSED(arg8)
+    Q_UNUSED(arg9)
+    Q_UNUSED(arg10)
+
+    qDebug() << "DapGetWordBook::respondToClient";
+
+    QVariantList res;
+
+    if(arg1.toString() == "init")
+        initBook();
+    else
+    {
+        res = getTreeWords(arg1.toString());
+    }
+    QByteArray resByte;
+    QDataStream streamer(&resByte, QIODevice::WriteOnly);
+    streamer << res;
+
+    return resByte.toHex();
+}
+
+void DapGetWordBook::initBook()
+{
+    _getWallets();
+    _getCerts();
+    _getChains();
+    _getMempoolTokens();
+
+    if(!isInit)
+    {
+        QString result = cmdCommand("help")[1];
+        parseAllCommands(result);
+
+        if(words.count() > 0)
+            isInit = true;
+    }
 }
 
 QString DapGetWordBook::rightOrCommand(QString command, int i)
@@ -65,21 +112,6 @@ QString DapGetWordBook::leftOrCommand(QString command, int i)
 
     command = command.remove(k, i - k);
     return command;
-}
-
-void DapGetWordBook::initBook()
-{
-    if(!isInit)
-    {
-        _getWallets();
-        _getCerts();
-        _getChains();
-        _getMempoolTokens();
-
-        QString result = cmdCommand("help")[1];
-        parseAllCommands(result);
-        isInit = true;
-    }
 }
 
 void DapGetWordBook::parseAllCommands(const QString &asAnswer)
@@ -135,44 +167,6 @@ void DapGetWordBook::parseAllCommandsParams(const QStringList &asAnswer)
             }
         }
     }
-}
-
-
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
-QVariant DapGetWordBook::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
-{
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
-
-    qDebug() << "DapGetWordBook::respondToClient";
-
-    QVariantList res;
-
-    if(arg1.toString() == "init" && !isInit)
-        initBook();
-    else
-    {
-        res = getTreeWords(arg1.toString());
-    }
-    QByteArray resByte;
-    QDataStream streamer(&resByte, QIODevice::WriteOnly);
-    streamer << res;
-
-    return resByte.toHex();
 }
 
 void DapGetWordBook::parseTree(QString command)
@@ -287,6 +281,9 @@ void DapGetWordBook::parseTree(QString command)
                     rS = rS.insert(idx, netList[i]);
                     parseTree(rS);
                 }
+                QString rS = s;
+                rS = rS.insert(idx, "<empty>");
+                parseTree(rS);
             }
         }
         else
