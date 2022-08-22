@@ -427,6 +427,8 @@ QVariantList DapGetWordBook::getTreeWords(QString value)
         value = value.left(k);
     }
 
+    bool isAllWord = false;
+
     for (int i = 0; i < tree->children.length(); ++i)
     {
         QString str = tree->children[i]->data;
@@ -435,6 +437,8 @@ QVariantList DapGetWordBook::getTreeWords(QString value)
 
         if (str != "" && str != " " && (str.startsWith(list[list.length() - 1]) || tree->data == list[list.length() - 1]))
         {
+            if (str == list[list.length() - 1])
+                isAllWord = true;
             map["word"] = QVariant::fromValue(str);
             checkChainList.append(str);
             if (!value.endsWith(" "))
@@ -519,6 +523,9 @@ QVariantList DapGetWordBook::getTreeWords(QString value)
         return netsRes;
 
     }
+
+    if (isAllWord && res.length() == 1)
+        return getTreeWords(res[0].toMap()["str"].toString() + " ");
 
     return res;
 }
