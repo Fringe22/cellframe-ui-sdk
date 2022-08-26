@@ -31,6 +31,16 @@
         <file>resources/fonts/Blinker/Blinker-ExtraLight.ttf</file>
         <file>resources/fonts/Blinker/Blinker-Thin.ttf</file>
         <file>resources/QML/DapFontQuicksand.qml</file>
-	<file>resources/QML/DapFontRoboto.qml</file>
+        <file>resources/QML/DapFontRoboto.qml</file>
+        <file>resources/fonts/Nunito/Nunito-Bold.ttf</file>
+        <file>resources/fonts/Nunito/Nunito-BoldItalic.ttf</file>
+        <file>resources/fonts/Nunito/Nunito-Italic.ttf</file>
+        <file>resources/fonts/Nunito/Nunito-Light.ttf</file>
+        <file>resources/fonts/Nunito/Nunito-LightItalic.ttf</file>
+        <file>resources/fonts/Nunito/Nunito-Medium.ttf</file>
+        <file>resources/fonts/Nunito/Nunito-Regular.ttf</file>
+        <file>resources/fonts/Nunito/Nunito-SemiBold.ttf</file>
+        <file>resources/QML/DapFontNunito.qml</file>
+        <file>resources/fonts/Nunito/Nunito-VariableFont_wght.ttf</file>
     </qresource>
 </RCC>
