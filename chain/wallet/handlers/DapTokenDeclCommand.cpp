@@ -35,7 +35,7 @@ QVariant DapTokenDeclCommand::respondToClient(const QVariant &arg1, const QVaria
     QString cert = arg4.toString();
 
     //TX
-    QString command = QString("%1 token_decl -net %2 -token %3 -total_supply %4 -certs %5 -signs_total 1 -signs_emission 1").arg(m_sCliPath);
+    QString command = QString("%1 token_decl -net %2 -token %3 -total_supply %4 -certs %5 -signs_total 1 -signs_emission 1 -decimals 18 -type CF20").arg(m_sCliPath);
 
     command = command.arg(net);
     command = command.arg(name);

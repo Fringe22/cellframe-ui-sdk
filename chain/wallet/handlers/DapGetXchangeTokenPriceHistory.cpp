@@ -37,11 +37,11 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
     QString command;
     if (time_from.isEmpty() && time_to.isEmpty())
         command = QString("%1 srv_xchange token_pair -net %2 price history"
-                          " -token1 %3 -token2 %4")
+                          " -token_from %3 -token_to %4")
                 .arg(m_sCliPath).arg(net).arg(token1).arg(token2);
     else
         command = QString("%1 srv_xchange token_pair -net %2 price history"
-                          " -token1 %3 -token2 %4 -time_from %5 -time_to %6")
+                          " -token_from %3 -token_to %4 -time_from %5 -time_to %6")
                 .arg(m_sCliPath).arg(net).arg(token1).arg(token2)
                 .arg(time_from).arg(time_to);
 
@@ -52,10 +52,41 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
 
-    qDebug() << "result:" << result;
+//    qDebug() << "result:" << result;
 
-    QJsonObject resultObj;
-    resultObj.insert("result",QJsonValue(result));
+    QJsonArray arrHistory;
 
-    return resultObj;
+//    ts_created: (.+)\n(.+) Rate: (.+)
+
+    if(!result.isEmpty() && !result.contains("zero price history"))
+    {
+        QRegularExpression regular("ts_closed: (.+)\\s+(.+) Price: (.+)",
+            QRegularExpression::MultilineOption);
+        QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
+
+        while (matchItr.hasNext())
+        {
+            QRegularExpressionMatch match = matchItr.next();
+            QJsonObject historyObj;
+
+            QDateTime date = QDateTime::fromString(match.captured(1));
+
+            historyObj.insert("date", QString::number(date.toMSecsSinceEpoch()));
+            historyObj.insert("rate", match.captured(3));
+
+            arrHistory.append(historyObj);
+        }
+
+        QJsonObject resultObject;
+        resultObject.insert("history", arrHistory);
+        resultObject.insert("token1", token1);
+        resultObject.insert("token2", token2);
+        resultObject.insert("network", net);
+
+        QJsonDocument docResult;
+        docResult.setObject(resultObject);
+
+        return docResult.toJson();
+    }
+    return "";
 }

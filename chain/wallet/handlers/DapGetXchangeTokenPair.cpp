@@ -28,67 +28,94 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
 
     qDebug() << "DapGetXchangeTokenPair::respondToClient";
 
-    QString net = arg1.toString();
-    QString fullInfo = arg2.toString();
+    QJsonArray arrPairs;
 
-    QString command = QString("%1 srv_xchange token_pair -net %2 list all")
-            .arg(m_sCliPath).arg(net);
-
+    QStringList netlist;
     QProcess process;
+    QString command = QString("%1 net list").arg(m_sCliPath);
 
     qDebug() << "command:" << command;
     process.start(command);
     process.waitForFinished(-1);
     QString result = QString::fromLatin1(process.readAll());
+//    qDebug() << "result:" << result;
 
-    qDebug() << "result:" << result;
+    result.remove(' ');
+    result.remove('\r');
+    result.remove('\t');
+    result.remove("Networks:");
 
-    int index = result.indexOf("\n");
+    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        netlist = result.split('\n', QString::SkipEmptyParts);
 
-    QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
-
-    qDebug() << "pairs:";
-
-    QJsonArray arrPairs;
-
-    for(auto p : pairs)
+    for (QString net : netlist)
     {
-        if (p.contains(":"))
+        //TODO:: only subzero for debud. Node crash
+//        if(net == "subzero")
         {
-            QStringList pair = p.split(":");
-            qDebug() << pair;
 
-            QJsonObject orderObj;
-            orderObj.insert("token1", pair.first());
-            orderObj.insert("token2", pair.last());
+            QString fullInfo = arg1.toString();
 
-            if (fullInfo == "full_info")
+            QString command = QString("%1 srv_xchange token_pair -net %2 list all")
+                    .arg(m_sCliPath).arg(net);
+
+            QProcess process;
+
+            qDebug() << "command:" << command;
+            process.start(command);
+            process.waitForFinished(-1);
+            QString result = QString::fromLatin1(process.readAll());
+
+//            qDebug() << "result:" << result;
+
+            int index = result.indexOf("\n");
+
+            QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
+
+//            qDebug() << "pairs:";
+
+            for(auto p : pairs)
             {
-                command = QString("%1 srv_xchange token_pair -net %2 price average"
-                                  " -token1 %3 -token2 %4")
-                        .arg(m_sCliPath).arg(net)
-                        .arg(pair.first()).arg(pair.last());
+                if (p.contains(":"))
+                {
+                    QStringList pair = p.split(":");
+//                    qDebug() << pair;
 
-                qDebug() << "command:" << command;
-                process.start(command);
-                process.waitForFinished(-1);
-                result = QString::fromLatin1(process.readAll());
+                    QJsonObject orderObj;
+                    orderObj.insert("token1", pair.first());
+                    orderObj.insert("token2", pair.last());
 
-                qDebug() << "result:" << result;
+                    if (fullInfo == "full_info")
+                    {
+                        command = QString("%1 srv_xchange token_pair -net %2 price average"
+                                          " -token_from %3 -token_to %4")
+                                .arg(m_sCliPath).arg(net)
+                                .arg(pair.first()).arg(pair.last());
 
-                QRegularExpression regex(R"([\d\.]+)");
-                QRegularExpressionMatch match = regex.match(result);
+//                        qDebug() << "command:" << command;
+                        process.start(command);
+                        process.waitForFinished(-1);
+                        result = QString::fromLatin1(process.readAll());
 
-                qDebug() << "rate" << match.captured(0);
+//                        qDebug() << "result:" << result;
 
-                orderObj.insert("rate", match.captured(0));
 
-                orderObj.insert("network",  net);
+//                        QRegularExpression regex(R"([\d\.]+)");
+                        QRegularExpression regex(R"(Last price: ([0-9\.]+))");
+                        QRegularExpressionMatch match = regex.match(result);
 
-                orderObj.insert("change", "0%");
+//                        qDebug() << "rate" << match.captured(0);
+
+                        orderObj.insert("rate", match.captured(1));
+
+                        orderObj.insert("network",  net);
+
+                        orderObj.insert("change", "0%");
+                    }
+
+                    arrPairs.append(orderObj);
+                }
             }
-
-            arrPairs.append(orderObj);
         }
     }
 

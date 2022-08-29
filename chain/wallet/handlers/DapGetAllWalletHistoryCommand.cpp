@@ -54,8 +54,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
             QByteArray result = process.readAll();
             qInfo() << "result:" << result;
 
-//            if(!result.isEmpty())
-            if(false)
+            if(!result.isEmpty())
             {
                 QRegularExpression regular("\\w*\\s+\\w*((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
                 QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
@@ -81,30 +80,30 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                     QString txHash = s[0].split(" ")[0].split("\n")[0];
                     event.setHash(txHash);
 
-                    QString amountWithoutZeros = match.captured(5);
+//                    QString amountWithoutZeros = match.captured(5);
 
-                    if (amountWithoutZeros.length() <= 18)
-                    {
-                        while (amountWithoutZeros.length() < 18)
-                            amountWithoutZeros.prepend('0');
-                        amountWithoutZeros.prepend("0.");
-                    }
-                    else
-                    {
-                        amountWithoutZeros.insert(amountWithoutZeros.length()-18, '.');
-                    }
+//                    if (amountWithoutZeros.length() <= 18)
+//                    {
+//                        while (amountWithoutZeros.length() < 18)
+//                            amountWithoutZeros.prepend('0');
+//                        amountWithoutZeros.prepend("0.");
+//                    }
+//                    else
+//                    {
+//                        amountWithoutZeros.insert(amountWithoutZeros.length()-18, '.');
+//                    }
 
-                    while (amountWithoutZeros.back() == '0')
-                        amountWithoutZeros.remove(amountWithoutZeros.length()-1, 1);
-                    if (amountWithoutZeros.back() == '.')
-                        amountWithoutZeros.remove(amountWithoutZeros.length()-1, 1);
+//                    while (amountWithoutZeros.back() == '0')
+//                        amountWithoutZeros.remove(amountWithoutZeros.length()-1, 1);
+//                    if (amountWithoutZeros.back() == '.')
+//                        amountWithoutZeros.remove(amountWithoutZeros.length()-1, 1);
 
-                    event.setAmountWithoutZeros(amountWithoutZeros);
+//                    event.setAmountWithoutZeros(amountWithoutZeros);
 
                     qDebug() << "DapWalletHistoryEvent" << match.captured(1)
                              << event.getWallet()
                              << event.getName() << event.getNetwork()
-                             << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
+//                             << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
                              << event.getDate() << event.getSecsSinceEpoch();
 
                     events.append(event);
