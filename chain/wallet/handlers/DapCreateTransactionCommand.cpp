@@ -114,7 +114,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
         if(!rxError.cap(0).isEmpty())
             resultObj.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
         else
-             resultObj.insert(ERROR_MESSAGE,DapErrors::Error::UNKNOWN_ERROR);
+             resultObj.insert(ERROR_MESSAGE,resultTx);
     }
 
     return resultObj;

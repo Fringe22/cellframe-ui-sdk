@@ -41,9 +41,9 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &arg1, const QVariant 
 
     if(arg2.toString() == "isConsole")
     {
-        if(result.length() > 8000)
+        if(result.length() > 14000)
         {
-            int deleteLen = result.length() - 8000;
+            int deleteLen = result.length() - 14000;
             result.remove(0,deleteLen);
         }
     }
