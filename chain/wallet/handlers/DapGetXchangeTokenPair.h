@@ -26,6 +26,9 @@ public slots:
                              const QVariant &arg5 = QVariant(), const QVariant &arg6 = QVariant(),
                              const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
                              const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
+
+private:
+    QString lastResult;
 };
 
 #endif // DAPGETXCHANGETOKENPAIR_H

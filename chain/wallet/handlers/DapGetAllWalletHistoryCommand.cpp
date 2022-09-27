@@ -52,7 +52,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
             process.start(command);
             process.waitForFinished(-1);
             QByteArray result = process.readAll();
-            qInfo() << "result:" << result;
+//            qInfo() << "result:" << result;
 
             if(!result.isEmpty())
             {
@@ -100,11 +100,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
 //                    event.setAmountWithoutZeros(amountWithoutZeros);
 
-                    qDebug() << "DapWalletHistoryEvent" << match.captured(1)
-                             << event.getWallet()
-                             << event.getName() << event.getNetwork()
-//                             << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
-                             << event.getDate() << event.getSecsSinceEpoch();
+//                    qDebug() << "DapWalletHistoryEvent" << match.captured(1)
+//                             << event.getWallet()
+//                             << event.getName() << event.getNetwork()
+////                             << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
+//                             << event.getDate() << event.getSecsSinceEpoch();
 
                     events.append(event);
                 }

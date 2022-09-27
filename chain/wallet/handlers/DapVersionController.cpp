@@ -93,6 +93,24 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
 //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
 //        return installPack() ? resultObj:resultObj;
     }
+    else if(arg1.toString() == "version node")
+    {
+        QProcess process;
+        QString command = QString("%1 version").arg(CLI_PATH);
+        process.start(command);
+        process.waitForFinished(-1);
+        QString result = QString::fromLatin1(process.readAll());
+
+        if(result.contains("cellframe-node version"))
+        {
+            result = result.split("version")[1];
+            result = result.split('\n', QString::SkipEmptyParts).first().trimmed();
+            resultObj.insert(LAST_VERSION,QJsonValue(result));
+            resultObj.insert(MESSAGE,QJsonValue("Reply node version"));
+        }
+        else
+            resultObj.insert(MESSAGE,QJsonValue("Error. " + result));
+    }
 
     return resultObj;
 }
