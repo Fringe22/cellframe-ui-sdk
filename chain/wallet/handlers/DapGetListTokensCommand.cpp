@@ -76,7 +76,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
 //        qDebug() << "result:" << result;
 
 //        (')([^']+)
-        QRegularExpression rx(R"(^Token name \'(.+)\'\, type (.+)\, flags: (.+)\n\tSupply \(current\/total\) (.+)\n\tDecimals: (.+)\n\tAuth signs \(valid\/total\) (.+)\n\tTotal emissions (.+))", QRegularExpression::MultilineOption);
+        QRegularExpression rx(R"(^-->Token name \'(.+)\'\, type (.+)\, flags: (.+)\n\tSupply \(current\/total\) (.+)\n\tDecimals: (.+)\n\tAuth signs \(valid\/total\) (.+)\n\tTotal emissions (.+))", QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator itr = rx.globalMatch(result);
 
         while (itr.hasNext())
