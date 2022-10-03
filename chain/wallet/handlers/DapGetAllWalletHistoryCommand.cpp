@@ -40,10 +40,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
         if (networkinfo.size() == 3)
         {
-//            qDebug() << "network" << data.at(0)
-//                     << "chain" << data.at(1)
-//                     << "address" << data.at(2);
-
             QProcess process;
 
             QString command = QString("%1 tx_history -net %2 -chain %3 -addr %4").arg(m_sCliPath)
@@ -56,7 +52,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
             if(!result.isEmpty())
             {
-                QRegularExpression regular("\\w*\\s+\\w*((\\w{3}\\s+){2}\\d{1,2}\\s+(\\d{1,2}:*){3}\\s+\\d{4})\\s+(\\w+)\\s+(\\d+)\\s(\\w+)\\s+\\w+\\s+([\\w\\d]+)", QRegularExpression::MultilineOption);
+
+                QRegularExpression regular(R"(^TX hash (\S+) (.+)\n\t(.+)\n\trecv (\S+) (\S+) (\S+) (\S+))", QRegularExpression::MultilineOption);
                 QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
                 while (matchItr.hasNext())
@@ -64,52 +61,23 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                     DapWalletHistoryEvent event;
                     QRegularExpressionMatch match = matchItr.next();
 
-                    QDateTime date = QDateTime::fromString(match.captured(1));
+                    QDateTime date = QDateTime::fromString(match.captured(3));
                     QLocale setLocale  = QLocale(QLocale::English, QLocale::UnitedStates);
-//                    event.setDate(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toString("yyyy-MM-dd"));
                     event.setDate(date.toString("yyyy-MM-dd"));
-                    event.setStatus(match.captured(4) == "send" ? "Sent" : "Received");
-                    event.setDatoshi(match.captured(5));
-                    event.setName(match.captured(6));
+                    event.setStatus(match.captured(7) == "send" ? "Sent" : "Received");
+                    event.setDatoshi(match.captured(4));
+                    event.setName(match.captured(5));
                     event.setWallet(arg2.toString());
                     event.setNetwork(networkinfo.at(0));
-//                    event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
                     event.setSecsSinceEpoch(date.toSecsSinceEpoch());
 
                     QStringList s = match.capturedTexts();
                     QString txHash = s[0].split(" ")[0].split("\n")[0];
-                    event.setHash(txHash);
-
-//                    QString amountWithoutZeros = match.captured(5);
-
-//                    if (amountWithoutZeros.length() <= 18)
-//                    {
-//                        while (amountWithoutZeros.length() < 18)
-//                            amountWithoutZeros.prepend('0');
-//                        amountWithoutZeros.prepend("0.");
-//                    }
-//                    else
-//                    {
-//                        amountWithoutZeros.insert(amountWithoutZeros.length()-18, '.');
-//                    }
-
-//                    while (amountWithoutZeros.back() == '0')
-//                        amountWithoutZeros.remove(amountWithoutZeros.length()-1, 1);
-//                    if (amountWithoutZeros.back() == '.')
-//                        amountWithoutZeros.remove(amountWithoutZeros.length()-1, 1);
-
-//                    event.setAmountWithoutZeros(amountWithoutZeros);
-
-//                    qDebug() << "DapWalletHistoryEvent" << match.captured(1)
-//                             << event.getWallet()
-//                             << event.getName() << event.getNetwork()
-////                             << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
-//                             << event.getDate() << event.getSecsSinceEpoch();
+                    event.setHash(match.captured(1));
 
                     events.append(event);
                 }
             }
-
         }
     }
 
