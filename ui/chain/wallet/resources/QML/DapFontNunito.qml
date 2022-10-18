@@ -102,6 +102,13 @@ Item
         ///@details dapFontQuicksandightCustom Font of Quicksand font family (light, without parameters)
         property font lightCustom:             Qt.font({   family: dapFonts.dapProjectFonts[1].name })
 
+        property font medium9:                Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[2].name,
+                                                                        bold: true,
+                                                                        italic: false,
+                                                                        pixelSize: 9 * dapFactor
+                                                                    })
+
 
         property font medium10:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
