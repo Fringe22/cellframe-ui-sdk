@@ -236,141 +236,143 @@ void DapGetWordBook::parseTree(QString command)
         if (command.contains("<priv_cert_name>"))
         {
             QStringList certsList = getPrivCerts();
+
+            QString sCommand = command;
+            int idx = sCommand.indexOf("<priv_cert_name>");
+            QString s = sCommand.remove(idx, 16);
             if(!certsList.isEmpty())
             {
-                QString sCommand = command;
-                int idx = sCommand.indexOf("<priv_cert_name>");
-                QString s = sCommand.remove(idx, 16);
                 for (int i = 0; i < certsList.length(); ++i)
                 {
                     QString rS = s;
                     rS = rS.insert(idx, certsList[i]);
                     parseTree(rS);
                 }
-                QString rS = s;
-                rS = rS.insert(idx, "<empty>");
-                parseTree(rS);
             }
+            QString rS = s;
+            rS = rS.insert(idx, "<empty>");
+            parseTree(rS);
         }
         else
         if (command.contains("<pub_cert_name>"))
         {
             QStringList certsList = getPubCerts();
+
+            QString sCommand = command;
+            int idx = sCommand.indexOf("<pub_cert_name>");
+            QString s = sCommand.remove(idx, 15);
             if(!certsList.isEmpty())
             {
-                QString sCommand = command;
-                int idx = sCommand.indexOf("<pub_cert_name>");
-                QString s = sCommand.remove(idx, 15);
                 for (int i = 0; i < certsList.length(); ++i)
                 {
                     QString rS = s;
                     rS = rS.insert(idx, certsList[i]);
                     parseTree(rS);
                 }
-                QString rS = s;
-                rS = rS.insert(idx, "<empty>");
-                parseTree(rS);
             }
+            QString rS = s;
+            rS = rS.insert(idx, "<empty>");
+            parseTree(rS);
         }
         else
         if (command.contains("<net_name>"))
         {
             QStringList netList = getNetworks();
+            QString sCommand = command;
+            int idx = sCommand.indexOf("<net_name>");
+            QString s = sCommand.remove(idx, 10);
             if(!netList.isEmpty())
             {
-                QString sCommand = command;
-                int idx = sCommand.indexOf("<net_name>");
-                QString s = sCommand.remove(idx, 10);
                 for (int i = 0; i < netList.length(); ++i)
                 {
                     QString rS = s;
                     rS = rS.insert(idx, netList[i]);
                     parseTree(rS);
                 }
-                QString rS = s;
-                rS = rS.insert(idx, "<empty>");
-                parseTree(rS);
             }
+            QString rS = s;
+            rS = rS.insert(idx, "<empty>");
+            parseTree(rS);
         }
         else
         if (command.contains("<wallet_name>"))
         {
             QStringList walletList = getWallets();
+            QString sCommand = command;
+            int idx = sCommand.indexOf("<wallet_name>");
+            QString s = sCommand.remove(idx, 13);
             if(!walletList.isEmpty())
             {
-                QString sCommand = command;
-                int idx = sCommand.indexOf("<wallet_name>");
-                QString s = sCommand.remove(idx, 13);
                 for (int i = 0; i < walletList.length(); ++i)
                 {
                     QString rS = s;
                     rS = rS.insert(idx, walletList[i]);
                     parseTree(rS);
                 }
-                QString rS = s;
-                rS = rS.insert(idx, "<empty>");
-                parseTree(rS);
             }
+            QString rS = s;
+            rS = rS.insert(idx, "<empty>");
+            parseTree(rS);
         }
         else
         if (command.contains("<token_ticker>"))
         {
             QStringList tokenList = getTokens();
+            QString sCommand = command;
+            int idx = sCommand.indexOf("<token_ticker>");
+            QString s = sCommand.remove(idx, 14);
             if(!tokenList.isEmpty())
             {
-                QString sCommand = command;
-                int idx = sCommand.indexOf("<token_ticker>");
-                QString s = sCommand.remove(idx, 14);
                 for (int i = 0; i < tokenList.length(); ++i)
                 {
                     QString rS = s;
                     rS = rS.insert(idx, tokenList[i]);
                     parseTree(rS);
                 }
-                QString rS = s;
-                rS = rS.insert(idx, "<empty>");
-                parseTree(rS);
             }
+            QString rS = s;
+            rS = rS.insert(idx, "<empty>");
+            parseTree(rS);
         }
         else
         if (command.contains("<mempool_token_ticker>"))
         {
             QStringList tokenList = getAllMempoolTokens();
+            QString sCommand = command;
+            int idx = sCommand.indexOf("<mempool_token_ticker>");
+            QString s = sCommand.remove(idx, 22);
             if(!tokenList.isEmpty())
             {
-                QString sCommand = command;
-                int idx = sCommand.indexOf("<mempool_token_ticker>");
-                QString s = sCommand.remove(idx, 22);
                 for (int i = 0; i < tokenList.length(); ++i)
                 {
                     QString rS = s;
                     rS = rS.insert(idx, tokenList[i]);
                     parseTree(rS);
                 }
-                QString rS = s;
-                rS = rS.insert(idx, "<empty>");
-                parseTree(rS);
             }
+            QString rS = s;
+            rS = rS.insert(idx, "<empty>");
+            parseTree(rS);
         }
         else
         if (command.contains("<chain_name>"))
         {
             QStringList chaintList = getAllChains();
+            QString sCommand = command;
+            int idx = sCommand.indexOf("<chain_name>");
+            QString s = sCommand.remove(idx, 12);
             if(!chaintList.isEmpty())
             {
-                QString sCommand = command;
-                int idx = sCommand.indexOf("<chain_name>");
-                QString s = sCommand.remove(idx, 12);
                 for (int i = 0; i < chaintList.length(); ++i)
                 {
                     QString rS = s;
                     rS = rS.insert(idx, chaintList[i]);
                     parseTree(rS);
                 }
-                QString rS = s;
-                rS = rS.insert(idx, "<empty>");
-                parseTree(rS);
             }
+            QString rS = s;
+            rS = rS.insert(idx, "<empty>");
+            parseTree(rS);
         }
         else return;
     }
@@ -647,7 +649,7 @@ void DapGetWordBook::_getWallets()
 
     QString res = cmdCommand(QString("wallet list"))[1];
     res.remove("\r");
-    QRegularExpression rx("wallet:\\s(.+)\\s", QRegularExpression::MultilineOption);
+    QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
     while (itr.hasNext())
     {

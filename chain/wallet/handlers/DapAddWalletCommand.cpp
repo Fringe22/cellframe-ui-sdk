@@ -28,9 +28,6 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &arg1, const QVaria
                                               const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
                                               const QVariant &arg10)
 {
-//    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
     Q_UNUSED(arg5)
     Q_UNUSED(arg6)
     Q_UNUSED(arg7)
@@ -43,19 +40,15 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &arg1, const QVaria
     QJsonObject resultObj;
     QProcess process;
 
-//    auto requestData = arg1.toMap();
-
     auto command = QString("%1 wallet new -w %2 -sign %3").arg(CLI_PATH).arg(arg1.toString()).arg(arg2.toString());
 
     if (!arg3.toString().isEmpty())
-    {
         command += " -restore "+arg3.toString();
-    }
+
+    if(!arg4.toString().isEmpty())
+        command += " -password "+arg4.toString();
 
     qInfo() << "command:" << command;
-
-//    command = command.arg(requestData.value(WALLET_NAME).toString());
-//    command = command.arg(requestData.value(SIGNATURE_TYPE).toString());
 
     process.start(command);
     process.waitForFinished(-1);

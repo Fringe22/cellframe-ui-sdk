@@ -42,7 +42,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &arg1, const Q
     process.waitForFinished(-1);
     QString resources = QString::fromLocal8Bit(process.readAll());
     qInfo() << "result:" << resources;
-    QRegularExpression rx("wallet:\\s(.+)\\s", QRegularExpression::MultilineOption);
+    QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
     while (itr.hasNext())
     {
