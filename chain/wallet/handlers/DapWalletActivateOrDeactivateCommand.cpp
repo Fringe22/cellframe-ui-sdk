@@ -53,29 +53,33 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     QString result = QString::fromLatin1(process.readAll());
     qInfo() << "result:" << result;
 
-    if(result.contains("activated")){
-        resultObj.insert("success",QJsonValue(true));
-        resultObj.insert("message",QJsonValue("Wallet activated"));
-    }
-    else if(result.contains("deactivated"))
-    {
+    if(result.contains("deactivated")){
         resultObj.insert("success",QJsonValue(true));
         resultObj.insert("message",QJsonValue("Wallet deactivated"));
+        resultObj.insert("cmd",QJsonValue(cmdWallet));
     }
-    else if(result.contains("invalid"))
+    else if(result.contains("activated")){
+        resultObj.insert("success",QJsonValue(true));
+        resultObj.insert("message",QJsonValue("Wallet activated"));
+        resultObj.insert("cmd",QJsonValue(cmdWallet));
+    }
+    else if(result.contains("Invalid"))
     {
         resultObj.insert("success",QJsonValue(false));
         resultObj.insert("message",QJsonValue("Invalid password"));
+        resultObj.insert("cmd",QJsonValue(cmdWallet));
     }
     else if(result.contains("not found"))
     {
         resultObj.insert("success",QJsonValue(false));
         resultObj.insert("message",QJsonValue("Wallet not found"));
+        resultObj.insert("cmd",QJsonValue(cmdWallet));
     }
     else
     {
         resultObj.insert("success",QJsonValue(false));
         resultObj.insert("message",QJsonValue(result));
+        resultObj.insert("cmd",QJsonValue(cmdWallet));
     }
     return resultObj;
 }
