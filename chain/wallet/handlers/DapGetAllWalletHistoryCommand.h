@@ -5,10 +5,15 @@
 #include <QRegExp>
 #include <QRegularExpression>
 #include <QDate>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
 
-#include "DapWallet.h"
-#include "DapWalletHistoryEvent.h"
+//#include "DapWallet.h"
+//#include "DapWalletHistoryEvent.h"
 #include "DapAbstractCommand.h"
+
+#include <dap_chain_common.h>
 
 class DapGetAllWalletHistoryCommand : public DapAbstractCommand
 {
@@ -30,6 +35,11 @@ public slots:
                              const QVariant &arg5 = QVariant(), const QVariant &arg6 = QVariant(),
                              const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
                              const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
+
+private:
+    QString lastResult;
+
+    QSet<QString> feeFlags;
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H
