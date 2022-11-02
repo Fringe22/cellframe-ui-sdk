@@ -42,6 +42,7 @@ QVariant DapGetWordBook::respondToClient(const QVariant &arg1, const QVariant &a
     {
         res = getTreeWords(arg1.toString());
     }
+
     QByteArray resByte;
     QDataStream streamer(&resByte, QIODevice::WriteOnly);
     streamer << res;
@@ -569,6 +570,9 @@ void DapGetWordBook::_getChains()
     result = result.remove("\r");
     QStringList list = result.split("\t");
     list.removeAll("");
+
+    if (list.isEmpty())
+        return;
 
     QString netKey = list[0];
     QStringList chainList;
