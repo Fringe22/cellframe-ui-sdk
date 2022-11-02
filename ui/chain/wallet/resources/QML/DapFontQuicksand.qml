@@ -205,6 +205,12 @@ Item
                                                                         pixelSize: 16 * dapFactor
                                                                     })
 
+        property font regular8:               Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[3].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 8 * dapFactor
+                                                                    })
 
         property font regular10:               Qt.font({
                                                                         family: dapFonts.dapProjectFonts[3].name,
