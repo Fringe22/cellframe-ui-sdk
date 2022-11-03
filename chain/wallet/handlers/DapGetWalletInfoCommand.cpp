@@ -38,6 +38,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
 
     qDebug() << "DapGetWalletInfoCommand::respondToClient";
 
+    QJsonObject walletObj;
+
     QString walletName = arg1.toString();
 
     QStringList netlist;
@@ -54,34 +56,13 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
         if (networkinfo.size() == 2)
         {
             QString network = networkinfo.at(0);
-            QString chain = networkinfo.at(1);
-
-            qDebug() << "network" << network
-                     << "chain" << chain;
-
-            if(network != "private")
-            {
-                if(network != "subzero")
-                    chain = "main";
-                else
-                    chain = "support";
-            }
 
             if (!netlist.contains(network))
                 netlist.append(network);
-
-            if (chains.contains(network))
-                chains[network].append(chain);
-            else
-                chains[network] = QStringList(chain);
         }
     }
 
     qDebug() << "netlist" << netlist;
-    qDebug() << "chains" << chains;
-
-    DapWallet wallet;
-    wallet.setName(walletName);
 
     //check status wallet
 
@@ -105,14 +86,18 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
             if(!status.isEmpty())
                 status = status.remove("(").remove(")");
 
-            wallet.setStatus(status);
+            walletObj.insert("status", status);
             break;
         }
     }
+
+    walletObj.insert("name", walletName);
+
     //------//
 
     if(status == "Active" || status.isEmpty())
     {
+        QJsonArray networkArray;
         for (QString net: netlist)
         {
             qDebug() << "Wallet" << walletName << "added network:" << net;
@@ -145,13 +130,6 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
                 if (network != net)
                     continue;
 
-                wallet.addNetwork(net);
-
-                wallet.addAddress(net, match.captured(2));
-
-                if (chains.contains(net))
-                    wallet.addChains(net, chains.value(net));
-
                 qDebug() << "Wallet" << walletName << "address" << match.captured(2)
                          << "network" << match.captured(3);
 
@@ -162,32 +140,32 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
                 QRegularExpressionMatchIterator matchIt = matchIt1.hasNext() ? matchIt1 : matchIt2;
 
 
+                QJsonArray tokenArray;
                 while (matchIt.hasNext())
                 {
                     QRegularExpressionMatch match = matchIt.next();
                     qDebug() << "Token:" << match.captured(3)
                              << match.captured(1) << match.captured(2);
 
-                    DapWalletToken *token = new DapWalletToken();
-                    token->setName(match.captured(3));
-                    token->setFullBalance(match.captured(1));
-                    token->setDatoshi(match.captured(2));
-                    token->setNetwork(net);
+                    QJsonObject tokenObj;
 
-                    qDebug() << "FullBalance" << token->getFullBalance()
-                        << "Datoshi" << token->getDatoshi();
+                    tokenObj.insert("name", match.captured(3));
+                    tokenObj.insert("coins", match.captured(1));
+                    tokenObj.insert("datoshi", match.captured(2));
 
-                    wallet.addToken(token);
+                    tokenArray.append(tokenObj);
                 }
+                QJsonObject networkObj;
+                networkObj.insert("tokens", tokenArray);
+                networkObj.insert("address", match.captured(2));
+                networkObj.insert("name", net);
+
+                networkArray.append(networkObj);
             }
         }
+        walletObj.insert("networks", networkArray);
     }
-
-    QByteArray datas;
-    QDataStream out(&datas, QIODevice::WriteOnly);
-    out << wallet;
-
-    return QJsonValue::fromVariant(datas.toHex());
+    return walletObj;
 }
 
 /// Reply from service.
