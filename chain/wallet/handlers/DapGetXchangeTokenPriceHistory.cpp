@@ -45,12 +45,8 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, c
                 .arg(m_sCliPath).arg(net).arg(token1).arg(token2)
                 .arg(time_from).arg(time_to);
 
-    QProcess process;
-
     qDebug() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
 
 //    qDebug() << "result:" << result;
 

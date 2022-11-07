@@ -558,11 +558,8 @@ void DapGetWordBook::_getCerts()
 
 void DapGetWordBook::_getChains()
 {
-    QProcess process;
     QString command = QString("%1 net list chains").arg(CLI_PATH);
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
 
     result = result.remove("Networks:\n\t");
     result = result.remove(":");
@@ -607,11 +604,8 @@ void DapGetWordBook::_getMempoolTokens()
 {
     for (int i = 0; i < networks.length(); ++i)
     {
-        QProcess process2;
         QString command = QString("%1 ledger list coins -net %2").arg(CLI_PATH).arg(networks[i]);
-        process2.start(command);
-        process2.waitForFinished(-1);
-        QString result = QString::fromLatin1(process2.readAll());
+        QString result = requestToNode(command);
 
         QStringList list = result.split("\n");
         QStringList resList;
@@ -775,8 +769,6 @@ QStringList DapGetWordBook::cmdCommand(QString cmd)
     QStringList result;
     result.append(cmd);
     result.append(QString::fromLatin1(process.readAll()));
-
-
 
     return result;
 }

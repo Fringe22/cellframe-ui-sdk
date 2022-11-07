@@ -9,6 +9,7 @@ DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *pa
     : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath)
 {
 
+    timeoutProcess = new QTimer(this);
 }
 
 /// Send a notification to the client. At the same time, you should not expect a response from the client.
@@ -240,4 +241,40 @@ QVariant DapAbstractCommand::replyFromService()
 
     //тут не должно быть возвращаемого значения получаемого через sender()
     return reply->response().toJsonValue().toVariant();
+}
+
+
+QString DapAbstractCommand::requestToNode(QString cmd){
+
+    if(process && process->isOpen())
+    {
+        process->close();
+        delete process;
+    }
+
+    auto conn = std::make_shared<QMetaObject::Connection>();
+    *conn = connect(timeoutProcess, &QTimer::timeout, [=] (){
+        process->close();
+        delete process;
+        timeoutProcess->stop();
+        disconnect(*conn);
+        qWarning()<<"Timeout process";
+    });
+
+    process = new QProcess();
+
+    process->start(cmd);
+    timeoutProcess->start(500);
+    process->waitForFinished(-1);
+
+    if(timeoutProcess->isActive())
+    {
+        timeoutProcess->stop();
+        disconnect(*conn);
+    }
+
+    if(process)
+        return QString::fromLatin1(process->readAll());
+    else
+        return QString("Timeout request: %1").arg(cmd);
 }

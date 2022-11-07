@@ -39,15 +39,10 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
     QStringList netlist;
 
-    QProcess processN;
-    QString command;
-
-    command = QString("%1 net list").arg(m_sCliPath);
+    QString command = QString("%1 net list").arg(m_sCliPath);
 
     qInfo() << "command:" << command;
-    processN.start(command);
-    processN.waitForFinished(-1);
-    QString result = QString::fromLatin1(processN.readAll());
+    QString result = requestToNode(command);
     qInfo() << "result:" << result;
 
     result.remove(' ');
@@ -66,13 +61,8 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
     qDebug() << "netlist" << netlist;
 
-    QProcess process;
     command = QString("%1 wallet list").arg(m_sCliPath);
-    qInfo() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    QString res = QString::fromLocal8Bit(process.readAll());
-    qInfo() << "result:" << res;
+    QString res = requestToNode(command);
     res.remove("\r");
     QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
@@ -97,16 +87,12 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
             for (QString net: netlist)
             {
                 qDebug() << "Wallet" << walletName << "added network:" << net;
-                QProcess process_token;
                 command = QString("%1 wallet info -w %2 -net %3")
                         .arg(m_sCliPath)
                         .arg(walletName)
                         .arg(net);
                 qInfo() << "command:" << command;
-                process_token.start(command);
-
-                process_token.waitForFinished(-1);
-                QString result_tokens = process_token.readAll();
+                QString result_tokens = requestToNode(command);
                 qInfo() << "result:" << result_tokens;
 
             //Name:

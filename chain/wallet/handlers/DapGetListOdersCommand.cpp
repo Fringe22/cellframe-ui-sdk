@@ -35,12 +35,9 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
 
     QList<DapVpnOrder> orders;
     QStringList listNetworks;
-    QProcess processN;
     QString command = QString("%1 net list").arg(m_sCliPath);
     qInfo() << "command:" << command;
-    processN.start(command);
-    processN.waitForFinished(-1);
-    QString result = QString::fromLatin1(processN.readAll());
+    QString result = requestToNode(command);
     qInfo() << "result:" << result;
     result.remove(' ');
     result.remove("\r");
@@ -54,12 +51,9 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
 
     for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
     {
-        QProcess process;
         QString command = QString("%1 net_srv -net %2 order find").arg(m_sCliPath).arg(listNetworks[itr_network]);
         qInfo() << "command:" << command;
-        process.start(command);
-        process.waitForFinished(-1);
-        QString res = QString::fromLocal8Bit(process.readAll());
+        QString res = requestToNode(command);
         qInfo() << "result:" << res;
         res.remove("\r");
         QStringList res_split = res.split("== ");

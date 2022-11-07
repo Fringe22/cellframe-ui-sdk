@@ -31,15 +31,12 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
     QJsonArray arrPairs;
 
 //    QStringList netlist;
-    QProcess process;
     QString command;
     QString result;
 
     command = QString("%1 net list").arg(m_sCliPath);
     qDebug() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    result = QString::fromLatin1(process.readAll());
+    result = requestToNode(command);
     qDebug() << "result:" << result;
 
     result.remove(' ');
@@ -66,12 +63,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
             command = QString("%1 srv_xchange token_pair -net %2 list all")
                     .arg(m_sCliPath).arg(net);
 
-            QProcess process;
-
             qDebug() << "command:" << command;
-            process.start(command);
-            process.waitForFinished(-1);
-            result = QString::fromLatin1(process.readAll());
+            result = requestToNode(command);
 
             tempResult.append(result);
 
@@ -102,9 +95,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
                                 .arg(pair.first()).arg(pair.last());
 
 //                        qDebug() << "command:" << command;
-                        process.start(command);
-                        process.waitForFinished(-1);
-                        result = QString::fromLatin1(process.readAll());
+                        result = requestToNode(command);
 
                         tempResult.append(result);
 //                        qDebug() << "result:" << result;
