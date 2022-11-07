@@ -74,10 +74,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 
     qInfo() << "txCommand:" << txCommand;
 
-    QProcess precess;
-    precess.start(txCommand);
-    precess.waitForFinished(-1);
-    QString resultTx = QString::fromLatin1(precess.readAll());
+    QString resultTx = requestToNode(txCommand);
     qDebug()<< resultTx;
 
     QRegExp txHash("tx_hash=0x(\\w+)");

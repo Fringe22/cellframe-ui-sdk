@@ -43,11 +43,7 @@ QVariant DapTokenDeclCommand::respondToClient(const QVariant &arg1, const QVaria
     command = command.arg(cert);
 
     qInfo() << "txCommand:" << command;
-
-    QProcess precess;
-    precess.start(command);
-    precess.waitForFinished(-1);
-    QString result = QString::fromLatin1(precess.readAll());
+    QString result = requestToNode(command);
     qDebug()<< result;
 
 

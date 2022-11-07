@@ -33,21 +33,14 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &arg1, const QVaria
 
     QString command = QString("%1 srv_xchange tx_list -net %2").arg(m_sCliPath).arg(net);
 
-    QProcess process;
-
-
     if(cmd == "GetOrdersPrivate")
         command += QString(" -addr %1 ").arg(addr);
-
 
     if(timeFrom != "" && timeTo != "")
         command += QString(" -time_from %1 -time_to %2").arg(timeFrom).arg(timeTo);
 
-
     qDebug() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
 
     QRegularExpression rx(R"(^hash: (.+)\norderHash: (.+)\nvalue1: (([0-9].+) ([A-Za-z]\S.+))\nvalue2: (([0-9].+) ([A-Za-z]\S.+)))", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(result);

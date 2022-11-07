@@ -31,13 +31,10 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &arg1, const QV
     QJsonArray array;
 
     QStringList netlist;
-    QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
 
     qDebug() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
 
     result.remove(' ');
     result.remove('\r');
@@ -56,11 +53,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &arg1, const QV
 
         QString command = QString("%1 srv_xchange orders -net %2").arg(m_sCliPath).arg(net);
 
-        QProcess process;
         qDebug() << "command:" << command;
-        process.start(command);
-        process.waitForFinished(-1);
-        QString result = QString::fromLatin1(process.readAll());
+        QString result = requestToNode(command);
 
         if(!result.contains("No orders found"))
         {

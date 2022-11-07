@@ -29,7 +29,6 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     qDebug() << "DapWalletActivateOrDeactivateCommand::respondToClient";
 
     QJsonObject resultObj;
-    QProcess process;
 
     QString nameWallet = arg1.toString();
     QString cmdWallet = arg2.toString();
@@ -48,9 +47,7 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 
     qInfo() << "command:" << command;
 
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
     qInfo() << "result:" << result;
 
     if(result.contains("deactivated")){

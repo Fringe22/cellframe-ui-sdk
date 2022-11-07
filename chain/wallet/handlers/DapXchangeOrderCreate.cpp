@@ -38,7 +38,6 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &arg1, const QVar
     qDebug() << "DapXchangeOrderCreate::respondToClient";
 
     QJsonObject resultObj;
-    QProcess process;
 
     auto command = QString("%1 srv_xchange order create -net %2 -token_sell %3 -token_buy %4 -wallet %5 -coins %6 -rate %7").arg(CLI_PATH);
     command = command.arg(net);
@@ -50,10 +49,7 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &arg1, const QVar
 
     qDebug()<<"command: " << command;
 
-    QProcess precess;
-    precess.start(command);
-    precess.waitForFinished(-1);
-    QString result = QString::fromLatin1(precess.readAll());
+    QString result = requestToNode(command);
     qDebug()<< result;
 
     if(result.contains("Successfully created order"))

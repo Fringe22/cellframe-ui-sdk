@@ -45,16 +45,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
         if (networkinfo.size() == 2)
         {
-            QProcess process;
-
             QString command = QString("%1 tx_history -net %2 -w %3").arg(m_sCliPath)
                     .arg(networkinfo.at(0)).arg(networkinfo.at(1));
-            if (networkinfo.at(0) == "private")
-                command += " -chain zero";
             qInfo() << "command:" << command;
-            process.start(command);
-            process.waitForFinished(-1);
-            QString result = QString::fromLatin1(process.readAll());
+            QString result = requestToNode(command);
 
             tempResult.append(result);
 
@@ -156,7 +150,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 //                    txHeader.insert("value", QString::number(value+fee));
 //                    txHeader.insert("fee", QString::number(fee));
 
-                    qDebug() << "txHeader" << txHeader;
+//                    qDebug() << "txHeader" << txHeader;
 
 //                    historyObj.append(txHeader);
 

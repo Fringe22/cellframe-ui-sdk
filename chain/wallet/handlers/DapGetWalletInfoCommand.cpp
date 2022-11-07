@@ -43,35 +43,31 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
     QString walletName = arg1.toString();
 
     QStringList netlist;
-    QMap<QString, QStringList> chains;
 
-    QStringList networks = arg2.toString().split("/");
+    QString command = QString("%1 net list").arg(m_sCliPath);
 
-    qDebug() << "networks" << networks;
+    qInfo() << "command:" << command;
+    QString result = requestToNode(command);
+    qInfo() << "result:" << result;
 
-    for (QString str : networks)
-    {
-        QStringList networkinfo = str.split(":");
+    result.remove(' ');
+    result.remove('\r');
+    result.remove('\t');
+    result.remove("Networks:");
 
-        if (networkinfo.size() == 2)
-        {
-            QString network = networkinfo.at(0);
+    QStringList list;
 
-            if (!netlist.contains(network))
-                netlist.append(network);
-        }
-    }
+    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        list = result.split('\n', QString::SkipEmptyParts);
 
-    qDebug() << "netlist" << netlist;
+    for (QString net : list)
+        netlist.append(net);
 
     //check status wallet
 
     QString status;
-    QProcess process;
-    QString command = QString("%1 wallet list").arg(m_sCliPath);
-    process.start(command);
-    process.waitForFinished(-1);
-    QString res = QString::fromLocal8Bit(process.readAll());
+    command = QString("%1 wallet list").arg(m_sCliPath);
+    QString res = requestToNode(command);
     res.remove("\r");
     QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
@@ -101,16 +97,12 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
         for (QString net: netlist)
         {
             qDebug() << "Wallet" << walletName << "added network:" << net;
-            QProcess process_token;
             QString command = QString("%1 wallet info -w %2 -net %3")
                     .arg(m_sCliPath)
                     .arg(walletName)
                     .arg(net);
             qInfo() << "command:" << command;
-            process_token.start(command);
-
-            process_token.waitForFinished(-1);
-            QByteArray result_tokens = process_token.readAll();
+            QString result_tokens = requestToNode(command);
             qInfo() << "result:" << result_tokens;
 
             //Name:
@@ -151,6 +143,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
 
                     tokenObj.insert("name", match.captured(3));
                     tokenObj.insert("coins", match.captured(1));
+
                     tokenObj.insert("datoshi", match.captured(2));
 
                     tokenArray.append(tokenObj);
@@ -165,7 +158,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
         }
         walletObj.insert("networks", networkArray);
     }
-    return walletObj;
+    QJsonDocument doc;
+    doc.setObject(walletObj);
+    return doc.toJson();
 }
 
 /// Reply from service.

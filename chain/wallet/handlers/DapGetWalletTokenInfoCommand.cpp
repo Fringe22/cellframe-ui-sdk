@@ -32,13 +32,10 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &arg1, con
     if(!(arg1.toString().isEmpty() || arg1.toString().isNull()
          || arg2.toString().isEmpty() || arg2.toString().isNull()))
     {
-        QProcess process;
         QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(arg1.toString()).arg(arg2.toString());
         qInfo() << "command:" << command;
-        process.start(command);
-        process.waitForFinished(-1);
-        QByteArray result = process.readAll();
-        qInfo() << "result:" << QString::fromLatin1(result);
+        QString result = requestToNode(command);
+        qInfo() << "result:" << result;
 
         QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
 
