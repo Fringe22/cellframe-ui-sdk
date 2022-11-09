@@ -12,7 +12,6 @@
 #include <QObject>
 #include <QVariant>
 #include <QProcess>
-#include <memory>
 
 #include "DapRpcSocket.h"
 #include "DapRpcLocalServer.h"
@@ -28,9 +27,6 @@ protected:
     QObject * m_parent {nullptr};
     /// The path to cli nodes.
     QString m_sCliPath;
-
-    QProcess *process = NULL;
-    QTimer *timeoutProcess;
 
     /// Overloaded constructor.
     /// @param asServiceName Service name.
