@@ -37,10 +37,11 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &arg1, const QVar
 
     qDebug() << "DapNetworkGoToCommand::respondToClient";
 
-    QString command(QString("%1 net -net %2 go %3").arg(m_sCliPath).arg(arg1.toString()));
+    QStringList args = arg1.toStringList();
+    QString net = args[0];
+    QString target = args[1] == "true" ? "online":"offline";
 
-    QString target = arg2.toBool() ? "online" : "offline";
-    command = command.arg(target);
+    QString command(QString("%1 net -net %2 go %3").arg(m_sCliPath).arg(net).arg(target));
 
     qInfo() << "command:" << command;
     QString result = requestToNode(command);

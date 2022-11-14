@@ -1,5 +1,15 @@
 #include "DapGetNetworksStateCommand.h"
 
+const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
+    { "NET_STATE_OFFLINE", "OFFLINE"},
+    { "NET_STATE_ONLINE", "ONLINE"},
+    { "NET_STATE_LINKS_PREPARE", "LINKS PREPARE"},
+    { "NET_STATE_LINKS_CONNECTING", "LINKS CONNECTING"},
+    { "NET_STATE_SYNC_CHAINS", "SYNC CHAINS"},
+    { "NET_STATE_SYNC_GDB", "SYNC GDB"},
+    { "UNDEFINED", "ERROR"}
+};
+
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.
@@ -30,8 +40,8 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    QString qqq = arg1.toString();
-    QList<DapNetworkStr> networks;
+    QJsonArray netArr;
+
     QString command = QString("%1 net list").arg(m_sCliPath);
     QString result = requestToNode(command);
 
@@ -47,6 +57,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
 
     for(int i = 0 ; i < listNetworks.length(); i++)
     {
+        QJsonObject netOjb;
         command = QString("%1 net -net %2 get status").arg(m_sCliPath).arg(listNetworks[i]);
         result = requestToNode(command);
 
@@ -55,41 +66,29 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
         if (!match.hasMatch()) {
             return {};
         }
-        DapNetworkStr network;
 
-        network.setName(match.captured(1));
-        network.setNetworkState(DapNetworkStr::fromStateStringToShortStateString(match.captured(2)));
-        network.setTargetState(DapNetworkStr::fromStateStringToShortStateString(match.captured(3)));
-        network.setNodeAddress(match.captured(4));
+        netOjb.insert("name", match.captured(1));
+        netOjb.insert("networkState",s_stateStrings[match.captured(2)]);
+        netOjb.insert("targetState",s_stateStrings[match.captured(3)]);
+        netOjb.insert("nodeAddress",match.captured(4));
+
 
         QRegularExpression rxLinks(R"(\), active links (\d+) from (\d+),)");
         match = rxLinks.match(result);
         if (match.hasMatch()) {
-            network.setLinksCount(match.captured(2));
-            network.setActiveLinksCount(match.captured(1));
+            netOjb.insert("linksCount",match.captured(2));
+            netOjb.insert("activeLinksCount",match.captured(1));
+
         } else {
-            network.setLinksCount("0");
-            network.setActiveLinksCount("0");
+            netOjb.insert("linksCount","0");
+            netOjb.insert("activeLinksCount","0");
         }
 
-        networks.append(network);
+        netArr.append(netOjb);
     }
 
-    QByteArray datas;
-    QDataStream out(&datas, QIODevice::WriteOnly);
-    out << networks;
-    return QJsonValue::fromVariant(datas.toHex());
+    QJsonDocument netDoc;
+    netDoc.setArray(netArr);
+
+    return netDoc.toJson();
 }
-
-/// Reply from service.
-/// @details Performed on the service side.
-/// @return Service reply.
-QVariant DapGetNetworksStateCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-
-    emit serviceResponded(reply->response().toJsonValue().toVariant().toByteArray());
-
-    return reply->response().toJsonValue().toVariant();
-}
-

@@ -22,6 +22,8 @@ public:
     /// @param asCliPath The path to cli nodes.
     DapGetNetworksStateCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
+    static const QMap<QString, QString> s_stateStrings;
+
 public slots:
     /// Send a response to the client.
     /// @details Performed on the service side.
@@ -32,7 +34,6 @@ public slots:
                              const QVariant &arg5 = QVariant(), const QVariant &arg6 = QVariant(),
                              const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
                              const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
-    QVariant replyFromService() override;
 };
 
 #endif // DAPGETNETWORKSSTATECOMMAND_H

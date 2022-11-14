@@ -38,7 +38,8 @@ QVariant DapNetworkSingleSyncCommand::respondToClient(const QVariant &arg1, cons
 
     qDebug() << "DapNetworkSingleSyncCommand::respondToClient";
 
-    QString network = arg1.toString();
+    QStringList args = arg1.toStringList();
+    QString network = args[0];
 
     QString command(QString("%1 net -net %2 go sync").arg(m_sCliPath).arg(network));
 
