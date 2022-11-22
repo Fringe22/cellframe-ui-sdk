@@ -40,7 +40,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
 
     QJsonObject walletObj;
 
-    QString walletName = arg1.toString();
+    QString walletName = arg1.toStringList().first();
 
     QStringList netlist;
 

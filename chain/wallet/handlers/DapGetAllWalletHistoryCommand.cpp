@@ -33,11 +33,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
     QJsonArray txHistory;
 
-    QStringList networks = arg1.toString().split("/");
+    QStringList networks = arg1.toStringList().first().split("/");
 
     QString tempResult;
 
-    bool update = arg2.toBool();
+    bool update = arg1.toStringList()[1].toInt();
 
     for (QString str : networks)
     {
