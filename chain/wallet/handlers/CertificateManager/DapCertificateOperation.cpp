@@ -457,7 +457,7 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
                 }
 
                 QString names = result.at(j).toObject().value("fileName").toString();
-                QRegExp exp("[А-Яа-я\\d]*");
+                QRegExp exp("[А-Яа-я]*");
                 exp.indexIn(names);
                 auto check = exp.cap(0);
 

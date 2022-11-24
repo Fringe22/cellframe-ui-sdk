@@ -37,7 +37,17 @@ QVariant DapGetWordBook::respondToClient(const QVariant &arg1, const QVariant &a
     QVariantList res;
 
     if(arg1.toString() == "init")
+    {
+//        QtConcurrent::run(this,&DapGetWordBook::initBook);
         initBook();
+    }
+    else if (arg1.toString() == "updateValues")
+    {
+        _getWallets();
+        _getCerts();
+        _getChains();
+        _getMempoolTokens();
+    }
     else
     {
         res = getTreeWords(arg1.toString());
@@ -73,7 +83,7 @@ QString DapGetWordBook::rightOrCommand(QString command, int i)
     int k = i;
     while (true)
     {
-        if (i < 0)
+        if (i - 1 < 0)
             return "";
         if (command[i] == ']' || command[i] == '}')
             ++count;
@@ -97,7 +107,7 @@ QString DapGetWordBook::leftOrCommand(QString command, int i)
     int j = 0;
     while (true)
     {
-        if (i > command.length())
+        if (i+1 > command.length())
             return "";
         if (command[i] == ']' || command[i] == '}')
         {
@@ -184,6 +194,8 @@ void DapGetWordBook::parseTree(QString command)
                 if (command[i] == ' ' && command[i - 1] == ' ')
                 {
                     command.remove(i, 1);
+                    if(i - 1 < 0)
+                        break;
                     --i;
                 }
 
@@ -222,6 +234,9 @@ void DapGetWordBook::parseTree(QString command)
                 QString isCommand = command.remove(i, 1);
                 isCommand = isCommand.remove(leftIndex, 1);
                 parseTree(isCommand);
+
+                if(i > command.length()-1)
+                    break;
             }
 
             if (command[i] == '[')
@@ -452,89 +467,85 @@ QVariantList DapGetWordBook::getTreeWords(QString value)
     }
 
 
-    QStringList chainsList = getAllChains();
-    bool isEqual = false;
+//    QStringList chainsList = getAllChains();
+//    bool isEqual = false;
 
-    if (checkChainList.length() == chainsList.length() && checkChainList.length() != 0 && value.contains("-net"))
-    {
-        isEqual = true;
-        for (int k = 0; k < checkChainList.length(); ++k)
-            if (!checkChainList.contains(chainsList[k]))
-                isEqual = false;
-    }
+//    if (checkChainList.length() == chainsList.length() && checkChainList.length() != 0 && value.contains("-net"))
+//    {
+//        isEqual = true;
+//        for (int k = 0; k < checkChainList.length(); ++k)
+//            if (!checkChainList.contains(chainsList[k]))
+//                isEqual = false;
+//    }
 
-    if (isEqual)
-    {
-        int idx = value.indexOf("-net") + 5;
-        while (value[idx] == " ")
-            ++idx;
+//    if (isEqual)
+//    {
+//        int idx = value.indexOf("-net") + 5;
+//        while (value[idx] == " ")
+//            ++idx;
 
-        QString netName = "";
-        while (value[idx] != " ")
-        {
-            netName.push_back(value[idx]);
-            ++idx;
-        }
+//        QString netName = "";
+//        while (value[idx] != " ")
+//        {
+//            netName.push_back(value[idx]);
+//            ++idx;
+//        }
 
-        QStringList netChains = getChainsByNetwork(netName);
-        QVariantList chainsRes;
+//        QStringList netChains = getChainsByNetwork(netName);
+//        QVariantList chainsRes;
 
-        for (int k = 0; k < res.length(); ++k)
-        {
-            if (netChains.contains(res[k].toMap()["word"].toString()))
-                chainsRes.append(res[k]);
-        }
+//        for (int k = 0; k < res.length(); ++k)
+//        {
+//            if (netChains.contains(res[k].toMap()["word"].toString()))
+//                chainsRes.append(res[k]);
+//        }
 
-        return chainsRes;
+//        return chainsRes;
+//    }
 
-    }
+//    QStringList netsList = getNetworks();
+//    bool isNetEqual = false;
 
+//    if (checkChainList.length() == netsList.length() && checkChainList.length() != 0 && value.contains("-chain"))
+//    {
+//        isNetEqual = true;
+//        for (int k = 0; k < checkChainList.length(); ++k)
+//            if (!checkChainList.contains(netsList[k]))
+//                isNetEqual = false;
+//    }
 
-    QStringList netsList = getNetworks();
-    bool isNetEqual = false;
+//    if (isNetEqual)
+//    {
+//        int idx = value.indexOf("-chain") + 7;
+//        while (value[idx] == " ")
+//            ++idx;
 
-    if (checkChainList.length() == netsList.length() && checkChainList.length() != 0 && value.contains("-chain"))
-    {
-        isNetEqual = true;
-        for (int k = 0; k < checkChainList.length(); ++k)
-            if (!checkChainList.contains(netsList[k]))
-                isNetEqual = false;
-    }
+//        QString chainName = "";
+//        while (value[idx] != " ")
+//        {
+//            chainName.push_back(value[idx]);
+//            ++idx;
+//        }
 
-    if (isNetEqual)
-    {
-        int idx = value.indexOf("-chain") + 7;
-        while (value[idx] == " ")
-            ++idx;
+//        QStringList chainNets = getNetworkByChain(chainName);
+//        QVariantList netsRes;
 
-        QString chainName = "";
-        while (value[idx] != " ")
-        {
-            chainName.push_back(value[idx]);
-            ++idx;
-        }
+//        for (int k = 0; k < res.length(); ++k)
+//        {
+//            if (chainNets.contains(res[k].toMap()["word"].toString()))
+//                netsRes.append(res[k]);
+//        }
 
-        QStringList chainNets = getNetworkByChain(chainName);
-        QVariantList netsRes;
-
-        for (int k = 0; k < res.length(); ++k)
-        {
-            if (chainNets.contains(res[k].toMap()["word"].toString()))
-                netsRes.append(res[k]);
-        }
-
-        return netsRes;
-
-    }
-
-    if (isAllWord && res.length() == 1)
-        return getTreeWords(res[0].toMap()["str"].toString() + " ");
+//        return netsRes;
+//    }
 
     return res;
 }
 
 void DapGetWordBook::_getCerts()
 {
+    pubCerts.clear();
+    privCerts.clear();
     QDir pubDir(PUB_CERT_PATH);
     pubDir.setFilter(QDir::Files | QDir::Hidden);
     QStringList files = pubDir.entryList();
@@ -558,6 +569,9 @@ void DapGetWordBook::_getCerts()
 
 void DapGetWordBook::_getChains()
 {
+    chains.clear();
+    chainNets.clear();
+
     QString command = QString("%1 net list chains").arg(CLI_PATH);
     QString result = requestToNode(command);
 
@@ -602,6 +616,7 @@ void DapGetWordBook::_getChains()
 
 void DapGetWordBook::_getMempoolTokens()
 {
+    mempoolTokens.clear();
     for (int i = 0; i < networks.length(); ++i)
     {
         QString command = QString("%1 ledger list coins -net %2").arg(CLI_PATH).arg(networks[i]);
@@ -631,6 +646,7 @@ void DapGetWordBook::_getMempoolTokens()
 
 void DapGetWordBook::_getWallets()
 {
+    wallets.clear();
     QStringList netlist;
 
     QString result = cmdCommand(QString("net list"))[1];
