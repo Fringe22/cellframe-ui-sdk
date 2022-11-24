@@ -42,14 +42,16 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 
 
     //    QVariantMap dataMap = arg1.toMap();
-    QString net = arg1.toString();
-    QString wallet_name = arg2.toString();
-    QString reciever_address = arg3.toString();
-    QString token = arg4.toString();
-    QString value = arg5.toString();
+    QStringList args = arg1.toStringList();
+
+    QString net = args[0];
+    QString wallet_name = args[1];
+    QString reciever_address = args[2];
+    QString token = args[3];
+    QString value = args[4];
 //    QString cert = arg7.toString();
 //    QString nodeAddress = arg8.toString();
-    QString commission = arg6.toString();
+    QString commission = args[5];
 
 
     qDebug() << "arg1" << net
