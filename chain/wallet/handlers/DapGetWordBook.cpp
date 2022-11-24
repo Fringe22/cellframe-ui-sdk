@@ -38,8 +38,8 @@ QVariant DapGetWordBook::respondToClient(const QVariant &arg1, const QVariant &a
 
     if(arg1.toString() == "init")
     {
-        /*QFuture<void> future = */QtConcurrent::run(this,&DapGetWordBook::initBook);
-//        future.waitForFinished();
+//        QtConcurrent::run(this,&DapGetWordBook::initBook);
+        initBook();
     }
     else if (arg1.toString() == "updateValues")
     {
