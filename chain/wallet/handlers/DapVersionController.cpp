@@ -62,7 +62,9 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
 
     QJsonObject resultObj;
 
-    if(arg1.toString() == "version")
+    QString cmd = arg1.toStringList()[0];
+
+    if(cmd == "version")
     {
         checkUpdate();
         quint64 savedTime = QDateTime::currentSecsSinceEpoch();
@@ -87,19 +89,17 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
             resultObj.insert(MESSAGE,QJsonValue("Error. " + s_error));
         }
     }
-    else if(arg1.toString() == "update")
+    else if(cmd == "update")
     {
         //TODO
 //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
 //        return installPack() ? resultObj:resultObj;
     }
-    else if(arg1.toString() == "version node")
+    else if(cmd == "version node")
     {
         QProcess process;
         QString command = QString("%1 version").arg(CLI_PATH);
-        process.start(command);
-        process.waitForFinished(-1);
-        QString result = QString::fromLatin1(process.readAll());
+        QString result = requestToNode(command);
 
         if(result.contains("cellframe-node version"))
         {
