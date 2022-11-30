@@ -9,7 +9,6 @@
 #include <QBuffer>
 #include <QTextCodec>
 
-#include "DapWallet.h"
 #include "DapAbstractCommand.h"
 
 class DapGetWalletsInfoCommand : public DapAbstractCommand
@@ -22,6 +21,8 @@ public:
     /// @param asCliPath The path to cli nodes.
     DapGetWalletsInfoCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
+    QByteArray buffer;
+
 public slots:
     /// Send a response to the client.
     /// @details Performed on the service side.
@@ -33,9 +34,6 @@ public slots:
                              const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
                              const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
     QVariant replyFromService() override;
-
-private:
-    bool reading_chains;
 };
 
 #endif // DAPGETWALLETSINFOCOMMAND_H

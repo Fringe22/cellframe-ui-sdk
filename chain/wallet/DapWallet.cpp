@@ -18,6 +18,7 @@ DapWallet::DapWallet(const QString &a_name, QObject *parent)
 DapWallet::DapWallet(const DapWallet &aWallet)
     : m_balanceModel(new DapWalletBalanceModel(this))
     , m_sName(aWallet.m_sName)
+    , m_sStatus(aWallet.m_sStatus)
     , m_sIcon(aWallet.m_sIcon)
     , m_sAddress(aWallet.m_sAddress)
     , m_aNetworks(aWallet.m_aNetworks)
@@ -30,6 +31,7 @@ DapWallet::DapWallet(const DapWallet &aWallet)
 DapWallet &DapWallet::operator=(const DapWallet &aWallet)
 {
     m_sName = aWallet.m_sName;
+    m_sStatus = aWallet.m_sStatus;
     m_sIcon = aWallet.m_sIcon;
     m_sAddress = aWallet.m_sAddress;
     m_aNetworks = aWallet.m_aNetworks;
@@ -50,6 +52,18 @@ void DapWallet::setName(const QString &asName)
     m_sName = asName;
 
     emit nameChanged(m_sName);
+}
+
+QString DapWallet::getStatus() const
+{
+    return m_sStatus;
+}
+
+void DapWallet::setStatus(const QString &asStatus)
+{
+    m_sStatus = asStatus;
+
+    emit statusChanged(m_sStatus);
 }
 
 QString DapWallet::getIcon() const
@@ -209,6 +223,7 @@ QDataStream& operator << (QDataStream& aOut, const DapWallet& aWallet)
     }
 
      aOut   << aWallet.m_sName
+            << aWallet.m_sStatus
             << aWallet.m_sIcon
             << aWallet.m_sAddress
             << aWallet.m_aNetworks
@@ -224,6 +239,7 @@ QDataStream& operator >> (QDataStream& aIn, DapWallet& aWallet)
     QList<DapWalletToken> tokens;
 
         aIn >> aWallet.m_sName
+            >> aWallet.m_sStatus
             >> aWallet.m_sIcon
             >> aWallet.m_sAddress
             >> aWallet.m_aNetworks

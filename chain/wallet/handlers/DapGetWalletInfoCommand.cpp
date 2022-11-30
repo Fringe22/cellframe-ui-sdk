@@ -36,214 +36,131 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-/*    QString walletName = arg1.toString();
-
-    QStringList networkLists;
-    if (!arg2.canConvert<QStringList>())
-        networkLists.append(arg2.toString());
-    else
-        networkLists = arg2.toStringList();
-
-
-    QProcess process;
-    QString command(QString("%1 wallet info -w %2 -net %3")
-                    .arg(m_sCliPath)
-                    .arg(walletName));
-
-    QJsonObject returnValue;
-    QJsonObject networks;
-    for (const QString& network: networkLists)
-    {
-        QString networkCommand = command.arg(network);
-        process.start(networkCommand);
-
-        process.waitForFinished(-1);
-        QString result(process.readAll());
-
-
-        //Name:
-#ifdef Q_OS_WIN
-        QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
-#else
-        QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
-#endif
-        QRegularExpressionMatch match = regex.match(result);
-        if (!match.hasMatch()) {
-            qWarning() << "Can't parse result" << result;
-            return {};
-        }
-        returnValue.insert(WALLET_NAME, match.captured(1));
-
-        QString networkName = match.captured(3);
-        QJsonObject networkInfo {{
-            ADDRESS, match.captured(2)
-        }};
-
-        //Balance:
-        QRegularExpression balanceRegex(R"((\d+.\d+) \((\d+)\) (\w+))");
-        QRegularExpressionMatchIterator matchIt = balanceRegex.globalMatch(result);
-
-        QJsonObject balance;
-        while (matchIt.hasNext())
-        {
-            QRegularExpressionMatch match = matchIt.next();
-            QString amount = match.captured(2);
-            QString token = match.captured(3);
-            balance.insert(token, amount);
-        }
-
-        networkInfo.insert(BALANCE, balance);
-        networks.insert(networkName, networkInfo);
-    }
-    returnValue.insert(NETWORKS_INFO, networks);
-    return returnValue;
-    */
-
     qDebug() << "DapGetWalletInfoCommand::respondToClient";
+
+    QJsonObject walletObj;
 
     QString walletName = arg1.toString();
 
     QStringList netlist;
-    QMap<QString, QStringList> chains;
 
-    QStringList networks = arg2.toString().split("/");
+    QString command = QString("%1 net list").arg(m_sCliPath);
 
-    qDebug() << "networks" << networks;
+    qInfo() << "command:" << command;
+    QString result = requestToNode(command);
+    qInfo() << "result:" << result;
 
-    for (QString str : networks)
+    result.remove(' ');
+    result.remove('\r');
+    result.remove('\t');
+    result.remove("Networks:");
+
+    QStringList list;
+
+    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        list = result.split('\n', QString::SkipEmptyParts);
+
+    for (QString net : list)
+        netlist.append(net);
+
+    //check status wallet
+
+    QString status;
+    command = QString("%1 wallet list").arg(m_sCliPath);
+    QString res = requestToNode(command);
+    res.remove("\r");
+    QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
+    QRegularExpressionMatchIterator itr = rx.globalMatch(res);
+    while (itr.hasNext())
     {
-        QStringList networkinfo = str.split(":");
-
-        if (networkinfo.size() == 2)
+        QRegularExpressionMatch match = itr.next();
+        QString wallet_Name = match.captured(1);
+        if(walletName == wallet_Name)
         {
-            QString network = networkinfo.at(0);
-            QString chain = networkinfo.at(1);
+            status = match.captured(3);
 
-            qDebug() << "network" << network
-                     << "chain" << chain;
+            if(!status.isEmpty())
+                status = status.remove("(").remove(")");
 
-            if(network != "private")
+            walletObj.insert("status", status);
+            break;
+        }
+    }
+
+    walletObj.insert("name", walletName);
+
+    //------//
+
+    if(status == "Active" || status.isEmpty())
+    {
+        QJsonArray networkArray;
+        for (QString net: netlist)
+        {
+            qDebug() << "Wallet" << walletName << "added network:" << net;
+            QString command = QString("%1 wallet info -w %2 -net %3")
+                    .arg(m_sCliPath)
+                    .arg(walletName)
+                    .arg(net);
+            qInfo() << "command:" << command;
+            QString result_tokens = requestToNode(command);
+            qInfo() << "result:" << result_tokens;
+
+            //Name:
+    #ifdef Q_OS_WIN
+            QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
+    #else
+            QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
+    #endif
+            QRegularExpressionMatch match = regex.match(result_tokens);
+            if (!match.hasMatch())
             {
-                if(network != "subzero")
-                    chain = "main";
-                else
-                    chain = "support";
+                qWarning() << "Can't parse result" << result_tokens;
             }
-
-            if (!netlist.contains(network))
-                netlist.append(network);
-
-            if (chains.contains(network))
-                chains[network].append(chain);
             else
-                chains[network] = QStringList(chain);
-        }
-    }
-
-    qDebug() << "netlist" << netlist;
-    qDebug() << "chains" << chains;
-
-    DapWallet wallet;
-    wallet.setName(walletName);
-
-    for (QString net: netlist)
-    {
-        qDebug() << "Wallet" << walletName << "added network:" << net;
-        QProcess process_token;
-        QString command = QString("%1 wallet info -w %2 -net %3")
-                .arg(m_sCliPath)
-                .arg(walletName)
-                .arg(net);
-        qInfo() << "command:" << command;
-        process_token.start(command);
-
-        process_token.waitForFinished(-1);
-        QByteArray result_tokens = process_token.readAll();
-        qInfo() << "result:" << result_tokens;
-
-        //Name:
-#ifdef Q_OS_WIN
-        QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
-#else
-        QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
-#endif
-        QRegularExpressionMatch match = regex.match(result_tokens);
-        if (!match.hasMatch())
-        {
-            qWarning() << "Can't parse result" << result_tokens;
-        }
-        else
-        {
-            QString network = match.captured(3);
-            if (network != net)
-                continue;
-
-            wallet.addNetwork(net);
-
-            wallet.addAddress(net, match.captured(2));
-
-            if (chains.contains(net))
-                wallet.addChains(net, chains.value(net));
-
-            qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-                     << "network" << match.captured(3);
-
-            QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
-            QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
-            QRegularExpressionMatchIterator matchIt1 = balanceRegex1.globalMatch(result_tokens);
-            QRegularExpressionMatchIterator matchIt2 = balanceRegex2.globalMatch(result_tokens);
-            QRegularExpressionMatchIterator matchIt = matchIt1.hasNext() ? matchIt1 : matchIt2;
-
-
-
-
-            while (matchIt.hasNext())
             {
-                QRegularExpressionMatch match = matchIt.next();
-                qDebug() << "Token:" << match.captured(3)
-                         << match.captured(1) << match.captured(2);
+                QString network = match.captured(3);
+                if (network != net)
+                    continue;
 
-                DapWalletToken *token = new DapWalletToken();
-                token->setName(match.captured(3));
-                token->setFullBalance(match.captured(1));
-                token->setDatoshi(match.captured(2));
-//                    token->setBalance(match.captured(1).toDouble());
-//                    token->setEmission(match.captured(2).toULongLong());
-                token->setNetwork(net);
+                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+                         << "network" << match.captured(3);
 
-//                QString balanceWithoutZeros = match.captured(1);
-//                while (balanceWithoutZeros.back() == '0')
-//                    balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
-//                if (balanceWithoutZeros.back() == '.')
-//                    balanceWithoutZeros.remove(balanceWithoutZeros.length()-1, 1);
-
-//                balanceWithoutZeros.remove( QRegExp("^[0]*") );
-//                if(!balanceWithoutZeros.isEmpty())
-//                {
-//                    if (balanceWithoutZeros.at(0) == '.')
-//                        balanceWithoutZeros.insert(0,'0');
-//                }
-//                else
-//                    balanceWithoutZeros.insert(0,'0');
+                QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
+                QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
+                QRegularExpressionMatchIterator matchIt1 = balanceRegex1.globalMatch(result_tokens);
+                QRegularExpressionMatchIterator matchIt2 = balanceRegex2.globalMatch(result_tokens);
+                QRegularExpressionMatchIterator matchIt = matchIt1.hasNext() ? matchIt1 : matchIt2;
 
 
-//                token->setBalanceWithoutZeros(balanceWithoutZeros);
+                QJsonArray tokenArray;
+                while (matchIt.hasNext())
+                {
+                    QRegularExpressionMatch match = matchIt.next();
+                    qDebug() << "Token:" << match.captured(3)
+                             << match.captured(1) << match.captured(2);
 
-                qDebug() << "FullBalance" << token->getFullBalance()
-//                    << "BalanceWithoutZeros" << token->getBalanceWithoutZeros()
-                    << "Datoshi" << token->getDatoshi();
+                    QJsonObject tokenObj;
 
-                wallet.addToken(token);
+                    tokenObj.insert("name", match.captured(3));
+                    tokenObj.insert("coins", match.captured(1));
+
+                    tokenObj.insert("datoshi", match.captured(2));
+
+                    tokenArray.append(tokenObj);
+                }
+                QJsonObject networkObj;
+                networkObj.insert("tokens", tokenArray);
+                networkObj.insert("address", match.captured(2));
+                networkObj.insert("name", net);
+
+                networkArray.append(networkObj);
             }
         }
-
+        walletObj.insert("networks", networkArray);
     }
-
-    QByteArray datas;
-    QDataStream out(&datas, QIODevice::WriteOnly);
-    out << wallet;
-
-    return QJsonValue::fromVariant(datas.toHex());
+    QJsonDocument doc;
+    doc.setObject(walletObj);
+    return doc.toJson();
 }
 
 /// Reply from service.

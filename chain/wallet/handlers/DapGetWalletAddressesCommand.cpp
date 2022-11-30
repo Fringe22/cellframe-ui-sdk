@@ -47,13 +47,10 @@ QVariant DapGetWalletAddressesCommand::respondToClient(const QVariant &arg1, con
     {
         for(int i{0}; i < networkList.count(); ++i)
         {
-            QProcess process;
             QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(arg1.toString()).arg(networkList[i]);
             qInfo() << "command:" << command;
-            process.start(command);
-            process.waitForFinished(-1);
-            QByteArray result = process.readAll();
-            qInfo() << "result:" << QString::fromLatin1(result);
+            QString result = requestToNode(command);
+            qInfo() << "result:" << result;
 
             QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
 

@@ -46,11 +46,7 @@ QVariant DapTokenEmissionCommand::respondToClient(const QVariant &arg1, const QV
 
 
     qInfo() << "txCommand:" << command;
-
-    QProcess precess;
-    precess.start(command);
-    precess.waitForFinished(-1);
-    QString result = QString::fromLatin1(precess.readAll());
+    QString result = requestToNode(command);
     qDebug()<< result;
 
 

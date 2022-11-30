@@ -40,16 +40,13 @@ QVariant DapNetworkSyncCommand::respondToClient(const QVariant &arg1, const QVar
 
     QString network = arg1.toString();
 
-    QProcess process;
     QString command(QString("%1 net -net %2 sync all").arg(m_sCliPath).arg(network));
 
     QString target = arg2.toBool() ? "online" : "offline";
     command = command.arg(target);
 
     qInfo() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
     qInfo() << "result:" << result;
 
     QRegularExpression rx(R"(^SYNC_ALL state requested to state machine\. Current state: (\S+))");

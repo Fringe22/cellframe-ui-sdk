@@ -43,18 +43,16 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 
     //    QVariantMap dataMap = arg1.toMap();
     QString net = arg1.toString();
-    QString chain = arg2.toString();
-    QString wallet_name = arg3.toString();
-    QString reciever_address = arg4.toString();
-    QString token = arg5.toString();
-    QString value = arg6.toString();
+    QString wallet_name = arg2.toString();
+    QString reciever_address = arg3.toString();
+    QString token = arg4.toString();
+    QString value = arg5.toString();
 //    QString cert = arg7.toString();
 //    QString nodeAddress = arg8.toString();
-    QString commission = arg7.toString();
+    QString commission = arg6.toString();
 
 
     qDebug() << "arg1" << net
-             << "arg2" << chain
              << "arg3" << wallet_name
              << "arg4" << reciever_address
              << "arg5" << token
@@ -62,10 +60,9 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
              << "arg7" << commission;
 
     //TX
-    QString txCommand = QString("%1 tx_create -net %2 -chain %3 -from_wallet %4 "
+    QString txCommand = QString("%1 tx_create -net %2 -from_wallet %4 "
                               "-to_addr %5 -token %6 -value %7 -fee %8 ").arg(m_sCliPath);
     txCommand = txCommand.arg(net);
-    txCommand = txCommand.arg(chain);
     txCommand = txCommand.arg(wallet_name);
     txCommand = txCommand.arg(reciever_address);
     txCommand = txCommand.arg(token);
@@ -74,10 +71,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
 
     qInfo() << "txCommand:" << txCommand;
 
-    QProcess precess;
-    precess.start(txCommand);
-    precess.waitForFinished(-1);
-    QString resultTx = QString::fromLatin1(precess.readAll());
+    QString resultTx = requestToNode(txCommand);
     qDebug()<< resultTx;
 
     QRegExp txHash("tx_hash=0x(\\w+)");
@@ -114,7 +108,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
         if(!rxError.cap(0).isEmpty())
             resultObj.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
         else
-             resultObj.insert(ERROR_MESSAGE,DapErrors::Error::UNKNOWN_ERROR);
+             resultObj.insert(ERROR_MESSAGE,resultTx);
     }
 
     return resultObj;

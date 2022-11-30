@@ -49,6 +49,7 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
+    $$PWD/handlers/DapGetWordBook.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
     $$PWD/handlers/DapGetXchangeTokenPair.h \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
@@ -67,6 +68,7 @@ HEADERS += \
     $$PWD/handlers/DapTokenEmissionCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
+    $$PWD/handlers/DapWalletActivateOrDeactivateCommand.h \
     $$PWD/handlers/DapWebConnectRequest.h \
     $$PWD/handlers/DapXchangeOrderCreate.h \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
@@ -125,6 +127,7 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
+    $$PWD/handlers/DapGetWordBook.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \
     $$PWD/handlers/DapGetXchangeTokenPair.cpp \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \
@@ -143,6 +146,7 @@ SOURCES += \
     $$PWD/handlers/DapTokenEmissionCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
+    $$PWD/handlers/DapWalletActivateOrDeactivateCommand.cpp \
     $$PWD/handlers/DapWebConnectRequest.cpp \
     $$PWD/handlers/DapXchangeOrderCreate.cpp \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \

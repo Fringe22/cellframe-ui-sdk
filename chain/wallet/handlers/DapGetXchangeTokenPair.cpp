@@ -30,41 +30,43 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
 
     QJsonArray arrPairs;
 
-    QStringList netlist;
-    QProcess process;
-    QString command = QString("%1 net list").arg(m_sCliPath);
+//    QStringList netlist;
+    QString command;
+    QString result;
 
+    command = QString("%1 net list").arg(m_sCliPath);
     qDebug() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
-//    qDebug() << "result:" << result;
+    result = requestToNode(command);
+    qDebug() << "result:" << result;
 
     result.remove(' ');
     result.remove('\r');
     result.remove('\t');
     result.remove("Networks:");
 
+    QStringList netlist;
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
         netlist = result.split('\n', QString::SkipEmptyParts);
+
+    QString tempResult;
+    QString fullInfo = arg1.toString();
+
+    bool update = false;
+    if (arg1.toString() == "update" || arg2.toString() == "update")
+        update = true;
 
     for (QString net : netlist)
     {
         //TODO:: only subzero for debud. Node crash
 //        if(net == "subzero")
         {
-
-            QString fullInfo = arg1.toString();
-
-            QString command = QString("%1 srv_xchange token_pair -net %2 list all")
+            command = QString("%1 srv_xchange token_pair -net %2 list all")
                     .arg(m_sCliPath).arg(net);
 
-            QProcess process;
-
             qDebug() << "command:" << command;
-            process.start(command);
-            process.waitForFinished(-1);
-            QString result = QString::fromLatin1(process.readAll());
+            result = requestToNode(command);
+
+            tempResult.append(result);
 
 //            qDebug() << "result:" << result;
 
@@ -93,10 +95,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
                                 .arg(pair.first()).arg(pair.last());
 
 //                        qDebug() << "command:" << command;
-                        process.start(command);
-                        process.waitForFinished(-1);
-                        result = QString::fromLatin1(process.readAll());
+                        result = requestToNode(command);
 
+                        tempResult.append(result);
 //                        qDebug() << "result:" << result;
 
 
@@ -119,8 +120,24 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
         }
     }
 
-    QJsonDocument docResult;
-    docResult.setArray(arrPairs);
+//    qDebug() << "tempResult" << tempResult
+//             << "lastResult" << lastResult;
 
-    return docResult.toJson();
+    if (tempResult != lastResult || !update)
+    {
+        lastResult = tempResult;
+
+        qDebug() << "lastResult" << lastResult;
+
+        QJsonDocument docResult;
+        docResult.setArray(arrPairs);
+
+        return docResult.toJson();
+    }
+    else
+    {
+        qDebug() << "isEqual";
+
+        return QVariant(QString("isEqual"));
+    }
 }

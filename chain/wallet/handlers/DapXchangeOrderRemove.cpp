@@ -26,11 +26,9 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &arg1, const QVar
     QString tokenSell = arg2.toString();
     QString tokenBuy = arg3.toString();
 
-    qDebug() << "DapXchangeOrderPurchase::respondToClient";
+    qDebug() << "DapXchangeOrderRemove::respondToClient";
 
     QJsonObject resultObj;
-    QProcess process;
-
 //    auto requestData = arg1.toMap();
 
     auto command = QString("%1 srv_xchange price remove -net_sell %2 -token_sell %3 -net_buy %2 -token_buy %4").arg(CLI_PATH);
@@ -39,10 +37,7 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &arg1, const QVar
     command = command.arg(net);
     command = command.arg(tokenBuy);
 
-    QProcess precess;
-    precess.start(command);
-    precess.waitForFinished(-1);
-    QString result = QString::fromLatin1(precess.readAll());
+    QString result = requestToNode(command);
     qDebug()<< result;
 
     if(result.contains("successfully created"))

@@ -41,7 +41,7 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &arg1, const QVaria
     {
         qCritical("The file does not write.");
         return false;
-       }
+    }
     QTextStream saveLog(&saveDapLog);
     saveLog << arg2.toString();
 

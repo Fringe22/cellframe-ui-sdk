@@ -37,6 +37,9 @@ public slots:
                              const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
 
     QString deleteZeros(QString);
+
+private:
+    QString lastResult;
 };
 
 #endif // DAPGETLISTTOKENSCOMMAND_H

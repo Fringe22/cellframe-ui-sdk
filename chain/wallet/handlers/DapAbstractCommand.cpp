@@ -8,7 +8,6 @@
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
     : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath)
 {
-
 }
 
 /// Send a notification to the client. At the same time, you should not expect a response from the client.
@@ -240,4 +239,16 @@ QVariant DapAbstractCommand::replyFromService()
 
     //тут не должно быть возвращаемого значения получаемого через sender()
     return reply->response().toJsonValue().toVariant();
+}
+
+
+QString DapAbstractCommand::requestToNode(QString cmd){
+
+    QProcess process;
+    process.start(cmd);
+
+    if(process.waitForFinished(5000))
+        return QString::fromLatin1(process.readAll());
+    else
+        return QString("Timeout request: %1").arg(cmd);
 }
