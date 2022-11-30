@@ -8,31 +8,31 @@ const QString DapVersionController::URL = "url";
 DapVersionController::DapVersionController(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
 {
+    QString os_name;
 #ifdef Q_OS_WIN
-//#include "registry.h"
 #define DOWNLOAD_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
 #define SCRIPT_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
-//#define SCRIPT_PATH QString("%1/%2/data/").arg(regGetUsrPath()).arg(DAP_BRAND)
-//#define DOWNLOAD_PATH QString("%1/%2/data/").arg(regGetUsrPath()).arg(DAP_BRAND)
-    s_urlPath = QString("https://pub.cellframe.net/windows/Dashboard-latest/");
+    os_name = "windows";
     s_suffix =  QString(".exe");
 
 #elif defined Q_OS_LINUX
 #define DOWNLOAD_PATH QString("/opt/")
 #define SCRIPT_PATH QString("/opt/")
-    s_urlPath = QString("https://pub.cellframe.net/linux/cellframe-dashboard-latest/");
+    os_name = "linux";
     s_suffix =  QString(".deb");
 
 #elif defined Q_OS_MAC
 #define DOWNLOAD_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
 #define SCRIPT_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
-    s_urlPath = QString("https://pub.cellframe.net/macos/Dashboard-latest/");
+    os_name = "macos";
     s_suffix =  QString(".pkg");
 
 #elif defined Q_OS_ANDROID
-    s_urlPath = QString("https://pub.cellframe.net/android/Cellframe-Dashboard-arm64-v8a-latest/");
+    os_name = "android";
     s_suffix =  QString(".apk");
 #endif
+
+    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest").arg(os_name);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
