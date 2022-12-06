@@ -115,6 +115,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
             if (!match.hasMatch())
             {
                 qWarning() << "Can't parse result" << result_tokens;
+                return "";
             }
             else
             {

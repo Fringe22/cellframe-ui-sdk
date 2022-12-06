@@ -30,16 +30,17 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 
     QJsonObject resultObj;
 
-    QString nameWallet = arg1.toString();
-    QString cmdWallet = arg2.toString();
-    QString password = arg3.toString();
-    QString ttl = arg4.toString();
+    QStringList args = arg1.toStringList();
+
+    QString nameWallet = args[0];
+    QString cmdWallet = args[1];
+    QString password = args[2];
 
     QString command;
 
     if(cmdWallet == "activate")
         command = QString("%1 wallet activate -w %2 -password %3 -ttl %4").arg(CLI_PATH)
-                .arg(nameWallet).arg(password).arg(ttl);
+                .arg(nameWallet).arg(password).arg(args[3]);
     else
         command = QString("%1 wallet deactivate -w %2 -password %3").arg(CLI_PATH)
                 .arg(nameWallet).arg(password);
