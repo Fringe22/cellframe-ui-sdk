@@ -10,9 +10,10 @@ DapNodeConfigController::DapNodeConfigController(const QString &asServicename, Q
 
 QVariant DapNodeConfigController::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
 {
-    qDebug() << "DapNodeConfigController" << arg1 << arg2;
+    QStringList args = arg1.toStringList();
+    qDebug() << "DapNodeConfigController" << args[0] << args[1];
     DapConfigReader reader;
-    if (arg1.toString() == "AddNewValue")
+    if (args[0] == "AddNewValue")
     {
         QString config_path = reader.getConfigPath() + "/cellframe-node.cfg";
 
