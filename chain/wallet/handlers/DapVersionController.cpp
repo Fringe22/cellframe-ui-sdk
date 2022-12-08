@@ -144,7 +144,7 @@ void DapVersionController::rcvVersion()
 
         if(fileName != ""){
             s_lastVersion = fileName;
-//            s_hasUpdate = compareVersion();
+            s_hasUpdate = compareVersion();
 //            installPack(); FOR DEBUG WIN
         }
     }else{
@@ -161,26 +161,20 @@ bool DapVersionController::compareVersion()
 {
     QString currVersion = DAP_VERSION;
 
-#ifdef Q_OS_WIN
-    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
-//    s_numberVersion.replace(QRegExp("[^\\w]"), ".");
-#elif defined Q_OS_LINUX
-    s_numberVersion = s_lastVersion.toString().split("_").at(1);
-#elif defined Q_OS_MAC
-    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split("-x86_64").at(0).split(s_suffix).at(0);
-#endif
+    s_numberVersion = s_lastVersion.toString().split("_").at(1).split("_").at(0);
+    QStringList ver = s_numberVersion.split(".");
 
     //Test operator >
     //    return s_numberVersion > currVersion ? true : false;
     //    int res = QString::compare(s_numberVersion, currVersion);
 
-    int lastMaj = s_numberVersion.split(".").at(0).toInt();
+    int lastMaj = ver[0].toInt();
     int currMaj = currVersion.split(".").at(0).toInt();
 
-    int lastMin = s_numberVersion.split(".").at(1).split("-").at(0).toInt();
+    int lastMin = ver[1].toInt();
     int currMin = currVersion.split(".").at(1).split("-").at(0).toInt();
 
-    int lastPat = s_numberVersion.split(".").at(1).split("-").at(1).toInt();
+    int lastPat = ver[2].toInt();
     int currPat = currVersion.split(".").at(1).split("-").at(1).toInt();
 
     qDebug()<<"Last " << lastMaj << "." << lastMin << "-" <<lastPat << " ---- " <<
