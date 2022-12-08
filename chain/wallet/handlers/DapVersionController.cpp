@@ -144,7 +144,7 @@ void DapVersionController::rcvVersion()
 
         if(fileName != ""){
             s_lastVersion = fileName;
-            s_hasUpdate = compareVersion();
+//            s_hasUpdate = compareVersion();
 //            installPack(); FOR DEBUG WIN
         }
     }else{
