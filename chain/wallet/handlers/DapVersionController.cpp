@@ -8,31 +8,44 @@ const QString DapVersionController::URL = "url";
 DapVersionController::DapVersionController(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
 {
+    QString os_name;
 #ifdef Q_OS_WIN
-//#include "registry.h"
 #define DOWNLOAD_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
 #define SCRIPT_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
-//#define SCRIPT_PATH QString("%1/%2/data/").arg(regGetUsrPath()).arg(DAP_BRAND)
-//#define DOWNLOAD_PATH QString("%1/%2/data/").arg(regGetUsrPath()).arg(DAP_BRAND)
-    s_urlPath = QString("https://pub.cellframe.net/windows/Dashboard-latest/");
+    os_name = "windows";
     s_suffix =  QString(".exe");
 
 #elif defined Q_OS_LINUX
 #define DOWNLOAD_PATH QString("/opt/")
 #define SCRIPT_PATH QString("/opt/")
-    s_urlPath = QString("https://pub.cellframe.net/linux/cellframe-dashboard-latest/");
+    os_name = "linux";
     s_suffix =  QString(".deb");
 
 #elif defined Q_OS_MAC
 #define DOWNLOAD_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
 #define SCRIPT_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
-    s_urlPath = QString("https://pub.cellframe.net/macos/Dashboard-latest/");
+    os_name = "macos";
     s_suffix =  QString(".pkg");
 
 #elif defined Q_OS_ANDROID
-    s_urlPath = QString("https://pub.cellframe.net/android/Cellframe-Dashboard-arm64-v8a-latest/");
+    os_name = "android";
     s_suffix =  QString(".apk");
 #endif
+
+//    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
+
+    if(DAP_BRAND_LO == "cellframe-wallet")
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest/").arg(os_name).arg(DAP_BRAND_LO);
+    else
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest/").arg(os_name).arg(DAP_BRAND_LO);
+
+//    QString ver1 = "Cellframe-Dashboard 2.10-14 installer";
+//    QString ver2 = "cellframe-dashboard-2.10-14-amd64";
+//    QString ver3 = "Cellframe-Dashboard-2.10-14";
+
+//    QString str1 = ver1.split("Cellframe-Dashboard ").at(1).split(s_suffix).at(0).split("installer").at(0);
+//    QString str2 = ver2.split("cellframe-dashboard-").at(1).split(s_suffix).at(0).split("-amd64").at(0);
+//    QString str3 = ver3.split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
@@ -93,6 +106,24 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
 //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
 //        return installPack() ? resultObj:resultObj;
     }
+    else if(arg1.toString() == "version node")
+    {
+        QProcess process;
+        QString command = QString("%1 version").arg(CLI_PATH);
+        process.start(command);
+        process.waitForFinished(-1);
+        QString result = QString::fromLatin1(process.readAll());
+
+        if(result.contains("cellframe-node version"))
+        {
+            result = result.split("version")[1];
+            result = result.split('\n', QString::SkipEmptyParts).first().trimmed();
+            resultObj.insert(LAST_VERSION,QJsonValue(result));
+            resultObj.insert(MESSAGE,QJsonValue("Reply node version"));
+        }
+        else
+            resultObj.insert(MESSAGE,QJsonValue("Error. " + result));
+    }
 
     return resultObj;
 }
@@ -140,26 +171,20 @@ bool DapVersionController::compareVersion()
 {
     QString currVersion = DAP_VERSION;
 
-#ifdef Q_OS_WIN
-    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
-//    s_numberVersion.replace(QRegExp("[^\\w]"), ".");
-#elif defined Q_OS_LINUX
-    s_numberVersion = s_lastVersion.toString().split("_").at(1);
-#elif defined Q_OS_MAC
-    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split("-x86_64").at(0).split(s_suffix).at(0);
-#endif
+    s_numberVersion = s_lastVersion.toString().split("_").at(1).split("_").at(0);
+    QStringList ver = s_numberVersion.split(".");
 
     //Test operator >
     //    return s_numberVersion > currVersion ? true : false;
     //    int res = QString::compare(s_numberVersion, currVersion);
 
-    int lastMaj = s_numberVersion.split(".").at(0).toInt();
+    int lastMaj = ver[0].toInt();
     int currMaj = currVersion.split(".").at(0).toInt();
 
-    int lastMin = s_numberVersion.split(".").at(1).split("-").at(0).toInt();
+    int lastMin = ver[1].toInt();
     int currMin = currVersion.split(".").at(1).split("-").at(0).toInt();
 
-    int lastPat = s_numberVersion.split(".").at(1).split("-").at(1).toInt();
+    int lastPat = ver[2].toInt();
     int currPat = currVersion.split(".").at(1).split("-").at(1).toInt();
 
     qDebug()<<"Last " << lastMaj << "." << lastMin << "-" <<lastPat << " ---- " <<

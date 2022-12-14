@@ -32,7 +32,6 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &arg1, const QV
     qDebug() << "DapXchangeOrderPurchase::respondToClient";
 
     QJsonObject resultObj;
-    QProcess process;
 
 //    auto requestData = arg1.toMap();
 
@@ -42,10 +41,7 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &arg1, const QV
     command = command.arg(wallet);
     command = command.arg(coins);
 
-    QProcess precess;
-    precess.start(command);
-    precess.waitForFinished(-1);
-    QString result = QString::fromLatin1(precess.readAll());
+    QString result = requestToNode(command);
     qDebug()<< command;
     qDebug()<< result;
 

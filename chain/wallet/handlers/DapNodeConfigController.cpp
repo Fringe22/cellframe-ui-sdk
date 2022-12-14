@@ -45,12 +45,9 @@ QVariant DapNodeConfigController::respondToClient(const QVariant &arg1, const QV
 
             configFile.close();
 
-            QProcess process;
             auto command = QString("%1 exit").arg(m_sCliPath);
             qInfo() << "command:" << command;
-            process.start(command);
-            process.waitForFinished(-1);
-            QString result = QString::fromLatin1(process.readAll());
+            QString result = requestToNode(command);
             qInfo() << "result:" << result;
 
 //            system(qPrintable(m_sCliPath + " exit"));

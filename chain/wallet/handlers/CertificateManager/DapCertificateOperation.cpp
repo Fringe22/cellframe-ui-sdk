@@ -232,7 +232,7 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 
                     switch (l_meta_item->type) {
                         case DAP_CERT_META_STRING:
-                            l_str = strndup((char *)l_meta_item->value, l_meta_item->length);
+                            l_str = _strndup((char *)l_meta_item->value, l_meta_item->length);
 
                             key = l_meta_item->key;
                             length = l_meta_item->length;
@@ -457,7 +457,7 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
                 }
 
                 QString names = result.at(j).toObject().value("fileName").toString();
-                QRegExp exp("[А-Яа-я\\d]*");
+                QRegExp exp("[А-Яа-я]*");
                 exp.indexIn(names);
                 auto check = exp.cap(0);
 

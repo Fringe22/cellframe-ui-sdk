@@ -33,18 +33,13 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
 
     qDebug() << "DapGetListTokensCommand::respondToClient";
 
-
-
     QJsonArray array;
 
     QStringList netlist;
-    QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
 
     qDebug() << "command:" << command;
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
 //    qDebug() << "result:" << result;
 
     result.remove(' ');
@@ -55,6 +50,10 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
         netlist = result.split('\n', QString::SkipEmptyParts);
 
+    QString tempResult;
+
+    bool update = arg1.toString() == "update";
+
     for (QString net : netlist)
     {
         QJsonObject obj;
@@ -62,22 +61,30 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
         qDebug()<<net;
         QJsonArray arrTokens;
 
-        QString command = QString("%1 ledger list coins -net %2").arg(m_sCliPath).arg(net);
-
-        QProcess process;
+        command = QString("%1 ledger list coins -net %2").arg(m_sCliPath).arg(net);
         qDebug() << "command:" << command;
-        process.start(command);
-        process.waitForFinished(-1);
-        QString result = QString::fromLatin1(process.readAll());
+        result = requestToNode(command);
+
+        tempResult.append(result);
 //        qDebug() << "result:" << result;
 
 //        (')([^']+)
-        QRegularExpression rx(R"(^Token name \'(.+)\'\, type (.+)\, flags: (.+)(\n\tDecimals: (.+)|\n\tSupply \(current\/total\) (.+))\n\tAuth signs \(valid\/total\) (.+)\n\tTotal emissions (.+))", QRegularExpression::MultilineOption);
+        QRegularExpression rx(R"(^-->Token name \'(.+)\'\, type (.+)\, flags: (.+)\n\tSupply \(current\/total\) (.+)\n\tDecimals: (.+)\n\tAuth signs \(valid\/total\) (.+)\n\tTotal emissions (.+))", QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator itr = rx.globalMatch(result);
 
         while (itr.hasNext())
         {
             QRegularExpressionMatch match = itr.next();
+
+            /*
+             * 1 - token name
+             * 2 - type
+             * 3 - flags
+             * 4 - supply
+             * 5 - decimals
+             * 6 - auth signs
+             * 7 - total emissions
+             */
 
             QJsonObject tokenObject;
 
@@ -85,39 +92,16 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
             tokenObject.insert("type", match.captured(2));
             tokenObject.insert("flags", match.captured(3));
 
-            if(match.captured(2) == "SIMPLE")
-            {
-                QStringList supply = match.captured(6).split("/");
-                tokenObject.insert("current_supply", supply[0]);
+            QStringList supply = match.captured(4).split("/");
+            tokenObject.insert("current_supply", supply[0]);
 
 #ifdef Q_OS_WINDOWS
                 supply[1] = supply[1].remove("\r");
 #endif
-                tokenObject.insert("total_supply", supply[1]);
-//                tokenObject.insert("current_supply_with_dot", deleteZeros(supply[0]));
-//                tokenObject.insert("total_supply_with_dot", deleteZeros(supply[1]));
-                tokenObject.insert("decimals", "18");
-            }
-            else{
-                tokenObject.insert("decimals", match.captured(5));
-                tokenObject.insert("current_supply", "0");
-                tokenObject.insert("total_supply", "0");
-//                tokenObject.insert("current_supply_with_dot", "0");
-//                tokenObject.insert("total_supply_with_dot", "0");
-            }
-
-            tokenObject.insert("auth_signs", match.captured(7));
-            tokenObject.insert("total_emissions", match.captured(8));
-
-            /*
-             * 1 - token name
-             * 2 - type
-             * 3 - flags
-             * 5 - decimals if type = CF20
-             * 6 - supply   if type = Sigle
-             * 7 - auth signs
-             * 8 - total emissions
-             */
+            tokenObject.insert("total_supply", supply[1]);
+            tokenObject.insert("decimals", match.captured(5));
+            tokenObject.insert("auth_signs", match.captured(6));
+            tokenObject.insert("total_emissions", match.captured(7));
 
             arrTokens.append(tokenObject);
         }
@@ -125,10 +109,28 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
         array.append(obj);
     }
 
-    QJsonDocument docResult;
-    docResult.setArray(array);
 
-    return docResult.toJson();
+    if (tempResult != lastResult || !update)
+    {
+        lastResult = tempResult;
+
+        qDebug() << "lastResult" << lastResult;
+
+        QJsonDocument docResult;
+        docResult.setArray(array);
+
+        return docResult.toJson();
+    }
+    else
+    {
+        qDebug() << "isEqual";
+
+        return QVariant(QString("isEqual"));
+    }
+//    QJsonDocument docResult;
+//    docResult.setArray(array);
+
+//    return docResult.toJson();
 }
 
 QString DapGetListTokensCommand::deleteZeros(QString balance)

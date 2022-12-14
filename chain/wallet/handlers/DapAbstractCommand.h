@@ -11,6 +11,7 @@
 
 #include <QObject>
 #include <QVariant>
+#include <QProcess>
 
 #include "DapRpcSocket.h"
 #include "DapRpcLocalServer.h"
@@ -26,6 +27,7 @@ protected:
     QObject * m_parent {nullptr};
     /// The path to cli nodes.
     QString m_sCliPath;
+
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
@@ -48,6 +50,8 @@ signals:
     /// a request from the client and responded to the client
     /// @param asRespond Service response.
     void serviceResponded(const QVariant& aRespond);
+
+    void nodeReply(const QString& reply);
 
 public slots:
     /// Send a notification to the client. At the same time, you should not expect a response from the client.
@@ -133,6 +137,8 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     virtual QVariant replyFromService();
+
+    QString requestToNode(QString cmd);
 };
 
 #endif // DAPABSTRACTCOMMAND_H

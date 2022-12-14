@@ -32,11 +32,8 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
 
     QString qqq = arg1.toString();
     QList<DapNetworkStr> networks;
-    QProcess process;
     QString command = QString("%1 net list").arg(m_sCliPath);
-    process.start(command);
-    process.waitForFinished(-1);
-    QString result = QString::fromLatin1(process.readAll());
+    QString result = requestToNode(command);
 
     QStringList listNetworks;
     result.remove(' ');
@@ -51,9 +48,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
     for(int i = 0 ; i < listNetworks.length(); i++)
     {
         command = QString("%1 net -net %2 get status").arg(m_sCliPath).arg(listNetworks[i]);
-        process.start(command);
-        process.waitForFinished(-1);
-        result = QString::fromLocal8Bit(process.readAll());
+        result = requestToNode(command);
 
         QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
         QRegularExpressionMatch match = rx.match(result);
