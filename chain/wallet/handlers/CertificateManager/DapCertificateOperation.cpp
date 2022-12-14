@@ -232,7 +232,7 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 
                     switch (l_meta_item->type) {
                         case DAP_CERT_META_STRING:
-                            l_str = _strndup((char *)l_meta_item->value, l_meta_item->length);
+                            l_str = strndup((char *)l_meta_item->value, l_meta_item->length);
 
                             key = l_meta_item->key;
                             length = l_meta_item->length;
