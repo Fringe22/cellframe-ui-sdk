@@ -3,7 +3,7 @@ QT += core
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
 
-include (../../../cellframe-node/cellframe-sdk/modules/common/common.pri)
+#include (../../../cellframe-node/cellframe-sdk/modules/common/common.pri)
 include (dapRPCProtocol/DapRPCProtocol.pri)
 
 win32{
