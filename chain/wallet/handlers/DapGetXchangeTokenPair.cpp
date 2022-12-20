@@ -26,7 +26,16 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    qDebug() << "DapGetXchangeTokenPair::respondToClient";
+    QStringList args = arg1.toStringList();
+
+    qDebug() << "DapGetXchangeTokenPair::respondToClient" << args;
+
+    QString a1, a2;
+
+    if (args.size() > 0)
+        a1 = args.at(0);
+    if (args.size() > 1)
+        a2 = args.at(1);
 
     QJsonArray arrPairs;
 
@@ -49,10 +58,10 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
         netlist = result.split('\n', QString::SkipEmptyParts);
 
     QString tempResult;
-    QString fullInfo = arg1.toString();
+    QString fullInfo = a1;
 
     bool update = false;
-    if (arg1.toString() == "update" || arg2.toString() == "update")
+    if (a1 == "update" || a2 == "update")
         update = true;
 
     for (QString net : netlist)
@@ -113,6 +122,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &arg1, const QVa
 
                         orderObj.insert("change", "0%");
                     }
+
+//                    qDebug() << "orderObj" << orderObj;
 
                     arrPairs.append(orderObj);
                 }
