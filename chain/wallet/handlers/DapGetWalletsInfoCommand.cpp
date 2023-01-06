@@ -35,6 +35,8 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
     qDebug() << "DapGetWalletsInfoCommand::respondToClient";
 
+    bool update = arg1.toBool();
+
     QJsonArray walletsArray;
 
     QStringList netlist;
@@ -151,7 +153,12 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
     QJsonDocument docResult;
     docResult.setArray(walletsArray);
 
-    return docResult.toJson();
+    if(buffer != docResult.toJson() || update)
+    {
+        buffer = docResult.toJson();
+        return docResult.toJson();
+    } else
+        return QVariant(QString("isEqual"));
 }
 
 

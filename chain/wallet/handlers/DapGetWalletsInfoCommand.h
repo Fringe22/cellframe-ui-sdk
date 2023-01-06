@@ -9,7 +9,6 @@
 #include <QBuffer>
 #include <QTextCodec>
 
-#include "DapWallet.h"
 #include "DapAbstractCommand.h"
 
 class DapGetWalletsInfoCommand : public DapAbstractCommand
@@ -21,6 +20,8 @@ public:
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
     /// @param asCliPath The path to cli nodes.
     DapGetWalletsInfoCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+
+    QByteArray buffer;
 
 public slots:
     /// Send a response to the client.

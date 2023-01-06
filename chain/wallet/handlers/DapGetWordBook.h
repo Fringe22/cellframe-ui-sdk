@@ -14,6 +14,8 @@
 #include <DapWallet.h>
 #include <QDataStream>
 #include <QIODevice>
+#include <QEventLoop>
+#include <QtConcurrent/QtConcurrent>
 
 #include "DapAbstractCommand.h"
 
