@@ -201,8 +201,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
     if (isLastActions)
     {
-        qDebug() << "txLastActions" << "lastDate" << lastDate
-                 << "prevDate" << prevDate;
+//        qDebug() << "txLastActions" << "lastDate" << lastDate
+//                 << "prevDate" << prevDate;
 
         QJsonArray txLastActions;
 
