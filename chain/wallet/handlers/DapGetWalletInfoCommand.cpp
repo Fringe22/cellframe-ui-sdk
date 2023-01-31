@@ -36,7 +36,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
     Q_UNUSED(arg9)
     Q_UNUSED(arg10)
 
-    qDebug() << "DapGetWalletInfoCommand::respondToClient";
+//    qDebug() << "DapGetWalletInfoCommand::respondToClient";
+
+    QString tempResult;
 
     QJsonObject walletObj;
 
@@ -46,9 +48,11 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
 
     QString command = QString("%1 net list").arg(m_sCliPath);
 
-    qInfo() << "command:" << command;
+//    qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+//    qInfo() << "result:" << result;
+
+    tempResult.append(result);
 
     result.remove(' ');
     result.remove('\r');
@@ -96,14 +100,16 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
         QJsonArray networkArray;
         for (QString net: netlist)
         {
-            qDebug() << "Wallet" << walletName << "added network:" << net;
+//            qDebug() << "Wallet" << walletName << "added network:" << net;
             QString command = QString("%1 wallet info -w %2 -net %3")
                     .arg(m_sCliPath)
                     .arg(walletName)
                     .arg(net);
-            qInfo() << "command:" << command;
+//            qInfo() << "command:" << command;
             QString result_tokens = requestToNode(command);
-            qInfo() << "result:" << result_tokens;
+//            qInfo() << "result:" << result_tokens;
+
+            tempResult.append(result_tokens);
 
             //Name:
     #ifdef Q_OS_WIN
@@ -123,8 +129,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
                 if (network != net)
                     continue;
 
-                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-                         << "network" << match.captured(3);
+//                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+//                         << "network" << match.captured(3);
 
                 QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
                 QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
@@ -137,8 +143,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
                 while (matchIt.hasNext())
                 {
                     QRegularExpressionMatch match = matchIt.next();
-                    qDebug() << "Token:" << match.captured(3)
-                             << match.captured(1) << match.captured(2);
+//                    qDebug() << "Token:" << match.captured(3)
+//                             << match.captured(1) << match.captured(2);
 
                     QJsonObject tokenObj;
 
@@ -159,9 +165,17 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &arg1, const QV
         }
         walletObj.insert("networks", networkArray);
     }
-    QJsonDocument doc;
-    doc.setObject(walletObj);
-    return doc.toJson();
+
+    if (tempResult != lastResult)
+    {
+        lastResult = tempResult;
+
+        QJsonDocument doc;
+        doc.setObject(walletObj);
+        return doc.toJson();
+    }
+    else
+        return QVariant(QString("isEqual"));
 }
 
 /// Reply from service.
