@@ -76,7 +76,7 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &arg1,
 
     processCreate.waitForFinished(-1);
 
-    QSettings settings(DAP_BRAND + QString(".ini"), QSettings::IniFormat);
+    QSettings settings(BRAND_STRING + QString(".ini"), QSettings::IniFormat);
     settings.beginGroup(walletName);
     QStringList hashList = settings.childGroups();
     settings.endGroup();

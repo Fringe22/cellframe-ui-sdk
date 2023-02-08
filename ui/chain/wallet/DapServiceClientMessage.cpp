@@ -8,5 +8,5 @@ DapServiceClientMessage::DapServiceClientMessage(QObject * parent)
 
 void DapServiceClientMessage::messageBox(QString str)
 {
-    QMessageBox::critical(Q_NULLPTR, DAP_BRAND,str,QMessageBox::Ok);
+    QMessageBox::critical(Q_NULLPTR, BRAND_STRING,str,QMessageBox::Ok);
 }

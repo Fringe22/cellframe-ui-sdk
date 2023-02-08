@@ -22,7 +22,7 @@ bool DapServiceClientNativeWin::isServiceRunning()
     assert(schSCManager != nullptr);
     schService = OpenService(
             schSCManager,
-            L"" DAP_BRAND "Service",
+            L"" BRAND_STRING "Service",
             SERVICE_QUERY_STATUS);
     if (!schService) {
         CloseServiceHandle(schSCManager);
@@ -68,7 +68,7 @@ DapServiceError DapServiceClientNativeWin::serviceStart() {
     assert(schSCManager != nullptr);
     schService = OpenService(
             schSCManager,
-            L"" DAP_BRAND "Service",
+            L"" BRAND_STRING "Service",
             SERVICE_START);
     if (!schService) {
         CloseServiceHandle(schSCManager);

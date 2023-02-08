@@ -89,7 +89,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, cons
         QRegExp rxHash("tx_hash=0x(\\w+)");
         rxHash.indexIn(resultTx, 0);
 
-        QSettings settings(DAP_BRAND + QString(".ini"), QSettings::IniFormat);
+        QSettings settings(BRAND_STRING + QString(".ini"), QSettings::IniFormat);
         settings.beginGroup(wallet_name);
             settings.beginGroup(rxHash.cap(1));
                 settings.setValue(DapGetTransactionsHistoryCommand::TIME,       "");
