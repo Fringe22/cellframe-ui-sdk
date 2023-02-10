@@ -69,12 +69,22 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
 //        qDebug() << "result:" << result;
 
 //        (')([^']+)
-        QRegularExpression rx(R"(^-->Token name \'(.+)\'\, type (.+)\, flags: (.+)\n\tSupply \(current\/total\) (.+)\n\tDecimals: (.+)\n\tAuth signs \(valid\/total\) (.+)\n\tTotal emissions (.+))", QRegularExpression::MultilineOption);
-        QRegularExpressionMatchIterator itr = rx.globalMatch(result);
 
+        QRegularExpression rx(R"(^-->[aA-zZ\t\n\0-9\:]*___)", QRegularExpression::MultilineOption);
+        QRegularExpressionMatchIterator itr = rx.globalMatch(result);
         while (itr.hasNext())
         {
+            QJsonObject tokenObject;
+
             QRegularExpressionMatch match = itr.next();
+
+            QString data = match.captured(0);
+
+            QRegularExpression regex(R"(^-->Token name \'(.+)\'\, type (.+)\, flags: (.+)\n\tSupply \(current\/total\) (.+)\n\tDecimals: (.+)\n\tAuth signs \(valid\/total\) (.+))");
+            QRegularExpressionMatch matchData = regex.match(data);
+
+            QRegularExpression regexEmissions("\tTotal emissions (.+)");
+            QRegularExpressionMatch matchEmissions = regexEmissions.match(data);
 
             /*
              * 1 - token name
@@ -83,28 +93,75 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
              * 4 - supply
              * 5 - decimals
              * 6 - auth signs
-             * 7 - total emissions
              */
 
-            QJsonObject tokenObject;
+            tokenObject.insert("name", matchData.captured(1));
+            tokenObject.insert("type", matchData.captured(2));
+            tokenObject.insert("flags", matchData.captured(3));
 
-            tokenObject.insert("name", match.captured(1));
-            tokenObject.insert("type", match.captured(2));
-            tokenObject.insert("flags", match.captured(3));
-
-            QStringList supply = match.captured(4).split("/");
+            QStringList supply = matchData.captured(4).split("/");
             tokenObject.insert("current_supply", supply[0]);
 
 #ifdef Q_OS_WINDOWS
                 supply[1] = supply[1].remove("\r");
 #endif
             tokenObject.insert("total_supply", supply[1]);
-            tokenObject.insert("decimals", match.captured(5));
-            tokenObject.insert("auth_signs", match.captured(6));
-            tokenObject.insert("total_emissions", match.captured(7));
+            tokenObject.insert("decimals", matchData.captured(5));
+            tokenObject.insert("auth_signs", matchData.captured(6));
 
+            tokenObject.insert("total_emissions", matchEmissions.captured(1));
+
+
+            // tsd parse
+            QRegularExpression regexTSD(R"(TSD and Signs:[aA-zZ\t\n\0-9\:]*\nsignatures:)");
+            QRegularExpressionMatch matchTSD = regexTSD.match(data);
+
+            QRegularExpression regexTikerFrom("ticker_token_from: (.+)");
+            QRegularExpressionMatch matchTikerFrom = regexTikerFrom.match(matchTSD.captured(0));
+
+            QRegularExpression regexRate("emission_rate: (.+)");
+            QRegularExpressionMatch matchRate = regexRate.match(matchTSD.captured(0));
+
+            QJsonObject tsdObj;
+
+            tsdObj.insert("tsd_ticker_from", matchTikerFrom.captured(1));
+            tsdObj.insert("tsd_rate", matchRate.captured(1));
+            tokenObject.insert("tsd", tsdObj);
+
+            //
+
+
+            //signature parse
+            QRegularExpression regexSignatures(R"(signatures:[aA-zZ\t\n\0-9\:]*\t)");
+            QRegularExpressionMatch matchSignatures = regexSignatures.match(data);
+
+            QRegularExpression rxSign(R"([0-9]\) (.+))", QRegularExpression::MultilineOption);
+            QRegularExpressionMatchIterator itrSign = rxSign.globalMatch(matchSignatures.captured(0));
+            QJsonArray signaturesArray;
+
+            while (itrSign.hasNext())
+            {
+                QJsonObject signatureObj;
+                QRegularExpressionMatch matchSign = itrSign.next();
+
+
+                QStringList signData = matchSign.captured(1).split(",");
+
+                if(signData.length() != 3)
+                    continue;
+
+                signatureObj.insert("sign_key"  , signData[0].remove(" "));
+                signatureObj.insert("sign_type" , signData[1].remove(" "));
+                signatureObj.insert("sign_size" , signData[2].remove(" "));
+
+                signaturesArray.append(signatureObj);
+            }
+            //
+
+            tokenObject.insert("signatures", signaturesArray);
             arrTokens.append(tokenObject);
         }
+
         obj.insert("tokens", arrTokens);
         array.append(obj);
     }
