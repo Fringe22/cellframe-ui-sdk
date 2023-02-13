@@ -34,10 +34,16 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
     QJsonArray txHistory;
 
     QStringList networks = arg1.toString().split("/");
+    bool isLastActions = arg3.toString() == "true";
 
     QString tempResult;
 
     bool update = arg2.toBool();
+
+    QString walletName = "";
+
+    QSet<QString> hashSet;
+
 
     for (QString str : networks)
     {
@@ -51,6 +57,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
             QString result = requestToNode(command);
 
             tempResult.append(result);
+
+            walletName = networkinfo.at(1);
 
 //            qInfo() << "result:" << result;
 
@@ -81,18 +89,27 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                      */
                     QRegularExpressionMatch match = matchItr.next();
 
+                    QString tx_hash = match.captured(2);
+
+                    if (hashSet.contains(tx_hash))
+                        continue;
+                    else
+                        hashSet.insert(tx_hash);
+
+
 //                    QJsonArray historyObj;
                     QJsonObject txHeader;
 
                     QDateTime date = QDateTime::fromString(match.captured(4));
+                    qint64 date_to_secs = date.toSecsSinceEpoch();
 
                     txHeader.insert("tx_status", match.captured(1));
-                    txHeader.insert("tx_hash", match.captured(2));
+                    txHeader.insert("tx_hash", tx_hash);
                     txHeader.insert("atom", match.captured(3).split("(")[1].split(")")[0].remove("atom "));
                     txHeader.insert("network", networkinfo.at(0));
                     txHeader.insert("wallet_name", networkinfo.at(1));
-                    txHeader.insert("date", date.toString("yyyy-MM-dd hh:mm"));
-                    txHeader.insert("date_to_secs", date.toSecsSinceEpoch());
+                    txHeader.insert("date", date.toString("yyyy-MM-dd"));
+                    txHeader.insert("date_to_secs", QString::number(date_to_secs));
 
                     int posDataBegin = match.capturedEnd();
                     int posDataEnd = result.indexOf("TX hash", posDataBegin);
@@ -164,15 +181,23 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
         }
     }
 
+    QJsonObject resultObject;
+    resultObject.insert("history", txHistory);
+    resultObject.insert("walletName", walletName);
+    resultObject.insert("isLastActions", isLastActions);
+
+
     if (tempResult != lastResult || update)
     {
         lastResult = tempResult;
 
         QJsonDocument docResult;
-        docResult.setArray(txHistory);
+//        docResult.setArray(txHistory);
+        docResult.setObject(resultObject);
 
         return docResult.toJson();
     }
     else
         return QVariant(QString("isEqual"));
+
 }
