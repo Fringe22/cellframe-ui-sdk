@@ -127,7 +127,6 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
             tsdObj.insert("tsd_ticker_from", matchTikerFrom.captured(1));
             tsdObj.insert("tsd_rate", matchRate.captured(1));
             tokenObject.insert("tsd", tsdObj);
-
             //
 
 
@@ -145,14 +144,14 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &arg1, const QV
                 QRegularExpressionMatch matchSign = itrSign.next();
 
 
-                QStringList signData = matchSign.captured(1).split(",");
+                QStringList signData = matchSign.captured(1).split(", ");
 
                 if(signData.length() != 3)
                     continue;
 
-                signatureObj.insert("sign_key"  , signData[0].remove(" "));
-                signatureObj.insert("sign_type" , signData[1].remove(" "));
-                signatureObj.insert("sign_size" , signData[2].remove(" "));
+                signatureObj.insert("sign_key"  , signData[0]);
+                signatureObj.insert("sign_type" , signData[1]);
+                signatureObj.insert("sign_size" , signData[2]);
 
                 signaturesArray.append(signatureObj);
             }
