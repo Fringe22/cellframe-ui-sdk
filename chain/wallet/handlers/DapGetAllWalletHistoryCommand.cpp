@@ -118,7 +118,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                     txHeader.insert("date", date.toString("yyyy-MM-dd"));
                     txHeader.insert("date_to_secs", QString::number(date_to_secs));
 
-//                    qDebug()<<match.captured(1);
 /*                    if (lastTime < date_to_secs)
                     {
                         lastTime = date_to_secs;
