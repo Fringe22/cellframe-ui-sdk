@@ -160,8 +160,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
 
                         if (feeFlags.contains(match.captured(6)))
                         {
+                            QString val = match.captured(3).split("(")[1].split(")")[0];
                             SUM_256_256(fee,
-                                dap_cvt_str_to_uint256(match.captured(3).toStdString().data()),
+                                dap_cvt_str_to_uint256(val.toStdString().data()),
                                 &fee);
                             feeToken = match.captured(4);
 //                            fee += match.captured(2).toLongLong();
@@ -295,16 +296,28 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                         {
                             txHeader.insert("direction", "from");
                             txHeader.insert("address", matchRcvAddr.captured(1));
+                            txHeader.insert("fee", "0.0");
+                            txHeader.insert("fee_token", "");
+                            txHeader.insert("value", match.captured(1));
                         }
                         else
                         {
                             txHeader.insert("direction", "to");
                             txHeader.insert("address", matchSenderAddr.captured(1));
+                            txHeader.insert("fee", matchFee.captured(1));
+                            txHeader.insert("fee_token", "");
+
+                            uint256_t fee = dap_chain_coins_to_balance(matchFee.captured(1).toStdString().data());
+                            uint256_t value = dap_chain_coins_to_balance(match.captured(1).toStdString().data());
+
+                            SUM_256_256(value, fee, &value);
+
+                            txHeader.insert("value", dap_chain_balance_to_coins(value));
                         }
 
-                        txHeader.insert("value", match.captured(1));
-                        txHeader.insert("fee", matchFee.captured(1));
-                        txHeader.insert("fee_token", "");
+//                        txHeader.insert("value", match.captured(1));
+//                        txHeader.insert("fee", matchFee.captured(1));
+//                        txHeader.insert("fee_token", "");
                         txHeader.insert("token", matchTicker.captured(1));
 
                         txHistory.append(txHeader);
