@@ -292,7 +292,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, co
                         QRegularExpression regexTicker(R"(ticker: (.+))");
                         QRegularExpressionMatch matchTicker = regexTicker.match(itemData);
 
-                        if(matchSenderAddr.captured(1) == networkinfo.at(1))
+                        if(matchSenderAddr.captured(1).simplified() == networkinfo.at(1))
                         {
                             txHeader.insert("direction", "from");
                             txHeader.insert("address", matchRcvAddr.captured(1));
