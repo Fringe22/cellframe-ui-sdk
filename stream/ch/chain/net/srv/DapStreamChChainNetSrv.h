@@ -47,9 +47,9 @@ namespace Dap {
             NetId(){ m_value.uint64 = 0ull; }
             NetId( const dap_chain_net_id_t& a_value){ m_value.uint64 = a_value.uint64; }
             NetId( const NetId& a_netId){ m_value.uint64 = a_netId.m_value.uint64; }
-            NetId( const QString& a_str){
-                m_value.uint64 = a_str.isNull() ? 0 : dap_chain_net_id_from_str(a_str.toLatin1().constData()).uint64;
-            }
+//            NetId( const QString& a_str){
+//                m_value.uint64 = a_str.isNull() ? 0 : dap_chain_net_id_from_str(a_str.toLatin1().constData()).uint64;
+//            }
             QString toString(){ return QString().sprintf("0x%016llx",m_value.uint64); }
             operator dap_chain_net_id_t& (){ return  m_value; }
             dap_chain_net_id_t& operator=(const NetId& a_netId) {  m_value.uint64 = a_netId.m_value.uint64; return m_value; }
@@ -134,7 +134,9 @@ namespace Dap {
             NetSrv::UnitType getUnitType() { return m_value ?static_cast<NetSrv::UnitType>(m_value->receipt_info.units_type.uint32):
                                                              NetSrv::UNIT_TYPE_UNDEFINED ; }
             quint64 getUnits() { return  m_value? m_value->receipt_info.units : 0; }
-            quint64 getValueDatoshi() { return  m_value ? m_value->receipt_info.value_datoshi: 0; }
+            //uint256_t getValueDatoshi() { return  m_value ? m_value->receipt_info.value_datoshi: uint256_0; }
+            //qint64 getType() { return dap_chain_datum_tx_receipt_type_get(m_value); }
+            //qint64 getSrvUid() { return dap_chain_datum_tx_receipt_srv_uid_get(m_value); }
 
             void signAdd(Crypto::Key& a_key){
 		dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
@@ -217,6 +219,7 @@ namespace Dap {
             void sigProvideSuccess (Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId );
             void sigProvideError(Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId,quint32 a_errorCode);
             void sigSendTxHash(const QString &tx);
+            void sigSignReceipt();
             void sigNotifyStopped(); // Service stopped
         public slots:
             void onPktIn(DapChannelPacket* a_pkt) override;
