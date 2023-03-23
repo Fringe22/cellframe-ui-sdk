@@ -32,7 +32,12 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     s_suffix =  QString(".apk");
 #endif
 
-    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
+//    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
+
+    if(DAP_BRAND_LO == "cellframe-wallet")
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest/").arg(os_name).arg(DAP_BRAND_LO);
+    else
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest/").arg(os_name).arg(DAP_BRAND_LO);
 
 //    QString ver1 = "Cellframe-Dashboard 2.10-14 installer";
 //    QString ver2 = "cellframe-dashboard-2.10-14-amd64";
@@ -166,25 +171,20 @@ bool DapVersionController::compareVersion()
 {
     QString currVersion = DAP_VERSION;
 
-#ifdef Q_OS_WIN
-    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard ").at(1).split(s_suffix).at(0).split("installer").at(0);
-#elif defined Q_OS_LINUX
-    s_numberVersion = s_lastVersion.toString().split("cellframe-dashboard-").at(1).split(s_suffix).at(0).split("-amd64").at(0);
-#elif defined Q_OS_MAC
-    s_numberVersion = s_lastVersion.toString().split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
-#endif
+    s_numberVersion = s_lastVersion.toString().split("_").at(1).split("_").at(0);
+    QStringList ver = s_numberVersion.split(".");
 
     //Test operator >
     //    return s_numberVersion > currVersion ? true : false;
     //    int res = QString::compare(s_numberVersion, currVersion);
 
-    int lastMaj = s_numberVersion.split(".").at(0).toInt();
+    int lastMaj = ver[0].toInt();
     int currMaj = currVersion.split(".").at(0).toInt();
 
-    int lastMin = s_numberVersion.split(".").at(1).split("-").at(0).toInt();
+    int lastMin = ver[1].toInt();
     int currMin = currVersion.split(".").at(1).split("-").at(0).toInt();
 
-    int lastPat = s_numberVersion.split(".").at(1).split("-").at(1).toInt();
+    int lastPat = ver[2].toInt();
     int currPat = currVersion.split(".").at(1).split("-").at(1).toInt();
 
     qDebug()<<"Last " << lastMaj << "." << lastMin << "-" <<lastPat << " ---- " <<
