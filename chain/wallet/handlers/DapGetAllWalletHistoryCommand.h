@@ -13,7 +13,7 @@
 //#include "DapWalletHistoryEvent.h"
 #include "DapAbstractCommand.h"
 
-#include <dap_chain_common.h>
+#include "dap_chain_common.h"
 
 class DapGetAllWalletHistoryCommand : public DapAbstractCommand
 {
