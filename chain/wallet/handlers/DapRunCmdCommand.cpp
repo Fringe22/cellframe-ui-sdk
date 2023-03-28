@@ -16,27 +16,19 @@ DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent
 /// @param arg1 Command.
 /// @param arg2...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapRunCmdCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
+
 
     qDebug() << "DapRunCmdCommand::respondToClient";
-    QString command = QString("%1 %2").arg(m_sCliPath).arg(arg1.toString());
+    QString command = QString("%1 %2").arg(m_sCliPath).arg(params[0]);
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
     qInfo() << "result:" << result;
 
 
-    if(arg2.toString() == "isConsole")
+    if(params[2] == "isConsole")
     {
         if(result.length() > 14000)
         {
@@ -46,7 +38,7 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &arg1, const QVariant 
     }
 
     QJsonArray response;
-    response.append(QJsonValue(arg1.toString()));
+    response.append(QJsonValue(params[0]));
     response.append(QJsonValue(result));
 
 

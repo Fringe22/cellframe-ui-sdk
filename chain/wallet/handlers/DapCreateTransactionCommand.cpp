@@ -31,25 +31,22 @@ DapCreateTransactionCommand::DapCreateTransactionCommand(const QString &asServic
 /// @param arg5 Token.
 /// @param arg6 Transfer amount.
 /// @return Reply to client.
-QVariant DapCreateTransactionCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapCreateTransactionCommand::respondToClient";
 
 
     //    QVariantMap dataMap = arg1.toMap();
-    QString net = arg1.toString();
-    QString wallet_name = arg2.toString();
-    QString reciever_address = arg3.toString();
-    QString token = arg4.toString();
-    QString value = arg5.toString();
+    QString net = params[0];
+    QString wallet_name = params[1];
+    QString reciever_address = params[2];
+    QString token = params[3];
+    QString value = params[4];
 //    QString cert = arg7.toString();
 //    QString nodeAddress = arg8.toString();
-    QString commission = arg6.toString();
+    QString commission = params[5];
 
 
     qDebug() << "arg1" << net

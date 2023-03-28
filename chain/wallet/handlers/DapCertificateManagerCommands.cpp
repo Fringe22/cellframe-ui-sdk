@@ -20,25 +20,17 @@ DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asSe
 //                  data: ...                    //empty or object or array
 //             }
 //arg1 DapCertificateCommands, arg2...arg10  - аргументы для конкретной команды
-QVariant DapCertificateManagerCommands::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
+
 
 
     qDebug() << "respondToClient, " << DapCertificateCommands::instance()->commandToString(
-                    DapCertificateCommands::Commands(arg1.toInt()));
+                    DapCertificateCommands::Commands(params[0].toInt()));
 
     bool arg1ConvertSuccess = true;
-    int command = arg1.toInt(&arg1ConvertSuccess);
+    int command = params[0].toInt(&arg1ConvertSuccess);
 
     if (!arg1ConvertSuccess) {
         qCritical() << "command not responsed";
@@ -60,28 +52,28 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &arg1, co
             result = DapCertificateOperation::getCertificateList(status, errorMessage);
             break;
         case DapCertificateCommands::CreateCertificate: {
-                QVariantMap metaData = QJsonDocument::fromJson(arg4.toString().toUtf8()).toVariant().value<QVariantMap>();
-                result = DapCertificateOperation::createCertificate(arg2.toString(), arg3.toString(), metaData
+                QVariantMap metaData = QJsonDocument::fromJson(params[3].toUtf8()).toVariant().value<QVariantMap>();
+                result = DapCertificateOperation::createCertificate(params[1], params[2], metaData
                                                                     , status, errorMessage, m_sToolPath);
             }
             break;
         case DapCertificateCommands::DumpCertifiacate:
-            result = DapCertificateOperation::dumpCertificateFile(arg2.toString(), arg3.toString(), status, errorMessage);   //this cliPath to tools_path
+            result = DapCertificateOperation::dumpCertificateFile(params[1], params[2], status, errorMessage);   //this cliPath to tools_path
             break;
         case DapCertificateCommands::ImportCertificate:
             //TODO
             break;
         case DapCertificateCommands::ExportPublicCertificateToFile:
-            result = DapCertificateOperation::exportPublicCertificateToFile(arg2.toString(), arg3.toString(), status, errorMessage, m_sToolPath);
+            result = DapCertificateOperation::exportPublicCertificateToFile(params[1], params[2], status, errorMessage, m_sToolPath);
             break;
         case DapCertificateCommands::ExportPublicCertificateToMempool:
-            result = DapCertificateOperation::exportPublicCertificateToMempool(arg2.toString(), arg3.toString(), status, errorMessage, m_sCliPath);
+            result = DapCertificateOperation::exportPublicCertificateToMempool(params[1], params[2], status, errorMessage, m_sCliPath);
             break;
         case DapCertificateCommands::AddSignatureToCertificate:
             //TODO
             break;
         case DapCertificateCommands::DeleteCertificate:
-            result = DapCertificateOperation::deleteCertificate(arg2.toString(), status, errorMessage);
+            result = DapCertificateOperation::deleteCertificate(params[1], status, errorMessage);
             break;
         case DapCertificateCommands::UpdateCertificateList:
             //вообще команда только для клиента, если произошел запрос к сервисы то выполняем тоже что и при получении списка
@@ -116,26 +108,15 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &arg1, co
 
 
 
-void DapCertificateManagerCommands::notifedFromService(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4
-                                                       , const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8
-                                                       , const QVariant &arg9, const QVariant &arg10)
+void DapCertificateManagerCommands::notifedFromService(const QVariant &args)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
-    qInfo() << "DapCertificateManagerCommands::notifedFromService" << arg1 << arg2 << arg3 << arg4;
+    qInfo() << "DapCertificateManagerCommands::notifedFromService" << params[0] << params[1] << params[2] << params[3];
 
 
     bool arg1ConvertSuccess = true;
-    int command = arg1.toInt(&arg1ConvertSuccess);
+    int command = params[0].toInt(&arg1ConvertSuccess);
 
     if (!arg1ConvertSuccess) {
         qCritical() << "command not responsed";
@@ -143,15 +124,15 @@ void DapCertificateManagerCommands::notifedFromService(const QVariant &arg1, con
     }
 
 
-    QString status = arg2.toString();
+    QString status = params[1];
     if (!(status == DapCertificateCommands::statusOK()
           || status == DapCertificateCommands::statusFAIL()))  //правильней будет валидировать статус
     {
         status = DapCertificateCommands::statusFAIL();
     }
 
-    QString errorMessage = arg3.toString();
-    const QVariant& response = arg4;
+    QString errorMessage = params[2];
+    const QVariant& response = params[3];
     QVariant result;
 
     switch (command) {
@@ -169,20 +150,3 @@ void DapCertificateManagerCommands::notifedFromService(const QVariant &arg1, con
                                             })
                                 ));
 }    //notifedFromService
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

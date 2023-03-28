@@ -39,18 +39,12 @@ public slots:
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters. arg1 must be command from DapCertificateCommands
     /// @return Reply to client.
-    QVariant respondToClient(const QVariant &arg1 = QVariant(), const QVariant &arg2 = QVariant(),
-                             const QVariant &arg3 = QVariant(), const QVariant &arg4 = QVariant(),
-                             const QVariant &arg5 = QVariant(), const QVariant &arg6 = QVariant(),
-                             const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
-                             const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
+    QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 
     //перехватываем нотификации от сервиса, может быть избыточно
     //неочевидно что испускаемые сигналы этого класса будут подключены к одному связаному с этой командой сигналу в DapServiceController
-    void notifedFromService(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4
-                            , const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8
-                            , const QVariant &arg9, const QVariant &arg10) override;
+    void notifedFromService(const QVariant &args) override;
 
 
 
