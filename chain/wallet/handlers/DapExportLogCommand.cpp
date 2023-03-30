@@ -14,28 +14,18 @@ DapExportLogCommand::DapExportLogCommand(const QString &asServicename, QObject *
 /// A log file is saved from the GUI window.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapExportLogCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
-    QString path = arg1.toString();
+    QString path = params[0];
 
 #ifdef Q_OS_WIN
     path.remove(0,1);
 #endif
 
     QFile saveDapLog(path);
-    qDebug()<<arg1.toString();
+    qDebug()<<params[0];
 
     if (!saveDapLog.open(QIODevice::WriteOnly | QIODevice::Text))
     {
@@ -43,7 +33,7 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &arg1, const QVaria
         return false;
     }
     QTextStream saveLog(&saveDapLog);
-    saveLog << arg2.toString();
+    saveLog << params[1];
 
     saveDapLog.close();
     return QVariant();

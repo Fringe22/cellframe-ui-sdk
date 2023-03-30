@@ -14,25 +14,17 @@ DapGetWalletTokenInfoCommand::DapGetWalletTokenInfoCommand(const QString &asServ
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapGetWalletTokenInfoCommand::respondToClient";
 
     QStringList token;
-    if(!(arg1.toString().isEmpty() || arg1.toString().isNull()
-         || arg2.toString().isEmpty() || arg2.toString().isNull()))
+    if(!(params[0].isEmpty() || params[0].isNull()
+         || params[1].isEmpty() || params[1].isNull()))
     {
-        QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(arg1.toString()).arg(arg2.toString());
+        QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(params[0]).arg(params[1]);
         qInfo() << "command:" << command;
         QString result = requestToNode(command);
         qInfo() << "result:" << result;

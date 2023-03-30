@@ -9,25 +9,14 @@ DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, Q
 
 }
 
-QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                                  const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                                  const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                                  const QVariant &arg10)
+QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 {
-//    Q_UNUSED(arg2)
-//    Q_UNUSED(arg3)
-//    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
-    QString orderHash = arg1.toString();
-    QString net = arg2.toString();
-    QString wallet = arg3.toString();
-    QString coins = arg4.toString();
+    QString orderHash = params[0];
+    QString net = params[1];
+    QString wallet = params[2];
+    QString coins = params[3];
 
     qDebug() << "DapXchangeOrderPurchase::respondToClient";
 

@@ -20,23 +20,14 @@ DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString
 /// @details Performed on the service side.
 /// @param arg1 Command.
 /// @param arg2...arg10 Parameters.
-void DapSaveHistoryExecutedCmdCommand::notifedFromClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+void DapSaveHistoryExecutedCmdCommand::notifedFromClient(const QVariant &args)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
 
     if (!m_File->open(QIODevice::Append | QIODevice::ReadWrite))
         return;
 
-    m_File->write(arg1.toString().toUtf8() + '\n');
+    m_File->write(params[0].toUtf8() + '\n');
     m_File->close();
 }

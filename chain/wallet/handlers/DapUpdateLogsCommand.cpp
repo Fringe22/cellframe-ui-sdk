@@ -12,24 +12,12 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
 /// Process the notification from the client on the service side.
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
-void DapUpdateLogsCommand::notifedFromClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                               const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                               const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                               const QVariant &arg10)
+QVariant DapUpdateLogsCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
-
-    m_bufferSize = arg1.toInt();
+    QStringList params = args.toStringList();
+    m_bufferSize = params[0].toInt();
     readLogFile();
-    notifyToClient(m_bufLog);
+    return m_bufLog;
 }
 
 ///The slot reads logs to the buffer.
@@ -58,26 +46,4 @@ void DapUpdateLogsCommand::readLogFile()
         qWarning() << "Error reading log file";
     }
     dapLogFile.close();
-}
-
-/// Process the notification from the service on the client side.
-/// @details Performed on the client side.
-/// @param arg1...arg10 Parameters.
-void DapUpdateLogsCommand::notifedFromService(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                            const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                            const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                            const QVariant &arg10)
-{
-    Q_UNUSED(arg1);
-    Q_UNUSED(arg2);
-    Q_UNUSED(arg3);
-    Q_UNUSED(arg4);
-    Q_UNUSED(arg5);
-    Q_UNUSED(arg6);
-    Q_UNUSED(arg7);
-    Q_UNUSED(arg8);
-    Q_UNUSED(arg9);
-    Q_UNUSED(arg10);
-
-    emit clientNotifed(arg1);
 }

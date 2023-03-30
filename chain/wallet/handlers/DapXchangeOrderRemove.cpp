@@ -9,22 +9,13 @@ DapXchangeOrderRemove::DapXchangeOrderRemove(const QString &asServicename, QObje
 
 }
 
-QVariant DapXchangeOrderRemove::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                                  const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                                  const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                                  const QVariant &arg10)
+QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
-    QString net = arg1.toString();
-    QString tokenSell = arg2.toString();
-    QString tokenBuy = arg3.toString();
+    QString net = params[0];
+    QString tokenSell = params[1];
+    QString tokenBuy = params[3];
 
     qDebug() << "DapXchangeOrderRemove::respondToClient";
 

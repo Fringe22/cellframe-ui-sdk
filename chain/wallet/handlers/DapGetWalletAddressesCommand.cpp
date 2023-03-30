@@ -13,41 +13,29 @@ DapGetWalletAddressesCommand::DapGetWalletAddressesCommand(const QString &asServ
 /// Send request to service.
 /// @details Performed on the client side.
 /// @param arg1...arg10 Parameters.
-void DapGetWalletAddressesCommand::requestToService(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5,
-                                              const QVariant &arg6, const QVariant &arg7,
-                                              const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+void DapGetWalletAddressesCommand::requestToService(const QVariant &args)
 {
 
-    DapAbstractCommand::requestToService(arg1, arg2.toStringList(), arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10);
+    DapAbstractCommand::requestToService(args);
 }
 
 /// Send a response to the client.
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapGetWalletAddressesCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapGetWalletAddressesCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapGetWalletAddressesCommand::respondToClient";
 
     QStringList walletAddress;
-    QStringList networkList = arg2.toStringList();
+    QStringList networkList = params[1].split("");
     if(!networkList.isEmpty())
     {
         for(int i{0}; i < networkList.count(); ++i)
         {
-            QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(arg1.toString()).arg(networkList[i]);
+            QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(params[0]).arg(networkList[i]);
             qInfo() << "command:" << command;
             QString result = requestToNode(command);
             qInfo() << "result:" << result;
