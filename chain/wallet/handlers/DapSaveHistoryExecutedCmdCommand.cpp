@@ -22,12 +22,12 @@ DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString
 /// @param arg2...arg10 Parameters.
 void DapSaveHistoryExecutedCmdCommand::notifedFromClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
-
+    QJsonDocument doc = QJsonDocument::fromJson(args.toString().toUtf8());
+    QJsonArray arr = doc.array();
 
     if (!m_File->open(QIODevice::Append | QIODevice::ReadWrite))
         return;
 
-    m_File->write(params[0].toUtf8() + '\n');
+    m_File->write(arr.at(0).toString().toUtf8() + '\n');
     m_File->close();
 }
