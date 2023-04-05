@@ -134,7 +134,8 @@ namespace Dap {
             NetSrv::UnitType getUnitType() { return m_value ?static_cast<NetSrv::UnitType>(m_value->receipt_info.units_type.uint32):
                                                              NetSrv::UNIT_TYPE_UNDEFINED ; }
             quint64 getUnits() { return  m_value? m_value->receipt_info.units : 0; }
-            //uint256_t getValueDatoshi() { return  m_value ? m_value->receipt_info.value_datoshi: uint256_0; }
+            uint256_t getValueDatoshi() { return  m_value ? m_value->receipt_info.value_datoshi: uint256_0; }
+            QString getPrice() { return dap_chain_balance_print(dap_chain_datum_tx_receipt_value_get(m_value)); }
             //qint64 getType() { return dap_chain_datum_tx_receipt_type_get(m_value); }
             //qint64 getSrvUid() { return dap_chain_datum_tx_receipt_srv_uid_get(m_value); }
 
@@ -219,7 +220,7 @@ namespace Dap {
             void sigProvideSuccess (Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId );
             void sigProvideError(Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId,quint32 a_errorCode);
             void sigSendTxHash(const QString &tx);
-            void sigSignReceipt();
+            void sigCheckSigned();
             void sigNotifyStopped(); // Service stopped
         public slots:
             void onPktIn(DapChannelPacket* a_pkt) override;
