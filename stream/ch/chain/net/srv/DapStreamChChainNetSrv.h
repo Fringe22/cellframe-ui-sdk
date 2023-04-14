@@ -119,7 +119,7 @@ namespace Dap {
             }
             ~Receipt(){
                 if (m_value)
-                    DAP_DELETE(m_value);
+                    DAP_DEL_Z(m_value);
             }
 
             void release(){ m_value = nullptr; } // Release wrapper from m_value to prevent doulbe free
@@ -137,10 +137,10 @@ namespace Dap {
             uint256_t getValueDatoshi() { static uint256_t retNill={0}; return  m_value ? m_value->receipt_info.value_datoshi: retNill; }
 
             void signAdd(Crypto::Key& a_key){
-		dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
+        m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
             }
             void signAdd(Crypto::Cert& a_cert){
-		dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
+        m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
             }
 
             Receipt* deepCopy(){
