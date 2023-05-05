@@ -417,10 +417,10 @@ void ChChainNetSrvVpn::saveCurrentServer(const DapServerInfoList &nodelist)
     }
 }
 
-void ChChainNetSrvVpn::saveCurrentServerFromAdress(const DapServerInfoList &nodelist, const QString &a_adress)
+void ChChainNetSrvVpn::saveCurrentServerFromAddress(const DapServerInfoList &nodelist, const QString &a_address)
 {
     for(const auto &server : nodelist) {
-        if (server.address() == a_adress && server.name() != "Auto")
+        if (server.address() == a_address && server.name() != "Auto")
             m_currentServer = server;
     }
 }
