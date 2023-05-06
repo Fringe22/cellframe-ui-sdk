@@ -20,25 +20,28 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 {
     Q_UNUSED(args)
 
-
-    QStringList networksList;
+    QStringList list;
     QString command = QString("%1 net list").arg(m_sCliPath);
 
     qInfo() << "command:" << command;
 
     QString result = requestToNode(command);
-    qInfo() << "DapGetListNetworksCommand result:" << result;
+    qInfo() << "result:" << result;
 
-    QStringList list;
-
-    result.remove(' ');
-    result.remove('\r');
-    result.remove('\t');
-    result.remove("Networks:");
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
     {
-        list = result.split('\n', QString::SkipEmptyParts);
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            list = result.split('\n', QString::SkipEmptyParts);
+        }
     }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
 
     qDebug() << "list" << list;
 

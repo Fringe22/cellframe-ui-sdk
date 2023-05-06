@@ -30,13 +30,19 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     QString result = requestToNode(command);
 //    qDebug() << "result:" << result;
 
-    result.remove(' ');
-    result.remove('\r');
-    result.remove('\t');
-    result.remove("Networks:");
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
+    {
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
 
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-        netlist = result.split('\n', QString::SkipEmptyParts);
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+            netlist = result.split('\n', QString::SkipEmptyParts);
+    }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
 
     QString tempResult;
 

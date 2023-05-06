@@ -40,15 +40,20 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString result = requestToNode(command);
     qInfo() << "result:" << result;
 
-    result.remove(' ');
-    result.remove('\r');
-    result.remove('\t');
-    result.remove("Networks:");
-
     QStringList list;
 
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-        list = result.split('\n', QString::SkipEmptyParts);
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
+    {
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+            list = result.split('\n', QString::SkipEmptyParts);
+    }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
 
     for (QString net : list)
         netlist.append(net);
