@@ -23,14 +23,20 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     QString result = requestToNode(command);
 
     QStringList listNetworks;
-    result.remove(' ');
-    result.remove("\r");
-    result.remove("\n");
-    result.remove("Networks:");
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
     {
-        listNetworks = result.split("\t", QString::SkipEmptyParts);
+        result.remove(' ');
+        result.remove("\r");
+        result.remove("\n");
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            listNetworks = result.split("\t", QString::SkipEmptyParts);
+        }
     }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
 
     for(int i = 0 ; i < listNetworks.length(); i++)
     {

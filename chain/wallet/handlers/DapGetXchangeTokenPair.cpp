@@ -28,14 +28,20 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     result = requestToNode(command);
     qDebug() << "result:" << result;
 
-    result.remove(' ');
-    result.remove('\r');
-    result.remove('\t');
-    result.remove("Networks:");
-
     QStringList netlist;
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-        netlist = result.split('\n', QString::SkipEmptyParts);
+
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
+    {
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+            netlist = result.split('\n', QString::SkipEmptyParts);
+    }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
 
     QString tempResult;
     QString fullInfo = params[0];
