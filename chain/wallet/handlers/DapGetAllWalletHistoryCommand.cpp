@@ -25,12 +25,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     QJsonArray txHistory;
 
     QStringList networks = params[0].split("/");
-    bool isLastActions = params[2] == "true";
-
     QString tempResult;
 
     bool update = params[1] == "true";
-
+    bool isLastActions = params[2] == "true";
     QString walletName = "";
 
     QSet<QString> hashSet;
@@ -40,16 +38,16 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     {
         QStringList networkinfo = str.split(":");
 
-        if (networkinfo.size() == 2)
+        if (networkinfo.size() == 3)
         {
             QString command = QString("%1 tx_history -net %2 -w %3").arg(m_sCliPath)
-                    .arg(networkinfo.at(0)).arg(networkinfo.at(1));
+                    .arg(networkinfo.at(0)).arg(networkinfo.at(2));
             qInfo() << "command:" << command;
             QString result = requestToNode(command);
 
             tempResult.append(result);
 
-            walletName = networkinfo.at(1);
+            walletName = networkinfo.at(2);
 
 //            qInfo() << "result:" << result;
 
@@ -98,7 +96,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     txHeader.insert("tx_hash", tx_hash);
                     txHeader.insert("atom", match.captured(3).split("(")[1].split(")")[0].remove("atom "));
                     txHeader.insert("network", networkinfo.at(0));
-                    txHeader.insert("wallet_name", networkinfo.at(1));
+                    txHeader.insert("wallet_name", networkinfo.at(2));
                     txHeader.insert("date", date.toString("yyyy-MM-dd"));
                     txHeader.insert("date_to_secs", QString::number(date_to_secs));
 
@@ -167,6 +165,150 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 //                    historyObj.append(txHeader);
 
                     txHistory.append(txHeader);
+                }
+            }
+
+            //get mempool
+            QString command_mempool = QString("%1 mempool_list -net %2 -addr %3").arg(m_sCliPath)
+                    .arg(networkinfo.at(0)).arg(networkinfo.at(1));
+//            QString command_mempool = QString("%1 mempool_list -net %2 -addr %3").arg(m_sCliPath)
+//                    .arg(networkinfo.at(0)).arg(networkinfo.at(1));
+            QString mempool_result = requestToNode(command_mempool);
+
+            QStringList mempoolList = mempool_result.split("hash ");
+
+            for(const QString &str : qAsConst(mempoolList))
+            {
+                if(str.contains(networkinfo.at(1)))
+                {
+                    QRegularExpression regex(R"(hash: (.+)\n TS Created: (.+))");
+                    QRegularExpressionMatch match = regex.match(str);
+
+                    QString tx_hash = match.captured(1);
+
+                    if (hashSet.contains(tx_hash))
+                        continue;
+                    else
+                        hashSet.insert(tx_hash);
+
+                    QJsonObject txHeader;
+
+
+                    QDateTime date = QDateTime::fromString(match.captured(2));
+                    qint64 date_to_secs = date.toSecsSinceEpoch();
+
+                    txHeader.insert("date", date.toString("yyyy-MM-dd"));
+                    txHeader.insert("date_to_secs", QString::number(date_to_secs));
+                    txHeader.insert("tx_status", "PROCESSING");
+                    txHeader.insert("status", "Pending");
+                    txHeader.insert("tx_hash", tx_hash);
+                    txHeader.insert("network", networkinfo.at(0));
+                    txHeader.insert("wallet_name", networkinfo.at(2));
+                    txHeader.insert("atom", "");
+
+
+                    QString itemData = str.split("Items:")[1].split("Signature:")[0];
+
+                    if(itemData.contains("OUT COND:")
+                    && itemData.contains("DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK"))
+                    {
+                        //stake without fee
+                        QRegularExpression regex(R"(value: (.+) )");
+                        QRegularExpressionMatch match = regex.match(itemData);
+
+                        QRegularExpression regexTicker(R"(ticker: (.+))");
+                        QRegularExpressionMatch matchTicker = regexTicker.match(itemData);
+
+                        txHeader.insert("value", match.captured(1));
+                        txHeader.insert("fee", "");
+                        txHeader.insert("fee_token", "");
+                        txHeader.insert("token", matchTicker.captured(1));
+                        txHeader.insert("address", "Stake lock");
+                        txHeader.insert("direction", "to");
+
+                        txHistory.append(txHeader);
+                    }
+                    else
+                    if(itemData.contains("OUT COND:")
+                    && itemData.contains("DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE"))
+                    {
+                        //tx with 1 fee
+                        QStringList data = itemData.split("OUT:");
+
+                        if(data.length() <=1)
+                            continue;
+
+                        data.removeFirst();
+
+                            //value
+                        QRegularExpression regex(R"(Value: (.+) )");
+                        QRegularExpressionMatch match = regex.match(data[0]);
+
+                            //fee
+                        QRegularExpression regexFee(R"(value: (.+) )");
+                        QRegularExpressionMatch matchFee = regexFee.match(data[0]);
+
+                            //sender
+                        QRegularExpression regexSenderAddr(R"(Address: (.+))");
+                        QRegularExpressionMatch matchSenderAddr = regexSenderAddr.match(data[0]);
+
+                            //rcv addr
+                        QRegularExpression regexRcvAddr(R"(Address: (.+))");
+                        QRegularExpressionMatch matchRcvAddr = regexRcvAddr.match(data[1]);
+
+                            //ticker
+                        QRegularExpression regexTicker(R"(ticker: (.+))");
+                        QRegularExpressionMatch matchTicker = regexTicker.match(itemData);
+
+                        if(matchSenderAddr.captured(1).simplified() == networkinfo.at(1))
+                        {
+                            txHeader.insert("direction", "from");
+                            txHeader.insert("address", matchRcvAddr.captured(1));
+                            txHeader.insert("fee", "0.0");
+                            txHeader.insert("fee_token", "");
+                            txHeader.insert("value", match.captured(1));
+                        }
+                        else
+                        {
+                            txHeader.insert("direction", "to");
+                            txHeader.insert("address", matchSenderAddr.captured(1));
+                            txHeader.insert("fee", matchFee.captured(1));
+                            txHeader.insert("fee_token", "");
+
+                            uint256_t fee = dap_chain_coins_to_balance(matchFee.captured(1).toStdString().data());
+                            uint256_t value = dap_chain_coins_to_balance(match.captured(1).toStdString().data());
+
+                            SUM_256_256(value, fee, &value);
+
+                            txHeader.insert("value", dap_chain_balance_to_coins(value));
+                        }
+
+//                        txHeader.insert("value", match.captured(1));
+//                        txHeader.insert("fee", matchFee.captured(1));
+//                        txHeader.insert("fee_token", "");
+                        txHeader.insert("token", matchTicker.captured(1));
+
+                        txHistory.append(txHeader);
+
+                    }else
+                    if(itemData.contains("token_emission"))
+                    {
+                        //emit
+                        QRegularExpression regex(R"(Value: (.+) )");
+                        QRegularExpressionMatch match = regex.match(itemData);
+
+                        QRegularExpression regexTicker(R"(ticker: (.+))");
+                        QRegularExpressionMatch matchTicker = regexTicker.match(itemData);
+
+                        txHeader.insert("value", match.captured(1));
+                        txHeader.insert("fee", "");
+                        txHeader.insert("fee_token", "");
+                        txHeader.insert("token", matchTicker.captured(1));
+                        txHeader.insert("address", "emission");
+                        txHeader.insert("direction", "from");
+
+                        txHistory.append(txHeader);
+                    }
                 }
             }
         }
