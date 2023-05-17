@@ -24,11 +24,7 @@ public slots:
     /// @details Performed on the service side.
     /// @param arg1 Command.
     /// @param arg2...arg10 Parameters.
-    void notifedFromClient(const QVariant &arg1 = QVariant(), const QVariant &arg2 = QVariant(),
-                             const QVariant &arg3 = QVariant(), const QVariant &arg4 = QVariant(),
-                             const QVariant &arg5 = QVariant(), const QVariant &arg6 = QVariant(),
-                             const QVariant &arg7 = QVariant(), const QVariant &arg8 = QVariant(),
-                             const QVariant &arg9 = QVariant(), const QVariant &arg10 = QVariant()) override;
+    void notifedFromClient(const QVariant &args = QVariant()) override;
 };
 
 #endif // DAPSAVEHISTORYEXECUTEDCMDCOMMAND_H

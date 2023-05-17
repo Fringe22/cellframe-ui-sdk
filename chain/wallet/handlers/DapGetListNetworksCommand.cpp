@@ -16,38 +16,32 @@ DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicenam
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    Q_UNUSED(args)
 
-
-    QStringList networksList;
+    QStringList list;
     QString command = QString("%1 net list").arg(m_sCliPath);
 
     qInfo() << "command:" << command;
 
     QString result = requestToNode(command);
-    qInfo() << "DapGetListNetworksCommand result:" << result;
+    qInfo() << "result:" << result;
 
-    QStringList list;
-
-    result.remove(' ');
-    result.remove('\r');
-    result.remove('\t');
-    result.remove("Networks:");
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
     {
-        list = result.split('\n', QString::SkipEmptyParts);
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            list = result.split('\n', QString::SkipEmptyParts);
+        }
     }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
 
     qDebug() << "list" << list;
 
