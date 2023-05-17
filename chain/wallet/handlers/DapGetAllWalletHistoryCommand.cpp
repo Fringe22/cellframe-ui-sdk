@@ -79,6 +79,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     QRegularExpressionMatch match = matchItr.next();
 
                     QString tx_hash = match.captured(2);
+                    tx_hash = tx_hash.simplified();
 
                     if (hashSet.contains(tx_hash))
                         continue;
@@ -185,6 +186,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     QRegularExpressionMatch match = regex.match(str);
 
                     QString tx_hash = match.captured(1);
+                    tx_hash = tx_hash.simplified();
 
                     if (hashSet.contains(tx_hash))
                         continue;
@@ -205,6 +207,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     txHeader.insert("network", networkinfo.at(0));
                     txHeader.insert("wallet_name", networkinfo.at(2));
                     txHeader.insert("atom", "");
+
+//                    qDebug()<<"------------------- TX PROC HASH " << tx_hash;
 
 
                     QString itemData = str.split("Items:")[1].split("Signature:")[0];
@@ -322,6 +326,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     if (tempResult != lastResult || update)
     {
+
+//        qDebug()<<"------------------- UPDATE DATA";
+
         lastResult = tempResult;
 
         QJsonDocument docResult;
