@@ -7,44 +7,26 @@ DapWebConnectRequest::DapWebConnectRequest(const QString &asServicename, QObject
 
 }
 
-void DapWebConnectRequest::notifedFromService(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+void DapWebConnectRequest::notifedFromService(const QVariant &args)
 {
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
-
-    emit clientNotifed(arg1);
+    emit clientNotifed(args);
 }
 
-void DapWebConnectRequest::notifedFromClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+void DapWebConnectRequest::notifedFromClient(const QVariant &args)
 {
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
-
-    arg1.toString(), arg2.toInt();
-
-    QJsonArray arr;
-    arr.push_back(arg1.toString());
-    arr.push_back(arg2.toInt());
-
-
-    emit clientResponded(arr);
+    emit clientResponded(args);
 }
+
+void DapWebConnectRequest::notifyToClient(const QVariant &args)
+{
+
+    QJsonDocument doc = QJsonDocument::fromVariant(args);
+
+    DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
+
+    Q_ASSERT(server);
+
+    DapRpcMessage request = DapRpcMessage::createNotification(QString("%1.%2").arg(this->getName()).arg("notifedFromService"), doc.toJson());
+    server->notifyConnectedClients(request);
+}
+

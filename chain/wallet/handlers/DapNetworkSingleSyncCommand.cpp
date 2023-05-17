@@ -20,25 +20,13 @@ DapNetworkSingleSyncCommand::DapNetworkSingleSyncCommand(const QString &asServic
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapNetworkSingleSyncCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+QVariant DapNetworkSingleSyncCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapNetworkSingleSyncCommand::respondToClient";
 
-    QString network = arg1.toString();
+    QString network = params[0];
 
     QString command(QString("%1 net -net %2 go sync").arg(m_sCliPath).arg(network));
 

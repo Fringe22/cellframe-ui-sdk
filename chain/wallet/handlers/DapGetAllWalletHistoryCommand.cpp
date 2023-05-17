@@ -16,29 +16,20 @@ DapGetAllWalletHistoryCommand::DapGetAllWalletHistoryCommand(const QString &asSe
 /// @details Performed on the service side.
 /// @param arg1 Network array. Format "<network name 1>:<chain 1>:<address 1>/<network name 2>:<chain 2>:<address 2>/..."
 /// @return Reply to client.
-QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 {
-//    Q_UNUSED(arg1)
-//    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapGetAllWalletHistoryCommand::respondToClient"; // << arg1.toString();
 
     QJsonArray txHistory;
 
-    QStringList networks = arg1.toString().split("/");
-    bool isLastActions = arg3.toString() == "true";
+    QStringList networks = params[0].split("/");
+    bool isLastActions = params[2] == "true";
 
     QString tempResult;
 
-    bool update = arg2.toBool();
+    bool update = params[1] == "true";
 
     QString walletName = "";
 

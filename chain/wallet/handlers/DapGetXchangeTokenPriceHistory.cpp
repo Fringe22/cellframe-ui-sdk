@@ -10,29 +10,18 @@ DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &as
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 {
 
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapGetXchangeTokenPriceHistory::respondToClient";
 
-    QString net = arg1.toString();
-    QString token1 = arg2.toString();
-    QString token2 = arg3.toString();
-    QString time_from = arg4.toString();
-    QString time_to = arg5.toString();
+    QString net = params[0];
+    QString token1 = params[1];
+    QString token2 = params[2];
+    QString time_from = params[3];
+    QString time_to = params[4];
 
     QString command;
     if (time_from.isEmpty() && time_to.isEmpty())

@@ -9,31 +9,25 @@ DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObje
 
 }
 
-QVariant DapXchangeOrderCreate::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                                  const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                                  const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                                  const QVariant &arg10)
+QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
-    QString net = arg1.toString();
-    QString tokenSell = arg2.toString();
-    QString tokenBuy = arg3.toString();
+    QString net = params[0];
+    QString tokenSell = params[1];
+    QString tokenBuy = params[2];
 
-    QString wallet = arg4.toString();
-    QString coins = arg5.toString();
+    QString wallet = params[3];
+    QString coins = params[4];
 
-    QString checkPut = arg6.toString();
+    QString checkPut = params[5];
 
     QString rate;
 
     if(checkPut.contains(".") && checkPut[checkPut.length() - 1] != ".")
         rate = checkPut;
     else
-        rate = QString::number(arg6.toDouble(), 'f', 1);
+        rate = QString::number(params[5].toDouble(), 'f', 1);
 
     qDebug() << "DapXchangeOrderCreate::respondToClient";
 

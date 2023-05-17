@@ -18,23 +18,14 @@ DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicen
 /// @param arg3 Wallet address.
 /// @param arg4...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3, const QVariant &arg4, const QVariant &arg5, const QVariant &arg6, const QVariant &arg7, const QVariant &arg8, const QVariant &arg9, const QVariant &arg10)
+QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapGetWalletHistoryCommand::respondToClient";
 
     QList<DapWalletHistoryEvent> events;
-    QString command = QString("%1 tx_history -net %2 -chain %3 -addr %4").arg(m_sCliPath).arg(arg1.toString()).arg(arg2.toString()).arg(arg3.toString());
+    QString command = QString("%1 tx_history -net %2 -chain %3 -addr %4").arg(m_sCliPath).arg(params[0]).arg(params[1]).arg(params[2]);
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
 //    qInfo() << "result:" << result;
@@ -55,8 +46,8 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &arg1, const
             event.setStatus(match.captured(4) == "send" ? "Sent" : "Received");
             event.setDatoshi(match.captured(5));
             event.setName(match.captured(6));
-            event.setWallet(arg4.toString());
-            event.setNetwork(arg1.toString());
+            event.setWallet(params[3]);
+            event.setNetwork(params[0]);
 //            event.setSecsSinceEpoch(setLocale.toDateTime(match.captured(1), "ddd MMM d hh:mm:ss yyyy").toSecsSinceEpoch());
             event.setSecsSinceEpoch(date.toSecsSinceEpoch());
 

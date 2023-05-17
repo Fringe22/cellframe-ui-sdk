@@ -57,40 +57,20 @@ public slots:
     /// Send a notification to the client. At the same time, you should not expect a response from the client.
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifyToClient(const QVariant &arg1 = QVariant(),
-                                     const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                     const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                     const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                     const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                     const QVariant &arg10 = QVariant());
+    Q_INVOKABLE virtual void notifyToClient(const QVariant &args = QVariant());
     /// Process the notification from the service on the client side.
     /// @details Performed on the client side.
     /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifedFromService(const QVariant &arg1 = QVariant(),
-                                     const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                     const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                     const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                     const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                     const QVariant &arg10 = QVariant());
+    Q_INVOKABLE virtual void notifedFromService(const QVariant &args = QVariant());
     /// Send request to client.
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void requestToClient(const QVariant &arg1 = QVariant(),
-                                     const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                     const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                     const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                     const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                     const QVariant &arg10 = QVariant());
+    Q_INVOKABLE virtual void requestToClient(const QVariant &args = QVariant());
     /// Send a response to the service.
     /// @details Performed on the client side.
     /// @param arg1...arg10 Parameters.
     /// @return Reply to service.
-    virtual QVariant respondToService(const QVariant &arg1 = QVariant(),
-                                      const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                      const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                      const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                      const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                      const QVariant &arg10 = QVariant());
+    virtual QVariant respondToService(const QVariant &args = QVariant());
     /// Reply from client.
     /// @details Performed on the service side.
     /// @return Client reply.
@@ -99,40 +79,20 @@ public slots:
     /// Send a notification to the service. At the same time, you should not expect a response from the service.
     /// @details Performed on the client side.
     /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifyToService(const QVariant &arg1 = QVariant(),
-                                     const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                     const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                     const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                     const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                     const QVariant &arg10 = QVariant());
+    Q_INVOKABLE virtual void notifyToService(const QVariant &args = QVariant());
     /// Process the notification from the client on the service side.
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifedFromClient(const QVariant &arg1 = QVariant(),
-                                     const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                     const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                     const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                     const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                     const QVariant &arg10 = QVariant());
+    Q_INVOKABLE virtual void notifedFromClient(const QVariant &args = QVariant());
     /// Send request to service.
     /// @details Performed on the client side.
     /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void requestToService(const QVariant &arg1 = QVariant(),
-                                     const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                     const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                     const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                     const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                     const QVariant &arg10 = QVariant());
+    Q_INVOKABLE virtual void requestToService(const QVariant &args = QVariant());
     /// Send a response to the client.
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
-    virtual QVariant respondToClient(const QVariant &arg1 = QVariant(),
-                                     const QVariant &arg2 = QVariant(), const QVariant &arg3 = QVariant(),
-                                     const QVariant &arg4 = QVariant(), const QVariant &arg5 = QVariant(),
-                                     const QVariant &arg6 = QVariant(), const QVariant &arg7 = QVariant(),
-                                     const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
-                                     const QVariant &arg10 = QVariant());
+    virtual QVariant respondToClient(const QVariant &args = QVariant());
     /// Reply from service.
     /// @details Performed on the service side.
     /// @return Service reply.
