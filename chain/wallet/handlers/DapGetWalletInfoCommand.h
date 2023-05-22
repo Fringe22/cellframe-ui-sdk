@@ -33,6 +33,9 @@ public slots:
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
     QVariant replyFromService() override;
+
+private:
+    QString lastResult;
 };
 
 #endif // DAPGETWALLETINFOCOMMAND_H
