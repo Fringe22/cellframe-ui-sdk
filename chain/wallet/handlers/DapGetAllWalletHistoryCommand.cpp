@@ -20,7 +20,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    qDebug() << "DapGetAllWalletHistoryCommand::respondToClient"; // << arg1.toString();
+//    qDebug() << "DapGetAllWalletHistoryCommand::respondToClient"; // << arg1.toString();
 
     QJsonArray txHistory;
 
@@ -33,7 +33,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QSet<QString> hashSet;
 
-
     for (QString str : networks)
     {
         QStringList networkinfo = str.split(":");
@@ -42,6 +41,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         {
             QString command = QString("%1 tx_history -net %2 -w %3").arg(m_sCliPath)
                     .arg(networkinfo.at(0)).arg(networkinfo.at(2));
+
             qInfo() << "command:" << command;
             QString result = requestToNode(command);
 
@@ -85,7 +85,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         continue;
                     else
                         hashSet.insert(tx_hash);
-
 
 //                    QJsonArray historyObj;
                     QJsonObject txHeader;
@@ -166,6 +165,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 //                    historyObj.append(txHeader);
 
                     txHistory.append(txHeader);
+//                    txHistory.prepend(txHeader);
                 }
             }
 
@@ -322,7 +322,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     resultObject.insert("history", txHistory);
     resultObject.insert("walletName", walletName);
     resultObject.insert("isLastActions", isLastActions);
-
 
     if (tempResult != lastResult || update)
     {
