@@ -18,42 +18,61 @@ DapGetAllWalletHistoryCommand::DapGetAllWalletHistoryCommand(const QString &asSe
 /// @return Reply to client.
 QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantList params = args.toList();
 
     qDebug() << "DapGetAllWalletHistoryCommand::respondToClient"; // << arg1.toString();
 
     QJsonArray txHistory;
-
-    QStringList networks = params[0].split("/");
     QString tempResult;
 
-    bool update = params[1] == "true";
-    bool isLastActions = params[2] == "true";
-    QString walletName = "";
+    QString walletName = params[0].toString();
+    bool update = params[1].toBool();
+    bool isLastActions = params[2].toBool();
 
     QSet<QString> hashSet;
 
+    QString command = QString("%1 net list").arg(m_sCliPath);
 
-    for (QString str : networks)
+    qInfo() << "command:" << command;
+    QString result = requestToNode(command);
+    qInfo() << "result:" << result;
+
+    QStringList netList;
+
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
     {
-        QStringList networkinfo = str.split(":");
+        result.remove(' ');
+        result.remove('\r');
+        result.remove('\t');
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+            netList = result.split('\n', QString::SkipEmptyParts);
+    }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
 
-        if (networkinfo.size() == 3)
+    for (QString net : netList)
+    {
+        QString walletAddr = "";
+        if (!walletName.isEmpty())
         {
             QString command = QString("%1 tx_history -net %2 -w %3").arg(m_sCliPath)
-                    .arg(networkinfo.at(0)).arg(networkinfo.at(2));
+                    .arg(net).arg(walletName);
             qInfo() << "command:" << command;
             QString result = requestToNode(command);
 
             tempResult.append(result);
-
-            walletName = networkinfo.at(2);
-
 //            qInfo() << "result:" << result;
 
             if(!result.isEmpty())
             {
 //                QRegularExpression regular(R"(^(\S+) TX hash (\S+) (.+)\n\t(.+)(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?)", QRegularExpression::MultilineOption);
+                QRegularExpression regularAddr(R"(History for addr (.+):)");
+                QRegularExpressionMatch matchAddr = regularAddr.match(result);
+                if (!matchAddr.hasMatch()){qWarning() << "Can't parse addr" << result;}
+                else walletAddr = matchAddr.captured(1);
+
                 QRegularExpression regular(
                     R"(^(\S+) TX hash (\S+) (.+)\n\t(.+)\n\t)", QRegularExpression::MultilineOption);
                 QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
@@ -96,8 +115,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     txHeader.insert("tx_status", match.captured(1));
                     txHeader.insert("tx_hash", tx_hash);
                     txHeader.insert("atom", match.captured(3).split("(")[1].split(")")[0].remove("atom "));
-                    txHeader.insert("network", networkinfo.at(0));
-                    txHeader.insert("wallet_name", networkinfo.at(2));
+                    txHeader.insert("network", net);
+                    txHeader.insert("wallet_name", walletName);
                     txHeader.insert("date", date.toString("yyyy-MM-dd"));
                     txHeader.insert("date_to_secs", QString::number(date_to_secs));
 
@@ -169,9 +188,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 }
             }
 
+            if(walletAddr.isEmpty()) continue;
+
             //get mempool
-            QString command_mempool = QString("%1 mempool_list -net %2 -addr %3").arg(m_sCliPath)
-                    .arg(networkinfo.at(0)).arg(networkinfo.at(1));
+            QString command_mempool = QString("%1 mempool_list -net %2 -w %3").arg(m_sCliPath)
+                    .arg(net).arg(walletName);
 //            QString command_mempool = QString("%1 mempool_list -net %2 -addr %3").arg(m_sCliPath)
 //                    .arg(networkinfo.at(0)).arg(networkinfo.at(1));
             QString mempool_result = requestToNode(command_mempool);
@@ -180,7 +201,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
             for(const QString &str : qAsConst(mempoolList))
             {
-                if(str.contains(networkinfo.at(1)))
+                if(str.contains(walletAddr))
                 {
                     QRegularExpression regex(R"(hash: (.+)\n TS Created: (.+))");
                     QRegularExpressionMatch match = regex.match(str);
@@ -204,8 +225,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     txHeader.insert("tx_status", "PROCESSING");
                     txHeader.insert("status", "Pending");
                     txHeader.insert("tx_hash", tx_hash);
-                    txHeader.insert("network", networkinfo.at(0));
-                    txHeader.insert("wallet_name", networkinfo.at(2));
+                    txHeader.insert("network", net);
+                    txHeader.insert("wallet_name", walletName);
                     txHeader.insert("atom", "");
 
 //                    qDebug()<<"------------------- TX PROC HASH " << tx_hash;
@@ -264,7 +285,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         QRegularExpression regexTicker(R"(ticker: (.+))");
                         QRegularExpressionMatch matchTicker = regexTicker.match(itemData);
 
-                        if(matchSenderAddr.captured(1).simplified() == networkinfo.at(1))
+                        if(matchSenderAddr.captured(1).simplified() == walletAddr)
                         {
                             txHeader.insert("direction", "from");
                             txHeader.insert("address", matchRcvAddr.captured(1));
