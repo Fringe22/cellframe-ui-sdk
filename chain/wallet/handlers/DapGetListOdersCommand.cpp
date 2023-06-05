@@ -15,21 +15,9 @@ DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, Q
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg1)
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    Q_UNUSED(args)
 
     qDebug() << "DapGetListOrdersCommand::respondToClient";
 
@@ -39,14 +27,22 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
     qInfo() << "result:" << result;
-    result.remove(' ');
-    result.remove("\r");
-    result.remove("\t");
-    result.remove("Networks:");
-    if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+
+    if (!result.contains("Socket connection err") &&
+        result.contains("Networks:"))
     {
-        listNetworks = result.split("\n", QString::SkipEmptyParts);
+        result.remove(' ');
+        result.remove("\r");
+        result.remove("\t");
+        result.remove("Networks:");
+        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        {
+            listNetworks = result.split("\n", QString::SkipEmptyParts);
+        }
     }
+    else
+        qWarning() << "Net list ERROR! Result:" << result;
+
     qDebug() << "list" << listNetworks;
 
     for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)

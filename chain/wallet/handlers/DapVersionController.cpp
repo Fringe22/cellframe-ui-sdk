@@ -56,26 +56,15 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+QVariant DapVersionController::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg2)
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapVersionController::respondToClient";
 
     QJsonObject resultObj;
 
-    if(arg1.toString() == "version")
+    if(params[0] == "version")
     {
         checkUpdate();
         quint64 savedTime = QDateTime::currentSecsSinceEpoch();
@@ -100,13 +89,13 @@ QVariant DapVersionController::respondToClient(const QVariant &arg1, const QVari
             resultObj.insert(MESSAGE,QJsonValue("Error. " + s_error));
         }
     }
-    else if(arg1.toString() == "update")
+    else if(params[0] == "update")
     {
         //TODO
 //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
 //        return installPack() ? resultObj:resultObj;
     }
-    else if(arg1.toString() == "version node")
+    else if(params[0] == "version node")
     {
         QProcess process;
         QString command = QString("%1 version").arg(CLI_PATH);

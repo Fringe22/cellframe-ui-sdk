@@ -14,26 +14,18 @@ DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                              const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                              const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                              const QVariant &arg10)
+QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapWalletActivateOrDeactivateCommand::respondToClient";
 
     QJsonObject resultObj;
 
-    QString nameWallet = arg1.toString();
-    QString cmdWallet = arg2.toString();
-    QString password = arg3.toString();
-    QString ttl = arg4.toString();
+    QString nameWallet = params[0];
+    QString cmdWallet = params[1];
+    QString password = params[2];
+    QString ttl = params[3];
 
     QString command;
 

@@ -26,24 +26,14 @@ DapGetTransactionsHistoryCommand::DapGetTransactionsHistoryCommand(const QString
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                                           const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                                           const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                                           const QVariant &arg10)
+QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg3)
-    Q_UNUSED(arg4)
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     QVariantMap resultMap;
 
-    QString networkName = arg2.canConvert<QStringList>() ? arg2.toStringList()[0] : arg2.toString();
-    QString walletName = arg1.toString();
+    QString networkName = params[1];
+    QString walletName = params[0];
 
     //------------------- Successful: -------------------
 

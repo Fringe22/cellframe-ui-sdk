@@ -13,26 +13,18 @@ DapTokenDeclCommand::DapTokenDeclCommand(const QString &asServicename, QObject *
 /// @details Performed on the service side.
 /// @param arg1...arg10 Parameters.
 /// @return Reply to client.
-QVariant DapTokenDeclCommand::respondToClient(const QVariant &arg1, const QVariant &arg2, const QVariant &arg3,
-                                                  const QVariant &arg4, const QVariant &arg5, const QVariant &arg6,
-                                                  const QVariant &arg7, const QVariant &arg8, const QVariant &arg9,
-                                                  const QVariant &arg10)
+QVariant DapTokenDeclCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(arg5)
-    Q_UNUSED(arg6)
-    Q_UNUSED(arg7)
-    Q_UNUSED(arg8)
-    Q_UNUSED(arg9)
-    Q_UNUSED(arg10)
+    QStringList params = args.toStringList();
 
     qDebug() << "DapTokenDeclCommand::respondToClient";
 
     QJsonObject resultObj;
 
-    QString supply = arg1.toString();
-    QString net = arg2.toString();
-    QString name = arg3.toString();
-    QString cert = arg4.toString();
+    QString supply = params[0];
+    QString net = params[1];
+    QString name = params[2];
+    QString cert = params[3];
 
     //TX
     QString command = QString("%1 token_decl -net %2 -token %3 -total_supply %4 -certs %5 -signs_total 1 -signs_emission 1 -decimals 18 -type CF20").arg(m_sCliPath);
