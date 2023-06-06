@@ -52,7 +52,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     else
         qWarning() << "Net list ERROR! Result:" << result;
 
-    for (QString net : netList)
+    for (const QString &net : qAsConst(netList))
     {
         QString walletAddr = "";
         if (!walletName.isEmpty())
@@ -188,10 +188,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 }
             }
 
+
             if(walletAddr.isEmpty()) continue;
 
             //get mempool
-            QString command_mempool = QString("%1 mempool_list -net %2 -w %3").arg(m_sCliPath)
+            QString command_mempool = QString("%1 mempool_list -net %2 -w %3 -chain main ").arg(m_sCliPath)
                     .arg(net).arg(walletName);
 //            QString command_mempool = QString("%1 mempool_list -net %2 -addr %3").arg(m_sCliPath)
 //                    .arg(networkinfo.at(0)).arg(networkinfo.at(1));
@@ -344,13 +345,13 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     resultObject.insert("walletName", walletName);
     resultObject.insert("isLastActions", isLastActions);
 
-
-    if (tempResult != lastResult || update)
+    if ((tempResult != lastResult) || update || (hashSet != lastHashSet))
     {
 
 //        qDebug()<<"------------------- UPDATE DATA";
 
         lastResult = tempResult;
+        lastHashSet = hashSet;
 
         QJsonDocument docResult;
 //        docResult.setArray(txHistory);

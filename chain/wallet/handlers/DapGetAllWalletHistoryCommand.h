@@ -34,6 +34,7 @@ public slots:
 
 private:
     QString lastResult;
+    QSet<QString> lastHashSet;
 
     QSet<QString> feeFlags;
 };
