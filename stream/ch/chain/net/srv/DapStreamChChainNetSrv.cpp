@@ -147,8 +147,9 @@ void ChChainNetSrv::onPktIn(DapChannelPacket* a_pkt)
             l_err =reinterpret_cast<const dap_stream_ch_chain_net_srv_pkt_error_t*>(a_pkt->data());
             if (l_err->code == TX_COND_NOT_ENOUGH){
                 qWarning() << "Tx cond have not enough funds";
-                emit sigNewTxReq(l_err->net_id, l_err->srv_uid, l_err->usage_id);
-            else{
+
+                emit sigNewTxReq(QByteArray());
+            }else{
                 emit sigProvideError(l_err->net_id, l_err->srv_uid, l_err->usage_id,  l_err->code );
             }
         } break;
@@ -179,7 +180,7 @@ void ChChainNetSrv::sendNewTxResponce(Chain::NetId a_netId,// Network id wheithe
     Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
     Chain::NetSrv::Uid a_srvUid, const QString& a_token )
 {
-    qInfo() << "Send new tx cond to vpn-server" << tx;
+    qInfo() << "Send new tx cond to vpn-server";
     dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
                 calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
     l_request->hdr.net_id   = a_netId.value();
