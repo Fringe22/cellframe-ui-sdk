@@ -219,7 +219,7 @@ namespace Dap {
             void sigProvideSuccess (Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId );
             void sigProvideError(Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId,quint32 a_errorCode);
             void sigSendTxHash(const QString &tx);
-            void sigNewTxReq(const QString &data);
+            void sigNewTxReq();
             void sigNotifyStopped(); // Service stopped
 
         public slots:

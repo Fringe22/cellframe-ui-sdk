@@ -147,8 +147,7 @@ void ChChainNetSrv::onPktIn(DapChannelPacket* a_pkt)
             l_err =reinterpret_cast<const dap_stream_ch_chain_net_srv_pkt_error_t*>(a_pkt->data());
             if (l_err->code == TX_COND_NOT_ENOUGH){
                 qWarning() << "Tx cond have not enough funds";
-
-                emit sigNewTxReq(QByteArray());
+                emit sigNewTxReq();
             }else{
                 emit sigProvideError(l_err->net_id, l_err->srv_uid, l_err->usage_id,  l_err->code );
             }
