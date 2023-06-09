@@ -27,8 +27,7 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     QString result = requestToNode(command);
     qInfo() << "result:" << result;
 
-
-    if(params[2] == "isConsole")
+    if (params.size() >= 2 && params[1] == "isConsole")
     {
         if(result.length() > 14000)
         {
