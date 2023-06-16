@@ -151,28 +151,32 @@ QString DapAbstractCommand::requestToNode(QString cmd){
 
     #ifdef Q_OS_ANDROID
         
-    QAndroidJniObject cmd_jni = QAndroidJniObject::fromString(cmd);
-    jstring myJString = cmd_jni.object<jstring>();
+        QAndroidJniObject cmd_jni = QAndroidJniObject::fromString(cmd);
+        jstring myJString = cmd_jni.object<jstring>();
 
-    QAndroidJniObject nodeJniObj("com/CellframeWallet/Node");
-    if (!nodeJniObj.isValid())
-    {
-        qWarning()<<QString("nodeJni not valid!");
-        return QString();
-    }
-    QString res=  nodeJniObj.callObjectMethod("cliCommand", "(Ljava/lang/String;)Ljava/lang/String;",myJString).toString();
-    QAndroidJniEnvironment env;
+        QAndroidJniObject nodeJniObj("com/CellframeWallet/Node");
+        if (!nodeJniObj.isValid())
+        {
+            qWarning()<<QString("nodeJni not valid!");
+            return QString();
+        }
+
+        QString res=  nodeJniObj.callObjectMethod("cliCommand", 
+                                                "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+                                                QtAndroid::androidContext().object(), myJString).toString();
+        QAndroidJniEnvironment env;
         if (env->ExceptionCheck())
         {
         // Handle exception here.
-        qDebug("*** JNI exception ***");
-        env->ExceptionDescribe();
-        env->ExceptionClear();
-        return QString();
+            qDebug("*** JNI exception ***");
+            env->ExceptionDescribe();
+            env->ExceptionClear();
+            return QString();
         }
         else
+        {
             return res;
-
+        }
 
     #else
         QProcess process;
