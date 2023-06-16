@@ -66,7 +66,8 @@ QString DapConfigReader::getConfigPath()
 #elif defined (Q_OS_WIN)
     return QString("%1/cellframe-node/etc").arg(regWGetUsrPath());
 #elif defined Q_OS_ANDROID
-    return QString("/sdcard/cellframe-node/etc");
+    //have to use android getExternalFilesDir
+    return QString("/storage/emulated/0/Android/data/com.CellframeWallet/files/node/etc/");
 #else
     return QString();
 #endif

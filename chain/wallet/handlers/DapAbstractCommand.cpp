@@ -1,5 +1,11 @@
 #include "DapAbstractCommand.h"
+#ifdef Q_OS_ANDROID
 
+#include <QtAndroid>
+#include <QAndroidJniObject>
+#include <QAndroidJniEnvironment>
+
+#endif
 /// Overloaded constructor.
 /// @param asServiceName Service name.
 /// @param parent Parent.
@@ -143,13 +149,40 @@ QVariant DapAbstractCommand::replyFromService()
 
 QString DapAbstractCommand::requestToNode(QString cmd){
 
-    QProcess process;
-    process.start(cmd);
+    #ifdef Q_OS_ANDROID
+        
+    QAndroidJniObject cmd_jni = QAndroidJniObject::fromString(cmd);
+    jstring myJString = cmd_jni.object<jstring>();
 
-    if(process.waitForFinished(10000))
-        return QString::fromLatin1(process.readAll());
-    else{
-        qWarning()<<QString("Timeout request: %1").arg(cmd);
+    QAndroidJniObject nodeJniObj("com/CellframeWallet/Node");
+    if (!nodeJniObj.isValid())
+    {
+        qWarning()<<QString("nodeJni not valid!");
         return QString();
     }
+    QString res=  nodeJniObj.callObjectMethod("cliCommand", "(Ljava/lang/String;)Ljava/lang/String;",myJString).toString();
+    QAndroidJniEnvironment env;
+        if (env->ExceptionCheck())
+        {
+        // Handle exception here.
+        qDebug("*** JNI exception ***");
+        env->ExceptionDescribe();
+        env->ExceptionClear();
+        return QString();
+        }
+        else
+            return res;
+
+
+    #else
+        QProcess process;
+        process.start(cmd);
+
+        if(process.waitForFinished(10000))
+            return QString::fromLatin1(process.readAll());
+        else{
+            qWarning()<<QString("Timeout request: %1").arg(cmd);
+            return QString();
+        }
+    #endif
 }
