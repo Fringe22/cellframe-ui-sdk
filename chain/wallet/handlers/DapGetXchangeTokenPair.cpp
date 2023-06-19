@@ -26,7 +26,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     command = QString("%1 net list").arg(m_sCliPath);
     qDebug() << "command:" << command;
     result = requestToNode(command);
-    qDebug() << "result:" << result;
+//    qDebug() << "result:" << result;
 
     QStringList netlist;
 
@@ -122,7 +122,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     {
         lastResult = tempResult;
 
-        qDebug() << "lastResult" << lastResult;
+//        qDebug() << "lastResult" << lastResult;
 
         QJsonDocument docResult;
         docResult.setArray(arrPairs);
@@ -131,7 +131,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     }
     else
     {
-        qDebug() << "isEqual";
+//        qDebug() << "isEqual";
 
         return QVariant(QString("isEqual"));
     }

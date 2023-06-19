@@ -53,7 +53,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     for (QString net : list)
         netlist.append(net);
 
-    qDebug() << "netlist" << netlist;
+//    qDebug() << "netlist" << netlist;
 
     command = QString("%1 wallet list").arg(m_sCliPath);
     QString res = requestToNode(command);

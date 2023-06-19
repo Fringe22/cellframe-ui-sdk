@@ -43,7 +43,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     else
         qWarning() << "Net list ERROR! Result:" << result;
 
-    qDebug() << "list" << listNetworks;
+//    qDebug() << "list" << listNetworks;
 
     for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
     {

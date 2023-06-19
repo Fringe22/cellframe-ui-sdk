@@ -52,7 +52,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     {
         QJsonObject obj;
         obj.insert("network", net);
-        qDebug()<<net;
+//        qDebug()<<net;
         QJsonArray arrTokens;
 
         command = QString("%1 ledger list coins -net %2").arg(m_sCliPath).arg(net);
@@ -164,7 +164,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     {
         lastResult = tempResult;
 
-        qDebug() << "lastResult" << lastResult;
+//        qDebug() << "lastResult" << lastResult;
 
         QJsonDocument docResult;
         docResult.setArray(array);
@@ -173,7 +173,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        qDebug() << "isEqual";
+//        qDebug() << "isEqual";
 
         return QVariant(QString("isEqual"));
     }

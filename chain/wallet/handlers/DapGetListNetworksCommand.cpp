@@ -43,7 +43,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
     else
         qWarning() << "Net list ERROR! Result:" << result;
 
-    qDebug() << "list" << list;
+//    qDebug() << "list" << list;
 
     return list;
 }
