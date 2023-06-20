@@ -35,7 +35,7 @@ QVariant DapNetworkSyncCommand::respondToClient(const QVariant &args)
 
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     QRegularExpression rx(R"(^SYNC_ALL state requested to state machine\. Current state: (\S+))");
     QRegularExpressionMatch match = rx.match(result);

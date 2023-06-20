@@ -35,7 +35,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     QStringList netList;
 
@@ -63,7 +63,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             QString result = requestToNode(command);
 
             tempResult.append(result);
-//            qInfo() << "result:" << result;
+            qInfo() << "result:" << result.simplified();
 
             if(!result.isEmpty())
             {

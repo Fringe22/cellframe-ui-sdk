@@ -26,7 +26,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     QString command = QString("%1 net list").arg(m_sCliPath);
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     if (!result.contains("Socket connection err") &&
         result.contains("Networks:"))
@@ -50,7 +50,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         QString command = QString("%1 net_srv -net %2 order find").arg(m_sCliPath).arg(listNetworks[itr_network]);
         qInfo() << "command:" << command;
         QString res = requestToNode(command);
-        qInfo() << "result:" << res;
+        qInfo() << "result:" << res.simplified();
         res.remove("\r");
         QStringList res_split = res.split("== ");
         res_split.removeFirst();

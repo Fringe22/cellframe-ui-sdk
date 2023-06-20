@@ -28,7 +28,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 
     qDebug() << "command:" << command;
     QString result = requestToNode(command);
-//    qDebug() << "result:" << result;
+    qDebug() << "result:" << result.simplified();
 
     if (!result.contains("Socket connection err") &&
         result.contains("Networks:"))
@@ -60,7 +60,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
         result = requestToNode(command);
 
         tempResult.append(result);
-//        qDebug() << "result:" << result;
+        qDebug() << "result:" << result.simplified();
 
 //        (')([^']+)
 

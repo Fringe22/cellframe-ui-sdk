@@ -33,7 +33,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qDebug() << "result:" << result.simplified();
 
     QStringList list;
 
@@ -48,7 +48,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
             list = result.split('\n', QString::SkipEmptyParts);
     }
     else
-        qWarning() << "Net list ERROR! Result:" << result;
+        qWarning() << "Net list ERROR! Result:" << result.simplified();
 
     for (QString net : list)
         netlist.append(net);
@@ -87,7 +87,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                         .arg(net);
                 qInfo() << "command:" << command;
                 QString result_tokens = requestToNode(command);
-                qInfo() << "result:" << result_tokens;
+                qDebug() << "result:" << result_tokens.simplified();
 
             //Name:
 #ifdef Q_OS_WIN

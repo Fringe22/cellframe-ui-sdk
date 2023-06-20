@@ -26,7 +26,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     command = QString("%1 net list").arg(m_sCliPath);
     qDebug() << "command:" << command;
     result = requestToNode(command);
-//    qDebug() << "result:" << result;
+    qDebug() << "result:" << result.simplified();
 
     QStringList netlist;
 
@@ -41,7 +41,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
             netlist = result.split('\n', QString::SkipEmptyParts);
     }
     else
-        qWarning() << "Net list ERROR! Result:" << result;
+        qWarning() << "Net list ERROR! Result:" << result.simplified();
 
     QString tempResult;
     QString fullInfo = params[0];
@@ -63,7 +63,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
             tempResult.append(result);
 
-//            qDebug() << "result:" << result;
+            qDebug() << "result:" << result.simplified();
 
             int index = result.indexOf("\n");
 
@@ -93,7 +93,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         result = requestToNode(command);
 
                         tempResult.append(result);
-//                        qDebug() << "result:" << result;
+                        qDebug() << "result:" << result.simplified();
 
 
 //                        QRegularExpression regex(R"([\d\.]+)");

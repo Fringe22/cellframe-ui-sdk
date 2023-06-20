@@ -27,7 +27,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QString command = QString("%1 wallet list").arg(m_sCliPath);
     qInfo() << "command:" << command;
     QString resources = requestToNode(command);
-    qInfo() << "result:" << resources;
+    qInfo() << "result:" << resources.simplified();
 
     QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
