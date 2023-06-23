@@ -7,7 +7,13 @@ Item
     ///@details dapFont ID of item with all project fonts.
     property alias dapFont: dapFontsObjects
     ///@details dapFactor Scaling factor.
-    property int dapFactor: 1
+    property double dapFactor: 1.0
+
+    Component.onCompleted:
+    {
+        console.log("SCALE FACTOR", dapFactor, SCALE_PARAM)
+        console.log(dapFontsObjects.bold12.pixelSize)
+    }
 
     //Add Font Loader
     DapFont
