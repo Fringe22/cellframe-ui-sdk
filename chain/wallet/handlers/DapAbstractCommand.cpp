@@ -150,7 +150,7 @@ QVariant DapAbstractCommand::replyFromService()
 QString DapAbstractCommand::requestToNode(QString cmd){
 
     #ifdef Q_OS_ANDROID
-        
+
         QAndroidJniObject cmd_jni = QAndroidJniObject::fromString(cmd);
         jstring myJString = cmd_jni.object<jstring>();
 
