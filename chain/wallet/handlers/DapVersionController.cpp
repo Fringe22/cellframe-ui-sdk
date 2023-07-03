@@ -31,13 +31,12 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     os_name = "android";
     s_suffix =  QString(".apk");
 #endif
-
-//    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
-
     if(DAP_BRAND_LO == "cellframe-wallet")
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest/").arg(os_name).arg(DAP_BRAND_LO);
     else
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest/").arg(os_name).arg(DAP_BRAND_LO);
+
+//    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
 
 //    QString ver1 = "Cellframe-Dashboard 2.10-14 installer";
 //    QString ver2 = "cellframe-dashboard-2.10-14-amd64";
@@ -46,6 +45,8 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
 //    QString str1 = ver1.split("Cellframe-Dashboard ").at(1).split(s_suffix).at(0).split("installer").at(0);
 //    QString str2 = ver2.split("cellframe-dashboard-").at(1).split(s_suffix).at(0).split("-amd64").at(0);
 //    QString str3 = ver3.split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
+
+//    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
@@ -99,9 +100,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     {
         QProcess process;
         QString command = QString("%1 version").arg(CLI_PATH);
-        process.start(command);
-        process.waitForFinished(-1);
-        QString result = QString::fromLatin1(process.readAll());
+        QString result = requestToNode(command);
 
         if(result.contains("cellframe-node version"))
         {

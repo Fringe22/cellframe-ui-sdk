@@ -21,7 +21,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    qDebug() << "DapGetWalletsInfoCommand::respondToClient";
+//    qDebug() << "DapGetWalletsInfoCommand::respondToClient";
 
     bool update = params[0] == "true";
 
@@ -80,12 +80,12 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
             for (QString net: netlist)
             {
-                qDebug() << "Wallet" << walletName << "added network:" << net;
+//                qDebug() << "Wallet" << walletName << "added network:" << net;
                 command = QString("%1 wallet info -w %2 -net %3")
                         .arg(m_sCliPath)
                         .arg(walletName)
                         .arg(net);
-                qInfo() << "command:" << command;
+                qDebug() << "command:" << command;
                 QString result_tokens = requestToNode(command);
                 qDebug() << "result:" << result_tokens.simplified();
 
@@ -106,8 +106,8 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                     if (network != net)
                         continue;
 
-                    qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-                             << "network" << match.captured(3);
+//                    qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+//                             << "network" << match.captured(3);
 
                     QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
                     QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
@@ -121,8 +121,8 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                     {
                         QJsonObject tokenObj;
                         QRegularExpressionMatch match = matchIt.next();
-                        qDebug() << "Token:" << match.captured(3)
-                                 << match.captured(1) << match.captured(2);
+//                        qDebug() << "Token:" << match.captured(3)
+//                                 << match.captured(1) << match.captured(2);
                         tokenObj.insert("name", match.captured(3));
                         tokenObj.insert("coins", match.captured(1));
                         tokenObj.insert("datoshi", match.captured(2));

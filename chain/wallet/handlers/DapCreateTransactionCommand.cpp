@@ -48,7 +48,6 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 //    QString nodeAddress = arg8.toString();
     QString commission = params[5];
 
-
     qDebug() << "arg1" << net
              << "arg3" << wallet_name
              << "arg4" << reciever_address

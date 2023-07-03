@@ -20,7 +20,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 {
     QVariantList params = args.toList();
 
-    qDebug() << "DapGetAllWalletHistoryCommand::respondToClient"; // << arg1.toString();
+//    qDebug() << "DapGetAllWalletHistoryCommand::respondToClient"; // << arg1.toString();
 
     QJsonArray txHistory;
     QString tempResult;
@@ -35,7 +35,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result.simplified();
+    qDebug() << "result:" << result.simplified();
 
     QStringList netList;
 
@@ -104,7 +104,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         continue;
                     else
                         hashSet.insert(tx_hash);
-
 
 //                    QJsonArray historyObj;
                     QJsonObject txHeader;
@@ -185,6 +184,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 //                    historyObj.append(txHeader);
 
                     txHistory.append(txHeader);
+//                    txHistory.prepend(txHeader);
                 }
             }
 
