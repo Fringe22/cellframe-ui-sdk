@@ -63,7 +63,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             QString result = requestToNode(command);
 
             tempResult.append(result);
-            qInfo() << "result:" << result.simplified();
+//            qDebug() << "result:" << result.simplified();
 
             if(!result.isEmpty())
             {
@@ -206,6 +206,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 {
                     QRegularExpression regex(R"(hash: (.+)\n TS Created: (.+))");
                     QRegularExpressionMatch match = regex.match(str);
+
+                    if(!match.hasMatch())
+                        continue;
 
                     QString tx_hash = match.captured(1);
                     tx_hash = tx_hash.simplified();
