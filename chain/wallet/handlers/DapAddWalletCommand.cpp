@@ -42,7 +42,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     qInfo() << "command:" << command;
 
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     if(result.contains("successfully created"))
     {

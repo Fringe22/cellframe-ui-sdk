@@ -40,7 +40,7 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     qInfo() << "command:" << command;
 
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     if(result.contains("deactivated")){
         resultObj.insert("success",QJsonValue(true));

@@ -33,7 +33,7 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
     QRegularExpressionMatch match = rx.match(result);

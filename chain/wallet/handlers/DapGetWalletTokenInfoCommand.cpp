@@ -27,7 +27,7 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
         QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(params[0]).arg(params[1]);
         qInfo() << "command:" << command;
         QString result = requestToNode(command);
-        qInfo() << "result:" << result;
+        qInfo() << "result:" << result.simplified();
 
         QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
 

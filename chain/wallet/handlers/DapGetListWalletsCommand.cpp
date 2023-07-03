@@ -19,22 +19,35 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 {
     Q_UNUSED(args)
 
-    QStringList wallets;
+    QJsonDocument walletsDoc;
+    QJsonArray walletsArray;
 
     qDebug() << "DapGetListWalletsCommand::respondToClient";
 
     QString command = QString("%1 wallet list").arg(m_sCliPath);
     qInfo() << "command:" << command;
     QString resources = requestToNode(command);
-    qInfo() << "result:" << resources;
+    qInfo() << "result:" << resources.simplified();
 
     QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
     while (itr.hasNext())
     {
+        QJsonObject walletObj;
         QRegularExpressionMatch match = itr.next();
-        wallets.append(match.captured(1));
+
+        walletObj.insert("name", match.captured(1));
+
+        QString status = match.captured(3);
+        if(!status.isEmpty())
+            status = status.remove("(").remove(")");
+
+        walletObj.insert("status", status);
+
+        walletsArray.append(walletObj);
     }
 
-    return wallets;
+    walletsDoc.setArray(walletsArray);
+
+    return walletsDoc.toJson();
 }

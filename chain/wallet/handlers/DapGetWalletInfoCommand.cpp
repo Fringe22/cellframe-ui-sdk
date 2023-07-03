@@ -38,11 +38,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
     QString command = QString("%1 net list").arg(m_sCliPath);
 
-//    qInfo() << "command:" << command;
+    qInfo() << "command:" << command;
     QString result = requestToNode(command);
-//    qInfo() << "result:" << result;
-
-    tempResult.append(result);
+    qDebug() << "result:" << result.simplified();
 
     QStringList list;
 
@@ -100,11 +98,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                     .arg(m_sCliPath)
                     .arg(walletName)
                     .arg(net);
-//            qInfo() << "command:" << command;
+            qInfo() << "command:" << command;
             QString result_tokens = requestToNode(command);
-//            qInfo() << "result:" << result_tokens;
-
-            tempResult.append(result_tokens);
+            qDebug() << "result:" << result_tokens.simplified();
 
             //Name:
     #ifdef Q_OS_WIN

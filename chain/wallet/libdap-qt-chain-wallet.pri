@@ -64,6 +64,7 @@ HEADERS += \
     $$PWD/handlers/DapNodeRestart.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRcvNotify.h \
+    $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapTokenDeclCommand.h \
@@ -143,6 +144,7 @@ SOURCES += \
     $$PWD/handlers/DapNodeRestart.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRcvNotify.cpp \
+    $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapTokenDeclCommand.cpp \

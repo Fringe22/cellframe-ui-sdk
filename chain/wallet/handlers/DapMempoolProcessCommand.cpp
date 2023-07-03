@@ -27,7 +27,7 @@ QVariant DapMempoolProcessCommand::respondToClient(const QVariant &args)
     qInfo() << "command:" << command;
 //    process.readAll();
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
     if(result.isEmpty() || result.isNull() || result.contains("No records in mempool") )
     {
         return false;

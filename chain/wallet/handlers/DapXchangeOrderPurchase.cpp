@@ -32,7 +32,7 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 
     QString result = requestToNode(command);
     qDebug()<< command;
-    qDebug()<< result;
+//    qDebug()<< result;
 
     if(result.contains("Exchange transaction has done"))
     {
