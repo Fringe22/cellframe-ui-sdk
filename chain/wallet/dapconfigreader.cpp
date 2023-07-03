@@ -18,9 +18,16 @@ DapConfigReader::DapConfigReader() : config(NULL)
         config = dap_config_open("cellframe-node");
         if (config == NULL)
             qDebug() << "Error in dap_config_open!";
+        else
+            status = true;
     }
     else
         qDebug() << "Error in dap_config_init!" << config_path;
+}
+
+bool DapConfigReader::getConfigStatus()
+{
+    return status;
 }
 
 bool DapConfigReader::getItemBool(const char *a_section_path, const char *a_item_name, bool a_default)
