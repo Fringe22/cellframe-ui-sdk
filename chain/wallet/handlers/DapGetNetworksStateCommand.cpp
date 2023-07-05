@@ -65,6 +65,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         netOjb.insert("networkState",s_stateStrings[match.captured(2)]);
         netOjb.insert("targetState",s_stateStrings[match.captured(3)]);
         netOjb.insert("nodeAddress",match.captured(4));
+        netOjb.insert("errorMessage", "");
 
 
         QRegularExpression rxLinks(R"(\), active links (\d+) from (\d+),)");
