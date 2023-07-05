@@ -140,10 +140,10 @@ namespace Dap {
             //qint64 getSrvUid() { return dap_chain_datum_tx_receipt_srv_uid_get(m_value); }
 
             void signAdd(Crypto::Key& a_key){
-		dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
+        m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
             }
             void signAdd(Crypto::Cert& a_cert){
-		dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
+        m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
             }
 
             Receipt* deepCopy(){
@@ -161,6 +161,8 @@ namespace Dap {
             SIGN_REQUEST        = 0x10,
             SIGN_RESPONSE       = 0x11,
             NOTIFY_STOPPED      = 0x20,
+            NEW_TX_COND_REQUEST = 0x40,
+            NEW_TX_COND_RESPONSE = 0x41,
             RESPONSE_SUCCESS    = 0xf0,
             RESPONSE_ERROR      = 0xff
         };
@@ -221,7 +223,9 @@ namespace Dap {
             void sigProvideError(Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId,quint32 a_errorCode);
             void sigSendTxHash(const QString &tx);
             void sigCheckSigned();
+            void sigNewTxReq();
             void sigNotifyStopped(); // Service stopped
+
         public slots:
             void onPktIn(DapChannelPacket* a_pkt) override;
 
@@ -231,6 +235,11 @@ namespace Dap {
                 Chain::NetSrv::Uid a_srvUid ,// Service ID
                 const QString& a_token        // Token to pay
             );
+
+            void sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
+                Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
+                Chain::NetSrv::Uid a_srvUid,
+                const QString& a_token );
         };
     }
 }
