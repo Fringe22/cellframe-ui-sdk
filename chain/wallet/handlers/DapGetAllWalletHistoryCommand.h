@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QStringList>
 
 //#include "DapWallet.h"
 //#include "DapWalletHistoryEvent.h"
