@@ -2,6 +2,7 @@
 #define DAPGETFEECOMMAND_H
 
 #include "DapAbstractCommand.h"
+#include <QRegularExpression>
 
 class DapGetFeeCommand : public DapAbstractCommand
 {

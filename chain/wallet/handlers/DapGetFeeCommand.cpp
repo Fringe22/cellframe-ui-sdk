@@ -15,7 +15,7 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     QStringList params = args.toStringList();
 
     QString command = QString("%1 net -net %2 get fee").arg(CLI_PATH).arg(params[0]);
-    QString result = requestToNode(command);
+    QString result = requestToNode(command).remove("\r");
 
     QJsonDocument docResult;
     QJsonObject objRes;
