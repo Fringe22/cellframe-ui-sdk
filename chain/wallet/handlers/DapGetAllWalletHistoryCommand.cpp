@@ -63,18 +63,20 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             QString result = requestToNode(command);
 
             tempResult.append(result);
-//            qDebug() << "result:" << result.simplified();
+            qDebug() << "result:" << result;
+
 
             if(!result.isEmpty())
             {
 //                QRegularExpression regular(R"(^(\S+) TX hash (\S+) (.+)\n\t(.+)(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?)", QRegularExpression::MultilineOption);
-                QRegularExpression regularAddr(R"(History for addr (.+):)");
+                QRegularExpression regularAddr(R"(History for addr (\S+):)");
                 QRegularExpressionMatch matchAddr = regularAddr.match(result);
                 if (!matchAddr.hasMatch()){qWarning() << "Can't parse addr" << result;}
                 else walletAddr = matchAddr.captured(1);
 
                 QRegularExpression regular(
-                    R"(^(\S+) TX hash (\S+) with atom (.+) (\(.+\)) \n\t(.+)\n\t)", QRegularExpression::MultilineOption);
+                    R"(^(\S+) TX hash (\S+) with atom (.+) (\(.+\)) \r?\n\t(.+)\r?\n\t)", QRegularExpression::MultilineOption);
+
                 QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
                 while (matchItr.hasNext())
@@ -99,8 +101,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                     QString tx_hash = match.captured(2);
                     tx_hash = tx_hash.simplified();
-                    if(tx_hash == "0x126700B28729990FA7E7675A03867E2ECC1A17BBFA03DA43D6DE37AC59576299")
-                        qDebug()<<"";
 
                     if (hashSet.contains(tx_hash))
                         continue;
@@ -131,7 +131,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                               posDataEnd - posDataBegin + 2);
 
                     QRegularExpression regularData(
-                        R"(\n\t(recv|send) (\S+) \((\S+)\) (\S+) (\S+) (\S+))", QRegularExpression::MultilineOption);
+                    R"(\r?\n\t(recv|send) (\S+) \((\S+)\) (\S+) (\S+) (\S+))", QRegularExpression::MultilineOption);
+
                     QRegularExpressionMatchIterator matchItrData = regularData.globalMatch(data);
 
 //                    qlonglong fee = 0;
