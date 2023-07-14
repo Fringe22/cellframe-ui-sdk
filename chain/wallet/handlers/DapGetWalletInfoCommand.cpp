@@ -33,6 +33,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QJsonObject walletObj;
 
     QString walletName = params[0];
+    QString update = params[1];
 
     QStringList netlist;
 
@@ -157,16 +158,16 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert("networks", networkArray);
     }
 
-    if (tempResult != lastResult)
-    {
-        lastResult = tempResult;
+//    if (tempResult != lastResult || update == "true")
+//    {
+//        lastResult = tempResult;
 
         QJsonDocument doc;
         doc.setObject(walletObj);
         return doc.toJson();
-    }
-    else
-        return QVariant(QString("isEqual"));
+//    }
+//    else
+//        return QVariant(QString("isEqual"));
 }
 
 /// Reply from service.
