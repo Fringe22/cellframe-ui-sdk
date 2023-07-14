@@ -63,7 +63,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             QString result = requestToNode(command);
 
             tempResult.append(result);
-            qDebug() << "result:" << result;
+//            qDebug() << "result:" << result;
 
 
             if(!result.isEmpty())
