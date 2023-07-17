@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QStringList>
 
 //#include "DapWallet.h"
 //#include "DapWalletHistoryEvent.h"
@@ -34,6 +35,7 @@ public slots:
 
 private:
     QString lastResult;
+    QSet<QString> lastHashSet;
 
     QSet<QString> feeFlags;
 };

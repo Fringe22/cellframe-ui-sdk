@@ -29,7 +29,7 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
     command = command.arg(tokenBuy);
 
     QString result = requestToNode(command);
-    qDebug()<< result;
+//    qDebug()<< result;
 
     if(result.contains("successfully created"))
     {

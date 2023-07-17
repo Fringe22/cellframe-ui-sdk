@@ -146,11 +146,10 @@ QString DapAbstractCommand::requestToNode(QString cmd){
     QProcess process;
     process.start(cmd);
 
-    if(process.waitForFinished(5000))
+    if(process.waitForFinished(10000))
         return QString::fromLatin1(process.readAll());
     else{
         qWarning()<<QString("Timeout request: %1").arg(cmd);
         return QString();
     }
-
 }

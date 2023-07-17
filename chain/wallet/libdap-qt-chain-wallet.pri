@@ -38,6 +38,7 @@ HEADERS += \
     $$PWD/handlers/DapCreateTransactionCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
+    $$PWD/handlers/DapGetFeeCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
     $$PWD/handlers/DapGetListOdersCommand.h \
@@ -64,6 +65,7 @@ HEADERS += \
     $$PWD/handlers/DapNodeRestart.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRcvNotify.h \
+    $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapTokenDeclCommand.h \
@@ -117,6 +119,7 @@ SOURCES += \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
     $$PWD/handlers/DapExportLogCommand.cpp \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
+    $$PWD/handlers/DapGetFeeCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
     $$PWD/handlers/DapGetListOdersCommand.cpp \
@@ -143,6 +146,7 @@ SOURCES += \
     $$PWD/handlers/DapNodeRestart.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRcvNotify.cpp \
+    $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapTokenDeclCommand.cpp \

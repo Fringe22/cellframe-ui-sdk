@@ -26,7 +26,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
     qInfo() << "command:" << command;
 
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     if (!result.contains("Socket connection err") &&
         result.contains("Networks:"))
@@ -43,7 +43,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
     else
         qWarning() << "Net list ERROR! Result:" << result;
 
-    qDebug() << "list" << list;
+//    qDebug() << "list" << list;
 
     return list;
 }

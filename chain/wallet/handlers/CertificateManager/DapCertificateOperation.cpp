@@ -56,7 +56,7 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
         qInfo() << "command:" << args;
         process.start(args);
         process.waitForFinished(-1);
-        qInfo() << "result:" << process.readAll();
+        qInfo() << "result:" << process.readAll().simplified();
 
         ++iterator;
     }   //
@@ -115,7 +115,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
     qInfo() << "command:" << args;
     process.start(args);
     process.waitForFinished(-1);
-    qInfo() << "result:" << process.readAll();
+    qInfo() << "result:" << process.readAll().simplified();
     process.close();
 
     //QString processResult = QString::fromLatin1(process.readAll());
@@ -292,7 +292,7 @@ bool DapCertificateOperation::existsCertificate(const QString &certName, const Q
     process.start(command);
     process.waitForFinished(-1);
     QString result(QString::fromLatin1(process.readAll()));
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
     //qDebug() << "DapCertificateOperation::existsCertificate" << certName << s_toolPath << result;
     return !result.isEmpty();
 }
@@ -327,7 +327,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
     process.waitForFinished(-1);
 
     QString result(process.readAll());
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
     //WARNING в результате всегда пусто!
     if (!result.isEmpty()) {
         //TODO check process result

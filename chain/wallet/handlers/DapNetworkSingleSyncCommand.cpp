@@ -27,12 +27,11 @@ QVariant DapNetworkSingleSyncCommand::respondToClient(const QVariant &args)
     qDebug() << "DapNetworkSingleSyncCommand::respondToClient";
 
     QString network = params[0];
-
     QString command(QString("%1 net -net %2 go sync").arg(m_sCliPath).arg(network));
 
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     QRegularExpression rx(R"(^SYNC_ALL state requested to state machine\. Current state: (\S+))");
     QRegularExpressionMatch match = rx.match(result);

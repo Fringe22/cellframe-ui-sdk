@@ -38,7 +38,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     qDebug() << "command:" << command;
     QString result = requestToNode(command);
 
-//    qDebug() << "result:" << result;
+    qDebug() << "result:" << result.simplified();
 
 //  QRegularExpression regex(R"([\d\.]+)");
     QRegularExpression regex(R"(Last price: ([0-9\.]+))");

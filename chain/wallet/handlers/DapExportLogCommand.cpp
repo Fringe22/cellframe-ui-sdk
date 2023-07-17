@@ -18,6 +18,15 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
+    QFile newFile(params[1]);
+    if(newFile.open(QIODevice::ReadOnly | QIODevice::Text))
+        newFile.remove();
+
+    bool result = QFile::copy(params[0], params[1]);
+
+    return result;
+
+
     QString path = params[0];
 
 #ifdef Q_OS_WIN
@@ -36,5 +45,6 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
     saveLog << params[1];
 
     saveDapLog.close();
+
     return QVariant();
 }

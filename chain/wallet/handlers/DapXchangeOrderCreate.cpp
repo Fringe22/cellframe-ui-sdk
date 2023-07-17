@@ -44,7 +44,7 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
     qDebug()<<"command: " << command;
 
     QString result = requestToNode(command);
-    qDebug()<< result;
+//    qDebug()<< result;
 
     if(result.contains("Successfully created order"))
     {

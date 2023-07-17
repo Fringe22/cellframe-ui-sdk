@@ -774,7 +774,7 @@ QStringList DapGetWordBook::cmdCommand(QString cmd)
     QProcess process;
     QString command = QString("%1 %2").arg(m_sCliPath).arg(cmd);
     process.start(command);
-    process.waitForFinished(-1);
+    process.waitForFinished(10000);
 //    QStringList result = QString::fromLatin1(process.readAll());
     QStringList result;
     result.append(cmd);

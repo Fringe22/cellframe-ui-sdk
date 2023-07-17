@@ -40,7 +40,7 @@ QVariant DapTokenEmissionCommand::respondToClient(const QVariant &args)
 
     qInfo() << "txCommand:" << command;
     QString result = requestToNode(command);
-    qDebug()<< result;
+//    qDebug()<< result;
 
 
     if(result.contains("is placed in datum pool"))

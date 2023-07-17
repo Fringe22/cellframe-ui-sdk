@@ -25,7 +25,7 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     QString command = QString("%1 %2").arg(m_sCliPath).arg(params[0]);
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
 
     if(params[2] == "isConsole")

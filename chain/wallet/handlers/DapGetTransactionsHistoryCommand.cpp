@@ -52,7 +52,7 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &args)
 
         processCreate.waitForFinished(-1);
         QString result = QString::fromLatin1(processCreate.readAll());
-        qInfo() << "result:" << result;
+        qInfo() << "result:" << result.simplified();
         DapGetTransactionsHistoryCommand::parseTxHistoryResultAndAdd(result, resultMap);
     }
 

@@ -33,7 +33,7 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     QString command(QString("%1 net -net %2 get status").arg(m_sCliPath).arg(params[0]));
     qInfo() << "command:" << command;
     QString result = requestToNode(command);
-    qInfo() << "result:" << result;
+    qInfo() << "result:" << result.simplified();
 
     // ---------- State & TargetState ----------------
 
