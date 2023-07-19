@@ -26,12 +26,14 @@
 #endif
 
 #ifdef Q_OS_MAC
+#include <sys/stat.h>
 #define PUB_CERT_PATH QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/share/ca/").arg(getenv("USER"))
 #define PRIV_CERT_PATH QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca/").arg(getenv("USER"))
 #define NETWORKS_PATH QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/etc/network/").arg(getenv("USER"))
 #endif
 
 #ifdef Q_OS_LINUX
+#include <sys/stat.h>
 #define PUB_CERT_PATH QString("/opt/cellframe-node/share/ca")
 #define PRIV_CERT_PATH QString("/opt/cellframe-node/var/lib/ca")
 #define NETWORKS_PATH QString("/opt/cellframe-node/etc/network/")

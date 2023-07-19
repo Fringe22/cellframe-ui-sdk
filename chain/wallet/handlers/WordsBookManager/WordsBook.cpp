@@ -1,5 +1,6 @@
 #include "WordsBook.h"
 
+
 WordsBook::WordsBook(QString cliPath, QObject *parent)
     : QObject{parent}
     , m_sCliPath(cliPath)
@@ -13,7 +14,6 @@ WordsBook::WordsBook(QString cliPath, QObject *parent)
 #elif defined Q_OS_WIN
     m_pathWords = QString("%1/%2/data/wordsBook.ini").arg(regGetUsrPath()).arg(DAP_BRAND);
 #endif
-
     isInit = false;
 
 }
