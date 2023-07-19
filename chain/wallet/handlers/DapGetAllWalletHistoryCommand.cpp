@@ -65,7 +65,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             tempResult.append(result);
 //            qDebug() << "result:" << result;
 
-
             //----get fee addr
             command = QString("%1 net -net %2 get fee").arg(m_sCliPath)
                                   .arg(net);
@@ -157,9 +156,15 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     QString value_str = "";
                     QString feeToken = "";
 
+                    bool headerFlag = false;
+
+                    txHeader.insert("emission_token", "");
+                    txHeader.insert("emission_value", "");
+
                     while (matchItrData.hasNext())
                     {
                         QRegularExpressionMatch match = matchItrData.next();
+
 
                         if (feeFlags.contains(match.captured(6)))
                         {
@@ -187,18 +192,30 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         }
                         else
                         {
-                            txHeader.insert("address", match.captured(6));
-                            txHeader.insert("status", match.captured(1) == "send" ? "Sent" : "Received");
-//                            txHeader.insert("value", match.captured(2));
-                            txHeader.insert("token", match.captured(4));
-                            txHeader.insert("direction", match.captured(5));
-//                            value = match.captured(2).toLongLong();
-                            value_str = match.captured(2);
-                            QString buff = match.captured(3);
-                            value = dap_cvt_str_to_uint256(buff.toStdString().data());
+                            if(!headerFlag)
+                            {
+                                txHeader.insert("address", match.captured(6));
+                                txHeader.insert("status", match.captured(1) == "send" ? "Sent" : "Received");
+    //                            txHeader.insert("value", match.captured(2));
+                                txHeader.insert("token", match.captured(4));
+                                txHeader.insert("direction", match.captured(5));
+    //                            value = match.captured(2).toLongLong();
+                                value_str = match.captured(2);
+                                QString buff = match.captured(3);
+                                value = dap_cvt_str_to_uint256(buff.toStdString().data());
+                                headerFlag = true;
+                            }
+                            else if(match.captured(6) == "emission")
+                            {
+                                QString buff = match.captured(3);
+                                txHeader.insert("emission_token", match.captured(4));
+                                txHeader.insert("emission_value", dap_chain_balance_to_coins(
+                                                                      dap_cvt_str_to_uint256(buff.toStdString().data()))
+                                                                    );
+                            }
+                            else
+                                qDebug()<<"Other tx data: " << match.captured(0).simplified();
                         }
-
-//                        qDebug() << match.captured(5) << feeFlags.contains(match.captured(5));
                     }
 
                     SUM_256_256(value, fee, &value);
