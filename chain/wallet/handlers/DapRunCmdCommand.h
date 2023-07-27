@@ -13,8 +13,9 @@ public:
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
     /// @param asCliPath The path to cli nodes.
-    DapRunCmdCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapRunCmdCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
 
+    QString m_sToolPath;
 public slots:
     /// Send a response to the client.
     /// @details Performed on the service side.

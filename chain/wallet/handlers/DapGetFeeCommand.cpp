@@ -14,6 +14,9 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
+    if(params.first().isEmpty())
+        return QVariant(QString("Error"));
+
     QString command = QString("%1 net -net %2 get fee").arg(CLI_PATH).arg(params[0]);
     QString result = requestToNode(command).remove("\r");
 
