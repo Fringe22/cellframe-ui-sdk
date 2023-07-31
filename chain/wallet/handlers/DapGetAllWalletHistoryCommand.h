@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QStringList>
+#include <QMultiMap>
 
 //#include "DapWallet.h"
 //#include "DapWalletHistoryEvent.h"
@@ -19,6 +20,8 @@
 class DapGetAllWalletHistoryCommand : public DapAbstractCommand
 {
 public:
+    using ItemInfo = QMap<QString,QString>;
+
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
@@ -34,10 +37,46 @@ public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 private:
-    QString lastResult;
-    QSet<QString> lastHashSet;
 
-    QSet<QString> feeFlags;
+    struct MempoolInfo
+    {
+        QString hash = "";
+        QString ts_created = "";
+        ItemInfo mainInfo;
+        QMultiMap<QString, ItemInfo> items;
+    };
+
+    struct NetCommissionInfo
+    {
+        QString address = "";
+        QString value = "";
+        QString tokenName = "";
+    };
+
+    QString getNormalValue(const QString& val);
+    QList<MempoolInfo> mempoolToActualData(const QString& mempool);
+    NetCommissionInfo parseNetCommissionInfo(const QString& str);
+
+    QString _lastResult;
+    QSet<QString> _lastHashSet;
+
+    QSet<QString> _feeFlags = {"DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE",
+                               "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE_STAKE"};;
+
+    const QVector<QString> _itemLookingFor = {"OUT", "OUT COND", "OUT EXT", "Signature"};
+    const QVector<QString> _itemIgnoredLookingFor = {"Header"};
+    const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
+    const QRegularExpression REGULAR_TX_CREATED = QRegularExpression(R"(^TS Created: (.+))");
+    const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(^Network: (.+))");
+    const QString HEADER_ADDRESS_FOR_NET = "Addr:";
+    const QString HEADER_ADDRESS_MEMPOOL = "address";
+    const QString HEADER_ADDRESS_MEMPOOL_ALT = "addr";
+    const QString TOKEN = "token";
+    const QString TICKER = "ticker";
+    const QString SUBTYPE = "subtype";
+    const QString VALUE = "value";
+    const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
+    const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H
