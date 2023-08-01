@@ -18,8 +18,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 {
     QVariantList params = args.toList();
 
-//    qDebug() << "DapGetAllWalletHistoryCommand::respondToClient"; // << arg1.toString();
-
     QJsonArray txHistory;
     QString tempResult;
 
@@ -55,188 +53,127 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         QString walletAddr = "";
         if (!walletName.isEmpty())
         {
+            QString commndNetCommission = QString("%1 net -net %2 get fee ").arg(m_sCliPath).arg(net);
+            qInfo() << "command:" << commndNetCommission;
+            QString commndNetResult = requestToNode(commndNetCommission);
+            auto netInfo = parseNetCommissionInfo(commndNetResult);
+
             QString command = QString("%1 tx_history -net %2 -w %3").arg(m_sCliPath)
                     .arg(net).arg(walletName);
             qInfo() << "command:" << command;
             QString result = requestToNode(command);
 
             tempResult.append(result);
-//            qDebug() << "result:" << result;
 
-            //----get fee addr
-            command = QString("%1 net -net %2 get fee").arg(m_sCliPath)
-                                  .arg(net);
-            qInfo() << "command:" << command;
-            QString getFee = requestToNode(command);
-
-            QRegularExpression regularFeeAddr(
-                R"(Addr: (.+))");
-            QRegularExpressionMatch matchFeeAddr = regularFeeAddr.match(getFee);
-            QString feeAddr = matchFeeAddr.captured(1).simplified();
-            _feeFlags.insert(feeAddr);
-            //-----
-
+// GET HISTORY
             if(!result.isEmpty())
             {
-//                QRegularExpression regular(R"(^(\S+) TX hash (\S+) (.+)\n\t(.+)(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?(\n\t(recv|send) (\S+) (\S+) (\S+) (\S+))?)", QRegularExpression::MultilineOption);
+
                 QRegularExpression regularAddr(R"(History for addr (\S+):)");
                 QRegularExpressionMatch matchAddr = regularAddr.match(result);
-                if (!matchAddr.hasMatch()){qWarning() << "Can't parse addr" << result;}
-                else walletAddr = matchAddr.captured(1);
-
-                QRegularExpression regular(
-                    R"(^(\S+) TX hash (\S+) with atom (.+) (\(.+\)) \r?\n\t(.+)\r?\n\t)", QRegularExpression::MultilineOption);
-
-                QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
-
-                while (matchItr.hasNext())
+                if (!matchAddr.hasMatch())
                 {
-                    /*
-                     * * ---- header block ----
-                     * 1 - tx_status (ACCEPTED | DECLINED)
-                     * 2 - tx_hash
-                     * 3 - atom
-                     * 4 - network
-                     * 5 - wallet_name
-                     * 6 - date
-                     * 7 - date_to_secs
-                     * 8 - address
-                     * 9 - status
-                     * 10 - value
-                     * 11 - token
-                     * 12 - direction
-                     * 13 - fee
-                     */
-                    QRegularExpressionMatch match = matchItr.next();
+                    qWarning() << "Can't parse addr" << result;
+                }
+                else
+                {
+                    walletAddr = matchAddr.captured(1);
+                }
 
-                    QString tx_hash = match.captured(2);
-                    tx_hash = tx_hash.simplified();
+                auto historyList = result.split("\n");
+                int size = historyList.size();
 
-                    if (hashSet.contains(tx_hash))
-                        continue;
-                    else
-                        hashSet.insert(tx_hash);
+                QJsonObject txHeader;
 
-//                    QJsonArray historyObj;
-                    QJsonObject txHeader;
+                bool isMValue = false;
 
-                    QDateTime date = QDateTime::fromString(match.captured(5));
-                    qint64 date_to_secs = date.toSecsSinceEpoch();
+                auto getStatus = [](const QString& command) -> QString
+                {
+                    return command == "send" ? "Sent" : "Received";
+                };
 
-                    txHeader.insert("tx_status", match.captured(1));
-                    txHeader.insert("tx_hash", tx_hash);
-                    txHeader.insert("atom", match.captured(3));
-                    txHeader.insert("network", net);
-                    txHeader.insert("wallet_name", walletName);
-                    txHeader.insert("date", date.toString("yyyy-MM-dd"));
-                    txHeader.insert("date_to_secs", QString::number(date_to_secs));
-
-                    int posDataBegin = match.capturedEnd();
-                    int posDataEnd = result.indexOf("TX hash", posDataBegin);
-
-                    if (posDataEnd < 0)
-                        posDataEnd = result.length();
-
-                    QString data = result.mid(posDataBegin-2,
-                                              posDataEnd - posDataBegin + 2);
-
-                    QRegularExpression regularData(
-                    R"(\r?\n\t(recv|send) (\S+) \((\S+)\) (\S+) (\S+) (\S+))", QRegularExpression::MultilineOption);
-
-                    QRegularExpressionMatchIterator matchItrData = regularData.globalMatch(data);
-
-//                    qlonglong fee = 0;
-
-//                    qlonglong value = 0;
-
-                    uint256_t fee = dap_cvt_str_to_uint256("0");
-                    uint256_t value = dap_cvt_str_to_uint256("0");
-                    QString value_str = "";
-                    QString feeToken = "";
-
-                    bool headerFlag = false;
-
-                    txHeader.insert("emission_token", "");
-                    txHeader.insert("emission_value", "");
-
-                    while (matchItrData.hasNext())
+                for(int i = 0; i < size; i++)
+                {
+                    if(historyList[i].contains(REGULAR_HISTORY_BEGIN))
                     {
-                        QRegularExpressionMatch match = matchItrData.next();
-
-
-                        if (_feeFlags.contains(match.captured(6)))
+                        if(!txHeader.isEmpty())
                         {
+                            txHistory.append(txHeader);
+                            txHeader = QJsonObject();
+                            isMValue = false;
+                        }
+                        QRegularExpressionMatch match = REGULAR_HISTORY_BEGIN.match(historyList[i]);
+                        auto list = match.capturedTexts();
+                        txHeader.insert("tx_status", match.captured(1));
+                        txHeader.insert("tx_hash", match.captured(2));
+                        txHeader.insert("atom", match.captured(3));
+                        txHeader.insert("network", net);
+                        txHeader.insert("wallet_name", walletName);
+                        txHeader.insert("emission_token", "");                  ///???
+                        txHeader.insert("emission_value", "");                  ///???
+                        txHeader.insert("token", netInfo.tokenName);
+                        txHeader.insert("fee", "0.0");
+                        txHeader.insert("fee_net", "0.0");
 
-                            if(match.captured(1) != "send")
+                        // The next line contains the date, so we immediately go there
+                        QDateTime date = QDateTime::fromString(historyList[++i]);
+                        qint64 dateToSecs = date.toSecsSinceEpoch();
+                        txHeader.insert("date", date.toString("yyyy-MM-dd"));
+                        txHeader.insert("date_to_secs", QString::number(dateToSecs));
+                        continue;
+                    }
+                    if(historyList[i].contains(REGULAR_HISTORY_INFO_TR))
+                    {
+                        QRegularExpressionMatch match = REGULAR_HISTORY_INFO_TR.match(historyList[i]);
+
+                        if(match.captured(6).contains(TYPE_COMMISSION))
+                        {
+                            txHeader.insert("fee", match.captured(2));
+                        }
+                        else if (match.captured(6).contains(TYPE_M_TRANSACTION))
+                        {
+                            txHeader.insert("status", getStatus(match.captured(1)));
+                            txHeader.insert("value", match.captured(2));
+                            txHeader.insert("direction", match.captured(5));
+                            isMValue = true;
+                        }
+                        else if (match.captured(6).contains(REGULAR_WALLET_ADDRESS) && !isMValue)
+                        {
+                            if(match.captured(6) == netInfo.address)
                             {
-                                txHeader.insert("address", match.captured(6));
-                                txHeader.insert("status", match.captured(1) == "send" ? "Sent" : "Received");
-                                //                            txHeader.insert("value", match.captured(2));
-                                txHeader.insert("token", match.captured(4));
-                                txHeader.insert("direction", match.captured(5));
-                                //                            value = match.captured(2).toLongLong();
-                                value_str = match.captured(2);
-                                QString buff = match.captured(3);
-                                value = dap_cvt_str_to_uint256(buff.toStdString().data());
+                                txHeader.insert("fee_net", match.captured(2));
                             }
-                            else
+                            if(!isMValue)
                             {
-                                QString buff = match.captured(3);
-                                SUM_256_256(fee,
-                                    dap_cvt_str_to_uint256(buff.toStdString().data()),
-                                    &fee);
-                                feeToken = match.captured(4);
+                                txHeader.insert("status", getStatus(match.captured(1)));
+                                txHeader.insert("value", match.captured(2));
+                                txHeader.insert("direction", match.captured(5));
                             }
                         }
-                        else
+                        else if (match.captured(6) == "null")
                         {
-                            if(!headerFlag)
+                            if(isMValue)
                             {
-                                txHeader.insert("address", match.captured(6));
-                                txHeader.insert("status", match.captured(1) == "send" ? "Sent" : "Received");
-    //                            txHeader.insert("value", match.captured(2));
-                                txHeader.insert("token", match.captured(4));
-                                txHeader.insert("direction", match.captured(5));
-    //                            value = match.captured(2).toLongLong();
-                                value_str = match.captured(2);
-                                QString buff = match.captured(3);
-                                value = dap_cvt_str_to_uint256(buff.toStdString().data());
-                                headerFlag = true;
+                                txHeader.insert("m_value", match.captured(2));
+                                txHeader.insert("m_direction", match.captured(5));
                             }
-                            else if(match.captured(6) == "emission")
-                            {
-                                QString buff = match.captured(3);
-                                txHeader.insert("emission_token", match.captured(4));
-                                txHeader.insert("emission_value", dap_chain_balance_to_coins(
-                                                                      dap_cvt_str_to_uint256(buff.toStdString().data()))
-                                                                    );
-                            }
-                            else
-                                qDebug()<<"Other tx data: " << match.captured(0).simplified();
+                        }
+                        else if (match.captured(6) == "emission")
+                        {
+                            txHeader.insert("value", match.captured(2));
+                            txHeader.insert("direction", match.captured(5));
                         }
                     }
-
-                    SUM_256_256(value, fee, &value);
-
-                    txHeader.insert("value", dap_chain_balance_to_coins(value));
-                    txHeader.insert("fee", dap_chain_balance_to_coins(fee));
-                    txHeader.insert("fee_token", feeToken);
-//                    txHeader.insert("value", QString::number(value+fee));
-//                    txHeader.insert("fee", QString::number(fee));
-
-//                    qDebug() << "txHeader" << txHeader;
-
-//                    historyObj.append(txHeader);
-
-                    txHistory.append(txHeader);
-//                    txHistory.prepend(txHeader);
+                    if(i == size - 1)
+                    {
+                        txHistory.append(txHeader);
+                    }
                 }
             }
 
-
             if(walletAddr.isEmpty()) continue;
 
-            // get mempool
+// GET MEMPOOL
 
             /// date            - date transaction
             /// date_to_secs    - time transaction
@@ -257,9 +194,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             QString commandMempool = QString("%1 mempool_list -net %2 -w %3 -chain main ").arg(m_sCliPath)
                     .arg(net).arg(walletName);
 
-            QString commndNetCommission = QString("%1 net -net %2 get fee ").arg(m_sCliPath).arg(net);
-            QString commndNetResult = requestToNode(commndNetCommission);
-            auto netInfo = parseNetCommissionInfo(commndNetResult);
             auto mempoolList = mempoolToActualData(requestToNode(commandMempool));
 
             for(auto& trans: mempoolList){
@@ -317,6 +251,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         QString direction = walletAddr == item[HEADER_ADDRESS_MEMPOOL] ?
                                                 "from" : "to";
                         txHeader.insert("direction", direction);
+
                         txHeader.insert("value", getNormalValue(item[VALUE]));
 
                         isSetValue = true;
@@ -337,14 +272,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     if ((tempResult != _lastResult) || update || (hashSet != _lastHashSet))
     {
-
-//        qDebug()<<"------------------- UPDATE DATA";
-
         _lastResult = tempResult;
         _lastHashSet = hashSet;
 
         QJsonDocument docResult;
-//        docResult.setArray(txHistory);
         docResult.setObject(resultObject);
 
         return docResult.toJson();
@@ -380,16 +311,19 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
         // We find the key string,
         // now it is a hash at the beginning of the string.
         // And we continue to fill either to the end or to the next hash
-        if(str.contains(REGULAR_SPLIT)){
-            if(!info.hash.isEmpty()){
+        // FORMAT: 0x9D37C1C7A22297F70000CCC039CFBF6C00C665B30597525E8388FC91ECC8C4AB: type_id=DATUM_TX ticker=CELL data_size=3926 ts_create=Thu Jul 13 18:57:52 2023
+        if(str.contains(REGULAR_SPLIT))
+        {
+            if(!info.hash.isEmpty())
+            {
                 result.push_back(info);
             }
             info = MempoolInfo();
 
             auto firstList = str.split(": ");
 
-            if(firstList.size() != 2 ){
-
+            if(firstList.size() != 2 )
+            {
                 qWarning() << "[DapGetAllWalletHistoryCommand] Apparently the signature of the responses to start the transaction has changed";
 
                 QRegularExpressionMatch match = REGULAR_SPLIT.match(str);
@@ -400,13 +334,16 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
             info.hash = firstList[0];
 
             auto secondList = firstList[1].split(" ");
-            for(const QString& strHash: secondList){
+            for(QString& strHash: secondList)
+            {
                 auto strHashList = strHash.split("=");
-                if(strHashList.size() != 2){
+                if(strHashList.size() != 2)
+                {
                     continue;
                 }
 
-                if(strHashList[0] == "ts_create"){
+                if(strHashList[0] == "ts_create")
+                {
                     continue;
                 }
 
@@ -415,34 +352,32 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
             continue;
         }
 
-        if(str.contains(REGULAR_TX_CREATED)){
-            auto listCreated = str.split(": ");
-            QString time = "";
-            if(listCreated.size() !=2){
-                qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the creation time";
-            }
-            else {
-                time = listCreated[1];
-            }
-            info.ts_created = time;
+        if(str.contains(REGULAR_TX_CREATED))
+        {
+            auto match = REGULAR_TX_CREATED.match(str);
+            info.ts_created = match.captured(1);
             continue;
         }
 
         auto itemList = str.split(":");
         if(itemList.size() == 2){
-            if(itemList[1].isEmpty()){
-                if(_itemLookingFor.contains(itemList[0])){
+            if(itemList[1].isEmpty())
+            {
+                if(_itemLookingFor.contains(itemList[0]))
+                {
                     if(toFill){
-                        info.items.insert(nameHeader.trimmed(),tmpInfoItem);
+                        info.items.push_back(tmpInfoItem);
                         tmpInfoItem.clear();
                         nameHeader.clear();
                     }
                     nameHeader = itemList[0];
                     toFill = true;
                 }
-                else if(!_itemIgnoredLookingFor.contains(itemList[0])){
-                    if(toFill){
-                        info.items.insert(nameHeader.trimmed(),tmpInfoItem);
+                else if(!_itemIgnoredLookingFor.contains(itemList[0]))
+                {
+                    if(toFill)
+                    {
+                        info.items.push_back(tmpInfoItem);
                         tmpInfoItem.clear();
                         nameHeader.clear();
                         toFill = false;
@@ -450,15 +385,18 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
                 }
                 continue;
             }
-            else {
-                if(!toFill) {
+            else
+            {
+                if(!toFill)
+                {
                     continue;
                 }
                 tmpInfoItem.insert(itemList[0].trimmed().toLower(), itemList[1].trimmed());
             }
         }
 
-        if(i == stringsMempool.size() - 1 && !info.hash.isEmpty()){
+        if(i == stringsMempool.size() - 1 && !info.hash.isEmpty())
+        {
                 result.push_back(info);
         }
     }
@@ -468,33 +406,25 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
 
 DapGetAllWalletHistoryCommand::NetCommissionInfo DapGetAllWalletHistoryCommand::parseNetCommissionInfo(const QString& str)
 {
-    auto strList = str.split("\n");
-    NetCommissionInfo result;
-    for(auto& item: strList){
-        item = item.trimmed();
-        if(item.contains(REGULAR_NETWORK)){
-            auto netList = item.split(" ");
-            if(netList.size() != 6){
-                qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the net commision";
-                return NetCommissionInfo();
-            }
-            result.value = netList[1].trimmed();
-            result.tokenName = netList[3].trimmed();
-            if(netList[4].trimmed() != HEADER_ADDRESS_FOR_NET){
-                qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the address net commision";
-                return NetCommissionInfo();
-            }
-            result.address = netList[5].trimmed();
-            return result;
-        }
+    auto match = REGULAR_NETWORK.match(str);
+
+    if(!match.hasMatch())
+    {
+        qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the net commision";
+        return NetCommissionInfo();
     }
-    return NetCommissionInfo();
+    NetCommissionInfo result;
+    result.value = match.captured(1);
+    result.tokenName = match.captured(3);
+    result.address = match.captured(4);
+    return result;
 }
 
 QString DapGetAllWalletHistoryCommand::getNormalValue(const QString& val)
 {
     auto valueList = val.split(" ");
-    if(valueList.size() != 2){
+    if(valueList.size() != 2)
+    {
         qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the token value";
     }
     return valueList[0].trimmed();

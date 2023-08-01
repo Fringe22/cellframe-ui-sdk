@@ -9,7 +9,7 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QStringList>
-#include <QMultiMap>
+#include <QList>
 
 //#include "DapWallet.h"
 //#include "DapWalletHistoryEvent.h"
@@ -37,13 +37,12 @@ public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 private:
-
     struct MempoolInfo
     {
         QString hash = "";
         QString ts_created = "";
         ItemInfo mainInfo;
-        QMultiMap<QString, ItemInfo> items;
+        QList<ItemInfo> items;
     };
 
     struct NetCommissionInfo
@@ -57,17 +56,18 @@ private:
     QList<MempoolInfo> mempoolToActualData(const QString& mempool);
     NetCommissionInfo parseNetCommissionInfo(const QString& str);
 
+private:
     QString _lastResult;
     QSet<QString> _lastHashSet;
 
-    QSet<QString> _feeFlags = {"DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE",
-                               "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE_STAKE"};;
-
     const QVector<QString> _itemLookingFor = {"OUT", "OUT COND", "OUT EXT", "Signature"};
     const QVector<QString> _itemIgnoredLookingFor = {"Header"};
+    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(^(\S+) TX hash (\S+) with atom (.+) (\(.+\)))");
+    const QRegularExpression REGULAR_HISTORY_INFO_TR = QRegularExpression(R"(\t(recv|send) (\S+) \((\S+)\) (\S+) (\S+) (\S+))");
+    const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
     const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
     const QRegularExpression REGULAR_TX_CREATED = QRegularExpression(R"(^TS Created: (.+))");
-    const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(^Network: (.+))");
+    const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(Network: (\S+) \((\S+)\) (\S+) Addr: (\S+))");
     const QString HEADER_ADDRESS_FOR_NET = "Addr:";
     const QString HEADER_ADDRESS_MEMPOOL = "address";
     const QString HEADER_ADDRESS_MEMPOOL_ALT = "addr";
