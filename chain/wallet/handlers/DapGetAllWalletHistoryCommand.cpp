@@ -242,12 +242,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         hasAddressSelf = true;
                     }
 
-                    if(item.contains(VALUE) && getNormalValue(item[VALUE]) == "111.194182767501116103")
-                    {
-                        bool a= true;
-                    }
-
-
                     if(item.contains(SUBTYPE) && item[SUBTYPE] == TYPE_COMMISSION ){
                         txHeader.insert("fee", getNormalValue(item[VALUE]));
                     }
@@ -257,6 +251,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     }
                     else if(item.contains(SUBTYPE) && item[SUBTYPE] == TYPE_M_TRANSACTION){
                         txHeader.insert("direction", "to");
+                        txHeader.insert("address", "Stake lock");
                         txHeader.insert("value", getNormalValue(item[VALUE]));
                         isSetValue = true;
                         isStack = true;
@@ -265,13 +260,13 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         txHeader.insert("m_value", getNormalValue(item[VALUE]));
                     }
                     // Target translation
-                    else if(!isSetValue && (item.contains(HEADER_ADDRESS_MEMPOOL) || item.contains(HEADER_ADDRESS_MEMPOOL_ALT)) ) {
+                    else if(!isSetValue && !itemAddress.isEmpty() ) {
                         QString direction = walletAddr == item[HEADER_ADDRESS_MEMPOOL] ?
                                                 "from" : "to";
+
+                        txHeader.insert("address", itemAddress);
                         txHeader.insert("direction", direction);
-
                         txHeader.insert("value", getNormalValue(item[VALUE]));
-
                         isSetValue = true;
                     }
                 }
