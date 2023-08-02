@@ -86,6 +86,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 QJsonObject txHeader;
 
                 bool isMValue = false;
+                bool isMainValFilled = false;
 
                 auto getStatus = [](const QString& command) -> QString
                 {
@@ -101,6 +102,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHistory.append(txHeader);
                             txHeader = QJsonObject();
                             isMValue = false;
+                            isMainValFilled = false;
                         }
                         QRegularExpressionMatch match = REGULAR_HISTORY_BEGIN.match(historyList[i]);
                         auto list = match.capturedTexts();
@@ -109,8 +111,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         txHeader.insert("atom", match.captured(3));
                         txHeader.insert("network", net);
                         txHeader.insert("wallet_name", walletName);
-                        txHeader.insert("emission_token", "");                  ///???
-                        txHeader.insert("emission_value", "");                  ///???
+                        txHeader.insert("emission_token", "");
+                        txHeader.insert("emission_value", "");
+                        txHeader.insert("value", "0.0");
                         txHeader.insert("token", netInfo.tokenName);
                         txHeader.insert("fee", "0.0");
                         txHeader.insert("fee_net", "0.0");
@@ -128,6 +131,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                         if(match.captured(6).contains(TYPE_COMMISSION))
                         {
+                            if(!isMainValFilled)
+                            {
+                                txHeader.insert("status", getStatus(match.captured(1)));
+                            }
                             txHeader.insert("fee", match.captured(2));
                         }
                         else if (match.captured(6).contains(TYPE_M_TRANSACTION))
@@ -145,6 +152,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             }
                             if(!isMValue)
                             {
+                                isMainValFilled = true;
                                 txHeader.insert("status", getStatus(match.captured(1)));
                                 txHeader.insert("value", match.captured(2));
                                 txHeader.insert("direction", match.captured(5));
@@ -160,8 +168,12 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         }
                         else if (match.captured(6) == "emission")
                         {
+                            txHeader.insert("emission_token", netInfo.tokenName);
+                            txHeader.insert("emission_value", match.captured(2));
+                            txHeader.insert("status", getStatus(match.captured(1)));
                             txHeader.insert("value", match.captured(2));
                             txHeader.insert("direction", match.captured(5));
+                            isMainValFilled = true;
                         }
                     }
                     if(i == size - 1)
@@ -214,7 +226,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 txHeader.insert("token", netInfo.tokenName);
 
                 bool isSetValue = false;
-                bool hasAddressSelf = false;
+                bool hasAddressSelf = true;
                 bool isStack = false;
 
                 for(auto& item: trans.items){
@@ -230,6 +242,12 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         hasAddressSelf = true;
                     }
 
+                    if(item.contains(VALUE) && getNormalValue(item[VALUE]) == "111.194182767501116103")
+                    {
+                        bool a= true;
+                    }
+
+
                     if(item.contains(SUBTYPE) && item[SUBTYPE] == TYPE_COMMISSION ){
                         txHeader.insert("fee", getNormalValue(item[VALUE]));
                     }
@@ -238,7 +256,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         txHeader.insert("fee_net", getNormalValue(item[VALUE]));
                     }
                     else if(item.contains(SUBTYPE) && item[SUBTYPE] == TYPE_M_TRANSACTION){
-                        txHeader.insert("direction", "from");
+                        txHeader.insert("direction", "to");
                         txHeader.insert("value", getNormalValue(item[VALUE]));
                         isSetValue = true;
                         isStack = true;
@@ -247,7 +265,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         txHeader.insert("m_value", getNormalValue(item[VALUE]));
                     }
                     // Target translation
-                    else if(!isSetValue && item.contains(HEADER_ADDRESS_MEMPOOL)) {
+                    else if(!isSetValue && (item.contains(HEADER_ADDRESS_MEMPOOL) || item.contains(HEADER_ADDRESS_MEMPOOL_ALT)) ) {
                         QString direction = walletAddr == item[HEADER_ADDRESS_MEMPOOL] ?
                                                 "from" : "to";
                         txHeader.insert("direction", direction);
