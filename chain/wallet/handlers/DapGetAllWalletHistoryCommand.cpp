@@ -74,7 +74,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 if (!matchAddr.hasMatch())
                 {
                     qWarning() << "Can't parse addr" << result;
-                    return QVariant("");
+                    break;
                 }
                 else
                 {
@@ -84,7 +84,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 auto historyList = result.split("\n");
                 // empty tx history
                 if(historyList.size() > 1 && historyList[1].contains("empty"))
-                    return QVariant("");
+                    break;
 
                 int size = historyList.size();
 
