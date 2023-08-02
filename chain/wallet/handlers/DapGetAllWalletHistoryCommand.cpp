@@ -226,7 +226,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 txHeader.insert("token", netInfo.tokenName);
 
                 bool isSetValue = false;
-                bool hasAddressSelf = true;
+                bool hasAddressSelf = false;
                 bool isStack = false;
 
                 for(auto& item: trans.items){
