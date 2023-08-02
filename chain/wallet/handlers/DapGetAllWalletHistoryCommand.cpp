@@ -93,12 +93,16 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     return command == "send" ? "Sent" : "Received";
                 };
 
+                // Ambiguous variables
+                HistoryBuffer historyBuf;
+
                 for(int i = 0; i < size; i++)
                 {
                     if(historyList[i].contains(REGULAR_HISTORY_BEGIN))
                     {
                         if(!txHeader.isEmpty())
                         {
+                            historyBuf.SetDate(txHeader);
                             txHistory.append(txHeader);
                             txHeader = QJsonObject();
                             isMValue = false;
@@ -135,12 +139,20 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             {
                                 txHeader.insert("status", getStatus(match.captured(1)));
                             }
-                            txHeader.insert("fee", match.captured(2));
+
+                            if(match.captured(1) == "recv" && historyBuf.value.isEmpty())
+                            {
+                                historyBuf.feeRecv = match.captured(2);
+                            }
+                            else
+                            {
+                                historyBuf.fee = match.captured(2);
+                            }
                         }
                         else if (match.captured(6).contains(TYPE_M_TRANSACTION))
                         {
                             txHeader.insert("status", getStatus(match.captured(1)));
-                            txHeader.insert("value", match.captured(2));
+                            historyBuf.value = match.captured(2);
                             txHeader.insert("direction", match.captured(5));
                             isMValue = true;
                         }
@@ -154,7 +166,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             {
                                 isMainValFilled = true;
                                 txHeader.insert("status", getStatus(match.captured(1)));
-                                txHeader.insert("value", match.captured(2));
+                                historyBuf.value = match.captured(2);
                                 txHeader.insert("direction", match.captured(5));
                             }
                         }
@@ -171,13 +183,14 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert("emission_token", netInfo.tokenName);
                             txHeader.insert("emission_value", match.captured(2));
                             txHeader.insert("status", getStatus(match.captured(1)));
-                            txHeader.insert("value", match.captured(2));
+                            historyBuf.value = match.captured(2);
                             txHeader.insert("direction", match.captured(5));
                             isMainValFilled = true;
                         }
                     }
                     if(i == size - 1)
                     {
+                        historyBuf.SetDate(txHeader);
                         txHistory.append(txHeader);
                     }
                 }
@@ -313,6 +326,12 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
     QMap<QString,QString> tmpInfoItem;
 
     for(int i = 0; i < stringsMempool.size(); i++) {
+
+        if(i == stringsMempool.size() - 1 && !info.hash.isEmpty())
+        {
+            result.push_back(info);
+        }
+
         if(stringsMempool[i].isEmpty()){
             continue;
         }
@@ -407,11 +426,6 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
                 tmpInfoItem.insert(itemList[0].trimmed().toLower(), itemList[1].trimmed());
             }
         }
-
-        if(i == stringsMempool.size() - 1 && !info.hash.isEmpty())
-        {
-                result.push_back(info);
-        }
     }
 
     return result;
@@ -441,4 +455,27 @@ QString DapGetAllWalletHistoryCommand::getNormalValue(const QString& val)
         qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the token value";
     }
     return valueList[0].trimmed();
+}
+
+void DapGetAllWalletHistoryCommand::HistoryBuffer::SetDate(QJsonObject& txHistory)
+{
+    if(!feeRecv.isEmpty() && value.isEmpty())
+    {
+        value = feeRecv;
+        txHistory.insert("direction", "from");
+    }
+    else if(!feeRecv.isEmpty() && !value.isEmpty())
+    {
+        fee = feeRecv;
+    }
+
+    if(value.isEmpty()) value = "0.0";
+    if(fee.isEmpty()) value = "0.0";
+
+    txHistory.insert("fee", fee);
+    txHistory.insert("value", value);
+
+    fee = "";
+    value = "";
+    feeRecv = "";
 }

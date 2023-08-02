@@ -52,6 +52,15 @@ private:
         QString tokenName = "";
     };
 
+    struct HistoryBuffer
+    {
+        QString fee = "";
+        QString value = "";
+        QString feeRecv = "";
+
+        void SetDate(QJsonObject& txHistory);
+    };
+
     QString getNormalValue(const QString& val);
     QList<MempoolInfo> mempoolToActualData(const QString& mempool);
     NetCommissionInfo parseNetCommissionInfo(const QString& str);
