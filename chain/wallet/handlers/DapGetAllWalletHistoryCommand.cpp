@@ -470,7 +470,7 @@ void DapGetAllWalletHistoryCommand::HistoryBuffer::SetDate(QJsonObject& txHistor
     }
 
     if(value.isEmpty()) value = "0.0";
-    if(fee.isEmpty()) value = "0.0";
+    if(fee.isEmpty()) fee = "0.0";
 
     txHistory.insert("fee", fee);
     txHistory.insert("value", value);
