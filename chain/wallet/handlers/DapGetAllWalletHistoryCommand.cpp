@@ -174,6 +174,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             }
                             else if (match.captured(6).contains(TYPE_M_TRANSACTION))
                             {
+                                txHeader.insert("address", "Stake lock");
                                 txHeader.insert("status", getStatus(match.captured(1)));
                                 historyBuf.value = match.captured(2);
                                 txHeader.insert("direction", match.captured(5));
@@ -205,7 +206,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             }
                             else if (match.captured(6) == "emission")
                             {
-                                txHeader.insert("address", walletAddr);
+                                txHeader.insert("address", match.captured(6));
                                 txHeader.insert("emission_token", netInfo.tokenName);
                                 txHeader.insert("emission_value", match.captured(2));
                                 txHeader.insert("status", getStatus(match.captured(1)));
