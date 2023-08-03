@@ -66,6 +66,23 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             tempResult.append(result);
 
 // GET HISTORY
+            /// date            - date transaction
+            /// date_to_secs    - time transaction
+            /// tx_hash
+            /// tx_status
+            /// status
+            /// network
+            /// wallet_name
+            /// atom
+            /// fee             - commission
+            /// fee_net         - commission for network
+            /// fee_token       - token type for fee
+            /// m_value
+            /// direction
+            /// value
+            /// token            - token type
+            /// address
+
             if(!result.isEmpty())
             {
 
@@ -74,6 +91,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 if (!matchAddr.hasMatch())
                 {
                     qWarning() << "Can't parse addr" << result;
+                    break;
                 }
                 else
                 {
@@ -81,117 +99,132 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 }
 
                 auto historyList = result.split("\n");
-                int size = historyList.size();
-
-                QJsonObject txHeader;
-
-                bool isMValue = false;
-                bool isMainValFilled = false;
-
-                auto getStatus = [](const QString& command) -> QString
+                // empty tx history
+                if(!(historyList.size() > 1 && historyList[1].contains("empty")))
                 {
-                    return command == "send" ? "Sent" : "Received";
-                };
+                    int size = historyList.size();
 
-                // Ambiguous variables
-                HistoryBuffer historyBuf;
+                    QJsonObject txHeader;
 
-                for(int i = 0; i < size; i++)
-                {
-                    if(historyList[i].contains(REGULAR_HISTORY_BEGIN))
+                    bool isMValue = false;
+                    bool isMainValFilled = false;
+
+                    auto getStatus = [](const QString& command) -> QString
                     {
-                        if(!txHeader.isEmpty())
-                        {
-                            historyBuf.SetDate(txHeader);
-                            txHistory.append(txHeader);
-                            txHeader = QJsonObject();
-                            isMValue = false;
-                            isMainValFilled = false;
-                        }
-                        QRegularExpressionMatch match = REGULAR_HISTORY_BEGIN.match(historyList[i]);
-                        auto list = match.capturedTexts();
-                        txHeader.insert("tx_status", match.captured(1));
-                        txHeader.insert("tx_hash", match.captured(2));
-                        txHeader.insert("atom", match.captured(3));
-                        txHeader.insert("network", net);
-                        txHeader.insert("wallet_name", walletName);
-                        txHeader.insert("emission_token", "");
-                        txHeader.insert("emission_value", "");
-                        txHeader.insert("value", "0.0");
-                        txHeader.insert("token", netInfo.tokenName);
-                        txHeader.insert("fee", "0.0");
-                        txHeader.insert("fee_net", "0.0");
+                        return command == "send" ? "Sent" : "Received";
+                    };
 
-                        // The next line contains the date, so we immediately go there
-                        QDateTime date = QDateTime::fromString(historyList[++i]);
-                        qint64 dateToSecs = date.toSecsSinceEpoch();
-                        txHeader.insert("date", date.toString("yyyy-MM-dd"));
-                        txHeader.insert("date_to_secs", QString::number(dateToSecs));
-                        continue;
-                    }
-                    if(historyList[i].contains(REGULAR_HISTORY_INFO_TR))
+                    // Ambiguous variables
+                    HistoryBuffer historyBuf;
+
+                    for(int i = 0; i < size; i++)
                     {
-                        QRegularExpressionMatch match = REGULAR_HISTORY_INFO_TR.match(historyList[i]);
+                        if(historyList[i].contains(REGULAR_HISTORY_BEGIN))
+                        {
+                            if(!txHeader.isEmpty())
+                            {
+                                historyBuf.SetDate(txHeader);
+                                txHistory.append(txHeader);
+                                txHeader = QJsonObject();
+                                isMValue = false;
+                                isMainValFilled = false;
+                            }
+                            QRegularExpressionMatch match = REGULAR_HISTORY_BEGIN.match(historyList[i]);
+                            auto list = match.capturedTexts();
+                            txHeader.insert("tx_status", match.captured(1));
+                            txHeader.insert("tx_hash", match.captured(2));
+                            txHeader.insert("atom", match.captured(3));
+                            txHeader.insert("network", net);
+                            txHeader.insert("wallet_name", walletName);
+                            txHeader.insert("emission_token", "");
+                            txHeader.insert("emission_value", "");
+                            txHeader.insert("value", "0.0");
+                            txHeader.insert("token", netInfo.tokenName);
+                            txHeader.insert("fee_token", netInfo.tokenName);
+                            txHeader.insert("fee", "0.0");
+                            txHeader.insert("fee_net", "0.0");
 
-                        if(match.captured(6).contains(TYPE_COMMISSION))
+                            // The next line contains the date, so we immediately go there
+                            QDateTime date = QDateTime::fromString(historyList[++i]);
+                            qint64 dateToSecs = date.toSecsSinceEpoch();
+                            txHeader.insert("date", date.toString("yyyy-MM-dd"));
+                            txHeader.insert("date_to_secs", QString::number(dateToSecs));
+                            continue;
+                        }
+                        if(historyList[i].contains(REGULAR_HISTORY_INFO_TR))
                         {
-                            if(!isMainValFilled)
-                            {
-                                txHeader.insert("status", getStatus(match.captured(1)));
-                            }
+                            QRegularExpressionMatch match = REGULAR_HISTORY_INFO_TR.match(historyList[i]);
 
-                            if(match.captured(1) == "recv" && historyBuf.value.isEmpty())
+                             // Validator commission
+                            if(match.captured(6).contains(TYPE_COMMISSION))
                             {
-                                historyBuf.feeRecv = match.captured(2);
+                                if(!isMainValFilled)
+                                {
+                                    txHeader.insert("status", getStatus(match.captured(1)));
+                                }
+
+                                if(match.captured(1) == "recv" && historyBuf.value.isEmpty())
+                                {
+                                    historyBuf.feeRecv = match.captured(2);
+                                }
+                                else
+                                {
+                                    historyBuf.fee = match.captured(2);
+                                }
                             }
-                            else
+                            else if (match.captured(6).contains(TYPE_M_TRANSACTION))
                             {
-                                historyBuf.fee = match.captured(2);
-                            }
-                        }
-                        else if (match.captured(6).contains(TYPE_M_TRANSACTION))
-                        {
-                            txHeader.insert("status", getStatus(match.captured(1)));
-                            historyBuf.value = match.captured(2);
-                            txHeader.insert("direction", match.captured(5));
-                            isMValue = true;
-                        }
-                        else if (match.captured(6).contains(REGULAR_WALLET_ADDRESS) && !isMValue)
-                        {
-                            if(match.captured(6) == netInfo.address)
-                            {
-                                txHeader.insert("fee_net", match.captured(2));
-                            }
-                            if(!isMValue)
-                            {
-                                isMainValFilled = true;
+                                txHeader.insert("address", "Stake lock");
                                 txHeader.insert("status", getStatus(match.captured(1)));
                                 historyBuf.value = match.captured(2);
                                 txHeader.insert("direction", match.captured(5));
+                                isMValue = true;
                             }
-                        }
-                        else if (match.captured(6) == "null")
-                        {
-                            if(isMValue)
+                            else if (match.captured(6).contains(REGULAR_WALLET_ADDRESS) && !isMValue)
                             {
-                                txHeader.insert("m_value", match.captured(2));
-                                txHeader.insert("m_direction", match.captured(5));
+                                // Network commission
+                                if(match.captured(6) == netInfo.address)
+                                {
+                                    txHeader.insert("fee_net", match.captured(2));
+                                }
+                                else if(!isMValue)
+                                {
+                                    isMainValFilled = true;
+                                    txHeader.insert("status", getStatus(match.captured(1)));
+                                    historyBuf.value = match.captured(2);
+                                    txHeader.insert("address", match.captured(6));
+                                    txHeader.insert("direction", match.captured(5));
+                                }
+                            }
+                            else if (match.captured(6) == "null")
+                            {
+                                if(isMValue)
+                                {
+                                    txHeader.insert("m_value", match.captured(2));
+                                    txHeader.insert("m_direction", match.captured(5));
+                                }
+                            }
+                            else if (match.captured(6) == "emission")
+                            {
+                                txHeader.insert("address", match.captured(6));
+                                txHeader.insert("emission_token", netInfo.tokenName);
+                                txHeader.insert("emission_value", match.captured(2));
+                                txHeader.insert("status", getStatus(match.captured(1)));
+
+                                if(isMValue)
+                                {
+                                    // txHeader.insert("token", "m" + netInfo.tokenName);
+                                }
+                                historyBuf.value = match.captured(2);
+                                txHeader.insert("direction", match.captured(5));
+                                isMainValFilled = true;
                             }
                         }
-                        else if (match.captured(6) == "emission")
+                        if(i == size - 1)
                         {
-                            txHeader.insert("emission_token", netInfo.tokenName);
-                            txHeader.insert("emission_value", match.captured(2));
-                            txHeader.insert("status", getStatus(match.captured(1)));
-                            historyBuf.value = match.captured(2);
-                            txHeader.insert("direction", match.captured(5));
-                            isMainValFilled = true;
+                            historyBuf.SetDate(txHeader);
+                            txHistory.append(txHeader);
                         }
-                    }
-                    if(i == size - 1)
-                    {
-                        historyBuf.SetDate(txHeader);
-                        txHistory.append(txHeader);
                     }
                 }
             }
@@ -214,6 +247,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             /// direction
             /// value
             /// token            - token type
+            /// address
 
 
             QString commandMempool = QString("%1 mempool_list -net %2 -w %3 -chain main ").arg(m_sCliPath)
