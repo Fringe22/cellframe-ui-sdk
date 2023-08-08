@@ -143,6 +143,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert("fee_token", netInfo.tokenName);
                             txHeader.insert("fee", "0.0");
                             txHeader.insert("fee_net", "0.0");
+                            txHeader.insert("m_value", "0.0");
 
                             // The next line contains the date, so we immediately go there
                             QDateTime date = QDateTime::fromString(historyList[++i]);
@@ -243,6 +244,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             /// atom
             /// fee             - commission
             /// fee_net         - commission for network
+            /// fee_token       - token type for fee
             /// m_value
             /// direction
             /// value
@@ -270,7 +272,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 txHeader.insert("wallet_name", walletName);
                 txHeader.insert("atom", "");
                 txHeader.insert("fee", "0.0");
+                txHeader.insert("fee_net", "0.0");
                 txHeader.insert("token", netInfo.tokenName);
+                txHeader.insert("fee_token", netInfo.tokenName);
+                txHeader.insert("m_value", "0.0");
 
                 bool isSetValue = false;
                 bool hasAddressSelf = false;
