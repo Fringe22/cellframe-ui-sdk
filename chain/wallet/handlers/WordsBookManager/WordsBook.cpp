@@ -677,6 +677,9 @@ void WordsBook::_getWallets()
     while (itr.hasNext())
     {
         QRegularExpressionMatch match = itr.next();
+        if(match.captured(3).contains("Backup") || match.captured(3).contains("non-Active"))
+            continue;
+
         QString walletName = match.captured(1);
 
         wallets.append(walletName);
@@ -693,7 +696,7 @@ void WordsBook::_getWallets()
 #endif
             QRegularExpressionMatch match = regex.match(result_tokens);
             if (!match.hasMatch())
-                qWarning() << "Can't parse result" << result_tokens;
+                qWarning() << "Wallet: " << walletName << "Can't parse result" << result_tokens;
             else
             {
                 QString network = match.captured(3);

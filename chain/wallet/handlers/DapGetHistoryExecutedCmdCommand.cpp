@@ -8,12 +8,8 @@
 DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
-    if(server)
-    {
-        QDir().mkpath(QFileInfo(asCliPath).path());
-        m_File = new QFile(asCliPath, this);
-    }
+    QDir().mkpath(QFileInfo(asCliPath).path());
+    m_File = new QFile(asCliPath, this);
 }
 
 /// Send a response to the client.
