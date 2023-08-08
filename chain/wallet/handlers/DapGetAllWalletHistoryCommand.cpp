@@ -78,6 +78,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             /// fee_net         - commission for network
             /// fee_token       - token type for fee
             /// m_value
+            /// m_token
             /// direction
             /// value
             /// token            - token type
@@ -117,6 +118,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     // Ambiguous variables
                     HistoryBuffer historyBuf;
 
+                    bool isHashDouble = false;
+
                     for(int i = 0; i < size; i++)
                     {
                         if(historyList[i].contains(REGULAR_HISTORY_BEGIN))
@@ -130,7 +133,18 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 isMainValFilled = false;
                             }
                             QRegularExpressionMatch match = REGULAR_HISTORY_BEGIN.match(historyList[i]);
-                            auto list = match.capturedTexts();
+
+                            if(hashSet.contains(match.captured(2)))
+                            {
+                                isHashDouble = true;
+                                continue;
+                            }
+                            else
+                            {
+                                hashSet.insert(match.captured(2));
+                                isHashDouble = false;
+                            }
+
                             txHeader.insert("tx_status", match.captured(1));
                             txHeader.insert("tx_hash", match.captured(2));
                             txHeader.insert("atom", match.captured(3));
@@ -152,7 +166,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert("date_to_secs", QString::number(dateToSecs));
                             continue;
                         }
-                        if(historyList[i].contains(REGULAR_HISTORY_INFO_TR))
+                        if(historyList[i].contains(REGULAR_HISTORY_INFO_TR) && !isHashDouble)
                         {
                             QRegularExpressionMatch match = REGULAR_HISTORY_INFO_TR.match(historyList[i]);
 
@@ -203,6 +217,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 {
                                     txHeader.insert("m_value", match.captured(2));
                                     txHeader.insert("m_direction", match.captured(5));
+                                    txHeader.insert("m_token", match.captured(4));
                                 }
                             }
                             else if (match.captured(6) == "emission")
@@ -246,6 +261,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             /// fee_net         - commission for network
             /// fee_token       - token type for fee
             /// m_value
+            /// m_token
             /// direction
             /// value
             /// token            - token type
@@ -258,6 +274,15 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             auto mempoolList = mempoolToActualData(requestToNode(commandMempool));
 
             for(auto& trans: mempoolList){
+                if(hashSet.contains(trans.hash))
+                {
+                    continue;
+                }
+                else
+                {
+                    hashSet.insert(trans.hash);
+                }
+
                 QJsonObject txHeader;
 
                 QDateTime date = QDateTime::fromString(trans.ts_created);
@@ -310,6 +335,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     }
                     if(isStack && item.contains(TOKEN) && "m" + netInfo.tokenName == item[TOKEN]){
                         txHeader.insert("m_value", getNormalValue(item[VALUE]));
+                        txHeader.insert("m_direction", "from");
+                        txHeader.insert("m_token", item[TOKEN]);
                     }
                     // Target translation
                     else if(!isSetValue && !itemAddress.isEmpty() ) {
