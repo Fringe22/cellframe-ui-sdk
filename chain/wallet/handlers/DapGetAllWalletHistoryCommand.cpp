@@ -350,6 +350,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 }
 
                 if(hasAddressSelf){
+                    if(txHeader.value("direction") == "from")
+                    {
+                        txHeader.insert("fee", "0.0");
+                    }
                     txHistory.append(std::move(txHeader));
                 }
             }
