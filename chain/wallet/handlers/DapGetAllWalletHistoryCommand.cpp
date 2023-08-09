@@ -272,7 +272,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     .arg(net).arg(walletName);
 
             auto mempoolList = mempoolToActualData(requestToNode(commandMempool));
-
             for(auto& trans: mempoolList){
                 if(hashSet.contains(trans.hash))
                 {
@@ -333,7 +332,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         isSetValue = true;
                         isStack = true;
                     }
-                    if(isStack && item.contains(TOKEN) && "m" + netInfo.tokenName == item[TOKEN]){
+                    else if(isStack && item.contains(TOKEN) && "m" + netInfo.tokenName == item[TOKEN]){
                         txHeader.insert("m_value", getNormalValue(item[VALUE]));
                         txHeader.insert("m_direction", "from");
                         txHeader.insert("m_token", item[TOKEN]);
