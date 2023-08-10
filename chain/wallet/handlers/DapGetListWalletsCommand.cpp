@@ -29,22 +29,21 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QString resources = requestToNode(command);
     qInfo() << "result:" << resources.simplified();
 
-    QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
+    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
     while (itr.hasNext())
     {
         QJsonObject walletObj;
         QRegularExpressionMatch match = itr.next();
-
         walletObj.insert("name", match.captured(1));
 
         QString status = match.captured(3);
-        if(!status.isEmpty())
-            status = status.remove("(").remove(")");
-
         walletObj.insert("status", status);
 
-        walletsArray.append(walletObj);
+       if(BACKUP != status)
+        {
+            walletsArray.append(walletObj);
+        }
     }
 
     walletsDoc.setArray(walletsArray);
