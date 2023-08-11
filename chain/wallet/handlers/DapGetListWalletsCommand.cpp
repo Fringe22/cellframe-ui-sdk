@@ -40,10 +40,8 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
         QString status = match.captured(3);
         walletObj.insert("status", status);
 
-       if(BACKUP != status)
-        {
-            walletsArray.append(walletObj);
-        }
+        if(BACKUP == match.captured(3)) continue;
+        walletsArray.append(walletObj);
     }
 
     walletsDoc.setArray(walletsArray);
