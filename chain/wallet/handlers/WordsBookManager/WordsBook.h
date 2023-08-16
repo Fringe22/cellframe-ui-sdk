@@ -124,6 +124,9 @@ public slots:
     void initBook();
     void updateValues();
 
+private:
+    const QString BACKUP = "Backup";
+    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)"; 
 };
 
 #endif // WORDSBOOK_H

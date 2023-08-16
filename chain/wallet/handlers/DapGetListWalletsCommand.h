@@ -25,6 +25,10 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+
+private:
+    const QString BACKUP = "Backup";
+    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
 };
 
 #endif // DAPGETLISTWALLETSCOMMAND_H

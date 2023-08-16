@@ -67,7 +67,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     command = QString("%1 wallet list").arg(m_sCliPath);
     QString res = requestToNode(command);
     res.remove("\r");
-    QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
+    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
     while (itr.hasNext())
     {
@@ -77,8 +77,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         {
             status = match.captured(3);
 
-            if(!status.isEmpty())
-                status = status.remove("(").remove(")");
+            if(BACKUP == status) continue;
 
             walletObj.insert("status", status);
             break;

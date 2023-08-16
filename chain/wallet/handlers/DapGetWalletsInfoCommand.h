@@ -30,6 +30,10 @@ public slots:
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
     QVariant replyFromService() override;
+
+private:
+    const QString BACKUP = "Backup";
+    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
 };
 
 #endif // DAPGETWALLETSINFOCOMMAND_H
