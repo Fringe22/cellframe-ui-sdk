@@ -672,11 +672,12 @@ void WordsBook::_getWallets()
 
     QString res = cmdCommand(QString("wallet list"))[1];
     res.remove("\r");
-    QRegularExpression rx(R"(^Wallet: (\S+)( (\S+))?)", QRegularExpression::MultilineOption);
+    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
     while (itr.hasNext())
     {
         QRegularExpressionMatch match = itr.next();
+        if(BACKUP == match.captured(3)) continue;
         QString walletName = match.captured(1);
 
         wallets.append(walletName);
@@ -693,7 +694,7 @@ void WordsBook::_getWallets()
 #endif
             QRegularExpressionMatch match = regex.match(result_tokens);
             if (!match.hasMatch())
-                qWarning() << "Can't parse result" << result_tokens;
+                qWarning() << "Wallet: " << walletName << "Can't parse result" << result_tokens;
             else
             {
                 QString network = match.captured(3);

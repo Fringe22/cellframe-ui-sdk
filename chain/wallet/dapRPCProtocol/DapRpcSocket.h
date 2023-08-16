@@ -8,6 +8,7 @@
 #include <QEventLoop>
 #include <QDebug>
 #include <QJsonDocument>
+#include <QLocalSocket>
 
 #include "DapRpcServiceProvider.h"
 #include "DapRpcMessage.h"

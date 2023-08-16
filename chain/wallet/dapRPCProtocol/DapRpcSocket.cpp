@@ -74,8 +74,15 @@ void DapRpcSocket::writeData(const DapRpcMessage &asMessage)
     QJsonDocument doc = QJsonDocument(asMessage.toObject());
     QByteArray data = doc.toJson(QJsonDocument::Compact);
 
-    m_pDevice.data()->write(data);
-    qJsonRpcDebug() << "sending: " << data;
+//    QLocalSocket *sckt= (QLocalSocket*)m_pDevice.data();
+//    qDebug()<<sckt->state();
+
+    if(m_pDevice.data()->isWritable())
+    {
+        m_pDevice.data()->write(data);
+        qJsonRpcDebug() << "sending: " << data;
+    }
+
 }
 
 void DapRpcSocket::setDefaultRequestTimeout(int aiMsecs)
