@@ -694,7 +694,7 @@ void WordsBook::_getWallets()
 #endif
             QRegularExpressionMatch match = regex.match(result_tokens);
             if (!match.hasMatch())
-                qWarning() << "Can't parse result" << result_tokens;
+                qWarning() << "Wallet: " << walletName << "Can't parse result" << result_tokens;
             else
             {
                 QString network = match.captured(3);

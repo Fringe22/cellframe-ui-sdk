@@ -67,6 +67,13 @@ DapRpcService* DapRpcServiceProvider::findService(const QString &asServiceName)
 
 void DapRpcServiceProvider::processMessage(DapRpcSocket *apSocket, const DapRpcMessage &aMessage)
 {
+    if(!apSocket || !apSocket->isValid())
+    {
+        qJsonRpcDebug() << "socket is not valid";
+        return;
+    }
+
+
     switch (aMessage.type()) {
         case DapRpcMessage::Request:
         case DapRpcMessage::Notification: {
