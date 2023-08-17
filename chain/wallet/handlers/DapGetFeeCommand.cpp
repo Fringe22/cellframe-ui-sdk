@@ -79,16 +79,19 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
             objValidator.insert("max_fee_coins", match.captured(9));
             objValidator.insert("max_fee_datoshi", match.captured(10));
 
-            if(match.captured(12) == "0.0")
-            {
-                objValidator.insert("average_fee_coins", "0.05");
-                objValidator.insert("average_fee_datoshi", "50000000000000000");
-            }
-            else
-            {
-                objValidator.insert("average_fee_coins", match.captured(12));
-                objValidator.insert("average_fee_datoshi", match.captured(13));
-            }
+            objValidator.insert("average_fee_coins", "0.05");
+            objValidator.insert("average_fee_datoshi", "50000000000000000");
+
+//            if(match.captured(12) == "0.0")
+//            {
+//                objValidator.insert("average_fee_coins", "0.05");
+//                objValidator.insert("average_fee_datoshi", "50000000000000000");
+//            }
+//            else
+//            {
+//                objValidator.insert("average_fee_coins", match.captured(12));
+//                objValidator.insert("average_fee_datoshi", match.captured(13));
+//            }
 
             objValidator.insert("fee_ticker", match.captured(14));
             objRes.insert("validator_fee", objValidator);
