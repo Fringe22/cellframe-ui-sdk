@@ -56,12 +56,12 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
         //TODO: need add serrvice fee, but it not completed
 
         QRegularExpression regular(
-            R"(Fees on (.+) network:\n\t Network: (.+) \((.+)\) (.+) Addr: (.+)\nValidator fee: \n\t MIN: (.+) \((.+)\) (.+)\n\t MAX: (.+) \((.+)\) (.+)\n\t Average: (.+) \((.+)\) (.+) )");
+            R"(Fees on (.+) network:\n\t Network: (.+) \((.+)\) (.+) Addr: (.+)\nValidator fee: \n\t MIN: (.+) \((.+)\) (.+)\n\t MAX: (.+) \((.+)\) (.+)\n\t Average: (.+) \((.+)\) (.+) \n\t Median: (.+) \((.+)\) (.+) )");
         QRegularExpressionMatch match = regular.match(result);
 
 //        qDebug()<< match.lastCapturedIndex();
 
-        if(match.hasMatch() && match.lastCapturedIndex() == 14)
+        if(match.hasMatch() && match.lastCapturedIndex() == 17)
         {
             QJsonObject objNet;
 
@@ -79,21 +79,24 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
             objValidator.insert("max_fee_coins", match.captured(9));
             objValidator.insert("max_fee_datoshi", match.captured(10));
 
-            objValidator.insert("average_fee_coins", "0.05");
-            objValidator.insert("average_fee_datoshi", "50000000000000000");
+//            objValidator.insert("average_fee_coins", "0.05");
+//            objValidator.insert("average_fee_datoshi", "50000000000000000");
 
-//            if(match.captured(12) == "0.0")
-//            {
-//                objValidator.insert("average_fee_coins", "0.05");
-//                objValidator.insert("average_fee_datoshi", "50000000000000000");
-//            }
-//            else
-//            {
-//                objValidator.insert("average_fee_coins", match.captured(12));
-//                objValidator.insert("average_fee_datoshi", match.captured(13));
-//            }
+            if(match.captured(12) == "0.0")
+            {
+                objValidator.insert("average_fee_coins", "0.05");
+                objValidator.insert("average_fee_datoshi", "50000000000000000");
+            }
+            else
+            {
+                objValidator.insert("average_fee_coins", match.captured(12));
+                objValidator.insert("average_fee_datoshi", match.captured(13));
+            }
 
-            objValidator.insert("fee_ticker", match.captured(14));
+            objValidator.insert("median_fee_coins", match.captured(15));
+            objValidator.insert("median_fee_datoshi", match.captured(16));
+
+            objValidator.insert("fee_ticker", match.captured(17));
             objRes.insert("validator_fee", objValidator);
 
             feeNetworks.insert(net, objRes);
