@@ -58,7 +58,7 @@ private:
         QString value = "";
         QString feeRecv = "";
 
-        void SetDate(QJsonObject& txHistory);
+        void setDate(QJsonObject& txHistory);
     };
 
     QString getNormalValue(const QString& val);
@@ -86,6 +86,8 @@ private:
     const QString VALUE = "value";
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
+
+    const QString SENDER_ADDR = "sender addr";
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H
