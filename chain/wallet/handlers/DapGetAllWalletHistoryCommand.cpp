@@ -304,14 +304,23 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 bool hasAddressSelf = false;
                 bool isStack = false;
 
+                QString senderAddr;
+
+                /// An additional bypass of the block was made to search for the sender.
+                ///  Just in case the output signature changes
+                for(auto& item: trans.items){
+                    if(item.contains(SENDER_ADDR))
+                    {
+                        senderAddr = item[SENDER_ADDR];
+                        break;
+                    }
+                }
+
+                txHeader.insert("direction", walletAddr == senderAddr ? "from" : "to");
+
                 for(auto& item: trans.items){
 
                     QString itemAddress = "";
-                    if(item.contains(SENDER_ADDR))
-                    {
-                        QString direction = walletAddr == item[SENDER_ADDR] ? "from" : "to";
-                        txHeader.insert("direction", direction);
-                    }
 
                     if(item.contains(HEADER_ADDRESS_MEMPOOL)){
                         itemAddress = item[HEADER_ADDRESS_MEMPOOL];
@@ -323,8 +332,14 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         hasAddressSelf = true;
                     }
 
+                    if(senderAddr == itemAddress) continue;
+
                     if(item.contains(SUBTYPE) && item[SUBTYPE] == TYPE_COMMISSION ){
                         txHeader.insert("fee", getNormalValue(item[VALUE]));
+                        if(item.contains(TOKEN))
+                        {
+                            txHeader.insert("fee_token", item[TOKEN]);
+                        }
                     }
                     // Network commission
                     else if(netInfo.address == itemAddress){
@@ -333,6 +348,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     else if(item.contains(SUBTYPE) && item[SUBTYPE] == TYPE_M_TRANSACTION){
                         txHeader.insert("address", "Stake lock");
                         txHeader.insert("value", getNormalValue(item[VALUE]));
+                        if(item.contains(TOKEN))
+                        {
+                            txHeader.insert("token", item[TOKEN]);
+                        }
                         isSetValue = true;
                         isStack = true;
                     }
@@ -346,6 +365,10 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                         txHeader.insert("address", itemAddress);
                         txHeader.insert("value", getNormalValue(item[VALUE]));
+                        if(item.contains(TOKEN))
+                        {
+                           txHeader.insert("token", item[TOKEN]);
+                        }
                         isSetValue = true;
                     }
                 }
