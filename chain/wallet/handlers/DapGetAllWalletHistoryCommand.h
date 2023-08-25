@@ -52,15 +52,6 @@ private:
         QString tokenName = "";
     };
 
-    struct HistoryBuffer
-    {
-        QString fee = "";
-        QString value = "";
-        QString feeRecv = "";
-
-        void setDate(QJsonObject& txHistory);
-    };
-
     QString getNormalValue(const QString& val);
     QList<MempoolInfo> mempoolToActualData(const QString& mempool);
     NetCommissionInfo parseNetCommissionInfo(const QString& str);
@@ -88,6 +79,16 @@ private:
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
 
     const QString SENDER_ADDR = "sender addr";
+
+    enum typyHistoryData
+    {
+        STATE_LOCK = 0,
+        VALIDATOR,
+        NET,
+        EMISSION,
+        NULL_ADDR,
+        BASE
+    };
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H
