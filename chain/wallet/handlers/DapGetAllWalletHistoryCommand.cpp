@@ -114,75 +114,66 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                     bool isHashDouble = false;
 
-                    struct historyData
-                    {
-                        QString status = "";
-                        QString value = "";
-                        QString token = "";
-                        QString direction = "";
-                        QString address = "";
-                    };
-
-                    QMap<typyHistoryData, historyData> dataTransaction;
+                    QMap<typeHistoryData, HistoryData> dataTransaction;
 
                     auto setData = [&txHeader, &dataTransaction, getStatus](){
-                        bool isStateLock = dataTransaction.contains(typyHistoryData::STATE_LOCK);
-                        bool isValidator = dataTransaction.contains(typyHistoryData::VALIDATOR);
-                        bool isNet = dataTransaction.contains(typyHistoryData::NET);
-                        bool isEmission = dataTransaction.contains(typyHistoryData::EMISSION);
-                        bool isNullAddr = dataTransaction.contains(typyHistoryData::NULL_ADDR);
-                        bool isBase = dataTransaction.contains(typyHistoryData::BASE);
+                        bool isStateLock = dataTransaction.contains(typeHistoryData::STATE_LOCK);
+                        bool isValidator = dataTransaction.contains(typeHistoryData::VALIDATOR);
+                        bool isNet = dataTransaction.contains(typeHistoryData::NET);
+                        bool isEmission = dataTransaction.contains(typeHistoryData::EMISSION);
+                        bool isNullAddr = dataTransaction.contains(typeHistoryData::NULL_ADDR);
+                        bool isBase = dataTransaction.contains(typeHistoryData::BASE);
 
 
                         if(isStateLock)
                         {
-                            txHeader.insert("value", dataTransaction[typyHistoryData::STATE_LOCK].value);
+                            txHeader.insert("value", dataTransaction[typeHistoryData::STATE_LOCK].value);
                             txHeader.insert("address", "Stake lock");
-                            txHeader.insert("status", getStatus(dataTransaction[typyHistoryData::STATE_LOCK].status));
-                            txHeader.insert("direction", dataTransaction[typyHistoryData::STATE_LOCK].direction);
+                            txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::STATE_LOCK].status));
+                            txHeader.insert("direction", dataTransaction[typeHistoryData::STATE_LOCK].direction);
                         }
 
                         if(isNet)
                         {
-                            txHeader.insert("fee_net", dataTransaction[typyHistoryData::NET].value);
+                            txHeader.insert("fee_net", dataTransaction[typeHistoryData::NET].value);
                         }
 
                         if(isValidator)
                         {
-                            txHeader.insert("fee_token", dataTransaction[typyHistoryData::VALIDATOR].token);
-                            txHeader.insert("fee", dataTransaction[typyHistoryData::VALIDATOR].value);
+                            txHeader.insert("fee_token", dataTransaction[typeHistoryData::VALIDATOR].token);
+                            txHeader.insert("fee", dataTransaction[typeHistoryData::VALIDATOR].value);
                         }
 
                         if(isEmission && isStateLock)
                         {
-                            txHeader.insert("m_value", dataTransaction[typyHistoryData::EMISSION].value);
-                            txHeader.insert("m_direction", dataTransaction[typyHistoryData::EMISSION].direction);
-                            txHeader.insert("m_token", dataTransaction[typyHistoryData::EMISSION].token);
+                            txHeader.insert("m_value", dataTransaction[typeHistoryData::EMISSION].value);
+                            txHeader.insert("m_direction", dataTransaction[typeHistoryData::EMISSION].direction);
+                            txHeader.insert("m_token", dataTransaction[typeHistoryData::EMISSION].token);
                         }
                         else if (!isBase && isEmission)
                         {
-                            txHeader.insert("value", dataTransaction[typyHistoryData::EMISSION].value);
-                            txHeader.insert("direction", dataTransaction[typyHistoryData::EMISSION].direction);
+                            txHeader.insert("value", dataTransaction[typeHistoryData::EMISSION].value);
+                            txHeader.insert("direction", dataTransaction[typeHistoryData::EMISSION].direction);
                             txHeader.insert("address", "emission");
-                            txHeader.insert("token", dataTransaction[typyHistoryData::EMISSION].token);
-                            txHeader.insert("status", getStatus(dataTransaction[typyHistoryData::EMISSION].status));
+                            txHeader.insert("token", dataTransaction[typeHistoryData::EMISSION].token);
+                            txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::EMISSION].status));
                         }
 
                         if(!isBase && !isEmission && !isStateLock && isNullAddr)
                         {
-                            txHeader.insert("value", dataTransaction[typyHistoryData::NULL_ADDR].value);
-                            txHeader.insert("direction", dataTransaction[typyHistoryData::NULL_ADDR].direction);
-                            txHeader.insert("token", dataTransaction[typyHistoryData::NULL_ADDR].token);
-                            txHeader.insert("status", getStatus(dataTransaction[typyHistoryData::NULL_ADDR].status));
+                            txHeader.insert("value", dataTransaction[typeHistoryData::NULL_ADDR].value);
+                            txHeader.insert("direction", dataTransaction[typeHistoryData::NULL_ADDR].direction);
+                            txHeader.insert("token", dataTransaction[typeHistoryData::NULL_ADDR].token);
+                            txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::NULL_ADDR].status));
                         }
 
                         if(isBase)
                         {
-                            txHeader.insert("status", getStatus(dataTransaction[typyHistoryData::BASE].status));
-                            txHeader.insert("value", dataTransaction[typyHistoryData::BASE].value);
-                            txHeader.insert("address", dataTransaction[typyHistoryData::BASE].address);
-                            txHeader.insert("direction", dataTransaction[typyHistoryData::BASE].direction);
-                            txHeader.insert("token", dataTransaction[typyHistoryData::BASE].token);
+                            txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::BASE].status));
+                            txHeader.insert("value", dataTransaction[typeHistoryData::BASE].value);
+                            txHeader.insert("address", dataTransaction[typeHistoryData::BASE].address);
+                            txHeader.insert("direction", dataTransaction[typeHistoryData::BASE].direction);
+                            txHeader.insert("token", dataTransaction[typeHistoryData::BASE].token);
                         }
 
                         dataTransaction.clear();
@@ -235,20 +226,25 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         if(historyList[i].contains(REGULAR_HISTORY_INFO_TR) && !isHashDouble)
                         {
                             QRegularExpressionMatch match = REGULAR_HISTORY_INFO_TR.match(historyList[i]);
-
+                            if(!match.hasMatch())
+                            {
+                                continue;
+                            }
+                            HistoryData data(match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6));
                              // Validator commission
                             if(match.captured(6).contains(TYPE_COMMISSION))
                             {
-                                if(!dataTransaction.contains(typyHistoryData::VALIDATOR))
+                                if(!dataTransaction.contains(typeHistoryData::VALIDATOR))
                                 {
-                                    dataTransaction.insert(typyHistoryData::VALIDATOR, {match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6)});
+                                    dataTransaction.insert(typeHistoryData::VALIDATOR, data);
                                 }
                             }
                             else if (match.captured(6).contains(TYPE_M_TRANSACTION))
                             {
-                                if(!dataTransaction.contains(typyHistoryData::STATE_LOCK))
+                                if(!dataTransaction.contains(typeHistoryData::STATE_LOCK))
                                 {
-                                    dataTransaction.insert(typyHistoryData::STATE_LOCK, {match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6)});
+
+                                    dataTransaction.insert(typeHistoryData::STATE_LOCK, data);
                                 }
                             }
                             else if (match.captured(6).contains(REGULAR_WALLET_ADDRESS))
@@ -256,32 +252,32 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 // Network commission
                                 if(match.captured(6) == netInfo.address)
                                 {
-                                    if(!dataTransaction.contains(typyHistoryData::NET))
+                                    if(!dataTransaction.contains(typeHistoryData::NET))
                                     {
-                                        dataTransaction.insert(typyHistoryData::NET, {match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6)});
+                                        dataTransaction.insert(typeHistoryData::NET, data);
                                     }
  //                                   txHeader.insert("fee_net", match.captured(2));
                                 }
                                 else
                                 {
-                                    if(!dataTransaction.contains(typyHistoryData::BASE))
+                                    if(!dataTransaction.contains(typeHistoryData::BASE))
                                     {
-                                        dataTransaction.insert(typyHistoryData::BASE, {match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6)});
+                                        dataTransaction.insert(typeHistoryData::BASE, data);
                                     }
                                 }
                             }
                             else if (match.captured(6) == "null")
                             {
-                                if(!dataTransaction.contains(typyHistoryData::NULL_ADDR))
+                                if(!dataTransaction.contains(typeHistoryData::NULL_ADDR))
                                 {
-                                    dataTransaction.insert(typyHistoryData::NULL_ADDR, {match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6)});
+                                    dataTransaction.insert(typeHistoryData::NULL_ADDR, data);
                                 }
                             }
                             else if (match.captured(6) == "emission")
                             {
-                                if(!dataTransaction.contains(typyHistoryData::EMISSION))
+                                if(!dataTransaction.contains(typeHistoryData::EMISSION))
                                 {
-                                    dataTransaction.insert(typyHistoryData::EMISSION, {match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6)});
+                                    dataTransaction.insert(typeHistoryData::EMISSION, data);
                                 }
                             }
                         }
@@ -599,3 +595,7 @@ QString DapGetAllWalletHistoryCommand::getNormalValue(const QString& val)
     }
     return valueList[0].trimmed();
 }
+
+DapGetAllWalletHistoryCommand::HistoryData::HistoryData(const QString& status, const QString& value, const QString& token, const QString& direction, const QString& address)
+: status(status), value(value), token(token), direction(direction), address(address)
+{}

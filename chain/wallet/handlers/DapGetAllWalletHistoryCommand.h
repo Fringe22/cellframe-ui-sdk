@@ -52,6 +52,18 @@ private:
         QString tokenName = "";
     };
 
+
+    struct HistoryData
+    {
+        HistoryData() = default;
+        HistoryData(const QString& status, const QString& value, const QString& token, const QString& direction, const QString& address);
+        QString status = "";
+        QString value = "";
+        QString token = "";
+        QString direction = "";
+        QString address = "";
+    };
+
     QString getNormalValue(const QString& val);
     QList<MempoolInfo> mempoolToActualData(const QString& mempool);
     NetCommissionInfo parseNetCommissionInfo(const QString& str);
@@ -80,7 +92,7 @@ private:
 
     const QString SENDER_ADDR = "sender addr";
 
-    enum typyHistoryData
+    enum typeHistoryData
     {
         STATE_LOCK = 0,
         VALIDATOR,
