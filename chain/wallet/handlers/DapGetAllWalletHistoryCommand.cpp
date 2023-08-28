@@ -117,13 +117,14 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     QMap<typeHistoryData, HistoryData> dataTransaction;
 
                     auto setData = [&txHeader, &dataTransaction, getStatus](){
+
+                        // Using these keys, we set options for filling in the history
                         bool isStateLock = dataTransaction.contains(typeHistoryData::STATE_LOCK);
                         bool isValidator = dataTransaction.contains(typeHistoryData::VALIDATOR);
                         bool isNet = dataTransaction.contains(typeHistoryData::NET);
                         bool isEmission = dataTransaction.contains(typeHistoryData::EMISSION);
                         bool isNullAddr = dataTransaction.contains(typeHistoryData::NULL_ADDR);
                         bool isBase = dataTransaction.contains(typeHistoryData::BASE);
-
 
                         if(isStateLock)
                         {
@@ -165,6 +166,12 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert("direction", dataTransaction[typeHistoryData::NULL_ADDR].direction);
                             txHeader.insert("token", dataTransaction[typeHistoryData::NULL_ADDR].token);
                             txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::NULL_ADDR].status));
+                        }
+                        if(!isBase && !isEmission && isStateLock && isNullAddr)
+                        {
+                            txHeader.insert("m_value", dataTransaction[typeHistoryData::NULL_ADDR].value);
+                            txHeader.insert("m_direction", dataTransaction[typeHistoryData::NULL_ADDR].direction);
+                            txHeader.insert("m_token", dataTransaction[typeHistoryData::NULL_ADDR].token);
                         }
 
                         if(isBase)
