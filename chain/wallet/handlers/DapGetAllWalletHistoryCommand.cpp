@@ -116,7 +116,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                     QMap<typeHistoryData, HistoryData> dataTransaction;
 
-                    auto setData = [&txHeader, &dataTransaction, getStatus](){
+                    auto setData = [&txHeader, &dataTransaction, getStatus, this](){
 
                         // Using these keys, we set options for filling in the history
                         bool isStateLock = dataTransaction.contains(typeHistoryData::STATE_LOCK);
@@ -125,6 +125,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         bool isEmission = dataTransaction.contains(typeHistoryData::EMISSION);
                         bool isNullAddr = dataTransaction.contains(typeHistoryData::NULL_ADDR);
                         bool isBase = dataTransaction.contains(typeHistoryData::BASE);
+                        bool isServicePay = dataTransaction.contains(typeHistoryData::SOME_SERVICE_PAY);
 
                         if(isStateLock)
                         {
@@ -158,6 +159,14 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert("address", "emission");
                             txHeader.insert("token", dataTransaction[typeHistoryData::EMISSION].token);
                             txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::EMISSION].status));
+                        }
+
+                        if(isServicePay)
+                        {
+                            txHeader.insert("value", dataTransaction[typeHistoryData::SOME_SERVICE_PAY].value);
+                            txHeader.insert("address", TYPES_SERVICE_TRANSACTION[dataTransaction[typeHistoryData::SOME_SERVICE_PAY].address]);
+                            txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::SOME_SERVICE_PAY].status));
+                            txHeader.insert("direction", dataTransaction[typeHistoryData::SOME_SERVICE_PAY].direction);
                         }
 
                         if(!isBase && !isEmission && !isStateLock && isNullAddr)
@@ -285,6 +294,19 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 if(!dataTransaction.contains(typeHistoryData::EMISSION))
                                 {
                                     dataTransaction.insert(typeHistoryData::EMISSION, data);
+                                }
+                            }
+                            else
+                            {
+                                for(const QString& key: TYPES_SERVICE_TRANSACTION.keys())
+                                {
+                                    if(match.captured(6) == key)
+                                    {
+                                        if(!dataTransaction.contains(typeHistoryData::SOME_SERVICE_PAY))
+                                        {
+                                            dataTransaction.insert(typeHistoryData::SOME_SERVICE_PAY, data);
+                                        }
+                                    }
                                 }
                             }
                         }
