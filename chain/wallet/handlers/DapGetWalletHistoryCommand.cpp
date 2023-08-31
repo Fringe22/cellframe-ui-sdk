@@ -25,10 +25,9 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     qDebug() << "DapGetWalletHistoryCommand::respondToClient";
 
     QList<DapWalletHistoryEvent> events;
-    QString command = QString("%1 tx_history -net %2 -chain %3 -addr %4").arg(m_sCliPath).arg(params[0]).arg(params[1]).arg(params[2]);
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qInfo() << "result:" << result.simplified();
+
+    QString result = cmdList->getTXHistoryByAddr(args);
+
     result.replace("\t", "");
     if(!result.isEmpty())
     {

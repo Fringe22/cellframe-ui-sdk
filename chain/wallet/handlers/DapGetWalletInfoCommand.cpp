@@ -35,38 +35,16 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString walletName = params[0];
     QString update = params[1];
 
-    QStringList netlist;
+    // get list networks
+    QStringList netlist = cmdList->getListNetworks();
 
-    QString command = QString("%1 net list").arg(m_sCliPath);
-
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qDebug() << "result:" << result.simplified();
-
-    QStringList list;
-
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
-    {
-        result.remove(' ');
-        result.remove('\r');
-        result.remove('\t');
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-            list = result.split('\n', QString::SkipEmptyParts);
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
-    for (QString net : list)
-        netlist.append(net);
-
-    //check status wallet
-
-    QString status;
-    command = QString("%1 wallet list").arg(m_sCliPath);
-    QString res = requestToNode(command);
+    // get list wallets
+    QString res = cmdList->getListWallets();
     res.remove("\r");
+
+    // check status wallet
+    QString status;
+
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(res);
     while (itr.hasNext())
@@ -91,16 +69,10 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     if(status == "Active" || status.isEmpty())
     {
         QJsonArray networkArray;
-        for (QString net: netlist)
+        for (const QString &net: netlist)
         {
-//            qDebug() << "Wallet" << walletName << "added network:" << net;
-            QString command = QString("%1 wallet info -w %2 -net %3")
-                    .arg(m_sCliPath)
-                    .arg(walletName)
-                    .arg(net);
-            qInfo() << "command:" << command;
-            QString result_tokens = requestToNode(command);
-            qDebug() << "result:" << result_tokens.simplified();
+            // get wallet addresses
+            QString result_tokens = cmdList->getWalletInfo(walletName, net);
 
             //Name:
     #ifdef Q_OS_WIN

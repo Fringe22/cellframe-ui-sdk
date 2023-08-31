@@ -10,12 +10,12 @@ DapNodeRestart::DapNodeRestart(const QString &asServicename, QObject *parent, co
 
 QVariant DapNodeRestart::respondToClient(const QVariant &args)
 {
+    Q_UNUSED(args)
+
     qDebug() << "DapNodeRestart";
 
-    auto command = QString("%1 exit").arg(m_sCliPath);
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qInfo() << "result:" << result.simplified();
+    // restart node
+    cmdList->restartNode();
 
     return "";
 }

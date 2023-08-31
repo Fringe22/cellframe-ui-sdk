@@ -52,16 +52,13 @@ private:
         QString tokenName = "";
     };
 
-
-    struct HistoryData
+    struct HistoryBuffer
     {
-        HistoryData() = default;
-        HistoryData(const QString& status, const QString& value, const QString& token, const QString& direction, const QString& address);
-        QString status = "";
+        QString fee = "";
         QString value = "";
-        QString token = "";
-        QString direction = "";
-        QString address = "";
+        QString feeRecv = "";
+
+        void SetDate(QJsonObject& txHistory);
     };
 
     QString getNormalValue(const QString& val);
@@ -89,18 +86,6 @@ private:
     const QString VALUE = "value";
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
-
-    const QString SENDER_ADDR = "sender addr";
-
-    enum typeHistoryData
-    {
-        STATE_LOCK = 0,
-        VALIDATOR,
-        NET,
-        EMISSION,
-        NULL_ADDR,
-        BASE
-    };
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H
