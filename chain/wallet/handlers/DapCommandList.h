@@ -18,8 +18,8 @@ public:
     QString getListTokens(const QString &net);
     QString getListWallets();
     QString getNetworkState(const QString &net);
-    QString getWalletInfo(const QString &wallet, const QString &net);
-    QString getTXHistoryByWallet(const QString &net, const QString &wallet);
+    QString getWalletInfo(const QString &net, const QString &wallet);
+    QString getTXHistory(const QString &net, const QString &wallet);
     QString createTransaction(const QVariant &args);
     QString getXchangeOrdersList(const QString &net);
     QString getXchangeTokenPairsList(const QString &net);

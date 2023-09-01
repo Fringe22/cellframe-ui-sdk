@@ -72,7 +72,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         for (const QString &net: netlist)
         {
             // get wallet addresses
-            QString result_tokens = cmdList->getWalletInfo(walletName, net);
+            QString result_tokens = cmdList->getWalletInfo(net, walletName);
 
             //Name:
     #ifdef Q_OS_WIN

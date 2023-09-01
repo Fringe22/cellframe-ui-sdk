@@ -122,7 +122,7 @@ QString DapCommandList::getNetworkState(const QString &net) {
 }
 
 /// Display information of wallet
-QString DapCommandList::getWalletInfo(const QString &wallet, const QString &net) {
+QString DapCommandList::getWalletInfo(const QString &net, const QString &wallet) {
 
     auto command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(wallet).arg(net);
 
@@ -130,7 +130,7 @@ QString DapCommandList::getWalletInfo(const QString &wallet, const QString &net)
 }
 
 /// Transaction history by wallet name
-QString DapCommandList::getTXHistoryByWallet(const QString &net, const QString &wallet) {
+QString DapCommandList::getTXHistory(const QString &net, const QString &wallet) {
 
     auto command = QString("%1 tx_history -net %2 -w %3").arg(CLI_PATH).arg(net).arg(wallet);
 
