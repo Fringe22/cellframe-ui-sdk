@@ -4,6 +4,8 @@
 #include <QDebug>
 #include <QProcess>
 
+// change CLI or HTTP mode
+#define HTTP_MODE true
 
 class DapCommandList
 {
@@ -42,6 +44,7 @@ public:
     void restartNode();
 
 private:
+    QString requestToNodeHTTP(QString cmd);
     QString requestToNode(QString cmd);
 };
 

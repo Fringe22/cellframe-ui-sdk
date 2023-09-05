@@ -1,4 +1,18 @@
 #include "DapCommandList.h"
+#include <QFile>
+#include <QTcpSocket>
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QNetworkAccessManager>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <string>
+
+#define SOCKET_PATH "/opt/cellframe-node/var/run/node_cli"
 
 DapCommandList::DapCommandList()
 {
@@ -297,14 +311,14 @@ QString DapCommandList::removeChainsOrGdb(const QVariant &args) {
 
 /// Send a response to the client
 QString DapCommandList::runCmd(const QVariant &args) {
-
+    qInfo() << "DapCommandList::runCmd";
     QStringList params = args.toStringList();
 
     QString modePath = params[2].toInt() > 0 ? CLI_PATH : TOOLS_PATH;
 
     QString command = QString("%1 %2").arg(modePath).arg(params[0]);
 
-    QString result = requestToNode(command);
+    QString result = requestToNodeHTTP(command);
 
     if(params[1] == "isConsole")
     {
@@ -446,8 +460,125 @@ QString DapCommandList::getListMempool(const QString &net, const QString &wallet
     return requestToNode(command);
 }
 
+
+QString DapCommandList::requestToNodeHTTP(QString cmd) {
+    qInfo() << "DapCommandList::requestToNodeHTTP";
+
+    QStringList cmdList = cmd.split(" ");
+
+    QString cmdMethod = cmdList[1];
+    QString cmdID = "100"; // temp
+
+    // create json data
+    /// example: {"method":"ledger", "params":["ledger;tx;-all;-net;KelVPN"], "id":"10"}
+    std::string jsonData;
+    if(!cmdMethod.isEmpty()) {
+        // method
+        QJsonObject jsonObj;
+        jsonObj["method"] = cmdMethod;
+
+        // params
+        QJsonArray jsonArr;
+        QString jsonParams = cmdMethod;
+        for(int i = 2 ; i < cmdList.size() ; i++ ) {
+            jsonParams.append(";");
+            jsonParams.append(cmdList[i]);
+        }
+        jsonArr.append(QJsonValue(jsonParams));
+        jsonObj["params"] = jsonArr;
+
+        // id
+        jsonObj["id"] = cmdID;
+
+        QJsonDocument jsonDoc(jsonObj);
+        jsonData = jsonDoc.toJson().toStdString();
+        qInfo() << "Command: " << QString::fromUtf8(jsonData.c_str()).simplified();
+    } else {
+        qWarning() << "Command not found: " << cmd;
+        return "";
+    }
+
+    // http request
+    std::string http_request = "POST http://localhost/connect HTTP/1.1\r\n"
+                               "Host: localhost\r\n"
+                               "Content-Type: application/json\r\n"
+                               "Content-Length: " + std::to_string(jsonData.length()) + "\r\n"
+                               "\r\n" + jsonData;
+
+    // create unix-socket
+    int sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (sockfd == -1) {
+        qWarning() << "Can't create unix-socket file: " << strerror(errno);
+        return "";
+    }
+
+    // connect to unix-socket
+    sockaddr_un server_addr;
+    server_addr.sun_family = AF_UNIX;
+    strncpy(server_addr.sun_path, SOCKET_PATH, sizeof(server_addr.sun_path));
+
+    if (connect(sockfd, (struct sockaddr*)&server_addr, sizeof(server_addr)) == -1) {
+        qWarning() << "Connecting error: " << strerror(errno);
+        close(sockfd);
+        return "";
+    }
+
+    // send post request to node
+    if (send(sockfd, http_request.c_str() , http_request.length(), 0) == -1) {
+        qInfo() << "Can't send data: " << strerror(errno);
+        close(sockfd);
+        return "";
+    }
+
+    // receive answer from node
+    QString answer;
+    char buffer[1024];
+    int bytes_received;
+    while ((bytes_received = recv(sockfd, buffer, sizeof(buffer), 0)) > 0) {
+        answer += QString::fromUtf8(buffer, bytes_received);
+    }
+
+    if (bytes_received == -1) {
+        qInfo() << "Can't receive data: " << strerror(errno);
+        close(sockfd);
+        return "";
+    }
+
+    // close socket
+    close(sockfd);
+
+    // get http body
+    int bodyIndex = answer.indexOf("\r\n\r\n");
+    if (bodyIndex != -1) {
+        answer.remove(0, bodyIndex + 4);
+    } else {
+        qWarning() << "Can't parsing body of HTTP answer, because \r\n\r\n not found";
+        return  "";
+    }
+
+    // parse json answer
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(answer.toUtf8());
+    if (!jsonDoc.isObject()) {
+        qWarning() << "Can't parsing answer, because it's not a JSON object";
+        return "";
+    }
+    QJsonObject jsonObj = jsonDoc.object();
+
+    //int typeValue = jsonObj["type"].toInt();
+    //int idValue = jsonObj["id"].toInt();
+    QString resultValue = jsonObj["result"].toString();
+
+    qInfo() << "Result: " << resultValue.simplified();
+
+    return resultValue;
+}
+
 QString DapCommandList::requestToNode(QString cmd) {
 
+    // json-rpc mode
+    if(HTTP_MODE) return requestToNodeHTTP(cmd);
+
+    // cli or tool mode
     QProcess process;
     process.start(cmd);
     qInfo() << "command:" << cmd;
@@ -455,9 +586,11 @@ QString DapCommandList::requestToNode(QString cmd) {
     if(process.waitForFinished(10000)) {
         auto result = QString::fromLatin1(process.readAll());
         qInfo() << "result:" << result.simplified();
+
         return result;
     } else {
         qWarning() << QString("Timeout request: %1").arg(cmd);
+
         return QString();
     }
 }
