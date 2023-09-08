@@ -17,27 +17,8 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 
     qDebug() << "DapGetXchangeTokenPriceHistory::respondToClient";
 
-    QString net = params[0];
-    QString token1 = params[1];
-    QString token2 = params[2];
-    QString time_from = params[3];
-    QString time_to = params[4];
-
-    QString command;
-    if (time_from.isEmpty() && time_to.isEmpty())
-        command = QString("%1 srv_xchange token_pair -net %2 price history"
-                          " -token_from %3 -token_to %4")
-                .arg(m_sCliPath).arg(net).arg(token1).arg(token2);
-    else
-        command = QString("%1 srv_xchange token_pair -net %2 price history"
-                          " -token_from %3 -token_to %4 -time_from %5 -time_to %6")
-                .arg(m_sCliPath).arg(net).arg(token1).arg(token2)
-                .arg(time_from).arg(time_to);
-
-    qDebug() << "command:" << command;
-    QString result = requestToNode(command);
-
-    qDebug() << "result:" << result.simplified();
+    // get rate history
+    QString result = cmdList->getXchangeHistory(args);
 
     QJsonArray arrHistory;
 
@@ -64,9 +45,9 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 
         QJsonObject resultObject;
         resultObject.insert("history", arrHistory);
-        resultObject.insert("token1", token1);
-        resultObject.insert("token2", token2);
-        resultObject.insert("network", net);
+        resultObject.insert("token1", params[1]);
+        resultObject.insert("token2", params[2]);
+        resultObject.insert("network", params[0]);
 
         QJsonDocument docResult;
         docResult.setObject(resultObject);

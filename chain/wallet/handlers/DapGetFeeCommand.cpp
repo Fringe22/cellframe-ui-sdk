@@ -20,36 +20,15 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     QStringList netList;
 
     if(params.first() == "all")
-    {
-        QString command = QString("%1 net list").arg(m_sCliPath);
-
-        QString result = requestToNode(command);
-
-        if (!result.contains("Socket connection err") &&
-            result.contains("Networks:"))
-        {
-            result.remove(' ');
-            result.remove('\r');
-            result.remove('\t');
-            result.remove("Networks:");
-            if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-                netList = result.split('\n', QString::SkipEmptyParts);
-        }
-        else
-        {
-            qWarning() << "Net list ERROR! Result:" << result;
-            return QVariant(QString("Error"));
-        }
-    }
+        netList = cmdList->getListNetworks();
     else
-        netList.append(params[0]);
+        netList.append(params.first());
 
     QJsonObject feeNetworks;
 
     for(const QString &net : qAsConst(netList))
     {
-        QString command = QString("%1 net -net %2 get fee").arg(CLI_PATH).arg(net);
-        QString result = requestToNode(command).remove("\r");
+        QString result = cmdList->getFee(net);
 
         QJsonObject objRes;
 

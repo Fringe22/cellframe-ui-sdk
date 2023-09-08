@@ -21,34 +21,11 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString modePath = "";
-
-    if(params[2].toInt())
-        modePath = m_sCliPath;
-    else
-        modePath = m_sToolPath;
-
-    qDebug() << "DapRunCmdCommand::respondToClient";
-    QString command = QString("%1 %2").arg(modePath).arg(params[0]);
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qInfo() << "result:" << result.simplified();
-
-
-    if(params[1] == "isConsole")
-    {
-        if(result.length() > 14000)
-        {
-            int deleteLen = result.length() - 14000;
-            result.remove(0,deleteLen);
-        }
-    }
+    QString result = cmdList->runCmd(args);
 
     QJsonArray response;
-    response.append(QJsonValue(params[0]));
+    response.append(QJsonValue(params.first()));
     response.append(QJsonValue(result));
-
-
 
     return response;
 }
