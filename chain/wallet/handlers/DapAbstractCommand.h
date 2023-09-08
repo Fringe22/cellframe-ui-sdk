@@ -15,6 +15,7 @@
 
 #include "DapRpcSocket.h"
 #include "DapRpcLocalServer.h"
+#include "DapCommandList.h"
 
 typedef  DapRpcService DapCommand;
 
@@ -28,13 +29,17 @@ protected:
     /// The path to cli nodes.
     QString m_sCliPath;
 
+    /// Ptr to commandList class
+    DapCommandList* cmdList;
+
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
     /// @param asCliPath The path to cli nodes.
     explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString());
-    
+
+
 signals:
     /// The signal is emitted in case of successful notification of the client by the service.
     /// @param aNotify Notification.

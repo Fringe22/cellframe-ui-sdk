@@ -19,8 +19,8 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
         return QVariant(QString("Error, password is not created"));
     }
 
-    auto command = QString("%1 wallet convert -w %2 -password %3").arg(CLI_PATH).arg(params[0]).arg(params[1]);
-    QString result = requestToNode(command);
+    QString result = cmdList->createPassForWallet(args);
+
     if(result.contains(SUCCESSFULL_MESSAGE))
     {
         return QVariant(QString("Success"));

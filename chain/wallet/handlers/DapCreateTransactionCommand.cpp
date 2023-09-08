@@ -37,37 +37,12 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 
     qDebug() << "DapCreateTransactionCommand::respondToClient";
 
-
-    //    QVariantMap dataMap = arg1.toMap();
-    QString net = params[0];
     QString wallet_name = params[1];
     QString reciever_address = params[2];
     QString token = params[3];
     QString value = params[4];
-//    QString cert = arg7.toString();
-//    QString nodeAddress = arg8.toString();
-    QString commission = params[5];
 
-    qDebug() << "arg1" << net
-             << "arg3" << wallet_name
-             << "arg4" << reciever_address
-             << "arg5" << token
-             << "arg6" << value
-             << "arg7" << commission;
-
-    //TX
-    QString txCommand = QString("%1 tx_create -net %2 -from_wallet %4 "
-                              "-to_addr %5 -token %6 -value %7 -fee %8 ").arg(m_sCliPath);
-    txCommand = txCommand.arg(net);
-    txCommand = txCommand.arg(wallet_name);
-    txCommand = txCommand.arg(reciever_address);
-    txCommand = txCommand.arg(token);
-    txCommand = txCommand.arg(value);
-    txCommand = txCommand.arg(commission);
-
-    qInfo() << "txCommand:" << txCommand;
-
-    QString resultTx = requestToNode(txCommand);
+    QString resultTx = cmdList->createTransaction(args);
     qDebug()<< resultTx;
 
     QRegExp txHash("tx_hash=0x(\\w+)");

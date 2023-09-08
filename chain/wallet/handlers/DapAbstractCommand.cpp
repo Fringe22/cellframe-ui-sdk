@@ -8,6 +8,7 @@
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
     : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath)
 {
+
 }
 
 /// Send a notification to the client. At the same time, you should not expect a response from the client.
