@@ -272,7 +272,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                     {
                                         dataTransaction.insert(typeHistoryData::NET, data);
                                     }
- //                                   txHeader.insert("fee_net", match.captured(2));
                                 }
                                 else
                                 {
@@ -415,6 +414,17 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         {
                             txHeader.insert("fee_token", item[TOKEN]);
                         }
+                    }
+                    // for service pay
+                    else if(item.contains(SUBTYPE) && TYPES_SERVICE_TRANSACTION.keys().contains(item[SUBTYPE]))
+                    {
+                        txHeader.insert("address", TYPES_SERVICE_TRANSACTION[item[SUBTYPE]]);
+                        txHeader.insert("value", getNormalValue(item[VALUE]));
+                        if(item.contains(TOKEN))
+                        {
+                            txHeader.insert("token", item[TOKEN]);
+                        }
+                        isSetValue = true;
                     }
                     // Network commission
                     else if(netInfo.address == itemAddress){
