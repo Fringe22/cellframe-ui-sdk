@@ -23,44 +23,22 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 
     QJsonArray array;
 
-    QStringList netlist;
-    QString command = QString("%1 net list").arg(m_sCliPath);
-
-    qDebug() << "command:" << command;
-    QString result = requestToNode(command);
-    qDebug() << "result:" << result.simplified();
-
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
-    {
-        result.remove(' ');
-        result.remove('\r');
-        result.remove('\t');
-        result.remove("Networks:");
-
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-            netlist = result.split('\n', QString::SkipEmptyParts);
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
+    QStringList netlist = cmdList->getListNetworks();
     QString tempResult;
 
     bool update = params[0] == "update";
 
-    for (QString net : netlist)
+    for (const QString &net : netlist)
     {
         QJsonObject obj;
         obj.insert("network", net);
 //        qDebug()<<net;
         QJsonArray arrTokens;
 
-        command = QString("%1 ledger list coins -net %2").arg(m_sCliPath).arg(net);
-        qDebug() << "command:" << command;
-        result = requestToNode(command);
+        QString result = cmdList->getListTokens(net);
 
         tempResult.append(result);
-        qDebug() << "result:" << result.simplified();
+        qDebug() << "result:" << result;
 
 //        (')([^']+)
 

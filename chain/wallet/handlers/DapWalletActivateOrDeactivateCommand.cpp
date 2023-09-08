@@ -22,53 +22,34 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 
     QJsonObject resultObj;
 
-    QString nameWallet = params[0];
-    QString cmdWallet = params[1];
-    QString password = params[2];
-    QString ttl = params[3];
-
-    QString command;
-
-    if(cmdWallet == "activate")
-        command = QString("%1 wallet activate -w %2 -password %3 -ttl %4").arg(CLI_PATH)
-                .arg(nameWallet).arg(password).arg(ttl);
-    else
-        command = QString("%1 wallet deactivate -w %2 -password %3").arg(CLI_PATH)
-                .arg(nameWallet).arg(password);
-
-
-    qInfo() << "command:" << command;
-
-    QString result = requestToNode(command);
-    qInfo() << "result:" << result.simplified();
-
+    QString result = cmdList->walletActivateOrDeactivate(args);
     if(result.contains("deactivated")){
         resultObj.insert("success",QJsonValue(true));
         resultObj.insert("message",QJsonValue("Wallet deactivated"));
-        resultObj.insert("cmd",QJsonValue(cmdWallet));
+        resultObj.insert("cmd",QJsonValue(params[1]));
     }
     else if(result.contains("activated")){
         resultObj.insert("success",QJsonValue(true));
         resultObj.insert("message",QJsonValue("Wallet activated"));
-        resultObj.insert("cmd",QJsonValue(cmdWallet));
+        resultObj.insert("cmd",QJsonValue(params[1]));
     }
     else if(result.contains("Invalid"))
     {
         resultObj.insert("success",QJsonValue(false));
         resultObj.insert("message",QJsonValue("Invalid password"));
-        resultObj.insert("cmd",QJsonValue(cmdWallet));
+        resultObj.insert("cmd",QJsonValue(params[1]));
     }
     else if(result.contains("not found"))
     {
         resultObj.insert("success",QJsonValue(false));
         resultObj.insert("message",QJsonValue("Wallet not found"));
-        resultObj.insert("cmd",QJsonValue(cmdWallet));
+        resultObj.insert("cmd",QJsonValue(params[1]));
     }
     else
     {
         resultObj.insert("success",QJsonValue(false));
         resultObj.insert("message",QJsonValue(result));
-        resultObj.insert("cmd",QJsonValue(cmdWallet));
+        resultObj.insert("cmd",QJsonValue(params[1]));
     }
     return resultObj;
 }

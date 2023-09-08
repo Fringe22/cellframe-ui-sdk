@@ -27,45 +27,19 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QSet<QString> hashSet;
 
-    QString command = QString("%1 net list").arg(m_sCliPath);
-
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qDebug() << "result:" << result.simplified();
-
-    QStringList netList;
-
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
-    {
-        result.remove(' ');
-        result.remove('\r');
-        result.remove('\t');
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-            netList = result.split('\n', QString::SkipEmptyParts);
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
+    QStringList netList = cmdList->getListNetworks();
     for (const QString &net : qAsConst(netList))
     {
         QString walletAddr = "";
         if (!walletName.isEmpty())
         {
-            QString commndNetCommission = QString("%1 net -net %2 get fee ").arg(m_sCliPath).arg(net);
-            qInfo() << "command:" << commndNetCommission;
-            QString commndNetResult = requestToNode(commndNetCommission);
-            auto netInfo = parseNetCommissionInfo(commndNetResult);
+            auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
-            QString command = QString("%1 tx_history -net %2 -w %3").arg(m_sCliPath)
-                    .arg(net).arg(walletName);
-            qInfo() << "command:" << command;
-            QString result = requestToNode(command);
+            QString result = cmdList->getTXHistory(net, walletName);
 
             tempResult.append(result);
 
-// GET HISTORY
+            // GET HISTORY
             /// date            - date transaction
             /// date_to_secs    - time transaction
             /// tx_hash
@@ -238,7 +212,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 continue;
                             }
                             HistoryData data(match.captured(1), match.captured(2), match.captured(4), match.captured(5), match.captured(6));
-                             // Validator commission
+                                // Validator commission
                             if(match.captured(6).contains(TYPE_COMMISSION))
                             {
                                 if(!dataTransaction.contains(typeHistoryData::VALIDATOR))
@@ -263,7 +237,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                     {
                                         dataTransaction.insert(typeHistoryData::NET, data);
                                     }
- //                                   txHeader.insert("fee_net", match.captured(2));
+                                    //                                   txHeader.insert("fee_net", match.captured(2));
                                 }
                                 else
                                 {
@@ -299,7 +273,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
             if(walletAddr.isEmpty()) continue;
 
-// GET MEMPOOL
+            // GET MEMPOOL
 
             /// date            - date transaction
             /// date_to_secs    - time transaction
@@ -319,11 +293,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             /// token            - token type
             /// address
 
-
-            QString commandMempool = QString("%1 mempool_list -net %2 -w %3 -chain main ").arg(m_sCliPath)
-                    .arg(net).arg(walletName);
-
-            auto mempoolList = mempoolToActualData(requestToNode(commandMempool));
+            auto mempoolList = mempoolToActualData(cmdList->getListMempool(net, walletName));
             for(auto& trans: mempoolList){
                 if(hashSet.contains(trans.hash))
                 {
@@ -420,7 +390,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         txHeader.insert("value", getNormalValue(item[VALUE]));
                         if(item.contains(TOKEN))
                         {
-                           txHeader.insert("token", item[TOKEN]);
+                            txHeader.insert("token", item[TOKEN]);
                         }
                         isSetValue = true;
                     }
@@ -604,5 +574,5 @@ QString DapGetAllWalletHistoryCommand::getNormalValue(const QString& val)
 }
 
 DapGetAllWalletHistoryCommand::HistoryData::HistoryData(const QString& status, const QString& value, const QString& token, const QString& direction, const QString& address)
-: status(status), value(value), token(token), direction(direction), address(address)
+    : status(status), value(value), token(token), direction(direction), address(address)
 {}

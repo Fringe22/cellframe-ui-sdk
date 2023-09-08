@@ -48,8 +48,8 @@ QVariant DapNetworkSyncCommand::respondToClient(const QVariant &args)
     }
 
     return QJsonObject{
-        {NETWORK_NAME, network},
-        {SUCCESS     , true},
-        {STATE       , match.captured(1)},
-    };
+                       {NETWORK_NAME, network},
+                       {SUCCESS     , true},
+                       {STATE       , match.captured(1)},
+                       };
 }

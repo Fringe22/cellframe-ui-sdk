@@ -30,30 +30,15 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 
     QJsonArray netArr;
 
-    QString command = QString("%1 net list").arg(m_sCliPath);
-    QString result = requestToNode(command);
+    // Get list of networks
+    QStringList listNetworks = cmdList->getListNetworks();
 
-    QStringList listNetworks;
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
-    {
-        result.remove(' ');
-        result.remove("\r");
-        result.remove("\n");
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-        {
-            listNetworks = result.split("\t", QString::SkipEmptyParts);
-        }
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
-    for(int i = 0 ; i < listNetworks.length(); i++)
+    // Get state of each network
+    for(const QString &net : listNetworks)
     {
         QJsonObject netOjb;
-        command = QString("%1 net -net %2 get status").arg(m_sCliPath).arg(listNetworks[i]);
-        result = requestToNode(command);
+
+        QString result = cmdList->getNetworkState(net);
 
         QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
         QRegularExpressionMatch match = rx.match(result);

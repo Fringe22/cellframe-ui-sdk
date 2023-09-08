@@ -47,10 +47,8 @@ QVariant DapNodeConfigController::respondToClient(const QVariant &args)
 
             configFile.close();
 
-            auto command = QString("%1 exit").arg(m_sCliPath);
-            qInfo() << "command:" << command;
-            QString result = requestToNode(command);
-            qInfo() << "result:" << result.simplified();
+            // restart node
+            cmdList->restartNode();
 
 //            system(qPrintable(m_sCliPath + " exit"));
         }

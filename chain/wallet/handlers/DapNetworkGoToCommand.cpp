@@ -22,18 +22,9 @@ DapNetworkGoToCommand::DapNetworkGoToCommand(const QString &asServicename, QObje
 /// @return Reply to client.
 QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
-
     qDebug() << "DapNetworkGoToCommand::respondToClient";
 
-    QString command(QString("%1 net -net %2 go %3").arg(m_sCliPath).arg(params[0]));
-
-    QString target = params[1] == "true" ? "online" : "offline";
-    command = command.arg(target);
-
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qInfo() << "result:" << result.simplified();
+    QString result = cmdList->networkGoTo(args);
 
     QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
     QRegularExpressionMatch match = rx.match(result);
