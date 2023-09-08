@@ -19,29 +19,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     QJsonArray arrPairs;
 
-//    QStringList netlist;
-    QString command;
-    QString result;
-
-    command = QString("%1 net list").arg(m_sCliPath);
-    qDebug() << "command:" << command;
-    result = requestToNode(command);
-    qDebug() << "result:" << result.simplified();
-
-    QStringList netlist;
-
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
-    {
-        result.remove(' ');
-        result.remove('\r');
-        result.remove('\t');
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-            netlist = result.split('\n', QString::SkipEmptyParts);
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result.simplified();
+    // get list of networks
+    QStringList netlist = cmdList->getListNetworks();
 
     QString tempResult;
 
@@ -51,16 +30,13 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     if (params[0] == "update" || params[1] == "update")
         update = true;
 
-    for (QString net : netlist)
+    for (const QString &net : netlist)
     {
         //TODO:: only subzero for debud. Node crash
 //        if(net == "subzero")
         {
-            command = QString("%1 srv_xchange token_pair -net %2 list all")
-                    .arg(m_sCliPath).arg(net);
-
-            qDebug() << "command:" << command;
-            result = requestToNode(command);
+            // get list of xchange token pairs
+            QString result = cmdList->getXchangeTokenPairsList(net);
 
             tempResult.append(result);
 
@@ -69,9 +45,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
             int index = result.indexOf("\n");
 
             QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
-
-//            qDebug() << "pairs:";
-
+//          qDebug() << "pairs:";
             for(auto p : pairs)
             {
                 if (p.contains(":"))
@@ -85,13 +59,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
                     if (fullInfo == "full_info")
                     {
-                        command = QString("%1 srv_xchange token_pair -net %2 price average"
-                                          " -token_from %3 -token_to %4")
-                                .arg(m_sCliPath).arg(net)
-                                .arg(pair.first()).arg(pair.last());
-
-//                        qDebug() << "command:" << command;
-                        result = requestToNode(command);
+                        // get average rate
+                        QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last(), "", ""});
+                        result = cmdList->getXchangeAverage(cmdParams); // 3 args
 
                         tempResult.append(result);
                         qDebug() << "result:" << result.simplified();

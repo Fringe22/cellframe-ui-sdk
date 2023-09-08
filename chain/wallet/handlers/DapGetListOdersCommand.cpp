@@ -22,43 +22,18 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     qDebug() << "DapGetListOrdersCommand::respondToClient";
 
     QList<DapVpnOrder> orders;
-    QStringList listNetworks;
-    QString command = QString("%1 net list").arg(m_sCliPath);
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qInfo() << "result:" << result.simplified();
+    QStringList listNetworks = cmdList->getListNetworks();
 
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
+    for(const QString &net : listNetworks)
     {
-        result.remove(' ');
-        result.remove("\r");
-        result.remove("\t");
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-        {
-            listNetworks = result.split("\n", QString::SkipEmptyParts);
-        }
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
-//    qDebug() << "list" << listNetworks;
-
-    for(int itr_network = 0 ; itr_network < listNetworks.length(); itr_network++)
-    {
-        QString command = QString("%1 net_srv -net %2 order find").arg(m_sCliPath).arg(listNetworks[itr_network]);
-        qInfo() << "command:" << command;
-        QString res = requestToNode(command);
-        qInfo() << "result:" << res.simplified();
-        res.remove("\r");
+        QString res = cmdList->getListOrders(net);
         QStringList res_split = res.split("== ");
         res_split.removeFirst();
-        for(int itr_orders = 0; itr_orders < res_split.length(); itr_orders++ )
+        for(QString ord : res_split)
         {
             DapVpnOrder order;
-            res_split[itr_orders].remove(' ');
-            QByteArray orders_bytes = res_split[itr_orders].toUtf8();
+            ord.remove(' ');
+            QByteArray orders_bytes = ord.toUtf8();
 
             QRegularExpression addr("Order(.+)", QRegularExpression::MultilineOption);
             QRegularExpressionMatch m_addr = addr.match(orders_bytes);
@@ -98,7 +73,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
             QRegularExpression ext("ext:(.+)", QRegularExpression::MultilineOption);
             QRegularExpressionMatch m_ext = ext.match(orders_bytes);
 
-            QString orderNetwork = listNetworks[itr_network];
+            QString orderNetwork = net;
 
             order.setIndex(QString::number(orders.length()+1));
             order.setAddr(m_addr.captured(1));

@@ -18,36 +18,18 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     QJsonArray array;
 
-    QStringList netlist;
-    QString command = QString("%1 net list").arg(m_sCliPath);
+    // get list networks
+    QStringList netlist = cmdList->getListNetworks();
 
-    qDebug() << "command:" << command;
-    QString result = requestToNode(command);
-
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
-    {
-        result.remove(' ');
-        result.remove('\r');
-        result.remove('\t');
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-            netlist = result.split('\n', QString::SkipEmptyParts);
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
-    for (QString net : netlist)
+    for (const QString &net : netlist)
     {
         QJsonObject obj;
         obj.insert("network", net);
         qDebug()<<net;
         QJsonArray arrTokens;
 
-        QString command = QString("%1 srv_xchange orders -net %2").arg(m_sCliPath).arg(net);
-
-        qDebug() << "command:" << command;
-        QString result = requestToNode(command);
+        // get xchange orders list
+        QString result = cmdList->getXchangeOrdersList(net);
 
         if(!result.contains("No orders found"))
         {

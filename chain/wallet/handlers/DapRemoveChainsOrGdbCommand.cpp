@@ -16,38 +16,7 @@ DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServic
 /// @return Reply to client.
 QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
 {
-    QString flag = args.toStringList().first();
+    QString result = cmdList->removeChainsOrGdb(args);
 
-    QString command;
-    QString result;
-
-
-    if(flag == "chains")
-    {
-        command = QString("%1 remove -chains -all").arg(m_sCliPath);
-        result = requestToNode(command);
-
-        return result;
-    }
-    else if(flag == "gdb")
-    {
-        command = QString("%1 remove -gdb").arg(m_sCliPath);
-        result = requestToNode(command);
-
-        return result;
-    }
-    else
-    {
-        QString res;
-
-        command = QString("%1 remove -chains -all").arg(m_sCliPath);
-        result = requestToNode(command);
-        res = result;
-
-        command = QString("%1 remove -gdb").arg(m_sCliPath);
-        result = requestToNode(command);
-        res += "\n" + result;
-
-        return res;
-    }
+    return result;
 }
