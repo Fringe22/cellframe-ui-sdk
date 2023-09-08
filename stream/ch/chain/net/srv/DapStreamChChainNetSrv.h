@@ -121,7 +121,7 @@ namespace Dap {
             }
             ~Receipt(){
                 if (m_value)
-                    DAP_DELETE(m_value);
+                    DAP_DEL_Z(m_value);
             }
 
             void release(){ m_value = nullptr; } // Release wrapper from m_value to prevent doulbe free
@@ -235,7 +235,8 @@ namespace Dap {
             void sendRequest(Chain::NetId a_netId,// Network id wheither to request
                 Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
                 Chain::NetSrv::Uid a_srvUid ,// Service ID
-                const QString& a_token        // Token to pay
+                const QString& a_token,        // Token to pay
+                dap_hash_fast_t *a_pkey_hash
             );
 
             void sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
