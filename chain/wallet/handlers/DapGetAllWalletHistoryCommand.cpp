@@ -124,8 +124,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         {
                             txHeader.insert("status", "Unknown");
                         }
-
-                        if(isEmission && isStateLock)
+                        else if(isEmission && isStateLock)
                         {
                             txHeader.insert("m_value", dataTransaction[typeHistoryData::EMISSION].value);
                             txHeader.insert("m_direction", dataTransaction[typeHistoryData::EMISSION].direction);
