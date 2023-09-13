@@ -688,9 +688,9 @@ void WordsBook::_getWallets()
                                                       .arg(walletName)
                                                       .arg(net))[1].toStdString().data();
 #ifdef Q_OS_WIN
-            QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
+            QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
 #else
-            QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
+            QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
 #endif
             QRegularExpressionMatch match = regex.match(result_tokens);
             if (!match.hasMatch())
