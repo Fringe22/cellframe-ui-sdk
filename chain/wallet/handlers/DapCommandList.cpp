@@ -454,7 +454,6 @@ QString DapCommandList::requestToNode(QString cmd) {
 
     if(process.waitForFinished(10000)) {
         auto result = QString::fromLatin1(process.readAll());
-        qInfo() << "result:" << result.simplified();
         return result;
     } else {
         qWarning() << QString("Timeout request: %1").arg(cmd);
