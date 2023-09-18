@@ -1,18 +1,20 @@
 #include "DapCommandList.h"
-#include <QFile>
-#include <QTcpSocket>
-#include <QNetworkRequest>
-#include <QNetworkReply>
-#include <QNetworkAccessManager>
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <unistd.h>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
-#include <string>
+#include <QElapsedTimer>
 
-#define SOCKET_PATH "/opt/cellframe-node/var/run/node_cli"
+
+#ifdef Q_OS_UNIX
+// UNIX socket
+#include <QLocalSocket>
+#define SOCKET_PATH NODE_DIR_PATH "/var/run/node_cli"
+
+#else
+// WIN socket
+#include <winsock.h>
+#endif
+
 
 DapCommandList::DapCommandList()
 {
@@ -163,7 +165,7 @@ QString DapCommandList::getXchangeOrdersList(const QString &net) {
 QString DapCommandList::getXchangeTokenPairsList(const QString &net) {
 
     auto command = QString("%1 srv_xchange token_pair -net %2 list all")
-                  .arg(CLI_PATH).arg(net);
+                       .arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
 }
@@ -312,13 +314,15 @@ QString DapCommandList::removeChainsOrGdb(const QVariant &args) {
 /// Send a response to the client
 QString DapCommandList::runCmd(const QVariant &args) {
     qInfo() << "DapCommandList::runCmd";
+    qInfo() << "cli_path: " << CLI_PATH;
+    qInfo() << "tool_path: " << TOOLS_PATH;
     QStringList params = args.toStringList();
 
     QString modePath = params[2].toInt() > 0 ? CLI_PATH : TOOLS_PATH;
 
     QString command = QString("%1 %2").arg(modePath).arg(params[0]);
 
-    QString result = requestToNodeHTTP(command);
+    QString result = requestToNodeJSON(command);
 
     if(params[1] == "isConsole")
     {
@@ -460,25 +464,24 @@ QString DapCommandList::getListMempool(const QString &net, const QString &wallet
     return requestToNode(command);
 }
 
-
-QString DapCommandList::requestToNodeHTTP(QString cmd) {
-    qInfo() << "DapCommandList::requestToNodeHTTP";
+// Convert old 'cli-rpc' cmd to new 'json-rpc'
+QString convertCliToJson(const QString &cmd) {
 
     QStringList cmdList = cmd.split(" ");
 
     QString cmdMethod = cmdList[1];
     QString cmdID = "100"; // temp
 
-    // create json data
-    /// example: {"method":"ledger", "params":["ledger;tx;-all;-net;KelVPN"], "id":"10"}
-    std::string jsonData;
     if(!cmdMethod.isEmpty()) {
-        // method
+
         QJsonObject jsonObj;
+        QJsonArray jsonArr;
+        QString jsonRequest;
+
+        // method
         jsonObj["method"] = cmdMethod;
 
         // params
-        QJsonArray jsonArr;
         QString jsonParams = cmdMethod;
         for(int i = 2 ; i < cmdList.size() ; i++ ) {
             jsonParams.append(";");
@@ -491,63 +494,119 @@ QString DapCommandList::requestToNodeHTTP(QString cmd) {
         jsonObj["id"] = cmdID;
 
         QJsonDocument jsonDoc(jsonObj);
-        jsonData = jsonDoc.toJson().toStdString();
-        qInfo() << "Command: " << QString::fromUtf8(jsonData.c_str()).simplified();
+        jsonRequest = QString::fromUtf8(jsonDoc.toJson());
+
+        return jsonRequest;
     } else {
-        qWarning() << "Command not found: " << cmd;
+        qWarning() << "Unknown command: " << cmd;
         return "";
     }
+}
 
-    // http request
-    std::string http_request = "POST http://localhost/connect HTTP/1.1\r\n"
-                               "Host: localhost\r\n"
-                               "Content-Type: application/json\r\n"
-                               "Content-Length: " + std::to_string(jsonData.length()) + "\r\n"
-                               "\r\n" + jsonData;
+QString DapCommandList::requestToNodeJSON(QString cmd) {
+    qInfo() << "DapCommandList::requestToNodeJSON";
 
-    // create unix-socket
-    int sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
-    if (sockfd == -1) {
-        qWarning() << "Can't create unix-socket file: " << strerror(errno);
-        return "";
-    }
+    // Convert old 'cli-rpc' cmd to new 'json-rpc'
+    QString jsonRequest = convertCliToJson(cmd);
 
-    // connect to unix-socket
-    sockaddr_un server_addr;
-    server_addr.sun_family = AF_UNIX;
-    strncpy(server_addr.sun_path, SOCKET_PATH, sizeof(server_addr.sun_path));
+    if(jsonRequest.isEmpty()) return "";
+    qInfo() << "Command: " << jsonRequest.simplified();
 
-    if (connect(sockfd, (struct sockaddr*)&server_addr, sizeof(server_addr)) == -1) {
-        qWarning() << "Connecting error: " << strerror(errno);
-        close(sockfd);
-        return "";
-    }
-
-    // send post request to node
-    if (send(sockfd, http_request.c_str() , http_request.length(), 0) == -1) {
-        qInfo() << "Can't send data: " << strerror(errno);
-        close(sockfd);
-        return "";
-    }
-
-    // receive answer from node
+    // HTTP request
     QString answer;
-    char buffer[1024];
-    int bytes_received;
-    while ((bytes_received = recv(sockfd, buffer, sizeof(buffer), 0)) > 0) {
-        answer += QString::fromUtf8(buffer, bytes_received);
-    }
+    QString httpRequest = "POST http://localhost/connect HTTP/1.1\r\n"
+                          "Host: localhost\r\n"
+                          "Content-Type: application/json\r\n"
+                          "Content-Length: " + QString::number(jsonRequest.length()) + "\r\n"
+                                                                    "\r\n" + jsonRequest;
 
-    if (bytes_received == -1) {
-        qInfo() << "Can't receive data: " << strerror(errno);
-        close(sockfd);
+    // Code execution timer - start
+    QElapsedTimer timer;
+    timer.start();
+
+#ifdef Q_OS_UNIX
+    // Linux & Mac (unix-socket)
+    qInfo() << "Init unix-socket: " << SOCKET_PATH;
+    QLocalSocket socket;
+    socket.setServerName(SOCKET_PATH);
+    socket.connectToServer();
+
+    if (socket.waitForConnected()) {
+        // send request
+        socket.write(httpRequest.toUtf8());
+        // read reply
+        if (socket.waitForReadyRead()) {
+            QByteArray responseData = socket.readAll();
+            answer = QString::fromUtf8(responseData);
+        } else {
+            qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
+        }
+
+        // close socket
+        socket.close();
+    } else {
+        // connecting error
+        qWarning() << "Connection to Unix-socket failed:" << socket.errorString();
         return "";
     }
-
+#else
+    // Windows (winsock)
+    qInfo() << "Init winsock";
+    WSADATA wsaData;
+    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
+        qWarning() << "Can't init winsock";
+        return "";
+    }
+    // create
+    SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, 0);
+    if (clientSocket == INVALID_SOCKET) {
+        qWarning() << "Can't create winsock";
+        WSACleanup();
+        return "";
+    }
+    // set
+    sockaddr_in serverAddress;
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(12345);
+    serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
+    // connect
+    if (connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
+        qWarning() << "Winsock can't connect";
+        closesocket(clientSocket);
+        WSACleanup();
+        return "";
+    }
+    // send data
+    if (send(clientSocket, httpRequest.toUtf8(), httpRequest.length(), 0) == SOCKET_ERROR) {
+        qWarning() << "Winsock can't send data";
+        closesocket(clientSocket);
+        WSACleanup();
+        return "";
+    }
+    // read data
+    char buffer[1024];
+    while (true) {
+        ssize_t bytesRead = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
+        if (bytesRead == -1) {
+            qWarning() << "Error while read data from socket";
+            break;
+        } else if (bytesRead == 0) {
+            break;
+        } else {
+            buffer[bytesRead] = '\0';
+            answer.append(buffer);
+        }
+    }
     // close socket
-    close(sockfd);
+    closesocket(clientSocket);
+    WSACleanup();
+#endif
 
-    // get http body
+    // Code execution timer - finish
+    qint64 elapsedTime = timer.nsecsElapsed(); // Получить длительность выполнения в наносекундах
+    qDebug() << "Nanoseconds (json): " << elapsedTime;
+
+    // Get http body
     int bodyIndex = answer.indexOf("\r\n\r\n");
     if (bodyIndex != -1) {
         answer.remove(0, bodyIndex + 4);
@@ -556,7 +615,7 @@ QString DapCommandList::requestToNodeHTTP(QString cmd) {
         return  "";
     }
 
-    // parse json answer
+    // Parsing json answer
     QJsonDocument jsonDoc = QJsonDocument::fromJson(answer.toUtf8());
     if (!jsonDoc.isObject()) {
         qWarning() << "Can't parsing answer, because it's not a JSON object";
@@ -570,13 +629,15 @@ QString DapCommandList::requestToNodeHTTP(QString cmd) {
 
     qInfo() << "Result: " << resultValue.simplified();
 
+    qInfo() << "[CMD_PACK] COMMAND: " << cmd << " | RESULT: " << resultValue.simplified();;
+
     return resultValue;
 }
 
 QString DapCommandList::requestToNode(QString cmd) {
 
     // json-rpc mode
-    if(HTTP_MODE) return requestToNodeHTTP(cmd);
+    if(HTTP_MODE == true) return requestToNodeJSON(cmd);
 
     // cli or tool mode
     QProcess process;

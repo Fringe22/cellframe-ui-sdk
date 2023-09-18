@@ -44,7 +44,7 @@ public:
     void restartNode();
 
 private:
-    QString requestToNodeHTTP(QString cmd);
+    QString requestToNodeJSON(QString cmd);
     QString requestToNode(QString cmd);
 };
 
