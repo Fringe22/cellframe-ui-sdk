@@ -1,24 +1,22 @@
 #include "DapCommandList.h"
+#include <QProcess>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
-#include <QElapsedTimer>
 
 
 #ifdef Q_OS_UNIX
-// UNIX socket
+// UNIX-socket
 #include <QLocalSocket>
-#define SOCKET_PATH NODE_DIR_PATH "/var/run/node_cli"
-
 #else
-// WIN socket
+// WinSocket
 #include <winsock.h>
 #endif
 
 
-DapCommandList::DapCommandList()
-{
-}
+// Change CLI mode or JSON rpc
+#define HTTP_MODE true
+
 
 /// List all networks or list all chains in selected network
 QStringList DapCommandList::getListNetworks() {
@@ -313,9 +311,7 @@ QString DapCommandList::removeChainsOrGdb(const QVariant &args) {
 
 /// Send a response to the client
 QString DapCommandList::runCmd(const QVariant &args) {
-    qInfo() << "DapCommandList::runCmd";
-    qInfo() << "cli_path: " << CLI_PATH;
-    qInfo() << "tool_path: " << TOOLS_PATH;
+
     QStringList params = args.toStringList();
 
     QString modePath = params[2].toInt() > 0 ? CLI_PATH : TOOLS_PATH;
@@ -467,9 +463,9 @@ QString DapCommandList::getListMempool(const QString &net, const QString &wallet
 // Convert old 'cli-rpc' cmd to new 'json-rpc'
 QString convertCliToJson(const QString &cmd) {
 
-    QStringList cmdList = cmd.split(" ");
+    QStringList cmdStringList = cmd.split(" ");
 
-    QString cmdMethod = cmdList[1];
+    QString cmdMethod = cmdStringList[1];
     QString cmdID = "100"; // temp
 
     if(!cmdMethod.isEmpty()) {
@@ -483,9 +479,9 @@ QString convertCliToJson(const QString &cmd) {
 
         // params
         QString jsonParams = cmdMethod;
-        for(int i = 2 ; i < cmdList.size() ; i++ ) {
+        for(int i = 2 ; i < cmdStringList.size() ; i++ ) {
             jsonParams.append(";");
-            jsonParams.append(cmdList[i]);
+            jsonParams.append(cmdStringList[i]);
         }
         jsonArr.append(QJsonValue(jsonParams));
         jsonObj["params"] = jsonArr;
@@ -504,13 +500,11 @@ QString convertCliToJson(const QString &cmd) {
 }
 
 QString DapCommandList::requestToNodeJSON(QString cmd) {
-    qInfo() << "DapCommandList::requestToNodeJSON";
 
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
     QString jsonRequest = convertCliToJson(cmd);
 
     if(jsonRequest.isEmpty()) return "";
-    qInfo() << "Command: " << jsonRequest.simplified();
 
     // HTTP request
     QString answer;
@@ -520,15 +514,11 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
                           "Content-Length: " + QString::number(jsonRequest.length()) + "\r\n"
                                                                     "\r\n" + jsonRequest;
 
-    // Code execution timer - start
-    QElapsedTimer timer;
-    timer.start();
-
 #ifdef Q_OS_UNIX
     // Linux & Mac (unix-socket)
-    qInfo() << "Init unix-socket: " << SOCKET_PATH;
+    qDebug() << "Init unix-socket: " << socketPath;
     QLocalSocket socket;
-    socket.setServerName(SOCKET_PATH);
+    socket.setServerName(socketPath);
     socket.connectToServer();
 
     if (socket.waitForConnected()) {
@@ -551,7 +541,7 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     }
 #else
     // Windows (winsock)
-    qInfo() << "Init winsock";
+    qDebug() << "Init winsock on port: " << socketPort;
     WSADATA wsaData;
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
         qWarning() << "Can't init winsock";
@@ -567,7 +557,7 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     // set
     sockaddr_in serverAddress;
     serverAddress.sin_family = AF_INET;
-    serverAddress.sin_port = htons(12345);
+    serverAddress.sin_port = htons(socketPort);
     serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
     // connect
     if (connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
@@ -602,10 +592,6 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     WSACleanup();
 #endif
 
-    // Code execution timer - finish
-    qint64 elapsedTime = timer.nsecsElapsed(); // Получить длительность выполнения в наносекундах
-    qDebug() << "Nanoseconds (json): " << elapsedTime;
-
     // Get http body
     int bodyIndex = answer.indexOf("\r\n\r\n");
     if (bodyIndex != -1) {
@@ -627,9 +613,7 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     //int idValue = jsonObj["id"].toInt();
     QString resultValue = jsonObj["result"].toString();
 
-    qInfo() << "Result: " << resultValue.simplified();
-
-    qInfo() << "[CMD_PACK] COMMAND: " << cmd << " | RESULT: " << resultValue.simplified();;
+    qDebug() << "[CMD_PACK] COMMAND: " << cmd << " | RESULT: " << resultValue.simplified();;
 
     return resultValue;
 }

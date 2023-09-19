@@ -1,16 +1,16 @@
 #ifndef DAPCOMMANDLIST_H
 #define DAPCOMMANDLIST_H
 #include <QString>
-#include <QDebug>
-#include <QProcess>
-
-// change CLI or HTTP mode
-#define HTTP_MODE true
+#include <QVariant>
+#include "dapconfigreader.h"
 
 class DapCommandList
 {
 public:
-    DapCommandList();
+    static DapCommandList* getInstance() {
+        static DapCommandList instance;
+        return &instance;
+    }
 
     QStringList getListNetworks();
     QString addWallet(const QVariant &args);
@@ -44,6 +44,17 @@ public:
     void restartNode();
 
 private:
+    DapCommandList() {
+        DapConfigReader *config = new DapConfigReader();
+        socketPath = config->getItemString("conserver","listen_unix_socket_path","");
+        socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
+        delete config;
+    }
+    ~DapCommandList() {}
+
+    QString socketPath;
+    uint16_t socketPort;
+
     QString requestToNodeJSON(QString cmd);
     QString requestToNode(QString cmd);
 };
