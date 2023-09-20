@@ -20,14 +20,14 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
 
     qDebug() << "DapGetWalletTokenInfoCommand::respondToClient";
 
+    QString walletName = params[0];
+    QString net = params[1];
+
     QStringList token;
-    if(!(params[0].isEmpty() || params[0].isNull()
-         || params[1].isEmpty() || params[1].isNull()))
+    if(!(net.isEmpty() || net.isNull()
+         || walletName.isEmpty() || walletName.isNull()))
     {
-        QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(params[0]).arg(params[1]);
-        qInfo() << "command:" << command;
-        QString result = requestToNode(command);
-        qInfo() << "result:" << result.simplified();
+        QString result = cmdList->getWalletInfo(net, walletName);
 
         QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
 

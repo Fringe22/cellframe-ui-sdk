@@ -15,28 +15,10 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-
     qDebug() << "DapGetXchangeTokenPriceAverage::respondToClient";
 
-    QString net = params[0];
-    QString token1 = params[1];
-    QString token2 = params[2];
-    QString time_from = params[3];
-    QString time_to = params[4];
-
-    QString command;
-    if (time_from.isEmpty() && time_to.isEmpty())
-        command = QString("%1 srv_xchange token_pair -net %2 price average"
-                          " -token_from %3 -token_to %4")
-                .arg(m_sCliPath).arg(net).arg(token1).arg(token2);
-    else
-        command = QString("%1 srv_xchange token_pair -net %2 price average"
-                          " -token_from %3 -token_to %4 -time_from %5 -time_to %6")
-                .arg(m_sCliPath).arg(net).arg(token1).arg(token2)
-                .arg(time_from).arg(time_to);
-
-    qDebug() << "command:" << command;
-    QString result = requestToNode(command);
+    // get average rate
+    QString result = cmdList->getXchangeAverage(args);
 
     qDebug() << "result:" << result.simplified();
 
@@ -62,9 +44,9 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 //    qDebug() << "rate" << rate;
 
     QJsonObject resultObj;
-    resultObj.insert("token1",QJsonValue(token1));
-    resultObj.insert("token2",QJsonValue(token2));
-    resultObj.insert("network",QJsonValue(net));
+    resultObj.insert("token1",QJsonValue(params[1]));
+    resultObj.insert("token2",QJsonValue(params[2]));
+    resultObj.insert("network",QJsonValue(params[0]));
     resultObj.insert("rate",QJsonValue(rate));
 
     return resultObj;

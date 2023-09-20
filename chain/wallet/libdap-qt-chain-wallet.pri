@@ -36,6 +36,7 @@ HEADERS += \
     $$PWD/handlers/DapAbstractCommand.h \
     $$PWD/handlers/DapActivateClientCommand.h \
     $$PWD/handlers/DapAddWalletCommand.h \
+    $$PWD/handlers/DapCommandList.h \
     $$PWD/handlers/DapCreatePassForWallet.h \
     $$PWD/handlers/DapCertificateManagerCommands.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
@@ -123,6 +124,7 @@ SOURCES += \
     $$PWD/handlers/DapAbstractCommand.cpp \
     $$PWD/handlers/DapActivateClientCommand.cpp \
     $$PWD/handlers/DapAddWalletCommand.cpp \
+    $$PWD/handlers/DapCommandList.cpp \
     $$PWD/handlers/DapCreatePassForWallet.cpp \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \

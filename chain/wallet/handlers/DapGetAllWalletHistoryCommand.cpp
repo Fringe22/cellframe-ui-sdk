@@ -27,45 +27,19 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QSet<QString> hashSet;
 
-    QString command = QString("%1 net list").arg(m_sCliPath);
-
-    qInfo() << "command:" << command;
-    QString result = requestToNode(command);
-    qDebug() << "result:" << result.simplified();
-
-    QStringList netList;
-
-    if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
-    {
-        result.remove(' ');
-        result.remove('\r');
-        result.remove('\t');
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
-            netList = result.split('\n', QString::SkipEmptyParts);
-    }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
+    QStringList netList = cmdList->getListNetworks();
     for (const QString &net : qAsConst(netList))
     {
         QString walletAddr = "";
         if (!walletName.isEmpty())
         {
-            QString commndNetCommission = QString("%1 net -net %2 get fee ").arg(m_sCliPath).arg(net);
-            qInfo() << "command:" << commndNetCommission;
-            QString commndNetResult = requestToNode(commndNetCommission);
-            auto netInfo = parseNetCommissionInfo(commndNetResult);
+            auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
-            QString command = QString("%1 tx_history -net %2 -w %3").arg(m_sCliPath)
-                    .arg(net).arg(walletName);
-            qInfo() << "command:" << command;
-            QString result = requestToNode(command);
+            QString result = cmdList->getTXHistory(net, walletName);
 
             tempResult.append(result);
 
-// GET HISTORY
+            // GET HISTORY
             /// date            - date transaction
             /// date_to_secs    - time transaction
             /// tx_hash
@@ -116,7 +90,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                     QMap<typeHistoryData, HistoryData> dataTransaction;
 
-                    auto setData = [&txHeader, &dataTransaction, getStatus](){
+                    auto setData = [&txHeader, &dataTransaction, getStatus, this](){
 
                         // Using these keys, we set options for filling in the history
                         bool isStateLock = dataTransaction.contains(typeHistoryData::STATE_LOCK);
@@ -125,6 +99,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         bool isEmission = dataTransaction.contains(typeHistoryData::EMISSION);
                         bool isNullAddr = dataTransaction.contains(typeHistoryData::NULL_ADDR);
                         bool isBase = dataTransaction.contains(typeHistoryData::BASE);
+                        bool isServicePay = dataTransaction.contains(typeHistoryData::SOME_SERVICE_PAY);
 
                         if(isStateLock)
                         {
@@ -145,7 +120,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert("fee", dataTransaction[typeHistoryData::VALIDATOR].value);
                         }
 
-                        if(isEmission && isStateLock)
+                        if(isValidator && !isStateLock && !isEmission && !isNullAddr && !isBase && !isServicePay)
+                        {
+                            txHeader.insert("status", "Unknown");
+                        }
+                        else if(isEmission && isStateLock)
                         {
                             txHeader.insert("m_value", dataTransaction[typeHistoryData::EMISSION].value);
                             txHeader.insert("m_direction", dataTransaction[typeHistoryData::EMISSION].direction);
@@ -158,6 +137,14 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert("address", "emission");
                             txHeader.insert("token", dataTransaction[typeHistoryData::EMISSION].token);
                             txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::EMISSION].status));
+                        }
+
+                        if(isServicePay)
+                        {
+                            txHeader.insert("value", dataTransaction[typeHistoryData::SOME_SERVICE_PAY].value);
+                            txHeader.insert("address", TYPES_SERVICE_TRANSACTION[dataTransaction[typeHistoryData::SOME_SERVICE_PAY].address]);
+                            txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::SOME_SERVICE_PAY].status));
+                            txHeader.insert("direction", dataTransaction[typeHistoryData::SOME_SERVICE_PAY].direction);
                         }
 
                         if(!isBase && !isEmission && !isStateLock && isNullAddr)
@@ -263,7 +250,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                     {
                                         dataTransaction.insert(typeHistoryData::NET, data);
                                     }
- //                                   txHeader.insert("fee_net", match.captured(2));
                                 }
                                 else
                                 {
@@ -287,6 +273,19 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                     dataTransaction.insert(typeHistoryData::EMISSION, data);
                                 }
                             }
+                            else
+                            {
+                                for(const QString& key: TYPES_SERVICE_TRANSACTION.keys())
+                                {
+                                    if(match.captured(6) == key)
+                                    {
+                                        if(!dataTransaction.contains(typeHistoryData::SOME_SERVICE_PAY))
+                                        {
+                                            dataTransaction.insert(typeHistoryData::SOME_SERVICE_PAY, data);
+                                        }
+                                    }
+                                }
+                            }
                         }
                         if(i == size - 1)
                         {
@@ -299,7 +298,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
             if(walletAddr.isEmpty()) continue;
 
-// GET MEMPOOL
+            // GET MEMPOOL
 
             /// date            - date transaction
             /// date_to_secs    - time transaction
@@ -319,11 +318,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             /// token            - token type
             /// address
 
-
-            QString commandMempool = QString("%1 mempool_list -net %2 -w %3 -chain main ").arg(m_sCliPath)
-                    .arg(net).arg(walletName);
-
-            auto mempoolList = mempoolToActualData(requestToNode(commandMempool));
+            auto mempoolList = mempoolToActualData(cmdList->getListMempool(net, walletName));
             for(auto& trans: mempoolList){
                 if(hashSet.contains(trans.hash))
                 {
@@ -393,6 +388,17 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         {
                             txHeader.insert("fee_token", item[TOKEN]);
                         }
+                    }
+                    // for service pay
+                    else if(item.contains(SUBTYPE) && TYPES_SERVICE_TRANSACTION.keys().contains(item[SUBTYPE]))
+                    {
+                        txHeader.insert("address", TYPES_SERVICE_TRANSACTION[item[SUBTYPE]]);
+                        txHeader.insert("value", getNormalValue(item[VALUE]));
+                        if(item.contains(TOKEN))
+                        {
+                            txHeader.insert("token", item[TOKEN]);
+                        }
+                        isSetValue = true;
                     }
                     // Network commission
                     else if(netInfo.address == itemAddress){
@@ -604,5 +610,5 @@ QString DapGetAllWalletHistoryCommand::getNormalValue(const QString& val)
 }
 
 DapGetAllWalletHistoryCommand::HistoryData::HistoryData(const QString& status, const QString& value, const QString& token, const QString& direction, const QString& address)
-: status(status), value(value), token(token), direction(direction), address(address)
+    : status(status), value(value), token(token), direction(direction), address(address)
 {}
