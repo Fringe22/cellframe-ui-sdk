@@ -32,7 +32,6 @@ QStringList DapCommandList::getListNetworks() {
         result.remove(' ');
         result.remove("\r");
         result.remove("\n");
-        result.remove("Networks:");
         if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
         {
             listNetworks = result.split("\t", QString::SkipEmptyParts);
@@ -84,7 +83,6 @@ QString DapCommandList::getFee(const QString &net) {
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Orders list
 QString DapCommandList::getListOrders(const QString &net) {
 
@@ -93,7 +91,6 @@ QString DapCommandList::getListOrders(const QString &net) {
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Ledger information
 QString DapCommandList::getListTokens(const QString &net) {
 
@@ -208,7 +205,6 @@ QString DapCommandList::getXchangeHistory(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Возвращает пустую строку
 /// List of exchange transactions
 QString DapCommandList::getXchangeList(const QVariant &args) {
 
@@ -230,7 +226,6 @@ QString DapCommandList::getXchangeList(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Proc mempool entrie with specified hash for selected chain network
 QString DapCommandList::mempoolProcess(const QVariant &args) {
 
@@ -347,7 +342,6 @@ QString DapCommandList::tokenDecl(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Token emission
 QString DapCommandList::tokenEmission(const QVariant &args) {
 
@@ -391,7 +385,6 @@ QString DapCommandList::walletActivateOrDeactivate(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
 QString DapCommandList::xchangeOrderCreate(const QVariant &args) {
 
@@ -417,7 +410,6 @@ QString DapCommandList::xchangeOrderCreate(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
 QString DapCommandList::xchangeOrderPurchase(const QVariant &args) {
 
@@ -433,7 +425,6 @@ QString DapCommandList::xchangeOrderPurchase(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Remove order with specified order hash in specified net name
 QString DapCommandList::xchangeOrderRemove(const QVariant &args) {
 
@@ -516,7 +507,7 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
 
 #ifdef Q_OS_UNIX
     // Linux & Mac (unix-socket)
-    qDebug() << "Init unix-socket: " << socketPath;
+    //qDebug() << "Init unix-socket: " << socketPath;
     QLocalSocket socket;
     socket.setServerName(socketPath);
     socket.connectToServer();
@@ -541,7 +532,7 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     }
 #else
     // Windows (winsock)
-    qDebug() << "Init winsock on port: " << socketPort;
+    //qDebug() << "Init winsock on port: " << socketPort;
     WSADATA wsaData;
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
         qWarning() << "Can't init winsock";
@@ -613,7 +604,7 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     //int idValue = jsonObj["id"].toInt();
     QString resultValue = jsonObj["result"].toString();
 
-    qDebug() << "[CMD_PACK] COMMAND: " << cmd << " | RESULT: " << resultValue.simplified();;
+    //qDebug() << "[CMD_PACK] COMMAND: " << cmd << " | RESULT: " << resultValue.simplified();;
 
     return resultValue;
 }
