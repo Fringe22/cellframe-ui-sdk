@@ -54,10 +54,10 @@ QString DapCommandList::addWallet(const QVariant &args) {
                        .arg(params[1]); // sign
 
     if (!params[2].isEmpty())
-        command += " -restore "+params[2];
+        command += " -restore " + params[2];
 
     if(!params[3].isEmpty())
-        command += " -password "+params[3];
+        command += " -password " + params[3];
 
     return requestToNode(command);
 }
@@ -507,7 +507,6 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
 
 #ifdef Q_OS_UNIX
     // Linux & Mac (unix-socket)
-    //qDebug() << "Init unix-socket: " << socketPath;
     QLocalSocket socket;
     socket.setServerName(socketPath);
     socket.connectToServer();
@@ -532,7 +531,6 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     }
 #else
     // Windows (winsock)
-    //qDebug() << "Init winsock on port: " << socketPort;
     WSADATA wsaData;
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
         qWarning() << "Can't init winsock";
@@ -600,10 +598,9 @@ QString DapCommandList::requestToNodeJSON(QString cmd) {
     }
     QJsonObject jsonObj = jsonDoc.object();
 
-    //int typeValue = jsonObj["type"].toInt();
-    //int idValue = jsonObj["id"].toInt();
     QString resultValue = jsonObj["result"].toString();
 
+    // for debug json-rpc in the future
     //qDebug() << "[CMD_PACK] COMMAND: " << cmd << " | RESULT: " << resultValue.simplified();;
 
     return resultValue;
@@ -617,12 +614,9 @@ QString DapCommandList::requestToNode(QString cmd) {
     // cli or tool mode
     QProcess process;
     process.start(cmd);
-    qInfo() << "command:" << cmd;
 
     if(process.waitForFinished(10000)) {
         auto result = QString::fromLatin1(process.readAll());
-        qInfo() << "result:" << result.simplified();
-
         return result;
     } else {
         qWarning() << QString("Timeout request: %1").arg(cmd);
