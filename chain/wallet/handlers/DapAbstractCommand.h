@@ -30,7 +30,7 @@ protected:
     QString m_sCliPath;
 
     /// Ptr to commandList class
-    DapCommandList* cmdList;
+    DapCommandList * cmdList;
 
     /// Overloaded constructor.
     /// @param asServiceName Service name.
