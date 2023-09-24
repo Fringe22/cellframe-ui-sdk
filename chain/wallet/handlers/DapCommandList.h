@@ -16,7 +16,8 @@ public:
     QString getFee(const QString &net);
     QString getListOrders(const QString &net);
     QString getListTokens(const QString &net);
-    QString getListWallets();
+    QString getRequestListWallets();
+    QStringList getListWallets();
     QString getNetworkState(const QString &net);
     QString getWalletInfo(const QString &net, const QString &wallet);
     QString getTXHistory(const QString &net, const QString &wallet);

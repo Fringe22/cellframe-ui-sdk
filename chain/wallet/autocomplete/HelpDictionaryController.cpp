@@ -1,5 +1,9 @@
 #include "HelpDictionaryController.h"
-#include "qdebug.h"
+#include <QDebug>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QSet>
 
 HelpDictionaryController::HelpDictionaryController()
     :m_treeDictionary(new TreeDictionaryBase)
@@ -22,7 +26,6 @@ bool HelpDictionaryController::isDictionary()
 
 QStringList HelpDictionaryController::getHelpList(const QString& text, int cursorPosition)
 {
-
     return getListVariants(text);
 }
 
@@ -30,6 +33,10 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
 {
     QStringList resultList;
     QStringList list = text.split(' ');
+    if(!m_treeDictionary->isTree())
+    {
+        return {};
+    }
     TreeNode* resultNode = m_treeDictionary->getTree();
 
     int size = list.size();
@@ -38,20 +45,24 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
     QMap<QString, int> *mainOrList = nullptr;
     QStringList currentList;
 
+    QString wallet;
+    QString network;
+
     auto addToCurrListAndFilterVariants = [&currentList, &variants](const QString& name)
     {
         currentList.append(name);
         int size = variants.size();
         for(int index = size - 1; index >= 0; --index)
         {
-            if(!variants[index]->contains(name))
+            auto& var = variants[index];
+            if(!var->contains(name))
             {
                 variants.remove(index);
             }
         }
     };
 
-    auto updateResulNode = [&currentList, &resultNode]()
+    auto updateResulNode = [&currentList, &resultNode, this]()
     {
         QString mainName;
         for(const QString& name: currentList)
@@ -66,11 +77,17 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
             }
         }
 
-        for(int step = 0; step < 4; step++)
+        if(!m_treeDictionary)
+        {
+            return;
+        }
+
+        TreeNode* minNode = m_treeDictionary->getTree();
+        while(resultNode->previousNode != minNode)
         {
             resultNode = resultNode->previousNode;
 
-            if(!resultNode->variantList.isEmpty() && resultNode->name == mainName)
+            if((!resultNode->variantList.isEmpty() && resultNode->name == mainName))
             {
                 return;
             }
@@ -94,6 +111,18 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
 
         if(i < maxIndex)
         {
+            if(i > 1)
+            {
+                if(list[i - 1] == "-w")
+                {
+                    wallet = list[i];
+                }
+                else if(list[i - 1] == "-net")
+                {
+                    network = list[i];
+                }
+            }
+
             if(resultNode->children.contains(list[i]))
             {
                 resultNode = resultNode->children[list[i]];
@@ -121,6 +150,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
         }
         else if(i == maxIndex)
         {
+            bool isFilter = true;
             if (list[i].isEmpty())
             {
                 int testIndex = i - 1;
@@ -147,10 +177,24 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
             }
             else if(!resultNode->data.isEmpty())
             {
-                resultList.append(resultNode->data);
+                isFilter = false;
+                QStringList tmpList;
+                tmpList.append(getListParamrtrs(wallet, network, resultNode->data));
+                if(tmpList.isEmpty())
+                {
+                    qDebug()<< "problems with parameter data";
+                    return {};
+                }
+                for(const QString& item: tmpList)
+                {
+                    if(item.contains(list[i]))
+                    {
+                        resultList.append(item);
+                    }
+                }
             }
 
-            if(!variants.isEmpty())
+            if(!variants.isEmpty() && isFilter)
             {
                 for(int index = resultList.size() - 1 ; index >= 0; index--)
                 {
@@ -172,21 +216,21 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                         resultList.removeAt(index);
                     }
                 }
-            } 
+            }
 
-            for(const auto& item: list)
+            for(const auto& item: qAsConst(list))
             {
                 if(resultList.contains(item))
                 {
                     resultList.removeOne(item);
                 }
 
-                if(mainOrList && mainOrList->contains(item))
+                if(mainOrList && !mainOrList->isEmpty() && mainOrList->contains(item))
                 {
                     int number = mainOrList->value(item);
                     for(const QString& key: mainOrList->keys())
                     {
-                        if(key == item)
+                        if(key == item || key.isEmpty())
                         {
                             continue;
                         }
@@ -225,4 +269,209 @@ bool HelpDictionaryController::isHasCorrList(const QStringList& currentList, con
         }
     }
     return true;
+}
+
+void HelpDictionaryController::setData(const QJsonObject &jData)
+{
+    if(jData.isEmpty())
+    {
+        return;
+    }
+
+    auto arrayToStringList = [](const QJsonArray& list) -> QStringList
+    {
+        QStringList result;
+        for(const auto& str: list)
+        {
+            result.append(str.toString());
+        }
+        return result;
+    };
+
+    if(jData.contains("wallets"))
+    {
+        m_wallets = arrayToStringList(jData["wallets"].toArray());
+    }
+    if(jData.contains("networks"))
+    {
+        m_networks = arrayToStringList(jData["networks"].toArray());
+    }
+    if(jData.contains("pubCertName"))
+    {
+        m_pubCertName = arrayToStringList(jData["pubCertName"].toArray());
+    }
+    if(jData.contains("privCertName"))
+    {
+        m_privCertName = arrayToStringList(jData["privCertName"].toArray());
+    }
+
+    auto jsonToMapStrL = [&arrayToStringList](const QJsonArray& list) -> QMap<QString, QStringList>
+    {
+        QMap<QString, QStringList> result;
+        for(const QJsonValue& item: list)
+        {
+            QJsonObject tmpItem = item.toObject();
+            QString key = tmpItem["key"].toString();
+            QStringList data = arrayToStringList(tmpItem["data"].toArray());
+            result.insert(key, data);
+        }
+        return result;
+    };
+
+    if(jData.contains("chains"))
+    {
+        m_chains = jsonToMapStrL(jData["chains"].toArray());
+    }
+
+    if(jData.contains("mempoolTokensTicker"))
+    {
+        m_mempoolTokensTicker = jsonToMapStrL(jData["mempoolTokensTicker"].toArray());
+    }
+
+    auto jsonToTokenStruct = [&arrayToStringList](const QJsonArray& list) -> QMap<QPair<QString, QString>, QStringList>
+    {
+        QMap<QPair<QString, QString>, QStringList> result;
+        for(const auto& item: list)
+        {
+            QJsonObject tmpItem = item.toObject();
+            QPair<QString, QString> key(tmpItem["wallet"].toString(), tmpItem["network"].toString());
+            QStringList data = arrayToStringList(tmpItem["data"].toArray());
+            result.insert(key, data);
+        }
+        return result;
+    };
+
+    if(jData.contains("tokensTicker"))
+    {
+        m_tokensTicker = jsonToTokenStruct(jData["tokensTicker"].toArray());
+    }
+}
+
+QStringList HelpDictionaryController::getListParamrtrs(const QString& wallet, const QString& net, const QStringList& curData)
+{
+    if(curData.size() == 1)
+    {
+        QSet<QString> result;
+        auto addToResult = [&result](const QStringList& list)
+        {
+            for(const QString& item: list)
+            {
+                result.insert(item);
+            }
+        };
+        const QString& data = curData[0];
+        if(data == "<priv_cert_name>")
+        {
+            return m_privCertName;
+        }
+        else if(data == "<pub_cert_name>")
+        {
+            return m_pubCertName;
+        }
+        else if(data == "<net_name>" || data == "<chain_net_name>")
+        {
+            return m_networks;
+        }
+        else if(data == "<wallet_name>")
+        {
+            return m_wallets;
+        }
+        else if(data == "<token_ticker>")
+        {
+            if(wallet.isEmpty() && net.isEmpty())
+            {
+                for(const QStringList& tickers: m_tokensTicker)
+                {
+                    addToResult(tickers);
+                }
+            }
+            else if(!wallet.isEmpty() && net.isEmpty())
+            {
+                for(const QString& item: m_networks)
+                {
+                    QPair<QString,QString> key({wallet, item});
+                    if(m_tokensTicker.contains(key))
+                    {
+                        addToResult(m_tokensTicker[key]);
+                    }
+                }
+            }
+            else if(wallet.isEmpty() && !net.isEmpty())
+            {
+                for(const QString& item: m_wallets)
+                {
+                    QPair<QString,QString> key({item, net});
+                    if(m_tokensTicker.contains(key))
+                    {
+                        addToResult(m_tokensTicker[key]);
+                    }
+                }
+            }
+            else
+            {
+                QPair<QString,QString> key({wallet, net});
+                if(m_tokensTicker.contains(key))
+                {
+                    addToResult(m_tokensTicker[key]);
+                }
+            }
+            return result.values();
+        }
+        else if(data == "<mempool_token_ticker>")
+        {
+            if(net.isEmpty())
+            {
+                for(const QStringList& item: m_mempoolTokensTicker)
+                {
+                    if(!item.isEmpty())
+                    {
+                        addToResult(item);
+                    }
+                }
+            }
+            else
+            {
+                if(m_mempoolTokensTicker.contains(net))
+                {
+                    if(!m_mempoolTokensTicker[net].isEmpty())
+                    {
+                        addToResult(m_mempoolTokensTicker[net]);
+                    }
+                }
+            }
+            return result.values();
+        }
+        else if(data == "<chain_name>")
+        {
+            if(net.isEmpty())
+            {
+                for(const QStringList& item: m_chains)
+                {
+                    if(!item.isEmpty())
+                    {
+                        addToResult(item);
+                    }
+                }
+            }
+            else
+            {
+                if(m_chains.contains(net))
+                {
+                    if(!m_chains[net].isEmpty())
+                    {
+                        addToResult(m_chains[net]);
+                    }
+                }
+            }
+            return result.values();
+        }
+        else
+        {
+            return QStringList(curData);
+        }
+    }
+    else
+    {
+        return curData;
+    }
 }

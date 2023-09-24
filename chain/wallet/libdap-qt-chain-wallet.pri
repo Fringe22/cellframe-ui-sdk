@@ -56,7 +56,6 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
-    $$PWD/handlers/DapGetWordBook.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
     $$PWD/handlers/DapGetXchangeTokenPair.h \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
@@ -83,7 +82,6 @@ HEADERS += \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/autocomplete/TreeDictionaryBase.h \
-    $$PWD/handlers/WordsBookManager/WordsBook.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -144,7 +142,6 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
-    $$PWD/handlers/DapGetWordBook.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \
     $$PWD/handlers/DapGetXchangeTokenPair.cpp \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \
@@ -171,7 +168,6 @@ SOURCES += \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
-    $$PWD/handlers/WordsBookManager/WordsBook.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \

@@ -30,9 +30,15 @@ class HelpDictionaryServiceController : public QObject
 public:
     explicit HelpDictionaryServiceController(QString cliPath, QObject *parent = nullptr);
     ~HelpDictionaryServiceController();
+
     QJsonDocument getJsonDictionary();
     QJsonDocument getNewJsonDictionary();
+
+    void setNodeVersion(const QString& version);
+    const QString& getNodeVersion() {return m_nodeVersion;}
 private:
+    void tryTestVersions();
+
     bool newDictionary();
     void onInit();
     TreeNode* creatDictionary();
@@ -52,7 +58,8 @@ private:
     QString m_sCliPath;
 
     TreeDictionaryBase* m_treeDictionary = nullptr;
-    QString m_verNode = "";
+    QString m_nodeVersion = "";
+    QString m_nodeVersionFromFile = "";
 
 private: //const property
     const QString CMD_HELP = "help";

@@ -4,6 +4,7 @@
 #include <QStack>
 #include <QHash>
 #include <QJsonArray>
+#include "../handlers/DapCommandList.h"
 
 HelpDictionaryServiceController::HelpDictionaryServiceController(QString cliPath, QObject *parent)
     : QObject{parent}
@@ -16,6 +17,20 @@ HelpDictionaryServiceController::HelpDictionaryServiceController(QString cliPath
 HelpDictionaryServiceController::~HelpDictionaryServiceController()
 {
     delete m_treeDictionary;
+}
+
+void HelpDictionaryServiceController::setNodeVersion(const QString& version)
+{
+    m_nodeVersion = version;
+    tryTestVersions();
+}
+
+void HelpDictionaryServiceController::tryTestVersions()
+{
+    if(!m_nodeVersion.isEmpty() && m_nodeVersion != m_nodeVersionFromFile)
+    {
+        newDictionary();
+    }
 }
 
 QJsonDocument HelpDictionaryServiceController::getJsonDictionary()
@@ -38,6 +53,11 @@ QJsonDocument HelpDictionaryServiceController::getJsonDictionary()
 
 bool HelpDictionaryServiceController::newDictionary()
 {
+    if(m_nodeVersion.isEmpty())
+    {
+        return false;
+    }
+
     if(auto* node = creatDictionary())
     {
         m_treeDictionary->setTree(node);
@@ -45,6 +65,7 @@ bool HelpDictionaryServiceController::newDictionary()
         {
             qWarning() << "Dictionory is not saved";
         }
+        m_nodeVersionFromFile = m_nodeVersion;
         return true;
     }
     else
@@ -62,20 +83,27 @@ QJsonDocument HelpDictionaryServiceController::getNewJsonDictionary()
 void HelpDictionaryServiceController::onInit()
 {
     // TODO: For tests, if you need to forcibly get a new tree
-    // newDictionary();
+    //newDictionary();
     if(!m_treeDictionary->isTree())
     {
         if(!loadDictionary())
         {
             newDictionary();
         }
+        else
+        {
+            m_nodeVersion = m_nodeVersionFromFile;
+        }
     }
 }
 
 bool HelpDictionaryServiceController::saveDictionary()
 {
+    QJsonObject resultObject;
     QJsonObject treeJson = m_treeDictionary->getJSONTree();
-    QJsonDocument jsonDocument(treeJson);
+    resultObject["data"] = std::move(treeJson);
+    resultObject["version"] = m_nodeVersion;
+    QJsonDocument jsonDocument(resultObject);
     QFile file(FILE_NAME);
     if (!file.open(QIODevice::WriteOnly))
     {
@@ -108,8 +136,13 @@ bool HelpDictionaryServiceController::loadDictionary()
         qDebug() << "A JSON document is not an object";
         return false;
     }
-
-    m_treeDictionary->dictionaryFromJSON(jsonDocument.object());
+    QJsonObject resultObject = jsonDocument.object();
+    if(!resultObject.contains("data") || !resultObject.contains("version"))
+    {
+        qWarning() << "Data is broken";
+    }
+    m_nodeVersionFromFile = resultObject["version"].toString();
+    m_treeDictionary->dictionaryFromJSON(resultObject["data"].toObject());
     return true;
 }
 
@@ -178,7 +211,7 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
     {
         TreeNode commandNode;
         //TODO: if you need to check the output of a specific command
-        //key = "mempool";
+        //key = "global_db";
 
         QStringList list = rawData[key].split(QString("\n"));
 
@@ -270,11 +303,20 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
             TreeNode* lastMainNode = tmpLastNode;
             QStringList listParam;
 
+            auto appendToMainLineList = [&mainLineList](const QString& str)
+            {
+                QString tmpStr = str.trimmed();
+                if(!tmpStr.isEmpty())
+                {
+                    mainLineList.append(tmpStr);
+                }
+            };
+
             zeroLayerNode++;
             for(auto& item: mainMondatoryParam)
             {
                 addToNode({item.paramName, item.node}, zeroLayerNode);
-                mainLineList.append(item.paramName);
+                appendToMainLineList(item.paramName);
             }
 
             for(int u = unnecessExpress.size() - 1; u >= 0 ; --u)
@@ -287,7 +329,7 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
                     addToNode({item.paramName,item.node}, layer, true);
                     if(layer == zeroLayerNode)
                     {
-                        mainLineList.append(item.paramName);
+                        appendToMainLineList(item.paramName);
                     }
                 }
             }
@@ -352,6 +394,15 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
                         mainLineList.append(item.paramName);
                     }
                 }
+            }
+            TreeNode* tmpMain = lastMainNode;
+            while(tmpMain->name != key)
+            {
+                tmpMain = tmpMain->previousNode;
+            }
+            if(tmpMain != lastMainNode)
+            {
+                tmpMain->variantList.append(mainLineList);
             }
             lastMainNode->variantList.append(std::move(mainLineList));
         }
