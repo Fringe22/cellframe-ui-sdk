@@ -2,6 +2,14 @@
 #include <QJsonObject>
 #include <QJsonArray>
 
+TreeNode::~TreeNode()
+{
+    for(TreeNode* item: qAsConst(children))
+    {
+        delete item;
+    }
+}
+
 TreeDictionaryBase::TreeDictionaryBase()
 {}
 

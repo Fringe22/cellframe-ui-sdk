@@ -88,8 +88,6 @@ HEADERS += \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/autocomplete/TreeDictionaryBase.h \
-    $$PWD/handlers/WordsBookManager/WordsBook.h \
-    $$PWD/handlers/DapGetWordBook.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -181,8 +179,6 @@ SOURCES += \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
-    $$PWD/handlers/WordsBookManager/WordsBook.cpp \
-    $$PWD/handlers/DapGetWordBook.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \

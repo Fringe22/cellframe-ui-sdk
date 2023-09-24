@@ -8,6 +8,16 @@
 #include <QStringList>
 #include <QVector>
 
+/// The structure of the tree node.
+/// children - Branching is carried out. here are the main parameters.
+/// data - data for the specified parameter.
+/// variantList - the branches of variants are recorded.
+///  To filter out the data in the list.
+/// orList - to filter out the list of parameters that should not be together.
+/// optionalLast - parameters that are not required to execute the command.
+/// previousNode - is the address of the previous note for maneuvering through the list.
+///  Creates a bidirectional graph.
+/// name - the name of the node to clarify the position.
 struct TreeNode
 {
     QString name = "";
@@ -17,6 +27,8 @@ struct TreeNode
     QStringList optionalList;
     QStringList data;
     QVector<QStringList> variantList;
+
+    ~TreeNode();
 };
 
 class TreeDictionaryBase
