@@ -19,10 +19,13 @@ HelpDictionaryServiceController::~HelpDictionaryServiceController()
     delete m_treeDictionary;
 }
 
-void HelpDictionaryServiceController::setNodeVersion(const QString& version)
+void HelpDictionaryServiceController::setNodeVersion(const QString& version, bool isUpdate)
 {
     m_nodeVersion = version;
-    tryTestVersions();
+    if(isUpdate)
+    {
+        tryTestVersions();
+    }
 }
 
 void HelpDictionaryServiceController::tryTestVersions()

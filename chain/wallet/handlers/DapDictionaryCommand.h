@@ -48,6 +48,7 @@ private:
     void updateChains();
 
     void updateData();
+    void updateVersionNode(bool isUpdate = true);
 private:
     HelpDictionaryServiceController* m_dictionary = nullptr;
 

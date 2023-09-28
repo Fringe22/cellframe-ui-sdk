@@ -34,7 +34,7 @@ public:
     QJsonDocument getJsonDictionary();
     QJsonDocument getNewJsonDictionary();
 
-    void setNodeVersion(const QString& version);
+    void setNodeVersion(const QString& version, bool isUpdate = true);
     const QString& getNodeVersion() {return m_nodeVersion;}
 private:
     void tryTestVersions();
