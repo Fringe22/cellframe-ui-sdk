@@ -6,12 +6,17 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     : DapAbstractCommand{asServiceName, parent, asCliPath}
     , m_dictionary(new HelpDictionaryServiceController(asCliPath))
 {
-    QString version = cmdList->getVersion();
-    if(!version.isEmpty())
-    {
-        m_dictionary->setNodeVersion(std::move(version));
-    }
+    updateVersionNode();
     updateData();
+}
+
+void DapDictionaryCommand::updateVersionNode(bool isUpdate)
+{
+    QString version = cmdList->getVersion();
+    if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
+    {
+        m_dictionary->setNodeVersion(std::move(version), isUpdate);
+    }
 }
 
 void DapDictionaryCommand::updateData()
@@ -57,6 +62,7 @@ QVariant DapDictionaryCommand::respondToClient(const QVariant &args)
 
     if(params[0] == "getNewDictionary")
     {
+        updateVersionNode(false);
         result = getJsonWithHeader("dictionary", m_dictionary->getNewJsonDictionary(), m_dictionary->getNodeVersion());
     }
     else if (params[0] == "getDictionary")

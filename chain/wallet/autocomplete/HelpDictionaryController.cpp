@@ -140,11 +140,17 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                 addToCurrListAndFilterVariants(resultNode->name);
                 continue;
             }
-            else if(resultNode->data.isEmpty() && resultNode->children.isEmpty())
+            else if(resultNode->data.isEmpty() && resultNode->children.isEmpty()
+                       && resultNode->previousNode != m_treeDictionary->getTree())
             {
                 updateResulNode();
                 resultNode = resultNode->children[list[i]];
                 addToCurrListAndFilterVariants(resultNode->name);
+                continue;
+            }
+            else if(resultNode->data.isEmpty() && resultNode->children.isEmpty()
+                       && resultNode->previousNode == m_treeDictionary->getTree())
+            {
                 continue;
             }
         }
@@ -192,6 +198,11 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                         resultList.append(item);
                     }
                 }
+            }
+            else if(resultNode->name == "help" && list.size() == 2)
+            {
+                isFilter = false;
+                resultList.append(resultNode->previousNode->children.keys());
             }
 
             if(!variants.isEmpty() && isFilter)
