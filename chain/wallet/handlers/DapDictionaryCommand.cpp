@@ -67,6 +67,7 @@ QVariant DapDictionaryCommand::respondToClient(const QVariant &args)
     }
     else if (params[0] == "getDictionary")
     {
+        updateVersionNode(false);
         result = getJsonWithHeader("dictionary", m_dictionary->getJsonDictionary(), m_dictionary->getNodeVersion());
     }
     else if(params[0] == "getData")
