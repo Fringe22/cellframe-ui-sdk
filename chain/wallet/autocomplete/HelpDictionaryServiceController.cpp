@@ -240,12 +240,12 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
             auto addToNode = [&tmpLastNode, &currLayerNode]
                 (QPair<QString, TreeNode*> itemNode, int layer, bool toOptional = false, int curVariantCount = 0)
             {
-                itemNode.second->name = itemNode.first;
+                itemNode.second->name = itemNode.first.trimmed();
                 TreeNode *parentNode = nullptr;
                 if(currLayerNode == layer)
                 {
                     itemNode.second->previousNode = tmpLastNode->previousNode;
-                    tmpLastNode->previousNode->children.insert(itemNode.first, itemNode.second);
+                    tmpLastNode->previousNode->children.insert(itemNode.first.trimmed(), itemNode.second);
                     parentNode = tmpLastNode->previousNode;
                     tmpLastNode = itemNode.second;
                 }
@@ -253,7 +253,7 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
                 {
                     currLayerNode = layer;
                     itemNode.second->previousNode = tmpLastNode;
-                    tmpLastNode->children.insert(itemNode.first, itemNode.second);
+                    tmpLastNode->children.insert(itemNode.first.trimmed(), itemNode.second);
                     parentNode = tmpLastNode;
                     tmpLastNode = itemNode.second;
                 }
@@ -274,7 +274,7 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
                         }
                     }
                     itemNode.second->previousNode = tmpLastNode->previousNode;
-                    tmpLastNode->previousNode->children.insert(itemNode.first, itemNode.second);
+                    tmpLastNode->previousNode->children.insert(itemNode.first.trimmed(), itemNode.second);
                     parentNode = tmpLastNode->previousNode;
                     tmpLastNode = itemNode.second;
                 }
