@@ -39,7 +39,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QString res = cmdList->getListWallets();
+    QString res = cmdList->getRequestListWallets();
     res.remove("\r");
 
     // check status wallet
@@ -76,9 +76,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
             //Name:
     #ifdef Q_OS_WIN
-            QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
+            QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
     #else
-            QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
+            QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
     #endif
             QRegularExpressionMatch match = regex.match(result_tokens);
             if (!match.hasMatch())
