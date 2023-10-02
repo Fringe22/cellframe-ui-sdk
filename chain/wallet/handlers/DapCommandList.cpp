@@ -1,10 +1,24 @@
 #include "DapCommandList.h"
 #include <QRegExp>
 #include <QRegularExpression>
+#include <QProcess>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
 
-DapCommandList::DapCommandList()
-{
-}
+
+#ifdef Q_OS_UNIX
+// UNIX-socket
+#include <QLocalSocket>
+#else
+// WinSocket
+#include <winsock.h>
+#endif
+
+
+// Change CLI mode or JSON rpc
+#define HTTP_MODE true
+
 
 /// List all networks or list all chains in selected network
 QStringList DapCommandList::getListNetworks() {
@@ -20,7 +34,6 @@ QStringList DapCommandList::getListNetworks() {
         result.remove(' ');
         result.remove("\r");
         result.remove("\n");
-        result.remove("Networks:");
         if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
         {
             listNetworks = result.split("\t", QString::SkipEmptyParts);
@@ -43,10 +56,10 @@ QString DapCommandList::addWallet(const QVariant &args) {
                        .arg(params[1]); // sign
 
     if (!params[2].isEmpty())
-        command += " -restore "+params[2];
+        command += " -restore " + params[2];
 
     if(!params[3].isEmpty())
-        command += " -password "+params[3];
+        command += " -password " + params[3];
 
     return requestToNode(command);
 }
@@ -72,7 +85,6 @@ QString DapCommandList::getFee(const QString &net) {
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Orders list
 QString DapCommandList::getListOrders(const QString &net) {
 
@@ -81,7 +93,6 @@ QString DapCommandList::getListOrders(const QString &net) {
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Ledger information
 QString DapCommandList::getListTokens(const QString &net) {
 
@@ -172,7 +183,7 @@ QString DapCommandList::getXchangeOrdersList(const QString &net) {
 QString DapCommandList::getXchangeTokenPairsList(const QString &net) {
 
     auto command = QString("%1 srv_xchange token_pair -net %2 list all")
-                  .arg(CLI_PATH).arg(net);
+                       .arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
 }
@@ -217,7 +228,6 @@ QString DapCommandList::getXchangeHistory(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Возвращает пустую строку
 /// List of exchange transactions
 QString DapCommandList::getXchangeList(const QVariant &args) {
 
@@ -239,7 +249,6 @@ QString DapCommandList::getXchangeList(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Proc mempool entrie with specified hash for selected chain network
 QString DapCommandList::mempoolProcess(const QVariant &args) {
 
@@ -327,7 +336,7 @@ QString DapCommandList::runCmd(const QVariant &args) {
 
     QString command = QString("%1 %2").arg(modePath).arg(params[0]);
 
-    QString result = requestToNode(command);
+    QString result = requestToNodeJSON(command);
 
     if(params[1] == "isConsole")
     {
@@ -356,7 +365,6 @@ QString DapCommandList::tokenDecl(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Token emission
 QString DapCommandList::tokenEmission(const QVariant &args) {
 
@@ -417,7 +425,6 @@ QString DapCommandList::walletActivateOrDeactivate(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
 QString DapCommandList::xchangeOrderCreate(const QVariant &args) {
 
@@ -443,7 +450,6 @@ QString DapCommandList::xchangeOrderCreate(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
 QString DapCommandList::xchangeOrderPurchase(const QVariant &args) {
 
@@ -459,7 +465,6 @@ QString DapCommandList::xchangeOrderPurchase(const QVariant &args) {
     return requestToNode(command);
 }
 
-// Не проверено
 /// Remove order with specified order hash in specified net name
 QString DapCommandList::xchangeOrderRemove(const QVariant &args) {
 
@@ -486,17 +491,176 @@ QString DapCommandList::getListMempool(const QString &net, const QString &wallet
     return requestToNode(command);
 }
 
+// Convert old 'cli-rpc' cmd to new 'json-rpc'
+QString convertCliToJson(const QString &cmd) {
+
+    QStringList cmdStringList = cmd.split(" ");
+
+    QString cmdMethod = cmdStringList[1];
+    QString cmdID = "100"; // temp
+
+    if(!cmdMethod.isEmpty()) {
+
+        QJsonObject jsonObj;
+        QJsonArray jsonArr;
+        QString jsonRequest;
+
+        // method
+        jsonObj["method"] = cmdMethod;
+
+        // params
+        QString jsonParams = cmdMethod;
+        for(int i = 2 ; i < cmdStringList.size() ; i++ ) {
+            jsonParams.append(";");
+            jsonParams.append(cmdStringList[i]);
+        }
+        jsonArr.append(QJsonValue(jsonParams));
+        jsonObj["params"] = jsonArr;
+
+        // id
+        jsonObj["id"] = cmdID;
+
+        QJsonDocument jsonDoc(jsonObj);
+        jsonRequest = QString::fromUtf8(jsonDoc.toJson());
+
+        return jsonRequest;
+    } else {
+        qWarning() << "Unknown command: " << cmd;
+        return "";
+    }
+}
+
+QString DapCommandList::requestToNodeJSON(QString cmd) {
+
+    // Convert old 'cli-rpc' cmd to new 'json-rpc'
+    QString jsonRequest = convertCliToJson(cmd);
+
+    if(jsonRequest.isEmpty()) return "";
+
+    // HTTP request
+    QString answer;
+    QString httpRequest = "POST http://localhost/connect HTTP/1.1\r\n"
+                          "Host: localhost\r\n"
+                          "Content-Type: application/json\r\n"
+                          "Content-Length: " + QString::number(jsonRequest.length()) + "\r\n"
+                                                                    "\r\n" + jsonRequest;
+
+#ifdef Q_OS_UNIX
+    // Linux & Mac (unix-socket)
+    QLocalSocket socket;
+    socket.setServerName(socketPath);
+    socket.connectToServer();
+
+    if (socket.waitForConnected()) {
+        // send request
+        socket.write(httpRequest.toUtf8());
+        // read reply
+        if (socket.waitForReadyRead()) {
+            QByteArray responseData = socket.readAll();
+            answer = QString::fromUtf8(responseData);
+        } else {
+            qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
+        }
+
+        // close socket
+        socket.close();
+    } else {
+        // connecting error
+        qWarning() << "Connection to Unix-socket failed:" << socket.errorString();
+        return "";
+    }
+#else
+    // Windows (winsock)
+    WSADATA wsaData;
+    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
+        qWarning() << "Can't init winsock";
+        return "";
+    }
+    // create
+    SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, 0);
+    if (clientSocket == INVALID_SOCKET) {
+        qWarning() << "Can't create winsock";
+        WSACleanup();
+        return "";
+    }
+    // set
+    sockaddr_in serverAddress;
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(socketPort);
+    serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
+    // connect
+    if (connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
+        qWarning() << "Winsock can't connect";
+        closesocket(clientSocket);
+        WSACleanup();
+        return "";
+    }
+    // send data
+    if (send(clientSocket, httpRequest.toUtf8(), httpRequest.length(), 0) == SOCKET_ERROR) {
+        qWarning() << "Winsock can't send data";
+        closesocket(clientSocket);
+        WSACleanup();
+        return "";
+    }
+    // read data
+    char buffer[1024];
+    while (true) {
+        ssize_t bytesRead = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
+        if (bytesRead == -1) {
+            qWarning() << "Error while read data from socket";
+            break;
+        } else if (bytesRead == 0) {
+            break;
+        } else {
+            buffer[bytesRead] = '\0';
+            answer.append(buffer);
+        }
+    }
+    // close socket
+    closesocket(clientSocket);
+    WSACleanup();
+#endif
+
+    // Get http body
+    int bodyIndex = answer.indexOf("\r\n\r\n");
+    if (bodyIndex != -1) {
+        answer.remove(0, bodyIndex + 4);
+    } else {
+        qWarning() << "Can't parsing body of HTTP answer, because \r\n\r\n not found";
+        return  "";
+    }
+
+    // Parsing json answer
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(answer.toUtf8());
+    if (!jsonDoc.isObject()) {
+        qWarning() << "Can't parsing answer, because it's not a JSON object";
+        return "";
+    }
+    QJsonObject jsonObj = jsonDoc.object();
+
+    QString resultValue = jsonObj["result"].toString();
+
+    // for debug json-rpc in the future
+    //qDebug() << "[CMD_PACK] COMMAND: " << cmd << " | RESULT: " << resultValue.simplified();;
+
+    return resultValue;
+}
+
 QString DapCommandList::requestToNode(QString cmd) {
 
+    // json-rpc mode
+    if(HTTP_MODE == true) return requestToNodeJSON(cmd);
+
+    // cli or tool mode
     QProcess process;
     process.start(cmd);
-    qInfo() << "command:" << cmd;
 
     if(process.waitForFinished(10000)) {
         auto result = QString::fromLatin1(process.readAll());
         return result;
     } else {
         qWarning() << QString("Timeout request: %1").arg(cmd);
+
         return QString();
     }
 }
