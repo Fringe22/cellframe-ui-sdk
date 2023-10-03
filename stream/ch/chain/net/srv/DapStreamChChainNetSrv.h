@@ -48,9 +48,9 @@ namespace Dap {
             NetId(){ m_value.uint64 = 0ull; }
             NetId( const dap_chain_net_id_t& a_value){ m_value.uint64 = a_value.uint64; }
             NetId( const NetId& a_netId){ m_value.uint64 = a_netId.m_value.uint64; }
-            NetId( const QString& a_networkName){
-                //m_value.uint64 = dap_chain_net_id_by_name(a_networkName.toLatin1().constData()).uint64;
-                m_value.uint64 = QString("0x000000000000dddd").toInt(nullptr, 16);
+            NetId( const QString& a_networkId){
+//                m_value.uint64 = dap_chain_net_id_by_name(a_networkName.toLatin1().constData()).uint64;
+                m_value.uint64 = QString(a_networkId).toInt(nullptr, 16);
             }
             QString toString(){ return QString().sprintf("0x%016llx",m_value.uint64); }
             operator dap_chain_net_id_t& (){ return  m_value; }
@@ -120,8 +120,8 @@ namespace Dap {
                 ::memcpy(m_value,a_data,a_dataSize);
             }
             ~Receipt(){
-                if (m_value)
-                    DAP_DEL_Z(m_value);
+//                if (m_value)
+//                    DAP_DEL_Z(m_value);
             }
 
             void release(){ m_value = nullptr; } // Release wrapper from m_value to prevent doulbe free
