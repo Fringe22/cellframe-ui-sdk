@@ -35,12 +35,17 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 //        qDebug()<<net;
         QJsonArray arrTokens;
 
-        QString result = cmdList->getListTokens(net);
+        QVariant v_result = cmdList->getListTokens(net);
 
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            break;
+        }
+
+        // if string :
+        QString result = v_result.toString();
         tempResult.append(result);
-        qDebug() << "result:" << result;
-
-//        (')([^']+)
 
         QRegularExpression rx(R"(^-->[aA-zZ\t\n\0-9\:]*___)", QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator itr = rx.globalMatch(result);

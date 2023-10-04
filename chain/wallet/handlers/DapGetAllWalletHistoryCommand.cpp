@@ -35,8 +35,16 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         {
             auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
-            QString result = cmdList->getTXHistory(net, walletName);
+            QVariant v_res = cmdList->getTXHistory(net, walletName);
 
+            // if json :
+            if(v_res.type() == QMetaType::QJsonDocument) {
+                qWarning() << "NEED JSON PARSING";
+                break;
+            }
+
+            // if string :
+            QString result = v_res.toString();
             tempResult.append(result);
 
             // GET HISTORY
@@ -427,8 +435,16 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
 }
 
-QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand::mempoolToActualData(const QString& mempool)
+QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand::mempoolToActualData(const QVariant& v_mempool)
 {
+    // if json :
+    if(v_mempool.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return {};
+    }
+
+    // if string :
+    QString mempool = v_mempool.toString();
     if(mempool.isEmpty()){
         return {};
     }
@@ -547,8 +563,16 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
     return result;
 }
 
-DapGetAllWalletHistoryCommand::NetCommissionInfo DapGetAllWalletHistoryCommand::parseNetCommissionInfo(const QString& str)
+DapGetAllWalletHistoryCommand::NetCommissionInfo DapGetAllWalletHistoryCommand::parseNetCommissionInfo(const QVariant& v_str)
 {
+    // if json :
+    if(v_str.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return NetCommissionInfo();
+    }
+
+    // if string :
+    QString str = v_str.toString();
     auto match = REGULAR_NETWORK.match(str);
 
     if(!match.hasMatch())

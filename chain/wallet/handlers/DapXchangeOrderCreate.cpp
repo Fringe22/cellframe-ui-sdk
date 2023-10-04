@@ -15,7 +15,16 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QString result = cmdList->xchangeOrderCreate(args);
+    QVariant v_result = cmdList->xchangeOrderCreate(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString result = v_result.toString();
     if(result.contains("Successfully created order"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

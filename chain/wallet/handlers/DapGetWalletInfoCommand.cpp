@@ -39,7 +39,16 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QString res = cmdList->getListWallets();
+    QVariant v_res = cmdList->getListWallets();
+
+    // if json :
+    if(v_res.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return QJsonDocument().toJson();
+    }
+
+    // if string :
+    QString res = v_res.toString();
     res.remove("\r");
 
     // check status wallet
@@ -72,7 +81,16 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         for (const QString &net: netlist)
         {
             // get wallet addresses
-            QString result_tokens = cmdList->getWalletInfo(net, walletName);
+            QVariant v_result_tokens = cmdList->getWalletInfo(net, walletName);
+
+            // if json :
+            if(v_result_tokens.type() == QMetaType::QJsonDocument) {
+                qWarning() << "NEED JSON PARSING";
+                break;
+            }
+
+            // if string :
+            QString result_tokens = v_result_tokens.toString();
 
             //Name:
     #ifdef Q_OS_WIN

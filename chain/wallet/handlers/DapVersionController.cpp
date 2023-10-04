@@ -98,7 +98,16 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     }
     else if(params.first() == "version node")
     {
-        QString result = cmdList->getVersion();
+        QVariant v_result = cmdList->getVersion();
+
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            return resultObj;
+        }
+
+        // if string :
+        QString result = v_result.toString();
         if(result.contains("cellframe-node version"))
         {
             result = result.split("version")[1];

@@ -38,8 +38,16 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     {
         QJsonObject netOjb;
 
-        QString result = cmdList->getNetworkState(net);
+        QVariant v_result = cmdList->getNetworkState(net);
 
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            break;
+        }
+
+        // if string :
+        QString result = v_result.toString();
         QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
         QRegularExpressionMatch match = rx.match(result);
         if (!match.hasMatch()) {

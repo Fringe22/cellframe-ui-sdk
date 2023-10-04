@@ -28,8 +28,16 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
     for(const QString &net : qAsConst(netList))
     {
-        QString result = cmdList->getFee(net);
+        QVariant v_result = cmdList->getFee(net);
 
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            break;
+        }
+
+        // if string :
+        QString result = v_result.toString();
         QJsonObject objRes;
 
         //TODO: need add serrvice fee, but it not completed

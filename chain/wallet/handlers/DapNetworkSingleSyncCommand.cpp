@@ -28,7 +28,19 @@ QVariant DapNetworkSingleSyncCommand::respondToClient(const QVariant &args)
 
     QString network = params.first();
 
-    QString result = cmdList->networkSingleSync(network);
+    QVariant v_result = cmdList->networkSingleSync(network);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return QJsonObject{
+            {NETWORK_NAME, network},
+            {SUCCESS     , false}
+        };
+    }
+
+    // if string :
+    QString result = v_result.toString();
 
     QRegularExpression rx(R"(^SYNC_ALL state requested to state machine\. Current state: (\S+))");
     QRegularExpressionMatch match = rx.match(result);
