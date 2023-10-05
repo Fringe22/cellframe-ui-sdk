@@ -123,7 +123,7 @@ QVariant DapCommandList::getRequestListWallets() {
 }
 
 /// Get list of wallets
-QVariant DapCommandList::getListWallets() {
+QStringList DapCommandList::getListWallets() {
 
     const QString BACKUP = "Backup";
     const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
@@ -148,6 +148,7 @@ QVariant DapCommandList::getListWallets() {
         QString walletName = match.captured(1);
         if(BACKUP == match.captured(3)) continue;
         resultList.append(walletName);
+        qDebug() << "getListWallets().append(" << walletName << ")";
     }
     return resultList;
 }
@@ -432,7 +433,17 @@ QVariant DapCommandList::getVersion() {
 
 //    return requestToNode(command);
 
-    QString request = requestToNode(command);
+    QVariant v_request = requestToNode(command);
+
+    // if json :
+    if(v_request.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return {};
+    }
+
+    // if string :
+    QString request = v_request.toString();
+
     request = request.trimmed();
     QRegularExpression regex(R"(version (\S+))");
     QRegularExpressionMatch match = regex.match(request);

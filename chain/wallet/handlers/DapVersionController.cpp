@@ -61,8 +61,6 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    qDebug() << "DapVersionController::respondToClient";
-
     QJsonObject resultObj;
 
     if(params.first() == "version")

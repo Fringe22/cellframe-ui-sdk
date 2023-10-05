@@ -22,14 +22,12 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
 
-    qDebug() << "DapGetListWalletsCommand::respondToClient";
-
-    QVariant v_resources = cmdList->getListWallets();
+    QVariant v_resources = cmdList->getRequestListWallets();
 
     // if json :
     if(v_resources.type() == QMetaType::QJsonDocument) {
         qWarning() << "NEED JSON PARSING";
-        return QString("Success");
+        return walletsDoc;
     }
 
     // if string :

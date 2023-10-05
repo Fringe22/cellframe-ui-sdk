@@ -30,7 +30,7 @@ public:
     QVariant getListOrders(const QString &net);
     QVariant getListTokens(const QString &net);
     QVariant getRequestListWallets();
-    QVariant getListWallets();
+    QStringList getListWallets();
     QVariant getNetworkState(const QString &net);
     QVariant getWalletInfo(const QString &net, const QString &wallet);
     QVariant getTXHistory(const QString &net, const QString &wallet);

@@ -39,7 +39,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QVariant v_res = cmdList->getListWallets();
+    QVariant v_res = cmdList->getRequestListWallets();
 
     // if json :
     if(v_res.type() == QMetaType::QJsonDocument) {
@@ -63,14 +63,11 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         if(walletName == wallet_Name)
         {
             status = match.captured(3);
-
             if(BACKUP == status) continue;
-
             walletObj.insert("status", status);
             break;
         }
     }
-
     walletObj.insert("name", walletName);
 
     //------//
