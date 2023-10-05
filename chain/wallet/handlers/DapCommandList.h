@@ -29,6 +29,7 @@ public:
     QVariant getFee(const QString &net);
     QVariant getListOrders(const QString &net);
     QVariant getListTokens(const QString &net);
+    QVariant getRequestListWallets();
     QVariant getListWallets();
     QVariant getNetworkState(const QString &net);
     QVariant getWalletInfo(const QString &net, const QString &wallet);

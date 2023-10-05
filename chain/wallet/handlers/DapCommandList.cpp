@@ -1,4 +1,6 @@
 #include "DapCommandList.h"
+#include <QRegExp>
+#include <QRegularExpression>
 #include <QProcess>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -112,12 +114,42 @@ QVariant DapCommandList::getListTokens(const QString &net) {
     return requestToNode(command);
 }
 
-/// Get list of wallets
-QVariant DapCommandList::getListWallets() {
+/// Get request list of wallets
+QVariant DapCommandList::getRequestListWallets() {
 
     auto command = QString("%1 wallet list").arg(CLI_PATH);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
+}
+
+/// Get list of wallets
+QVariant DapCommandList::getListWallets() {
+
+    const QString BACKUP = "Backup";
+    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
+
+    QVariant v_request = getRequestListWallets();
+
+    // if json :
+    if(v_request.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return QStringList();
+    }
+
+    // if string :
+    QString request = v_request.toString();
+
+    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
+    QRegularExpressionMatchIterator itr = rx.globalMatch(request);
+    QStringList resultList;
+    while (itr.hasNext())
+    {
+        QRegularExpressionMatch match = itr.next();
+        QString walletName = match.captured(1);
+        if(BACKUP == match.captured(3)) continue;
+        resultList.append(walletName);
+    }
+    return resultList;
 }
 
 /// Make transaction
@@ -398,7 +430,24 @@ QVariant DapCommandList::getVersion() {
 
     QString command = QString("%1 version").arg(CLI_PATH);
 
-    return requestToNode(command);
+//    return requestToNode(command);
+
+    QString request = requestToNode(command);
+    request = request.trimmed();
+    QRegularExpression regex(R"(version (\S+))");
+    QRegularExpressionMatch match = regex.match(request);
+    if(!match.hasMatch())
+    {
+        qWarning() << "The output of the node version information has changed";
+        return {};
+    }
+    QString version = match.captured(1);
+    if(version.isEmpty())
+    {
+        qWarning() << "Couldn't find out the node version";
+        return {};
+    }
+    return version;
 }
 
 /// Activate or deactivate wallet

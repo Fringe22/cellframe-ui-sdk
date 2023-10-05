@@ -29,6 +29,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
+<<<<<<< HEAD
     QVariant v_res = cmdList->getListWallets();
 
     // if json :
@@ -39,6 +40,9 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
     // if string :
     QString res = v_res.toString();
+=======
+    QString res = cmdList->getRequestListWallets();
+>>>>>>> e820083f54eba85fe97d84d2fea47fb0c018b46d
     res.remove("\r");
 
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
@@ -76,9 +80,9 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
             //Name:
 #ifdef Q_OS_WIN
-                QRegularExpression regex(R"(^wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
+                QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
 #else
-                QRegularExpression regex(R"(^wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
+                QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
 #endif
                 QRegularExpressionMatch match = regex.match(result_tokens);
                 if (!match.hasMatch())
