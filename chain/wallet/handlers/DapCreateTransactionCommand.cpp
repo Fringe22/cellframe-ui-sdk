@@ -35,21 +35,27 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    qDebug() << "DapCreateTransactionCommand::respondToClient";
-
     QString wallet_name = params[1];
     QString reciever_address = params[2];
     QString token = params[3];
     QString value = params[4];
 
-    QString resultTx = cmdList->createTransaction(args);
-    qDebug()<< resultTx;
+    //Result return in QML form
+    QJsonObject resultObj;
+    QVariant v_res = cmdList->createTransaction(args);
+
+    // if json :
+    if(v_res.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString resultTx = v_res.toString();
 
     QRegExp txHash("tx_hash=0x(\\w+)");
     txHash.indexIn(resultTx, 0);
 
-    //Result return in QML form
-    QJsonObject resultObj;
     QRegExp rx("transfer=(\\w+)");
     rx.indexIn(resultTx, 0);
 

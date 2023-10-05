@@ -19,14 +19,21 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 {
     Q_UNUSED(args)
 
-    qDebug() << "DapGetListOrdersCommand::respondToClient";
-
     QList<DapVpnOrder> orders;
     QStringList listNetworks = cmdList->getListNetworks();
 
     for(const QString &net : listNetworks)
     {
-        QString res = cmdList->getListOrders(net);
+        QVariant v_res = cmdList->getListOrders(net);
+
+        // if json :
+        if(v_res.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            break;
+        }
+
+        // if string :
+        QString res = v_res.toString();
         QStringList res_split = res.split("== ");
         res_split.removeFirst();
         for(QString ord : res_split)

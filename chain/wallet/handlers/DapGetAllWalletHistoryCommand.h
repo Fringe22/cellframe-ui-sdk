@@ -65,8 +65,8 @@ private:
     };
 
     QString getNormalValue(const QString& val);
-    QList<MempoolInfo> mempoolToActualData(const QString& mempool);
-    NetCommissionInfo parseNetCommissionInfo(const QString& str);
+    QList<MempoolInfo> mempoolToActualData(const QVariant& v_mempool);
+    NetCommissionInfo parseNetCommissionInfo(const QVariant& v_str);
 
 private:
     QString _lastResult;

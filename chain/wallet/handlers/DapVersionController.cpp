@@ -61,8 +61,6 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    qDebug() << "DapVersionController::respondToClient";
-
     QJsonObject resultObj;
 
     if(params.first() == "version")
@@ -98,7 +96,16 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     }
     else if(params.first() == "version node")
     {
-        QString result = cmdList->getVersion();
+        QVariant v_result = cmdList->getVersion();
+
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            return resultObj;
+        }
+
+        // if string :
+        QString result = v_result.toString();
         if(result.isEmpty())
         {
             resultObj.insert(MESSAGE,QJsonValue("Error. " + result));

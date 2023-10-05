@@ -22,10 +22,16 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
 
-    qDebug() << "DapGetListWalletsCommand::respondToClient";
+    QVariant v_resources = cmdList->getRequestListWallets();
 
-    QString resources = cmdList->getRequestListWallets();
+    // if json :
+    if(v_resources.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return walletsDoc;
+    }
 
+    // if string :
+    QString resources = v_resources.toString();
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
     while (itr.hasNext())
