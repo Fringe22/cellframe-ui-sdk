@@ -30,7 +30,16 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 
     qDebug() << "DapGetNetworkStatusCommand::respondToClient";
 
-    QString result = cmdList->getNetworkState(params.first());
+    QVariant v_result = cmdList->getNetworkState(params.first());
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return QString("Success");
+    }
+
+    // if string :
+    QString result = v_result.toString();
 
     // ---------- State & TargetState ----------------
 

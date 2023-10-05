@@ -15,7 +15,16 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QString result = cmdList->xchangeOrderRemove(args);
+    QVariant v_result = cmdList->xchangeOrderRemove(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString result = v_result.toString();
     if(result.contains("successfully created"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

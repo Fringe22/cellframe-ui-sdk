@@ -12,7 +12,16 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QString version = cmdList->getVersion();
+    QVariant v_version = cmdList->getVersion();
+
+    // if json :
+    if(v_version.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return ;
+    }
+
+    // if string :
+    QString version = v_version.toString();
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);

@@ -24,7 +24,16 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
     qDebug() << "DapNetworkGoToCommand::respondToClient";
 
-    QString result = cmdList->networkGoTo(args);
+    QVariant v_result = cmdList->networkGoTo(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return {};
+    }
+
+    // if string :
+    QString result = v_result.toString();
 
     QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
     QRegularExpressionMatch match = rx.match(result);

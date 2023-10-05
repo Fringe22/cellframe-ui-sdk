@@ -21,7 +21,16 @@ QVariant DapMempoolProcessCommand::respondToClient(const QVariant &args)
 {
     qDebug() << "DapMempoolProcessCommand::respondToClient";
 
-    QString result = cmdList->mempoolProcess(args);
+    QVariant v_result = cmdList->mempoolProcess(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return false;
+    }
+
+    // if string :
+    QString result = v_result.toString();
 
     if(result.isEmpty() || result.isNull() || result.contains("No records in mempool") )
     {
