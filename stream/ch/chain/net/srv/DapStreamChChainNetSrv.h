@@ -48,15 +48,15 @@ namespace Dap {
             NetId(){ m_value.uint64 = 0ull; }
             NetId( const dap_chain_net_id_t& a_value){ m_value.uint64 = a_value.uint64; }
             NetId( const NetId& a_netId){ m_value.uint64 = a_netId.m_value.uint64; }
-            NetId( const QString& a_networkName){
-                //m_value.uint64 = dap_chain_net_id_by_name(a_networkName.toLatin1().constData()).uint64;
-                m_value.uint64 = QString("0x000000000000dddd").toInt(nullptr, 16);
+            NetId( const QString& a_networkId){
+//                m_value.uint64 = dap_chain_net_id_by_name(a_networkName.toLatin1().constData()).uint64;
+                m_value.uint64 = QString(a_networkId).toInt(nullptr, 16);
             }
             QString toString(){ return QString().sprintf("0x%016llx",m_value.uint64); }
             operator dap_chain_net_id_t& (){ return  m_value; }
             dap_chain_net_id_t& operator=(const NetId& a_netId) {  m_value.uint64 = a_netId.m_value.uint64; return m_value; }
             dap_chain_net_id_t& operator=(QString& a_netId_str) {
-                m_value.uint64 = a_netId_str.toInt(nullptr, 16);
+                m_value.uint64 = a_netId_str.toULongLong(nullptr, 16);
                 return m_value;
             }
             bool operator==(const NetId& a_netId){ return a_netId.m_value.uint64 == m_value.uint64; }
@@ -120,8 +120,8 @@ namespace Dap {
                 ::memcpy(m_value,a_data,a_dataSize);
             }
             ~Receipt(){
-                if (m_value)
-                    DAP_DELETE(m_value);
+//                if (m_value)
+//                    DAP_DEL_Z(m_value);
             }
 
             void release(){ m_value = nullptr; } // Release wrapper from m_value to prevent doulbe free
@@ -235,7 +235,8 @@ namespace Dap {
             void sendRequest(Chain::NetId a_netId,// Network id wheither to request
                 Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
                 Chain::NetSrv::Uid a_srvUid ,// Service ID
-                const QString& a_token        // Token to pay
+                const QString& a_token,        // Token to pay
+                dap_hash_fast_t *a_pkey_hash
             );
 
             void sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
