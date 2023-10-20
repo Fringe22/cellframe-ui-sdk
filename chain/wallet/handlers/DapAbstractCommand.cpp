@@ -8,7 +8,7 @@
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
     : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath)
 {
-
+    connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 
 /// Send a notification to the client. At the same time, you should not expect a response from the client.
@@ -153,4 +153,11 @@ QString DapAbstractCommand::requestToNode(QString cmd){
         qWarning()<<QString("Timeout request: %1").arg(cmd);
         return QString();
     }
+}
+
+void DapAbstractCommand::replyToClient(const QVariant &args)
+{
+    QVariant result = respondToClient(args);
+
+    emit dataGetedSignal(std::move(result));
 }
