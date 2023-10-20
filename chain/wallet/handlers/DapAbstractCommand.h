@@ -65,7 +65,6 @@ signals:
     void dataGetedSignal(const QVariant reply);
 
 public slots:
-    void showThread() { qDebug() << "new thread = " << this->thread(); }
     /// Send a notification to the client. At the same time, you should not expect a response from the client.
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters.
