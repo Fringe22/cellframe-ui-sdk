@@ -186,7 +186,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                 else if(testIndex >= 0 && !list[testIndex].isEmpty() &&
                            !resultNode->data.isEmpty() && !resultNode->children.isEmpty())
                 {
-
+                    //You don't have to do anything
                 }
                 else if(--testIndex >= 0 && list[testIndex] == resultNode->name && !resultNode->data.isEmpty())
                 {
