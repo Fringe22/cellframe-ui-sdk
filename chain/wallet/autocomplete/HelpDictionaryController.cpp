@@ -99,6 +99,8 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
         }
     };
 
+    bool isParametrLast = false;
+
     for(int i = 0; i < size; i++)
     {
         if(variants.isEmpty() && !resultNode->variantList.isEmpty())
@@ -136,13 +138,24 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
             }
             else if(!resultNode->data.isEmpty() && resultNode->children.isEmpty())
             {
+                isParametrLast = false;
                 updateResulNode();
                 continue;
             }
             else if(!resultNode->data.isEmpty() && !resultNode->children.isEmpty())
             {
-                resultNode = resultNode->children[list[i]];
-                addToCurrListAndFilterVariants(resultNode->name);
+                if(!list[i].isEmpty())
+                {
+                    if(resultNode->children.contains(list[i]))
+                    {
+                        resultNode = resultNode->children[list[i]];
+                        addToCurrListAndFilterVariants(resultNode->name);
+                    }
+                    else
+                    {
+                        isParametrLast = true;
+                    }
+                }
                 continue;
             }
             else if(resultNode->data.isEmpty() && resultNode->children.isEmpty()
@@ -170,12 +183,28 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                 {
                     updateResulNode();
                 }
+                else if(testIndex >= 0 && !list[testIndex].isEmpty() &&
+                           !resultNode->data.isEmpty() && !resultNode->children.isEmpty())
+                {
+
+                }
                 else if(--testIndex >= 0 && list[testIndex] == resultNode->name && !resultNode->data.isEmpty())
                 {
                     updateResulNode();
                 }
             }
             if(resultNode->data.isEmpty() && !resultNode->children.isEmpty())
+            {
+                QList<QString> tmpListKeys = resultNode->children.keys();
+                for(const QString& key: qAsConst(tmpListKeys))
+                {
+                    if(key.contains(list[i]))
+                    {
+                        resultList.append(key);
+                    }
+                }
+            }
+            else if (isParametrLast && !resultNode->data.isEmpty() && !resultNode->children.isEmpty())
             {
                 QList<QString> tmpListKeys = resultNode->children.keys();
                 for(const QString& key: qAsConst(tmpListKeys))
