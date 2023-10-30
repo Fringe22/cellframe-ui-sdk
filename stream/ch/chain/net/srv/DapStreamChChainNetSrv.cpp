@@ -34,6 +34,7 @@ typedef struct dap_stream_ch_chain_net_srv_pkt_request_hdr{
     dap_chain_net_srv_uid_t srv_uid;
     char token[DAP_CHAIN_TICKER_SIZE_MAX];
     dap_chain_hash_fast_t client_pkey_hash;
+    dap_chain_hash_fast_t order_hash;
 } DAP_ALIGN_PACKED dap_stream_ch_chain_net_srv_pkt_request_hdr_t;
 
 typedef struct dap_stream_ch_chain_net_srv_pkt_request{
@@ -163,13 +164,14 @@ void ChChainNetSrv::onPktIn(DapChannelPacket* a_pkt)
 
 void ChChainNetSrv::sendRequest(Chain::NetId a_netId,// Network id wheither to request
     Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
-    Chain::NetSrv::Uid a_srvUid, const QString& a_token, dap_hash_fast_t *a_pkey_hash) // Service ID
+    Chain::NetSrv::Uid a_srvUid, const QString& a_token, Crypto::HashFast a_orderHash, dap_hash_fast_t *a_pkey_hash) // Service ID
 {
     dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
                 calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
     l_request->hdr.net_id   = a_netId.value();
     l_request->hdr.tx_cond  = a_txCond.value();
     l_request->hdr.srv_uid  = a_srvUid;
+    l_request->hdr.order_hash = a_orderHash.value();
     l_request->hdr.client_pkey_hash = *a_pkey_hash;
     strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
     qDebug() << "2791: Service req: net_id = " << a_netId.value().uint64 << "tx_cond = " << a_txCond.value().raw;

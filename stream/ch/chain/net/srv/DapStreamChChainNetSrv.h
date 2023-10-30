@@ -236,6 +236,7 @@ namespace Dap {
                 Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
                 Chain::NetSrv::Uid a_srvUid ,// Service ID
                 const QString& a_token,        // Token to pay
+                Crypto::HashFast a_orderHash,
                 dap_hash_fast_t *a_pkey_hash
             );
 
