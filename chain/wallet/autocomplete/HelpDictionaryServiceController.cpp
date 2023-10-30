@@ -392,10 +392,7 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
                 {
                     int layer = zeroLayerNode + item.layer;
                     addToNode({item.paramName, item.node}, layer, false, item.countOrList);
-                    if(layer == zeroLayerNode)
-                    {
-                        mainLineList.append(item.paramName);
-                    }
+                    mainLineList.append(item.paramName);
                 }
             }
             TreeNode* tmpMain = lastMainNode;
