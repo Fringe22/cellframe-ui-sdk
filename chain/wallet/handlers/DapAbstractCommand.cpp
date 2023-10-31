@@ -6,9 +6,9 @@
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
-    : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath), cmdList(DapCommandList::getInstance())
+    : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath)
 {
-
+    connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 
 /// Send a notification to the client. At the same time, you should not expect a response from the client.
@@ -16,7 +16,7 @@ DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *pa
 /// @param arg1...arg10 Parameters.
 void DapAbstractCommand::notifyToClient(const QVariant &args)
 {
-//    QJsonDocument doc = QJsonDocument::fromVariant(args);
+    //    QJsonDocument doc = QJsonDocument::fromVariant(args);
 
     DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
 
@@ -107,7 +107,7 @@ Q_DECLARE_METATYPE(QVariantMap);
 void DapAbstractCommand::requestToService(const QVariant &args)
 {
     DapRpcServiceReply *reply = dynamic_cast<DapRpcSocket *>(m_parent)->invokeRemoteMethod(
-                                            QString("%1.%2").arg(this->getName()).arg("respondToClient"), args);
+        QString("%1.%2").arg(this->getName()).arg("respondToClient"), args);
 
     //qDebug() << "DapAbstractCommand::requestToService" << reply;
     connect(reply, SIGNAL(finished()), this, SLOT(replyFromService()));
@@ -132,8 +132,8 @@ QVariant DapAbstractCommand::replyFromService()
 {
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
 
-//    qDebug() << "DapAbstractCommand::replyFromService(), reply" << reply
-//             << "reply->response().toJsonValue():" << reply->response().toJsonValue();
+    //    qDebug() << "DapAbstractCommand::replyFromService(), reply" << reply
+    //             << "reply->response().toJsonValue():" << reply->response().toJsonValue();
 
     emit serviceResponded(reply->response().toJsonValue().toVariant());
 
@@ -154,3 +154,11 @@ QString DapAbstractCommand::requestToNode(QString cmd){
         return QString();
     }
 }
+
+void DapAbstractCommand::replyToClient(const QVariant &args)
+{
+    QVariant result = respondToClient(args);
+
+    emit dataGetedSignal(std::move(result));
+}
+

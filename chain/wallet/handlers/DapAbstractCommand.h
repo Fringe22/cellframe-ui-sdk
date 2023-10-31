@@ -1,7 +1,7 @@
 /****************************************************************************
 **
 ** This file is part of the libdap-qt-ui-chain-wallet library.
-** 
+**
 ** The class implements the command interface.
 **
 ****************************************************************************/
@@ -30,7 +30,7 @@ protected:
     QString m_sCliPath;
 
     /// Ptr to commandList class
-    DapCommandList * cmdList;
+    DapCommandList* cmdList;
 
     /// Overloaded constructor.
     /// @param asServiceName Service name.
@@ -58,6 +58,12 @@ signals:
 
     void nodeReply(const QString& reply);
 
+    /// This signal is for the case if we are working without a service
+    /// and just need to get a response from the node
+    void toDataSignal(const QVariant &args);
+    /// A signal sending a response from the node and converted in the right way
+    void dataGetedSignal(const QVariant reply);
+
 public slots:
     /// Send a notification to the client. At the same time, you should not expect a response from the client.
     /// @details Performed on the service side.
@@ -80,6 +86,10 @@ public slots:
     /// @details Performed on the service side.
     /// @return Client reply.
     virtual QVariant replyFromClient();
+
+    /// The slot is needed for multithreading so that all
+    /// processing takes place in the service stream.
+    void replyToClient(const QVariant &args);
 
     /// Send a notification to the service. At the same time, you should not expect a response from the service.
     /// @details Performed on the client side.
@@ -107,3 +117,4 @@ public slots:
 };
 
 #endif // DAPABSTRACTCOMMAND_H
+

@@ -1,5 +1,6 @@
 #include <QtDebug>
 #include "DapGetWalletsInfoCommand.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 #include "dapconfigreader.h"
 
@@ -59,7 +60,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
         if(status == "Active" || status.isEmpty())
         {
             QJsonArray networkArray;
-
+            DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
             for (const QString &net: netlist)
             {
                 // qDebug() << "Wallet" << walletName << "added network:" << net;
@@ -111,6 +112,19 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                         tokenObj.insert("name", match.captured(3));
                         tokenObj.insert("coins", match.captured(1));
                         tokenObj.insert("datoshi", match.captured(2));
+                        tokenObj.insert("availableCoins", "");
+                        tokenObj.insert("availableDatoshi", "");
+                        if(transactionController)
+                        {
+                            QString availableDatoshi, availableCoins;
+
+                            if(transactionController->getAvailableBalance(match.captured(2), net,
+                                                                           match.captured(3), availableDatoshi, availableCoins))
+                            {
+                                tokenObj.insert("availableCoins", availableCoins);
+                                tokenObj.insert("availableDatoshi", availableDatoshi);
+                            }
+                        }
 
                         tokenArray.append(tokenObj);
                     }

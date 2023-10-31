@@ -53,6 +53,7 @@ public:
     QVariant xchangeOrderPurchase(const QVariant &args);
     QVariant xchangeOrderRemove(const QVariant &args);
     QVariant getListMempool(const QString &net, const QString &wallet);
+    QVariant getMempoolHashInfo(const QVariant &args);
     void restartNode();
 
 private:

@@ -1,6 +1,8 @@
 #include "DapCreateTransactionCommand.h"
 
 const QString DapCreateTransactionCommand::SUCCESS = "success";
+const QString DapCreateTransactionCommand::TO_QUEUE = "toQueue";
+const QString DapCreateTransactionCommand::TX_HASH = "tx_hash";
 const QString DapCreateTransactionCommand::ERROR_MESSAGE = "errorMessage";
 
 const QString DapCreateTransactionCommand::WALLET_NAME = "walletName";
@@ -86,6 +88,15 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
             resultObj.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
         else
              resultObj.insert(ERROR_MESSAGE,resultTx);
+    }
+
+    QRegExp hashReg("tx_hash=(0x[a-fA-F0-9]{64})");
+    hashReg.indexIn(resultTx, 0);
+
+    QString tx_hash_txt = hashReg.cap(1);
+    if(!tx_hash_txt.isEmpty())
+    {
+        resultObj.insert(TX_HASH, tx_hash_txt);
     }
 
     return resultObj;

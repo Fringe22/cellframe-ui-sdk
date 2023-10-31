@@ -546,6 +546,22 @@ QVariant DapCommandList::getListMempool(const QString &net, const QString &walle
     return requestToNode(command);
 }
 
+QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+    if(params.isEmpty())
+    {
+        qWarning() << "Not arguments";
+        return {};
+    }
+    auto command = QString("%1 mempool_check -net %2 -datum %3")
+                       .arg(CLI_PATH)
+                       .arg(params[0])
+                       .arg(params[1]);
+
+    return requestToNode(command);
+}
+
 // Convert old 'cli-rpc' cmd to new 'json-rpc'
 QString convertCliToJson(const QString &cmd) {
 

@@ -1,4 +1,5 @@
 #include "DapGetAllWalletHistoryCommand.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -19,6 +20,20 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     QVariantList params = args.toList();
 
     QJsonArray txHistory;
+
+    DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
+    if(transactionController)
+    {
+        QJsonArray arrayQueue = transactionController->getQueueTransactions();
+        if(!arrayQueue.isEmpty())
+        {
+            for(QJsonValue item: arrayQueue)
+            {
+                txHistory.append(std::move(item.toObject()));
+            }
+        }
+    }
+
     QString tempResult;
 
     QString walletName = params[0].toString();
