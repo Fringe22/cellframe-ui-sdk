@@ -29,16 +29,22 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QVariant v_res = cmdList->getRequestListWallets();
+    QVariant v_wallets = cmdList->getRequestListWallets();
 
-    // if json :
-    if(v_res.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_wallets);
+    if(jsonResult.isNull()) return QString();
+    QJsonObject objResult = jsonResult.object();
+
+    // json:
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
-        return QVariant(QString());
+
+        return QString();
     }
 
-    // if string :
-    QString res = v_res.toString();
+    // string:
+    QString res = objResult["result"].toString();
     res.remove("\r");
 
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
@@ -62,24 +68,30 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
             for (const QString &net: netlist)
             {
-                // qDebug() << "Wallet" << walletName << "added network:" << net;
                 QVariant v_result_tokens = cmdList->getWalletInfo(net, walletName);
 
-                // if json :
-                if(v_result_tokens.type() == QMetaType::QJsonDocument) {
+                // check is it json
+                QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result_tokens);
+                if(jsonResult.isNull()) break;
+                QJsonObject objResult = jsonResult.object();
+
+                // json
+                if(objResult["result"].isObject() || objResult["result"].isArray()) {
                     qWarning() << "NEED JSON PARSING";
+
                     break;
                 }
 
-                // if string :
-                QString result_tokens = v_result_tokens.toString();
+                // string
+                QString result_tokens = objResult["result"].toString();
 
-            //Name:
-#ifdef Q_OS_WIN
-                QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
-#else
+                //Name:
                 QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
-#endif
+                if(result_tokens.contains("\r")) {
+                    // for win cli mode
+                    regex = QRegularExpression(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
+                }
+
                 QRegularExpressionMatch match = regex.match(result_tokens);
                 if (!match.hasMatch())
                 {

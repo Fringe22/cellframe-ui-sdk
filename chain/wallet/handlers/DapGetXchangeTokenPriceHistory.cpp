@@ -15,20 +15,23 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
 
-    qDebug() << "DapGetXchangeTokenPriceHistory::respondToClient";
-
     // get rate history
     QVariant v_result = cmdList->getXchangeHistory(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return QString();
+    QJsonObject objResult = jsonResult.object();
+
+    // json:
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
-        return "";
+
+        return QString();
     }
 
-    // if string :
-    QString result = v_result.toString();
-
+    // string:
+    QString result = objResult["result"].toString();
     QJsonArray arrHistory;
 
 //    ts_created: (.+)\n(.+) Rate: (.+)

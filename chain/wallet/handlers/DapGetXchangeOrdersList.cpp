@@ -13,14 +13,10 @@ DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, Q
 QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 {
     Q_UNUSED(args)
-
-    qDebug() << "DapGetXChangeOrdersList::respondToClient";
-
     QJsonArray array;
 
     // get list networks
     QStringList netlist = cmdList->getListNetworks();
-
     for (const QString &net : netlist)
     {
         QJsonObject obj;
@@ -31,14 +27,20 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         // get xchange orders list
         QVariant v_result = cmdList->getXchangeOrdersList(net);
 
-        // if json :
-        if(v_result.type() == QMetaType::QJsonDocument) {
+        // check is it json
+        QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+        if(jsonResult.isNull()) break;
+        QJsonObject objResult = jsonResult.object();
+
+        // json:
+        if(objResult["result"].isObject() || objResult["result"].isArray()) {
             qWarning() << "NEED JSON PARSING";
+
             break;
         }
 
-        // if string :
-        QString result = v_result.toString();
+        // string:
+        QString result = objResult["result"].toString();
         if(!result.contains("No orders found"))
         {
             result.remove("\r");

@@ -64,7 +64,7 @@ private:
     QString socketPath;
     uint16_t socketPort;
 
-    QVariant requestToNodeJSON(QString cmd);
+    QVariant requestToNodeThroughCli(QString cmd);
     QVariant requestToNode(QString cmd);
 };
 

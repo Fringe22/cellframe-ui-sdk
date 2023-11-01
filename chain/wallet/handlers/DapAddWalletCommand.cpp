@@ -26,16 +26,22 @@ DapAddWalletCommand::DapAddWalletCommand(const QString &asServicename, QObject *
 QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
 {
     QJsonObject resultObj;
-    QVariant v_res = cmdList->addWallet(args);
+    QVariant v_result = cmdList->addWallet(args);
 
-    // if json :
-    if(v_res.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return resultObj;
+    QJsonObject objResult = jsonResult.object();
+
+    // json:
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return resultObj;
     }
 
-    // if string :
-    QString result = v_res.toString();
+    // string :
+    QString result = objResult["result"].toString();
     if(result.contains("successfully created"))
     {
         QString walletName = args.toStringList().first();

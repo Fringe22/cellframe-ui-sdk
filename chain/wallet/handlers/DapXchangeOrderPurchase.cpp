@@ -11,20 +11,24 @@ DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, Q
 
 QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapXchangeOrderPurchase::respondToClient";
-
     QJsonObject resultObj;
 
     QVariant v_result = cmdList->xchangeOrderPurchase(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return resultObj;
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return resultObj;
     }
 
-    // if string :
-    QString result = v_result.toString();
+    // string
+    QString result = objResult["result"].toString();
     if(result.contains("Exchange transaction has done"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

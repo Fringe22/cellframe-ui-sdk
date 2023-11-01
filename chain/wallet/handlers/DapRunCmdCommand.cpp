@@ -21,19 +21,32 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
+    QJsonArray response;
+
     QVariant v_result = cmdList->runCmd(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return response;
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
-        QJsonArray temp_arr;
-        return temp_arr;
+        return response;
     }
 
-    // if string :
-    QString result = v_result.toString();
+    // string
+    QString result = objResult["result"].toString();
+    if(params[1] == "isConsole")
+    {
+        if(result.length() > 14000)
+        {
+            int deleteLen = result.length() - 14000;
+            result.remove(0,deleteLen);
+        }
+    }
 
-    QJsonArray response;
     response.append(QJsonValue(params.first()));
     response.append(QJsonValue(result));
 
