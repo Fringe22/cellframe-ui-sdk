@@ -22,22 +22,27 @@ DapNetworkGoToCommand::DapNetworkGoToCommand(const QString &asServicename, QObje
 /// @return Reply to client.
 QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapNetworkGoToCommand::respondToClient";
-
     QVariant v_result = cmdList->networkGoTo(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return {};
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return {};
     }
 
-    // if string :
-    QString result = v_result.toString();
+    // string
+    QString result = objResult["result"].toString();
 
     QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
     QRegularExpressionMatch match = rx.match(result);
     if (!match.hasMatch()) {
+        qDebug() << "can't parse it: " << result;
         return {};
     }
 

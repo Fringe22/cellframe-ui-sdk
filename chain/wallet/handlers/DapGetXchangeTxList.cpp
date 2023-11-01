@@ -12,25 +12,30 @@ DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *
 /// @return Reply to client.
 QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapGetXchangeTxList::respondToClient";
+    QJsonDocument docResult;
+    QJsonArray arrOrders;
 
     // get list of exchange transactions
     QVariant v_result = cmdList->getXchangeList(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return docResult.toJson();
+    QJsonObject objResult = jsonResult.object();
+
+    // json:
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
-        QJsonDocument docResult;
+
+        docResult.setArray(arrOrders);
         return docResult.toJson();
     }
 
-    // if string :
-    QString result = v_result.toString();
+    // string
+    QString result = objResult["result"].toString();
 
     QRegularExpression rx(R"(^hash: (.+)\norderHash: (.+)\nvalue1: (([0-9].+) ([A-Za-z]\S.+))\nvalue2: (([0-9].+) ([A-Za-z]\S.+)))", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(result);
-
-    QJsonArray arrOrders;
 
     while (itr.hasNext())
     {
@@ -46,8 +51,6 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
         arrOrders.append(orderObj);
     }
 
-    QJsonDocument docResult;
     docResult.setArray(arrOrders);
-
     return docResult.toJson();
 }

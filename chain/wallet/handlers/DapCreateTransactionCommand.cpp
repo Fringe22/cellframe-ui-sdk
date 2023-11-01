@@ -44,14 +44,20 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QVariant v_res = cmdList->createTransaction(args);
 
-    // if json :
-    if(v_res.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_res);
+    if(jsonResult.isNull()) return resultObj;
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return resultObj;
     }
 
-    // if string :
-    QString resultTx = v_res.toString();
+    // string
+    QString resultTx = objResult["result"].toString();
 
     QRegExp txHash("tx_hash=0x(\\w+)");
     txHash.indexIn(resultTx, 0);

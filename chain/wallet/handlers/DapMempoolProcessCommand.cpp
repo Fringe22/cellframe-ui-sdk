@@ -19,19 +19,22 @@ DapMempoolProcessCommand::DapMempoolProcessCommand(const QString &asServicename,
 /// @return Reply to client.
 QVariant DapMempoolProcessCommand::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapMempoolProcessCommand::respondToClient";
-
     QVariant v_result = cmdList->mempoolProcess(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return false;
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return false;
     }
 
-    // if string :
-    QString result = v_result.toString();
-
+    // string
+    QString result = objResult["result"].toString();
     if(result.isEmpty() || result.isNull() || result.contains("No records in mempool") )
     {
         return false;

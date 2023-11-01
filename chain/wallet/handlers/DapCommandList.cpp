@@ -5,6 +5,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QElapsedTimer>
 
 
 #ifdef Q_OS_UNIX
@@ -16,26 +17,28 @@
 #endif
 
 
-// Change CLI mode or JSON rpc
-#define HTTP_MODE false
-
-
 /// List all networks or list all chains in selected network
 QStringList DapCommandList::getListNetworks() {
 
-    auto command = QString("%1 net list").arg(CLI_PATH);
-
     QStringList listNetworks;
+
+    auto command = QString("%1 net list").arg(CLI_PATH);  
     QVariant v_result = requestToNode(command);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return listNetworks;
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
+        qWarning() << "NEED JSON PARSING for command: " << command;
+
         return listNetworks;
     }
 
-    // if string :
-    QString result = v_result.toString();
+    // string
+    QString result = objResult["result"].toString();
     if (!result.contains("Socket connection err") &&
         result.contains("Networks:"))
     {
@@ -70,7 +73,7 @@ QVariant DapCommandList::addWallet(const QVariant &args) {
     if(!params[3].isEmpty())
         command += " -password " + params[3];
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Create password for wallet
@@ -83,7 +86,7 @@ QVariant DapCommandList::createPassForWallet(const QVariant &args) {
                        .arg(params[0]) // wallet name
                        .arg(params[1]); // password
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Displays the current fee
@@ -91,9 +94,7 @@ QVariant DapCommandList::getFee(const QString &net) {
 
     auto command = QString("%1 net -net %2 get fee").arg(CLI_PATH).arg(net);
 
-    command.remove("\r");
-
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Orders list
@@ -101,9 +102,7 @@ QVariant DapCommandList::getListOrders(const QString &net) {
 
     auto command = QString("%1 net_srv -net %2 order find").arg(CLI_PATH).arg(net);
 
-    command.remove("\r");
-
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Ledger information
@@ -111,7 +110,7 @@ QVariant DapCommandList::getListTokens(const QString &net) {
 
     auto command = QString("%1 ledger list coins -net %2").arg(CLI_PATH).arg(net);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Get request list of wallets
@@ -125,23 +124,29 @@ QVariant DapCommandList::getRequestListWallets() {
 /// Get list of wallets
 QStringList DapCommandList::getListWallets() {
 
+    QStringList resultList;
+
     const QString BACKUP = "Backup";
     const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
 
-    QVariant v_request = getRequestListWallets();
+    QVariant v_result = getRequestListWallets();
 
-    // if json :
-    if(v_request.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return resultList;
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
-        return QStringList();
+
+        return resultList;
     }
 
-    // if string :
-    QString request = v_request.toString();
-
+    // string
+    QString result = objResult["result"].toString();
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(request);
-    QStringList resultList;
+    QRegularExpressionMatchIterator itr = rx.globalMatch(result);
     while (itr.hasNext())
     {
         QRegularExpressionMatch match = itr.next();
@@ -150,6 +155,7 @@ QStringList DapCommandList::getListWallets() {
         resultList.append(walletName);
         qDebug() << "getListWallets().append(" << walletName << ")";
     }
+
     return resultList;
 }
 
@@ -167,7 +173,7 @@ QVariant DapCommandList::createTransaction(const QVariant &args) {
                        .arg(params[4]) // value
                        .arg(params[5]); // commission
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Displays the current net status
@@ -175,7 +181,7 @@ QVariant DapCommandList::getNetworkState(const QString &net) {
 
     auto command = QString("%1 net -net %2 get status").arg(CLI_PATH).arg(net);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Display information of wallet
@@ -183,7 +189,7 @@ QVariant DapCommandList::getWalletInfo(const QString &net, const QString &wallet
 
     auto command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(wallet).arg(net);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Transaction history by wallet name
@@ -191,7 +197,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &wallet)
 
     auto command = QString("%1 tx_history -net %2 -w %3").arg(CLI_PATH).arg(net).arg(wallet);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Get the exchange orders list within specified net name
@@ -199,7 +205,7 @@ QVariant DapCommandList::getXchangeOrdersList(const QString &net) {
 
     auto command = QString("%1 srv_xchange orders -net %2").arg(CLI_PATH).arg(net);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// List of all token pairs
@@ -208,7 +214,7 @@ QVariant DapCommandList::getXchangeTokenPairsList(const QString &net) {
     auto command = QString("%1 srv_xchange token_pair -net %2 list all")
                        .arg(CLI_PATH).arg(net);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Get average rate for token pair
@@ -228,7 +234,7 @@ QVariant DapCommandList::getXchangeAverage(const QVariant &args) {
                        .arg(params[3]) // time from
                        .arg(params[4]); // time to
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Print rate history for token pair
@@ -248,7 +254,7 @@ QVariant DapCommandList::getXchangeHistory(const QVariant &args) {
                        .arg(params[3]) // time from
                        .arg(params[4]); // time to
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// List of exchange transactions
@@ -269,7 +275,7 @@ QVariant DapCommandList::getXchangeList(const QVariant &args) {
                        .arg(params[3]) // time from
                        .arg(params[4]); // time to
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Proc mempool entrie with specified hash for selected chain network
@@ -282,7 +288,7 @@ QVariant DapCommandList::mempoolProcess(const QVariant &args) {
                        .arg(params[0]) // net
                        .arg(params[1]); // chain
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Find and establish links and stay online
@@ -297,7 +303,7 @@ QVariant DapCommandList::networkGoTo(const QVariant &args) {
                        .arg(params[0]) // net
                        .arg(target);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Find and establish links and stay online
@@ -307,7 +313,7 @@ QVariant DapCommandList::networkSingleSync(const QString &net) {
                        .arg(CLI_PATH)
                        .arg(net);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Stop application and exit
@@ -315,7 +321,7 @@ void DapCommandList::restartNode() {
 
     auto command = QString("%1 exit").arg(CLI_PATH);
 
-    requestToNode(command);
+    requestToNode(std::move(command));
 }
 
 /// Delete chain files or global database
@@ -341,30 +347,25 @@ QVariant DapCommandList::removeChainsOrGdb(const QVariant &args) {
         command = QString("%1 remove -chains -all").arg(CLI_PATH);
         result = requestToNode(command);
 
-        if(result.type() == QMetaType::QJsonDocument) {
-            QJsonObject chains = result.toJsonDocument().object();
+        command = QString("%1 remove -gdb").arg(CLI_PATH);
+        QVariant result_2 = requestToNode(command);
 
-            command = QString("%1 remove -gdb").arg(CLI_PATH);
-            result = requestToNode(command);
+        // check is it json
+        QJsonDocument chainsResult = QJsonDocument::fromVariant(result);
+        if(chainsResult.isNull()) return QVariant();
+        QJsonObject chains = chainsResult.object();
 
-            QJsonObject gdb = result.toJsonDocument().object();
+        QJsonDocument gdbResult = QJsonDocument::fromVariant(result_2);
+        if(gdbResult.isNull()) return QVariant();
+        QJsonObject gdb = gdbResult.object();
 
-            QJsonObject both;
-            both["chains"] = chains;
-            both["gdb"] = gdb;
+        // concatenate
+        QJsonObject both;
+        both["chains"] = chains;
+        both["gdb"] = gdb;
 
-            QJsonDocument res(both);
-            result = res;
-        } else {
-            // if string :
-            QString res = result.toString() + "\n";
-
-            command = QString("%1 remove -gdb").arg(CLI_PATH);
-            result = requestToNode(command);
-
-            res += result.toString();
-            result = res;
-        }
+        QJsonDocument bothResult(both);
+        result = bothResult.toVariant();
     }
 
     return result;
@@ -377,22 +378,9 @@ QVariant DapCommandList::runCmd(const QVariant &args) {
 
     QString modePath = params[2].toInt() > 0 ? CLI_PATH : TOOLS_PATH;
 
-    QString command = QString("%1 %2").arg(modePath).arg(params[0]);
+    auto command = QString("%1 %2").arg(modePath).arg(params[0]);
 
-    QVariant result = requestToNode(command);
-
-    if(params[1] == "isConsole" && result.type() == QMetaType::QString)
-    {
-        QString res = result.toString();
-        if(res.length() > 14000)
-        {
-            int deleteLen = res.length() - 14000;
-            res.remove(0,deleteLen);
-            result = res;
-        }
-    }
-
-    return result;
+    return requestToNode(std::move(command));
 }
 
 /// Token declaration
@@ -407,7 +395,7 @@ QVariant DapCommandList::tokenDecl(const QVariant &args) {
                        .arg(params[0]) // supply
                        .arg(params[3]); // cert
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Token emission
@@ -423,41 +411,48 @@ QVariant DapCommandList::tokenEmission(const QVariant &args) {
                           .arg(params[4]) // cert
                           .arg(params[0]); // amount
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Return software version
 QVariant DapCommandList::getVersion() {
 
-    QString command = QString("%1 version").arg(CLI_PATH);
+    auto command = QString("%1 version").arg(CLI_PATH);
 
-//    return requestToNode(command);
+    QVariant v_result = requestToNode(command);
 
-    QVariant v_request = requestToNode(command);
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return "";
+    QJsonObject objResult = jsonResult.object();
 
-    // if json :
-    if(v_request.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return {};
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
+        qWarning() << "NEED JSON PARSING for command: getVersion()";
+
+        return "";
     }
 
-    // if string :
-    QString request = v_request.toString();
+    // string
+    QString result = objResult["result"].toString();
+    result = result.trimmed();
 
-    request = request.trimmed();
     QRegularExpression regex(R"(version (\S+))");
-    QRegularExpressionMatch match = regex.match(request);
+    QRegularExpressionMatch match = regex.match(result);
+
     if(!match.hasMatch())
     {
-        qWarning() << "The output of the node version information has changed";
-        return {};
+        qWarning() << "getVersion(): The output of the node version information has changed";
+        return "";
     }
+
     QString version = match.captured(1);
     if(version.isEmpty())
     {
-        qWarning() << "Couldn't find out the node version";
-        return {};
+        qWarning() << "getVersion(): Couldn't find out the node version";
+        return "";
     }
+
     return version;
 }
 
@@ -477,7 +472,7 @@ QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args) {
 
     if(activate) command += QString(" -ttl %1").arg(params[3]);
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
@@ -502,7 +497,7 @@ QVariant DapCommandList::xchangeOrderCreate(const QVariant &args) {
                        .arg(params[4]) // coins
                        .arg(rate); // rate
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
@@ -517,7 +512,7 @@ QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args) {
                        .arg(params[2]) // wallet name
                        .arg(params[3]); // coins
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// Remove order with specified order hash in specified net name
@@ -532,7 +527,7 @@ QVariant DapCommandList::xchangeOrderRemove(const QVariant &args) {
                        .arg(params[0]) // net
                        .arg(params[3]); // token buy
 
-    return requestToNode(command);
+    return requestToNode(std::move(command));
 }
 
 /// List mempool (entries or transaction) for (selected chain network or wallet)
@@ -585,16 +580,39 @@ QString convertCliToJson(const QString &cmd) {
     }
 }
 
-QVariant wrapJsonError(QString msg) {
-    return QJsonDocument::fromJson("{\"error\": \"" + msg.toUtf8() + "\"}");
+QVariant DapCommandList::requestToNodeThroughCli(QString cmd) {
+
+    QString result;
+
+    QProcess process;
+    process.start(cmd);
+
+    if(process.waitForFinished(10000)) {
+        result = QString::fromLatin1(process.readAll());
+    } else {
+        qWarning() << QString("Timeout request: %1").arg(cmd);
+        return QVariant();
+    }
+
+    QJsonObject obj;
+    obj["result"] = result;
+    QJsonDocument jsonAnswer(obj);
+
+    return jsonAnswer.toVariant();
 }
 
-QVariant DapCommandList::requestToNodeJSON(QString cmd) {
+
+
+QVariant DapCommandList::requestToNode(QString cmd) {
+
+    // uncomment it if you need old cli-rpc
+    //return requestToNodeThroughCli(cmd);
 
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
     QString jsonRequest = convertCliToJson(cmd);
-
-    if(jsonRequest.isEmpty()) return wrapJsonError("command is empty");
+    if(jsonRequest.isEmpty()) {
+        return QVariant();
+    }
 
     // HTTP request
     QString answer;
@@ -626,21 +644,21 @@ QVariant DapCommandList::requestToNodeJSON(QString cmd) {
     } else {
         // connecting error
         qWarning() << "Connection to Unix-socket failed:" << socket.errorString();
-        return wrapJsonError("connection to unix-socket failed");
+        return QVariant();
     }
 #else
     // Windows (winsock)
     WSADATA wsaData;
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
         qWarning() << "Can't init winsock";
-        return wrapJsonError("can't init winsock");
+        return QVariant();
     }
     // create
     SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, 0);
     if (clientSocket == INVALID_SOCKET) {
         qWarning() << "Can't create winsock";
         WSACleanup();
-        return wrapJsonError("can't create winsock");
+        return QVariant();
     }
     // set
     sockaddr_in serverAddress;
@@ -652,14 +670,14 @@ QVariant DapCommandList::requestToNodeJSON(QString cmd) {
         qWarning() << "Winsock can't connect";
         closesocket(clientSocket);
         WSACleanup();
-        return wrapJsonError("can't connect to winsock");
+        return QVariant();
     }
     // send data
     if (send(clientSocket, httpRequest.toUtf8(), httpRequest.length(), 0) == SOCKET_ERROR) {
         qWarning() << "Winsock can't send data";
         closesocket(clientSocket);
         WSACleanup();
-        return wrapJsonError("can't send data to winsock");
+        return QVariant();
     }
     // read data
     char buffer[1024];
@@ -685,34 +703,16 @@ QVariant DapCommandList::requestToNodeJSON(QString cmd) {
     if (bodyIndex != -1) {
         answer.remove(0, bodyIndex + 4);
     } else {
-        qWarning() << "Can't parsing body of HTTP answer, because \r\n\r\n not found";
-        return  wrapJsonError("can't parsing body of HTTP answer, because \r\n\r\n not found");
+        qWarning() << "can't parsing body of HTTP answer, because 'CRLFCRLF' not found. [cmd:" << cmd << "]";
+        return QVariant();
     }
 
     // Parsing json answer
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(answer.toUtf8());
-    if (!jsonDoc.isObject()) {
-        qWarning() << "Can't parsing answer, because it's not a JSON object";
-        return wrapJsonError("can't parsing answer, because it's not a JSON object");
+    QJsonDocument jsonAnswer = QJsonDocument::fromJson(answer.toUtf8());
+    if (jsonAnswer.isNull()) {
+        qWarning() << "can't parsing answer, because it's not a JSON object";
+        return QVariant();
     }
 
-    return QVariant(jsonDoc);
-}
-
-QVariant DapCommandList::requestToNode(QString cmd) {
-
-    // json-rpc mode
-    if(HTTP_MODE == true) return requestToNodeJSON(cmd);
-
-    // cli or tool mode
-    QProcess process;
-    process.start(cmd);
-
-    if(process.waitForFinished(10000)) {
-        auto result = QString::fromLatin1(process.readAll());
-        return result;
-    } else {
-        qWarning() << QString("Timeout request: %1").arg(cmd);
-        return QString();
-    }
+    return jsonAnswer.toVariant();
 }

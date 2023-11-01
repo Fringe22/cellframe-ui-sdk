@@ -15,8 +15,6 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
 
-    qDebug() << "DapGetXchangeTokenPair::respondToClient" << args;
-
     QJsonArray arrPairs;
 
     // get list of networks
@@ -38,14 +36,20 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
             // get list of xchange token pairs
             QVariant v_result = cmdList->getXchangeTokenPairsList(net);
 
-            // if json :
-            if(v_result.type() == QMetaType::QJsonDocument) {
+            // check is it json
+            QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+            if(jsonResult.isNull()) break;
+            QJsonObject objResult = jsonResult.object();
+
+            // json:
+            if(objResult["result"].isObject() || objResult["result"].isArray()) {
                 qWarning() << "NEED JSON PARSING";
+
                 break;
             }
 
-            // if string :
-            QString result = v_result.toString();
+            // string:
+            QString result = objResult["result"].toString();
             tempResult.append(result);
 
             int index = result.indexOf("\n");
@@ -69,14 +73,20 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last(), "", ""});
                         QVariant v_res = cmdList->getXchangeAverage(cmdParams); // 3 args
 
-                        // if json :
-                        if(v_res.type() == QMetaType::QJsonDocument) {
+                        // check is it json
+                        QJsonDocument jsonResult = QJsonDocument::fromVariant(v_res);
+                        if(jsonResult.isNull()) break;
+                        QJsonObject objResult = jsonResult.object();
+
+                        // json
+                        if(objResult["result"].isObject() || objResult["result"].isArray()) {
                             qWarning() << "NEED JSON PARSING";
+
                             break;
                         }
 
-                        // if string :
-                        result = v_res.toString();
+                        // string
+                        result = objResult["result"].toString();
                         tempResult.append(result);
 
 //                        QRegularExpression regex(R"([\d\.]+)");

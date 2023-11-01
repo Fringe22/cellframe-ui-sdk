@@ -23,29 +23,35 @@ DapNetworkSingleSyncCommand::DapNetworkSingleSyncCommand(const QString &asServic
 QVariant DapNetworkSingleSyncCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
-
-    qDebug() << "DapNetworkSingleSyncCommand::respondToClient";
-
     QString network = params.first();
 
     QVariant v_result = cmdList->networkSingleSync(network);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull())         return QJsonObject{
+            {NETWORK_NAME, network},
+            {SUCCESS     , false}
+        };
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return QJsonObject{
             {NETWORK_NAME, network},
             {SUCCESS     , false}
         };
     }
 
-    // if string :
-    QString result = v_result.toString();
-
+    // string
+    QString result = objResult["result"].toString();
     QRegularExpression rx(R"(^SYNC_ALL state requested to state machine\. Current state: (\S+))");
     QRegularExpressionMatch match = rx.match(result);
 
     if (!match.hasMatch()) {
+        qDebug() << "can't parse it: " << result;
         return QJsonObject{
             {NETWORK_NAME, network},
             {SUCCESS     , false}

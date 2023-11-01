@@ -28,24 +28,28 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    qDebug() << "DapGetNetworkStatusCommand::respondToClient";
-
     QVariant v_result = cmdList->getNetworkState(params.first());
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return {};
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
-        return QString("Success");
+
+        return {};
     }
 
-    // if string :
-    QString result = v_result.toString();
+    // string
+    QString result = objResult["result"].toString();
 
     // ---------- State & TargetState ----------------
-
     QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
     QRegularExpressionMatch match = rx.match(result);
     if (!match.hasMatch()) {
+        qDebug() << "can't parsing it: " << result;
         return {};
     }
 

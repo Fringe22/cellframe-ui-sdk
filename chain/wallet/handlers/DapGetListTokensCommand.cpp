@@ -19,8 +19,6 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    qDebug() << "DapGetListTokensCommand::respondToClient";
-
     QJsonArray array;
 
     QStringList netlist = cmdList->getListNetworks();
@@ -32,19 +30,24 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     {
         QJsonObject obj;
         obj.insert("network", net);
-//        qDebug()<<net;
-        QJsonArray arrTokens;
 
+        QJsonArray arrTokens;
         QVariant v_result = cmdList->getListTokens(net);
 
-        // if json :
-        if(v_result.type() == QMetaType::QJsonDocument) {
+        // check is it json
+        QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+        if(jsonResult.isNull()) break;
+        QJsonObject objResult = jsonResult.object();
+
+        // json:
+        if(objResult["result"].isObject() || objResult["result"].isArray()) {
             qWarning() << "NEED JSON PARSING";
+
             break;
         }
 
-        // if string :
-        QString result = v_result.toString();
+        // string:
+        QString result = objResult["result"].toString();
         tempResult.append(result);
 
         QRegularExpression rx(R"(^-->[aA-zZ\t\n\0-9\:]*___)", QRegularExpression::MultilineOption);

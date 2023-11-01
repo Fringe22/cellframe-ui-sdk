@@ -98,13 +98,6 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     {
         QVariant v_result = cmdList->getVersion();
 
-        // if json :
-        if(v_result.type() == QMetaType::QJsonDocument) {
-            qWarning() << "NEED JSON PARSING";
-            return resultObj;
-        }
-
-        // if string :
         QString result = v_result.toString();
         if(result.isEmpty())
         {

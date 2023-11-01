@@ -16,16 +16,59 @@ DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServic
 /// @return Reply to client.
 QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
 {
+    QString result = "";
     QVariant v_result = cmdList->removeChainsOrGdb(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return "";
-    }
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return QString();
+    QJsonObject objResult = jsonResult.object();
 
-    // if string :
-    QString result = v_result.toString();
+    if(objResult.contains("result")) {
+
+        if(objResult["result"].isObject() || objResult["result"].isArray()) {
+            // json
+            qWarning() << "NEED JSON PARSING";
+        } else {
+            // string
+            result = objResult["result"].toString();
+        }
+
+    } else {
+
+        // get chains
+        QString chains_str = "";
+        if(objResult.contains("chains")) {
+            QJsonObject chains = objResult["chains"].toObject();
+
+            if(chains["result"].isObject() || chains["result"].isArray()) {
+                // json
+                qWarning() << "NEED JSON PARSING";
+            } else {
+                // string
+                chains_str = chains["result"].toString();
+            }
+        }
+
+        // get gdb
+        QString gdb_str = "";
+        if(objResult.contains("gdb")) {
+            QJsonObject gdb = objResult["gdb"].toObject();
+
+            if(gdb["result"].isObject() || gdb["result"].isArray()) {
+                // json
+                qWarning() << "NEED JSON PARSING";
+            } else {
+                // string
+                gdb_str = gdb["result"].toString();
+            }
+        }
+
+        // concatenate
+        result = chains_str;
+        if(result.length() > 0) result += "\n";
+        result += gdb_str;
+    }
 
     return result;
 }

@@ -18,14 +18,20 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     // get average rate
     QVariant v_result = cmdList->getXchangeAverage(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return QJsonObject();
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return QJsonObject();
     }
 
-    // if string :
-    QString result = v_result.toString();
+    // string
+    QString result = objResult["result"].toString();
 
 //  QRegularExpression regex(R"([\d\.]+)");
     QRegularExpression regex(R"(Last price: ([0-9\.]+))");

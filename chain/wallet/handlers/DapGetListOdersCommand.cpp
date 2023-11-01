@@ -24,16 +24,24 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     for(const QString &net : listNetworks)
     {
-        QVariant v_res = cmdList->getListOrders(net);
+        QVariant v_result = cmdList->getListOrders(net);
 
-        // if json :
-        if(v_res.type() == QMetaType::QJsonDocument) {
+        // check is it json
+        QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+        if(jsonResult.isNull()) break;
+        QJsonObject objResult = jsonResult.object();
+
+        // json
+        if(objResult["result"].isObject() || objResult["result"].isArray()) {
             qWarning() << "NEED JSON PARSING";
+
             break;
         }
 
-        // if string :
-        QString res = v_res.toString();
+        // string
+        QString res = objResult["result"].toString();
+        res.remove("\r"); // need only for cli
+
         QStringList res_split = res.split("== ");
         res_split.removeFirst();
         for(QString ord : res_split)

@@ -108,8 +108,6 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
                                                                         , { "tesla", DAP_ENC_KEY_TYPE_SIG_TESLA }
                                                                     });
 
-    qDebug() << "DapCertificateOperation::createCertificate";
-
     QProcess process;
     auto args = QString("%1 cert create %2 %3").arg(s_toolPath).arg(certName).arg(signatureType);
     qInfo() << "command:" << args;
@@ -284,7 +282,6 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 
 bool DapCertificateOperation::existsCertificate(const QString &certName, const QString &s_toolPath)
 {
-    qDebug() << "DapCertificateOperation::existsCertificate";
 
     QProcess process;
     QString command = QString("%1 cert dump %2").arg(s_toolPath).arg(certName);
@@ -317,8 +314,6 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 //                      , { "accessKeyType", DapCertificateType::PublicAndPrivate }     //getAccessKeyType(newCert)
                   });
     }
-
-    qDebug() << "DapCertificateOperation::exportPublicCertificateToFile";
 
     QProcess process;
     QString args(QString("%1 cert create_cert_pkey %2 %3").arg(s_toolPath).arg(certName).arg(newCertName));
@@ -383,10 +378,10 @@ DapCertificateType::AccessKeyType DapCertificateOperation::getAccessKeyType(dap_
     int privateKeySize = certFile->enc_key->priv_key_data_size;
     int publicKeySize = certFile->enc_key->pub_key_data_size;
 
-    qDebug() << "DapCertificateOperation::getAccessKeyType"
-             << "name" << certFile->name
-             << "privateKeySize" << privateKeySize
-             << "publicKeySize" << publicKeySize;
+//    qDebug() << "DapCertificateOperation::getAccessKeyType"
+//             << "name" << certFile->name
+//             << "privateKeySize" << privateKeySize
+//             << "publicKeySize" << publicKeySize;
 
     if (privateKeySize == 0 && publicKeySize > 0)
         return DapCertificateType::Public;

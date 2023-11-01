@@ -15,21 +15,24 @@ DapTokenDeclCommand::DapTokenDeclCommand(const QString &asServicename, QObject *
 /// @return Reply to client.
 QVariant DapTokenDeclCommand::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapTokenDeclCommand::respondToClient";
-
     QJsonObject resultObj;
 
     QVariant v_result = cmdList->tokenDecl(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
+    // check is it json
+    QJsonDocument jsonResult = QJsonDocument::fromVariant(v_result);
+    if(jsonResult.isNull()) return resultObj;
+    QJsonObject objResult = jsonResult.object();
+
+    // json
+    if(objResult["result"].isObject() || objResult["result"].isArray()) {
         qWarning() << "NEED JSON PARSING";
+
         return resultObj;
     }
 
-    // if string :
-    QString result = v_result.toString();
-
+    // string
+    QString result = objResult["result"].toString();
     if(result.contains("is placed in datum pool"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));
