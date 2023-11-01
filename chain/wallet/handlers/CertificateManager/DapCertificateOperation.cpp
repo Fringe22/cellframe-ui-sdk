@@ -55,7 +55,7 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
         args = args.toLatin1();
         qInfo() << "command:" << args;
         process.start(args);
-        process.waitForFinished(-1);
+        process.waitForFinished(10000);
         qInfo() << "result:" << process.readAll().simplified();
 
         ++iterator;
@@ -114,7 +114,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
     auto args = QString("%1 cert create %2 %3").arg(s_toolPath).arg(certName).arg(signatureType);
     qInfo() << "command:" << args;
     process.start(args);
-    process.waitForFinished(-1);
+    process.waitForFinished(10000);
     qInfo() << "result:" << process.readAll().simplified();
     process.close();
 
@@ -290,7 +290,7 @@ bool DapCertificateOperation::existsCertificate(const QString &certName, const Q
     QString command = QString("%1 cert dump %2").arg(s_toolPath).arg(certName);
     qInfo() << "command:" << command;
     process.start(command);
-    process.waitForFinished(-1);
+    process.waitForFinished(10000);
     QString result(QString::fromLatin1(process.readAll()));
     qInfo() << "result:" << result.simplified();
     //qDebug() << "DapCertificateOperation::existsCertificate" << certName << s_toolPath << result;
@@ -324,7 +324,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
     QString args(QString("%1 cert create_cert_pkey %2 %3").arg(s_toolPath).arg(certName).arg(newCertName));
     qInfo() << "command:" << args;
     process.start(args);
-    process.waitForFinished(-1);
+    process.waitForFinished(10000);
 
     QString result(process.readAll());
     qInfo() << "result:" << result.simplified();
@@ -345,7 +345,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToMempool(const QStr
     QProcess process;
     QString args(QString("%1 mempool_add_ca -net %2 -ca_name %3").arg(s_cliPath).arg(network).arg(certName));   // newCertName
     process.start(args);
-    process.waitForFinished(-1);
+    process.waitForFinished(10000);
 
     QString result(process.readAll());     //WARNING тут тоже ответ пустой
     if (result.isEmpty()) {
