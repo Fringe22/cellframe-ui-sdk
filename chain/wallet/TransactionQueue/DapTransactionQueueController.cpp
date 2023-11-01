@@ -89,7 +89,6 @@ QJsonDocument DapTransactionQueueController::getJsonQueue()
         for(const DataTransaction& item: it.value())
         {
             QJsonObject tmpObj;
-            tmpObj.insert("isRequest", item.isRequest);
             tmpObj.insert("hash", item.hash);
             tmpObj.insert("nameCommand", item.nameCommand);
             tmpObj.insert("time", item.time);
@@ -130,15 +129,13 @@ void DapTransactionQueueController::queueFromJason(const QJsonDocument &document
         for(const QJsonValue& transactionValue: conteinerTransaction)
         {
             QJsonObject transactionObject = transactionValue.toObject();
-            if(!transactionObject.contains("isRequest") || !transactionObject.contains("hash")
-                || !transactionObject.contains("nameCommand")
+            if(!transactionObject.contains("hash") || !transactionObject.contains("nameCommand")
                 || !transactionObject.contains("time") || !transactionObject.contains("paramCommand"))
             {
                 qWarning() << "[DapTransactionQueueController] Has a problrm in struct file";
                 return;
             }
             DataTransaction tmpTransaction;
-            tmpTransaction.isRequest = transactionObject["isRequest"].toBool();
             tmpTransaction.hash = transactionObject["hash"].toString();
             tmpTransaction.nameCommand = transactionObject["nameCommand"].toString();
             tmpTransaction.time = transactionObject["time"].toInt();
