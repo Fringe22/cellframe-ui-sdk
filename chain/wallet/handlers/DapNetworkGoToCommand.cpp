@@ -22,7 +22,7 @@ DapNetworkGoToCommand::DapNetworkGoToCommand(const QString &asServicename, QObje
 /// @return Reply to client.
 QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapNetworkGoToCommand::respondToClient";
+    DapAbstractCommand::respondToClient(args);
 
     QString result = cmdList->networkGoTo(args);
 

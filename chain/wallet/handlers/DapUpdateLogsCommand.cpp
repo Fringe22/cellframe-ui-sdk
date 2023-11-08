@@ -14,6 +14,7 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
 /// @param arg1...arg10 Parameters.
 QVariant DapUpdateLogsCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
     m_bufferSize = params[0].toInt();
     readLogFile();

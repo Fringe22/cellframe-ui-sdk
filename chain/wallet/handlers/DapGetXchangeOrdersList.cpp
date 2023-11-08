@@ -12,9 +12,7 @@ DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, Q
 /// @return Reply to client.
 QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
-
-    qDebug() << "DapGetXChangeOrdersList::respondToClient";
+    DapAbstractCommand::respondToClient(args);
 
     QJsonArray array;
 

@@ -25,9 +25,9 @@ void DapGetWalletAddressesCommand::requestToService(const QVariant &args)
 /// @return Reply to client.
 QVariant DapGetWalletAddressesCommand::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    DapAbstractCommand::respondToClient(args);
 
-    qDebug() << "DapGetWalletAddressesCommand::respondToClient";
+    QStringList params = args.toStringList();
 
     QStringList walletAddress;
     QStringList networkList = params[1].split("");

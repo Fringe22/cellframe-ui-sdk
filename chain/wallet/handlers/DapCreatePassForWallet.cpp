@@ -12,6 +12,8 @@ DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QOb
 /// @return Reply to client.
 QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QStringList params = args.toStringList();
 
     if(params.first().isEmpty())

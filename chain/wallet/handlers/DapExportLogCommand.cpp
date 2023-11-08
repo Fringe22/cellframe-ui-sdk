@@ -16,6 +16,8 @@ DapExportLogCommand::DapExportLogCommand(const QString &asServicename, QObject *
 /// @return Reply to client.
 QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QStringList params = args.toStringList();
 
     QFile newFile(params[1]);

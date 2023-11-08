@@ -18,7 +18,7 @@ DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &
 /// @return Reply to client.
 QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
+    DapAbstractCommand::respondToClient(args);
 
     QJsonArray historyExecutedCmd;
 

@@ -12,10 +12,11 @@ DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QOb
 /// @return Reply to client.
 QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+    qDebug() << "args " << args;
 
     QStringList params = args.toStringList();
 
-    qDebug() << "DapGetXchangeTokenPair::respondToClient" << args;
 
     QJsonArray arrPairs;
 
@@ -64,7 +65,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         result = cmdList->getXchangeAverage(cmdParams); // 3 args
 
                         tempResult.append(result);
-                        qDebug() << "result:" << result.simplified();
+                        /// TODO: Causes redundancy of logs but there may be a need in the future
+                        // qDebug() << "result:" << result.simplified();
 
 
 //                        QRegularExpression regex(R"([\d\.]+)");
