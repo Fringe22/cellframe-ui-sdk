@@ -106,6 +106,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         if(isStateLock)
                         {
                             txHeader.insert("value", dataTransaction[typeHistoryData::STATE_LOCK].value);
+                            txHeader.insert("token", dataTransaction[typeHistoryData::STATE_LOCK].token);
                             txHeader.insert("address", "Stake lock");
                             txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::STATE_LOCK].status));
                             txHeader.insert("direction", dataTransaction[typeHistoryData::STATE_LOCK].direction);
@@ -144,6 +145,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         if(isServicePay)
                         {
                             txHeader.insert("value", dataTransaction[typeHistoryData::SOME_SERVICE_PAY].value);
+                            txHeader.insert("token", dataTransaction[typeHistoryData::SOME_SERVICE_PAY].token);
                             txHeader.insert("address", TYPES_SERVICE_TRANSACTION[dataTransaction[typeHistoryData::SOME_SERVICE_PAY].address]);
                             txHeader.insert("status", getStatus(dataTransaction[typeHistoryData::SOME_SERVICE_PAY].status));
                             txHeader.insert("direction", dataTransaction[typeHistoryData::SOME_SERVICE_PAY].direction);
