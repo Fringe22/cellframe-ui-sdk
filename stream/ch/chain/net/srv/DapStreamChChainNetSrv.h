@@ -50,7 +50,7 @@ namespace Dap {
             NetId( const NetId& a_netId){ m_value.uint64 = a_netId.m_value.uint64; }
             NetId( const QString& a_networkId){
 //                m_value.uint64 = dap_chain_net_id_by_name(a_networkName.toLatin1().constData()).uint64;
-                m_value.uint64 = QString(a_networkId).toInt(nullptr, 16);
+                m_value.uint64 = QString(a_networkId).toLongLong(nullptr, 16);//toInt(nullptr, 16);
             }
             QString toString(){ return QString().sprintf("0x%016llx",m_value.uint64); }
             operator dap_chain_net_id_t& (){ return  m_value; }
