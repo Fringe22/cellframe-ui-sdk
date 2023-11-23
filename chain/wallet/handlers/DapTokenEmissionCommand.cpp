@@ -16,7 +16,7 @@ DapTokenEmissionCommand::DapTokenEmissionCommand(const QString &asServicename, Q
 /// @return Reply to client.
 QVariant DapTokenEmissionCommand::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapTokenEmissionCommand::respondToClient";
+    DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
 

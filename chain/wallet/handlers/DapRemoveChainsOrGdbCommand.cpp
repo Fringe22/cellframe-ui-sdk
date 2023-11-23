@@ -16,6 +16,7 @@ DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServic
 /// @return Reply to client.
 QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QString result = cmdList->removeChainsOrGdb(args);
 
     return result;

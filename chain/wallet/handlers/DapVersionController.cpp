@@ -59,9 +59,8 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
 /// @return Reply to client.
 QVariant DapVersionController::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
-
-    qDebug() << "DapVersionController::respondToClient";
 
     QJsonObject resultObj;
 

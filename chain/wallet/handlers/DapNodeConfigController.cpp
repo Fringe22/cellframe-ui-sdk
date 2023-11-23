@@ -10,9 +10,10 @@ DapNodeConfigController::DapNodeConfigController(const QString &asServicename, Q
 
 QVariant DapNodeConfigController::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
 
-    qDebug() << "DapNodeConfigController" << params[0] << params[1];
+    qDebug() << "Params: " << params[0] << params[1];
     DapConfigReader reader;
     if (params[0] == "AddNewValue")
     {

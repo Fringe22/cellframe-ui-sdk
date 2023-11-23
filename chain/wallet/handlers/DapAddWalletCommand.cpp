@@ -25,7 +25,7 @@ DapAddWalletCommand::DapAddWalletCommand(const QString &asServicename, QObject *
 /// @return Reply to client.
 QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapAddWalletCommand::respondToClient";
+    DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
 

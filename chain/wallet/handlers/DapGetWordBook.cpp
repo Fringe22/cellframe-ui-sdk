@@ -32,9 +32,9 @@ DapGetWordBook::~DapGetWordBook()
 /// @return Reply to client.
 QVariant DapGetWordBook::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    DapAbstractCommand::respondToClient(args);
 
-    qDebug() << "DapGetWordBook::respondToClient";
+    QStringList params = args.toStringList();
 
     QVariantList res;
 

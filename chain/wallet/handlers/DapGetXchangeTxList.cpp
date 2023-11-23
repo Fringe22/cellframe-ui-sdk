@@ -12,7 +12,7 @@ DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *
 /// @return Reply to client.
 QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapGetXchangeTxList::respondToClient";
+    DapAbstractCommand::respondToClient(args);
 
     // get list of exchange transactions
     QString result = cmdList->getXchangeList(args);

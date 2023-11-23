@@ -12,6 +12,8 @@ DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent
 /// @return Reply to client.
 QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QStringList params = args.toStringList();
 
     if(params.first().isEmpty())

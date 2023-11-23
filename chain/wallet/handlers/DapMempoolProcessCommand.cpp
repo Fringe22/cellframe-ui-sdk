@@ -19,7 +19,7 @@ DapMempoolProcessCommand::DapMempoolProcessCommand(const QString &asServicename,
 /// @return Reply to client.
 QVariant DapMempoolProcessCommand::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapMempoolProcessCommand::respondToClient";
+    DapAbstractCommand::respondToClient(args);
 
     QString result = cmdList->mempoolProcess(args);
 
