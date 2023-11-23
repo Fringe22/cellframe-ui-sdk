@@ -10,9 +10,7 @@ DapNodeRestart::DapNodeRestart(const QString &asServicename, QObject *parent, co
 
 QVariant DapNodeRestart::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
-
-    qDebug() << "DapNodeRestart";
+    DapAbstractCommand::respondToClient(args);
 
     // restart node
     cmdList->restartNode();

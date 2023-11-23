@@ -111,7 +111,6 @@ void DapAbstractCommand::requestToService(const QVariant &args)
 
     //qDebug() << "DapAbstractCommand::requestToService" << reply;
     connect(reply, SIGNAL(finished()), this, SLOT(replyFromService()));
-
 }
 
 /// Send a response to the client.
@@ -121,7 +120,7 @@ void DapAbstractCommand::requestToService(const QVariant &args)
 QVariant DapAbstractCommand::respondToClient(const QVariant &args)
 {
     Q_UNUSED(args)
-
+    qDebug() << "[" << this->getName() << "] [respondToClient]";
     return QVariant();
 }
 
@@ -140,7 +139,6 @@ QVariant DapAbstractCommand::replyFromService()
     //тут не должно быть возвращаемого значения получаемого через sender()
     return reply->response().toJsonValue().toVariant();
 }
-
 
 QString DapAbstractCommand::requestToNode(QString cmd){
 

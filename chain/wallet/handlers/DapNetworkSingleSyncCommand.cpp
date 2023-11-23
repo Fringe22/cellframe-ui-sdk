@@ -22,9 +22,8 @@ DapNetworkSingleSyncCommand::DapNetworkSingleSyncCommand(const QString &asServic
 /// @return Reply to client.
 QVariant DapNetworkSingleSyncCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
-
-    qDebug() << "DapNetworkSingleSyncCommand::respondToClient";
 
     QString network = params.first();
 

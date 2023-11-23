@@ -22,9 +22,8 @@ DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asSe
 //arg1 DapCertificateCommands, arg2...arg10  - аргументы для конкретной команды
 QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
-
-
 
     qDebug() << "respondToClient, " << DapCertificateCommands::instance()->commandToString(
                     DapCertificateCommands::Commands(params[0].toInt()));

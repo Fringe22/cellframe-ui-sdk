@@ -16,9 +16,9 @@ DapGetWalletTokenInfoCommand::DapGetWalletTokenInfoCommand(const QString &asServ
 /// @return Reply to client.
 QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    DapAbstractCommand::respondToClient(args);
 
-    qDebug() << "DapGetWalletTokenInfoCommand::respondToClient";
+    QStringList params = args.toStringList();
 
     QString walletName = params[0];
     QString net = params[1];

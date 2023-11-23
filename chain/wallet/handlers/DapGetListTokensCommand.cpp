@@ -17,9 +17,9 @@ DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, Q
 /// @return Reply to client.
 QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    DapAbstractCommand::respondToClient(args);
 
-    qDebug() << "DapGetListTokensCommand::respondToClient";
+    QStringList params = args.toStringList();
 
     QJsonArray array;
 

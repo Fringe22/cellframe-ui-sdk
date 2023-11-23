@@ -12,10 +12,8 @@ DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &as
 /// @return Reply to client.
 QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 {
-
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
-
-    qDebug() << "DapGetXchangeTokenPriceHistory::respondToClient";
 
     // get rate history
     QString result = cmdList->getXchangeHistory(args);
