@@ -59,7 +59,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
             result.remove(':');
             if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
             {
-                list = result.split('\n', QString::SkipEmptyParts);
+                list = result.split('\n', Qt::SkipEmptyParts);
             }
 
             int i = 0;
@@ -93,7 +93,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
             result.remove("Networks:");
             if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
             {
-                list = result.split('\n', QString::SkipEmptyParts);
+                list = result.split('\n', Qt::SkipEmptyParts);
             }
 
             QStringList outList;
@@ -124,7 +124,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &arg1, const 
         result.remove("Networks:");
         if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
         {
-            list = result.split('\n', QString::SkipEmptyParts);
+            list = result.split('\n', Qt::SkipEmptyParts);
         }
     }
 

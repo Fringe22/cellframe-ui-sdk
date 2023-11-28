@@ -48,7 +48,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &arg1, const QV
     result.remove("Networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
-        listNetworks = result.split("\n", QString::SkipEmptyParts);
+        listNetworks = result.split("\n", Qt::SkipEmptyParts);
     }
     qDebug() << "list" << listNetworks;
 

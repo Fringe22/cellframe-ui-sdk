@@ -45,7 +45,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &arg1, const
     result.remove("Networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
     {
-        listNetworks = result.split("\t", QString::SkipEmptyParts);
+        listNetworks = result.split("\t", Qt::SkipEmptyParts);
     }
 
     for(int i = 0 ; i < listNetworks.length(); i++)
