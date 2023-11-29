@@ -34,6 +34,7 @@ HEADERS += \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.h \
     $$PWD/handlers/CertificateManager/DapCertificateType.h \
+    $$PWD/handlers/CommandType.h \
     $$PWD/handlers/DapAbstractCommand.h \
     $$PWD/handlers/DapActivateClientCommand.h \
     $$PWD/handlers/DapAddWalletCommand.h \

@@ -45,14 +45,6 @@ private:
         QList<ItemInfo> items;
     };
 
-    struct NetCommissionInfo
-    {
-        QString address = "";
-        QString value = "";
-        QString tokenName = "";
-    };
-
-
     struct HistoryData
     {
         HistoryData() = default;
@@ -66,7 +58,6 @@ private:
 
     QString getNormalValue(const QString& val);
     QList<MempoolInfo> mempoolToActualData(const QVariant& v_mempool);
-    NetCommissionInfo parseNetCommissionInfo(const QVariant& v_str);
 
 private:
     QString _lastResult;
@@ -79,7 +70,6 @@ private:
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
     const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
     const QRegularExpression REGULAR_TX_CREATED = QRegularExpression(R"(^TS Created: (.+))");
-    const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(Network: (\S+) \((\S+)\) (\S+) Addr: (\S+))");
     const QString HEADER_ADDRESS_FOR_NET = "Addr:";
     const QString HEADER_ADDRESS_MEMPOOL = "address";
     const QString HEADER_ADDRESS_MEMPOOL_ALT = "addr";

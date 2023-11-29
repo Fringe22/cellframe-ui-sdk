@@ -138,8 +138,10 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                     if(transactionController)
                     {
                         QString availableDatoshi, availableCoins;
-
-                        if(transactionController->getAvailableBalance(match.captured(2), net,
+                        transactionController->setCommisionInfoCallback([this](const QString& net){
+                            return cmdList->getNetCommissionInfo(net);
+                        });
+                        if(transactionController->getAvailableBalance(walletName, match.captured(2), net,
                                                                        match.captured(3), availableDatoshi, availableCoins))
                         {
                             tokenObj.insert("availableCoins", availableCoins);

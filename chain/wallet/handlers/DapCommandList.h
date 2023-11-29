@@ -4,6 +4,7 @@
 #include <QVariant>
 #include <memory>
 #include "dapconfigreader.h"
+#include "CommandType.h"
 
 class DapCommandList
 {
@@ -54,6 +55,8 @@ public:
     QVariant xchangeOrderRemove(const QVariant &args);
     QVariant getListMempool(const QString &net, const QString &wallet);
     QVariant getMempoolHashInfo(const QVariant &args);
+
+    Command::NetCommissionInfo getNetCommissionInfo(const QString& net);
     void restartNode();
 
 private:

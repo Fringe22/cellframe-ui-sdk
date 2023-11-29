@@ -278,7 +278,7 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &netwo
     }
 }
 
-QJsonArray DapTransactionQueueController::getQueueTransactions() const
+QJsonArray DapTransactionQueueController::getQueueTransactions(const QString &currentWalletName) const
 {
     if(m_queue.isEmpty())
     {
@@ -293,9 +293,17 @@ QJsonArray DapTransactionQueueController::getQueueTransactions() const
             {
                 continue;
             }
+
+            if(item.paramCommand[1] != currentWalletName)
+            {
+                continue;
+            }
+            QString networkName = item.paramCommand[0];
+            auto infoCommision = getCommisionInfo(networkName);
             ///this rule is made for DapCreateTransactionCommand
             QJsonObject itemObject;
-            itemObject.insert("network", item.paramCommand[0]);
+            itemObject.insert("fee_net", infoCommision.value.isEmpty() ? "0.0" : infoCommision.value);
+            itemObject.insert("network", networkName);
             itemObject.insert("wallet_name", item.paramCommand[1]);
             itemObject.insert("address", item.paramCommand[2]);
             itemObject.insert("token", item.paramCommand[3]);
@@ -414,7 +422,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     }
 }
 
-bool DapTransactionQueueController::getAvailableBalance(const QString& datoshi, const QString& networkName, const QString& ticker,
+bool DapTransactionQueueController::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
                                                         QString& availableDatoshi, QString& availableCoins)
 {
     if(!m_queue.contains(networkName))
@@ -427,6 +435,10 @@ bool DapTransactionQueueController::getAvailableBalance(const QString& datoshi, 
     for(auto& item: conteiner)
     {
         auto& params = item.paramCommand;
+        if(params[1] != walletName)
+        {
+            continue;
+        }
         if(params[3] != ticker)
         {
             continue;
@@ -435,13 +447,28 @@ bool DapTransactionQueueController::getAvailableBalance(const QString& datoshi, 
         {
             continue;
         }
+        auto infoCommision = getCommisionInfo(networkName);
         uint256_t value = dap_cvt_str_to_uint256(params[4].toStdString().data());
         uint256_t fee = dap_cvt_str_to_uint256(params[5].toStdString().data());
         SUBTRACT_256_256(res, value, &res);
         SUBTRACT_256_256(res, fee, &res);
+        if(!infoCommision.datoshi.isEmpty())
+        {
+            uint256_t fee_net = dap_cvt_str_to_uint256(infoCommision.datoshi.toStdString().data());
+            SUBTRACT_256_256(res, fee_net, &res);
+        }
         availableDatoshi = dap_chain_balance_print(res);
         availableCoins = dap_chain_balance_to_coins(res);
         isHasDatoshi = true;
     }
     return isHasDatoshi;
+}
+
+Command::NetCommissionInfo DapTransactionQueueController::getCommisionInfo(const QString &net) const
+{
+    if(m_commisionInfoCallback)
+    {
+        return m_commisionInfoCallback(net);
+    }
+    return Command::NetCommissionInfo();
 }

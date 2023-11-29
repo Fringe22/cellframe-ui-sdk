@@ -732,3 +732,30 @@ QVariant DapCommandList::requestToNode(QString cmd) {
         return QString();
     }
 }
+
+Command::NetCommissionInfo DapCommandList::getNetCommissionInfo(const QString& net)
+{
+    QVariant v_str = getFee(net);
+    // if json :
+    if(v_str.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return Command::NetCommissionInfo();
+    }
+
+    // if string :
+    QString str = v_str.toString();
+    const QRegularExpression regular = QRegularExpression(R"(Network: (\S+) \((\S+)\) (\S+) Addr: (\S+))");
+    auto match = regular.match(str);
+
+    if(!match.hasMatch())
+    {
+        qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the net commision";
+        return Command::NetCommissionInfo();
+    }
+    Command::NetCommissionInfo result;
+    result.value = match.captured(1);
+    result.datoshi = match.captured(2);
+    result.tokenName = match.captured(3);
+    result.address = match.captured(4);
+    return result;
+}
