@@ -19,6 +19,8 @@ DapGetWalletsInfoCommand::DapGetWalletsInfoCommand(const QString &asServicename,
 /// @return Reply to client.
 QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QStringList params = args.toStringList();
 
     bool update = params[0] == "true";

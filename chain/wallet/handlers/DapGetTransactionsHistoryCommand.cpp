@@ -28,6 +28,8 @@ DapGetTransactionsHistoryCommand::DapGetTransactionsHistoryCommand(const QString
 /// @return Reply to client.
 QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QStringList params = args.toStringList();
 
     QVariantMap resultMap;

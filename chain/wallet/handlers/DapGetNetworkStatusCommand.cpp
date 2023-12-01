@@ -26,8 +26,8 @@ DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const QString &asServicen
 /// @return Reply to client.
 QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
-
     QVariant v_result = cmdList->getNetworkState(params.first());
 
     // check is it json

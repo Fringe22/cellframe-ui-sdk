@@ -11,6 +11,8 @@ DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, Q
 
 QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QJsonObject resultObj;
 
     QVariant v_result = cmdList->xchangeOrderPurchase(args);

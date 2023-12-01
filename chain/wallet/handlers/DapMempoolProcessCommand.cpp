@@ -19,6 +19,7 @@ DapMempoolProcessCommand::DapMempoolProcessCommand(const QString &asServicename,
 /// @return Reply to client.
 QVariant DapMempoolProcessCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QVariant v_result = cmdList->mempoolProcess(args);
 
     // check is it json

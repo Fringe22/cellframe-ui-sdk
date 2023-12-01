@@ -17,7 +17,7 @@ DapGetListWalletsCommand::DapGetListWalletsCommand(const QString &asServicename,
 /// @return Reply to client.
 QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
+    DapAbstractCommand::respondToClient(args);
 
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;

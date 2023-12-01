@@ -11,7 +11,7 @@ DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObje
 
 QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
 {
-    qDebug() << "DapXchangeOrderCreate::respondToClient";
+    DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
 

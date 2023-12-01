@@ -13,6 +13,7 @@ DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QOb
 QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
 {
     QString error_str = "Error, password is not created";
+    DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
     if(params.first().isEmpty())

@@ -19,6 +19,7 @@ DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent
 /// @return Reply to client.
 QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
 
     QJsonArray response;

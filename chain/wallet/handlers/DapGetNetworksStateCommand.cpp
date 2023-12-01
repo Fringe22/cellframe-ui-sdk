@@ -26,7 +26,7 @@ DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicen
 /// @return Reply to client.
 QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
+    DapAbstractCommand::respondToClient(args);
 
     QJsonArray netArr;
 
