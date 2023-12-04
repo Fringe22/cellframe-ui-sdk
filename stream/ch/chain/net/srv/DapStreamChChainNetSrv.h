@@ -52,7 +52,7 @@ namespace Dap {
 //                m_value.uint64 = dap_chain_net_id_by_name(a_networkName.toLatin1().constData()).uint64;
                 m_value.uint64 = QString(a_networkId).toLongLong(nullptr, 16);//toInt(nullptr, 16);
             }
-            QString toString(){ return QString().sprintf("0x%016llx",m_value.uint64); }
+            QString toString(){ return QString().asprintf("0x%016llx",m_value.uint64); }
             operator dap_chain_net_id_t& (){ return  m_value; }
             dap_chain_net_id_t& operator=(const NetId& a_netId) {  m_value.uint64 = a_netId.m_value.uint64; return m_value; }
             dap_chain_net_id_t& operator=(QString& a_netId_str) {
@@ -78,7 +78,7 @@ namespace Dap {
                 }
                 operator dap_chain_net_srv_uid_t& (){ return  m_value; }
 
-                QString toString(){ return QString().sprintf("0x%016llx",m_value.uint64); }
+                QString toString(){ return QString::asprintf("0x%016llx",m_value.uint64); }
 
                 dap_chain_net_srv_uid_t& operator=(const Uid& a_netSrvUid) {
                     m_value.uint64 = a_netSrvUid.m_value.uint64;

@@ -69,7 +69,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &arg1, const Q
 
         if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
         {
-            list = result.split("\n", QString::SkipEmptyParts);
+            list = result.split("\n", Qt::SkipEmptyParts);
         }
 
         qDebug() << "Result list" << list;
