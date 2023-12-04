@@ -20,9 +20,9 @@ DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicen
 /// @return Reply to client.
 QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    DapAbstractCommand::respondToClient(args);
 
-    qDebug() << "DapGetWalletHistoryCommand::respondToClient";
+    QStringList params = args.toStringList();
 
     QList<DapWalletHistoryEvent> events;
 

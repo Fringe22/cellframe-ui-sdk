@@ -17,7 +17,7 @@ DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, Q
 /// @return Reply to client.
 QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
+    DapAbstractCommand::respondToClient(args);
 
     QList<DapVpnOrder> orders;
     QStringList listNetworks = cmdList->getListNetworks();

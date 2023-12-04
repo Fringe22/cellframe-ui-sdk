@@ -12,6 +12,8 @@ DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QOb
 /// @return Reply to client.
 QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+    qDebug() << "args " << args;
 
     QStringList params = args.toStringList();
 
@@ -88,6 +90,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         // string
                         result = objResult["result"].toString();
                         tempResult.append(result);
+                        /// TODO: Causes redundancy of logs but there may be a need in the future
+                        // qDebug() << "result:" << result.simplified();
+
 
 //                        QRegularExpression regex(R"([\d\.]+)");
                         QRegularExpression regex(R"(Last price: ([0-9\.]+))");

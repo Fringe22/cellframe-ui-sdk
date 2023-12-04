@@ -12,6 +12,7 @@ DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *
 /// @return Reply to client.
 QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QJsonDocument docResult;
     QJsonArray arrOrders;
 

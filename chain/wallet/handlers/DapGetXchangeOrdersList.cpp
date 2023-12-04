@@ -12,7 +12,8 @@ DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, Q
 /// @return Reply to client.
 QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
+    DapAbstractCommand::respondToClient(args);
+
     QJsonArray array;
 
     // get list networks

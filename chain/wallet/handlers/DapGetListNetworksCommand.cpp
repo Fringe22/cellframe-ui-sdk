@@ -18,7 +18,7 @@ DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicenam
 /// @return Reply to client.
 QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
+    DapAbstractCommand::respondToClient(args);
 
     QStringList list = cmdList->getListNetworks();
 

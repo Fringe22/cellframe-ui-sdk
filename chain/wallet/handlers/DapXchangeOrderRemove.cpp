@@ -11,6 +11,8 @@ DapXchangeOrderRemove::DapXchangeOrderRemove(const QString &asServicename, QObje
 
 QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QJsonObject resultObj;
 
     QVariant v_result = cmdList->xchangeOrderRemove(args);

@@ -15,6 +15,8 @@ DapTokenDeclCommand::DapTokenDeclCommand(const QString &asServicename, QObject *
 /// @return Reply to client.
 QVariant DapTokenDeclCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QJsonObject resultObj;
 
     QVariant v_result = cmdList->tokenDecl(args);

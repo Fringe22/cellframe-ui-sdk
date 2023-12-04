@@ -13,6 +13,8 @@ DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &as
 /// @return Reply to client.
 QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QStringList params = args.toStringList();
 
     // get average rate

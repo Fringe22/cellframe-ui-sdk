@@ -22,6 +22,7 @@ DapNetworkGoToCommand::DapNetworkGoToCommand(const QString &asServicename, QObje
 /// @return Reply to client.
 QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QVariant v_result = cmdList->networkGoTo(args);
 
     // check is it json

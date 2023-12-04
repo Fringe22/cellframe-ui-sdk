@@ -77,6 +77,7 @@ HEADERS += \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
     $$PWD/handlers/DapWalletActivateOrDeactivateCommand.h \
+    $$PWD/handlers/DapWebBlockList.h \
     $$PWD/handlers/DapWebConnectRequest.h \
     $$PWD/handlers/DapXchangeOrderCreate.h \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
@@ -163,6 +164,7 @@ SOURCES += \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
     $$PWD/handlers/DapWalletActivateOrDeactivateCommand.cpp \
+    $$PWD/handlers/DapWebBlockList.cpp \
     $$PWD/handlers/DapWebConnectRequest.cpp \
     $$PWD/handlers/DapXchangeOrderCreate.cpp \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
