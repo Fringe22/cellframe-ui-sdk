@@ -1,4 +1,5 @@
 #include "DapSaveHistoryExecutedCmdCommand.h"
+#include <QDateTime>
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -24,6 +25,9 @@ void DapSaveHistoryExecutedCmdCommand::notifedFromClient(const QVariant &args)
     if (!m_File->open(QIODevice::Append | QIODevice::ReadWrite))
         return;
 
-    m_File->write(arr.at(0).toString().toUtf8() + '\n');
+    QDateTime currentDateTime = QDateTime::currentDateTime();
+    QString formattedDateTime = currentDateTime.toString("dd.MM.yy - hh:mm:ss");
+
+    m_File->write('[' + formattedDateTime.toUtf8() + "] " + arr.at(0).toString().toUtf8() + '\n');
     m_File->close();
 }
