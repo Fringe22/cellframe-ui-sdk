@@ -45,9 +45,7 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 
 #ifdef Q_OS_ANDROID
 #include <jni.h>
-#include <QtAndroid>
-#include <QAndroidJniEnvironment>
-#include <QAndroidJniObject>
+#include <DapAndroidHelpers.h>
 #endif
 
 #include <QProcess>
