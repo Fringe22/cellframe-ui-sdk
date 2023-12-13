@@ -72,7 +72,7 @@ private:
 
     const QVector<QString> _itemLookingFor = {"OUT", "OUT COND", "OUT EXT", "Signature"};
     const QVector<QString> _itemIgnoredLookingFor = {"Header"};
-    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(^(\S+) TX hash (\S+) with atom (.+) (\(.+\)))");
+    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(^(\S+) TX hash (\S+) with atom (.+))");
     const QRegularExpression REGULAR_HISTORY_INFO_TR = QRegularExpression(R"(\t(recv|send) (\S+) \((\S+)\) (\S+) (\S+) (\S+))");
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
     const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
