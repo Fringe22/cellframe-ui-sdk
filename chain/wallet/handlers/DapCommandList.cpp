@@ -436,12 +436,12 @@ QString DapCommandList::xchangeOrderRemove(const QVariant &args) {
 }
 
 /// List mempool (entries or transaction) for (selected chain network or wallet)
-QString DapCommandList::getListMempool(const QString &net, const QString &wallet) {
+QString DapCommandList::getListMempool(const QString &net)
+{
 
-    auto command = QString("%1 mempool_list -net %2 -w %3 -chain main ")
+    auto command = QString("%1 mempool_list -net %2")
                        .arg(CLI_PATH)
-                       .arg(net)
-                       .arg(wallet);
+                       .arg(net);
 
     return requestToNode(command);
 }
