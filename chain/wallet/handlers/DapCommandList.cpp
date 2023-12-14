@@ -365,12 +365,13 @@ QString DapCommandList::walletActivateOrDeactivate(const QVariant &args) {
 
     bool activate = params[1] == "activate";
     QString target = activate == true ? "activate" : "deactivate";
+    QString password = activate == true ? QString(" -password %1").arg(params[2]) : "";
 
-    auto command = QString("%1 wallet %2 -w %3 -password %4")
+    auto command = QString("%1 wallet %2 -w %3%4")
                        .arg(CLI_PATH)
                        .arg(target) // "activate" or "deactivate"
                        .arg(params[0]) // name wallet
-                       .arg(params[2]); // password
+                       .arg(password); // password
 
     if(activate) command += QString(" -ttl %1").arg(params[3]);
 
