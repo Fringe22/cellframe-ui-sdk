@@ -1,4 +1,4 @@
-QT += core
+ QT += core
 
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
@@ -69,6 +69,7 @@ HEADERS += \
     $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
+    $$PWD/handlers/DapRemoveWalletCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapTokenDeclCommand.h \
@@ -155,6 +156,7 @@ SOURCES += \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
+    $$PWD/handlers/DapRemoveWalletCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapTokenDeclCommand.cpp \
