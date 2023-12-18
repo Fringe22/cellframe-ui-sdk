@@ -73,7 +73,8 @@ private:
     const QVector<QString> _itemLookingFor = {"OUT", "OUT COND", "OUT EXT", "Signature"};
     const QVector<QString> _itemIgnoredLookingFor = {"Header"};
     const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(^(\S+) TX hash (\S+) with atom (.+))");
-    const QRegularExpression REGULAR_HISTORY_INFO_TR = QRegularExpression(R"(\t(recv|send) (\S+) \((\S+)\) (\S+) (\S+) (\S+))");
+    const QRegularExpression REGULAR_HISTORY_INFO_TR = QRegularExpression(R"((recv|send) (\S+) \((\S+)\) (\S+) (\S+) (.+))");
+    const QRegularExpression REGULAR_HISTORY_PAY = QRegularExpression(R"(pay (\S+) \((\S+)\) fee)");
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
     const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
     const QRegularExpression REGULAR_TX_CREATED = QRegularExpression(R"(^TS Created: (.+))");
@@ -93,6 +94,7 @@ private:
     const QString SUBTYPE = "subtype";
     const QString VALUE = "value";
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
+    const QString REWARD_HISTORY = "reward";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QMap<QString, QString> TYPES_SERVICE_TRANSACTION = {{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_POS_DELEGATE", " Service stake pos delegate"}
                                                             ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}
@@ -129,7 +131,9 @@ private:
         EMISSION,
         NULL_ADDR,
         SOME_SERVICE_PAY,
-        BASE
+        BASE,
+        REWARD,
+        FEE_REWARD
     };
 };
 
