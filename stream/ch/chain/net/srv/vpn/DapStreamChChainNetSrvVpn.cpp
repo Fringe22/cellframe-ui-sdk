@@ -48,7 +48,9 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include <DapAndroidHelpers.h>
 #endif
 
+#ifndef Q_OS_IOS
 #include <QProcess>
+#endif
 #include <QFile>
 
 
