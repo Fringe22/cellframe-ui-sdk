@@ -3,12 +3,12 @@
 #include <QString>
 #include <QDebug>
 #include <QProcess>
+#include <QObject>
 
-
-class DapCommandList
+class DapCommandList:public QObject
 {
 public:
-    DapCommandList();
+    DapCommandList(QObject *parent=nullptr);
 
     QStringList getListNetworks();
     QString addWallet(const QVariant &args);

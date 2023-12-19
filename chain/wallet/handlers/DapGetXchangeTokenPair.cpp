@@ -19,7 +19,6 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
 
     QJsonArray arrPairs;
-
     // get list of networks
     QStringList netlist = cmdList->getListNetworks();
 
@@ -41,7 +40,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
             tempResult.append(result);
 
-            qDebug() << "result:" << result.simplified();
+//            qDebug() << "result:" << result.simplified();
 
             int index = result.indexOf("\n");
 
@@ -93,21 +92,21 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 //    qDebug() << "tempResult" << tempResult
 //             << "lastResult" << lastResult;
 
-    if ((tempResult != lastResult) || !update)
-    {
-        lastResult = tempResult;
+    // if ((tempResult != lastResult) || !update)
+    // {
+        // lastResult = tempResult;
 
 //        qDebug() << "lastResult" << lastResult;
 
         QJsonDocument docResult;
-        docResult.setArray(arrPairs);
+        docResult.setArray(std::move(arrPairs));
 
         return docResult.toJson();
-    }
-    else
-    {
-//        qDebug() << "isEqual";
+//     }
+//     else
+//     {
+// //        qDebug() << "isEqual";
 
-        return QVariant(QString("isEqual"));
-    }
+//         return QVariant(QString("isEqual"));
+//     }
 }
