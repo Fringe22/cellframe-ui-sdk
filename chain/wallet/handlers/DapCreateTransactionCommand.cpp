@@ -39,6 +39,14 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
 
+    qInfo() << QString("Creat transaction. network: %1 wallet: %2 toAdress: %3 ticker: %4 datosi_value: %5 datoshi_fee: %6")
+        .arg(params[0])
+        .arg(params[1])
+        .arg(params[2])
+        .arg(params[3])
+        .arg(params[4])
+        .arg(params[5]);
+
     QString wallet_name = params[1];
     QString reciever_address = params[2];
     QString token = params[3];

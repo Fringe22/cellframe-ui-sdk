@@ -143,7 +143,7 @@ void DapServiceClient::connectToService()
 /// Handle service outage.
 void DapServiceClient::disconnectFromService()
 {
-    m_isServiceConnected = true;
+    m_isServiceConnected = false;
     startReconnectingToService();
     emit sigDisconnected();
 }

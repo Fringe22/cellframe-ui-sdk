@@ -22,7 +22,9 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    bool update = args.toStringList()[0] == "true";
+    QStringList params = args.toStringList();
+
+    bool update = params[0] == "true";
 
     QJsonArray walletsArray;
 
@@ -30,7 +32,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QVariant v_res = cmdList->getRequestListWallets();
+    QVariant v_res = cmdList->getListWallets();
 
     // if json :
     if(v_res.type() == QMetaType::QJsonDocument) {
@@ -61,7 +63,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
         {
             QJsonArray networkArray;
             DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
-            for (const QString &net: netlist)
+            for (const QString &net: qAsConst(netlist))
             {
                 // qDebug() << "Wallet" << walletName << "added network:" << net;
                 QVariant v_result_tokens = cmdList->getWalletInfo(net, walletName);

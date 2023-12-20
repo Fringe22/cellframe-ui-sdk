@@ -15,6 +15,19 @@
 class DapGetListOrdersCommand : public DapAbstractCommand
 {
 public:
+
+//    На текущий момент задействованы следующие ID:
+//        1 - VPN
+//        2 - xchange
+//        3 - старый формат pos_delegate, 0x13 - новый формат
+//        5 - недописанный datum
+//        0x12 - stake_lock
+
+    struct srv_uid{
+        QString vpn   = "0x0000000000000001";
+        QString stake = "0x0000000000000013";
+    }uids;
+
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
@@ -28,7 +41,6 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-    QVariant replyFromService() override;
 };
 
 #endif // DAPGETLISTODERSCOMMAND_H

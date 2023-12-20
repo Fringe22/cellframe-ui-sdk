@@ -7,6 +7,7 @@
 /// @param asCliPath The path to cli nodes.
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
     : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath)
+    , cmdList(new DapCommandList(this))
 {
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }

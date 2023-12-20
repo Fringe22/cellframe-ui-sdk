@@ -19,7 +19,6 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
 
     QJsonArray arrPairs;
-
     // get list of networks
     QStringList netlist = cmdList->getListNetworks();
 
@@ -48,6 +47,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
             // if string :
             QString result = v_result.toString();
             tempResult.append(result);
+
+//            qDebug() << "result:" << result.simplified();
 
             int index = result.indexOf("\n");
 
@@ -79,12 +80,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         // if string :
                         result = v_res.toString();
                         tempResult.append(result);
-<<<<<<< HEAD
                         /// TODO: Causes redundancy of logs but there may be a need in the future
                         // qDebug() << "result:" << result.simplified();
-
-=======
->>>>>>> b84486c04807e6fe774b92ade3357dc6ac5e9264
 
 //                        QRegularExpression regex(R"([\d\.]+)");
                         QRegularExpression regex(R"(Last price: ([0-9\.]+))");
@@ -110,21 +107,21 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 //    qDebug() << "tempResult" << tempResult
 //             << "lastResult" << lastResult;
 
-    if ((tempResult != lastResult) || !update)
-    {
-        lastResult = tempResult;
+    // if ((tempResult != lastResult) || !update)
+    // {
+        // lastResult = tempResult;
 
 //        qDebug() << "lastResult" << lastResult;
 
         QJsonDocument docResult;
-        docResult.setArray(arrPairs);
+        docResult.setArray(std::move(arrPairs));
 
         return docResult.toJson();
-    }
-    else
-    {
-//        qDebug() << "isEqual";
+//     }
+//     else
+//     {
+// //        qDebug() << "isEqual";
 
-        return QVariant(QString("isEqual"));
-    }
+//         return QVariant(QString("isEqual"));
+//     }
 }

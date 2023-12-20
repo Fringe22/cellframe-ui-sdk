@@ -15,6 +15,8 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    QStringList params = args.toStringList();
+
     // get average rate
     QVariant v_result = cmdList->getXchangeAverage(args);
 
@@ -33,19 +35,17 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 
     QString rate = match.captured(1);
 
-    if (params[3] == "simulation")
-    {
-        if (lastPrice.isEmpty())
-            currentTokenPrice = 2.5631;
-        else
-            currentTokenPrice +=
-                QRandomGenerator::global()->generateDouble()*0.00004 - 0.00002;
+#ifdef SIMULATOR_DEX
+    if (lastPrice.isEmpty())
+        currentTokenPrice = 2.5631;
+    else
+        currentTokenPrice +=
+            QRandomGenerator::global()->generateDouble()*0.00004 - 0.00002;
 
-        rate = QString::number(currentTokenPrice, 'f', 7);
+    rate = QString::number(currentTokenPrice, 'f', 7);
 
-        lastPrice = rate;
-    }
-
+    lastPrice = rate;
+#endif
 //    qDebug() << "rate" << rate;
 
     QJsonObject resultObj;
@@ -54,5 +54,9 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     resultObj.insert("network",QJsonValue(params[0]));
     resultObj.insert("rate",QJsonValue(rate));
 
-    return resultObj;
+
+    QJsonDocument docResult;
+    docResult.setObject(std::move(resultObj));
+
+    return docResult.toJson();
 }

@@ -32,6 +32,7 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 
     QVariant v_result = cmdList->getNetworkState(params.first());
 
+
     // if json :
     if(v_result.type() == QMetaType::QJsonDocument) {
         qWarning() << "NEED JSON PARSING";

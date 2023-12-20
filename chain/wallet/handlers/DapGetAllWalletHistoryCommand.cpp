@@ -17,7 +17,12 @@ DapGetAllWalletHistoryCommand::DapGetAllWalletHistoryCommand(const QString &asSe
 /// @return Reply to client.
 QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
+
     QVariantList params = args.toList();
+    qInfo() << "Get history for wallet: " << params[0];
+    QJsonArray txHistory;
+
     QString tempResult;
 
     QString walletName = params[0].toString();

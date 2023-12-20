@@ -16,16 +16,8 @@ DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServic
 /// @return Reply to client.
 QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
 {
-    QVariant v_result = cmdList->removeChainsOrGdb(args);
-
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return "";
-    }
-
-    // if string :
-    QString result = v_result.toString();
+    DapAbstractCommand::respondToClient(args);
+    QString result = cmdList->removeChainsOrGdb(args);
 
     return result;
 }
