@@ -18,9 +18,19 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 {
     DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
+
     QJsonObject resultObj;
 
-    QString result = cmdList->walletActivateOrDeactivate(args);
+    QVariant v_result = cmdList->walletActivateOrDeactivate(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString result = v_result.toString();
     if(result.contains("deactivated")){
         resultObj.insert("success",QJsonValue(true));
         resultObj.insert("message",QJsonValue("Wallet deactivated"));

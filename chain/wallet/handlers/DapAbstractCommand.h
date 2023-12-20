@@ -1,7 +1,7 @@
 /****************************************************************************
 **
 ** This file is part of the libdap-qt-ui-chain-wallet library.
-** 
+**
 ** The class implements the command interface.
 **
 ****************************************************************************/
@@ -117,3 +117,4 @@ public slots:
 };
 
 #endif // DAPABSTRACTCOMMAND_H
+

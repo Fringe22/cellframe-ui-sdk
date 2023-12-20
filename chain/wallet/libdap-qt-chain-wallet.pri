@@ -27,10 +27,14 @@ HEADERS += \
     $$PWD/DapWalletHistoryEvent.h \
     $$PWD/DapWalletToken.h \
     $$PWD/VpnOrder.h \
+    $$PWD/autocomplete/HelpDictionaryServiceController.h \
+    $$PWD/autocomplete/HelpDictionaryController.h \
+    $$PWD/TransactionQueue/DapTransactionQueueController.h \
     $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.h \
     $$PWD/handlers/CertificateManager/DapCertificateType.h \
+    $$PWD/handlers/CommandType.h \
     $$PWD/handlers/DapAbstractCommand.h \
     $$PWD/handlers/DapActivateClientCommand.h \
     $$PWD/handlers/DapAddWalletCommand.h \
@@ -38,6 +42,9 @@ HEADERS += \
     $$PWD/handlers/DapCreatePassForWallet.h \
     $$PWD/handlers/DapCertificateManagerCommands.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
+    $$PWD/handlers/DapCreateTransactionCommandStack.h \
+    $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
+    $$PWD/handlers/DapDictionaryCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
     $$PWD/handlers/DapGetFeeCommand.h \
@@ -53,7 +60,6 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
-    $$PWD/handlers/DapGetWordBook.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
     $$PWD/handlers/DapGetXchangeTokenPair.h \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
@@ -80,7 +86,8 @@ HEADERS += \
     $$PWD/handlers/DapXchangeOrderCreate.h \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
-    $$PWD/handlers/WordsBookManager/WordsBook.h \
+    $$PWD/handlers/MempoolCheckCommand.h \
+    $$PWD/autocomplete/TreeDictionaryBase.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -113,6 +120,9 @@ SOURCES += \
     $$PWD/DapWalletHistoryEvent.cpp \
     $$PWD/DapWalletToken.cpp \
     $$PWD/VpnOrder.cpp \
+    $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
+    $$PWD/autocomplete/HelpDictionaryController.cpp \
+    $$PWD/TransactionQueue/DapTransactionQueueController.cpp \
     $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.cpp \
@@ -123,6 +133,9 @@ SOURCES += \
     $$PWD/handlers/DapCreatePassForWallet.cpp \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
+    $$PWD/handlers/DapCreateTransactionCommandStack.cpp \
+    $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
+    $$PWD/handlers/DapDictionaryCommand.cpp \
     $$PWD/handlers/DapExportLogCommand.cpp \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetFeeCommand.cpp \
@@ -138,7 +151,6 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
-    $$PWD/handlers/DapGetWordBook.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \
     $$PWD/handlers/DapGetXchangeTokenPair.cpp \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \
@@ -165,7 +177,8 @@ SOURCES += \
     $$PWD/handlers/DapXchangeOrderCreate.cpp \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
-    $$PWD/handlers/WordsBookManager/WordsBook.cpp \
+    $$PWD/handlers/MempoolCheckCommand.cpp \
+    $$PWD/autocomplete/TreeDictionaryBase.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \

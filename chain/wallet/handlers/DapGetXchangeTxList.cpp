@@ -15,7 +15,17 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     // get list of exchange transactions
-    QString result = cmdList->getXchangeList(args);
+    QVariant v_result = cmdList->getXchangeList(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        QJsonDocument docResult;
+        return docResult.toJson();
+    }
+
+    // if string :
+    QString result = v_result.toString();
 
     QRegularExpression rx(R"(^hash: (.+)\norderHash: (.+)\nvalue1: (([0-9].+) ([A-Za-z]\S.+))\nvalue2: (([0-9].+) ([A-Za-z]\S.+)))", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator itr = rx.globalMatch(result);

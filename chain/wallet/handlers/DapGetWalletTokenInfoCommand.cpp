@@ -27,7 +27,16 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
     if(!(net.isEmpty() || net.isNull()
          || walletName.isEmpty() || walletName.isNull()))
     {
-        QString result = cmdList->getWalletInfo(net, walletName);
+        QVariant v_result = cmdList->getWalletInfo(net, walletName);
+
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            return token;
+        }
+
+        // if string :
+        QString result = v_result.toString();
 
         QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
 

@@ -16,7 +16,7 @@ DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *pa
 /// @param arg1...arg10 Parameters.
 void DapAbstractCommand::notifyToClient(const QVariant &args)
 {
-//    QJsonDocument doc = QJsonDocument::fromVariant(args);
+    //    QJsonDocument doc = QJsonDocument::fromVariant(args);
 
     DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
 
@@ -107,7 +107,7 @@ Q_DECLARE_METATYPE(QVariantMap);
 void DapAbstractCommand::requestToService(const QVariant &args)
 {
     DapRpcServiceReply *reply = dynamic_cast<DapRpcSocket *>(m_parent)->invokeRemoteMethod(
-                                            QString("%1.%2").arg(this->getName()).arg("respondToClient"), args);
+        QString("%1.%2").arg(this->getName()).arg("respondToClient"), args);
 
     //qDebug() << "DapAbstractCommand::requestToService" << reply;
     connect(reply, SIGNAL(finished()), this, SLOT(replyFromService()));
@@ -131,8 +131,8 @@ QVariant DapAbstractCommand::replyFromService()
 {
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
 
-//    qDebug() << "DapAbstractCommand::replyFromService(), reply" << reply
-//             << "reply->response().toJsonValue():" << reply->response().toJsonValue();
+    //    qDebug() << "DapAbstractCommand::replyFromService(), reply" << reply
+    //             << "reply->response().toJsonValue():" << reply->response().toJsonValue();
 
     emit serviceResponded(reply->response().toJsonValue().toVariant());
 
@@ -159,3 +159,7 @@ void DapAbstractCommand::replyToClient(const QVariant &args)
 
     emit dataGetedSignal(std::move(result));
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> b84486c04807e6fe774b92ade3357dc6ac5e9264

@@ -1,4 +1,5 @@
 #include "DapGetAllWalletHistoryCommand.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -16,16 +17,29 @@ DapGetAllWalletHistoryCommand::DapGetAllWalletHistoryCommand(const QString &asSe
 /// @return Reply to client.
 QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 {
-    DapAbstractCommand::respondToClient(args);
-
     QVariantList params = args.toList();
-    qInfo() << "Get history for wallet: " << params[0];
-    QJsonArray txHistory;
     QString tempResult;
 
     QString walletName = params[0].toString();
     bool update = params[1].toBool();
     bool isLastActions = params[2].toBool();
+    QJsonArray txHistory;
+
+    DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
+    if(transactionController)
+    {
+        transactionController->setCommisionInfoCallback([this](const QString& net){
+            return cmdList->getNetCommissionInfo(net);
+        });
+        QJsonArray arrayQueue = transactionController->getQueueTransactions(walletName);
+        if(!arrayQueue.isEmpty())
+        {
+            for(QJsonValue item: arrayQueue)
+            {
+                txHistory.append(std::move(item.toObject()));
+            }
+        }
+    }
 
     QSet<QString> hashSet;
 
@@ -35,10 +49,18 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         QString walletAddr = "";
         if (!walletName.isEmpty())
         {
-            auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
+            auto netInfo = cmdList->getNetCommissionInfo(net);
 
-            QString result = cmdList->getTXHistory(net, walletName);
+            QVariant v_res = cmdList->getTXHistory(net, walletName);
 
+            // if json :
+            if(v_res.type() == QMetaType::QJsonDocument) {
+                qWarning() << "NEED JSON PARSING";
+                break;
+            }
+
+            // if string :
+            QString result = v_res.toString();
             tempResult.append(result);
 
             // GET HISTORY
@@ -467,8 +489,16 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
 }
 
-QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand::mempoolToActualData(const QString& mempool)
+QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand::mempoolToActualData(const QVariant& v_mempool)
 {
+    // if json :
+    if(v_mempool.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return {};
+    }
+
+    // if string :
+    QString mempool = v_mempool.toString();
     if(mempool.isEmpty()){
         return {};
     }
@@ -584,22 +614,6 @@ QList<DapGetAllWalletHistoryCommand::MempoolInfo> DapGetAllWalletHistoryCommand:
         }
     }
 
-    return result;
-}
-
-DapGetAllWalletHistoryCommand::NetCommissionInfo DapGetAllWalletHistoryCommand::parseNetCommissionInfo(const QString& str)
-{
-    auto match = REGULAR_NETWORK.match(str);
-
-    if(!match.hasMatch())
-    {
-        qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the net commision";
-        return NetCommissionInfo();
-    }
-    NetCommissionInfo result;
-    result.value = match.captured(1);
-    result.tokenName = match.captured(3);
-    result.address = match.captured(4);
     return result;
 }
 

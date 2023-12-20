@@ -12,6 +12,8 @@ class DapCreateTransactionCommand : public DapAbstractCommand
 {
 public:
     static const QString SUCCESS;
+    static const QString TO_QUEUE;
+    static const QString TX_HASH;
     static const QString ERROR_MESSAGE;
 
     static const QString WALLET_NAME;

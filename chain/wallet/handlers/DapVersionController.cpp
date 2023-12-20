@@ -97,16 +97,25 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     }
     else if(params.first() == "version node")
     {
-        QString result = cmdList->getVersion();
-        if(result.contains("cellframe-node version"))
+        QVariant v_result = cmdList->getVersion();
+
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            return resultObj;
+        }
+
+        // if string :
+        QString result = v_result.toString();
+        if(result.isEmpty())
         {
-            result = result.split("version")[1];
-            result = result.split('\n', QString::SkipEmptyParts).first().trimmed();
+            resultObj.insert(MESSAGE,QJsonValue("Error. " + result));
+        }
+        else
+        {
             resultObj.insert(LAST_VERSION,QJsonValue(result));
             resultObj.insert(MESSAGE,QJsonValue("Reply node version"));
         }
-        else
-            resultObj.insert(MESSAGE,QJsonValue("Error. " + result));
     }
 
     return resultObj;

@@ -1,5 +1,6 @@
 #include <QtDebug>
 #include "DapGetWalletsInfoCommand.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 #include "dapconfigreader.h"
 
@@ -21,9 +22,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
-
-    bool update = params[0] == "true";
+    bool update = args.toStringList()[0] == "true";
 
     QJsonArray walletsArray;
 
@@ -31,7 +30,16 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QString res = cmdList->getListWallets();
+    QVariant v_res = cmdList->getRequestListWallets();
+
+    // if json :
+    if(v_res.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return QVariant(QString());
+    }
+
+    // if string :
+    QString res = v_res.toString();
     res.remove("\r");
 
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
@@ -52,11 +60,20 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
         if(status == "Active" || status.isEmpty())
         {
             QJsonArray networkArray;
-
+            DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
             for (const QString &net: netlist)
             {
                 // qDebug() << "Wallet" << walletName << "added network:" << net;
-                QString result_tokens = cmdList->getWalletInfo(net, walletName);
+                QVariant v_result_tokens = cmdList->getWalletInfo(net, walletName);
+
+                // if json :
+                if(v_result_tokens.type() == QMetaType::QJsonDocument) {
+                    qWarning() << "NEED JSON PARSING";
+                    break;
+                }
+
+                // if string :
+                QString result_tokens = v_result_tokens.toString();
 
             //Name:
 #ifdef Q_OS_WIN
@@ -95,6 +112,19 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                         tokenObj.insert("name", match.captured(3));
                         tokenObj.insert("coins", match.captured(1));
                         tokenObj.insert("datoshi", match.captured(2));
+                        tokenObj.insert("availableCoins", "");
+                        tokenObj.insert("availableDatoshi", "");
+                        if(transactionController)
+                        {
+                            QString availableDatoshi, availableCoins;
+
+                            if(transactionController->getAvailableBalance(walletName, match.captured(2), net,
+                                                                           match.captured(3), availableDatoshi, availableCoins))
+                            {
+                                tokenObj.insert("availableCoins", availableCoins);
+                                tokenObj.insert("availableDatoshi", availableDatoshi);
+                            }
+                        }
 
                         tokenArray.append(tokenObj);
                     }
