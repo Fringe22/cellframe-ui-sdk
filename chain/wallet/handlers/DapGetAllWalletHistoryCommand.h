@@ -45,6 +45,14 @@ private:
         QList<ItemInfo> items;
     };
 
+    struct NetCommissionInfo
+    {
+        QString address = "";
+        QString value = "";
+        QString tokenName = "";
+    };
+
+
     struct HistoryData
     {
         HistoryData() = default;
@@ -57,7 +65,8 @@ private:
     };
 
     QString getNormalValue(const QString& val);
-    QList<MempoolInfo> mempoolToActualData(const QVariant& v_mempool);
+    QList<MempoolInfo> mempoolToActualData(const QString& mempool);
+    NetCommissionInfo parseNetCommissionInfo(const QString& str);
 
 private:
     QString _lastResult;
@@ -70,6 +79,7 @@ private:
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
     const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
     const QRegularExpression REGULAR_TX_CREATED = QRegularExpression(R"(^TS Created: (.+))");
+    const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(Network: (\S+) \((\S+)\) (\S+) Addr: (\S+))");
     const QString HEADER_ADDRESS_FOR_NET = "Addr:";
     const QString HEADER_ADDRESS_MEMPOOL = "address";
     const QString HEADER_ADDRESS_MEMPOOL_ALT = "addr";
@@ -80,8 +90,8 @@ private:
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QMap<QString, QString> TYPES_SERVICE_TRANSACTION = {{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_POS_DELEGATE", " Service stake pos delegate"}
-                                                            ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}
-                                                            ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_PAY", "Service pay"}};
+                                                              ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}
+                                                              ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_PAY", "Service pay"}};
 
     const QString SENDER_ADDR = "sender addr";
 

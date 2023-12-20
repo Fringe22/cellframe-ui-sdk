@@ -13,11 +13,9 @@ DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *
 QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-<<<<<<< HEAD
-=======
+
 #ifdef SIMULATOR_DEX
     QJsonArray resultOrders;
->>>>>>> d1514e3ce1a458a45b66005aafcdd8cb916e696e
 
     QJsonObject orderObj;
 

@@ -1,6 +1,5 @@
 #include <QtDebug>
 #include "DapGetWalletsInfoCommand.h"
-#include "TransactionQueue/DapTransactionQueueController.h"
 
 #include "dapconfigreader.h"
 
@@ -32,16 +31,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QVariant v_res = cmdList->getListWallets();
-
-    // if json :
-    if(v_res.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return QVariant(QString());
-    }
-
-    // if string :
-    QString res = v_res.toString();
+    QString res = cmdList->getListWallets();
     res.remove("\r");
 
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
@@ -62,22 +52,13 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
         if(status == "Active" || status.isEmpty())
         {
             QJsonArray networkArray;
-            DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
-            for (const QString &net: qAsConst(netlist))
+
+            for (const QString &net: netlist)
             {
                 // qDebug() << "Wallet" << walletName << "added network:" << net;
-                QVariant v_result_tokens = cmdList->getWalletInfo(net, walletName);
+                QString result_tokens = cmdList->getWalletInfo(net, walletName);
 
-                // if json :
-                if(v_result_tokens.type() == QMetaType::QJsonDocument) {
-                    qWarning() << "NEED JSON PARSING";
-                    break;
-                }
-
-                // if string :
-                QString result_tokens = v_result_tokens.toString();
-
-            //Name:
+//Name:
 #ifdef Q_OS_WIN
                 QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
 #else
@@ -94,8 +75,8 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                     if (network != net)
                         continue;
 
-//                    qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-//                             << "network" << match.captured(3);
+                    //                    qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+                    //                             << "network" << match.captured(3);
 
                     QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
                     QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
@@ -109,24 +90,11 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                     {
                         QJsonObject tokenObj;
                         QRegularExpressionMatch match = matchIt.next();
-//                        qDebug() << "Token:" << match.captured(3)
-//                                 << match.captured(1) << match.captured(2);
+                        //                        qDebug() << "Token:" << match.captured(3)
+                        //                                 << match.captured(1) << match.captured(2);
                         tokenObj.insert("name", match.captured(3));
                         tokenObj.insert("coins", match.captured(1));
                         tokenObj.insert("datoshi", match.captured(2));
-                        tokenObj.insert("availableCoins", "");
-                        tokenObj.insert("availableDatoshi", "");
-                        if(transactionController)
-                        {
-                            QString availableDatoshi, availableCoins;
-
-                            if(transactionController->getAvailableBalance(walletName, match.captured(2), net,
-                                                                           match.captured(3), availableDatoshi, availableCoins))
-                            {
-                                tokenObj.insert("availableCoins", availableCoins);
-                                tokenObj.insert("availableDatoshi", availableDatoshi);
-                            }
-                        }
 
                         tokenArray.append(tokenObj);
                     }
@@ -167,3 +135,4 @@ QVariant DapGetWalletsInfoCommand::replyFromService()
 
     return reply->response().toJsonValue().toVariant();
 }
+

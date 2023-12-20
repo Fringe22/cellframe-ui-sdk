@@ -1,19 +1,28 @@
-#pragma once
-
-#include <QProcess>
-#include <QString>
+#ifndef DAPGETWORDBOOK_H
+#define DAPGETWORDBOOK_H
 
 #include "DapAbstractCommand.h"
+#include "WordsBookManager/WordsBook.h"
+#include <QThread>
 
-class MempoolCheckCommand : public DapAbstractCommand
+
+class DapGetWordBook : public DapAbstractCommand
 {
+    Q_OBJECT
 public:
-
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    explicit MempoolCheckCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetWordBook(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    ~DapGetWordBook();
+
+private:
+    WordsBook * s_wordsBook;
+    QThread *s_thrBook;
+signals:
+    void sigInit();
+    void sigUpdateValues();
 
 public slots:
     /// Send a response to the client.
@@ -21,10 +30,5 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-
-private:
-    const QString IS_MEMPOLL_TEXT = "is present in mempool.main";
-
-    const QString IS_MEMPOOL_KEY = "in_mempool";
-    const QString NETWORK_NAME_TEXT = "networkName";
 };
+#endif // DAPGETWORDBOOK_H

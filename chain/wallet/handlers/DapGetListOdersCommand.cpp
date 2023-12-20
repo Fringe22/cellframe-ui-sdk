@@ -43,7 +43,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
             obj.insert("hash",dataList[0].remove(" ==").simplified());
             dataList.removeAt(0);
 
-            for(const QString str : qAsConst(dataList))
+            for(QString str : qAsConst(dataList))
             {
                 str.remove("\r");
                 str.remove(" ");

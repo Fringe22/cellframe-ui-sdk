@@ -1,5 +1,5 @@
 #include "DapGetWalletInfoCommand.h"
-#include "TransactionQueue/DapTransactionQueueController.h"
+
 
 //const QString DapGetWalletInfoCommand::WALLET_NAME = "walletName";
 //const QString DapGetWalletInfoCommand::NETWORKS_INFO = "networksInfo";
@@ -39,16 +39,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QVariant v_res = cmdList->getRequestListWallets();
-
-    // if json :
-    if(v_res.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return QJsonDocument().toJson();
-    }
-
-    // if string :
-    QString res = v_res.toString();
+    QString res = cmdList->getListWallets();
     res.remove("\r");
 
     // check status wallet
@@ -63,11 +54,14 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         if(walletName == wallet_Name)
         {
             status = match.captured(3);
+
             if(BACKUP == status) continue;
+
             walletObj.insert("status", status);
             break;
         }
     }
+
     walletObj.insert("name", walletName);
 
     //------//
@@ -75,29 +69,17 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     if(status == "Active" || status.isEmpty())
     {
         QJsonArray networkArray;
-
-        DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
-
         for (const QString &net: netlist)
         {
             // get wallet addresses
-            QVariant v_result_tokens = cmdList->getWalletInfo(net, walletName);
-
-            // if json :
-            if(v_result_tokens.type() == QMetaType::QJsonDocument) {
-                qWarning() << "NEED JSON PARSING";
-                break;
-            }
-
-            // if string :
-            QString result_tokens = v_result_tokens.toString();
+            QString result_tokens = cmdList->getWalletInfo(net, walletName);
 
             //Name:
-    #ifdef Q_OS_WIN
+#ifdef Q_OS_WIN
             QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
-    #else
+#else
             QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
-    #endif
+#endif
             QRegularExpressionMatch match = regex.match(result_tokens);
             if (!match.hasMatch())
             {
@@ -110,8 +92,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                 if (network != net)
                     continue;
 
-//                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-//                         << "network" << match.captured(3);
+                //                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+                //                         << "network" << match.captured(3);
 
                 QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
                 QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
@@ -124,8 +106,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                 while (matchIt.hasNext())
                 {
                     QRegularExpressionMatch match = matchIt.next();
-//                    qDebug() << "Token:" << match.captured(3)
-//                             << match.captured(1) << match.captured(2);
+                    //                    qDebug() << "Token:" << match.captured(3)
+                    //                             << match.captured(1) << match.captured(2);
 
                     QJsonObject tokenObj;
 
@@ -133,21 +115,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                     tokenObj.insert("coins", match.captured(1));
 
                     tokenObj.insert("datoshi", match.captured(2));
-                    tokenObj.insert("availableCoins", "");
-                    tokenObj.insert("availableDatoshi", "");
-                    if(transactionController)
-                    {
-                        QString availableDatoshi, availableCoins;
-                        transactionController->setCommisionInfoCallback([this](const QString& net){
-                            return cmdList->getNetCommissionInfo(net);
-                        });
-                        if(transactionController->getAvailableBalance(walletName, match.captured(2), net,
-                                                                       match.captured(3), availableDatoshi, availableCoins))
-                        {
-                            tokenObj.insert("availableCoins", availableCoins);
-                            tokenObj.insert("availableDatoshi", availableDatoshi);
-                        }
-                    }
+
                     tokenArray.append(tokenObj);
                 }
                 QJsonObject networkObj;
@@ -161,16 +129,16 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert("networks", networkArray);
     }
 
-//    if (tempResult != lastResult || update == "true")
-//    {
-//        lastResult = tempResult;
+    //    if (tempResult != lastResult || update == "true")
+    //    {
+    //        lastResult = tempResult;
 
-        QJsonDocument doc;
-        doc.setObject(walletObj);
-        return doc.toJson();
-//    }
-//    else
-//        return QVariant(QString("isEqual"));
+    QJsonDocument doc;
+    doc.setObject(walletObj);
+    return doc.toJson();
+    //    }
+    //    else
+    //        return QVariant(QString("isEqual"));
 }
 
 /// Reply from service.

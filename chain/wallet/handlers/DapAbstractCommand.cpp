@@ -160,7 +160,3 @@ void DapAbstractCommand::replyToClient(const QVariant &args)
 
     emit dataGetedSignal(std::move(result));
 }
-<<<<<<< HEAD
-=======
-
->>>>>>> b84486c04807e6fe774b92ade3357dc6ac5e9264
