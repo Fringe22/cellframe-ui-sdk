@@ -64,22 +64,28 @@ private:
         QString address = "";
     };
 
-    QString getNormalValue(const QString& val);
-    QList<MempoolInfo> mempoolToActualData(const QString& mempool);
     NetCommissionInfo parseNetCommissionInfo(const QString& str);
-
+    QDateTime convertTimeFromHistory(const QString& a_string);
 private:
     QString _lastResult;
     QSet<QString> _lastHashSet;
 
     const QVector<QString> _itemLookingFor = {"OUT", "OUT COND", "OUT EXT", "Signature"};
     const QVector<QString> _itemIgnoredLookingFor = {"Header"};
-    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(^(\S+) TX hash (\S+) with atom (.+) (\(.+\)))");
-    const QRegularExpression REGULAR_HISTORY_INFO_TR = QRegularExpression(R"(\t(recv|send) (\S+) \((\S+)\) (\S+) (\S+) (\S+))");
+    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(^(\S+) TX hash (\S+) with atom (.+))");
+    const QRegularExpression REGULAR_HISTORY_INFO_TR = QRegularExpression(R"((recv|send) (\S+) \((\S+)\) (\S+) (\S+) (.+))");
+    const QRegularExpression REGULAR_HISTORY_PAY = QRegularExpression(R"(pay (\S+) \((\S+)\) fee)");
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
     const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
     const QRegularExpression REGULAR_TX_CREATED = QRegularExpression(R"(^TS Created: (.+))");
     const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(Network: (\S+) \((\S+)\) (\S+) Addr: (\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_BEGIN = QRegularExpression(R"(DATUM_TX hash (0x[a-fA-F0-9]{64}) (.\S+), (.+) +(.\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_FROM = QRegularExpression(R"(From: (\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_TO = QRegularExpression(R"(To: (.\S+) \((.\S+)\) (.\S+) (.\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_FEE = QRegularExpression(R"(Fee: (.\S+) \((.+)\) (.+))");
+    const QRegularExpression REGULAR_MEMPOOL_CHANGE = QRegularExpression(R"(hange: (.\S+) \((.\S+)\) (.\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_TIME = QRegularExpression(R"((\w{2}) (\w{3}) (\w{2}) (.+))");
+
     const QString HEADER_ADDRESS_FOR_NET = "Addr:";
     const QString HEADER_ADDRESS_MEMPOOL = "address";
     const QString HEADER_ADDRESS_MEMPOOL_ALT = "addr";
@@ -88,13 +94,35 @@ private:
     const QString SUBTYPE = "subtype";
     const QString VALUE = "value";
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
+    const QString REWARD_HISTORY = "reward";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QMap<QString, QString> TYPES_SERVICE_TRANSACTION = {{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_POS_DELEGATE", " Service stake pos delegate"}
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_PAY", "Service pay"}};
 
+
+    const QString DATA_KEY = "date";                    // - date transaction
+    const QString DATE_TO_SECS_KEY = "date_to_secs";    // - time transaction
+    const QString TX_HASH_KEY = "tx_hash";
+    const QString TX_STATUS_KEY = "tx_status";
+    const QString STATUS_KEY = "status";
+    const QString NETWORK_KEY = "network";
+    const QString WALLET_NAME_KEY = "wallet_name";
+    const QString ATOM_KEY = "atom";
+    const QString FEE_KEY = "fee";                      // - - commission validator
+    const QString FEE_NET_KEY = "fee_net";              // - commission for network
+    const QString FEE_TOKEN_KEY = "fee_token";          // - token type for fee
+    const QString M_VALUE_KEY = "m_value";
+    const QString M_TOKEN = "m_token";
+    const QString DIRECTION_KEY = "direction";
+    const QString VALUE_KEY = "value";                  // - main value
+    const QString TOKEN_KEY = "token";                  // - - token type
+    const QString ADDRESS_KEY = "address";
+    const QString M_DIRECTION_KEY = "m_direction";
+
     const QString SENDER_ADDR = "sender addr";
 
+    const QStringList MONTH_LIST {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     enum typeHistoryData
     {
         STATE_LOCK = 0,
@@ -103,7 +131,9 @@ private:
         EMISSION,
         NULL_ADDR,
         SOME_SERVICE_PAY,
-        BASE
+        BASE,
+        REWARD,
+        FEE_REWARD
     };
 };
 

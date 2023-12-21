@@ -38,7 +38,7 @@ public:
     QString xchangeOrderCreate(const QVariant &args);
     QString xchangeOrderPurchase(const QVariant &args);
     QString xchangeOrderRemove(const QVariant &args);
-    QString getListMempool(const QString &net, const QString &wallet);
+    QString getListMempool(const QString &net);
     void restartNode();
 
 private:
