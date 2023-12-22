@@ -178,6 +178,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                     for(int i = 0; i < size; i++)
                     {
+                        historyList[i] = historyList[i].trimmed();
                         if(historyList[i].contains(REGULAR_HISTORY_BEGIN))
                         {
                             if(!txHeader.isEmpty())
@@ -198,7 +199,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 hashSet.insert(match.captured(2));
                                 isHashDouble = false;
                             }
-
+                            if("0x2819BE1267689EACDC3CC60CBACF6FBFCAC085F35F8955AD5D438A6F681901D5" == match.captured(2))
+                            {
+                                QString str = historyList[i];
+                                bool a=0;
+                            }
                             txHeader.insert(TX_STATUS_KEY, match.captured(1));
                             txHeader.insert(TX_HASH_KEY, match.captured(2));
                             txHeader.insert(ATOM_KEY, match.captured(3));
@@ -343,8 +348,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             // false = from
             bool direction = false;
             bool isAnstake = false;
-            for(const auto& str: qAsConst(stringsMempool))
+            for(auto& str: stringsMempool)
             {
+                str = str.trimmed();
                 auto memBeginMatch = REGULAR_MEMPOOL_BEGIN.match(str);
                 if(memBeginMatch.hasMatch())
                 {
