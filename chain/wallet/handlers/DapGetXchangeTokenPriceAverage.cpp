@@ -27,8 +27,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     QRegularExpressionMatch match = regex.match(result);
 
     QString rate = match.captured(1);
-
-#ifdef SIMULATOR_DEX
+/// simulation
     if (lastPrice.isEmpty())
         currentTokenPrice = 2.5631;
     else
@@ -36,9 +35,8 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
             QRandomGenerator::global()->generateDouble()*0.00004 - 0.00002;
 
     rate = QString::number(currentTokenPrice, 'f', 7);
-
+// end
     lastPrice = rate;
-#endif
 //    qDebug() << "rate" << rate;
 
     QJsonObject resultObj;

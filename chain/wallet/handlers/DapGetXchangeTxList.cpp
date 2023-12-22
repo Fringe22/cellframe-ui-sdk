@@ -13,113 +13,41 @@ DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *
 QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-#ifdef SIMULATOR_DEX
-    QJsonArray resultOrders;
 
-    QJsonObject orderObj;
+    // params[0] = walletName
+    // params[1] = timeFrom default empty
+    // params[2] = timeTo default empty
 
-    orderObj.insert("tx_hash",
-                    "0xB054F5CF08A37E3D917BC3560191FDF77F90C7DEE6911C84DCC1F3C639533814");
-    orderObj.insert("order_hash",
-                    "0x0FBB49D89EC5373CB9CB7091269E6560A788D955CA5A5A0684DD9D18167D6A23");
-    orderObj.insert("price", "12.345678434543544354");
-    orderObj.insert("available", "5678.346");
-    orderObj.insert("limit", "3456789.39");
-    orderObj.insert("side", "buy");
-    orderObj.insert("tokenBuy", "TKN1");
-    orderObj.insert("tokenSell", "TKN2");
-    resultOrders.append(orderObj);
+    auto params = args.toStringList();
 
-    orderObj.insert("tx_hash",
-                    "0xB054F5CF08A37E3D917BC3560191FDF77F90C7DEE6911C84DCC1F3C639533814");
-    orderObj.insert("order_hash",
-                    "0x0FBB49D89EC5373CB9CB7091269E6560A788D955CA5A5A0684DD9D18167D6A23");
-    orderObj.insert("price", "12345.34567");
-    orderObj.insert("available", "5678234.346");
-    orderObj.insert("limit", "3456789342.39");
-    orderObj.insert("side", "sell");
-    orderObj.insert("tokenBuy", "TKN2");
-    orderObj.insert("tokenSell", "TKN1");
-    resultOrders.append(orderObj);
+    QJsonArray resultArray;
 
-    orderObj.insert("tx_hash",
-                    "0xB054F5CF08A37E3D917BC3560191FDF77F90C7DEE6911C84DCC1F3C639533814");
-    orderObj.insert("order_hash",
-                    "0x0FBB49D89EC5373CB9CB7091269E6560A788D955CA5A5A0684DD9D18167D6A23");
-    orderObj.insert("price", "12.345678434543544354");
-    orderObj.insert("available", "5678.346");
-    orderObj.insert("limit", "3456789.39");
-    orderObj.insert("side", "buy");
-    orderObj.insert("tokenBuy", "TKN1");
-    orderObj.insert("tokenSell", "TKN2");
-    resultOrders.append(orderObj);
-
-    orderObj.insert("tx_hash",
-                    "0xB054F5CF08A37E3D917BC3560191FDF77F90C7DEE6911C84DCC1F3C639533814");
-    orderObj.insert("order_hash",
-                    "0x0FBB49D89EC5373CB9CB7091269E6560A788D955CA5A5A0684DD9D18167D6A23");
-    orderObj.insert("price", "12345.34567");
-    orderObj.insert("available", "5678234.346");
-    orderObj.insert("limit", "3456789342.39");
-    orderObj.insert("side", "sell");
-    orderObj.insert("tokenBuy", "TKN2");
-    orderObj.insert("tokenSell", "TKN1");
-    resultOrders.append(orderObj);
-
-    orderObj.insert("tx_hash",
-                    "0xB054F5CF08A37E3D917BC3560191FDF77F90C7DEE6911C84DCC1F3C639533814");
-    orderObj.insert("order_hash",
-                    "0x0FBB49D89EC5373CB9CB7091269E6560A788D955CA5A5A0684DD9D18167D6A23");
-    orderObj.insert("price", "12.345678434543544354");
-    orderObj.insert("available", "5678.346");
-    orderObj.insert("limit", "3456789.39");
-    orderObj.insert("side", "buy");
-    orderObj.insert("tokenBuy", "TKN1");
-    orderObj.insert("tokenSell", "TKN2");
-    resultOrders.append(orderObj);
-
-    orderObj.insert("tx_hash",
-                    "0xB054F5CF08A37E3D917BC3560191FDF77F90C7DEE6911C84DCC1F3C639533814");
-    orderObj.insert("order_hash",
-                    "0x0FBB49D89EC5373CB9CB7091269E6560A788D955CA5A5A0684DD9D18167D6A23");
-    orderObj.insert("price", "12345.34567");
-    orderObj.insert("available", "5678234.346");
-    orderObj.insert("limit", "3456789342.39");
-    orderObj.insert("side", "sell");
-    orderObj.insert("tokenBuy", "TKN2");
-    orderObj.insert("tokenSell", "TKN1");
-    resultOrders.append(orderObj);
-
-    QJsonDocument resultDocument;
-    resultDocument.setArray(resultOrders);
-
-    return resultDocument.toJson();
-
-#endif
-    // get list of exchange transactions
-    QString result = cmdList->getXchangeList(args);
-
-    QRegularExpression rx(R"(^hash: (.+)\norderHash: (.+)\nvalue1: (([0-9].+) ([A-Za-z]\S.+))\nvalue2: (([0-9].+) ([A-Za-z]\S.+)))", QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(result);
-
-    QJsonArray arrOrders;
-
-    while (itr.hasNext())
+    for(const auto& net: cmdList->getListNetworks())
     {
-        QRegularExpressionMatch match = itr.next();
+        QString walletAddress = cmdList->getWalletAddress(net, params[0]);
 
-        QJsonObject orderObj;
-        orderObj.insert("tx_hash", match.captured(1));
-        orderObj.insert("order_hash", match.captured(2));
-        orderObj.insert("value1", match.captured(4));
-        orderObj.insert("token1", match.captured(5));
-        orderObj.insert("value2", match.captured(7));
-        orderObj.insert("token2", match.captured(8));
-        arrOrders.append(orderObj);
+        QString result = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress);
+
+        QRegularExpression rx(R"(Hash: (.+)\n  Status: (\S+),  (\S+))", QRegularExpression::MultilineOption);
+        QRegularExpressionMatchIterator itr = rx.globalMatch(result);
+        while (itr.hasNext())
+        {
+            QRegularExpressionMatch match = itr.next();
+
+            QJsonObject orderObj;
+            orderObj.insert("hash", match.captured(1));
+            orderObj.insert("status", match.captured(2));
+            orderObj.insert("type", match.captured(3));
+            resultArray.append(orderObj);
+        }
     }
 
+    QJsonObject resultObject;
+    resultObject.insert("walletName", params[0]);
+    resultObject.insert("orderList", std::move(resultArray));
+
     QJsonDocument docResult;
-    docResult.setArray(arrOrders);
+    docResult.setObject(std::move(resultObject));
 
     return docResult.toJson();
 }

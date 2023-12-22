@@ -32,8 +32,6 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     for (const QString &net : netlist)
     {
-        //TODO:: only subzero for debud. Node crash
-//        if(net == "subzero")
         {
             // get list of xchange token pairs
             QString result = cmdList->getXchangeTokenPairsList(net);
@@ -61,14 +59,12 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                     {
                         // get average rate
                         QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last(), "", ""});
-                        result = cmdList->getXchangeAverage(cmdParams); // 3 args
+                        result = cmdList->getXchangeAverage(cmdParams);
 
                         tempResult.append(result);
                         /// TODO: Causes redundancy of logs but there may be a need in the future
                         // qDebug() << "result:" << result.simplified();
 
-
-//                        QRegularExpression regex(R"([\d\.]+)");
                         QRegularExpression regex(R"(Last price: ([0-9\.]+))");
                         QRegularExpressionMatch match = regex.match(result);
 
