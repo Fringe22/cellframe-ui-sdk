@@ -28,6 +28,10 @@ public:
         QString stake = "0x0000000000000013";
     }uids;
 
+    const QRegularExpression REGULAR_MEMPOOL_TIME = QRegularExpression(R"((\w{2}) (\w{3}) (\w{2}) (.+))");
+    const QStringList MONTH_LIST {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
+
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
