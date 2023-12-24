@@ -20,65 +20,6 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     // get list networks
     QStringList netlist = cmdList->getListNetworks();
 
-#ifdef SIMULATOR_DEX
-    auto params = args.toStringList();
-    if(params.isEmpty())
-    {
-        return QVariant();
-    }
-
-    QString token1 = params[0];
-    QString token2 = params[1];
-
-    QJsonArray resultArray;
-    
-    int maxCount = 100;
-    QMap<bool, QString> tokenMap = {{0, token2}, {1, token1}};
-    QMap<bool, QString> statusMap = {{0, "CLOSED"}, {1, "OPENED"}};
-    qint64 currentTime = QDateTime::currentDateTime().toMSecsSinceEpoch();
-
-    for (const QString &net : qAsConst(netlist))
-    {   
-        QJsonArray arrTokens;
-        double step = 0.01;
-
-        double temp_price = 2.5;
-            for(int i = 0; i < maxCount; i++)
-            {
-                QJsonObject tokenObject;
-                bool key = QRandomGenerator::global()->bounded(0, 2);
-                bool keyStatus = QRandomGenerator::global()->bounded(0, 2);
-                temp_price +=
-                    QRandomGenerator::global()->generateDouble()*step;
-                double amountDatoshi = QRandomGenerator::global()->generateDouble()*1500;
-                double amount = amountDatoshi / 0.000000000000000001;
-
-                qint64 time = currentTime - static_cast<int>(QRandomGenerator::global()->generateDouble() * 262974300.0f);
-                int percent = static_cast<int>(QRandomGenerator::global()->generateDouble() * 100.0f);
-//                double total = amount * temp_price;
-
-                tokenObject.insert("orderHash", "0x0FBB49D89EC5373CB9CB7091269E6560A788D955CA5A5A0684DD9D18167D6A23");
-                tokenObject.insert("sellToken", tokenMap[key]);
-                tokenObject.insert("net", net);
-                tokenObject.insert("buyToken", tokenMap[!key]);
-                tokenObject.insert("amount", QString::number(amount));
-                tokenObject.insert("amountDatoshi", QString::number(amountDatoshi));
-                tokenObject.insert("rate", QString::number(temp_price));
-                tokenObject.insert("time", QString::number(time));
-                tokenObject.insert("filled", keyStatus ? QString::number(percent) : "100");
-                tokenObject.insert("status", statusMap[keyStatus]);
-                arrTokens.append(tokenObject);
-            }
-//        QJsonObject obj;
-//        obj.insert("orders", std::move(arrTokens));
-        resultArray.append(std::move(arrTokens));
-    }
-
-    QJsonDocument docResult;
-    docResult.setArray(std::move(resultArray));
-
-    return docResult.toJson();
-#else
     for (const QString &net : qAsConst(netlist))
     {
         QJsonArray arrOrders;
@@ -133,6 +74,4 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     docResult.setObject(obj);
 
     return docResult.toJson();
-
-#endif
 }

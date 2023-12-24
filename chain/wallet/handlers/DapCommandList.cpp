@@ -1,4 +1,5 @@
 #include "DapCommandList.h"
+#include <QRegularExpression>
 
 DapCommandList::DapCommandList(QObject *parent)
     :QObject(parent)
@@ -204,12 +205,13 @@ QString DapCommandList::getXchangeList(const QVariant &args)
     if(params[0] == "GetOrdersPrivate")
         command += QString(" -addr %1 ")
                        .arg(params[2]); // address
-
-    if(!(params[3].isEmpty() && params[4].isEmpty()))
-        command += QString(" -time_from %1 -time_to %2")
-                       .arg(params[3]) // time from
-                       .arg(params[4]); // time to
-
+    if(params.size() > 3)
+    {
+        if(!(params[3].isEmpty() && params[4].isEmpty()))
+            command += QString(" -time_from %1 -time_to %2")
+                           .arg(params[3]) // time from
+                           .arg(params[4]); // time to
+    }
     return requestToNode(command);
 }
 
@@ -442,6 +444,19 @@ QString DapCommandList::getListMempool(const QString &net)
                        .arg(net);
 
     return requestToNode(command);
+}
+
+QString DapCommandList::getWalletAddress(const QString &net, const QString &wallet)
+{
+    QString result = getWalletInfo(net, wallet);
+    QRegularExpression regularAddr(R"(addr: (\S+))");
+    QRegularExpressionMatch matchAddr = regularAddr.match(result);
+    if (!matchAddr.hasMatch())
+    {
+        return QString();
+    }
+
+    return matchAddr.captured(1);
 }
 
 QString DapCommandList::requestToNode(QString cmd)
