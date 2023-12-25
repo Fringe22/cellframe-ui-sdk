@@ -22,28 +22,20 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 
     qDebug() << "result:" << result.simplified();
 
-//  QRegularExpression regex(R"([\d\.]+)");
     QRegularExpression regex(R"(Last price: ([0-9\.]+))");
     QRegularExpressionMatch match = regex.match(result);
 
+    if(!match.hasMatch())
+    {
+        return QJsonDocument().toJson();
+    }
     QString rate = match.captured(1);
-/// simulation
-    if (lastPrice.isEmpty())
-        currentTokenPrice = 2.5631;
-    else
-        currentTokenPrice +=
-            QRandomGenerator::global()->generateDouble()*0.00004 - 0.00002;
-
-    rate = QString::number(currentTokenPrice, 'f', 7);
-// end
-    lastPrice = rate;
-//    qDebug() << "rate" << rate;
 
     QJsonObject resultObj;
-    resultObj.insert("token1",QJsonValue(params[1]));
-    resultObj.insert("token2",QJsonValue(params[2]));
-    resultObj.insert("network",QJsonValue(params[0]));
-    resultObj.insert("rate",QJsonValue(rate));
+    resultObj.insert("token1",params[1]);
+    resultObj.insert("token2",params[2]);
+    resultObj.insert("network",params[0]);
+    resultObj.insert("rate",rate);
 
 
     QJsonDocument docResult;
