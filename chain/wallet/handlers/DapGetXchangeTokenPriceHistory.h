@@ -15,6 +15,7 @@
 
 class DapGetXchangeTokenPriceHistory : public DapAbstractCommand
 {
+
 public:
     DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
@@ -24,6 +25,13 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+
+private:
+    const QStringList m_listNeedOrders = {"proposed"};
+
+    const QRegularExpression REG_HASH = QRegularExpression(R"(Hash: (.+))");
+    const QRegularExpression REG_TIME = QRegularExpression(R"(ts_created: (.+))");
+    const QRegularExpression REG_RATE = QRegularExpression(R"(^(\S+) (.+) rate \((\S+)\/(\S+)\): (\S+),)");
 };
 
 #endif // DAPGETXCHANGETOKENPRICEHISTORY_H
