@@ -28,7 +28,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 
     bool update = params[0] == "update";
 
-    for (const QString &net : netlist)
+    for (const QString &net : qAsConst(netlist))
     {
         QJsonObject obj;
         obj.insert("network", net);

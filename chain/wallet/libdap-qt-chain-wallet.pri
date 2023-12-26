@@ -38,7 +38,9 @@ HEADERS += \
     $$PWD/handlers/DapCommandList.h \
     $$PWD/handlers/DapCreatePassForWallet.h \
     $$PWD/handlers/DapCertificateManagerCommands.h \
+    $$PWD/handlers/DapCreateStakeOrder.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
+    $$PWD/handlers/DapCreateVPNOrder.h \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
@@ -125,7 +127,9 @@ SOURCES += \
     $$PWD/handlers/DapCommandList.cpp \
     $$PWD/handlers/DapCreatePassForWallet.cpp \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
+    $$PWD/handlers/DapCreateStakeOrder.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
+    $$PWD/handlers/DapCreateVPNOrder.cpp \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapExportLogCommand.cpp \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
