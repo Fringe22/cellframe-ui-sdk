@@ -380,44 +380,38 @@ QString DapCommandList::walletActivateOrDeactivate(const QVariant &args)
     return requestToNode(command);
 }
 
-// Не проверено
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
+/// srv_xchange order create -net <net_name> -token_sell <token_ticker> -token_buy <token_ticker> -w <wallet_name> -value <value> -rate <value> -fee <value>
 QString DapCommandList::xchangeOrderCreate(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString checkPut = params[5];
-
-    QString rate;
-    if(checkPut.contains(".") && checkPut[checkPut.length() - 1] != ".")
-        rate = checkPut;
-    else
-        rate = QString::number(params[5].toDouble(), 'f', 1);
-
-    auto command = QString("%1 srv_xchange order create -net %2 -token_sell %3 -token_buy %4 -wallet %5 -coins %6 -rate %7")
+    auto command = QString("%1 srv_xchange order create -net %2 -token_sell %3 -token_buy %4 -w %5 -value %6 -rate %7 -fee %8")
                        .arg(CLI_PATH)
                        .arg(params[0]) // net
                        .arg(params[1]) // token sell
                        .arg(params[2]) // token buy
                        .arg(params[3]) // wallet name
-                       .arg(params[4]) // coins
-                       .arg(rate); // rate
+                       .arg(params[4]) // amount
+                       .arg(params[5]) // rate
+                       .arg(params[6]);// fee 
 
     return requestToNode(command);
 }
 
-// Не проверено
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
+///srv_xchange purchase -order <order hash> -net <net_name> -w <wallet_name> -value <value> -fee <value>
 QString DapCommandList::xchangeOrderPurchase(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange purchase -order %2 -net %3 -wallet %4 -coins %5")
+    auto command = QString("%1 srv_xchange purchase -order %2 -net %3 -w %4 -value %5 -fee %6")
                        .arg(CLI_PATH)
                        .arg(params[0]) // order hash
                        .arg(params[1]) // net
                        .arg(params[2]) // wallet name
-                       .arg(params[3]); // coins
+                       .arg(params[3]) // coins
+                       .arg(params[4]);// fee 
 
     return requestToNode(command);
 }
