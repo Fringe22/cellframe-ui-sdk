@@ -34,8 +34,16 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     {
         {
             // get list of xchange token pairs
-            QString result = cmdList->getXchangeTokenPairsList(net);
+            QVariant v_result = cmdList->getXchangeTokenPairsList(net);
 
+            // if json :
+            if(v_result.type() == QMetaType::QJsonDocument) {
+                qWarning() << "NEED JSON PARSING";
+                break;
+            }
+
+            // if string :
+            QString result = v_result.toString();
             tempResult.append(result);
 
 //            qDebug() << "result:" << result.simplified();
@@ -59,8 +67,16 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                     {
                         // get average rate
                         QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last(), "", ""});
-                        result = cmdList->getXchangeAverage(cmdParams);
+                        QVariant v_res = cmdList->getXchangeAverage(cmdParams); // 3 args
 
+                        // if json :
+                        if(v_res.type() == QMetaType::QJsonDocument) {
+                            qWarning() << "NEED JSON PARSING";
+                            break;
+                        }
+
+                        // if string :
+                        result = v_res.toString();
                         tempResult.append(result);
                         /// TODO: Causes redundancy of logs but there may be a need in the future
                         // qDebug() << "result:" << result.simplified();

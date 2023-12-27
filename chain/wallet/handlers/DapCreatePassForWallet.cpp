@@ -18,15 +18,22 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
 
     if(params.first().isEmpty())
     {
-        return QVariant(QString("Error, password is not created"));
+        return QString("Error, password is not created");
     }
 
-    QString result = cmdList->createPassForWallet(args);
+    QVariant v_res = cmdList->createPassForWallet(args);
 
+    // if json :
+    if(v_res.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return QString("Success");
+    }
+
+    // if string :
+    QString result = v_res.toString();
     if(result.contains(SUCCESSFULL_MESSAGE))
     {
-        return QVariant(QString("Success"));
+        return QString("Success");
     }
-
-    return QVariant(QString("Error, password is not created"));
+    return QString("Error, password is not created");
 }

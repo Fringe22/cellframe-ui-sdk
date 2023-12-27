@@ -1,4 +1,4 @@
-QT += core
+ QT += core
 
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
@@ -31,13 +31,17 @@ HEADERS += \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.h \
     $$PWD/handlers/CertificateManager/DapCertificateType.h \
+    $$PWD/handlers/CommandType.h \
     $$PWD/handlers/DapAbstractCommand.h \
     $$PWD/handlers/DapActivateClientCommand.h \
     $$PWD/handlers/DapAddWalletCommand.h \
     $$PWD/handlers/DapCommandList.h \
     $$PWD/handlers/DapCreatePassForWallet.h \
     $$PWD/handlers/DapCertificateManagerCommands.h \
+    $$PWD/handlers/DapCreateStakeOrder.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
+    $$PWD/handlers/DapCreateVPNOrder.h \
+    $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
     $$PWD/handlers/DapGetFeeCommand.h \
@@ -53,7 +57,6 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
-    $$PWD/handlers/DapGetWordBook.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
     $$PWD/handlers/DapGetXchangeTokenPair.h \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
@@ -68,6 +71,7 @@ HEADERS += \
     $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
+    $$PWD/handlers/DapRemoveWalletCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapTokenDeclCommand.h \
@@ -81,6 +85,7 @@ HEADERS += \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/handlers/WordsBookManager/WordsBook.h \
+    $$PWD/handlers/DapGetWordBook.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -122,7 +127,10 @@ SOURCES += \
     $$PWD/handlers/DapCommandList.cpp \
     $$PWD/handlers/DapCreatePassForWallet.cpp \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
+    $$PWD/handlers/DapCreateStakeOrder.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
+    $$PWD/handlers/DapCreateVPNOrder.cpp \
+    $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapExportLogCommand.cpp \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetFeeCommand.cpp \
@@ -138,7 +146,6 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
-    $$PWD/handlers/DapGetWordBook.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \
     $$PWD/handlers/DapGetXchangeTokenPair.cpp \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \
@@ -153,6 +160,7 @@ SOURCES += \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
+    $$PWD/handlers/DapRemoveWalletCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapTokenDeclCommand.cpp \
@@ -166,6 +174,7 @@ SOURCES += \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/handlers/WordsBookManager/WordsBook.cpp \
+    $$PWD/handlers/DapGetWordBook.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \

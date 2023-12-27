@@ -153,7 +153,7 @@ QString DapCommandList::getXchangeOrdersList(const QString &net)
 QString DapCommandList::getXchangeTokenPairsList(const QString &net)
 {
     auto command = QString("%1 srv_xchange token_pair -net %2 list all")
-                  .arg(CLI_PATH).arg(net);
+                       .arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
 }
@@ -368,12 +368,13 @@ QString DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 
     bool activate = params[1] == "activate";
     QString target = activate == true ? "activate" : "deactivate";
+    QString password = activate == true ? QString(" -password %1").arg(params[2]) : "";
 
-    auto command = QString("%1 wallet %2 -w %3 -password %4")
+    auto command = QString("%1 wallet %2 -w %3%4")
                        .arg(CLI_PATH)
                        .arg(target) // "activate" or "deactivate"
                        .arg(params[0]) // name wallet
-                       .arg(params[2]); // password
+                       .arg(password); // password
 
     if(activate) command += QString(" -ttl %1").arg(params[3]);
 
@@ -435,7 +436,6 @@ QString DapCommandList::xchangeOrderRemove(const QVariant &args)
 /// List mempool (entries or transaction) for (selected chain network or wallet)
 QString DapCommandList::getListMempool(const QString &net)
 {
-
     auto command = QString("%1 mempool_list -net %2")
                        .arg(CLI_PATH)
                        .arg(net);
@@ -454,6 +454,51 @@ QString DapCommandList::getWalletAddress(const QString &net, const QString &wall
     }
 
     return matchAddr.captured(1);
+}
+
+QString DapCommandList::createVPNOrder(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 net_srv -net %2 order create "
+                           "-direction %3 "
+                           "-srv_uid %4 "
+                           "-price %5 "
+                           "-price_unit %6 "
+                           "-price_token %7 "
+                           "-units %8 "
+                           "-node_addr %9 "
+                           "-cert %10 "
+                           "-region %11 "
+                           "-continent %12")
+
+                       .arg(CLI_PATH)
+                       .arg(params[0])   // network
+                       .arg(params[1])   // direction
+                       .arg(params[2])   // srv_uid
+                       .arg(params[3])   // price
+                       .arg(params[4])   // price_unit
+                       .arg(params[5])   // price_token
+                       .arg(params[6])   // units
+                       .arg(params[7])   // node addr
+                       .arg(params[8])   // cert
+                       .arg(params[9])   // region
+                       .arg(params[10]); // continent
+
+    return requestToNode(command);
+}
+
+QString DapCommandList::createStakeOrder(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 srv_stake order create -net %2 -value %3 -cert %4")
+                       .arg(CLI_PATH)
+                       .arg(params[0])   // network
+                       .arg(params[1])   // value
+                       .arg(params[2]);  // cert
+
+    return requestToNode(command);
 }
 
 QString DapCommandList::requestToNode(QString cmd)

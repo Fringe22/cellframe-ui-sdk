@@ -22,7 +22,17 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
 
-    QString result = cmdList->runCmd(args);
+    QVariant v_result = cmdList->runCmd(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        QJsonArray temp_arr;
+        return temp_arr;
+    }
+
+    // if string :
+    QString result = v_result.toString();
 
     QJsonArray response;
     response.append(QJsonValue(params.first()));

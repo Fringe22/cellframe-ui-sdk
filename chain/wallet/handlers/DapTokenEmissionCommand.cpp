@@ -20,7 +20,16 @@ QVariant DapTokenEmissionCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QString result = cmdList->tokenEmission(args);
+    QVariant v_result = cmdList->tokenEmission(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString result = v_result.toString();
     if(result.contains("is placed in datum pool"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

@@ -22,7 +22,6 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     qDebug() << "DapGetListOrdersCommand::respondToClient";
     QJsonObject objOrders;
 
-
     QStringList listNetworks = cmdList->getListNetworks();
 
     for(const QString &net : listNetworks)
@@ -36,7 +35,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
         resultSplit.removeAt(0);
 
-        for(QString data : resultSplit)
+        for(const QString &data : qAsConst(resultSplit))
         {
             QStringList dataList = data.split("\n");
 
@@ -44,10 +43,48 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
             obj.insert("hash",dataList[0].remove(" ==").simplified());
             dataList.removeAt(0);
 
-            for(QString str : dataList)
+            for(QString str : qAsConst(dataList))
             {
                 str.remove("\r");
+
+                if(str.contains("created:"))
+                {
+                    QString date_str = str.remove("created:").simplified();
+                    auto memTime = REGULAR_MEMPOOL_TIME.match(date_str);
+
+                    if(!memTime.hasMatch())
+                    {
+                        qWarning() << "The time output from the node has been changed.";
+                        obj.insert("created", date_str);
+                        continue;
+                    }
+
+                    int month = 0;
+                    for(int index = 0; index < MONTH_LIST.count();index++)
+                    {
+                        if(memTime.captured(2) == MONTH_LIST.at(index))
+                        {
+                            month = index+1;
+                            break;
+                        }
+                    }
+
+                    auto memTimeList = memTime.capturedTexts();
+                    QDate date(memTimeList[3].toInt() + 2000 ,month, memTimeList[1].toInt());
+                    QTime time = QTime::fromString(memTime.captured(4));
+
+                    QDateTime resultTime = QDateTime(date, time);
+
+
+                    date_str = resultTime.toString("yyyy-MM-dd hh:mm:ss");
+
+                    obj.insert("created", date_str);
+
+                    continue;
+                }
+
                 str.remove(" ");
+
                 if(str.isEmpty())
                     continue;
 
@@ -58,7 +95,10 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
                 }
                 else
                 {
-                    QStringList data = str.split(":");
+
+                    QStringList data;
+
+                    data = str.split(":");
 
                     if(data[0] == "srv_uid")
                         data[1] = data[1] == uids.vpn   ? "VPN"   :

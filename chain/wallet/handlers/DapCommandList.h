@@ -40,6 +40,9 @@ public:
     QString xchangeOrderRemove(const QVariant &args);
     QString getListMempool(const QString &net);
     QString getWalletAddress(const QString &net, const QString &wallet);
+    QString createVPNOrder(const QVariant &args);
+    QString createStakeOrder(const QVariant &args);
+
     void restartNode();
 
 private:

@@ -25,8 +25,16 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         QJsonArray arrOrders;
 
         // get xchange orders list
-        QString result = cmdList->getXchangeOrdersList(net);
+        QVariant v_result = cmdList->getXchangeOrdersList(net);
 
+        // if json :
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            break;
+        }
+
+        // if string :
+        QString result = v_result.toString();
         if(!result.contains("No orders found"))
         {
             result.remove("\r");
@@ -45,7 +53,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
                     continue;
 
                 orderObject.insert("order_hash", match.captured(1));
-                orderObject.insert("created", match.captured(2)); //D M dd hh:mm:ss YYYY
+                QDateTime date = QDateTime::fromString(match.captured(2));
+                orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss")); //D M dd hh:mm:ss YYYY
                 orderObject.insert("created_unix", match.captured(3)); //unix
                 orderObject.insert("status", match.captured(4));
                 orderObject.insert("amount", match.captured(5));

@@ -465,7 +465,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         txHeader.insert(VALUE_KEY, toMatch.captured(1));
                         txHeader.insert(TOKEN_KEY, getTicker(tiker));
                     }
-
                     continue;
                 }
 
