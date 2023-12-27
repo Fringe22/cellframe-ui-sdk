@@ -59,6 +59,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
                 orderObject.insert("status", match.captured(4));
                 orderObject.insert("amount", match.captured(5));
                 orderObject.insert("amount_datoshi", match.captured(6));
+                orderObject.insert("amount_token", match.captured(7));
                 orderObject.insert("sell_token", match.captured(7));
                 orderObject.insert("buy_token", pair[0]);
                 orderObject.insert("filled", match.captured(8));

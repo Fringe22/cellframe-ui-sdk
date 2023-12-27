@@ -178,6 +178,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                     for(int i = 0; i < size; i++)
                     {
+                        historyList[i] = historyList[i].trimmed();
                         if(historyList[i].contains(REGULAR_HISTORY_BEGIN))
                         {
                             if(!txHeader.isEmpty())
@@ -198,7 +199,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 hashSet.insert(match.captured(2));
                                 isHashDouble = false;
                             }
-
+                            if("0x2819BE1267689EACDC3CC60CBACF6FBFCAC085F35F8955AD5D438A6F681901D5" == match.captured(2))
+                            {
+                                QString str = historyList[i];
+                                bool a=0;
+                            }
                             txHeader.insert(TX_STATUS_KEY, match.captured(1));
                             txHeader.insert(TX_HASH_KEY, match.captured(2));
                             txHeader.insert(ATOM_KEY, match.captured(3));
@@ -320,16 +325,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             if(walletAddr.isEmpty()) continue;
 
             // GET MEMPOOL
-            QString mempoolStr;
-            if(net != "Backbone")
-            {
-                mempoolStr = cmdList->getListMempool(net);
-            }
-            else
-            {
-                mempoolStr = "DATUM_TX hash 0x3B4B038F14FA28A38869AF92B10C83E6DE009C6B1D0BD07AD38E6A28C4F0BB19 Fri, 15 Dec 23 18:36:42 +0300\n        From: Rj7J7MiX2bWy8sNyaLhyKY8Cc6q3DvnxhCm2cuWQ8sa6vfky9KTboCLvXmXKjQ6v6TrMhMR6LQduDSkgFaejMXVTwd3f78S7VxnF1t1V\n        Fee: 0.05 (50000000000000000) CELL\n        To: 0.3 (300000000000000000) (null) Rj7J7MiX2bWy8sNyXpxCHa7WTTmUvzBfXiDXJrrwYd47g5VT9jLezcqd3n6ucTKf9pxUDhXPApXMXUz4RKn3x6qj1b69gkCrXfsWTDx5";
-
-            }
+            QString mempoolStr = cmdList->getListMempool(net);
             //QString
            QStringList stringsMempool = mempoolStr.split("\n");
 
@@ -343,8 +339,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             // false = from
             bool direction = false;
             bool isAnstake = false;
-            for(const auto& str: qAsConst(stringsMempool))
+            for(auto& str: stringsMempool)
             {
+                str = str.trimmed();
                 auto memBeginMatch = REGULAR_MEMPOOL_BEGIN.match(str);
                 if(memBeginMatch.hasMatch())
                 {
