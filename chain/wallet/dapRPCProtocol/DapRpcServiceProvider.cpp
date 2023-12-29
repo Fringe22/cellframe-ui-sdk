@@ -65,7 +65,7 @@ DapRpcService* DapRpcServiceProvider::findService(const QString &asServiceName)
     return m_services.value(QByteArray::fromStdString(asServiceName.toStdString()));
 }
 
-void DapRpcServiceProvider::processMessage(DapRpcSocket *apSocket, const DapRpcMessage &aMessage)
+void DapRpcServiceProvider::processMessage(DapRpcSocket *apSocket, const DapRpcMessage &aMessage, bool isWaitMessage)
 {
     if(!apSocket || !apSocket->isValid())
     {
@@ -78,25 +78,43 @@ void DapRpcServiceProvider::processMessage(DapRpcSocket *apSocket, const DapRpcM
         case DapRpcMessage::Request:
         case DapRpcMessage::Notification: {
             QByteArray serviceName = aMessage.method().section(".", 0, -2).toLatin1();
-            bool b = m_services.contains(serviceName);
+
             if (serviceName.isEmpty() || !m_services.contains(serviceName))
             {
                 if (aMessage.type() == DapRpcMessage::Request)
                 {
                     DapRpcMessage error =
                         aMessage.createErrorResponse(DapErrorCode::MethodNotFound,
-                            QString("service '%1' not found").arg(serviceName.constData()));
-                    apSocket->notify(error);
+                                                     QString("service '%1' not found").arg(serviceName.constData()));
+                    if(isWaitMessage)
+                    {
+                        apSocket->notify(error);
+                    }
+                    else
+                    {
+                        sendError(error);
+                    }
                 }
-            } else {
+            }
+            else
+            {
                 DapRpcService *service = m_services.value(serviceName);
+
                 service->setCurrentRequest(DapRpcServiceRequest(aMessage, apSocket));
                 if (aMessage.type() == DapRpcMessage::Request)
-                    QObject::connect(service, SIGNAL(result(DapRpcMessage)),
+                    QObject::connect(service, SIGNAL(respondMessage(DapRpcMessage)),
                                       apSocket, SLOT(notify(DapRpcMessage)), Qt::UniqueConnection);
-                DapRpcMessage response = service->dispatch(aMessage);
-                if (response.isValid())
-                    apSocket->notify(response);
+
+                if(isWaitMessage)
+                {
+                    DapRpcMessage response = service->dispatch(aMessage);
+                    if (response.isValid())
+                        apSocket->notify(response);
+                }
+                else
+                {
+                    service->sendDataToProcessing(aMessage);
+                }
             }
         }
         break;
@@ -107,7 +125,14 @@ void DapRpcServiceProvider::processMessage(DapRpcSocket *apSocket, const DapRpcM
         default: {
             DapRpcMessage error =
                 aMessage.createErrorResponse(DapErrorCode::InvalidRequest, QString("invalid request"));
-            apSocket->notify(error);
+            if(isWaitMessage)
+            {
+                apSocket->notify(error);
+            }
+            else
+            {
+                sendError(error);
+            }
             break;
         }
     }

@@ -1,10 +1,9 @@
 #include "DapRpcSocket.h"
 #include "DapRpcService.h"
-
+#include <QDebug>
 DapRpcSocket::DapRpcSocket(QObject *apParent)
     : QObject(apParent)
 {
-
 }
 
 DapRpcSocket::DapRpcSocket(QIODevice *apDevice, QObject *apParent)
@@ -135,6 +134,14 @@ DapRpcServiceReply *DapRpcSocket::sendMessage(const DapRpcMessage &asMessage)
     reply->setRequest(asMessage);
     m_replies.insert(asMessage.id(), reply);
     return reply;
+}
+
+void DapRpcSocket::preNotify(const DapRpcMessage &asMessage)
+{
+    if(asMessage.isValid())
+    {
+        notify(asMessage);
+    }
 }
 
 void DapRpcSocket::notify(const DapRpcMessage &asMessage)
@@ -275,5 +282,5 @@ void DapRpcSocket::setIODevice(QIODevice *pDevice)
 
 void DapRpcSocket::processRequestMessage(const DapRpcMessage &asMessage)
 {
-   processMessage(this, asMessage);
+   processMessage(this, asMessage, false);
 }
