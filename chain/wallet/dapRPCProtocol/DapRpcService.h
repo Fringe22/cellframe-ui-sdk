@@ -62,11 +62,15 @@ public:
 
     QString getName() const;
 
+    void sendDataToProcessing(const DapRpcMessage &aRequest);
+
 signals:
     void result(const DapRpcMessage &aDapRpcMessage);
     void notifyConnectedClients(const DapRpcMessage &aDapRpcMessage);
     void notifyConnectedClients(const QString &asMethod, const QJsonArray &aParams = QJsonArray());
 
+    void startDataProcessing(const DapRpcMessage &aRequest);
+    void respondMessage(const DapRpcMessage& message);
 public slots:
     DapRpcMessage dispatch(const DapRpcMessage &aRequest);
 };

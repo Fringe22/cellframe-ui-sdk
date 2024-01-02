@@ -86,7 +86,7 @@ void DapRpcTCPServer::messageProcessing(const DapRpcMessage &asMessage)
         return;
     }
 
-    processMessage(socket, asMessage);
+    processMessage(socket, asMessage, false);
 }
 
 void DapRpcTCPServer::incomingConnection(qintptr aSocketDescriptor)

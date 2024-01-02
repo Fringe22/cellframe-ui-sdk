@@ -16,18 +16,6 @@
  */
 class DapRpcServiceProvider
 {
-    /// Store pointers to service by the name
-    QHash<QByteArray, DapRpcService*> m_services;
-    /// Handle service to cleanup
-    QObjectCleanupHandler m_cleanupHandler;
-
-protected:
-    /// Standard constructor
-    DapRpcServiceProvider();
-    /// Process message to send by socket interface
-    /// @param apSocket Remote socket
-    /// aMessage Rpc message
-    void processMessage(DapRpcSocket *apSocket, const DapRpcMessage &aMessage);
 
 public:
     /// Virtual destructor
@@ -46,6 +34,21 @@ public:
     /// @param apService Service
     /// @return Serilization name of service
     QByteArray getServiceName(DapRpcService *apService);
+
+protected:
+    /// Standard constructor
+    DapRpcServiceProvider();
+    /// Process message to send by socket interface
+    /// @param apSocket Remote socket
+    /// aMessage Rpc message
+    void processMessage(DapRpcSocket *apSocket, const DapRpcMessage &aMessage, bool isWaitMessage = true);
+
+    virtual void sendError(const DapRpcMessage& message){}
+protected:
+    /// Store pointers to service by the name
+    QHash<QByteArray, DapRpcService*> m_services;
+    /// Handle service to cleanup
+    QObjectCleanupHandler m_cleanupHandler;
 };
 
 #endif // DapRPCSERVICEPROVIDER_H
