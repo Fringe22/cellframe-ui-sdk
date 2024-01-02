@@ -80,7 +80,7 @@ void DapRpcLocalServer::messageProcessing(const DapRpcMessage &asMessage)
         return;
     }
 
-    processMessage(socket, asMessage);
+    processMessage(socket, asMessage, false);
 }
 
 DapRpcServiceReply *DapRpcLocalServer::notifyConnectedClients(const DapRpcMessage &message)
@@ -106,8 +106,18 @@ void DapRpcLocalServer::incomingConnection(quintptr aSocketDescriptor)
     DapRpcSocket *socket = new DapRpcSocket(device, this);
     connect(socket, SIGNAL(messageReceived(DapRpcMessage)),
               this, SLOT(messageProcessing(DapRpcMessage)));
+    connect(this, SIGNAL(errorSignal(DapRpcMessage)), socket, SLOT(preNotify(DapRpcMessage)));
+    for(auto& item: m_services)
+    {
+        connect(item, SIGNAL(respondMessage(DapRpcMessage)), socket, SLOT(preNotify(DapRpcMessage)));
+    }
     m_clients.append(socket);
     connect(localSocket, SIGNAL(disconnected()), this, SLOT(clientDisconnected()));
     m_socketLookup.insert(localSocket, socket);
     emit onClientConnected();
+}
+
+void DapRpcLocalServer::sendError(const DapRpcMessage& message)
+{
+    emit errorSignal(message);
 }

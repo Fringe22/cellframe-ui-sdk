@@ -68,10 +68,16 @@ QString DapRpcService::getName() const
 DapRpcService::DapRpcService(const QString &asName, QObject *apParent)
     : QObject(apParent), m_sName(asName)
 {
+    connect(this, &DapRpcService::startDataProcessing, this, &DapRpcService::dispatch);
 }
 
 DapRpcService::~DapRpcService()
 {
+}
+
+void DapRpcService::sendDataToProcessing(const DapRpcMessage &aRequest)
+{
+    emit startDataProcessing(aRequest);
 }
 
 DapRpcServiceRequest DapRpcService::currentRequest() const
@@ -257,13 +263,19 @@ static inline QByteArray methodName(const DapRpcMessage &request)
 DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
 {
     if (aRequest.type() != DapRpcMessage::Request &&
-        aRequest.type() != DapRpcMessage::Notification) {
-        return aRequest.createErrorResponse(DapErrorCode::InvalidRequest, "invalid request");
+        aRequest.type() != DapRpcMessage::Notification)
+    {
+        auto messageResult = aRequest.createErrorResponse(DapErrorCode::InvalidRequest, "invalid request");
+        emit respondMessage(messageResult);
+        return messageResult;
     }
 
     const QByteArray &method(methodName(aRequest));
-    if (!m_invokableMethodHash.contains(method)) {
-        return aRequest.createErrorResponse(DapErrorCode::MethodNotFound, "invalid method called");
+    if (!m_invokableMethodHash.contains(method))
+    {
+        auto messageResult = aRequest.createErrorResponse(DapErrorCode::MethodNotFound, "invalid method called");
+        emit respondMessage(messageResult);
+        return messageResult;
     }
 
     int idx = -1;
@@ -275,13 +287,15 @@ DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
     QMetaType::Type returnType = QMetaType::Void;
 
     bool usingNamedParameters = params.isObject();
-    foreach (int methodIndex, indexes) {
+    foreach (int methodIndex, indexes)
+    {
         MethodInfo &info = m_methodInfoHash[methodIndex];
         bool methodMatch = usingNamedParameters ?
             jsParameterCompare(params.toObject(), info) :
             jsParameterCompare(params.toArray(), info);
 
-        if (methodMatch) {
+        if (methodMatch)
+        {
             idx = methodIndex;
             arguments.reserve(info.parameters.size());
             returnType = static_cast<QMetaType::Type>(info.returnType);
@@ -292,7 +306,8 @@ DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
             else
                 parameters.append(returnValue.data());
 
-            for (int i = 0; i < info.parameters.size(); ++i) {
+            for (int i = 0; i < info.parameters.size(); ++i)
+            {
                 const ParameterInfo &parameterInfo = info.parameters.at(i);
                 QJsonValue incomingArgument = usingNamedParameters ?
                     params.toObject().value(parameterInfo.name) :
@@ -303,7 +318,9 @@ DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
                     QString message = incomingArgument.isUndefined() ?
                         QString("failed to construct default object for '%1'").arg(parameterInfo.name) :
                         QString("failed to convert from JSON for '%1'").arg(parameterInfo.name);
-                    return aRequest.createErrorResponse(DapErrorCode::InvalidParams, message);
+                    auto messageResult = aRequest.createErrorResponse(DapErrorCode::InvalidParams, message);
+                    emit respondMessage(messageResult);
+                    return messageResult;
                 }
 
                 arguments.push_back(argument);
@@ -316,17 +333,23 @@ DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
         }
     }
 
-    if (idx == -1) {
-        return aRequest.createErrorResponse(DapErrorCode::InvalidParams, "invalid parameters");
+    if (idx == -1)
+    {
+        auto messageResult = aRequest.createErrorResponse(DapErrorCode::InvalidParams, "invalid parameters");
+        emit respondMessage(messageResult);
+        return messageResult;
     }
 
     MethodInfo &info = m_methodInfoHash[idx];
 
     bool success =
         const_cast<DapRpcService*>(this)->qt_metacall(QMetaObject::InvokeMetaMethod, idx, parameters.data()) < 0;
-    if (!success) {
+    if (!success)
+    {
         QString message = QString("dispatch for method '%1' failed").arg(method.constData());
-        return aRequest.createErrorResponse(DapErrorCode::InvalidRequest, message);
+        auto messageResult = aRequest.createErrorResponse(DapErrorCode::InvalidRequest, message);
+        emit respondMessage(messageResult);
+        return messageResult;
     }
 
     if (m_delayedResponse) {
@@ -342,9 +365,16 @@ DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
             if (info.parameters.at(i).out)
                 ret.append(convertReturnValue(arguments[i]));
         if (ret.size() > 1)
-            return aRequest.createResponse(ret);
-        return aRequest.createResponse(ret.first());
+        {
+            auto messageResult = aRequest.createResponse(ret);
+            emit respondMessage(messageResult);
+            return messageResult;
+        }
+        auto messageResult = aRequest.createResponse(ret.first());
+        emit respondMessage(messageResult);
+        return messageResult;
     }
-
-    return aRequest.createResponse(convertReturnValue(returnValue));
+    auto messageResult = aRequest.createResponse(convertReturnValue(returnValue));
+    emit respondMessage(messageResult);
+    return messageResult;
 }

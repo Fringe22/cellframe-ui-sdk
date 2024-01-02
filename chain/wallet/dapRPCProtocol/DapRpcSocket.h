@@ -28,20 +28,6 @@ class DapRpcSocket : public QObject, public DapRpcServiceProvider
     Q_OBJECT
     Q_DISABLE_COPY(DapRpcSocket)
 
-    /// Pointer to IO device
-    QPointer<QIODevice> m_pDevice;
-    /// Buffer
-    QByteArray m_aBuffer;
-    /// Storage to replies by id
-    QHash<int, QPointer<DapRpcServiceReply>> m_replies;
-    /// Default request timeout
-    int m_defaultRequestTimeout;
-
-protected:
-    /// TODO: not implement
-    /// @param asMessage Request message
-    virtual void processRequestMessage(const DapRpcMessage &asMessage);
-
 public:
     /// Standard constructor
     explicit DapRpcSocket(QObject *apParent = nullptr);
@@ -85,6 +71,8 @@ public slots:
     /// Notify to new request message and try to send to device
     /// @param asMessage Request message
     virtual void notify(const DapRpcMessage &asMessage);
+    void preNotify(const DapRpcMessage &asMessage);
+
     /// Send message with delay for sending message
     /// @param asMessage Request message
     /// @param aMsecs Delay request timeout. If not pass parameter uses default value
@@ -153,6 +141,21 @@ public slots:
                                              const QVariant &arg8 = QVariant(), const QVariant &arg9 = QVariant(),
                                              const QVariant &arg10 = QVariant());
     DapRpcServiceReply *invokeRemoteMethod(const DapRpcMessage &message);
+
+protected:
+    /// TODO: not implement
+    /// @param asMessage Request message
+    virtual void processRequestMessage(const DapRpcMessage &asMessage);
+
+private:
+    /// Pointer to IO device
+    QPointer<QIODevice> m_pDevice;
+    /// Buffer
+    QByteArray m_aBuffer;
+    /// Storage to replies by id
+    QHash<int, QPointer<DapRpcServiceReply>> m_replies;
+    /// Default request timeout
+    int m_defaultRequestTimeout;
 };
 
 #endif // DapRPCSOCKET_H
