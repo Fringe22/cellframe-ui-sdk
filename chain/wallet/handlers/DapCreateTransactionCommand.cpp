@@ -1,6 +1,8 @@
 #include "DapCreateTransactionCommand.h"
 
 const QString DapCreateTransactionCommand::SUCCESS = "success";
+const QString DapCreateTransactionCommand::TO_QUEUE = "toQueue";
+const QString DapCreateTransactionCommand::TX_HASH = "tx_hash";
 const QString DapCreateTransactionCommand::ERROR_MESSAGE = "errorMessage";
 
 const QString DapCreateTransactionCommand::WALLET_NAME = "walletName";
@@ -36,6 +38,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
+
     qInfo() << QString("Creat transaction. network: %1 wallet: %2 toAdress: %3 ticker: %4 datosi_value: %5 datoshi_fee: %6")
         .arg(params[0])
         .arg(params[1])
@@ -43,19 +46,28 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
         .arg(params[3])
         .arg(params[4])
         .arg(params[5]);
+
     QString wallet_name = params[1];
     QString reciever_address = params[2];
     QString token = params[3];
     QString value = params[4];
 
-    QString resultTx = cmdList->createTransaction(args);
-    qDebug()<< resultTx;
+    //Result return in QML form
+    QJsonObject resultObj;
+    QVariant v_res = cmdList->createTransaction(args);
+
+    // if json :
+    if(v_res.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString resultTx = v_res.toString();
 
     QRegExp txHash("tx_hash=0x(\\w+)");
     txHash.indexIn(resultTx, 0);
 
-    //Result return in QML form
-    QJsonObject resultObj;
     QRegExp rx("transfer=(\\w+)");
     rx.indexIn(resultTx, 0);
 
@@ -86,6 +98,15 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
             resultObj.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
         else
              resultObj.insert(ERROR_MESSAGE,resultTx);
+    }
+
+    QRegExp hashReg("tx_hash=(0x[a-fA-F0-9]{64})");
+    hashReg.indexIn(resultTx, 0);
+
+    QString tx_hash_txt = hashReg.cap(1);
+    if(!tx_hash_txt.isEmpty())
+    {
+        resultObj.insert(TX_HASH, tx_hash_txt);
     }
 
     return resultObj;

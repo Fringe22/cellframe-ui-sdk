@@ -20,92 +20,100 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     qDebug() << "DapGetListOrdersCommand::respondToClient";
+    QJsonObject objOrders;
 
-    QList<DapVpnOrder> orders;
     QStringList listNetworks = cmdList->getListNetworks();
 
     for(const QString &net : listNetworks)
     {
-        QString res = cmdList->getListOrders(net);
-        QStringList res_split = res.split("== ");
-        res_split.removeFirst();
-        for(QString ord : res_split)
+        QString result = cmdList->getListOrders(net);
+        QJsonArray arrOrders;
+        QStringList resultSplit = result.split("== Order");
+
+        if(resultSplit.length() < 2)
+            continue;
+
+        resultSplit.removeAt(0);
+
+        for(const QString &data : qAsConst(resultSplit))
         {
-            DapVpnOrder order;
-            ord.remove(' ');
-            QByteArray orders_bytes = ord.toUtf8();
+            QStringList dataList = data.split("\n");
 
-            QRegularExpression addr("Order(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_addr = addr.match(orders_bytes);
+            QJsonObject obj;
+            obj.insert("hash",dataList[0].remove(" ==").simplified());
+            dataList.removeAt(0);
 
-            QRegularExpression version("version:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_ver = version.match(orders_bytes);
+            for(QString str : qAsConst(dataList))
+            {
+                str.remove("\r");
 
-            QRegularExpression location("location:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_loc = location.match(orders_bytes);
+                if(str.contains("created:"))
+                {
+                    QString date_str = str.remove("created:").simplified();
+                    auto memTime = REGULAR_MEMPOOL_TIME.match(date_str);
 
-            QRegularExpression price("price:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_price = price.match(orders_bytes);
+                    if(!memTime.hasMatch())
+                    {
+                        qWarning() << "The time output from the node has been changed.";
+                        obj.insert("created", date_str);
+                        continue;
+                    }
 
-            QStringList splitPrice1 = m_price.captured(1).split("(");
-            QStringList splitPrice2 = splitPrice1[1].split(")");
-//            QString price_str =  splitPrice2[1]; // datoshi
-            QString price_str =  splitPrice1[0]; //full
+                    int month = 0;
+                    for(int index = 0; index < MONTH_LIST.count();index++)
+                    {
+                        if(memTime.captured(2) == MONTH_LIST.at(index))
+                        {
+                            month = index+1;
+                            break;
+                        }
+                    }
 
-            //delete zeros
-            while (price_str.back() == '0')
-                price_str.remove(price_str.length()-1, 1);
-            if (price_str.back() == '.')
-                price_str.remove(price_str.length()-1, 1);
+                    auto memTimeList = memTime.capturedTexts();
+                    QDate date(memTimeList[3].toInt() + 2000 ,month, memTimeList[1].toInt());
+                    QTime time = QTime::fromString(memTime.captured(4));
 
-            QRegularExpression direction("direction:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_direction = direction.match(orders_bytes);
+                    QDateTime resultTime = QDateTime(date, time);
 
-            QRegularExpression srvUid("srv_uid:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_srvUid = srvUid.match(orders_bytes);
 
-            QRegularExpression priceUnit("price_unit:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_priceUnit = priceUnit.match(orders_bytes);
+                    date_str = resultTime.toString("yyyy-MM-dd hh:mm:ss");
 
-            QRegularExpression nodeAddr("node_addr:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_nodeAddr = nodeAddr.match(orders_bytes);
+                    obj.insert("created", date_str);
 
-            QRegularExpression ext("ext:(.+)", QRegularExpression::MultilineOption);
-            QRegularExpressionMatch m_ext = ext.match(orders_bytes);
+                    continue;
+                }
 
-            QString orderNetwork = net;
+                str.remove(" ");
 
-            order.setIndex(QString::number(orders.length()+1));
-            order.setAddr(m_addr.captured(1));
-            order.setVersion(m_ver.captured(1).toInt());
-            order.setPrice(price_str);
-            order.setNetwork(orderNetwork);
-            order.setNodeLocation(m_loc.captured(1));
-            order.setNodeAddr(m_nodeAddr.captured(1));
-            order.setSrvUid(m_srvUid.captured(1));
-            order.setPriceUnit(m_priceUnit.captured(1));
-            order.setExt(m_ext.captured(1));
-            order.setDirection(m_direction.captured(1));
-            order.setTotalPrice(m_priceUnit.captured(1));
+                if(str.isEmpty())
+                    continue;
 
-            orders.append(order);
+                if(str.contains("node_addr"))
+                {
+                    str.remove("node_addr:");
+                    obj.insert("node_addr",str);
+                }
+                else
+                {
+
+                    QStringList data;
+
+                    data = str.split(":");
+
+                    if(data[0] == "srv_uid")
+                        data[1] = data[1] == uids.vpn   ? "VPN"   :
+                                  data[1] == uids.stake ? "Stake" : "Other";
+
+                    obj.insert(data[0],data[1]);
+                }
+            }
+            arrOrders.append(obj);
         }
+        objOrders.insert(net, arrOrders);
     }
-    QByteArray datas;
-    QDataStream out(&datas, QIODevice::WriteOnly);
-    out << orders;
 
-    return QJsonValue::fromVariant(datas.toHex());
-}
+    QJsonDocument docResult;
+    docResult.setObject(objOrders);
 
-/// Reply from service.
-/// @details Performed on the service side.
-/// @return Service reply.
-QVariant DapGetListOrdersCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-
-    emit serviceResponded(reply->response().toJsonValue().toVariant().toByteArray());
-
-    return reply->response().toJsonValue().toVariant();
+    return docResult.toJson();
 }

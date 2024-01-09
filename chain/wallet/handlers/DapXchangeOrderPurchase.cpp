@@ -15,7 +15,16 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QString result = cmdList->xchangeOrderPurchase(args);
+    QVariant v_result = cmdList->xchangeOrderPurchase(args);
+
+    // if json :
+    if(v_result.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString result = v_result.toString();
     if(result.contains("Exchange transaction has done"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

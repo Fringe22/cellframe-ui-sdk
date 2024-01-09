@@ -1,0 +1,43 @@
+#include "DapCreateVPNOrder.h"
+
+/// Overloaded constructor.
+/// @param asServiceName Service name.
+/// @param parent Parent.
+/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
+DapCreateVPNOrder::DapCreateVPNOrder(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
+{
+
+}
+
+/// Send a response to the client.
+/// @details Performed on the service side.
+/// @param arg1...arg10 Parameters.
+/// @return Reply to client.
+QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
+{
+    DapAbstractCommand::respondToClient(args);
+
+    QJsonObject resultObj;
+    QVariant v_res = cmdList->createVPNOrder(args);
+
+    // if json :
+    if(v_res.type() == QMetaType::QJsonDocument) {
+        qWarning() << "NEED JSON PARSING";
+        return resultObj;
+    }
+
+    // if string :
+    QString result = v_res.toString();
+    if(result.contains("Created order"))
+    {
+        resultObj.insert("success",QJsonValue(true));
+        resultObj.insert("message",QJsonValue("VPN order successfully created"));
+    }
+    else
+    {
+        resultObj.insert("success",QJsonValue(false));
+        resultObj.insert("message",QJsonValue(result));
+    }
+    return resultObj;
+}

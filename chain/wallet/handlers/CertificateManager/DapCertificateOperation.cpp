@@ -106,6 +106,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
                                                                         , { "picnic", DAP_ENC_KEY_TYPE_SIG_PICNIC }
                                                                         , { "bliss", DAP_ENC_KEY_TYPE_SIG_BLISS }
                                                                         , { "tesla", DAP_ENC_KEY_TYPE_SIG_TESLA }
+                                                                        , { "falcon", DAP_ENC_KEY_TYPE_SIG_FALCON }
                                                                     });
 
     qDebug() << "DapCertificateOperation::createCertificate";

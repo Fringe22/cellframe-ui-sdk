@@ -14,30 +14,40 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    // get list of exchange transactions
-    QString result = cmdList->getXchangeList(args);
+    // params[0] = walletName
+    // params[1] = timeFrom default empty
+    // params[2] = timeTo default empty
 
-    QRegularExpression rx(R"(^hash: (.+)\norderHash: (.+)\nvalue1: (([0-9].+) ([A-Za-z]\S.+))\nvalue2: (([0-9].+) ([A-Za-z]\S.+)))", QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(result);
+    auto params = args.toStringList();
 
-    QJsonArray arrOrders;
+    QJsonArray resultArray;
 
-    while (itr.hasNext())
+    for(const auto& net: cmdList->getListNetworks())
     {
-        QRegularExpressionMatch match = itr.next();
+        QString walletAddress = cmdList->getWalletAddress(net, params[0]);
 
-        QJsonObject orderObj;
-        orderObj.insert("tx_hash", match.captured(1));
-        orderObj.insert("order_hash", match.captured(2));
-        orderObj.insert("value1", match.captured(4));
-        orderObj.insert("token1", match.captured(5));
-        orderObj.insert("value2", match.captured(7));
-        orderObj.insert("token2", match.captured(8));
-        arrOrders.append(orderObj);
+        QString result = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress);
+
+        QRegularExpression rx(R"(Hash: (.+)\n  Status: (\S+),  (\S+))", QRegularExpression::MultilineOption);
+        QRegularExpressionMatchIterator itr = rx.globalMatch(result);
+        while (itr.hasNext())
+        {
+            QRegularExpressionMatch match = itr.next();
+
+            QJsonObject orderObj;
+            orderObj.insert("hash", match.captured(1));
+            orderObj.insert("status", match.captured(2));
+            orderObj.insert("type", match.captured(3));
+            resultArray.append(orderObj);
+        }
     }
 
+    QJsonObject resultObject;
+    resultObject.insert("walletName", params[0]);
+    resultObject.insert("orderList", std::move(resultArray));
+
     QJsonDocument docResult;
-    docResult.setArray(arrOrders);
+    docResult.setObject(std::move(resultObject));
 
     return docResult.toJson();
 }

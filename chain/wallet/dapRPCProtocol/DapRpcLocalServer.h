@@ -23,11 +23,6 @@ class DapRpcLocalServer : public QLocalServer, public DapRpcAbstractServer
     /// Hash map socket lookups. LocalSocket according to RPC socket
     QHash<QLocalSocket*, DapRpcSocket*> m_socketLookup;
 
-protected:
-    /// Call when new connection is available
-    /// @param aSocketDescriptor SocketDescriptor is the native socket descriptor for the accepted connection
-    virtual void incomingConnection(quintptr aSocketDescriptor);
-
 public:
     /// Standard constructor
     explicit DapRpcLocalServer(QObject *apParent = nullptr);
@@ -51,12 +46,21 @@ public:
 
 
     DapRpcService* findService(const QString& asServiceName);
+
+protected:
+    /// Call when new connection is available
+    /// @param aSocketDescriptor SocketDescriptor is the native socket descriptor for the accepted connection
+    virtual void incomingConnection(quintptr aSocketDescriptor);
+
+    void sendError(const DapRpcMessage& message) override;
+
 signals:
     /// The signal is emitted when client was connected
     void onClientConnected();
     /// The signal is emitted when client was disconnected
     void onClientDisconnected();
 
+    void errorSignal(const DapRpcMessage& message);
 private slots:
     /// Calls when client disconnected
     void clientDisconnected();

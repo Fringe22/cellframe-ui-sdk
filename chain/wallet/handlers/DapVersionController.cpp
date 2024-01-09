@@ -36,17 +36,17 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     else
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest/").arg(os_name).arg(DAP_BRAND_LO);
 
-//    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
+    //    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
 
-//    QString ver1 = "Cellframe-Dashboard 2.10-14 installer";
-//    QString ver2 = "cellframe-dashboard-2.10-14-amd64";
-//    QString ver3 = "Cellframe-Dashboard-2.10-14";
+    //    QString ver1 = "Cellframe-Dashboard 2.10-14 installer";
+    //    QString ver2 = "cellframe-dashboard-2.10-14-amd64";
+    //    QString ver3 = "Cellframe-Dashboard-2.10-14";
 
-//    QString str1 = ver1.split("Cellframe-Dashboard ").at(1).split(s_suffix).at(0).split("installer").at(0);
-//    QString str2 = ver2.split("cellframe-dashboard-").at(1).split(s_suffix).at(0).split("-amd64").at(0);
-//    QString str3 = ver3.split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
+    //    QString str1 = ver1.split("Cellframe-Dashboard ").at(1).split(s_suffix).at(0).split("installer").at(0);
+    //    QString str2 = ver2.split("cellframe-dashboard-").at(1).split(s_suffix).at(0).split("-amd64").at(0);
+    //    QString str3 = ver3.split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
 
-//    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
+    //    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
@@ -92,8 +92,8 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     else if(params.first() == "update")
     {
         //TODO
-//        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
-//        return installPack() ? resultObj:resultObj;
+        //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
+        //        return installPack() ? resultObj:resultObj;
     }
     else if(params.first() == "version node")
     {
@@ -139,7 +139,7 @@ void DapVersionController::rcvVersion()
         if(fileName != ""){
             s_lastVersion = fileName;
             s_hasUpdate = compareVersion();
-//            installPack(); FOR DEBUG WIN
+            //            installPack(); FOR DEBUG WIN
         }
     }else{
         qWarning()<<reply->errorString();
@@ -172,7 +172,7 @@ bool DapVersionController::compareVersion()
     int currPat = currVersion.split(".").at(1).split("-").at(1).toInt();
 
     qDebug()<<"Last " << lastMaj << "." << lastMin << "-" <<lastPat << " ---- " <<
-              "Curr " << currMaj << "." << currMin << "-" <<currPat;
+        "Curr " << currMaj << "." << currMin << "-" <<currPat;
 
     if(lastMaj > currMaj)
         return true;
@@ -246,7 +246,7 @@ void DapVersionController::downloadPack()
 
     qInfo() << "Udpating dashboard: "
             << QProcess::startDetached("schtasks.exe",
-               QStringList({"/run", "/TN", pathPack}));
+                                       QStringList({"/run", "/TN", pathPack}));
 }
 
 void DapVersionController::createInstallScript()

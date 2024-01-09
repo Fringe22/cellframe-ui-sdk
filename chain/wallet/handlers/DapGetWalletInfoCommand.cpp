@@ -75,11 +75,11 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             QString result_tokens = cmdList->getWalletInfo(net, walletName);
 
             //Name:
-    #ifdef Q_OS_WIN
+#ifdef Q_OS_WIN
             QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
-    #else
+#else
             QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
-    #endif
+#endif
             QRegularExpressionMatch match = regex.match(result_tokens);
             if (!match.hasMatch())
             {
@@ -92,8 +92,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                 if (network != net)
                     continue;
 
-//                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-//                         << "network" << match.captured(3);
+                //                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
+                //                         << "network" << match.captured(3);
 
                 QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
                 QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
@@ -106,8 +106,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                 while (matchIt.hasNext())
                 {
                     QRegularExpressionMatch match = matchIt.next();
-//                    qDebug() << "Token:" << match.captured(3)
-//                             << match.captured(1) << match.captured(2);
+                    //                    qDebug() << "Token:" << match.captured(3)
+                    //                             << match.captured(1) << match.captured(2);
 
                     QJsonObject tokenObj;
 
@@ -129,16 +129,16 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert("networks", networkArray);
     }
 
-//    if (tempResult != lastResult || update == "true")
-//    {
-//        lastResult = tempResult;
+    //    if (tempResult != lastResult || update == "true")
+    //    {
+    //        lastResult = tempResult;
 
-        QJsonDocument doc;
-        doc.setObject(walletObj);
-        return doc.toJson();
-//    }
-//    else
-//        return QVariant(QString("isEqual"));
+    QJsonDocument doc;
+    doc.setObject(walletObj);
+    return doc.toJson();
+    //    }
+    //    else
+    //        return QVariant(QString("isEqual"));
 }
 
 /// Reply from service.

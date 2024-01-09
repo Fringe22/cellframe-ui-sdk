@@ -3,12 +3,12 @@
 #include <QString>
 #include <QDebug>
 #include <QProcess>
+#include <QObject>
 
-
-class DapCommandList
+class DapCommandList:public QObject
 {
 public:
-    DapCommandList();
+    DapCommandList(QObject *parent=nullptr);
 
     QStringList getListNetworks();
     QString addWallet(const QVariant &args);
@@ -38,7 +38,11 @@ public:
     QString xchangeOrderCreate(const QVariant &args);
     QString xchangeOrderPurchase(const QVariant &args);
     QString xchangeOrderRemove(const QVariant &args);
-    QString getListMempool(const QString &net, const QString &wallet);
+    QString getListMempool(const QString &net);
+    QString getWalletAddress(const QString &net, const QString &wallet);
+    QString createVPNOrder(const QVariant &args);
+    QString createStakeOrder(const QVariant &args);
+
     void restartNode();
 
 private:
