@@ -576,7 +576,7 @@ void WordsBook::_getChains()
     chains.clear();
     chainNets.clear();
 
-    QString command = QString("%1 net list chains").arg(CLI_PATH);
+    QString command = QString(" net list chains");
     QString result = cmdCommand(command)[1];
 
     result = result.remove("Networks:\n\t");
@@ -623,7 +623,7 @@ void WordsBook::_getMempoolTokens()
     mempoolTokens.clear();
     for (int i = 0; i < networks.length(); ++i)
     {
-        QString command = QString("%1 ledger list coins -net %2").arg(CLI_PATH).arg(networks[i]);
+        QString command = QString(" ledger list coins -net %2").arg(networks[i]);
         QString result = cmdCommand(command)[1];
 
         QStringList list = result.split("\n");
