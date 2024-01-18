@@ -238,7 +238,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         HistoryData result;
                         while(size > currentIndex)
                         {
-                            QString currStr = list[currentIndex];
+                            QString currStr = list[currentIndex].trimmed();
                             if(currStr.isEmpty() && isStart)
                             {
                                 return result;
@@ -469,6 +469,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 bool direction = walletAddr == addressWalletFrom;
                 txHeader.insert(DIRECTION_KEY, !direction ? "from" : "to");
 
+                if(typesInfo[MemoolTypes::SECTION_TO].size() == 1 && typesInfo[MemoolTypes::SECTION_TO][0].coins.isEmpty())
+                {
+                    typesInfo[MemoolTypes::SECTION_TO].clear();
+                }
+
                 for(const auto& item: typesInfo[MemoolTypes::SECTION_TO])
                 {
                     if(netInfo.address == item.addr)
@@ -487,6 +492,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                     {
                         txHeader.insert(VALUE_KEY, item.coins);
                         txHeader.insert(TOKEN_KEY, item.token);
+
+                        txHeader.insert(WALLET_NAME_KEY, !direction ? walletName : item.addr);
+                        txHeader.insert(ADDRESS_KEY, !direction ? item.addr : walletName);
                     }
                 }
 
