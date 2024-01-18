@@ -507,7 +507,7 @@ QString DapCommandList::requestToNode(QString cmd)
     process.start(cmd);
     /// TODO: if you need a list of output commands, then uncomment.
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
-    //qQDebug() << "command:" << cmd;
+    qDebug() << "command:" << cmd;
 
     if(process.waitForFinished(10000)) {
         auto result = QString::fromLatin1(process.readAll());
