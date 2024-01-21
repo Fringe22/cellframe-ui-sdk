@@ -417,13 +417,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                 }
                             }
                         }
-
-                        if(i == size - 1)
-                        {
-                            setData();
-                            txHistory.append(txHeader);
-                        }
                     }
+                    setData();
+                    txHistory.append(txHeader);
                 }
             }
 
@@ -436,7 +432,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
             bool isStartParce = false;
 
-            QJsonObject txHeader;
+
             bool hasAddressSelf = false;
 
             bool isAnstake = false;
@@ -451,6 +447,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
             auto setMempoolData = [&]()
             {
+                QJsonObject txHeader;
+
                 txHeader.insert(DATA_KEY, time);
                 txHeader.insert(DATE_TO_SECS_KEY, timeStamp);
                 txHeader.insert(TX_HASH_KEY, tx_hash);
@@ -563,9 +561,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         txHeader.insert(M_DIRECTION_KEY, "from");
                     }
                 }
-                txHistory.append(txHeader);
+                txHistory.append(std::move(txHeader));
 
-                txHeader = QJsonObject();
                 hasAddressSelf = false;
 
                 isAnstake = false;
@@ -707,7 +704,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             if(isStartData && hasAddressSelf)
             {
                 setMempoolData();
-                break;
             }
         }
     }
