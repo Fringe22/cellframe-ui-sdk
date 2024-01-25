@@ -40,11 +40,16 @@ public slots:
     /// @param arg1...arg10 Parameters. arg1 must be command from DapCertificateCommands
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    /// Reply from service.
+    /// @details Performed on the service side.
+    /// @return Service reply.
+    void replyFromService() override;
 
     //перехватываем нотификации от сервиса, может быть избыточно
     //неочевидно что испускаемые сигналы этого класса будут подключены к одному связаному с этой командой сигналу в DapServiceController
     void notifedFromService(const QVariant &args) override;
+
+
 
 
 

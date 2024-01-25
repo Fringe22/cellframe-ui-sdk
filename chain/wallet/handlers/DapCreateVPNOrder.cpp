@@ -21,23 +21,37 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QVariant v_res = cmdList->createVPNOrder(args);
 
-    // if json :
     if(v_res.type() == QMetaType::QJsonDocument) {
+        // if json
         qWarning() << "NEED JSON PARSING";
-        return resultObj;
-    }
-
-    // if string :
-    QString result = v_res.toString();
-    if(result.contains("Created order"))
-    {
-        resultObj.insert("success",QJsonValue(true));
-        resultObj.insert("message",QJsonValue("VPN order successfully created"));
+        //TODO
     }
     else
     {
-        resultObj.insert("success",QJsonValue(false));
-        resultObj.insert("message",QJsonValue(result));
+        // if string
+        QString result = v_res.toString();
+        if(result.contains("Created order"))
+        {
+            resultObj.insert("success",QJsonValue(true));
+            resultObj.insert("message",QJsonValue("VPN order successfully created"));
+        }
+        else
+        {
+            resultObj.insert("success",QJsonValue(false));
+            resultObj.insert("message",QJsonValue(result));
+        }
     }
-    return resultObj;
+
+    return QJsonObject({{RESULT_KEY, resultObj}});
+}
+
+void DapCreateVPNOrder::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonObject replyObj = replyVariant.toJsonObject();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }

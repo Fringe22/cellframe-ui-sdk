@@ -28,6 +28,8 @@ protected:
     QObject * m_parent {nullptr};
     /// The path to cli nodes.
     QString m_sCliPath;
+    /// Common result key for json-rpc
+    QString RESULT_KEY = "result";
 
     /// Ptr to commandList class
     DapCommandList* cmdList;
@@ -111,7 +113,7 @@ public slots:
     /// Reply from service.
     /// @details Performed on the service side.
     /// @return Service reply.
-    virtual QVariant replyFromService();
+    virtual void replyFromService();
 
     QString requestToNode(QString cmd);
 };
