@@ -55,7 +55,8 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
         }
     }
 
-    return QJsonObject({{RESULT_KEY, resultObj}});
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    return resultDoc.toJson();
 }
 
 void DapAddWalletCommand::replyFromService()
@@ -63,7 +64,8 @@ void DapAddWalletCommand::replyFromService()
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
     QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-    QJsonObject replyObj = replyVariant.toJsonObject();
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
 
     emit serviceResponded(resultObj);

@@ -18,8 +18,8 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
 
     if(params.first().isEmpty())
     {
-        QJsonObject resultObj{{RESULT_KEY, QString("Error, password is not created")}};
-        return resultObj;
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error, password is not created")}}));
+        return resultDoc.toJson();
     }
 
     QVariant v_res = cmdList->createPassForWallet(args);
@@ -27,7 +27,7 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     if(v_res.type() == QMetaType::QJsonDocument) {
         // if json
         qWarning() << "NEED JSON PARSING";
-        return QJsonObject({{RESULT_KEY, QString("Success")}});
+        //TODO
     }
     else
     {
@@ -35,12 +35,13 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
         QString result = v_res.toString();
         if(result.contains(SUCCESSFULL_MESSAGE))
         {
-            return QJsonObject({{RESULT_KEY, QString("Success")}});
+            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Success")}}));
+            return resultDoc.toJson();
         }
     }
 
-    QJsonObject resultObj{{RESULT_KEY, QString("Error, password is not created")}};
-    return resultObj;
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error, password is not created")}}));
+    return resultDoc.toJson();
 }
 
 void DapCreatePassForWallet::replyFromService()
@@ -48,7 +49,8 @@ void DapCreatePassForWallet::replyFromService()
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
     QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-    QJsonObject replyObj = replyVariant.toJsonObject();
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
     QString resultStr = replyObj[RESULT_KEY].toString();
 
     emit serviceResponded(resultStr);

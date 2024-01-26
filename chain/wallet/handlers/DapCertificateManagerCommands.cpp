@@ -94,8 +94,8 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             , { "errorMessage", errorMessage }
             , { "data", QJsonValue::fromVariant(result) }
     };
-
-    return QJsonObject({{RESULT_KEY, resultOK}});
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultOK}}));
+    return resultDoc.toJson();
 }
 
 void DapCertificateManagerCommands::replyFromService()
@@ -103,7 +103,8 @@ void DapCertificateManagerCommands::replyFromService()
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
     QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-    QJsonObject replyObj = replyVariant.toJsonObject();
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
 
     emit serviceResponded(resultObj);
