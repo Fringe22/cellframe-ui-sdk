@@ -29,7 +29,7 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-    QVariant replyFromService() override;
+    void replyFromService() override;
 
 private:
     const QString BACKUP = "Backup";

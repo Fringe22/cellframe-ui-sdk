@@ -30,26 +30,43 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QVariant v_res = cmdList->addWallet(args);
 
-    // if json :
-    if(v_res.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return resultObj;
-    }
-
-    // if string :
-    QString result = v_res.toString();
-    if(result.contains("successfully created"))
+    if(v_res.type() == QMetaType::QJsonDocument)
     {
-        QString walletName = args.toStringList().first();
-
-        resultObj.insert(SUCCESS,QJsonValue(true));
-        resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
-        resultObj.insert(WALLET_NAME,QJsonValue(walletName));
+        // if json
+        qWarning() << "NEED JSON PARSING";
+        //TODO
     }
     else
     {
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(result));
+        // if string
+        QString resultStr = v_res.toString();
+        if(resultStr.contains("successfully created"))
+        {
+            QString walletName = args.toStringList().first();
+
+            resultObj.insert(SUCCESS,QJsonValue(true));
+            resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
+            resultObj.insert(WALLET_NAME,QJsonValue(walletName));
+        }
+        else
+        {
+            resultObj.insert(SUCCESS,QJsonValue(false));
+            resultObj.insert(MESSAGE,QJsonValue(resultStr));
+        }
     }
-    return resultObj;
+
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    return resultDoc.toJson();
+}
+
+void DapAddWalletCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }

@@ -127,12 +127,10 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 /// Reply from service.
 /// @details Performed on the service side.
 /// @return Service reply.
-QVariant DapGetWalletsInfoCommand::replyFromService()
+void DapGetWalletsInfoCommand::replyFromService()
 {
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
 
     emit serviceResponded(reply->response().toJsonValue().toVariant().toByteArray());
-
-    return reply->response().toJsonValue().toVariant();
 }
 
