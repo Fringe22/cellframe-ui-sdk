@@ -40,7 +40,8 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             , { "errorMessage", "command not responsed" }
         };
 
-        return QJsonObject({{RESULT_KEY, failObj}});
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
+        return resultDoc.toJson();
     };
 
 
