@@ -33,12 +33,16 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
 
     if (!arg1ConvertSuccess) {
         qCritical() << "command not responsed";
-        return QJsonObject({
-                               { "command", DapCertificateCommands::UnknownCommand }
-                             , { "status", "FAIL" }
-                             , { "errorMessage", "command not responsed" }
-                           });
-    }
+
+        QJsonObject failObj {
+            { "command", DapCertificateCommands::UnknownCommand }
+            , { "status", "FAIL" }
+            , { "errorMessage", "command not responsed" }
+        };
+
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
+        return resultDoc.toJson();
+    };
 
 
     QString status = DapCertificateCommands::statusOK();
@@ -85,27 +89,27 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             break;
     }
 
+    QJsonObject resultOK {
+            { "command", command }
+            , { "status", status }
+            , { "errorMessage", errorMessage }
+            , { "data", QJsonValue::fromVariant(result) }
+    };
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultOK}}));
+    return resultDoc.toJson();
+}
 
-//    QJsonValue value;
+void DapCertificateManagerCommands::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-//   QJsonArray response;
-//   response.append(QJsonValue(arg1.toString()));
-//   response.append(QJsonValue("resultDataCert"));
-//    QJsonDocument doc;
-//    doc[]
-//     doc.toBinaryData()
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
 
-
-    return QJsonObject({
-                           { "command", command }
-                         , { "status", status }
-                         , { "errorMessage", errorMessage }
-                         , { "data", QJsonValue::fromVariant(result) }
-                       });
-
-}  //respondToClient
-
-
+    emit serviceResponded(resultObj);
+}
 
 void DapCertificateManagerCommands::notifedFromService(const QVariant &args)
 {
@@ -148,4 +152,4 @@ void DapCertificateManagerCommands::notifedFromService(const QVariant &args)
                                               , { "data", QJsonValue::fromVariant(result) }
                                             })
                                 ));
-}    //notifedFromService
+}
