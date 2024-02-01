@@ -28,6 +28,7 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    qDebug() << "[KTT]" << "respondToClient()";
     QStringList params = args.toStringList();
 
     QVariant v_result = cmdList->getNetworkState(params.first());
@@ -36,7 +37,9 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     // if json :
     if(v_result.type() == QMetaType::QJsonDocument) {
         qWarning() << "NEED JSON PARSING";
-        return QString("Success");
+
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+        return resultDoc.toJson();
     }
 
     // if string :
@@ -47,7 +50,8 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
     QRegularExpressionMatch match = rx.match(result);
     if (!match.hasMatch()) {
-        return {};
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+        return resultDoc.toJson();
     }
 
     QJsonObject resultObj({
@@ -60,12 +64,30 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     // ---------- Links count ----------------
     QRegularExpression rxLinks(R"(\), active links (\d+) from (\d+),)");
     match = rxLinks.match(result);
-    if (!match.hasMatch()) {
-        return resultObj;
+    if (match.hasMatch()) {
+        resultObj.insert(ACTIVE_LINKS_COUNT, match.captured(1));
+        resultObj.insert(LINKS_COUNT, match.captured(2));
     }
 
-    resultObj.insert(ACTIVE_LINKS_COUNT, match.captured(1));
-    resultObj.insert(LINKS_COUNT, match.captured(2));
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    return resultDoc.toJson();
+}
 
-    return resultObj;
+void DapGetNetworkStatusCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isObject())
+    {
+        QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+        emit serviceResponded(resultObj);
+    }
+    else
+    {
+        emit serviceResponded({});
+    }
 }

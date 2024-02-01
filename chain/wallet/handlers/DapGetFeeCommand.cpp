@@ -17,7 +17,10 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     QStringList params = args.toStringList();
 
     if(params.first().isEmpty())
-        return QVariant(QString("Error"));
+    {
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error")}}));
+        return resultDoc.toJson();
+    }
 
     QStringList netList;
 
@@ -85,12 +88,32 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
     if(!feeNetworks.isEmpty())
     {
-        QJsonDocument resultDoc;
-        resultDoc.setObject(feeNetworks);
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, feeNetworks}}));
         return resultDoc.toJson();
     }
     else
     {
-        return QVariant(QString("Error"));
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error")}}));
+        return resultDoc.toJson();
+    }
+}
+
+void DapGetFeeCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isObject())
+    {
+        QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+        emit serviceResponded(resultObj);
+    }
+    else
+    {
+        QString resultStr = replyObj[RESULT_KEY].toString();
+        emit serviceResponded(resultStr);
     }
 }
