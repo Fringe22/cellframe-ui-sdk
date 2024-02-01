@@ -12,7 +12,8 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
     if(params.isEmpty() && params.size() < 2)
     {
         qWarning() << "incoming data does not match the required";
-        return {};
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+        return resultDoc.toJson();
     }
     QString walletName = params[0];
     QString networkName = params[1];
@@ -22,7 +23,8 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
     // if json :
     if(v_result_tokens.type() == QMetaType::QJsonDocument) {
         qWarning() << "NEED JSON PARSING";
-        return {};
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+        return resultDoc.toJson();
     }
 
     // if string :
@@ -40,7 +42,8 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
     if (!match.hasMatch())
     {
         qWarning() << "Can't parse result" << result_tokens;
-        return "";
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, ""}}));
+        return resultDoc.toJson();
     }
     else
     {
@@ -48,7 +51,8 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
         if (network != networkName)
         {
             qDebug() << "Not found current network";
-            return {};
+            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+            return resultDoc.toJson();
         }
         QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
         QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
@@ -76,7 +80,33 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
         resultObj.insert("name", networkName);
     }
 
-        QJsonDocument doc;
-        doc.setObject(std::move(resultObj));
-        return doc.toJson();
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    return resultDoc.toJson();
+}
+
+
+
+void DapGetOnceWalletInfoCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isObject())
+    {
+        QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+        QJsonDocument resultDoc(resultObj);
+        emit serviceResponded(resultDoc.toJson());
+    }
+    else if(replyObj[RESULT_KEY].isString())
+    {
+        QString resultStr = replyObj[RESULT_KEY].toString();
+        emit serviceResponded(resultStr);
+    }
+    else
+    {
+        emit serviceResponded({});
+    }
 }

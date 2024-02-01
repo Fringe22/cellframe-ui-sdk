@@ -60,5 +60,30 @@ QVariant DapGetWalletAddressesCommand::respondToClient(const QVariant &args)
         }
     }
 
-    return walletAddress;
+    QJsonArray resultArr;
+    for(auto addr: walletAddress)
+    {
+        resultArr.append(QJsonValue({addr}));
+    }
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultArr}}));
+    return resultDoc.toJson();
 }
+
+void DapGetWalletAddressesCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+
+    QStringList resultList;
+    for(int i = 0; i < resultArr.size(); i++)
+    {
+        resultList.append(resultArr.at(i).toString());
+    }
+
+    emit serviceResponded(resultList);
+}
+

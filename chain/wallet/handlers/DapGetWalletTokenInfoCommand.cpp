@@ -32,7 +32,10 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
         // if json :
         if(v_result.type() == QMetaType::QJsonDocument) {
             qWarning() << "NEED JSON PARSING";
-            return token;
+            QJsonArray resultArr;
+            for(auto item: token) resultArr.append(QJsonValue({item}));
+            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultArr}}));
+            return resultDoc.toJson();
         }
 
         // if string :
@@ -53,5 +56,25 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
         }
     }
 
-    return token;
+    QJsonArray resultArr;
+    for(auto item: token) resultArr.append(QJsonValue({item}));
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultArr}}));
+    return resultDoc.toJson();
+
 }
+
+void DapGetWalletTokenInfoCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+
+    QStringList resultList;
+    for(int i = 0; i < resultArr.size(); i++) resultList.append(resultArr.at(i).toString());
+
+    emit serviceResponded(resultList);
+}
+

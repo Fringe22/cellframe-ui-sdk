@@ -39,6 +39,11 @@ public slots:
     /// @param arg6
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+    /// Reply from service.
+    /// @details Performed on the service side.
+    /// @return Service reply.
+    void replyFromService() override;
+
 private:
     static void parseTxHistoryResultAndAdd(const QString &a_result, QVariantMap &a_allTransactions);
 

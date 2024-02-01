@@ -117,10 +117,14 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     if(buffer != docResult.toJson() || update)
     {
         buffer = docResult.toJson();
-        return docResult.toJson();
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, walletsArray}}));
+        return resultDoc.toJson();
     } else {
-        return QVariant(QString("isEqual"));
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("isEqual")}}));
+        return resultDoc.toJson();
     }
+
+
 }
 
 
@@ -130,7 +134,21 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 void DapGetWalletsInfoCommand::replyFromService()
 {
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-    emit serviceResponded(reply->response().toJsonValue().toVariant().toByteArray());
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isArray())
+    {
+        QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+        QJsonDocument resultDoc(resultArr);
+        emit serviceResponded(resultDoc.toJson());
+    }
+    else
+    {
+        QString resultStr = replyObj[RESULT_KEY].toVariant().toString();
+        emit serviceResponded(QVariant(resultStr));
+    }
 }
 

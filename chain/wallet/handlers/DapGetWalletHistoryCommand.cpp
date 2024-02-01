@@ -77,11 +77,6 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
             event.setAmountWithoutZeros(amountWithoutZeros);
 
-//            qDebug() << "DapWalletHistoryEvent" << match.captured(1)
-//                     << event.getName() << event.getNetwork()
-//                     << event.getAmountWithoutZeros() << event.getDatoshi() << event.getStatus()
-//                     << event.getDate() << event.getSecsSinceEpoch();
-
             events.append(event);
         }
     }
@@ -90,5 +85,18 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     QDataStream out(&datas, QIODevice::WriteOnly);
     out << events;
 
-    return QJsonValue::fromVariant(datas.toHex());
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QJsonValue::fromVariant(datas.toHex())}}));
+    return resultDoc.toJson();
+}
+
+void DapGetWalletHistoryCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }
