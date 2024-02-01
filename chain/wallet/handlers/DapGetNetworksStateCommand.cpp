@@ -51,7 +51,8 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
         QRegularExpressionMatch match = rx.match(result);
         if (!match.hasMatch()) {
-            return {};
+            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+            return resultDoc.toJson();
         }
 
         netOjb.insert("name", match.captured(1));
@@ -75,8 +76,27 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         netArr.append(netOjb);
     }
 
-    QJsonDocument netDoc;
-    netDoc.setArray(netArr);
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, netArr}}));
+    return resultDoc.toJson();
+}
 
-    return netDoc.toJson();
+void DapGetNetworksStateCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isArray())
+    {
+        QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+        QJsonDocument resultDoc(resultArr);
+        emit serviceResponded(resultDoc.toJson());
+    }
+    else
+    {
+        emit serviceResponded({});
+    }
+
 }

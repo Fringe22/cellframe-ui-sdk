@@ -142,28 +142,39 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
         array.append(obj);
     }
 
-
+    QJsonDocument resultDoc;
     if (tempResult != lastResult || !update)
     {
         lastResult = tempResult;
-
-//        qDebug() << "lastResult" << lastResult;
-
-        QJsonDocument docResult;
-        docResult.setArray(array);
-
-        return docResult.toJson();
+        resultDoc.setObject(QJsonObject({{RESULT_KEY, array}}));
     }
     else
     {
-//        qDebug() << "isEqual";
-
-        return QVariant(QString("isEqual"));
+        resultDoc.setObject(QJsonObject({{RESULT_KEY, QString("isEqual")}}));
     }
-//    QJsonDocument docResult;
-//    docResult.setArray(array);
 
-//    return docResult.toJson();
+    return resultDoc.toJson();
+}
+
+void DapGetListTokensCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isArray())
+    {
+        QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+        QJsonDocument resultDoc(resultArr);
+        emit serviceResponded(resultDoc.toJson());
+    }
+    else
+    {
+        QString resultStr = replyObj[RESULT_KEY].toString();
+        emit serviceResponded(resultStr);
+    }
 }
 
 QString DapGetListTokensCommand::deleteZeros(QString balance)

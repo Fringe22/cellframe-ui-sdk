@@ -26,27 +26,18 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 
     bool result = QFile::copy(params[0], params[1]);
 
-    return result;
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, result}}));
+    return resultDoc.toJson();
+}
 
+void DapExportLogCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-    QString path = params[0];
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    bool resultBool = replyObj[RESULT_KEY].toBool();
 
-#ifdef Q_OS_WIN
-    path.remove(0,1);
-#endif
-
-    QFile saveDapLog(path);
-    qDebug()<<params[0];
-
-    if (!saveDapLog.open(QIODevice::WriteOnly | QIODevice::Text))
-    {
-        qCritical("The file does not write.");
-        return false;
-    }
-    QTextStream saveLog(&saveDapLog);
-    saveLog << params[1];
-
-    saveDapLog.close();
-
-    return QVariant();
+    emit serviceResponded(resultBool);
 }

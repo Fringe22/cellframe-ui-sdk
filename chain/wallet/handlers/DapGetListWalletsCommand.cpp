@@ -24,30 +24,45 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 
     QVariant v_resources = cmdList->getListWallets();
 
-    // if json :
-    if(v_resources.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return walletsDoc;
-    }
-
-    // if string :
-    QString resources = v_resources.toString();
-    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
-    while (itr.hasNext())
+    if(v_resources.type() == QMetaType::QJsonDocument)
     {
-        QJsonObject walletObj;
-        QRegularExpressionMatch match = itr.next();
-        walletObj.insert("name", match.captured(1));
+        // if json
+        qWarning() << "NEED JSON PARSING";
 
-        QString status = match.captured(3);
-        walletObj.insert("status", status);
+    }
+    else
+    {
+        // if string
+        QString resources = v_resources.toString();
+        QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
+        QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
+        while (itr.hasNext())
+        {
+            QJsonObject walletObj;
+            QRegularExpressionMatch match = itr.next();
+            walletObj.insert("name", match.captured(1));
 
-        if(BACKUP == match.captured(3)) continue;
-        walletsArray.append(walletObj);
+            QString status = match.captured(3);
+            walletObj.insert("status", status);
+
+            if(BACKUP == match.captured(3)) continue;
+            walletsArray.append(walletObj);
+        }
     }
 
-    walletsDoc.setArray(walletsArray);
-
+    walletsDoc.setObject(QJsonObject({{RESULT_KEY, walletsArray}}));
     return walletsDoc.toJson();
+}
+
+void DapGetListWalletsCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+
+    QJsonDocument resultDoc(resultArr);
+    emit serviceResponded(resultDoc.toJson());
 }
