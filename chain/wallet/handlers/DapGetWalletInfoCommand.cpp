@@ -84,7 +84,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             if (!match.hasMatch())
             {
                 qWarning() << "Can't parse result" << result_tokens;
-                return "";
+                QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, ""}}));
+                return resultDoc.toJson();
             }
             else
             {
@@ -129,16 +130,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert("networks", networkArray);
     }
 
-    //    if (tempResult != lastResult || update == "true")
-    //    {
-    //        lastResult = tempResult;
-
-    QJsonDocument doc;
-    doc.setObject(walletObj);
-    return doc.toJson();
-    //    }
-    //    else
-    //        return QVariant(QString("isEqual"));
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, walletObj}}));
+    return resultDoc.toJson();
 }
 
 /// Reply from service.
@@ -147,6 +140,20 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 void DapGetWalletInfoCommand::replyFromService()
 {
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-    emit serviceResponded(reply->response().toJsonValue().toVariant().toByteArray());
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isObject())
+    {
+        QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+        QJsonDocument resultDoc(resultObj);
+        emit serviceResponded(resultDoc.toJson());
+    }
+    else
+    {
+        QString resultStr = replyObj[RESULT_KEY].toString();
+        emit serviceResponded(resultStr);
+    }
 }
