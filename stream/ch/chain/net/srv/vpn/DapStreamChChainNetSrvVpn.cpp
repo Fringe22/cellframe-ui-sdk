@@ -216,6 +216,7 @@ quint16 ChChainNetSrvVpn::addForwarding(const QString remoteAddr, quint16 remote
 ChChainNetSrvVpn::ChChainNetSrvVpn(DapStreamer * a_streamer, DapSession * mainDapSession)
     :DapChBase(nullptr, 'S'), m_streamer(a_streamer), m_mainDapSession(mainDapSession)
 {
+#ifndef Q_OS_IOS
     tun = new DapTunNative();
     m_fdListener = nullptr;
     connect(tun, &DapTunNative::created,                this, &ChChainNetSrvVpn::tunCreated);
@@ -227,6 +228,7 @@ ChChainNetSrvVpn::ChChainNetSrvVpn(DapStreamer * a_streamer, DapSession * mainDa
     connect(tun, &DapTunNative::bytesWrite,             this, &ChChainNetSrvVpn::bytesWrite);
     connect(tun, &DapTunNative::nativeCreateRequest,    this, &ChChainNetSrvVpn::sigTunNativeCreate);
     connect(tun, &DapTunNative::nativeDestroyRequest,   this, &ChChainNetSrvVpn::sigNativeDestroy);
+#endif
     _instance = this;
 }
 
