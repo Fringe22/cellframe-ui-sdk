@@ -184,9 +184,9 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         NULL_MAIN_DATA
                     };
 
-                    QVector<QPair<QRegularExpression, MainTypeHistoryData>> mainResultToData = {{QRegularExpression(R"(hash: (\S+))"), MainTypeHistoryData::HASH}
-                                                                                                ,{QRegularExpression(R"(atom_hash: (\S+))"), MainTypeHistoryData::ATOM_HASH}
-                                                                                                ,{QRegularExpression(R"(tx_created: (.+))"), MainTypeHistoryData::TX_CREATED}};
+                    QVector<QPair<QRegularExpression, MainTypeHistoryData>> mainResultToData = {{QRegularExpression(R"(^hash: (\S+))"), MainTypeHistoryData::HASH}
+                                                                                                ,{QRegularExpression(R"(^atom_hash: (\S+))"), MainTypeHistoryData::ATOM_HASH}
+                                                                                                ,{QRegularExpression(R"(^tx_created: (.+))"), MainTypeHistoryData::TX_CREATED}};
 
 
                     auto getMainData = [&mainResultToData](const QString& str) -> QPair<MainTypeHistoryData, QString>
@@ -315,7 +315,8 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             }
                             auto currentParam = getMainData(currentStr);
 
-                            switch (currentParam.first) {
+                            switch (currentParam.first)
+                            {
                             case MainTypeHistoryData::HASH:
                             {
                                 txHeader.insert(TX_HASH_KEY, currentParam.second);
