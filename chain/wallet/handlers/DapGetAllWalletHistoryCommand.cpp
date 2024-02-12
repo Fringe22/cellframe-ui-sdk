@@ -73,7 +73,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
                     QMap<typeHistoryData, HistoryData> dataTransaction;
 
-                    auto setData = [&txHeader, &dataTransaction, getStatus, this](){
+                    auto setData = [&txHeader, &dataTransaction, &txHistory, getStatus, this](){
 
                         // Using these keys, we set options for filling in the history
                         bool isStateLock = dataTransaction.contains(typeHistoryData::STATE_LOCK);
@@ -174,6 +174,11 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         }
 
                         dataTransaction.clear();
+
+                        if(txHeader.contains(TX_HASH_KEY) && !txHeader[TX_HASH_KEY].toString().isEmpty())
+                        {
+                            txHistory.append(txHeader);
+                        }
                     };
 
                     enum MainTypeHistoryData
@@ -290,7 +295,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             if(!txHeader.isEmpty())
                             {
                                 setData();
-                                txHistory.append(txHeader);
                                 txHeader = QJsonObject();
                             }
                             QRegularExpressionMatch match = REGULAR_HISTORY_BEGIN.match(historyList[i]);
@@ -420,7 +424,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         }
                     }
                     setData();
-                    txHistory.append(txHeader);
                 }
             }
 
