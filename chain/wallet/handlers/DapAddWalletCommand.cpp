@@ -28,32 +28,23 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
-    QString result = cmdList->addWallet(args);
 
-    if(v_res.type() == QMetaType::QJsonDocument)
+    // if string
+    QString resultStr = cmdList->addWallet(args);
+    if(resultStr.contains("successfully created"))
     {
-        // if json
-        qWarning() << "NEED JSON PARSING";
-        //TODO
+        QString walletName = args.toStringList().first();
+
+        resultObj.insert(SUCCESS,QJsonValue(true));
+        resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
+        resultObj.insert(WALLET_NAME,QJsonValue(walletName));
     }
     else
     {
-        // if string
-        QString resultStr = v_res.toString();
-        if(resultStr.contains("successfully created"))
-        {
-            QString walletName = args.toStringList().first();
-
-            resultObj.insert(SUCCESS,QJsonValue(true));
-            resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
-            resultObj.insert(WALLET_NAME,QJsonValue(walletName));
-        }
-        else
-        {
-            resultObj.insert(SUCCESS,QJsonValue(false));
-            resultObj.insert(MESSAGE,QJsonValue(resultStr));
-        }
+        resultObj.insert(SUCCESS,QJsonValue(false));
+        resultObj.insert(MESSAGE,QJsonValue(resultStr));
     }
+
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();

@@ -23,31 +23,19 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
 
     QString resources = cmdList->getRequestListWallets();
-
-    if(v_resources.type() == QMetaType::QJsonDocument)
+    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
+    QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
+    while (itr.hasNext())
     {
-        // if json
-        qWarning() << "NEED JSON PARSING";
+        QJsonObject walletObj;
+        QRegularExpressionMatch match = itr.next();
+        walletObj.insert("name", match.captured(1));
 
-    }
-    else
-    {
-        // if string
-        QString resources = v_resources.toString();
-        QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-        QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
-        while (itr.hasNext())
-        {
-            QJsonObject walletObj;
-            QRegularExpressionMatch match = itr.next();
-            walletObj.insert("name", match.captured(1));
+        QString status = match.captured(3);
+        walletObj.insert("status", status);
 
-            QString status = match.captured(3);
-            walletObj.insert("status", status);
-
-            if(BACKUP == match.captured(3)) continue;
-            walletsArray.append(walletObj);
-        }
+        if(BACKUP == match.captured(3)) continue;
+        walletsArray.append(walletObj);
     }
 
     walletsDoc.setObject(QJsonObject({{RESULT_KEY, walletsArray}}));
