@@ -75,7 +75,6 @@ QString DapCommandList::getFee(const QString &net)
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Orders list
 QString DapCommandList::getListOrders(const QString &net)
 {
@@ -84,7 +83,6 @@ QString DapCommandList::getListOrders(const QString &net)
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Ledger information
 QString DapCommandList::getListTokens(const QString &net)
 {
@@ -142,6 +140,11 @@ QString DapCommandList::createTransaction(const QVariant &args)
 /// Displays the current net status
 QString DapCommandList::getNetworkState(const QString &net)
 {
+    if(net.isEmpty())
+    {
+        qWarning() << "getNetworkState() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 net -net %2 get status").arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
@@ -150,6 +153,17 @@ QString DapCommandList::getNetworkState(const QString &net)
 /// Display information of wallet
 QString DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
 {
+    if(wallet.isEmpty())
+    {
+        qWarning() << "getWalletInfo() wallet is empty";
+        return QString();
+    }
+    else if(net.isEmpty())
+    {
+        qWarning() << "getWalletInfo() net name is empty";
+        return QString();
+    }
+
     auto command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(wallet).arg(net);
 
     return requestToNode(command);
@@ -158,6 +172,16 @@ QString DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
 /// Transaction history by wallet name
 QString DapCommandList::getTXHistory(const QString &net, const QString &wallet)
 {
+    if(wallet.isEmpty())
+    {
+        qWarning() << "getTXHistory() wallet is empty";
+        return QString();
+    }
+    else if(net.isEmpty())
+    {
+        qWarning() << "getTXHistory() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 tx_history -net %2 -w %3").arg(CLI_PATH).arg(net).arg(wallet);
 
     return requestToNode(command);
@@ -166,6 +190,11 @@ QString DapCommandList::getTXHistory(const QString &net, const QString &wallet)
 /// Get the exchange orders list within specified net name
 QString DapCommandList::getXchangeOrdersList(const QString &net)
 {
+    if(net.isEmpty())
+    {
+        qWarning() << "getXchangeOrdersList() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 srv_xchange orders -net %2").arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
@@ -174,6 +203,11 @@ QString DapCommandList::getXchangeOrdersList(const QString &net)
 /// List of all token pairs
 QString DapCommandList::getXchangeTokenPairsList(const QString &net)
 {
+    if(net.isEmpty())
+    {
+        qWarning() << "getXchangeTokenPairsList() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 srv_xchange token_pair -net %2 list all")
                        .arg(CLI_PATH).arg(net);
 
@@ -536,6 +570,13 @@ QString DapCommandList::createStakeOrder(const QVariant &args)
                        .arg(params[0])   // network
                        .arg(params[1])   // value
                        .arg(params[2]);  // cert
+
+    return requestToNode(command);
+}
+
+QString DapCommandList::getListChains()
+{
+    auto command = QString("%1 net list chains").arg(CLI_PATH);
 
     return requestToNode(command);
 }

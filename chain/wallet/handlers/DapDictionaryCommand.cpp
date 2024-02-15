@@ -181,11 +181,7 @@ void DapDictionaryCommand::updateTokens()
     {
         for(const QString& net: qAsConst(m_networks))
         {
-            QString command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH)
-                                  .arg(wallet)
-                                  .arg(net);
-
-            QString resultRequest = requestToNode(std::move(command));
+            QString resultRequest = cmdList->getWalletInfo(net,wallet);
             QRegularExpression tickerRegex(R"((\w+) \((\w+)\) (\w+))");
             QRegularExpressionMatchIterator matchTicker = tickerRegex.globalMatch(resultRequest);
             QStringList listTicker;
@@ -212,8 +208,7 @@ void DapDictionaryCommand::updateMempoolTokens()
 
     for(const QString& net: m_networks)
     {
-        QString command = QString("%1 ledger list coins -net %2").arg(CLI_PATH).arg(net);
-        QString resultRequest = requestToNode(std::move(command));
+        QString resultRequest = cmdList->getListTokens(net);
 
         QRegularExpression tickerRegex(R"(Token name \'(\w+)\')");
         QRegularExpressionMatchIterator matchTicker = tickerRegex.globalMatch(resultRequest);
@@ -241,9 +236,7 @@ void DapDictionaryCommand::updateMempoolTokens()
 void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
-
-    QString command = QString("%1 net list chains").arg(CLI_PATH);
-    QString resultRequest = requestToNode(std::move(command));
+    QString resultRequest = cmdList->getListChains();
 
     resultRequest = resultRequest.remove("Networks:\n\t");
     resultRequest = resultRequest.remove(":");

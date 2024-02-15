@@ -43,6 +43,7 @@ public:
     QString getWalletAddress(const QString &net, const QString &wallet);
     QString createVPNOrder(const QVariant &args);
     QString createStakeOrder(const QVariant &args);
+    QString getListChains();
 
     void restartNode();
 
