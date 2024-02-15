@@ -27,6 +27,8 @@ HEADERS += \
     $$PWD/DapWalletHistoryEvent.h \
     $$PWD/DapWalletToken.h \
     $$PWD/VpnOrder.h \
+    $$PWD/autocomplete/HelpDictionaryServiceController.h \
+    $$PWD/autocomplete/HelpDictionaryController.h \
     $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.h \
@@ -42,6 +44,7 @@ HEADERS += \
     $$PWD/handlers/DapCreateTransactionCommand.h \
     $$PWD/handlers/DapCreateVPNOrder.h \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
+    $$PWD/handlers/DapDictionaryCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
     $$PWD/handlers/DapGetFeeCommand.h \
@@ -84,8 +87,7 @@ HEADERS += \
     $$PWD/handlers/DapXchangeOrderCreate.h \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
-    $$PWD/handlers/WordsBookManager/WordsBook.h \
-    $$PWD/handlers/DapGetWordBook.h \
+    $$PWD/autocomplete/TreeDictionaryBase.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
     $$PWD/models/DapTransactionsProxyModel.h \
@@ -118,6 +120,8 @@ SOURCES += \
     $$PWD/DapWalletHistoryEvent.cpp \
     $$PWD/DapWalletToken.cpp \
     $$PWD/VpnOrder.cpp \
+    $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
+    $$PWD/autocomplete/HelpDictionaryController.cpp \
     $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateOperation.cpp \
@@ -131,6 +135,7 @@ SOURCES += \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
     $$PWD/handlers/DapCreateVPNOrder.cpp \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
+    $$PWD/handlers/DapDictionaryCommand.cpp \
     $$PWD/handlers/DapExportLogCommand.cpp \
     $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetFeeCommand.cpp \
@@ -173,8 +178,7 @@ SOURCES += \
     $$PWD/handlers/DapXchangeOrderCreate.cpp \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
-    $$PWD/handlers/WordsBookManager/WordsBook.cpp \
-    $$PWD/handlers/DapGetWordBook.cpp \
+    $$PWD/autocomplete/TreeDictionaryBase.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
     $$PWD/models/DapTransactionsProxyModel.cpp \

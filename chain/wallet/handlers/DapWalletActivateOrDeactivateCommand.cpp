@@ -16,7 +16,7 @@ DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const
 /// @return Reply to client.
 QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &args)
 {
-    DapAbstractCommand::respondToClient(args);
+    qDebug() << "[" << this->getName() << "] [respondToClient]";
     QStringList params = args.toStringList();
 
     QJsonObject resultObj;
