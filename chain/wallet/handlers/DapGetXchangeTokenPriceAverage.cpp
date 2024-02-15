@@ -9,17 +9,13 @@ DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &as
 
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
 
-    auto getData = [&](const QVariant &args) ->QPair<QString, QString>
+     auto getData = [&](const QVariant &args) ->QPair<QString, QString>
     {
         QVariant v_result = cmdList->getXchangeAverage(args);
 
@@ -85,8 +81,20 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     resultObj.insert("rate",rate);
     resultObj.insert("time",QString::number(currentTime));
 
-    QJsonDocument docResult;
-    docResult.setObject(std::move(resultObj));
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    return resultDoc.toJson();
+}
 
-    return docResult.toJson();
+void DapGetXchangeTokenPriceAverage::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    QJsonDocument resultDoc(resultObj);
+
+    emit serviceResponded(resultDoc.toJson());
 }
