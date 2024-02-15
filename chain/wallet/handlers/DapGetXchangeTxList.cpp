@@ -46,8 +46,20 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     resultObject.insert("walletName", params[0]);
     resultObject.insert("orderList", std::move(resultArray));
 
-    QJsonDocument docResult;
-    docResult.setObject(std::move(resultObject));
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
+    return resultDoc.toJson();
+}
 
-    return docResult.toJson();
+void DapGetXchangeTxList::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    QJsonDocument resultDoc(resultObj);
+
+    emit serviceResponded(resultDoc.toJson());
 }

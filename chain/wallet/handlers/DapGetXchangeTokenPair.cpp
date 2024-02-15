@@ -46,18 +46,14 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
             QString result = v_result.toString();
             tempResult.append(result);
 
-//            qDebug() << "result:" << result.simplified();
-
             int index = result.indexOf("\n");
 
             QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
-//          qDebug() << "pairs:";
             for(auto p : pairs)
             {
                 if (p.contains(":"))
                 {
                     QStringList pair = p.split(":");
-//                    qDebug() << pair;
 
                     QJsonObject orderObj;
                     orderObj.insert("token1", pair.first());
@@ -84,8 +80,6 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         QRegularExpression regex(R"(Last price: ([0-9\.]+))");
                         QRegularExpressionMatch match = regex.match(result);
 
-//                        qDebug() << "rate" << match.captured(0);
-
                         orderObj.insert("rate", match.captured(1));
 
                         orderObj.insert("network",  net);
@@ -93,32 +87,26 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         orderObj.insert("change", "0%");
                     }
 
-//                    qDebug() << "orderObj" << orderObj;
-
                     arrPairs.append(orderObj);
                 }
             }
         }
     }
 
-//    qDebug() << "tempResult" << tempResult
-//             << "lastResult" << lastResult;
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, arrPairs}}));
+    return resultDoc.toJson();
+}
 
-    // if ((tempResult != lastResult) || !update)
-    // {
-        // lastResult = tempResult;
+void DapGetXchangeTokenPair::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-//        qDebug() << "lastResult" << lastResult;
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
 
-        QJsonDocument docResult;
-        docResult.setArray(std::move(arrPairs));
+    QJsonDocument resultDoc(std::move(resultArr));
 
-        return docResult.toJson();
-//     }
-//     else
-//     {
-// //        qDebug() << "isEqual";
-
-//         return QVariant(QString("isEqual"));
-//     }
+    emit serviceResponded(resultDoc.toJson());
 }

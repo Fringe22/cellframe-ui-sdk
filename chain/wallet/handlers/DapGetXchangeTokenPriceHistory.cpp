@@ -97,8 +97,21 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     resultObject.insert("token1", params[1]);
     resultObject.insert("token2", params[2]);
     resultObject.insert("network", params[0]);
-    QJsonDocument docResult;
-    docResult.setObject(std::move(resultObject));
 
-    return docResult.toJson();
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
+    return resultDoc.toJson();
+}
+
+void DapGetXchangeTokenPriceHistory::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    QJsonDocument resultDoc(resultObj);
+
+    emit serviceResponded(resultDoc.toJson());
 }
