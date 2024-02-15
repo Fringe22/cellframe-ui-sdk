@@ -72,8 +72,20 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         }
     }
 
-    QJsonDocument docResult;
-    docResult.setObject(obj);
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, obj}}));
+    return resultDoc.toJson();
+}
 
-    return docResult.toJson();
+void DapGetXchangeOrdersList::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    QJsonDocument resultDoc(resultObj);
+
+    emit serviceResponded(resultDoc.toJson());
 }
