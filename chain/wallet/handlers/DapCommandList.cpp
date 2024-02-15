@@ -219,7 +219,7 @@ QString DapCommandList::getXchangeAverage(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange token_pair -net %2 price average"
+    auto command = QString("%1 srv_xchange token_pair -net %2 rate average"
                            " -token_from %3 -token_to %4")
                        .arg(CLI_PATH)
                        .arg(params[0]) // net
@@ -234,7 +234,7 @@ QString DapCommandList::getXchangeHistory(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange token_pair -net %2 price history"
+    auto command = QString("%1 srv_xchange token_pair -net %2 rate history"
                            " -token_from %4 -token_to %3")
                        .arg(CLI_PATH)
                        .arg(params[0]) // net
