@@ -64,31 +64,64 @@ private:
         QString address = "";
     };
 
+    struct MempoolItem
+    {
+        QString value = QString();
+        QString coins = QString();
+        QString token = QString();
+        QString addr = QString();
+    };
+
+    enum MemoolTypes
+    {
+        SECTION_TO = 0,
+        SECTION_CHANGE,
+        SECTION_FEE,
+        SECTION_SRV_XCHANGE,
+        SECTION_SRV_STAKE_LOCK,
+        SECTION_FROM_EMMISSION
+    };
+
     NetCommissionInfo parseNetCommissionInfo(const QString& str);
-    QDateTime convertTimeFromHistory(const QString& a_string);
+
 private:
     QString _lastResult;
     QSet<QString> _lastHashSet;
 
-    const QVector<QString> _itemLookingFor = {"OUT", "OUT COND", "OUT EXT", "Signature"};
-    const QVector<QString> _itemIgnoredLookingFor = {"Header"};
-    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(^(\S+) TX hash (\S+) with atom (.+))");
-    const QRegularExpression REGULAR_HISTORY_INFO_TR = QRegularExpression(R"((recv|send) (\S+) \((\S+)\) (\S+) (\S+) (.+))");
-    const QRegularExpression REGULAR_HISTORY_PAY = QRegularExpression(R"(pay (\S+) \((\S+)\) fee)");
+    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(status: (\S+))");
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
-    const QRegularExpression REGULAR_SPLIT= QRegularExpression(R"(^0x[a-fA-F0-9]{64})");
-    const QRegularExpression REGULAR_TX_CREATED = QRegularExpression(R"(^TS Created: (.+))");
     const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(Network: (\S+) \((\S+)\) (\S+) Addr: (\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_BEGIN = QRegularExpression(R"(DATUM_TX hash (0x[a-fA-F0-9]{64}) (.\S+), (.+) +(.\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_FROM = QRegularExpression(R"(From: (\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_TO = QRegularExpression(R"(To: (.\S+) \((.\S+)\) (.\S+) (.\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_FEE = QRegularExpression(R"(Fee: (.\S+) \((.+)\) (.+))");
-    const QRegularExpression REGULAR_MEMPOOL_CHANGE = QRegularExpression(R"(hange: (.\S+) \((.\S+)\) (.\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_TIME = QRegularExpression(R"((\w{2}) (\w{3}) (\w{2}) (.+))");
+    const QRegularExpression REGULAR_MEMPOOL_BEGIN = QRegularExpression(R"(hash: (\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_TYPE = QRegularExpression(R"(type: (\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_TIME = QRegularExpression(R"(time_stamp: (\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_FROM = QRegularExpression(R"(from: (\S+))");
 
-    const QString HEADER_ADDRESS_FOR_NET = "Addr:";
-    const QString HEADER_ADDRESS_MEMPOOL = "address";
-    const QString HEADER_ADDRESS_MEMPOOL_ALT = "addr";
+    const QRegularExpression REGULAR_VALUE_MEMPOOL = QRegularExpression(R"(value: (\S+))");
+    const QRegularExpression REGULAR_COINS_MEMPOOL = QRegularExpression(R"(coins: (\S+))");
+    const QRegularExpression REGULAR_TOKEN_MEMPOOL = QRegularExpression(R"(token: (\S+))");
+    const QRegularExpression REGULAR_ADDR_MEMPOOL = QRegularExpression(R"(addr: (\S+))");
+
+    const QString VALUE_MEMPOOL = "value:";
+    const QString COINS_MEMPOOL = "coins:";
+    const QString TOKEN_MEMPOOL = "token:";
+    const QString ADDR_MEMPOOL = "addr:";
+    const QString MONEY_MEMPOOL = "money:";
+
+    const QString SECTION_TO_MEMPOOL = "to:";
+    const QString SECTION_CHANGE_MEMPOOL = "change:";
+    const QString SECTION_FEE_MEMPOOL = "fee:";
+    const QString SECTION_SRV_XCHANGE_MEMPOOL = "srv_xchange:";
+    const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock:";
+    const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission:";
+
+    const QMap<QString, MemoolTypes> MATCHING_TYPE_MEMPOOL = {{SECTION_TO_MEMPOOL, MemoolTypes::SECTION_TO}
+                                                             ,{SECTION_CHANGE_MEMPOOL, MemoolTypes::SECTION_CHANGE}
+                                                             ,{SECTION_FEE_MEMPOOL, MemoolTypes::SECTION_FEE}
+                                                             ,{SECTION_SRV_XCHANGE_MEMPOOL, MemoolTypes::SECTION_SRV_XCHANGE}
+                                                             ,{SECTION_SRV_STAKE_LOCK_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_LOCK}
+                                                             ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}};
+
+
     const QString TOKEN = "token";
     const QString TICKER = "ticker";
     const QString SUBTYPE = "subtype";
@@ -122,7 +155,6 @@ private:
 
     const QString SENDER_ADDR = "sender addr";
 
-    const QStringList MONTH_LIST {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     enum typeHistoryData
     {
         STATE_LOCK = 0,

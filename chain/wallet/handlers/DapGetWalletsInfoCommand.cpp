@@ -31,7 +31,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QString res = cmdList->getListWallets();
+    QString res = cmdList->getRequestListWallets();
     res.remove("\r");
 
     QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);

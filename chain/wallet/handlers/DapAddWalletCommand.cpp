@@ -28,7 +28,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
-    QVariant v_res = cmdList->addWallet(args);
+    QString result = cmdList->addWallet(args);
 
     if(v_res.type() == QMetaType::QJsonDocument)
     {
