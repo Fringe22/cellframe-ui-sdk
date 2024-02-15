@@ -98,15 +98,15 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     else if(params.first() == "version node")
     {
         QString result = cmdList->getVersion();
-        if(result.contains("cellframe-node version"))
+        if(result.isEmpty())
         {
-            result = result.split("version")[1];
-            result = result.split('\n', QString::SkipEmptyParts).first().trimmed();
+            resultObj.insert(MESSAGE,QJsonValue("Error. " + result));
+        }
+        else
+        {
             resultObj.insert(LAST_VERSION,QJsonValue(result));
             resultObj.insert(MESSAGE,QJsonValue("Reply node version"));
         }
-        else
-            resultObj.insert(MESSAGE,QJsonValue("Error. " + result));
     }
 
     return resultObj;

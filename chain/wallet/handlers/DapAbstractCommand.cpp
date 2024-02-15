@@ -120,8 +120,8 @@ void DapAbstractCommand::requestToService(const QVariant &args)
 /// @return Reply to client.
 QVariant DapAbstractCommand::respondToClient(const QVariant &args)
 {
-    Q_UNUSED(args)
-    qDebug() << "[" << this->getName() << "] [respondToClient]";
+    //Q_UNUSED(args)
+    qDebug() << "[" << this->getName() << "] [respondToClient] " << args.toStringList();
     return QVariant();
 }
 

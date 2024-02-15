@@ -1,4 +1,5 @@
 #include "DapCommandList.h"
+#include <QRegExp>
 #include <QRegularExpression>
 
 DapCommandList::DapCommandList(QObject *parent)
@@ -74,7 +75,6 @@ QString DapCommandList::getFee(const QString &net)
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Orders list
 QString DapCommandList::getListOrders(const QString &net)
 {
@@ -83,7 +83,6 @@ QString DapCommandList::getListOrders(const QString &net)
     return requestToNode(command).remove("\r");
 }
 
-// Не проверено
 /// Ledger information
 QString DapCommandList::getListTokens(const QString &net)
 {
@@ -92,12 +91,33 @@ QString DapCommandList::getListTokens(const QString &net)
     return requestToNode(command);
 }
 
-/// Get list of wallets
-QString DapCommandList::getListWallets()
-{
-    auto command = QString("%1 wallet list").arg(CLI_PATH);
+/// Get request list of wallets
+QString DapCommandList::getRequestListWallets() {
 
-    return requestToNode(command);
+    QString command = QString("%1 wallet list").arg(CLI_PATH);
+
+    return requestToNode(std::move(command));
+}
+
+/// Get list of wallets
+QStringList DapCommandList::getListWallets()
+{
+    QString request = getRequestListWallets();
+
+    const QString BACKUP = "Backup";
+    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
+
+    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
+    QRegularExpressionMatchIterator itr = rx.globalMatch(request);
+    QStringList resultList;
+    while (itr.hasNext())
+    {
+        QRegularExpressionMatch match = itr.next();
+        QString walletName = match.captured(1);
+        if(BACKUP == match.captured(3)) continue;
+        resultList.append(walletName);
+    }
+    return resultList;
 }
 
 /// Make transaction
@@ -120,6 +140,11 @@ QString DapCommandList::createTransaction(const QVariant &args)
 /// Displays the current net status
 QString DapCommandList::getNetworkState(const QString &net)
 {
+    if(net.isEmpty())
+    {
+        qWarning() << "getNetworkState() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 net -net %2 get status").arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
@@ -128,6 +153,17 @@ QString DapCommandList::getNetworkState(const QString &net)
 /// Display information of wallet
 QString DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
 {
+    if(wallet.isEmpty())
+    {
+        qWarning() << "getWalletInfo() wallet is empty";
+        return QString();
+    }
+    else if(net.isEmpty())
+    {
+        qWarning() << "getWalletInfo() net name is empty";
+        return QString();
+    }
+
     auto command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(wallet).arg(net);
 
     return requestToNode(command);
@@ -136,6 +172,16 @@ QString DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
 /// Transaction history by wallet name
 QString DapCommandList::getTXHistory(const QString &net, const QString &wallet)
 {
+    if(wallet.isEmpty())
+    {
+        qWarning() << "getTXHistory() wallet is empty";
+        return QString();
+    }
+    else if(net.isEmpty())
+    {
+        qWarning() << "getTXHistory() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 tx_history -net %2 -w %3").arg(CLI_PATH).arg(net).arg(wallet);
 
     return requestToNode(command);
@@ -144,6 +190,11 @@ QString DapCommandList::getTXHistory(const QString &net, const QString &wallet)
 /// Get the exchange orders list within specified net name
 QString DapCommandList::getXchangeOrdersList(const QString &net)
 {
+    if(net.isEmpty())
+    {
+        qWarning() << "getXchangeOrdersList() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 srv_xchange orders -net %2").arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
@@ -152,6 +203,11 @@ QString DapCommandList::getXchangeOrdersList(const QString &net)
 /// List of all token pairs
 QString DapCommandList::getXchangeTokenPairsList(const QString &net)
 {
+    if(net.isEmpty())
+    {
+        qWarning() << "getXchangeTokenPairsList() net name is empty";
+        return QString();
+    }
     auto command = QString("%1 srv_xchange token_pair -net %2 list all")
                        .arg(CLI_PATH).arg(net);
 
@@ -357,7 +413,24 @@ QString DapCommandList::getVersion()
 {
     QString command = QString("%1 version").arg(CLI_PATH);
 
-    return requestToNode(command);
+//    return requestToNode(command);
+
+    QString request = requestToNode(command);
+    request = request.trimmed();
+    QRegularExpression regex(R"(version (\S+))");
+    QRegularExpressionMatch match = regex.match(request);
+    if(!match.hasMatch())
+    {
+        qWarning() << "The output of the node version information has changed";
+        return {};
+    }
+    QString version = match.captured(1);
+    if(version.isEmpty())
+    {
+        qWarning() << "Couldn't find out the node version";
+        return {};
+    }
+    return version;
 }
 
 /// Activate or deactivate wallet
@@ -436,7 +509,7 @@ QString DapCommandList::xchangeOrderRemove(const QVariant &args)
 /// List mempool (entries or transaction) for (selected chain network or wallet)
 QString DapCommandList::getListMempool(const QString &net)
 {
-    auto command = QString("%1 mempool_list -net %2")
+    auto command = QString("%1 mempool list -net %2")
                        .arg(CLI_PATH)
                        .arg(net);
 
@@ -501,13 +574,20 @@ QString DapCommandList::createStakeOrder(const QVariant &args)
     return requestToNode(command);
 }
 
+QString DapCommandList::getListChains()
+{
+    auto command = QString("%1 net list chains").arg(CLI_PATH);
+
+    return requestToNode(command);
+}
+
 QString DapCommandList::requestToNode(QString cmd)
 {
     QProcess process;
     process.start(cmd);
     /// TODO: if you need a list of output commands, then uncomment.
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
-    //qQDebug() << "command:" << cmd;
+    qDebug() << "command:" << cmd;
 
     if(process.waitForFinished(10000)) {
         auto result = QString::fromLatin1(process.readAll());
