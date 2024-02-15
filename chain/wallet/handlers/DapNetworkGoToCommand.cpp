@@ -26,24 +26,53 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 
     QVariant v_result = cmdList->networkGoTo(args);
 
-    // if json :
     if(v_result.type() == QMetaType::QJsonDocument) {
+        // if json
         qWarning() << "NEED JSON PARSING";
-        return {};
+        //TODO
+
+        QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, {}}});
+        return resultDoc.toJson();
     }
+    else
+    {
+        // if string
+        QString result = v_result.toString();
 
-    // if string :
-    QString result = v_result.toString();
-
-    QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
-    QRegularExpressionMatch match = rx.match(result);
-    if (!match.hasMatch()) {
-        return {};
+        QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
+        QRegularExpressionMatch match = rx.match(result);
+        if (!match.hasMatch()) {
+            QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, {}}});
+            return resultDoc.toJson();
+        }
+        else
+        {
+            QJsonObject resultObj{
+                {NETWORK_NAME, match.captured(1)},
+                {STATE       , match.captured(2)},
+                {TARGET_STATE, match.captured(3)}
+            };
+            QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+            return resultDoc.toJson();
+        }
     }
+}
 
-    return QJsonObject{
-        {NETWORK_NAME, match.captured(1)},
-        {STATE       , match.captured(2)},
-        {TARGET_STATE, match.captured(3)}
-    };
+void DapNetworkGoToCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isObject())
+    {
+        QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+        emit serviceResponded(resultObj);
+    }
+    else
+    {
+        emit serviceResponded({});
+    }
 }

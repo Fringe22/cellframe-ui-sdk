@@ -40,15 +40,33 @@ QVariant DapNetworkSyncCommand::respondToClient(const QVariant &args)
     QRegularExpressionMatch match = rx.match(result);
 
     if (!match.hasMatch()) {
-        return QJsonObject{
+        QJsonObject resultObj{
             {NETWORK_NAME, network},
             {SUCCESS     , false}
         };
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+        return resultDoc.toJson();
     }
+    else
+    {
+        QJsonObject resultObj{
+                              {NETWORK_NAME, network},
+                              {SUCCESS     , true},
+                              {STATE       , match.captured(1)},
+                              };
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+        return resultDoc.toJson();
+    }
+}
 
-    return QJsonObject{
-                       {NETWORK_NAME, network},
-                       {SUCCESS     , true},
-                       {STATE       , match.captured(1)},
-                       };
+void DapNetworkSyncCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }

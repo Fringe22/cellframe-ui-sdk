@@ -50,12 +50,23 @@ QVariant DapNodeConfigController::respondToClient(const QVariant &args)
 
             // restart node
             cmdList->restartNode();
-
-//            system(qPrintable(m_sCliPath + " exit"));
         }
 
-        return "";
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("")}}));
+        return resultDoc.toJson();
     }
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Invalid Parameters")}}));
+    return resultDoc.toJson();
+}
 
-    return "Invalid Parameters";
+void DapNodeConfigController::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QString resultStr = replyObj[RESULT_KEY].toString();
+
+    emit serviceResponded(resultStr);
 }

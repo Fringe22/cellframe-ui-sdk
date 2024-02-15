@@ -19,6 +19,10 @@ public slots:
     /// @param arg1 Network array. Format "<network name 1>:<chain 1>:<address 1>/<network name 2>:<chain 2>:<address 2>/..."
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+    /// Reply from service.
+    /// @details Performed on the service side.
+    /// @return Service reply.
+    void replyFromService() override;
 
 };
 
