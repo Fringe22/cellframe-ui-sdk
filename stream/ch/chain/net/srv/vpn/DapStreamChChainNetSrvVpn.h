@@ -113,12 +113,22 @@ namespace Dap {
             static ChChainNetSrvVpn *instance() {
                 return _instance;
             }
-            bool isTunCreated(){return tun->isCreated();}
+            bool isTunCreated(){
+#ifndef Q_OS_IOS
+                return tun->isCreated();
+#endif
+                }
             void addNewUpstreamRoute(const QString &a_dest) {
+#ifndef Q_OS_IOS
                 tun->addNewUpstreamRoute(a_dest);
+#endif
             }
 
-            QString upstreamAddress(){return tun->upstreamAddress();}
+            QString upstreamAddress(){
+#ifndef Q_OS_IOS
+                return tun->upstreamAddress();
+#endif
+                }
             DapServerInfo currentServer(){return m_currentServer;}
 
             void tunCreate (const QString& a_addr, const QString& a_gw);

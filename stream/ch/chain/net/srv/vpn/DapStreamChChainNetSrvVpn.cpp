@@ -299,11 +299,13 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
 {
     m_addr = a_addr;
     m_gw = a_gw;
+#ifndef Q_OS_IOS
     tun->create(a_addr,
                 a_gw,
                 m_mainDapSession->upstreamAddress(),
                 m_mainDapSession->upstreamPort(),
                 streamer()->upstreamSocket());
+#endif
 }
 
 /**
@@ -311,6 +313,7 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
  */
 void ChChainNetSrvVpn::tunCreate()
 {
+#ifndef Q_OS_IOS
     tun->create(m_addr,
                 m_gw,
                 m_mainDapSession->upstreamAddress(),
@@ -319,18 +322,23 @@ void ChChainNetSrvVpn::tunCreate()
 #ifndef ANDROID
     tun->workerStart();
 #endif
+#endif
 }
 
 //
 
 void ChChainNetSrvVpn::tunStandby()
 {
+#ifndef Q_OS_IOS
     tun->standby();
+#endif
 }
 
 void ChChainNetSrvVpn::tunDestroy()
 {
+#ifndef Q_OS_IOS
     tun->destroy();
+#endif
 }
 
 /**
@@ -339,13 +347,17 @@ void ChChainNetSrvVpn::tunDestroy()
  */
 void ChChainNetSrvVpn::workerStart(int a_tunSocket)
 {
+#ifndef Q_OS_IOS
     qDebug() << "set tun socket: " << a_tunSocket;
     tun->setTunSocket(a_tunSocket);
     tun->workerStart(); // start loop
+#endif
 }
 
 int ChChainNetSrvVpn::tunSocket() {
+#ifndef Q_OS_IOS
     return tun->m_tunSocket;
+#endif
 }
 
 /**
@@ -397,7 +409,9 @@ void ChChainNetSrvVpn::onPktIn(DapChannelPacket* pkt)
         } break;
         case STREAM_SF_PACKET_OP_CODE_RAW_RECV:{
             pkt->unleashData(); // Uleash *data section from pkt object
+#ifndef Q_OS_IOS
             tun->tunWriteData(pktSF);
+#endif
         }break;
         /*case STREAM_SF_PACKET_OP_CODE_CONNECTED:
             qDebug() << "[DapChSockForw] Get connected packet."; // Repsonse to the connect Packet
