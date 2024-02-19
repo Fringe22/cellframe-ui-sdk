@@ -122,7 +122,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert(FEE_KEY, dataTransaction[typeHistoryData::VALIDATOR].value);
                         }
 
-                        if(isValidator && !isStateLock && !isEmission && !isNullAddr && !isBase && !isServicePay)
+                        if(isValidator && !isStateLock && !isEmission && !isNullAddr && !isBase && !isServicePay && !isReward)
                         {
                             txHeader.insert(STATUS_KEY, "Unknown");
                         }
