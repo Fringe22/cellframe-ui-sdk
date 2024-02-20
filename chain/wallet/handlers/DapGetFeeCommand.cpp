@@ -109,7 +109,8 @@ void DapGetFeeCommand::replyFromService()
     if(replyObj[RESULT_KEY].isObject())
     {
         QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-        emit serviceResponded(resultObj);
+        QJsonDocument result(resultObj);
+        emit serviceResponded(result.toJson());
     }
     else
     {

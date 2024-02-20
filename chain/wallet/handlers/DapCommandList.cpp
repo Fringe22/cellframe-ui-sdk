@@ -490,7 +490,6 @@ QString DapCommandList::xchangeOrderPurchase(const QVariant &args)
     return requestToNode(command);
 }
 
-// Не проверено
 /// Remove order with specified order hash in specified net name
 QString DapCommandList::xchangeOrderRemove(const QVariant &args)
 {

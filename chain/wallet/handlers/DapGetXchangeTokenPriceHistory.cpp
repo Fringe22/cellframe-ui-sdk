@@ -18,7 +18,7 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     QJsonArray arrHistory;
     QStringList params = args.toStringList();
 
-    auto updateHistoryList = [&arrHistory, &params, this](const QString& result, bool isContrary = false)
+    auto updateHistoryList = [&arrHistory, this](const QString& result, bool isContrary = false)
     {
         QStringList orderList = result.split("\n");
         QString time = "";

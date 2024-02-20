@@ -52,9 +52,11 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     qint64 secondTime = secondData.first.toLongLong();
 
     QString rate;
+    QString time;
     if(firstTime > secondTime)
     {
         rate = firstData.second;
+        time = firstData.first;
     }
     else
     {
@@ -64,6 +66,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
         if(!match.hasMatch())
         {
             rate = secondData.second;
+
         }
         else
         {
@@ -71,15 +74,15 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
             Dap::Coin priceVal = secondData.second;
             rate = (oneVal/priceVal).toCoinsString();
         }
+        time = secondData.first;
     }
 
-    qint64 currentTime = QDateTime::currentDateTime().toMSecsSinceEpoch();
     QJsonObject resultObj;
     resultObj.insert("token1",params[1]);
     resultObj.insert("token2",params[2]);
     resultObj.insert("network",params[0]);
-    resultObj.insert("rate",rate);
-    resultObj.insert("time",QString::number(currentTime));
+    resultObj.insert("rate", rate);
+    resultObj.insert("time", time);
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
