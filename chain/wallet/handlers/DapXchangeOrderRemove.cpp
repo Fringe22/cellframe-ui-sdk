@@ -23,8 +23,32 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
     }
     else
     {
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(result));
+        // if string
+        QString result = v_result.toString();
+        if(result.contains("successfully created"))
+        {
+            resultObj.insert(SUCCESS,QJsonValue(true));
+            resultObj.insert(MESSAGE,QJsonValue("Order successfully created"));
+        }
+        else
+        {
+            resultObj.insert(SUCCESS,QJsonValue(false));
+            resultObj.insert(MESSAGE,QJsonValue(result));
+        }
     }
-    return resultObj;
+
+    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+    return resultDoc.toJson();
+}
+
+void DapXchangeOrderRemove::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }
