@@ -15,7 +15,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
 
-     auto getData = [&](const QVariant &args) ->QPair<QString, QString>
+    auto getData = [&](const QVariant &args) ->QPair<QString, QString>
     {
         QVariant v_result = cmdList->getXchangeAverage(args);
 
@@ -60,19 +60,26 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     }
     else
     {
-        QRegularExpression regex(R"((?=.*[1-9])(?=.*0).*[0-9].*)");
-        QRegularExpressionMatch match = regex.match(secondData.second);
-
-        if(!match.hasMatch())
+        if(secondData.second == "0.0")
         {
             rate = secondData.second;
-
         }
         else
         {
-            Dap::Coin oneVal = QString("1.0");
-            Dap::Coin priceVal = secondData.second;
-            rate = (oneVal/priceVal).toCoinsString();
+            QRegularExpression regex(R"((\d+\.\d+))");
+            QRegularExpressionMatch match = regex.match(secondData.second);
+
+            if(!match.hasMatch())
+            {
+                qWarning() << "Problems with the number : " << secondData.second;
+                rate = "1.0";
+            }
+            else
+            {
+                Dap::Coin oneVal = QString("1.0");
+                Dap::Coin priceVal = secondData.second;
+                rate = (oneVal/priceVal).toCoinsString();
+            }
         }
         time = secondData.first;
     }

@@ -12,6 +12,7 @@ namespace Dap {
         Coin();
         Coin(const uint256_t& other);
         Coin(const QString& str);
+        Coin(const Coin& other);
 
         Coin operator=(const Coin& other);
         Coin operator=(const QString& str);

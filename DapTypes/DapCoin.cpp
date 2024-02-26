@@ -5,13 +5,11 @@ namespace Dap
 {
     Coin::Coin()
     : m_value(uint256_0)
-    {
-    }
+    {}
 
     Coin::Coin(const uint256_t& other)
         : m_value(other)
-    {
-    }
+    {}
 
     Coin::Coin(const QString& str)
     {
@@ -25,6 +23,10 @@ namespace Dap
             m_value = uint256_0;
         }
     }
+
+    Coin:: Coin(const Coin& other)
+        : m_value(other.m_value)
+    {}
 
     Coin Coin::operator=(const Coin& other)
     {
