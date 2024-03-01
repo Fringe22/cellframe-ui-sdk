@@ -495,13 +495,12 @@ QString DapCommandList::xchangeOrderRemove(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange price remove -net_sell %2 -token_sell %3 -net_buy %2 -token_buy %4")
+    auto command = QString("%1 srv_xchange order remove -net %2 -order %3 -w %4 -fee %5")
                        .arg(CLI_PATH)
                        .arg(params[0]) // net
-                       .arg(params[1]) // token sell
-                       .arg(params[0]) // net
-                       .arg(params[3]); // token buy
-
+                       .arg(params[1]) // hash
+                       .arg(params[2]) // wallet
+                       .arg(params[3]); // fee
     return requestToNode(command);
 }
 

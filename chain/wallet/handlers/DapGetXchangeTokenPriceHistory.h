@@ -33,6 +33,8 @@ public slots:
 private:
     const QStringList m_listNeedOrders = {"proposed"};
 
+    const QString RETURNED_TEXT = "returned";
+
     const QRegularExpression REG_HASH = QRegularExpression(R"(Hash: (.+))");
     const QRegularExpression REG_TIME = QRegularExpression(R"(ts_created: (.+))");
     const QRegularExpression REG_RATE = QRegularExpression(R"(^(\S+) (.+) rate \((\S+)\/(\S+)\): (\S+),)");

@@ -3,8 +3,8 @@
 const QString DapXchangeOrderRemove::SUCCESS = "success";
 const QString DapXchangeOrderRemove::MESSAGE = "message";
 
-DapXchangeOrderRemove::DapXchangeOrderRemove(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapXchangeOrderRemove::DapXchangeOrderRemove(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 
 }
@@ -15,20 +15,11 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QVariant v_result = cmdList->xchangeOrderRemove(args);
-
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return resultObj;
-    }
-
-    // if string :
-    QString result = v_result.toString();
-    if(result.contains("successfully created"))
+    QString result = cmdList->xchangeOrderRemove(args);
+    if(result.contains("Order successfully removed"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));
-        resultObj.insert(MESSAGE,QJsonValue("Order successfully created"));
+        resultObj.insert(MESSAGE,QJsonValue("Order successfully removed"));
     }
     else
     {
