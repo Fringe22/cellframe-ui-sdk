@@ -27,32 +27,15 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
     if(!(net.isEmpty() || net.isNull()
          || walletName.isEmpty() || walletName.isNull()))
     {
-        QVariant v_result = cmdList->getWalletInfo(net, walletName);
-
-        // if json :
-        if(v_result.type() == QMetaType::QJsonDocument) {
-            qWarning() << "NEED JSON PARSING";
-            QJsonArray resultArr;
-            for(auto item: token) resultArr.append(QJsonValue({item}));
-            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultArr}}));
-            return resultDoc.toJson();
-        }
-
-        // if string :
-        QString result = v_result.toString();
+        auto result = cmdList->getWalletInfo(net, walletName);
 
         QRegExp regex("wallet: (.+)\\s+addr:\\s+(.+)\\s+(balance)|(\\d+.\\d+)\\s\\((\\d+)\\)\\s(\\w+)");
 
-        int pos = 0;
-        while((pos = regex.indexIn(result, pos)) != -1)
+        for(const auto& item: result.tokenList)
         {
-            if(regex.cap(2).isEmpty())
-            {
-                token.append(regex.cap(6));
-                token.append(regex.cap(4));
-                token.append(regex.cap(5));
-            }
-            pos += regex.matchedLength();
+            token.append(item.token);
+            token.append(item.coins);
+            token.append(item.datoshi);
         }
     }
 

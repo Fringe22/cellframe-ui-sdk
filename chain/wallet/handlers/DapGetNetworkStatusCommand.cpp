@@ -31,43 +31,18 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     qDebug() << "[KTT]" << "respondToClient()";
     QStringList params = args.toStringList();
 
-    QVariant v_result = cmdList->getNetworkState(params.first());
-
-
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
-        return resultDoc.toJson();
-    }
-
-    // if string :
-    QString result = v_result.toString();
-
-    // ---------- State & TargetState ----------------
-
-    QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
-    QRegularExpressionMatch match = rx.match(result);
-    if (!match.hasMatch()) {
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
-        return resultDoc.toJson();
-    }
+    auto result = cmdList->getNetworkState(params.first());
 
     QJsonObject resultObj({
-                                {NAME               , match.captured(1)},
-                                {STATE              , match.captured(2)},
-                                {TARGET_STATE       , match.captured(3)},
-                                {NODE_ADDRESS       , match.captured(4)}
+                                {NAME               , result.network},
+                                {STATE              , result.currantState},
+                                {TARGET_STATE       , result.targetState},
+                                {NODE_ADDRESS       , result.currentAddress}
                             });
 
-    // ---------- Links count ----------------
-    QRegularExpression rxLinks(R"(\), active links (\d+) from (\d+),)");
-    match = rxLinks.match(result);
-    if (match.hasMatch()) {
-        resultObj.insert(ACTIVE_LINKS_COUNT, match.captured(1));
-        resultObj.insert(LINKS_COUNT, match.captured(2));
-    }
+    resultObj.insert(ACTIVE_LINKS_COUNT, result.activeLinks);
+    resultObj.insert(LINKS_COUNT, result.totalLinks);
+
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();

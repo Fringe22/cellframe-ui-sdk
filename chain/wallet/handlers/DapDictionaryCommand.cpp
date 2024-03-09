@@ -21,7 +21,7 @@ void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 
 void DapDictionaryCommand::updateData()
 {
-    m_wallets = cmdList->getListWallets();
+    m_wallets = cmdList->getListWallets().keys();
     updateCerts();
     m_networks = cmdList->getListNetworks();
     updateTokens();
@@ -181,15 +181,13 @@ void DapDictionaryCommand::updateTokens()
     {
         for(const QString& net: qAsConst(m_networks))
         {
-            QString resultRequest = cmdList->getWalletInfo(net,wallet);
-            QRegularExpression tickerRegex(R"((\w+) \((\w+)\) (\w+))");
-            QRegularExpressionMatchIterator matchTicker = tickerRegex.globalMatch(resultRequest);
+            auto resultRequest = cmdList->getWalletInfo(net,wallet);
             QStringList listTicker;
-            while (matchTicker.hasNext())
+            for(const auto& token: resultRequest.tokenList)
             {
-                QRegularExpressionMatch match = matchTicker.next();
-                listTicker.append(match.captured(3));
+                listTicker.append(token.token);
             }
+
             if(!listTicker.isEmpty())
             {
                 result.insert({wallet, net}, listTicker);

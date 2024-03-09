@@ -39,27 +39,19 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QString res = cmdList->getRequestListWallets();
-    res.remove("\r");
+    auto res = cmdList->getListWallets();
 
     // check status wallet
     QString status;
 
-    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(res);
-    while (itr.hasNext())
+    if(res.contains(walletName))
     {
-        QRegularExpressionMatch match = itr.next();
-        QString wallet_Name = match.captured(1);
-        if(walletName == wallet_Name)
-        {
-            status = match.captured(3);
-
-            if(BACKUP == status) continue;
-
-            walletObj.insert("status", status);
-            break;
-        }
+        status = res[walletName];
+        walletObj.insert("status", status);
+    }
+    else
+    {
+        qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
     }
 
     walletObj.insert("name", walletName);
@@ -72,60 +64,30 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         for (const QString &net: netlist)
         {
             // get wallet addresses
-            QString result_tokens = cmdList->getWalletInfo(net, walletName);
+            auto result = cmdList->getWalletInfo(net, walletName);
 
-            //Name:
-#ifdef Q_OS_WIN
-            QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
-#else
-            QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
-#endif
-            QRegularExpressionMatch match = regex.match(result_tokens);
-            if (!match.hasMatch())
+
+
+
+            QJsonArray tokenArray;
+            for(const auto& token: result.tokenList)
             {
-                qWarning() << "Can't parse result" << result_tokens;
-                QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, ""}}));
-                return resultDoc.toJson();
+                QJsonObject tokenObj;
+
+                tokenObj.insert("name", token.token );
+                tokenObj.insert("coins", token.coins);
+
+                tokenObj.insert("datoshi", token.datoshi);
+
+                tokenArray.append(tokenObj);
             }
-            else
-            {
-                QString network = match.captured(3);
-                if (network != net)
-                    continue;
+            QJsonObject networkObj;
+            networkObj.insert("tokens", tokenArray);
+            networkObj.insert("address", result.address);
+            networkObj.insert("name", net);
 
-                //                qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-                //                         << "network" << match.captured(3);
+            networkArray.append(networkObj);
 
-                QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
-                QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
-                QRegularExpressionMatchIterator matchIt1 = balanceRegex1.globalMatch(result_tokens);
-                QRegularExpressionMatchIterator matchIt2 = balanceRegex2.globalMatch(result_tokens);
-                QRegularExpressionMatchIterator matchIt = matchIt1.hasNext() ? matchIt1 : matchIt2;
-
-
-                QJsonArray tokenArray;
-                while (matchIt.hasNext())
-                {
-                    QRegularExpressionMatch match = matchIt.next();
-                    //                    qDebug() << "Token:" << match.captured(3)
-                    //                             << match.captured(1) << match.captured(2);
-
-                    QJsonObject tokenObj;
-
-                    tokenObj.insert("name", match.captured(3));
-                    tokenObj.insert("coins", match.captured(1));
-
-                    tokenObj.insert("datoshi", match.captured(2));
-
-                    tokenArray.append(tokenObj);
-                }
-                QJsonObject networkObj;
-                networkObj.insert("tokens", tokenArray);
-                networkObj.insert("address", match.captured(2));
-                networkObj.insert("name", net);
-
-                networkArray.append(networkObj);
-            }
         }
         walletObj.insert("networks", networkArray);
     }

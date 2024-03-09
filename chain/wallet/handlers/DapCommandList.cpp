@@ -17,15 +17,19 @@ QStringList DapCommandList::getListNetworks()
     QString result = requestToNode(command);
 
     if (!result.contains("Socket connection err") &&
-        result.contains("Networks:"))
+        result.contains("networks:"))
     {
-        result.remove(' ');
-        result.remove("\r");
-        result.remove("\n");
-        result.remove("Networks:");
-        if(!(result.isEmpty() || result.isNull() || result.contains('\'')))
+        auto list = result.split('\n');
+        for(int i = 0; i < list.size(); i++)
         {
-            listNetworks = result.split("\t", QString::SkipEmptyParts);
+            if(list[i].contains("networks:"))
+            {
+                auto nets = list[i+1].split(',');
+                for(auto net: nets)
+                {
+                    listNetworks.append(net.trimmed());
+                }
+            }
         }
     }
     else
@@ -67,12 +71,103 @@ QString DapCommandList::createPassForWallet(const QVariant &args)
 }
 
 /// Displays the current fee
-QString DapCommandList::getFee(const QString &net)
+QString DapCommandList::getFeeComand(const QString &net)
 {
-
     auto command = QString("%1 net -net %2 get fee").arg(CLI_PATH).arg(net);
 
     return requestToNode(command).remove("\r");
+}
+
+NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net)
+{
+    auto respond = getFeeComand(net);
+    NetworkSpace::FeeInfoStruct result;
+
+    auto list = respond.split("\n");
+
+    const QString NET_TEXT = "network:";
+    const QString MIN_TEXT = "min:";
+    const QString MAX_TEXT = "max:";
+    const QString AVEREGE_TEXT = "average:";
+    const QString MEDIAN_TEXT = "median:";
+    const QString VALIDATOR_TEXT = "validators:";
+
+    auto getValue = [](QString& str) -> QString
+    {
+        auto tmpList = str.trimmed().split(":");
+        if(tmpList.size() != 2)
+        {
+            qWarning() << "There are problems in the output. string: " << str;
+            return QString();
+        }
+        return tmpList[1].trimmed();
+    };
+
+    bool isValidator = false;
+
+    for(int i = 0; i < list.size(); i++)
+    {
+        if(!isValidator)
+        {
+            if(list[i].contains(VALIDATOR_TEXT))
+            {
+                isValidator = true;
+            }
+            else if(list[i].contains("coins:"))
+            {
+                result.netCoins = getValue(list[i]);
+            }
+            else if(list[i].contains("balance:"))
+            {
+                result.netDatoshi = getValue(list[i]);
+            }
+            else if(list[i].contains("ticker:"))
+            {
+                result.netTicker = getValue(list[i]);
+            }
+            else if(list[i].contains("addr:"))
+            {
+                result.netAddr = getValue(list[i]);
+            }
+        }
+        else
+        {
+            if(list[i].contains("token:"))
+            {
+                result.valTicker = getValue(list[i]);
+            }
+            else if(list[i].contains(MIN_TEXT) || list[i].contains(MAX_TEXT)
+                       || list[i].contains(AVEREGE_TEXT) || list[i].contains(MEDIAN_TEXT))
+            {
+                QString head = list[i].split(":")[0].trimmed();
+                NetworkSpace::ValidatorItem item;
+                i++;
+                if(list[i].contains("coin:"))
+                {
+                    item.coin = getValue(list[i]);
+                }
+                else
+                {
+                    qWarning() << "There are problems in the output. string: " << list[i];
+                    continue;
+                }
+                i++;
+                if(list[i].contains("balance:"))
+                {
+                    item.datoshi = getValue(list[i]);
+                }
+                else
+                {
+                    qWarning() << "There are problems in the output. string: " << list[i];
+                    continue;
+                }
+
+                result.validatorFeeList.insert(head,item);
+            }
+        }
+    }
+
+    return result;
 }
 
 /// Orders list
@@ -100,24 +195,56 @@ QString DapCommandList::getRequestListWallets() {
 }
 
 /// Get list of wallets
-QStringList DapCommandList::getListWallets()
+QMap<QString, QString> DapCommandList::getListWallets()
 {
     QString request = getRequestListWallets();
 
-    const QString BACKUP = "Backup";
-    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
-
-    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(request);
-    QStringList resultList;
-    while (itr.hasNext())
+    auto list = request.split('\n');
+    auto regularWallet = QRegularExpression(R"(Wallet: (\S+).dwallet)");
+    auto regularStatus = QRegularExpression(R"(status: (.+))");
+    QString walletName;
+    QMap<QString, QString> result;
+    for(auto& str: list)
     {
-        QRegularExpressionMatch match = itr.next();
-        QString walletName = match.captured(1);
-        if(BACKUP == match.captured(3)) continue;
-        resultList.append(walletName);
+        str = str.trimmed();
+        if(str.isEmpty())
+        {
+            continue;
+        }
+
+        auto matchWalletName = regularWallet.match(str);
+        if(matchWalletName.hasMatch())
+        {
+            walletName = matchWalletName.captured(1);
+            continue;
+        }
+        if(!walletName.isEmpty())
+        {
+            auto matchStatus = regularStatus.match(str);
+            if(matchStatus.hasMatch())
+            {
+                QString status = matchStatus.captured(1);
+                if(status == "protected-incative")
+                {
+                    status = "non-Active";
+                }
+                else if(status == "protected-active")
+                {
+                    status = "Active";
+                }
+                else if(status == "unprotected")
+                {
+                    status = "";
+                }
+                else
+                {
+                    continue;
+                }
+                result.insert(walletName, status);
+            }
+        }
     }
-    return resultList;
+    return result;
 }
 
 /// Make transaction
@@ -138,7 +265,7 @@ QString DapCommandList::createTransaction(const QVariant &args)
 }
 
 /// Displays the current net status
-QString DapCommandList::getNetworkState(const QString &net)
+QString DapCommandList::getNetworkStateCommand(const QString &net)
 {
     if(net.isEmpty())
     {
@@ -150,8 +277,89 @@ QString DapCommandList::getNetworkState(const QString &net)
     return requestToNode(command);
 }
 
+NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net)
+{
+    QString respond = getNetworkStateCommand(net);
+    NetworkSpace::NetworkStatus result;
+    if(respond.isEmpty())
+    {
+        return result;
+    }
+
+    auto list = respond.split('\n');
+    for(auto& str: list)
+    {
+        if(str.contains("net:"))
+        {
+            auto tmpNet = str.trimmed().split(": ");
+            if(tmpNet.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.network = tmpNet[1].trimmed();
+        }
+        else if(str.contains("current_addr:"))
+        {
+            auto tmpCurrentAddr = str.trimmed().split(": ");
+            if(tmpCurrentAddr.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.currentAddress = tmpCurrentAddr[1].trimmed();
+        }
+        else if(str.contains("active:"))
+        {
+            auto tmpActive = str.trimmed().split(": ");
+            if(tmpActive.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.activeLinks = tmpActive[1].trimmed();
+        }
+        else if(str.contains("total:"))
+        {
+            auto tmpTotal = str.trimmed().split(": ");
+            if(tmpTotal.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.totalLinks = tmpTotal[1].trimmed();
+        }
+        else if(str.contains("current:"))
+        {
+            auto tmpCurrent = str.trimmed().split(": ");
+            if(tmpCurrent.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.currantState = tmpCurrent[1].trimmed();
+        }
+        else if(str.contains("target:"))
+        {
+            auto tmpTarget = str.trimmed().split(": ");
+            if(tmpTarget.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.targetState = tmpTarget[1].trimmed();
+        }
+    }
+
+    if(result.targetState.isEmpty() ||
+        result.currantState.isEmpty() ||
+        result.totalLinks.isEmpty() ||
+        result.activeLinks.isEmpty() ||
+        result.currentAddress.isEmpty() ||
+        result.network.isEmpty())
+    {
+        qWarning() << "There are problems in the output";
+    }
+
+    return result;
+}
+
 /// Display information of wallet
-QString DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
+QString DapCommandList::getWalletInfoCommand(const QString &net, const QString &wallet)
 {
     if(wallet.isEmpty())
     {
@@ -167,6 +375,91 @@ QString DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
     auto command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(wallet).arg(net);
 
     return requestToNode(command);
+}
+
+DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
+{
+    auto request = getWalletInfoCommand(net, wallet);
+
+    DapWalletSpace::WalletInfoType result;
+
+    auto list = request.split('\n');
+
+    DapWalletSpace::BalanceType token;
+
+    for(auto& str: list)
+    {
+        if(str.contains("wallet:"))
+        {
+            auto tmpWalet = str.trimmed().split(": ");
+            if(tmpWalet.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.walletName = tmpWalet[1].trimmed();
+        }
+        else if(str.contains("addr:"))
+        {
+            auto tmpAddr = str.trimmed().split(": ");
+            if(tmpAddr.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.address = tmpAddr[1].trimmed();
+        }
+        else if(str.contains("network:"))
+        {
+            auto tmpNet = str.trimmed().split(": ");
+            if(tmpNet.size() != 2)
+            {
+                qWarning() << "The data output format has changed";
+            }
+            result.networkName = tmpNet[1].trimmed();
+        }
+        else
+        {
+            if(str.contains("coins:"))
+            {
+                auto tmpCoins = str.trimmed().split(": ");
+                if(tmpCoins.size() != 2)
+                {
+                    qWarning() << "The data output format has changed";
+                }
+                token.coins = tmpCoins[1].trimmed();
+            }
+            else if(str.contains("datoshi:"))
+            {
+                auto tmpDatoshi = str.trimmed().split(": ");
+                if(tmpDatoshi.size() != 2)
+                {
+                    qWarning() << "The data output format has changed";
+                }
+                token.datoshi = tmpDatoshi[1].trimmed();
+            }
+            else if(str.contains("token:"))
+            {
+                auto tmpToken = str.trimmed().split(": ");
+                if(tmpToken.size() != 2)
+                {
+                    qWarning() << "The data output format has changed";
+                }
+                token.token = tmpToken[1].trimmed();
+            }
+
+            if(!token.token.isEmpty() && !token.coins.isEmpty() && !token.datoshi.isEmpty())
+            {
+                result.tokenList.append(token);
+                token.token.clear();
+                token.coins.clear();
+                token.datoshi.clear();
+            }
+        }
+    }
+    if(!token.token.isEmpty() || !token.coins.isEmpty() || !token.datoshi.isEmpty())
+    {
+        qWarning() << "There are problems when parsing tokens";
+    }
+    return result;
 }
 
 /// Transaction history by wallet name
@@ -516,15 +809,9 @@ QString DapCommandList::getListMempool(const QString &net)
 
 QString DapCommandList::getWalletAddress(const QString &net, const QString &wallet)
 {
-    QString result = getWalletInfo(net, wallet);
-    QRegularExpression regularAddr(R"(addr: (\S+))");
-    QRegularExpressionMatch matchAddr = regularAddr.match(result);
-    if (!matchAddr.hasMatch())
-    {
-        return QString();
-    }
+    auto result = getWalletInfo(net, wallet);
 
-    return matchAddr.captured(1);
+    return result.address;
 }
 
 QString DapCommandList::createVPNOrder(const QVariant &args)

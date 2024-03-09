@@ -31,18 +31,14 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QStringList netlist = cmdList->getListNetworks();
 
     // get list wallets
-    QString res = cmdList->getRequestListWallets();
-    res.remove("\r");
+    auto res = cmdList->getListWallets();
 
-    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(res);
-    while (itr.hasNext())
+    for (const auto& key: res.keys())
     {
         QJsonObject walletObj;
 
-        QRegularExpressionMatch match = itr.next();
-        QString walletName = match.captured(1);
-        QString status = match.captured(3);
+        QString walletName = key;
+        QString status =res[key];
 
         if(BACKUP == status) continue;
 
@@ -56,56 +52,30 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
             for (const QString &net: netlist)
             {
                 // qDebug() << "Wallet" << walletName << "added network:" << net;
-                QString result_tokens = cmdList->getWalletInfo(net, walletName);
+                auto result = cmdList->getWalletInfo(net, walletName);
 
-//Name:
-#ifdef Q_OS_WIN
-                QRegularExpression regex(R"(wallet: (\S+)\r\naddr: (\S+)\r\nnetwork: (\S+)\r\nbalance:)");
-#else
-                QRegularExpression regex(R"(wallet: (\S+)\naddr: (\S+)\nnetwork: (\S+)\nbalance:)");
-#endif
-                QRegularExpressionMatch match = regex.match(result_tokens);
-                if (!match.hasMatch())
+
+                QJsonArray tokenArray;
+
+                for(const auto& token: result.tokenList)
                 {
-                    qWarning() << "Can't parse result" << result_tokens;
+                    QJsonObject tokenObj;
+
+                    tokenObj.insert("name", token.token );
+                    tokenObj.insert("coins", token.coins);
+
+                    tokenObj.insert("datoshi", token.datoshi);
+
+                    tokenArray.append(tokenObj);
                 }
-                else
-                {
-                    QString network = match.captured(3);
-                    if (network != net)
-                        continue;
+                QJsonObject networkObj;
+                networkObj.insert("tokens", tokenArray);
+                networkObj.insert("address", result.address);
+                networkObj.insert("name", net);
 
-                    //                    qDebug() << "Wallet" << walletName << "address" << match.captured(2)
-                    //                             << "network" << match.captured(3);
-
-                    QRegularExpression balanceRegex1(R"((\d+.\d+) \((\d+)\) (\w+))");
-                    QRegularExpression balanceRegex2(R"((\d+.) \((\d+)\) (\w+))");
-                    QRegularExpressionMatchIterator matchIt1 = balanceRegex1.globalMatch(result_tokens);
-                    QRegularExpressionMatchIterator matchIt2 = balanceRegex2.globalMatch(result_tokens);
-                    QRegularExpressionMatchIterator matchIt = matchIt1.hasNext() ? matchIt1 : matchIt2;
-
-                    QJsonArray tokenArray;
-
-                    while (matchIt.hasNext())
-                    {
-                        QJsonObject tokenObj;
-                        QRegularExpressionMatch match = matchIt.next();
-                        //                        qDebug() << "Token:" << match.captured(3)
-                        //                                 << match.captured(1) << match.captured(2);
-                        tokenObj.insert("name", match.captured(3));
-                        tokenObj.insert("coins", match.captured(1));
-                        tokenObj.insert("datoshi", match.captured(2));
-
-                        tokenArray.append(tokenObj);
-                    }
-                    QJsonObject networkObj;
-                    networkObj.insert("tokens", tokenArray);
-                    networkObj.insert("address", match.captured(2));
-                    networkObj.insert("name", net);
-
-                    networkArray.append(networkObj);
-                }
+                networkArray.append(networkObj);
             }
+
             walletObj.insert("networks", networkArray);
         }
         walletsArray.append(walletObj);

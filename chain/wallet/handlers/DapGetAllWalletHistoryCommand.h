@@ -82,7 +82,7 @@ private:
         SECTION_FROM_EMMISSION
     };
 
-    NetCommissionInfo parseNetCommissionInfo(const QString& str);
+    NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
 
 private:
     QString _lastResult;

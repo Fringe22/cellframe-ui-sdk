@@ -4,6 +4,55 @@
 #include <QDebug>
 #include <QProcess>
 #include <QObject>
+#include <QMap>
+
+namespace DapWalletSpace
+{
+    struct BalanceType
+    {
+        QString coins = "";
+        QString datoshi = "";
+        QString token = "";
+    };
+
+    struct WalletInfoType
+    {
+        QString walletName = "";
+        QString address = "";
+        QString networkName = "";
+        QList<BalanceType> tokenList;
+    };
+}
+
+namespace NetworkSpace
+{
+    struct NetworkStatus
+    {
+        QString network = "";
+        QString currentAddress = "";
+        QString activeLinks = "";
+        QString totalLinks = "";
+        QString currantState = "";
+        QString targetState = "";
+    };
+
+    struct ValidatorItem
+    {
+        QString coin = "";
+        QString datoshi = "";
+    };
+
+    struct FeeInfoStruct
+    {
+        QString netCoins = "";
+        QString netDatoshi = "";
+        QString netTicker = "";
+        QString netAddr = "";
+        QString valTicker = "";
+        QMap<QString, ValidatorItem> validatorFeeList;
+    };
+}
+
 
 class DapCommandList:public QObject
 {
@@ -13,13 +62,16 @@ public:
     QStringList getListNetworks();
     QString addWallet(const QVariant &args);
     QString createPassForWallet(const QVariant &args);
-    QString getFee(const QString &net);
+    QString getFeeComand(const QString &net);
+    NetworkSpace::FeeInfoStruct getFee(const QString &net);
     QString getListOrders(const QString &net);
     QString getListTokens(const QString &net);
     QString getRequestListWallets();
-    QStringList getListWallets();
-    QString getNetworkState(const QString &net);
-    QString getWalletInfo(const QString &net, const QString &wallet);
+    QMap<QString, QString> getListWallets();
+    QString getNetworkStateCommand(const QString &net);
+    NetworkSpace::NetworkStatus getNetworkState(const QString &net);
+    QString getWalletInfoCommand(const QString &net, const QString &wallet);
+    DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &wallet);
     QString getTXHistory(const QString &net, const QString &wallet);
     QString createTransaction(const QVariant &args);
     QString getXchangeOrdersList(const QString &net);

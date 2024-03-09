@@ -732,19 +732,12 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
 }
 
-DapGetAllWalletHistoryCommand::NetCommissionInfo DapGetAllWalletHistoryCommand::parseNetCommissionInfo(const QString& str)
+DapGetAllWalletHistoryCommand::NetCommissionInfo DapGetAllWalletHistoryCommand::parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee)
 {
-    auto match = REGULAR_NETWORK.match(str);
-
-    if(!match.hasMatch())
-    {
-        qWarning() << "[DapGetAllWalletHistoryCommand] There may have been changes in the signature for the net commision";
-        return NetCommissionInfo();
-    }
     NetCommissionInfo result;
-    result.value = match.captured(1);
-    result.tokenName = match.captured(3);
-    result.address = match.captured(4);
+    result.value = fee.netCoins;
+    result.tokenName = fee.netTicker;
+    result.address = fee.netAddr;
     return result;
 }
 

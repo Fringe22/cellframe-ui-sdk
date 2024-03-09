@@ -22,19 +22,13 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
 
-    QString resources = cmdList->getRequestListWallets();
-    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
-    while (itr.hasNext())
+    auto resources = cmdList->getListWallets();
+
+    for(auto key: resources.keys())
     {
         QJsonObject walletObj;
-        QRegularExpressionMatch match = itr.next();
-        walletObj.insert("name", match.captured(1));
-
-        QString status = match.captured(3);
-        walletObj.insert("status", status);
-
-        if(BACKUP == match.captured(3)) continue;
+        walletObj.insert("name", key);
+        walletObj.insert("status", resources[key]);
         walletsArray.append(walletObj);
     }
 
