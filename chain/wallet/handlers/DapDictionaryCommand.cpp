@@ -206,16 +206,10 @@ void DapDictionaryCommand::updateMempoolTokens()
 
     for(const QString& net: m_networks)
     {
-        QString resultRequest = cmdList->getListTokens(net);
+        auto resultRequest = cmdList->getListTokens(net);
 
-        QRegularExpression tickerRegex(R"(Token name \'(\w+)\')");
-        QRegularExpressionMatchIterator matchTicker = tickerRegex.globalMatch(resultRequest);
-        QStringList listTicker;
-        while (matchTicker.hasNext())
-        {
-            QRegularExpressionMatch match = matchTicker.next();
-            listTicker.append(match.captured(1));
-        }
+        QStringList listTicker = resultRequest.keys();
+
         if(!listTicker.isEmpty())
         {
             result.insert(net, listTicker);

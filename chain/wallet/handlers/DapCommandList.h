@@ -53,6 +53,65 @@ namespace NetworkSpace
     };
 }
 
+namespace LadgerSpace
+{
+    struct StatusToken
+    {
+        QString hash = "";
+        QString signType = "";
+        QString bytes = "";
+        QMap<QString, QString*> respontStruct = {{"hash", &hash}
+                                                  ,{"sign_type", &signType}
+                                                  ,{"bytes", &bytes}};
+    };
+
+    struct TokensData{
+
+        QString tokenName = "";
+        QString type = "";
+        QString flags = "";
+        QString supplyCurrent = "";
+        QString supplyTotal = "";
+        QString decimals = "";
+        QString tickerTokenFrom = "";
+        QString emissionRate = "";
+        QString totalEmission = "";
+        QString authValid = "";
+        QList<StatusToken> statusList;
+
+        QMap<QString, QString*> respontStruct = {{"Token name", &tokenName}
+                                                ,{"type", &type}
+                                                ,{"flags", &flags}
+                                                ,{"Supply current", &supplyCurrent}
+                                                ,{"Supply total", &supplyTotal}
+                                                ,{"Decimals", &decimals}
+                                                ,{"ticker_token_from", &tickerTokenFrom}
+                                                ,{"emission_rate", &emissionRate}
+                                                ,{"Total emissions", &totalEmission}
+                                                ,{"Auth signs valid", &authValid}};
+    };
+}
+
+namespace Dap {
+    template<typename T>
+    void getValue(T& data, const QString& str)
+    {
+        auto tmpList = str.split(":");
+        if(tmpList.size() != 2)
+        {
+            return;
+        }
+
+        QString head = tmpList[0].trimmed();
+        if(!data.respontStruct.contains(head))
+        {
+            return;
+        }
+        *(data.respontStruct[head]) = tmpList[1].trimmed();
+    }
+}
+
+
 
 class DapCommandList:public QObject
 {
@@ -65,7 +124,8 @@ public:
     QString getFeeComand(const QString &net);
     NetworkSpace::FeeInfoStruct getFee(const QString &net);
     QString getListOrders(const QString &net);
-    QString getListTokens(const QString &net);
+    QString getListTokensCommand(const QString &net);
+    QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
     QString getRequestListWallets();
     QMap<QString, QString> getListWallets();
     QString getNetworkStateCommand(const QString &net);

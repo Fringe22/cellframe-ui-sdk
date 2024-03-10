@@ -179,11 +179,73 @@ QString DapCommandList::getListOrders(const QString &net)
 }
 
 /// Ledger information
-QString DapCommandList::getListTokens(const QString &net)
+QString DapCommandList::getListTokensCommand(const QString &net)
 {
     auto command = QString("%1 ledger list coins -net %2").arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
+}
+
+QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QString &net)
+{
+    QString respond = getListTokensCommand(net);
+
+    QMap<QString, LadgerSpace::TokensData> result;
+
+    auto tokensInfo = respond.split("-->");
+
+
+//    auto getValue = [] (LadgerSpace::TokensData& data, QString& str)
+//    {
+//        auto tmpList = str.split(":");
+//        if(tmpList.size() != 2)
+//        {
+//            return;
+//        }
+
+//        QString head = tmpList[0].trimmed();
+//        if(!data.respontStruct.contains(head))
+//        {
+//            return;
+//        }
+//        data.respontStruct[head] = tmpList[1].trimmed();
+//    };
+
+//    auto getValueStatus = [](LadgerSpace::StatusToken& status) ->bool
+//    {
+
+//    };
+
+    for(auto& tokenStr: tokensInfo)
+    {
+        auto tokenDetailInfoList = tokenStr.split('\n');
+        LadgerSpace::TokensData tokenData;
+        for( int i = 0; i < tokenDetailInfoList.size(); i++)
+        {
+            if(tokenDetailInfoList[i].contains("line"))
+            {
+                LadgerSpace::StatusToken status;
+                i++;
+                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
+                i++;
+                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
+                i++;
+                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
+                if(status.hash.isEmpty() || status.signType.isEmpty() || status.bytes.isEmpty())
+                {
+                    qWarning() << "there are problems with status parsing";
+                }
+                tokenData.statusList.append(std::move(status));
+            }
+            Dap::getValue<LadgerSpace::TokensData>(tokenData, tokenDetailInfoList[i]);
+        }
+        if(!tokenData.tokenName.isEmpty())
+        {
+            result.insert(tokenData.tokenName,tokenData);
+        }
+    }
+
+    return result;
 }
 
 /// Get request list of wallets
