@@ -194,28 +194,6 @@ QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QStri
 
     auto tokensInfo = respond.split("-->");
 
-
-//    auto getValue = [] (LadgerSpace::TokensData& data, QString& str)
-//    {
-//        auto tmpList = str.split(":");
-//        if(tmpList.size() != 2)
-//        {
-//            return;
-//        }
-
-//        QString head = tmpList[0].trimmed();
-//        if(!data.respontStruct.contains(head))
-//        {
-//            return;
-//        }
-//        data.respontStruct[head] = tmpList[1].trimmed();
-//    };
-
-//    auto getValueStatus = [](LadgerSpace::StatusToken& status) ->bool
-//    {
-
-//    };
-
     for(auto& tokenStr: tokensInfo)
     {
         auto tokenDetailInfoList = tokenStr.split('\n');
@@ -348,62 +326,42 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net)
         return result;
     }
 
+    auto getValue = [](const QString& str) ->QString
+    {
+        auto value = str.trimmed().split(": ");
+        if(value.size() != 2)
+        {
+            qWarning() << "The data output format has changed";
+            return QString();
+        }
+        return value[1].trimmed();
+    };
     auto list = respond.split('\n');
     for(auto& str: list)
     {
         if(str.contains("net:"))
         {
-            auto tmpNet = str.trimmed().split(": ");
-            if(tmpNet.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.network = tmpNet[1].trimmed();
+            result.network = getValue(str);
         }
         else if(str.contains("current_addr:"))
         {
-            auto tmpCurrentAddr = str.trimmed().split(": ");
-            if(tmpCurrentAddr.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.currentAddress = tmpCurrentAddr[1].trimmed();
+            result.currentAddress = getValue(str);
         }
         else if(str.contains("active:"))
         {
-            auto tmpActive = str.trimmed().split(": ");
-            if(tmpActive.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.activeLinks = tmpActive[1].trimmed();
+            result.activeLinks = getValue(str);
         }
         else if(str.contains("total:"))
         {
-            auto tmpTotal = str.trimmed().split(": ");
-            if(tmpTotal.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.totalLinks = tmpTotal[1].trimmed();
+            result.totalLinks = getValue(str);
         }
         else if(str.contains("current:"))
         {
-            auto tmpCurrent = str.trimmed().split(": ");
-            if(tmpCurrent.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.currantState = tmpCurrent[1].trimmed();
+            result.currantState = getValue(str);
         }
         else if(str.contains("target:"))
         {
-            auto tmpTarget = str.trimmed().split(": ");
-            if(tmpTarget.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.targetState = tmpTarget[1].trimmed();
+            result.targetState = getValue(str);
         }
     }
 
@@ -449,63 +407,43 @@ DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net,
 
     DapWalletSpace::BalanceType token;
 
+    auto getValue = [](const QString& str) ->QString
+    {
+        auto value = str.trimmed().split(": ");
+        if(value.size() != 2)
+        {
+            qWarning() << "The data output format has changed";
+            return QString();
+        }
+        return value[1].trimmed();
+    };
     for(auto& str: list)
     {
         if(str.contains("wallet:"))
         {
-            auto tmpWalet = str.trimmed().split(": ");
-            if(tmpWalet.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.walletName = tmpWalet[1].trimmed();
+            result.walletName = getValue(str);
         }
         else if(str.contains("addr:"))
         {
-            auto tmpAddr = str.trimmed().split(": ");
-            if(tmpAddr.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.address = tmpAddr[1].trimmed();
+            result.address = getValue(str);
         }
         else if(str.contains("network:"))
         {
-            auto tmpNet = str.trimmed().split(": ");
-            if(tmpNet.size() != 2)
-            {
-                qWarning() << "The data output format has changed";
-            }
-            result.networkName = tmpNet[1].trimmed();
+            result.networkName = getValue(str);
         }
         else
         {
             if(str.contains("coins:"))
             {
-                auto tmpCoins = str.trimmed().split(": ");
-                if(tmpCoins.size() != 2)
-                {
-                    qWarning() << "The data output format has changed";
-                }
-                token.coins = tmpCoins[1].trimmed();
+                token.coins = getValue(str);
             }
             else if(str.contains("datoshi:"))
             {
-                auto tmpDatoshi = str.trimmed().split(": ");
-                if(tmpDatoshi.size() != 2)
-                {
-                    qWarning() << "The data output format has changed";
-                }
-                token.datoshi = tmpDatoshi[1].trimmed();
+                token.datoshi = getValue(str);
             }
             else if(str.contains("token:"))
             {
-                auto tmpToken = str.trimmed().split(": ");
-                if(tmpToken.size() != 2)
-                {
-                    qWarning() << "The data output format has changed";
-                }
-                token.token = tmpToken[1].trimmed();
+                token.token = getValue(str);
             }
 
             if(!token.token.isEmpty() && !token.coins.isEmpty() && !token.datoshi.isEmpty())
