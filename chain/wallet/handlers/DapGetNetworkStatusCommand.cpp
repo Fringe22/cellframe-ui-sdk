@@ -28,7 +28,6 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    qDebug() << "[KTT]" << "respondToClient()";
     QStringList params = args.toStringList();
 
     auto result = cmdList->getNetworkState(params.first());

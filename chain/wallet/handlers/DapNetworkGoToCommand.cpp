@@ -24,38 +24,52 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QVariant v_result = cmdList->networkGoTo(args);
+    QString result = cmdList->networkGoTo(args);
 
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        // if json
-        qWarning() << "NEED JSON PARSING";
-        //TODO
+    auto list = result.split('\n');
 
+    auto getValue = [](const QString& str) ->QString
+    {
+        auto value = str.trimmed().split(": ");
+        if(value.size() != 2)
+        {
+            qWarning() << "The data output format has changed";
+            return QString();
+        }
+        return value[1].trimmed();
+    };
+
+    QString network, current, start;
+
+    for(auto& str: list)
+    {
+        if(str.contains("net:"))
+        {
+            network = getValue(str);
+        }
+        else if(str.contains("current:"))
+        {
+            current = getValue(str);
+        }
+        else if(str.contains("start:"))
+        {
+            start = getValue(str);
+        }
+    }
+
+    if(network.isEmpty() || current.isEmpty() || start.isEmpty())
+    {
         QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, {}}});
         return resultDoc.toJson();
     }
-    else
-    {
-        // if string
-        QString result = v_result.toString();
 
-        QRegularExpression rx(R"***(Network "(\S+)" go from state (\S+) to (\S+))***");
-        QRegularExpressionMatch match = rx.match(result);
-        if (!match.hasMatch()) {
-            QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, {}}});
-            return resultDoc.toJson();
-        }
-        else
-        {
-            QJsonObject resultObj{
-                {NETWORK_NAME, match.captured(1)},
-                {STATE       , match.captured(2)},
-                {TARGET_STATE, match.captured(3)}
-            };
-            QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
-            return resultDoc.toJson();
-        }
-    }
+    QJsonObject resultObj{
+        {NETWORK_NAME, network},
+        {STATE       , current},
+        {TARGET_STATE, start}
+    };
+    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+    return resultDoc.toJson();
 }
 
 void DapNetworkGoToCommand::replyFromService()
