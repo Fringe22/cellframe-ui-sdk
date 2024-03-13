@@ -85,6 +85,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         bool isServicePay = dataTransaction.contains(typeHistoryData::SOME_SERVICE_PAY);
                         bool isReward = dataTransaction.contains(typeHistoryData::REWARD);
                         bool isRewardFee = dataTransaction.contains(typeHistoryData::FEE_REWARD);
+                        bool isXChange = dataTransaction.contains(typeHistoryData::XCHANGE);
 
 
                         if(isReward)
@@ -172,6 +173,25 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert(DIRECTION_KEY, dataTransaction[typeHistoryData::BASE].direction);
                             txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::BASE].token);
                         }
+
+                        if(!isBase && isXChange)
+                        {
+                            txHeader.insert(STATUS_KEY, getStatus(dataTransaction[typeHistoryData::XCHANGE].status));
+                            txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::XCHANGE].value);
+                            txHeader.insert(ADDRESS_KEY, "SRV_XCHANGE");
+                            txHeader.insert(DIRECTION_KEY, dataTransaction[typeHistoryData::XCHANGE].direction);
+                            txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::XCHANGE].token);
+                        }
+
+                        if(isBase && isXChange)
+                        {
+                            txHeader.insert(XCHANGE_VALUE_KEY, dataTransaction[typeHistoryData::XCHANGE].value);
+                            txHeader.insert(XCHANGE_TOKEN_KEY, dataTransaction[typeHistoryData::XCHANGE].token);
+                            txHeader.insert(XCHANGE_DIRECTION_KEY, dataTransaction[typeHistoryData::XCHANGE].direction);
+                            txHeader.insert(STATUS_KEY, "Exchange");
+                        }
+
+
 
                         dataTransaction.clear();
 
@@ -368,6 +388,13 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                                     dataTransaction.insert(typeHistoryData::VALIDATOR, data);
                                 }
                             }
+                            else if(data.address == SRV_XCHANGE)
+                            {
+                                if(!dataTransaction.contains(typeHistoryData::VALIDATOR))
+                                {
+                                    dataTransaction.insert(typeHistoryData::XCHANGE, data);
+                                }
+                            }
                             else if (data.address == TYPE_M_TRANSACTION)
                             {
                                 if(!dataTransaction.contains(typeHistoryData::STATE_LOCK))
@@ -547,6 +574,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                         auto& item = typesInfo[MemoolTypes::SECTION_SRV_XCHANGE][0];
                         txHeader.insert(VALUE_KEY, item.coins);
                         txHeader.insert(TOKEN_KEY, item.token);
+                        txHeader.insert(DIRECTION_KEY, !direction ? "from" : "to");
                     }
                 }
 
