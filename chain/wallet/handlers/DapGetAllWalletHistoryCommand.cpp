@@ -191,8 +191,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             txHeader.insert(STATUS_KEY, "Exchange");
                         }
 
-
-
                         dataTransaction.clear();
 
                         if(txHeader.contains(TX_HASH_KEY) && !txHeader[TX_HASH_KEY].toString().isEmpty())
@@ -390,7 +388,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                             }
                             else if(data.address == SRV_XCHANGE)
                             {
-                                if(!dataTransaction.contains(typeHistoryData::VALIDATOR))
+                                if(!dataTransaction.contains(typeHistoryData::XCHANGE))
                                 {
                                     dataTransaction.insert(typeHistoryData::XCHANGE, data);
                                 }
