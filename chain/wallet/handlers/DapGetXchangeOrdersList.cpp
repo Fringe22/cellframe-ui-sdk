@@ -24,17 +24,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     {
         QJsonArray arrOrders;
 
-        // get xchange orders list
-        QVariant v_result = cmdList->getXchangeOrdersList(net);
-
-        // if json :
-        if(v_result.type() == QMetaType::QJsonDocument) {
-            qWarning() << "NEED JSON PARSING";
-            break;
-        }
-
         // if string :
-        QString result = v_result.toString();
+        QString result = cmdList->getXchangeOrdersList(net);
         if(!result.contains("No orders found"))
         {
             result.remove("\r");
