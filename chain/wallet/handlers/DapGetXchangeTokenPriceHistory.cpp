@@ -22,16 +22,35 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     {
         QStringList orderList = result.split("\n");
         QString time = "";
+        QString hash = "";
+
+        struct Info
+        {
+            QString rate = "";
+            QString time = "";
+        };
+
+        QMap<QString, Info> resultArray;
+
         for(QString& str: orderList)
         {
             str = str.trimmed();
             if(str.isEmpty())
             {
+                hash.clear();
                 continue;
             }
 
             if(str.contains("Hash"))
             {
+                auto list = str.split(": ");
+                if(list.size() != 2)
+                {
+                    qWarning() << "The output of the node has changed";
+                    continue;
+                }
+                hash = list[1];
+
                 continue;
             }
 
@@ -51,31 +70,59 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                     continue;
                 }
 
+                Info item;
+
                 if(!isContrary)
                 {
+
                     QDateTime date = QDateTime::fromString(time);
                     qint64 dateToSecs = date.toMSecsSinceEpoch();
-                    QJsonObject rateObject;
-                    rateObject.insert("rate", matchRate.captured(5));
-                    rateObject.insert("time", QString::number(dateToSecs));
-                    arrHistory.append(std::move(rateObject));
 
+                    item.rate = matchRate.captured(5);
+                    item.time = QString::number(dateToSecs);
+                    if(hash.isEmpty())
+                    {
+                        qWarning() << "Hash is not defined.";
+                        continue;
+                    }
+                    resultArray.insert(hash, item);
                 }
                 else
                 {
                     QDateTime date = QDateTime::fromString(time);
                     qint64 dateToSecs = date.toMSecsSinceEpoch();
-                    QJsonObject rateObject;
                     Dap::Coin oneVal = QString("1.0");
                     Dap::Coin priceVal = matchRate.captured(5);
                     QString result = (oneVal/priceVal).toCoinsString();
-                    rateObject.insert("rate", result);
-                    rateObject.insert("time", QString::number(dateToSecs));
-                    arrHistory.append(std::move(rateObject));
 
+                    item.rate = result;
+                    item.time = QString::number(dateToSecs);
+                    if(hash.isEmpty())
+                    {
+                        qWarning() << "Hash is not defined.";
+                        continue;
+                    }
+                    resultArray.insert(hash, item);
+                }
+            }
+            auto matchReturn = REG_RETURN.match(str);
+            if(matchReturn.hasMatch())
+            {
+                auto list = matchReturn.capturedTexts();
+                if(resultArray.contains(matchReturn.captured(2)))
+                {
+                    resultArray.remove(matchReturn.captured(2));
                 }
             }
         }
+        for(const auto& item: resultArray)
+        {
+            QJsonObject rateObject;
+            rateObject.insert("rate", item.rate);
+            rateObject.insert("time", item.time);
+            arrHistory.append(std::move(rateObject));
+        }
+
     };
 
     // get rate history
