@@ -25,7 +25,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         QJsonArray arrOrders;
 
         // if string :
-        QString result = cmdList->getXchangeOrdersList(net);
+        QString result = cmdList->getXchangeOrdersList(net).toString();
         if(!result.contains("No orders found"))
         {
             result.remove("\r");

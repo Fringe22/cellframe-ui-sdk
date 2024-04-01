@@ -12,7 +12,7 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QString version = cmdList->getVersion();
+    QString version = cmdList->getVersion().toString();
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);
@@ -228,7 +228,7 @@ void DapDictionaryCommand::updateMempoolTokens()
 void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
-    QString resultRequest = cmdList->getListChains();
+    QString resultRequest = cmdList->getListChains().toString();
 
     resultRequest = resultRequest.remove("Networks:\n\t");
     resultRequest = resultRequest.remove(":");

@@ -85,7 +85,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     }
     else if(params.first() == "version node")
     {
-        QString result = cmdList->getVersion();
+        QString result = cmdList->getVersion().toString();
         if(result.isEmpty())
         {
             resultObj.insert(MESSAGE,QJsonValue("Error. " + result));

@@ -109,6 +109,12 @@ namespace Dap {
         }
         *(data.respontStruct[head]) = tmpList[1].trimmed();
     }
+
+    enum RequestType
+    {
+        CLI = 0,
+        JSON
+    };
 }
 
 
@@ -119,48 +125,56 @@ public:
     DapCommandList(QObject *parent=nullptr);
 
     QStringList getListNetworks();
-    QString addWallet(const QVariant &args);
-    QString createPassForWallet(const QVariant &args);
-    QString getFeeComand(const QString &net);
+    QVariant addWallet(const QVariant &args);
+    QVariant createPassForWallet(const QVariant &args);
+    QVariant getFeeComand(const QString &net);
     NetworkSpace::FeeInfoStruct getFee(const QString &net);
-    QString getListOrders(const QString &net);
-    QString getListTokensCommand(const QString &net);
+    QVariant getListOrders(const QString &net);
+    QVariant getListTokensCommand(const QString &net);
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
-    QString getRequestListWallets();
+    QVariant getRequestListWallets();
     QMap<QString, QString> getListWallets();
-    QString getNetworkStateCommand(const QString &net);
+    QVariant getNetworkStateCommand(const QString &net);
     NetworkSpace::NetworkStatus getNetworkState(const QString &net);
-    QString getWalletInfoCommand(const QString &net, const QString &wallet);
+    QVariant getWalletInfoCommand(const QString &net, const QString &wallet);
     DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &wallet);
-    QString getTXHistory(const QString &net, const QString &wallet);
-    QString createTransaction(const QVariant &args);
-    QString getXchangeOrdersList(const QString &net);
-    QString getXchangeTokenPairsList(const QString &net);
-    QString getXchangeAverage(const QVariant &args);
-    QString getXchangeHistory(const QVariant &args);
-    QString getXchangeList(const QVariant &args);
-    QString mempoolProcess(const QVariant &args);
-    QString networkGoTo(const QVariant &args);
-    QString networkSingleSync(const QString &net);
-    QString removeChainsOrGdb(const QVariant &args);
-    QString runCmd(const QVariant &args);
-    QString tokenDecl(const QVariant &args);
-    QString tokenEmission(const QVariant &args);
-    QString getVersion();
-    QString walletActivateOrDeactivate(const QVariant &args);
-    QString xchangeOrderCreate(const QVariant &args);
-    QString xchangeOrderPurchase(const QVariant &args);
-    QString xchangeOrderRemove(const QVariant &args);
-    QString getListMempool(const QString &net);
-    QString getWalletAddress(const QString &net, const QString &wallet);
-    QString createVPNOrder(const QVariant &args);
-    QString createStakeOrder(const QVariant &args);
-    QString getListChains();
+    QVariant getTXHistory(const QString &net, const QString &wallet);
+    QVariant createTransaction(const QVariant &args);
+    QVariant getXchangeOrdersList(const QString &net);
+    QVariant getXchangeTokenPairsList(const QString &net);
+    QVariant getXchangeAverage(const QVariant &args);
+    QVariant getXchangeHistory(const QVariant &args);
+    QVariant getXchangeList(const QVariant &args);
+    QVariant mempoolProcess(const QVariant &args);
+    QVariant networkGoTo(const QVariant &args);
+    QVariant networkSingleSync(const QString &net);
+    QVariant removeChainsOrGdb(const QVariant &args);
+    QVariant runCmd(const QVariant &args);
+    QVariant tokenDecl(const QVariant &args);
+    QVariant tokenEmission(const QVariant &args);
+    QVariant getVersion();
+    QVariant walletActivateOrDeactivate(const QVariant &args);
+    QVariant xchangeOrderCreate(const QVariant &args);
+    QVariant xchangeOrderPurchase(const QVariant &args);
+    QVariant xchangeOrderRemove(const QVariant &args);
+    QVariant getListMempool(const QString &net);
+    QVariant getWalletAddress(const QString &net, const QString &wallet);
+    QVariant createVPNOrder(const QVariant &args);
+    QVariant createStakeOrder(const QVariant &args);
+    QVariant getListChains();
 
     void restartNode();
 
 private:
-    QString requestToNode(QString cmd);
+    QString convertCliToJson(const QString &cmd);
+    QVariant wrapJsonError(const QString& msg);
+    QVariant requestToNodeJSON(const QString& cmd);
+    QVariant requestToNodeCLI(const QString& cmd);
+    QVariant requestToNode(const QString& cmd, Dap::RequestType type = Dap::RequestType::CLI);
+
+private:
+    QString m_socketPath = "";
+    uint16_t m_socketPort;
 };
 
 #endif // DAPCOMMANDLIST_H

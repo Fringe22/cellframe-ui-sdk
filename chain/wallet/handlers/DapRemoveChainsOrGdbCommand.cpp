@@ -17,7 +17,7 @@ DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServic
 QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QString result = cmdList->removeChainsOrGdb(args);
+    QString result = cmdList->removeChainsOrGdb(args).toString();
 
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, result}});
     return resultDoc.toJson();

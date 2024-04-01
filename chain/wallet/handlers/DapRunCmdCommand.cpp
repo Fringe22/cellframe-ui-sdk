@@ -22,7 +22,7 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
 
-    QVariant v_result = cmdList->runCmd(args);
+    QVariant v_result = cmdList->runCmd(args).toString();
 
     // if json :
     if(v_result.type() == QMetaType::QJsonDocument) {

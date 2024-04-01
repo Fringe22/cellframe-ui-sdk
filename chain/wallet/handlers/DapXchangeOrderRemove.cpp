@@ -16,7 +16,7 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
     QJsonObject resultObj;
 
     // if string
-    QString result = cmdList->xchangeOrderRemove(args);
+    QString result = cmdList->xchangeOrderRemove(args).toString();
     if(result.contains("successfully removed"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

@@ -126,14 +126,14 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     };
 
     // get rate history
-    QString result = cmdList->getXchangeHistory(args);
+    QString result = cmdList->getXchangeHistory(args).toString();
     if(!result.isEmpty())
     {
         updateHistoryList(result);
     }
     QStringList pairCont = {params[0], params[2], params[1]};
 
-    result = cmdList->getXchangeHistory(QVariant(pairCont));
+    result = cmdList->getXchangeHistory(QVariant(pairCont)).toString();
     if(!result.isEmpty())
     {
         updateHistoryList(result, true);

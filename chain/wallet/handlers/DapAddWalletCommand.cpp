@@ -30,7 +30,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
 
     // if string
-    QString resultStr = cmdList->addWallet(args);
+    QString resultStr = cmdList->addWallet(args).toString();
     if(resultStr.contains("successfully created"))
     {
         QString walletName = args.toStringList().first();

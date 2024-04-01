@@ -26,7 +26,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     for(const QString &net : listNetworks)
     {
-        QString result = cmdList->getListOrders(net);
+        QString result = cmdList->getListOrders(net).toString();
         QJsonArray arrOrders;
         QStringList resultSplit = result.split("== Order");
 

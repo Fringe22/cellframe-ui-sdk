@@ -24,9 +24,9 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 
     for(const auto& net: cmdList->getListNetworks())
     {
-        QString walletAddress = cmdList->getWalletAddress(net, params[0]);
+        QString walletAddress = cmdList->getWalletAddress(net, params[0]).toString();
 
-        QString result = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress);
+        QString result = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress).toString();
 
         auto list = result.split('\n');
 

@@ -37,7 +37,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         {
             auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
-            QString result = cmdList->getTXHistory(net, walletName);
+            QString result = cmdList->getTXHistory(net, walletName).toString();
 
             tempResult.append(result);
 
@@ -455,7 +455,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             if(walletAddr.isEmpty()) continue;
 
             // GET MEMPOOL
-            QString mempoolStr = cmdList->getListMempool(net);
+            QString mempoolStr = cmdList->getListMempool(net).toString();
             //QString
             QStringList stringsMempool = mempoolStr.split("\n");
 

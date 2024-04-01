@@ -24,7 +24,7 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QString result = cmdList->networkGoTo(args);
+    QString result = cmdList->networkGoTo(args).toString();
 
     auto list = result.split('\n');
 
