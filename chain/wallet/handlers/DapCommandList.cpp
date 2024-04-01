@@ -28,28 +28,14 @@ QStringList DapCommandList::getListNetworks()
 {
     auto command = QString("%1 net list").arg(CLI_PATH);
 
+    auto value = getJsonRedsult(requestToNode(command, Dap::RequestType::JSON), "net list");
+    auto networksObject = value.toArray()[0].toObject();
+    auto networksArray = networksObject["networks"].toArray();
     QStringList listNetworks;
-    QString result = requestToNode(command).toString();
-
-    if (!result.contains("Socket connection err") &&
-        result.contains("networks:"))
+    for(const auto& item: networksArray)
     {
-        auto list = result.split('\n');
-        for(int i = 0; i < list.size(); i++)
-        {
-            if(list[i].contains("networks:"))
-            {
-                auto nets = list[i+1].split(',');
-                for(auto net: nets)
-                {
-                    listNetworks.append(net.trimmed());
-                }
-            }
-        }
+        listNetworks.append(item.toString());
     }
-    else
-        qWarning() << "Net list ERROR! Result:" << result;
-
     return listNetworks;
 }
 
@@ -252,53 +238,60 @@ QVariant DapCommandList::getRequestListWallets() {
 /// Get list of wallets
 QMap<QString, QString> DapCommandList::getListWallets()
 {
-    QString request = getRequestListWallets().toString();
-
-    auto list = request.split('\n');
-    auto regularWallet = QRegularExpression(R"(Wallet: (\S+).dwallet)");
-    auto regularStatus = QRegularExpression(R"(status: (.+))");
-    QString walletName;
+    QString command = QString("%1 wallet list").arg(CLI_PATH);
     QMap<QString, QString> result;
-    for(auto& str: list)
+    auto request = getJsonRedsult(requestToNode(command,Dap::RequestType::JSON), "wallet list");
+    if(!request.isArray())
     {
-        str = str.trimmed();
-        if(str.isEmpty())
-        {
-            continue;
-        }
-
-        auto matchWalletName = regularWallet.match(str);
-        if(matchWalletName.hasMatch())
-        {
-            walletName = matchWalletName.captured(1);
-            continue;
-        }
-        if(!walletName.isEmpty())
-        {
-            auto matchStatus = regularStatus.match(str);
-            if(matchStatus.hasMatch())
-            {
-                QString status = matchStatus.captured(1);
-                if(status == "protected-incative")
-                {
-                    status = "non-Active";
-                }
-                else if(status == "protected-active")
-                {
-                    status = "Active";
-                }
-                else if(status == "unprotected")
-                {
-                    status = "";
-                }
-                else
-                {
-                    continue;
-                }
-                result.insert(walletName, status);
-            }
-        }
+        qWarning() << "The result is not a list.";
+        return result;
     }
+
+    auto wallets = request[0].toArray();
+    for(const auto& item: wallets)
+    {
+        auto walletObject = item.toObject();
+
+        if(!walletObject.contains("Wallet"))
+        {
+            continue;
+        }
+        QString tmpName = walletObject["Wallet"].toString();
+        auto tmpList = tmpName.split(".");
+        if(tmpList.size() != 2)
+        {
+            continue;
+        }
+        if(tmpList[1] != "dwallet")
+        {
+            continue;
+        }
+        QString walletName = tmpList[0];
+        if(!walletObject.contains("status"))
+        {
+            qWarning() << "The result is not a list.";
+            continue;
+        }
+        QString status = walletObject["status"].toString();
+        if(status == "protected-incative")
+        {
+            status = "non-Active";
+        }
+        else if(status == "protected-active")
+        {
+            status = "Active";
+        }
+        else if(status == "unprotected")
+        {
+            status = "";
+        }
+        else
+        {
+            continue;
+        }
+        result.insert(walletName, status);
+    }
+
     return result;
 }
 
@@ -929,7 +922,7 @@ QVariant DapCommandList::requestToNodeJSON(const QString &cmd)
 {
 
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
-    QString jsonRequest = (cmd);
+    QString jsonRequest = convertCliToJson(cmd);
 
     if(jsonRequest.isEmpty()) return wrapJsonError("command is empty");
 
@@ -1056,4 +1049,22 @@ QVariant DapCommandList::requestToNodeCLI(const QString& cmd)
 QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type)
 {
     return type == Dap::RequestType::CLI ? requestToNodeCLI(cmd) : requestToNodeJSON(cmd);
+}
+
+QJsonValue DapCommandList::getJsonRedsult(const QVariant& resultVar, const QString& command)
+{
+
+    QJsonDocument resultDocument = resultVar.toJsonDocument();
+    if(resultDocument.isNull())
+    {
+        qWarning() << "Couldn't get JsonDocument (" << command << ")";
+        return {};
+    }
+    QJsonObject resultObject = resultDocument.object();
+    if(!resultObject.contains(Dap::REZULT_TEXT_JSON))
+    {
+        qWarning() << "Couldn't get result (" << command << ")";
+        return {};
+    }
+    return resultObject[Dap::REZULT_TEXT_JSON];
 }

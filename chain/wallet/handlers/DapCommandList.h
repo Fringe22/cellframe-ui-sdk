@@ -115,9 +115,9 @@ namespace Dap {
         CLI = 0,
         JSON
     };
+
+    const QString REZULT_TEXT_JSON = "result";
 }
-
-
 
 class DapCommandList:public QObject
 {
@@ -163,6 +163,8 @@ public:
     QVariant createStakeOrder(const QVariant &args);
     QVariant getListChains();
 
+    QJsonValue getJsonRedsult(const QVariant& resultVar, const QString &command);
+
     void restartNode();
 
 private:
@@ -175,6 +177,8 @@ private:
 private:
     QString m_socketPath = "";
     uint16_t m_socketPort;
+
+
 };
 
 #endif // DAPCOMMANDLIST_H
