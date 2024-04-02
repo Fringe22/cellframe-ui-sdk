@@ -978,7 +978,7 @@ QVariant DapCommandList::requestToNodeJSON(const QString &cmd)
     serverAddress.sin_port = htons(m_socketPort);
     serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
     // connect
-    if (connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
+    if (::connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
         qWarning() << "Winsock can't connect";
         closesocket(clientSocket);
         WSACleanup();
