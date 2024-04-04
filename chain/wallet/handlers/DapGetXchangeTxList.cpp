@@ -28,17 +28,42 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 
         QString result = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress);
 
-        QRegularExpression rx(R"(Hash: (.+)\n  Status: (\S+),  (\S+))", QRegularExpression::MultilineOption);
-        QRegularExpressionMatchIterator itr = rx.globalMatch(result);
-        while (itr.hasNext())
-        {
-            QRegularExpressionMatch match = itr.next();
+        auto list = result.split('\n');
 
-            QJsonObject orderObj;
-            orderObj.insert("hash", match.captured(1));
-            orderObj.insert("status", match.captured(2));
-            orderObj.insert("type", match.captured(3));
-            resultArray.append(orderObj);
+        QString hash, status, type;
+
+        for(QString& str: list)
+        {
+            //str = str.trimmed();
+            if(str.contains("Hash:"))
+            {
+                auto tmpList = str.split(":");
+
+                hash = tmpList[1].trimmed();
+            }
+            else if(str.contains("Status:"))
+            {
+                if(hash.isEmpty())
+                {
+                    qWarning() << "The hash is empty, apparently there have been some changes in the output of the node.";
+                    continue;
+                }
+                auto tmpList = str.split(",");
+                auto statusList = tmpList[0].split(":");
+                QJsonObject orderObj;
+                orderObj.insert("hash", hash);
+                orderObj.insert("status", statusList[1].trimmed());
+
+                auto typeList = tmpList[1].trimmed().split(" ");
+
+                orderObj.insert("type", typeList[0].trimmed());
+                resultArray.append(orderObj);
+                hash.clear();
+            }
+            else if(str.trimmed().isEmpty())
+            {
+                hash.clear();
+            }
         }
     }
 
@@ -46,8 +71,20 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     resultObject.insert("walletName", params[0]);
     resultObject.insert("orderList", std::move(resultArray));
 
-    QJsonDocument docResult;
-    docResult.setObject(std::move(resultObject));
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
+    return resultDoc.toJson();
+}
 
-    return docResult.toJson();
+void DapGetXchangeTxList::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    QJsonDocument resultDoc(resultObj);
+
+    emit serviceResponded(resultDoc.toJson());
 }

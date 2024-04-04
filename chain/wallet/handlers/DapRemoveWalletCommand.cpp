@@ -64,7 +64,10 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
         resultObj.insert(SUCCESS,QJsonValue(false));
         resultObj.insert(MESSAGE,QJsonValue("0"));
 
-        return resultObj;
+        //return resultObj;
+
+        QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+        return resultDoc.toJson();
     }
     QStringList files = directory.entryList(QDir::Files);
 
@@ -92,7 +95,6 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
         }
     }
 
-    // return result
     auto result = QString("%1/%2").arg(success).arg(filesForRemove.count());
     resultObj.insert(MESSAGE,QJsonValue(result));
 
@@ -102,7 +104,19 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
         resultObj.insert(SUCCESS,QJsonValue(true));
     }
 
-    return resultObj;
+    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+    return resultDoc.toJson();
 }
 
+void DapRemoveWalletCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
+}
 

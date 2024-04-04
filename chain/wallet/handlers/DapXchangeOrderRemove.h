@@ -13,7 +13,7 @@ public:
     static const QString SUCCESS;
     static const QString MESSAGE;
 
-    DapXchangeOrderRemove(const QString &asServicename, QObject *parent = nullptr);
+    DapXchangeOrderRemove(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.
@@ -21,6 +21,10 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+    /// Reply from service.
+    /// @details Performed on the service side.
+    /// @return Service reply.
+    void replyFromService() override;
 };
 
 #endif // DAPXCHANGEORDERREMOVE_H

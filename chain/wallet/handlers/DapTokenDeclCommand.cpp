@@ -21,25 +21,43 @@ QVariant DapTokenDeclCommand::respondToClient(const QVariant &args)
 
     QVariant v_result = cmdList->tokenDecl(args);
 
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return resultObj;
-    }
-
-    // if string :
-    QString result = v_result.toString();
-
-    if(result.contains("is placed in datum pool"))
+    if(v_result.type() == QMetaType::QJsonDocument)
     {
-        resultObj.insert(SUCCESS,QJsonValue(true));
-        resultObj.insert(MESSAGE,QJsonValue("Placed to mempool"));
+        // if json
+        qWarning() << "NEED JSON PARSING";
+        //TODO
     }
     else
     {
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(result));
+        // if string
+        QString result = v_result.toString();
+
+        if(result.contains("is placed in datum pool"))
+        {
+            resultObj.insert(SUCCESS,QJsonValue(true));
+            resultObj.insert(MESSAGE,QJsonValue("Placed to mempool"));
+        }
+        else
+        {
+            resultObj.insert(SUCCESS,QJsonValue(false));
+            resultObj.insert(MESSAGE,QJsonValue(result));
+        }
     }
 
-    return resultObj;
+    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+    return resultDoc.toJson();
+
 }
+
+void DapTokenDeclCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
+}
+

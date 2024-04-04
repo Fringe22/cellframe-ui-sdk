@@ -23,7 +23,10 @@ QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
     QJsonArray historyExecutedCmd;
 
     if(!m_File->open(QIODevice::ReadOnly | QIODevice::Text))
-        return historyExecutedCmd;
+    {
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
+        return resultDoc.toJson();
+    }
 
     while (!m_File->atEnd())
     {
@@ -31,5 +34,18 @@ QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
     }
     m_File->close();
 
-    return historyExecutedCmd;
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
+    return resultDoc.toJson();
+}
+
+void DapGetHistoryExecutedCmdCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonArray resultArray = replyObj[RESULT_KEY].toArray();
+
+    emit serviceResponded(resultArray);
 }

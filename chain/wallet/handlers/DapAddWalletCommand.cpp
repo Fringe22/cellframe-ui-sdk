@@ -28,9 +28,10 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
-    QString result = cmdList->addWallet(args);
 
-    if(result.contains("successfully created"))
+    // if string
+    QString resultStr = cmdList->addWallet(args);
+    if(resultStr.contains("successfully created"))
     {
         QString walletName = args.toStringList().first();
 
@@ -41,7 +42,22 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     else
     {
         resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(result));
+        resultObj.insert(MESSAGE,QJsonValue(resultStr));
     }
-    return resultObj;
+
+
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    return resultDoc.toJson();
+}
+
+void DapAddWalletCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }

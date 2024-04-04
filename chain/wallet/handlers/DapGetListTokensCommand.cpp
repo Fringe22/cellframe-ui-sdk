@@ -35,35 +35,9 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 //        qDebug()<<net;
         QJsonArray arrTokens;
 
-        QVariant v_result = cmdList->getListTokens(net);
+        auto result = cmdList->getListTokens(net);
 
-        // if json :
-        if(v_result.type() == QMetaType::QJsonDocument) {
-            qWarning() << "NEED JSON PARSING";
-            break;
-        }
-
-        // if string :
-        QString result = v_result.toString();
-        tempResult.append(result);
-
-        QRegularExpression rx(R"(^-->[aA-zZ\t\n\0-9\:]*___)", QRegularExpression::MultilineOption);
-        QRegularExpressionMatchIterator itr = rx.globalMatch(result);
-        while (itr.hasNext())
-        {
-            QJsonObject tokenObject;
-
-            QRegularExpressionMatch match = itr.next();
-
-            QString data = match.captured(0);
-
-            QRegularExpression regex(R"(^-->Token name \'(.+)\'\, type (.+)\, flags: (.+)\n\tSupply \(current\/total\) (.+)\n\tDecimals: (.+)\n\tAuth signs \(valid\/total\) (.+))");
-            QRegularExpressionMatch matchData = regex.match(data);
-
-            QRegularExpression regexEmissions("\tTotal emissions (.+)");
-            QRegularExpressionMatch matchEmissions = regexEmissions.match(data);
-
-            /*
+        /*
              * 1 - token name
              * 2 - type
              * 3 - flags
@@ -72,69 +46,37 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
              * 6 - auth signs
              */
 
-            tokenObject.insert("name", matchData.captured(1));
-            tokenObject.insert("type", matchData.captured(2));
-            tokenObject.insert("flags", matchData.captured(3));
+        for(const auto& item: result)
+        {
+            QJsonObject tokenObject;
+            tokenObject.insert("name", item.tokenName);
+            tokenObject.insert("type", item.type);
+            tokenObject.insert("flags", item.flags);
 
-            QStringList supply = matchData.captured(4).split("/");
-            tokenObject.insert("current_supply", supply[0]);
+            tokenObject.insert("current_supply", item.supplyCurrent);
+            tokenObject.insert("total_supply", item.supplyTotal);
+            tokenObject.insert("decimals", item.decimals);
+            tokenObject.insert("auth_signs", item.authValid);
 
-#ifdef Q_OS_WINDOWS
-                supply[1] = supply[1].remove("\r");
-#endif
-            tokenObject.insert("total_supply", supply[1]);
-            tokenObject.insert("decimals", matchData.captured(5));
-            tokenObject.insert("auth_signs", matchData.captured(6));
-
-            tokenObject.insert("total_emissions", matchEmissions.captured(1));
-
-
-            // tsd parse
-            QRegularExpression regexTSD(R"(TSD and Signs:[aA-zZ\t\n\0-9\:]*\nsignatures:)");
-            QRegularExpressionMatch matchTSD = regexTSD.match(data);
-
-            QRegularExpression regexTikerFrom("ticker_token_from: (.+)");
-            QRegularExpressionMatch matchTikerFrom = regexTikerFrom.match(matchTSD.captured(0));
-
-            QRegularExpression regexRate("emission_rate: (.+)");
-            QRegularExpressionMatch matchRate = regexRate.match(matchTSD.captured(0));
-
+            tokenObject.insert("total_emissions", item.totalEmission);
             QJsonObject tsdObj;
 
-            tsdObj.insert("tsd_ticker_from", matchTikerFrom.captured(1));
-            tsdObj.insert("tsd_rate", matchRate.captured(1));
+            tsdObj.insert("tsd_ticker_from", item.tickerTokenFrom);
+            tsdObj.insert("tsd_rate", item.emissionRate);
             tokenObject.insert("tsd", tsdObj);
-            //
-
-
-            //signature parse
-            QRegularExpression regexSignatures(R"(signatures:[aA-zZ\t\n\0-9\:]*\t)");
-            QRegularExpressionMatch matchSignatures = regexSignatures.match(data);
-
-            QRegularExpression rxSign(R"([0-9]\) (.+))", QRegularExpression::MultilineOption);
-            QRegularExpressionMatchIterator itrSign = rxSign.globalMatch(matchSignatures.captured(0));
             QJsonArray signaturesArray;
-
-            while (itrSign.hasNext())
+            for(auto& status: item.statusList)
             {
                 QJsonObject signatureObj;
-                QRegularExpressionMatch matchSign = itrSign.next();
 
-
-                QStringList signData = matchSign.captured(1).split(", ");
-
-                if(signData.length() != 3)
-                    continue;
-
-                signatureObj.insert("sign_key"  , signData[0]);
-                signatureObj.insert("sign_type" , signData[1]);
-                signatureObj.insert("sign_size" , signData[2]);
+                signatureObj.insert("sign_key"  , status.hash);
+                signatureObj.insert("sign_type" , status.signType);
+                signatureObj.insert("sign_size" , status.bytes);
 
                 signaturesArray.append(signatureObj);
             }
-            //
-
             tokenObject.insert("signatures", signaturesArray);
+
             arrTokens.append(tokenObject);
         }
 
@@ -142,28 +84,39 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
         array.append(obj);
     }
 
-
+    QJsonDocument resultDoc;
     if (tempResult != lastResult || !update)
     {
         lastResult = tempResult;
-
-//        qDebug() << "lastResult" << lastResult;
-
-        QJsonDocument docResult;
-        docResult.setArray(array);
-
-        return docResult.toJson();
+        resultDoc.setObject(QJsonObject({{RESULT_KEY, array}}));
     }
     else
     {
-//        qDebug() << "isEqual";
-
-        return QVariant(QString("isEqual"));
+        resultDoc.setObject(QJsonObject({{RESULT_KEY, QString("isEqual")}}));
     }
-//    QJsonDocument docResult;
-//    docResult.setArray(array);
 
-//    return docResult.toJson();
+    return resultDoc.toJson();
+}
+
+void DapGetListTokensCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isArray())
+    {
+        QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+        QJsonDocument resultDoc(resultArr);
+        emit serviceResponded(resultDoc.toJson());
+    }
+    else
+    {
+        QString resultStr = replyObj[RESULT_KEY].toString();
+        emit serviceResponded(resultStr);
+    }
 }
 
 QString DapGetListTokensCommand::deleteZeros(QString balance)

@@ -22,24 +22,29 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
 
-    QString resources = cmdList->getRequestListWallets();
+    auto resources = cmdList->getListWallets();
 
-    QRegularExpression rx(REGULAR_WALLET_ACTIVE, QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator itr = rx.globalMatch(resources);
-    while (itr.hasNext())
+    for(auto key: resources.keys())
     {
         QJsonObject walletObj;
-        QRegularExpressionMatch match = itr.next();
-        walletObj.insert("name", match.captured(1));
-
-        QString status = match.captured(3);
-        walletObj.insert("status", status);
-
-        if(BACKUP == match.captured(3)) continue;
+        walletObj.insert("name", key);
+        walletObj.insert("status", resources[key]);
         walletsArray.append(walletObj);
     }
 
-    walletsDoc.setArray(walletsArray);
-
+    walletsDoc.setObject(QJsonObject({{RESULT_KEY, walletsArray}}));
     return walletsDoc.toJson();
+}
+
+void DapGetListWalletsCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+
+    QJsonDocument resultDoc(resultArr);
+    emit serviceResponded(resultDoc.toJson());
 }

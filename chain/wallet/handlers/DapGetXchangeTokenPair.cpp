@@ -1,4 +1,5 @@
 #include "DapGetXchangeTokenPair.h"
+#include "../DapTypes/DapCoin.h"
 
 DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -42,22 +43,17 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                 break;
             }
 
-            // if string :
             QString result = v_result.toString();
             tempResult.append(result);
-
-//            qDebug() << "result:" << result.simplified();
 
             int index = result.indexOf("\n");
 
             QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
-//          qDebug() << "pairs:";
             for(auto p : pairs)
             {
                 if (p.contains(":"))
                 {
                     QStringList pair = p.split(":");
-//                    qDebug() << pair;
 
                     QJsonObject orderObj;
                     orderObj.insert("token1", pair.first());
@@ -65,35 +61,80 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
                     if (fullInfo == "full_info")
                     {
-                        // get average rate
-                        QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last(), "", ""});
-                        QVariant v_res = cmdList->getXchangeAverage(cmdParams); // 3 args
+                        QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last()});
+                        QVariant cmdParams2 = QVariant::fromValue(QStringList{net, pair.last(), pair.first()});
 
-                        // if json :
-                        if(v_res.type() == QMetaType::QJsonDocument) {
-                            qWarning() << "NEED JSON PARSING";
-                            break;
+                        auto getData = [&](const QVariant &args) ->QPair<QString, QString>
+                        {
+                            QVariant v_result = cmdList->getXchangeAverage(args);
+
+                            if(v_result.type() == QMetaType::QJsonDocument) {
+                                qWarning() << "NEED JSON PARSING";
+                                return {QString(), QString()};
+                            }
+
+                            QString result = v_result.toString();
+
+                            QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.+) \(([0-9]+)\))");
+                            QRegularExpressionMatch match = regex.match(result);
+
+                            if(!match.hasMatch())
+                            {
+                                qWarning() << "The data output from the node has been changed.";
+                                return {QString(), QString()};
+                            }
+                            auto list = match.capturedTexts();
+                            QString rate = match.captured(1);
+                            QString time = match.captured(3);
+                            return {time, rate};
+                        };
+
+                        auto firstData = getData(cmdParams);
+                        auto secondData = getData(cmdParams2);
+                        if(firstData.first.isEmpty() || firstData.second.isEmpty()
+                            || secondData.first.isEmpty() || secondData.second.isEmpty())
+                        {
+                            return QJsonDocument();
                         }
 
-                        // if string :
-                        result = v_res.toString();
-                        tempResult.append(result);
-                        /// TODO: Causes redundancy of logs but there may be a need in the future
-                        // qDebug() << "result:" << result.simplified();
+                        qint64 firstTime = firstData.first.toLongLong();
+                        qint64 secondTime = secondData.first.toLongLong();
 
-                        QRegularExpression regex(R"(Last price: ([0-9\.]+))");
-                        QRegularExpressionMatch match = regex.match(result);
+                        QString rate;
+                        if(firstTime > secondTime)
+                        {
+                            rate = firstData.second;
+                        }
+                        else
+                        {
+                            if(secondData.second == "0.0")
+                            {
+                                rate = secondData.second;
+                            }
+                            else
+                            {
+                                QRegularExpression regex(R"((\d+\.\d+))");
+                                QRegularExpressionMatch match = regex.match(secondData.second);
 
-//                        qDebug() << "rate" << match.captured(0);
-
-                        orderObj.insert("rate", match.captured(1));
+                                if(!match.hasMatch())
+                                {
+                                    qWarning() << "Problems with the number : " << secondData.second;
+                                    rate = "1.0";
+                                }
+                                else
+                                {
+                                    Dap::Coin oneVal = QString("1.0");
+                                    Dap::Coin priceVal = secondData.second;
+                                    rate = (oneVal/priceVal).toCoinsString();
+                                }
+                            }
+                        }
+                        orderObj.insert("rate", rate);
 
                         orderObj.insert("network",  net);
 
                         orderObj.insert("change", "0%");
                     }
-
-//                    qDebug() << "orderObj" << orderObj;
 
                     arrPairs.append(orderObj);
                 }
@@ -101,24 +142,20 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
         }
     }
 
-//    qDebug() << "tempResult" << tempResult
-//             << "lastResult" << lastResult;
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, arrPairs}}));
+    return resultDoc.toJson();
+}
 
-    // if ((tempResult != lastResult) || !update)
-    // {
-        // lastResult = tempResult;
+void DapGetXchangeTokenPair::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-//        qDebug() << "lastResult" << lastResult;
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
 
-        QJsonDocument docResult;
-        docResult.setArray(std::move(arrPairs));
+    QJsonDocument resultDoc(std::move(resultArr));
 
-        return docResult.toJson();
-//     }
-//     else
-//     {
-// //        qDebug() << "isEqual";
-
-//         return QVariant(QString("isEqual"));
-//     }
+    emit serviceResponded(resultDoc.toJson());
 }

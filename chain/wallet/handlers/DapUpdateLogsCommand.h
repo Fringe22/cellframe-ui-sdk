@@ -39,6 +39,10 @@ public slots:
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+    /// Reply from service.
+    /// @details Performed on the service side.
+    /// @return Service reply.
+    void replyFromService() override;
 };
 
 #endif // DAPUPDATELOGSCOMMAND_H

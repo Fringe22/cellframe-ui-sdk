@@ -74,7 +74,11 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &args)
     settings.endGroup();
 
     if (hashList.isEmpty())
-        return QJsonObject::fromVariantMap(resultMap); // No sense for continue
+    {
+        // No sense for continue
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QJsonObject::fromVariantMap(resultMap)}}));
+        return resultDoc.toJson();
+    }
 
     QStringList resultMempoolList = QString(processCreate.readAll()).split("\n");
     qInfo() << "DapGetTransactionsHistoryCommand result:" << resultMempoolList;
@@ -129,7 +133,20 @@ QVariant DapGetTransactionsHistoryCommand::respondToClient(const QVariant &args)
         }
     }
 
-    return QJsonObject::fromVariantMap(resultMap);
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QJsonObject::fromVariantMap(resultMap)}}));
+    return resultDoc.toJson();
+}
+
+void DapGetTransactionsHistoryCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }
 
 void DapGetTransactionsHistoryCommand::parseTxHistoryResultAndAdd(const QString &a_result, QVariantMap &a_allTransactions)

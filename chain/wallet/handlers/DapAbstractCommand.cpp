@@ -128,17 +128,11 @@ QVariant DapAbstractCommand::respondToClient(const QVariant &args)
 /// Reply from service.
 /// @details Performed on the service side.
 /// @return Service reply.
-QVariant DapAbstractCommand::replyFromService()
+void DapAbstractCommand::replyFromService()
 {
     DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
 
-    //    qDebug() << "DapAbstractCommand::replyFromService(), reply" << reply
-    //             << "reply->response().toJsonValue():" << reply->response().toJsonValue();
-
     emit serviceResponded(reply->response().toJsonValue().toVariant());
-
-    //тут не должно быть возвращаемого значения получаемого через sender()
-    return reply->response().toJsonValue().toVariant();
 }
 
 QString DapAbstractCommand::requestToNode(QString cmd){

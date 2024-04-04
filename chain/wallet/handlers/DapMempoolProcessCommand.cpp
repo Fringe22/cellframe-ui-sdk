@@ -21,20 +21,37 @@ QVariant DapMempoolProcessCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    bool resultBool = true;
     QVariant v_result = cmdList->mempoolProcess(args);
 
-    // if json :
     if(v_result.type() == QMetaType::QJsonDocument) {
+        // if json
         qWarning() << "NEED JSON PARSING";
-        return false;
+        //TODO
+        resultBool = false;
     }
-
-    // if string :
-    QString result = v_result.toString();
-
-    if(result.isEmpty() || result.isNull() || result.contains("No records in mempool") )
+    else
     {
-        return false;
+        // if string
+        QString result = v_result.toString();
+        if(result.isEmpty() || result.isNull() || result.contains("No records in mempool") )
+        {
+            resultBool = false;
+        }
     }
-    return true;
+
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultBool}}));
+    return resultDoc.toJson();
+}
+
+void DapMempoolProcessCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    bool resultBool = replyObj[RESULT_KEY].toBool();
+
+    emit serviceResponded(resultBool);
 }

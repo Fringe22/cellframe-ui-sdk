@@ -38,45 +38,40 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     {
         QJsonObject netOjb;
 
-        QVariant v_result = cmdList->getNetworkState(net);
+        auto result = cmdList->getNetworkState(net);
 
-        // if json :
-        if(v_result.type() == QMetaType::QJsonDocument) {
-            qWarning() << "NEED JSON PARSING";
-            break;
-        }
 
-        // if string :
-        QString result = v_result.toString();
-        QRegularExpression rx(R"***(^Network "(\S+)" has state (\S+) \(target state (\S*)\), .*cur node address ([A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}::[A-F0-9]{4}))***");
-        QRegularExpressionMatch match = rx.match(result);
-        if (!match.hasMatch()) {
-            return {};
-        }
-
-        netOjb.insert("name", match.captured(1));
-        netOjb.insert("networkState",s_stateStrings[match.captured(2)]);
-        netOjb.insert("targetState",s_stateStrings[match.captured(3)]);
-        netOjb.insert("nodeAddress",match.captured(4));
+        netOjb.insert("name", result.network);
+        netOjb.insert("networkState", result.currantState);
+        netOjb.insert("targetState", result.targetState);
+        netOjb.insert("nodeAddress", result.currentAddress);
         netOjb.insert("errorMessage", "");
-
-
-        QRegularExpression rxLinks(R"(\), active links (\d+) from (\d+),)");
-        match = rxLinks.match(result);
-        if (match.hasMatch()) {
-            netOjb.insert("linksCount",match.captured(2));
-            netOjb.insert("activeLinksCount",match.captured(1));
-
-        } else {
-            netOjb.insert("linksCount","0");
-            netOjb.insert("activeLinksCount","0");
-        }
-
+        netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
+        netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.totalLinks);
         netArr.append(netOjb);
     }
 
-    QJsonDocument netDoc;
-    netDoc.setArray(netArr);
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, netArr}}));
+    return resultDoc.toJson();
+}
 
-    return netDoc.toJson();
+void DapGetNetworksStateCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj[RESULT_KEY].isArray())
+    {
+        QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+        QJsonDocument resultDoc(resultArr);
+        emit serviceResponded(resultDoc.toJson());
+    }
+    else
+    {
+        emit serviceResponded({});
+    }
+
 }

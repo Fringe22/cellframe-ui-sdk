@@ -82,7 +82,7 @@ private:
         SECTION_FROM_EMMISSION
     };
 
-    NetCommissionInfo parseNetCommissionInfo(const QString& str);
+    NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
 
 private:
     QString _lastResult;
@@ -127,6 +127,7 @@ private:
     const QString SUBTYPE = "subtype";
     const QString VALUE = "value";
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
+    const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";
     const QString REWARD_HISTORY = "reward";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QMap<QString, QString> TYPES_SERVICE_TRANSACTION = {{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_POS_DELEGATE", " Service stake pos delegate"}
@@ -153,7 +154,9 @@ private:
     const QString ADDRESS_KEY = "address";
     const QString M_DIRECTION_KEY = "m_direction";
 
-    const QString SENDER_ADDR = "sender addr";
+    const QString XCHANGE_DIRECTION_KEY = "x_direction";
+    const QString XCHANGE_VALUE_KEY = "x_value";
+    const QString XCHANGE_TOKEN_KEY = "x_token";
 
     enum typeHistoryData
     {
@@ -165,7 +168,8 @@ private:
         SOME_SERVICE_PAY,
         BASE,
         REWARD,
-        FEE_REWARD
+        FEE_REWARD,
+        XCHANGE
     };
 };
 

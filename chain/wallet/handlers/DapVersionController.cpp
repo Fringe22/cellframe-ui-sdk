@@ -36,18 +36,6 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     else
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest/").arg(os_name).arg(DAP_BRAND_LO);
 
-    //    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
-
-    //    QString ver1 = "Cellframe-Dashboard 2.10-14 installer";
-    //    QString ver2 = "cellframe-dashboard-2.10-14-amd64";
-    //    QString ver3 = "Cellframe-Dashboard-2.10-14";
-
-    //    QString str1 = ver1.split("Cellframe-Dashboard ").at(1).split(s_suffix).at(0).split("installer").at(0);
-    //    QString str2 = ver2.split("cellframe-dashboard-").at(1).split(s_suffix).at(0).split("-amd64").at(0);
-    //    QString str3 = ver3.split("Cellframe-Dashboard-").at(1).split(s_suffix).at(0);
-
-    //    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-dashboard/master/latest/").arg(os_name);
-
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
 }
@@ -109,7 +97,20 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
         }
     }
 
-    return resultObj;
+    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+    return resultDoc.toJson();
+}
+
+void DapVersionController::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }
 
 void DapVersionController::checkUpdate()

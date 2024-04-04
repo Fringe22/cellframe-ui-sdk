@@ -1,5 +1,7 @@
 #include "DapGetXchangeTokenPriceAverage.h"
 #include <QRandomGenerator>
+#include <QPair>
+#include "../DapTypes/DapCoin.h"
 
 DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -7,46 +9,102 @@ DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &as
 
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
 
-    // get average rate
-    QVariant v_result = cmdList->getXchangeAverage(args);
-
-    // if json :
-    if(v_result.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return QJsonObject();
-    }
-
-    // if string :
-    QString result = v_result.toString();
-
-    QRegularExpression regex(R"(Last price: ([0-9\.]+))");
-    QRegularExpressionMatch match = regex.match(result);
-
-    if(!match.hasMatch())
+    auto getData = [&](const QVariant &args) ->QPair<QString, QString>
     {
-        return QJsonDocument().toJson();
+        QVariant v_result = cmdList->getXchangeAverage(args);
+
+        if(v_result.type() == QMetaType::QJsonDocument) {
+            qWarning() << "NEED JSON PARSING";
+            return {QString(), QString()};
+        }
+
+        QString result = v_result.toString();
+
+        QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.+) \(([0-9]+)\))");
+        QRegularExpressionMatch match = regex.match(result);
+
+        if(!match.hasMatch())
+        {
+            qWarning() << "The data output from the node has been changed.";
+            return {QString(), QString()};
+        }
+        auto list = match.capturedTexts();
+        QString rate = match.captured(1);
+        QString time = match.captured(3);
+        return {time, rate};
+    };
+
+    auto firstData = getData(args);
+    auto secondData = getData(QStringList() << params[0] << params[2] << params[1]);
+    if(firstData.first.isEmpty() || firstData.second.isEmpty()
+        || secondData.first.isEmpty() || secondData.second.isEmpty())
+    {
+        return QJsonDocument();
     }
-    QString rate = match.captured(1);
+
+    qint64 firstTime = firstData.first.toLongLong();
+    qint64 secondTime = secondData.first.toLongLong();
+
+    QString rate;
+    QString time;
+    if(firstTime > secondTime)
+    {
+        rate = firstData.second;
+        time = firstData.first;
+    }
+    else
+    {
+        if(secondData.second == "0.0")
+        {
+            rate = secondData.second;
+        }
+        else
+        {
+            QRegularExpression regex(R"((\d+\.\d+))");
+            QRegularExpressionMatch match = regex.match(secondData.second);
+
+            if(!match.hasMatch())
+            {
+                qWarning() << "Problems with the number : " << secondData.second;
+                rate = "1.0";
+            }
+            else
+            {
+                Dap::Coin oneVal = QString("1.0");
+                Dap::Coin priceVal = secondData.second;
+                rate = (oneVal/priceVal).toCoinsString();
+            }
+        }
+        time = secondData.first;
+    }
 
     QJsonObject resultObj;
     resultObj.insert("token1",params[1]);
     resultObj.insert("token2",params[2]);
     resultObj.insert("network",params[0]);
-    resultObj.insert("rate",rate);
+    resultObj.insert("rate", rate);
+    resultObj.insert("time", time);
 
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    return resultDoc.toJson();
+}
 
-    QJsonDocument docResult;
-    docResult.setObject(std::move(resultObj));
+void DapGetXchangeTokenPriceAverage::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
 
-    return docResult.toJson();
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    QJsonDocument resultDoc(resultObj);
+
+    emit serviceResponded(resultDoc.toJson());
 }
