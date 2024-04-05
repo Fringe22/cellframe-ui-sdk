@@ -53,6 +53,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     else
     {
         qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+        return resultDoc.toJson();
     }
 
     walletObj.insert("name", walletName);
