@@ -36,6 +36,7 @@ public slots:
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
+    void queueDataUpdate(const QVariant &data);
 private:
     struct MempoolInfo
     {
@@ -83,10 +84,14 @@ private:
     };
 
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
+private:
+    QJsonArray getQueueTransactions(const QString& walletName);
 
 private:
     QString _lastResult;
     QSet<QString> _lastHashSet;
+
+    QMap<QString,QJsonArray> m_queueObject;
 
     const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(status: (\S+))");
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");

@@ -28,7 +28,7 @@ QStringList DapCommandList::getListNetworks()
 {
     auto command = QString("%1 net list").arg(CLI_PATH);
 
-    auto value = getJsonRedsult(requestToNode(command, Dap::RequestType::JSON), "net list");
+    auto value = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "net list");
     auto networksObject = value.toArray()[0].toObject();
     auto networksArray = networksObject["networks"].toArray();
     QStringList listNetworks;
@@ -240,7 +240,7 @@ QMap<QString, QString> DapCommandList::getListWallets()
 {
     QString command = QString("%1 wallet list").arg(CLI_PATH);
     QMap<QString, QString> result;
-    auto request = getJsonRedsult(requestToNode(command,Dap::RequestType::JSON), "wallet list");
+    auto request = getJsonResult(requestToNode(command,Dap::RequestType::JSON), "wallet list");
     if(!request.isArray())
     {
         qWarning() << "The result is not a list.";
@@ -815,6 +815,22 @@ QVariant DapCommandList::getListMempool(const QString &net)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+    if(params.isEmpty())
+    {
+        qWarning() << "Not arguments";
+        return {};
+    }
+    auto command = QString("%1 mempool_check -net %2 -datum %3")
+                       .arg(CLI_PATH)
+                       .arg(params[0])
+                       .arg(params[1]);
+
+    return requestToNode(command, Dap::RequestType::JSON);
+}
+
 QVariant DapCommandList::getWalletAddress(const QString &net, const QString &wallet)
 {
     auto result = getWalletInfo(net, wallet);
@@ -1051,7 +1067,7 @@ QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type
     return type == Dap::RequestType::CLI ? requestToNodeCLI(cmd) : requestToNodeJSON(cmd);
 }
 
-QJsonValue DapCommandList::getJsonRedsult(const QVariant& resultVar, const QString& command)
+QJsonValue DapCommandList::getJsonResult(const QVariant& resultVar, const QString& command)
 {
 
     QJsonDocument resultDocument = resultVar.toJsonDocument();

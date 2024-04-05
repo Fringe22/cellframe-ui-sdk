@@ -158,12 +158,13 @@ public:
     QVariant xchangeOrderPurchase(const QVariant &args);
     QVariant xchangeOrderRemove(const QVariant &args);
     QVariant getListMempool(const QString &net);
+    QVariant getMempoolHashInfo(const QVariant &args);
     QVariant getWalletAddress(const QString &net, const QString &wallet);
     QVariant createVPNOrder(const QVariant &args);
     QVariant createStakeOrder(const QVariant &args);
     QVariant getListChains();
 
-    QJsonValue getJsonRedsult(const QVariant& resultVar, const QString &command);
+    QJsonValue getJsonResult(const QVariant& resultVar, const QString &command);
 
     void restartNode();
 

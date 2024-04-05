@@ -10,6 +10,7 @@
 #include <QTextCodec>
 
 #include "DapAbstractCommand.h"
+#include "CommandType.h"
 
 class DapGetWalletsInfoCommand : public DapAbstractCommand
 {
@@ -31,9 +32,16 @@ public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
     void replyFromService() override;
 
+    void queueDataUpdate(const QVariant& data);
+private:
+    bool getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
+                                QString& availableDatoshi, QString& availableCoins);
+
 private:
     const QString BACKUP = "Backup";
     const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
+
+    QVector<Command::QueueInfoConteiner> m_queueData;
 };
 
 #endif // DAPGETWALLETSINFOCOMMAND_H

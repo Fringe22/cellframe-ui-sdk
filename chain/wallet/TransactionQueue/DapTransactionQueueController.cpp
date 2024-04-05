@@ -1,0 +1,626 @@
+#include "TransactionQueue/DapTransactionQueueController.h"
+#include <QVariant>
+#include <QFile>
+#include <QDateTime>
+#include <QJsonObject>
+//#include <QStringList>
+//#include <dap_chain_common.h>
+#include "../DapTypes/DapCoin.h"
+
+DapTransactionQueueController* DapTransactionQueueController::s_instance = nullptr;
+
+DapTransactionQueueController::DapTransactionQueueController(QObject *parent)
+    : QObject(parent)
+    , m_requestTimer(new QTimer())
+{
+    loadFromFile();
+}
+
+DapTransactionQueueController::~DapTransactionQueueController()
+{
+    delete m_requestTimer;
+}
+
+DapTransactionQueueController* DapTransactionQueueController::getTransactionController()
+{
+    if(!s_instance)
+    {
+        s_instance = new DapTransactionQueueController();
+    }
+    return s_instance;
+}
+
+void DapTransactionQueueController::deleteTransactionController()
+{
+    if(s_instance)
+    {
+        delete s_instance;
+        s_instance = nullptr;
+    }
+}
+
+void DapTransactionQueueController::onInit()
+{
+    qDebug() << "[DapTransactionQueueController] onInit";
+    if(!m_queue.isEmpty())
+    {
+        tryStartTransactions();
+        m_requestTimer->start(TIMEOUT_REQUEST);
+    }
+
+    connect(m_requestTimer, &QTimer::timeout, this, &DapTransactionQueueController::updateInfoHash);
+    tryUpdateInfo();
+}
+
+void DapTransactionQueueController::tryStartTransactions()
+{
+    for(auto& network: m_queue.keys())
+    {
+        for(auto& wallet: m_queue[network].keys())
+        {
+            DataTransaction& item = m_queue[network][wallet].first();
+            if(item.hash.isEmpty())
+            {
+                createTransaction(network, wallet);
+            }
+        }
+    }
+}
+
+void DapTransactionQueueController::updateInfoHash()
+{
+    for(auto& networkConteiner: m_queue)
+    {
+        for(auto& walletConteiner: networkConteiner)
+        {
+            DataTransaction& item = walletConteiner.first();
+            if(!item.hash.isEmpty())
+            {
+                emit toGetTransactionData(QStringList()<< item.paramCommand[0] << item.hash);
+            }
+        }
+    }
+}
+
+QJsonDocument DapTransactionQueueController::getJsonQueue()
+{
+    if(m_queue.isEmpty())
+    {
+        return {};
+    }
+
+    QJsonArray tmpMainArray;
+    for (auto itemNetwork = m_queue.constBegin(); itemNetwork != m_queue.constEnd(); ++itemNetwork)
+    {
+        QJsonObject itemNetworkObject;
+        QJsonArray tmpNetworkArray;
+        for (auto itemWalletName = itemNetwork.value().constBegin(); itemWalletName != itemNetwork.value().constEnd(); ++itemWalletName)
+        {
+            QJsonObject itemObject;
+            QJsonArray tmpArray;
+            for(const DataTransaction& item: itemWalletName.value())
+            {
+                QJsonObject tmpObj;
+                tmpObj.insert("hash", item.hash);
+                tmpObj.insert("nameCommand", item.nameCommand);
+                tmpObj.insert("time", item.time);
+                QJsonArray paramList;
+                for(const QString& param: item.paramCommand)
+                {
+                    paramList.append(param);
+                }
+                tmpObj.insert("paramCommand", std::move(paramList));
+                tmpArray.append(std::move(tmpObj));
+            }
+            itemObject.insert("key", itemWalletName.key());
+            itemObject.insert("value", tmpArray);
+            tmpNetworkArray.append(itemObject);
+        }
+        itemNetworkObject.insert("key", itemNetwork.key());
+        itemNetworkObject.insert("value", tmpNetworkArray);
+        tmpMainArray.append(itemNetworkObject);
+    }
+
+    return QJsonDocument(std::move(tmpMainArray));
+}
+
+void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
+{
+    if(document.isEmpty())
+    {
+        return;
+    }
+    m_queue.clear();
+    QJsonArray mainArray = document.array();
+    for(const QJsonValue& itemValue: qAsConst(mainArray))
+    {
+        QJsonObject itemObject = itemValue.toObject();
+        if(!itemObject.contains("key") || !itemObject.contains("value"))
+        {
+            qWarning() << "[DapTransactionQueueController] Has problem in  file struct";
+            return;
+        }
+
+        QMap<QString, QVector<DataTransaction>> tmpQueue;
+        QJsonArray conteinerWallets = itemObject["value"].toArray();
+        for(const QJsonValue& walletsValue: qAsConst(conteinerWallets))
+        {
+            QJsonObject walletObject = walletsValue.toObject();
+            if(!walletObject.contains("key") || !walletObject.contains("value"))
+            {
+                qWarning() << "[DapTransactionQueueController] Has problem in  file struct";
+                return;
+            }
+            QVector<DataTransaction> tmpValue;
+            QJsonArray conteinerTransaction = walletObject["value"].toArray();
+            for(const QJsonValue& transactionValue: conteinerTransaction)
+            {
+                QJsonObject transactionObject = transactionValue.toObject();
+                if(!transactionObject.contains("hash") || !transactionObject.contains("nameCommand")
+                    || !transactionObject.contains("time") || !transactionObject.contains("paramCommand"))
+                {
+                    qWarning() << "[DapTransactionQueueController] Has a problrm in struct file";
+                    return;
+                }
+                DataTransaction tmpTransaction;
+                tmpTransaction.hash = transactionObject["hash"].toString();
+                tmpTransaction.nameCommand = transactionObject["nameCommand"].toString();
+                tmpTransaction.time = transactionObject["time"].toInt();
+                for(const QJsonValue& paramValue: transactionObject["paramCommand"].toArray())
+                {
+                    tmpTransaction.paramCommand.append(paramValue.toString());
+                }
+                tmpValue.append(std::move(tmpTransaction));
+            }
+            tmpQueue.insert(walletObject["key"].toString(), std::move(tmpValue));
+        }
+
+        m_queue.insert(itemObject["key"].toString(), std::move(tmpQueue));
+    }
+}
+
+void DapTransactionQueueController::saveToFile()
+{
+    auto jsonDoc = getJsonQueue();
+
+    QFile file(FILE_NAME);
+    if (!file.open(QIODevice::WriteOnly))
+    {
+        qDebug() << "[DapTransactionQueueController] File is not created";
+        return;
+    }
+    file.write(jsonDoc.toBinaryData());
+    file.close();
+}
+
+void DapTransactionQueueController::loadFromFile()
+{
+    QFile file(FILE_NAME);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        qDebug() << "File not opened";
+        return ;
+    }
+    QByteArray jsonData = file.readAll();
+    file.close();
+    QJsonDocument jsonDocument = QJsonDocument::fromBinaryData(jsonData);
+    if (jsonDocument.isNull())
+    {
+        qDebug() << "[DapTransactionQueueController] Error when reading a JSON document from a file";
+        return ;
+    }
+    else if (!jsonDocument.isArray())
+    {
+        qDebug() << "[DapTransactionQueueController] A JSON document is not an array";
+        return ;
+    }
+    queueFromJson(jsonDocument);
+}
+
+void DapTransactionQueueController::addTransactionHash(const QString& networkName, const QString& walletName, const QString& hash)
+{
+    m_mutex.lock();
+    if(!m_queue.contains(networkName))
+    {
+        return;
+    }
+    if(!m_queue[networkName].contains(walletName))
+    {
+        return;
+    }
+    m_queue[networkName][walletName][0].time = QDateTime::currentSecsSinceEpoch();
+    m_queue[networkName][walletName][0].hash = hash;
+    tryUpdateInfo();
+    saveToFile();
+    if(!m_requestTimer->isActive())
+    {
+        m_requestTimer->start(TIMEOUT_REQUEST);
+    }
+    m_mutex.unlock();
+}
+
+bool DapTransactionQueueController::isReady(const QString& networkName, const QString& walletName)
+{
+    if(!m_queue.contains(networkName))
+    {
+        return true;
+    }
+    if(!m_queue[networkName].contains(walletName))
+    {
+        return true;
+    }
+    return m_queue[networkName][walletName].first().hash.isEmpty();
+}
+
+void DapTransactionQueueController::addNewTransaction(const QString& nameCommand, const QStringList& paramCommand,
+                                                      const QString &networkName, const QString &walletName, const QString& hash)
+{
+    m_mutex.lock();
+    //QString networkName = paramCommand[0];
+    DataTransaction tmpData;
+    tmpData.nameCommand = nameCommand;
+    tmpData.paramCommand = paramCommand;
+    tmpData.time = QDateTime::currentSecsSinceEpoch();
+    tmpData.hash = hash;
+
+    if(m_queue.contains(networkName))
+    {
+        auto& netContainer = m_queue[networkName];
+        if(netContainer.contains(walletName))
+        {
+            netContainer[walletName].append(std::move(tmpData));
+        }
+        else
+        {
+            QVector<DataTransaction> tmpVector = {std::move(tmpData)};
+            netContainer.insert(walletName,std::move(tmpVector));
+        }
+    }
+    else
+    {
+        QVector<DataTransaction> tmpVector = {std::move(tmpData)};
+        QMap<QString, QVector<DataTransaction>> tmpMap = {{walletName, std::move(tmpVector)}};
+        m_queue.insert(networkName, std::move(tmpMap));
+    }
+    if(!m_requestTimer->isActive())
+    {
+        m_requestTimer->start(TIMEOUT_REQUEST);
+    }
+    tryUpdateInfo();
+    saveToFile();
+    m_mutex.unlock();
+}
+
+void DapTransactionQueueController::createTransaction(const QString& networkName, const QString &walletName)
+{
+    if(m_queue.isEmpty())
+    {
+        return;
+    }
+    if(m_queue.contains(networkName))
+    {
+        if(m_queue[networkName].contains(walletName))
+        {
+            DataTransaction& tmpData = m_queue[networkName][walletName].first();
+            if(tmpData.hash.isEmpty() && !tmpData.isRequest)
+            {
+                tmpData.isRequest = true;
+                emit toGetWalletInfo(QStringList() << tmpData.paramCommand[1] << tmpData.paramCommand[0]);
+            }
+        }
+    }
+}
+
+void DapTransactionQueueController::clearCurrentTransaction(const QString &networkName, const QString &walletName)
+{
+    qInfo() << QString("[DapTransactionQueueController] Transaction number %1 the waiting time has passed or ended").arg(networkName);
+    if(m_queue.contains(networkName))
+    {
+        if(m_queue[networkName].contains(walletName))
+        {
+            m_queue[networkName][walletName].removeFirst();
+            if(m_queue[networkName][walletName].isEmpty())
+            {
+                m_queue[networkName].remove(walletName);
+                if(m_queue[networkName].isEmpty())
+                {
+                    m_queue.remove(networkName);
+                }
+                saveToFile();
+            }
+            else
+            {
+                createTransaction(networkName, walletName);
+            }
+            if(m_queue.isEmpty())
+            {
+                m_requestTimer->stop();
+            }
+            tryUpdateInfo();
+        }
+        else
+        {
+            qWarning() << "[DapTransactionQueueController] For some reason, no transactions were detected on this walletName";
+        }
+    }
+    else
+    {
+        qWarning() << "[DapTransactionQueueController] For some reason, no transactions were detected on this network";
+    }
+}
+
+QJsonArray DapTransactionQueueController::getQueueTransactions(const QString &currentWalletName) const
+{
+    if(m_queue.isEmpty())
+    {
+        return {};
+    }
+    QJsonArray result;
+    for(const auto& networkConteiner: m_queue)
+    {
+        if(networkConteiner.contains(currentWalletName))
+        {
+            for(const DataTransaction& item: networkConteiner[currentWalletName])
+            {
+                if(!item.hash.isEmpty())
+                {
+                    continue;
+                }
+
+                if(item.paramCommand[1] != currentWalletName)
+                {
+                    continue;
+                }
+                QString networkName = item.paramCommand[0];
+//                auto infoCommision = getCommisionInfo(networkName);
+                ///this rule is made for DapCreateTransactionCommand
+                QJsonObject itemObject;
+//                itemObject.insert("fee_net", infoCommision.value.isEmpty() ? "0.0" : infoCommision.value);
+                itemObject.insert("network", networkName);
+                itemObject.insert("wallet_name", item.paramCommand[1]);
+                itemObject.insert("address", item.paramCommand[2]);
+                itemObject.insert("token", item.paramCommand[3]);
+                uint256_t value = dap_uint256_scan_uninteger(item.paramCommand[4].toStdString().data());
+                itemObject.insert("value", QString(dap_chain_balance_to_coins(value)));
+                uint256_t value_fee = dap_uint256_scan_uninteger(item.paramCommand[5].toStdString().data());
+                itemObject.insert("fee", QString(dap_chain_balance_to_coins(value_fee)));
+                itemObject.insert("fee_token", item.paramCommand[3]);
+                itemObject.insert("date_to_secs", QString::number(item.time));
+                itemObject.insert("direction", "to");
+                itemObject.insert("tx_status", "PROCESSING");
+                QDateTime dateTime;
+                dateTime.setSecsSinceEpoch(item.time);
+                itemObject.insert("date", dateTime.toString("yyyy-MM-dd"));
+                itemObject.insert("tx_hash", "UNKNOWN");
+                itemObject.insert("status", "Queued");
+                result.append(std::move(itemObject));
+            }
+        }
+    }
+    return result;
+}
+
+void DapTransactionQueueController::tryUpdateInfo()
+{
+    updateWalletsInfo();
+    updateHistoryInfo();
+}
+
+void DapTransactionQueueController::updateHistoryInfo()
+{
+    if(m_queue.isEmpty())
+    {
+        return;
+    }
+    QMap<QString,QJsonArray> result;
+
+    auto appendTransaction = [&result](const QJsonObject& item, const QString& wallet)
+    {
+        if(!result.contains(wallet))
+        {
+            result.insert(wallet, QJsonArray());
+        }
+        result[wallet].append(item);
+    };
+
+    for(const auto& network: m_queue.keys())
+    {
+        for(const auto& wallet: m_queue[network].keys())
+        {
+            for(const DataTransaction& item: m_queue[network][wallet])
+            {
+                if(!item.hash.isEmpty())
+                {
+                    continue;
+                }
+
+                QJsonObject itemObject;
+                //                itemObject.insert("fee_net", infoCommision.value.isEmpty() ? "0.0" : infoCommision.value);
+                itemObject.insert("network", network);
+                itemObject.insert("wallet_name", item.paramCommand[1]);
+                itemObject.insert("address", item.paramCommand[2]);
+                itemObject.insert("token", item.paramCommand[3]);
+                uint256_t value = dap_uint256_scan_uninteger(item.paramCommand[4].toStdString().data());
+                itemObject.insert("value", QString(dap_chain_balance_to_coins(value)));
+                uint256_t value_fee = dap_uint256_scan_uninteger(item.paramCommand[5].toStdString().data());
+                itemObject.insert("fee", QString(dap_chain_balance_to_coins(value_fee)));
+                itemObject.insert("fee_token", item.paramCommand[3]);
+                itemObject.insert("date_to_secs", QString::number(item.time));
+                itemObject.insert("direction", "to");
+                itemObject.insert("tx_status", "PROCESSING");
+                QDateTime dateTime;
+                dateTime.setSecsSinceEpoch(item.time);
+                itemObject.insert("date", dateTime.toString("yyyy-MM-dd"));
+                itemObject.insert("tx_hash", "UNKNOWN");
+                itemObject.insert("status", "Queued");
+                appendTransaction(std::move(itemObject), wallet);
+            }
+        }
+    }
+
+    emit updateHistoryForWallet(QVariant::fromValue(result));
+}
+
+void DapTransactionQueueController::transactionDataReceived(const QVariant& requestData)
+{
+    QJsonDocument replyDoc = QJsonDocument::fromJson(requestData.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject result = replyObj["result"].toObject();
+
+    if(!result.contains("hash") || !result.contains("net"))
+    {
+        qWarning() << "[DapTransactionQueueController]Incorrect data.";
+        return;
+    }
+
+    QString networkName = result["net"].toString();
+    QString hash = result["hash"].toString();
+    QString source;
+    if(result.contains("source"))
+    {
+        source = result["source"].toString();
+    }
+
+    bool inMempool = source == "mempool";
+
+    qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+    if(m_queue.contains(networkName))
+    {
+        auto& item = m_queue[networkName];
+        for(const auto& walletName: item.keys())
+        {
+            auto& itemFirst = item[walletName].first();
+            if(itemFirst.hash != hash)
+            {
+                continue;
+            }
+            if(!inMempool || currentTime - itemFirst.time <= TIMEOUT_TRANSACTION)
+            {
+                clearCurrentTransaction(networkName, walletName);
+            }
+        }
+    }
+}
+
+void DapTransactionQueueController::walletInfoReceived(const QVariant& requestData)
+{
+    QJsonDocument document = QJsonDocument::fromJson(requestData.toByteArray());
+    QJsonObject object = document.object();
+    if(!object.contains("result"))
+    {
+        qWarning() << "[DapTransactionQueueController] Input data error.";
+        return;
+    }
+
+    QJsonObject resultObject = object["result"].toObject();
+
+    if(m_queue.isEmpty())
+    {
+        qDebug() << "[DapTransactionQueueController] For some unknown reason, the queue is empty.";
+        return;
+    }
+
+    if(!resultObject.contains("walletName") || !resultObject.contains("tokens") || !resultObject.contains("networkName"))
+    {
+        qWarning() << "[DapTransactionQueueController] Input data error.";
+        return;
+    }
+    QString networkName = resultObject["networkName"].toString();
+    if(!m_queue.contains(networkName))
+    {
+        qDebug() << "[DapTransactionQueueController] There is no queue for the network: " << networkName;
+        return;
+    }
+    QString walletName = resultObject["walletName"].toString();
+    if(!m_queue.contains(networkName))
+    {
+        return;
+    }
+    if(!m_queue[networkName].contains(walletName))
+    {
+        return;
+    }
+    auto& firstItem = m_queue[networkName][walletName].first();
+    firstItem.isRequest = false;
+    QString datoshi = "";
+
+    QJsonArray tokensArray = resultObject["tokens"].toArray();
+    for(const auto& itemValue: tokensArray)
+    {
+        QJsonObject item = itemValue.toObject();
+        if(!item.contains("name"))
+        {
+            qWarning() << "Input data error.";
+            clearCurrentTransaction(networkName, walletName);
+            return;
+        }
+
+        if(item["name"].toString() != firstItem.paramCommand[3])
+        {
+            continue;
+        }
+
+        if(!item.contains("datoshi"))
+        {
+            qWarning() << "[DapTransactionQueueController] Input data error.";
+            clearCurrentTransaction(networkName, walletName);
+            return;
+        }
+        datoshi = item["datoshi"].toString();
+        break;
+    }
+
+    if(datoshi.isEmpty())
+    {
+        qWarning() << "[DapTransactionQueueController] Input data error.";
+        clearCurrentTransaction(networkName, walletName);
+        return;
+    }
+    Dap::Coin test = QString("0.0");
+    Dap::Coin value = firstItem.paramCommand[4];
+    Dap::Coin valueInWallet = datoshi;
+    Dap::Coin res = valueInWallet - value;
+    if(res < test)
+    {
+        qInfo() << "[DapTransactionQueueController] Insufficient funds in the account";
+        clearCurrentTransaction(networkName, walletName);
+    }
+    else
+    {
+        qInfo() << "[DapTransactionQueueController] There are enough funds in the account to create a transaction allowed.";
+        emit toCreateTransaction(firstItem.nameCommand, firstItem.paramCommand);
+    }
+}
+
+void DapTransactionQueueController::updateWalletsInfo()
+{
+    QVector<Command::QueueInfoConteiner> result;
+
+    if(m_queue.isEmpty())
+    {
+        return;
+    }
+
+    for(auto& network: m_queue.keys())
+    {
+        for(auto& wallet: m_queue[network].keys())
+        {
+            for(auto& item: m_queue[network][wallet])
+            {
+                if(item.nameCommand == "DapCreateTransactionCommand")
+                {
+                    Command::QueueInfoConteiner value;
+                    QStringList params = item.paramCommand;
+                    value.value = params[4];
+                    value.ticker = params[3];
+                    value.fee = params[5];
+                    value.networkName = network;
+                    value.walletName = wallet;
+                    result.append(std::move(value));
+                }
+            }
+        }
+    }
+
+    emit updateInfoForWallets(QVariant::fromValue(result));
+}

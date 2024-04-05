@@ -35,8 +35,8 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
     }
     resultObj.insert("tokens", tokenArray);
     resultObj.insert("address", result.address);
-    resultObj.insert("name", networkName);
-
+    resultObj.insert("walletName", walletName);
+    resultObj.insert("networkName", networkName);
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();

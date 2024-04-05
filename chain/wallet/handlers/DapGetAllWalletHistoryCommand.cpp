@@ -29,6 +29,25 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QSet<QString> hashSet;
 
+    QJsonArray arrayQueue = getQueueTransactions(walletName);
+    QMap<QString, NetCommissionInfo> comissions;
+
+    if(!arrayQueue.isEmpty())
+    {
+        for(QJsonValue item: arrayQueue)
+        {
+            QJsonObject itemObject = item.toObject();
+            QString net = itemObject[NETWORK_KEY].toString();
+            if(!comissions.contains(net))
+            {
+                comissions.insert(net,parseNetCommissionInfo(cmdList->getFee(net)));
+            }
+            itemObject.insert(FEE_NET_KEY, comissions[net].value);
+
+            txHistory.append(std::move(itemObject));
+        }
+    }
+
     QStringList netList = cmdList->getListNetworks();
     for (const QString &net : qAsConst(netList))
     {
@@ -756,6 +775,20 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     else
         return QVariant(QString("isEqual"));
 
+}
+
+void DapGetAllWalletHistoryCommand::queueDataUpdate(const QVariant &data)
+{
+    m_queueObject = data.value<QMap<QString,QJsonArray>>();
+}
+
+QJsonArray DapGetAllWalletHistoryCommand::getQueueTransactions(const QString& walletName)
+{
+    if(m_queueObject.contains(walletName))
+    {
+        return m_queueObject[walletName];
+    }
+    return QJsonArray();
 }
 
 DapGetAllWalletHistoryCommand::NetCommissionInfo DapGetAllWalletHistoryCommand::parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee)
