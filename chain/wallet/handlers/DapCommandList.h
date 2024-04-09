@@ -175,9 +175,11 @@ private:
     QVariant requestToNodeCLI(const QString& cmd);
     QVariant requestToNode(const QString& cmd, Dap::RequestType type = Dap::RequestType::CLI);
 
+    void updateConfigParams();
+
 private:
     QString m_socketPath = "";
-    uint16_t m_socketPort;
+    uint16_t m_socketPort = 0;
 
 
 };

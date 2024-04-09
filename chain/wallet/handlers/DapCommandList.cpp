@@ -17,10 +17,7 @@
 DapCommandList::DapCommandList(QObject *parent)
     :QObject(parent)
 {
-    DapConfigReader *config = new DapConfigReader();
-    m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
-    m_socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
-    delete config;
+    updateConfigParams();
 }
 
 /// List all networks or list all chains in selected network
@@ -954,6 +951,10 @@ QVariant DapCommandList::requestToNodeJSON(const QString &cmd)
 #ifdef Q_OS_UNIX
     // Linux & Mac (unix-socket)
     QLocalSocket socket;
+    if(m_socketPath.isEmpty())
+    {
+        updateConfigParams();
+    }
     socket.setServerName(m_socketPath);
     socket.connectToServer();
 
@@ -992,6 +993,10 @@ QVariant DapCommandList::requestToNodeJSON(const QString &cmd)
     // set
     sockaddr_in serverAddress;
     serverAddress.sin_family = AF_INET;
+    if(m_socketPort == 0)
+    {
+        updateConfigParams();
+    }
     serverAddress.sin_port = htons(m_socketPort);
     serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
     // connect
@@ -1084,4 +1089,13 @@ QJsonValue DapCommandList::getJsonResult(const QVariant& resultVar, const QStrin
         return {};
     }
     return resultObject[Dap::REZULT_TEXT_JSON];
+}
+
+void DapCommandList::updateConfigParams()
+{
+    qDebug() << "[updateConfigParams] An attempt to get data from the config.";
+    DapConfigReader *config = new DapConfigReader();
+    m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
+    m_socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
+    delete config;
 }
