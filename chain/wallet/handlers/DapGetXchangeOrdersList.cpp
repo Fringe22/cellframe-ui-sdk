@@ -18,7 +18,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     QJsonObject obj;
 
     // get list networks
-    QStringList netlist = cmdList->getListNetworks();
+    QString error;
+    QStringList netlist = cmdList->getListNetworks(error);
 
     for (const QString &net : qAsConst(netlist))
     {

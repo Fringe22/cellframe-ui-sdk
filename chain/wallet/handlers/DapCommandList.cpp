@@ -24,7 +24,7 @@ DapCommandList::DapCommandList(QObject *parent)
 }
 
 /// List all networks or list all chains in selected network
-QStringList DapCommandList::getListNetworks()
+QStringList DapCommandList::getListNetworks(QString &error)
 {
     auto command = QString("%1 net list").arg(CLI_PATH);
 
@@ -236,13 +236,14 @@ QVariant DapCommandList::getRequestListWallets() {
 }
 
 /// Get list of wallets
-QMap<QString, QString> DapCommandList::getListWallets()
+QMap<QString, QString> DapCommandList::getListWallets(QString &error)
 {
     QString command = QString("%1 wallet list").arg(CLI_PATH);
     QMap<QString, QString> result;
     auto request = getJsonResult(requestToNode(command,Dap::RequestType::JSON), "wallet list");
     if(!request.isArray())
     {
+        error = "The result is not a list.";
         qWarning() << "The result is not a list.";
         return result;
     }

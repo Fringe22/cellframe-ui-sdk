@@ -19,15 +19,24 @@ DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicenam
 QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-
-    QStringList list = cmdList->getListNetworks();
+    QString error;
+    QStringList list = cmdList->getListNetworks(error);
 
     QJsonArray resultArr;
     for(auto net: list)
     {
         resultArr.append(QJsonValue({net}));
     }
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultArr}}));
+    QJsonDocument resultDoc;
+    QJsonObject resultObject;
+    if(!error.isEmpty())
+    {
+        resultObject.insert(ERROR_KEY, error);
+    }
+    resultObject.insert(RESULT_KEY, resultArr);
+    addWeb3Result(resultObject, args);
+    resultDoc.setObject(resultObject);
+
     return resultDoc.toJson();
 }
 

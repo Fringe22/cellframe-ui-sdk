@@ -29,7 +29,11 @@ protected:
     /// The path to cli nodes.
     QString m_sCliPath;
     /// Common result key for json-rpc
-    QString RESULT_KEY = "result";
+    const QString RESULT_KEY = "result";
+
+    const QString WEB3_KEY = "web3";
+
+    const QString ERROR_KEY = "error";
 
     /// Ptr to commandList class
     DapCommandList* cmdList;
@@ -41,7 +45,7 @@ protected:
     /// @param asCliPath The path to cli nodes.
     explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString());
 
-
+    void addWeb3Result(QJsonObject& result, const QVariant& args);
 signals:
     /// The signal is emitted in case of successful notification of the client by the service.
     /// @param aNotify Notification.
@@ -64,7 +68,7 @@ signals:
     /// and just need to get a response from the node
     void toDataSignal(const QVariant &args);
     /// A signal sending a response from the node and converted in the right way
-    void dataGetedSignal(const QVariant reply);
+    void dataGetedSignal(const QVariant& reply);
 
 public slots:
     /// Send a notification to the client. At the same time, you should not expect a response from the client.

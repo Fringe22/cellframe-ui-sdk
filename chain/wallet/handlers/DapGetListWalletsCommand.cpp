@@ -21,8 +21,8 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
-
-    auto resources = cmdList->getListWallets();
+    QString error;
+    auto resources = cmdList->getListWallets(error);
 
     for(auto key: resources.keys())
     {
@@ -31,8 +31,15 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
         walletObj.insert("status", resources[key]);
         walletsArray.append(walletObj);
     }
+    QJsonObject resultObject;
 
-    walletsDoc.setObject(QJsonObject({{RESULT_KEY, walletsArray}}));
+    if(!error.isEmpty())
+    {
+        resultObject.insert(ERROR_KEY, error);
+    }
+    resultObject.insert(RESULT_KEY, walletsArray);
+    addWeb3Result(resultObject, args);
+    walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
 

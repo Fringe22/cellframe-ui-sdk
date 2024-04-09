@@ -21,8 +21,8 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     qDebug() << "DapGetListOrdersCommand::respondToClient";
     QJsonObject objOrders;
-
-    QStringList listNetworks = cmdList->getListNetworks();
+    QString error;
+    QStringList listNetworks = cmdList->getListNetworks(error);
 
     for(const QString &net : listNetworks)
     {

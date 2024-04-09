@@ -21,8 +21,8 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     auto params = args.toStringList();
 
     QJsonArray resultArray;
-
-    for(const auto& net: cmdList->getListNetworks())
+    QString error;
+    for(const auto& net: cmdList->getListNetworks(error))
     {
         QString walletAddress = cmdList->getWalletAddress(net, params[0]).toString();
 

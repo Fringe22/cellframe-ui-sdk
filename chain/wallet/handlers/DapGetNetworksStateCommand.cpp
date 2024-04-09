@@ -31,7 +31,8 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     QJsonArray netArr;
 
     // Get list of networks
-    QStringList listNetworks = cmdList->getListNetworks();
+    QString error;
+    QStringList listNetworks = cmdList->getListNetworks(error);
 
     // Get state of each network
     for(const QString &net : listNetworks)

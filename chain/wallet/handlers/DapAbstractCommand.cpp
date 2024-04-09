@@ -154,3 +154,14 @@ void DapAbstractCommand::replyToClient(const QVariant &args)
 
     emit dataGetedSignal(std::move(result));
 }
+
+void DapAbstractCommand::addWeb3Result(QJsonObject& result, const QVariant &args)
+{
+    QStringList list = args.toStringList();
+    if(!list.contains(WEB3_KEY))
+    {
+        return;
+    }
+    int index = list.indexOf(WEB3_KEY);
+    result.insert(WEB3_KEY, list[index + 1]);
+}

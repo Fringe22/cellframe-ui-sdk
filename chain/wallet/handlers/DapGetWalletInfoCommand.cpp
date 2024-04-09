@@ -37,10 +37,11 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString update = params[1];
 
     // get list networks
-    QStringList netlist = cmdList->getListNetworks();
+    QString error;
+    QStringList netlist = cmdList->getListNetworks(error);
 
     // get list wallets
-    auto res = cmdList->getListWallets();
+    auto res = cmdList->getListWallets(error);
 
     // check status wallet
     QString status;

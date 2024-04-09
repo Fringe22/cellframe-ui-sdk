@@ -28,10 +28,11 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
 
     // get list networks
-    QStringList netlist = cmdList->getListNetworks();
+    QString error;
+    QStringList netlist = cmdList->getListNetworks(error);
 
     // get list wallets
-    auto res = cmdList->getListWallets();
+    auto res = cmdList->getListWallets(error);
 
     for (const auto& key: res.keys())
     {
