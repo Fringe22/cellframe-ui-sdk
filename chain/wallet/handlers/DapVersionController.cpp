@@ -49,55 +49,77 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
-
+    bool isWeb3 = params.contains(WEB3_KEY);
+    QJsonObject data;
     QJsonObject resultObj;
+    QString errorMsg = "";
 
-    if(params.first() == "version")
+    if(isWeb3)
     {
-        checkUpdate();
-        quint64 savedTime = QDateTime::currentSecsSinceEpoch();
+        QString nodeVersion = cmdList->getVersion().toString();
+        if(nodeVersion.isEmpty())
+            resultObj.insert(ERROR_KEY, "Error. Can't get version of node");
 
-        while(!s_flagWait){
+        data.insert("cellframe-dashboard", DAP_VERSION);
+        data.insert("cellframe-node", nodeVersion);
 
-            if(QDateTime::currentSecsSinceEpoch() - savedTime >= 10)
-            {
-                qWarning()<<"Excessive waiting time for a response from the site";
-                s_error = "Excessive waiting time for a response from the site";
-                s_flagWait = true;
+        resultObj.insert(RESULT_KEY, data);
+        addWeb3Result(resultObj, args);
+    }
+    else
+    {
+        if(params.first() == "version")
+        {
+            checkUpdate();
+            quint64 savedTime = QDateTime::currentSecsSinceEpoch();
+
+            while(!s_flagWait){
+
+                if(QDateTime::currentSecsSinceEpoch() - savedTime >= 10)
+                {
+                    qWarning()<<"Excessive waiting time for a response from the site";
+                    s_error = "Excessive waiting time for a response from the site";
+                    s_flagWait = true;
+                }
+
+                QCoreApplication::processEvents(QEventLoop::AllEvents);
             }
-
-            QCoreApplication::processEvents(QEventLoop::AllEvents);
+            if(s_error == "")
+            {
+                data.insert(LAST_VERSION,QJsonValue(s_numberVersion));
+                data.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
+                data.insert(MESSAGE,QJsonValue("Reply version"));
+                data.insert(URL,QJsonValue(QString(s_urlPath + "../" + s_lastVersion.toString())));
+            }
+            else
+            {
+                errorMsg = "Error. " + s_error;
+                data.insert(MESSAGE,QJsonValue(errorMsg));
+            }
         }
-        if(s_error == ""){
-            resultObj.insert(LAST_VERSION,QJsonValue(s_numberVersion));
-            resultObj.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
-            resultObj.insert(MESSAGE,QJsonValue("Reply version"));
-            resultObj.insert(URL,QJsonValue(QString(s_urlPath + "../" + s_lastVersion.toString())));
-        }else{
-            resultObj.insert(MESSAGE,QJsonValue("Error. " + s_error));
-        }
-    }
-    else if(params.first() == "update")
-    {
-        //TODO
-        //        resultObj.insert(MESSAGE,QJsonValue("The update process has started."));
-        //        return installPack() ? resultObj:resultObj;
-    }
-    else if(params.first() == "version node")
-    {
-        QString result = cmdList->getVersion().toString();
-        if(result.isEmpty())
+        else if(params.first() == "version node")
         {
-            resultObj.insert(MESSAGE,QJsonValue("Error. " + result));
+            QString nodeVersion = cmdList->getVersion().toString();
+            if(nodeVersion.isEmpty())
+                errorMsg = "Error. Can't get version of node";
+
+            if(!errorMsg.isEmpty())
+            {
+                data.insert(MESSAGE,QJsonValue(errorMsg));
+            }
+            else
+            {
+                data.insert(LAST_VERSION,QJsonValue(nodeVersion));
+                data.insert(MESSAGE,QJsonValue("Reply node version"));
+            }
         }
-        else
-        {
-            resultObj.insert(LAST_VERSION,QJsonValue(result));
-            resultObj.insert(MESSAGE,QJsonValue("Reply node version"));
-        }
+
+        if(!errorMsg.isEmpty())
+            resultObj.insert(ERROR_KEY, errorMsg);
+        resultObj.insert(RESULT_KEY, data);
     }
 
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+    QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
 
