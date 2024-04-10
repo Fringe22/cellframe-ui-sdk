@@ -88,6 +88,7 @@ HEADERS += \
     $$PWD/handlers/DapWebBlockList.h \
     $$PWD/handlers/DapWebConnectRequest.h \
     $$PWD/handlers/DapXchangeOrderCreate.h \
+    $$PWD/handlers/DapXchangeOrderCreateStack.h \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/handlers/MempoolCheckCommand.h \
@@ -183,6 +184,7 @@ SOURCES += \
     $$PWD/handlers/DapWebBlockList.cpp \
     $$PWD/handlers/DapWebConnectRequest.cpp \
     $$PWD/handlers/DapXchangeOrderCreate.cpp \
+    $$PWD/handlers/DapXchangeOrderCreateStack.cpp \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/handlers/MempoolCheckCommand.cpp \

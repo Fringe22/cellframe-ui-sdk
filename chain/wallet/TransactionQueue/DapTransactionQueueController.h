@@ -38,8 +38,6 @@ public:
     void addNewTransaction(const QString& nameCommand, const QStringList& paramCommand, const QString& networkName, const QString& walletName, const QString &hash ="");
     void clearCurrentTransaction(const QString& networkName, const QString &walletName);
 
-    QJsonArray getQueueTransactions(const QString& currentWalletName) const;
-
 signals:
     void toCreateTransaction(const QString& nameCommand, const QStringList& paramCommand);
     ///                         networkName, hash
@@ -79,7 +77,7 @@ private:
     const QString MEMPOOL_CHECK_COMMAND = "MempoolCheckCommand";
 
     const int TIMEOUT_TRANSACTION = 3600000;
-    const int TIMEOUT_REQUEST = 10000;
+    const int TIMEOUT_REQUEST = 5000;
 };
 
 
