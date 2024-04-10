@@ -1,12 +1,8 @@
 #include "DapXchangeOrderCreate.h"
 
-const QString DapXchangeOrderCreate::SUCCESS = "success";
-const QString DapXchangeOrderCreate::MESSAGE = "message";
-
 DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
 }
 
 QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
@@ -17,26 +13,24 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
 
     QVariant v_result = cmdList->xchangeOrderCreate(args);
 
-    if(v_result.type() == QMetaType::QJsonDocument)
+    // if string
+    QString result = v_result.toString();
+    resultObj.insert(HASH, QJsonValue(""));
+    if(result.contains("Successfully created order"))
     {
-        // if json
-        qWarning() << "NEED JSON PARSING";
-        //TODO
+        resultObj.insert(SUCCESS,QJsonValue(true));
+        resultObj.insert(MESSAGE,QJsonValue("Successfully created order"));
+
+        QRegularExpressionMatch match = REGULAR_HASH.match(result);
+        if(match.hasMatch())
+        {
+            resultObj.insert(HASH, QJsonValue(match.captured(1)));
+        }
     }
     else
     {
-        // if string
-        QString result = v_result.toString();
-        if(result.contains("Successfully created order"))
-        {
-            resultObj.insert(SUCCESS,QJsonValue(true));
-            resultObj.insert(MESSAGE,QJsonValue("Successfully created order"));
-        }
-        else
-        {
-            resultObj.insert(SUCCESS,QJsonValue(false));
-            resultObj.insert(MESSAGE,QJsonValue(result));
-        }
+        resultObj.insert(SUCCESS,QJsonValue(false));
+        resultObj.insert(MESSAGE,QJsonValue(result));
     }
 
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});

@@ -9,10 +9,6 @@
 class DapXchangeOrderCreate : public DapAbstractCommand
 {
 public:
-
-    static const QString SUCCESS;
-    static const QString MESSAGE;
-
     DapXchangeOrderCreate(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
@@ -25,6 +21,13 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     void replyFromService() override;
+
+protected:
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(order (.\S+))");
+
+    const QString SUCCESS = "success";
+    const QString MESSAGE = "message";
+    const QString HASH = "hash";
 };
 
 #endif // DAPXCHANGEORDERCREATE_H

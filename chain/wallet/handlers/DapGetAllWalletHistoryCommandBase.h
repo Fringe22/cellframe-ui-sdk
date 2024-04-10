@@ -47,14 +47,11 @@ public:
     QJsonArray getQueueTransactions(const QString& walletName);
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
 
-    const QString FEE_NET_KEY = "fee_net";              // - commission for network
-    const QString NETWORK_KEY = "network";
-
 public slots:
 
     void queueDataUpdate(const QVariant &data);
 
-private:
+protected:
 
     struct MempoolInfo
     {
@@ -159,6 +156,8 @@ private:
     const QString XCHANGE_DIRECTION_KEY = "x_direction";
     const QString XCHANGE_VALUE_KEY = "x_value";
     const QString XCHANGE_TOKEN_KEY = "x_token";
+    const QString FEE_NET_KEY = "fee_net";              // - commission for network
+    const QString NETWORK_KEY = "network";
 
     enum typeHistoryData
     {
