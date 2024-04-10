@@ -44,6 +44,7 @@ HEADERS += \
     $$PWD/handlers/DapCreateStakeOrder.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
     $$PWD/handlers/DapCreateTransactionCommandStack.h \
+    $$PWD/handlers/DapGetAllWalletHistoryCommandBase.h \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapCreateVPNOrder.h \
     $$PWD/handlers/DapDictionaryCommand.h \
@@ -138,6 +139,7 @@ SOURCES += \
     $$PWD/handlers/DapCreateStakeOrder.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
     $$PWD/handlers/DapCreateTransactionCommandStack.cpp \
+    $$PWD/handlers/DapGetAllWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapCreateVPNOrder.cpp \
     $$PWD/handlers/DapDictionaryCommand.cpp \
