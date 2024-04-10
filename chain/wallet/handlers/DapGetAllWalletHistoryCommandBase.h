@@ -37,9 +37,9 @@ public:
     QString getHistory(const QString& net, const QString& walletName, QString* walletAddr,
                        DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
                        QSet<QString>* hashSet,
-                       QJsonArray* txHistory);
+                       QJsonArray* txHistory, QString* request);
 
-    void getMempool(const QString& net, const QString& walletName, QString* walletAddr,
+    QString getMempool(const QString& net, const QString& walletName, QString* walletAddr,
                         DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
                         QSet<QString>* hashSet,
                         QJsonArray* txHistory);

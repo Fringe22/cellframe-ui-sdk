@@ -13,9 +13,10 @@ DapGetAllWalletHistoryCommandBase::DapGetAllWalletHistoryCommandBase(const QStri
 QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString* walletAddr,
                                                       DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
                                                       QSet<QString>* hashSet,
-                                                      QJsonArray* txHistory)
+                                                      QJsonArray* txHistory, QString* request)
 {
     QString result = cmdList->getTXHistory(net, walletName).toString();
+    *request = result;
 
     if(!result.isEmpty())
     {
@@ -23,8 +24,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
         QRegularExpressionMatch matchAddr = regularAddr.match(result);
         if (!matchAddr.hasMatch())
         {
-            qWarning() << "Can't parse addr" << result;
-            return QString();
+            return QString("Can't parse addr");
         }
         else
         {
@@ -209,7 +209,6 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                                                                                 ,{QRegularExpression(R"(coins: (\S+))"), TypeHistoryData::COINS}
                                                                                 ,{QRegularExpression(R"(token: (\S+))"), TypeHistoryData::TOKEN}
                                                                                 ,{QRegularExpression(R"(address: (\S+))"), TypeHistoryData::ADDRESS}};
-
 
             auto getData = [&resultToData](const QString& str) -> QPair<TypeHistoryData, QString>
             {
@@ -418,10 +417,10 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
             setData();
         }
     }
-    return result;
+    return QString();
 }
 
-void DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const QString& walletName, QString* walletAddr,
+QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const QString& walletName, QString* walletAddr,
                                                        DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
                                                        QSet<QString>* hashSet,
                                                        QJsonArray* txHistory)
@@ -703,6 +702,7 @@ void DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const QSt
     {
         setMempoolData();
     }
+    return QString();
 }
 
 void DapGetAllWalletHistoryCommandBase::queueDataUpdate(const QVariant &data)
