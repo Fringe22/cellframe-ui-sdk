@@ -21,10 +21,9 @@ void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 
 void DapDictionaryCommand::updateData()
 {
-    QString error;
-    m_wallets = cmdList->getListWallets(error).keys();
+    m_wallets = cmdList->getListWallets().keys();
     updateCerts();
-    m_networks = cmdList->getListNetworks(error);
+    m_networks = cmdList->getListNetworks();
     updateTokens();
     updateMempoolTokens();
     updateChains();

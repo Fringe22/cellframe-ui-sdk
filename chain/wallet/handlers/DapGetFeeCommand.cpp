@@ -26,8 +26,7 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
     if(params.first() == "all")
     {
-        QString error;
-        netList = cmdList->getListNetworks(error);
+        netList = cmdList->getListNetworks();
     }
     else
         netList.append(params.first());

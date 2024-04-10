@@ -124,7 +124,7 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QStringList getListNetworks(QString& error);
+    QStringList getListNetworks(QString* error = nullptr);
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QVariant &args);
     QVariant getFeeComand(const QString &net);
@@ -133,7 +133,7 @@ public:
     QVariant getListTokensCommand(const QString &net);
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
     QVariant getRequestListWallets();
-    QMap<QString, QString> getListWallets(QString& error);
+    QMap<QString, QString> getListWallets(QString* error = nullptr);
     QVariant getNetworkStateCommand(const QString &net);
     NetworkSpace::NetworkStatus getNetworkState(const QString &net);
     QVariant getWalletInfoCommand(const QString &net, const QString &wallet);

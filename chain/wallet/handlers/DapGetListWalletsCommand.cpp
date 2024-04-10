@@ -22,7 +22,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
     QString error;
-    auto resources = cmdList->getListWallets(error);
+    auto resources = cmdList->getListWallets(&error);
 
     for(auto key: resources.keys())
     {

@@ -22,8 +22,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     QStringList params = args.toStringList();
 
     QJsonArray array;
-    QString error;
-    QStringList netlist = cmdList->getListNetworks(error);
+    QStringList netlist = cmdList->getListNetworks();
     QString tempResult;
 
     bool update = params[0] == "update";

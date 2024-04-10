@@ -21,8 +21,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     QJsonArray arrPairs;
     // get list of networks
-    QString error;
-    QStringList netlist = cmdList->getListNetworks(error);
+
+    QStringList netlist = cmdList->getListNetworks();
 
     QString tempResult;
 

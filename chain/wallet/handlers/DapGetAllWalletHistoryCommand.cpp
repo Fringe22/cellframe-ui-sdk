@@ -46,8 +46,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
             txHistory.append(std::move(itemObject));
         }
     }
-    QString error;
-    QStringList netList = cmdList->getListNetworks(error);
+    QStringList netList = cmdList->getListNetworks();
     for (const QString &net : qAsConst(netList))
     {
         QString walletAddr = "";

@@ -20,7 +20,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QString error;
-    QStringList list = cmdList->getListNetworks(error);
+    QStringList list = cmdList->getListNetworks(&error);
 
     QJsonArray resultArr;
     for(auto net: list)
