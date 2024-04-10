@@ -21,7 +21,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     QVariantList params = args.toList();
     qInfo() << "Get history for wallet: " << params[0];
     QJsonArray txHistory;
-    QString tempResult;
 
     QString walletName = params[0].toString();
     bool update = params[1].toBool();
@@ -54,15 +53,13 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         QString walletAddr = "";
         if (!walletName.isEmpty())
         {
-            QString request = "";
             auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
-            QString historyResult = getHistory(net, walletName, &walletAddr,  &netInfo,  &hashSet, &txHistory, &request);
+            QString historyResult = getHistory(net, walletName, &walletAddr,  &netInfo,  &hashSet, &txHistory);
             if(!historyResult.isEmpty())
             {
                 qWarning() << historyResult;
             }
-            tempResult.append(request);
 
             if(walletAddr.isEmpty())
                 continue;
@@ -80,16 +77,15 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     resultObject.insert("walletName", walletName);
     resultObject.insert("isLastActions", isLastActions);
 
-    if ((tempResult != _lastResult) || update || (hashSet != _lastHashSet))
+    QJsonDocument docResult;
+    docResult.setObject(resultObject);
+    QByteArray result = docResult.toJson();
+
+    if(_lastResult != result || update)
     {
-        _lastResult = tempResult;
-        _lastHashSet = hashSet;
-
-        QJsonDocument docResult;
-        docResult.setObject(resultObject);
-
-        return docResult.toJson();
+        return result;
     }
-    else
-        return QVariant(QString("isEqual"));
+
+    return QVariant(QString("isEqual"));
+
 }

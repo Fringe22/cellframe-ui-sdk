@@ -21,6 +21,8 @@ public slots:
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
+private:
+    QByteArray _lastResult;
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H

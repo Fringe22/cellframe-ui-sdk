@@ -37,7 +37,7 @@ public:
     QString getHistory(const QString& net, const QString& walletName, QString* walletAddr,
                        DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
                        QSet<QString>* hashSet,
-                       QJsonArray* txHistory, QString* request);
+                       QJsonArray* txHistory);
 
     QString getMempool(const QString& net, const QString& walletName, QString* walletAddr,
                         DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
@@ -46,9 +46,6 @@ public:
 
     QJsonArray getQueueTransactions(const QString& walletName);
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
-
-    QString _lastResult;
-    QSet<QString> _lastHashSet;
 
     const QString FEE_NET_KEY = "fee_net";              // - commission for network
     const QString NETWORK_KEY = "network";

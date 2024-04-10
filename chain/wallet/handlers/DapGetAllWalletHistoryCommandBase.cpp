@@ -13,10 +13,9 @@ DapGetAllWalletHistoryCommandBase::DapGetAllWalletHistoryCommandBase(const QStri
 QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString* walletAddr,
                                                       DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
                                                       QSet<QString>* hashSet,
-                                                      QJsonArray* txHistory, QString* request)
+                                                      QJsonArray* txHistory)
 {
     QString result = cmdList->getTXHistory(net, walletName).toString();
-    *request = result;
 
     if(!result.isEmpty())
     {
