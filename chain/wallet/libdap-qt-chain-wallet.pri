@@ -32,6 +32,7 @@ HEADERS += \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.h \
+    $$PWD/handlers/stackCommand/DapXchangeOrderPurchaseStack.h \
     $$PWD/TransactionQueue/DapTransactionQueueController.h \
     $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
@@ -131,6 +132,7 @@ SOURCES += \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.cpp \
+    $$PWD/handlers/stackCommand/DapXchangeOrderPurchaseStack.cpp \
     $$PWD/TransactionQueue/DapTransactionQueueController.cpp \
     $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
