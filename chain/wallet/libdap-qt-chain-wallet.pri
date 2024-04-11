@@ -29,6 +29,9 @@ HEADERS += \
     $$PWD/VpnOrder.h \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
+    $$PWD/handlers/stackCommand/DapCommandStackManager.h \
+    $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
+    $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.h \
     $$PWD/TransactionQueue/DapTransactionQueueController.h \
     $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
@@ -43,7 +46,6 @@ HEADERS += \
     $$PWD/handlers/DapCertificateManagerCommands.h \
     $$PWD/handlers/DapCreateStakeOrder.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
-    $$PWD/handlers/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/DapGetAllWalletHistoryCommandBase.h \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapCreateVPNOrder.h \
@@ -88,7 +90,6 @@ HEADERS += \
     $$PWD/handlers/DapWebBlockList.h \
     $$PWD/handlers/DapWebConnectRequest.h \
     $$PWD/handlers/DapXchangeOrderCreate.h \
-    $$PWD/handlers/DapXchangeOrderCreateStack.h \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/handlers/MempoolCheckCommand.h \
@@ -127,6 +128,9 @@ SOURCES += \
     $$PWD/VpnOrder.cpp \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
+    $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
+    $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
+    $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.cpp \
     $$PWD/TransactionQueue/DapTransactionQueueController.cpp \
     $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
@@ -139,7 +143,6 @@ SOURCES += \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
     $$PWD/handlers/DapCreateStakeOrder.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
-    $$PWD/handlers/DapCreateTransactionCommandStack.cpp \
     $$PWD/handlers/DapGetAllWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapCreateVPNOrder.cpp \
@@ -184,7 +187,6 @@ SOURCES += \
     $$PWD/handlers/DapWebBlockList.cpp \
     $$PWD/handlers/DapWebConnectRequest.cpp \
     $$PWD/handlers/DapXchangeOrderCreate.cpp \
-    $$PWD/handlers/DapXchangeOrderCreateStack.cpp \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/handlers/MempoolCheckCommand.cpp \

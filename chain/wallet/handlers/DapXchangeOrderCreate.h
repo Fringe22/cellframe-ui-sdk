@@ -27,7 +27,7 @@ protected:
 
     const QString SUCCESS = "success";
     const QString MESSAGE = "message";
-    const QString HASH = "hash";
+    const QString HASH = "tx_hash";
 };
 
 #endif // DAPXCHANGEORDERCREATE_H

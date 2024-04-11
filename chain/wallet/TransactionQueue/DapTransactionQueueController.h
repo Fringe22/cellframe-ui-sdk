@@ -17,6 +17,8 @@ class DapTransactionQueueController: public QObject
 {
     Q_OBJECT
 
+
+
     struct DataTransaction
     {
         QString nameCommand = "";
@@ -26,10 +28,21 @@ class DapTransactionQueueController: public QObject
         QStringList paramCommand = {};
     };
 
+
+
     DapTransactionQueueController(QObject *parent = nullptr);
     ~DapTransactionQueueController();
     static DapTransactionQueueController* s_instance;
 public:
+    using InfoCallback = std::function<QString(const QStringList&)>;
+    struct ParamsFromCommand
+    {
+        InfoCallback walletNameCallback = nullptr;
+        InfoCallback addressCallback = nullptr;
+        InfoCallback tokenCallback = nullptr;
+        InfoCallback valueCallback = nullptr;
+        InfoCallback feeCallback = nullptr;
+    };
     static DapTransactionQueueController* getTransactionController();
     static void deleteTransactionController();
 
@@ -37,6 +50,8 @@ public:
     void addTransactionHash(const QString& networkName, const QString &walletName, const QString& hash);
     void addNewTransaction(const QString& nameCommand, const QStringList& paramCommand, const QString& networkName, const QString& walletName, const QString &hash ="");
     void clearCurrentTransaction(const QString& networkName, const QString &walletName);
+
+    void setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks);
 
 signals:
     void toCreateTransaction(const QString& nameCommand, const QStringList& paramCommand);
@@ -72,6 +87,7 @@ private:
 
     //   network       walletName     command and etc.
     QMap<QString, QMap<QString, QVector<DataTransaction>>> m_queue;
+    QMap<QString, ParamsFromCommand> m_dataParamsPool;
 
     const QString FILE_NAME = "DapTrQueue.bin";
     const QString MEMPOOL_CHECK_COMMAND = "MempoolCheckCommand";

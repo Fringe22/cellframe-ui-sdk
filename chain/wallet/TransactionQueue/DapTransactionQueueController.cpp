@@ -382,29 +382,20 @@ void DapTransactionQueueController::updateHistoryInfo()
                 {
                     continue;
                 }
-                QString walletName, address, token, value, valueFee, direction;
-                if(item.nameCommand == "DapCreateTransactionCommand")
-                {
-                    walletName = item.paramCommand[1];
-                    address = item.paramCommand[2];
-                    token = item.paramCommand[3];
-                    uint256_t value256 = dap_uint256_scan_uninteger(item.paramCommand[4].toStdString().data());
-                    value = QString(dap_chain_balance_to_coins(value256));
-                    uint256_t value_fee = dap_uint256_scan_uninteger(item.paramCommand[5].toStdString().data());
-                    valueFee = QString(dap_chain_balance_to_coins(value_fee));
-                    direction = "to";
-                }
-                else if (item.nameCommand == "DapXchangeOrderCreate")
-                {
-                    walletName = item.paramCommand[3];
-                    address = "to order";
-                    token = item.paramCommand[1];
-                    uint256_t value256 = dap_uint256_scan_uninteger(item.paramCommand[4].toStdString().data());
-                    value = QString(dap_chain_balance_to_coins(value256));
-                    uint256_t value_fee = dap_uint256_scan_uninteger(item.paramCommand[6].toStdString().data());
-                    valueFee = QString(dap_chain_balance_to_coins(value_fee));
-                    direction = "to";
-                }
+
+                Q_ASSERT_X(m_dataParamsPool.contains(item.nameCommand), "DapTransactionQueueController", "[updateHistoryInfo] There is no definition of parameters.");
+
+                auto& params = m_dataParamsPool[item.nameCommand];
+                auto& paramCommand = item.paramCommand;
+                QString walletName = params.walletNameCallback(paramCommand);
+                QString address = params.addressCallback(paramCommand);
+                QString token = params.tokenCallback(paramCommand);
+                uint256_t value256 = dap_uint256_scan_uninteger(params.valueCallback(paramCommand).toStdString().data());
+                QString value = QString(dap_chain_balance_to_coins(value256));
+                uint256_t value_fee = dap_uint256_scan_uninteger(params.feeCallback(paramCommand).toStdString().data());
+                QString valueFee = QString(dap_chain_balance_to_coins(value_fee));
+                QString direction = "to";
+
                 QJsonObject itemObject;
                 itemObject.insert("network", network);
                 itemObject.insert("wallet_name", walletName);
@@ -512,17 +503,12 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     firstItem.isRequest = false;
     QString datoshi = "";
 
-    QString tokenNameTransaction, valueTransaction;
-    if(firstItem.nameCommand == "DapCreateTransactionCommand")
-    {
-        tokenNameTransaction = firstItem.paramCommand[3];
-        valueTransaction = firstItem.paramCommand[4];
-    }
-    else if (firstItem.nameCommand == "DapXchangeOrderCreate")
-    {
-        tokenNameTransaction = firstItem.paramCommand[1];
-        valueTransaction = firstItem.paramCommand[4];
-    }
+    Q_ASSERT_X(m_dataParamsPool.contains(firstItem.nameCommand), "DapTransactionQueueController", "[walletInfoReceived] There is no definition of parameters.");
+
+    auto& params = m_dataParamsPool[firstItem.nameCommand];
+
+    QString tokenNameTransaction = params.tokenCallback(firstItem.paramCommand);
+    QString valueTransaction = params.valueCallback(firstItem.paramCommand);
 
     QJsonArray tokensArray = resultObject["tokens"].toArray();
     for(const auto& itemValue: tokensArray)
@@ -593,18 +579,15 @@ void DapTransactionQueueController::updateWalletsInfo()
                 }
                 Command::QueueInfoConteiner value;
                 QStringList params = item.paramCommand;
-                if(item.nameCommand == "DapCreateTransactionCommand")
-                {
-                    value.value = params[4];
-                    value.ticker = params[3];
-                    value.fee = params[5];
-                }
-                else if (item.nameCommand == "DapXchangeOrderCreate")
-                {
-                    value.value = params[4];
-                    value.ticker = params[1];
-                    value.fee = params[6];
-                }
+
+                Q_ASSERT_X(m_dataParamsPool.contains(item.nameCommand), "DapTransactionQueueController", "[updateWalletsInfo] There is no definition of parameters.");
+
+                auto& paramsCallback = m_dataParamsPool[item.nameCommand];
+
+                value.value = paramsCallback.valueCallback(params);
+                value.ticker = paramsCallback.tokenCallback(params);
+                value.fee = paramsCallback.feeCallback(params);
+
                 value.networkName = network;
                 value.walletName = wallet;
                 result.append(std::move(value));
@@ -613,4 +596,11 @@ void DapTransactionQueueController::updateWalletsInfo()
     }
 
     emit updateInfoForWallets(QVariant::fromValue(result));
+}
+
+void DapTransactionQueueController::setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks)
+{
+    Q_ASSERT_X(callbacks.walletNameCallback && callbacks.addressCallback && callbacks.feeCallback && callbacks.tokenCallback && callbacks.valueCallback,
+               "DapTransactionQueueController", "[setParamsCommandCallback] There is no definition of parameters.");
+    m_dataParamsPool.insert(commandName, callbacks);
 }
