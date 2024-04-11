@@ -390,11 +390,21 @@ void DapTransactionQueueController::updateHistoryInfo()
                 QString walletName = params.walletNameCallback(paramCommand);
                 QString address = params.addressCallback(paramCommand);
                 QString token = params.tokenCallback(paramCommand);
-                uint256_t value256 = dap_uint256_scan_uninteger(params.valueCallback(paramCommand).toStdString().data());
-                QString value = QString(dap_chain_balance_to_coins(value256));
+                QString tmpVal = params.valueCallback(paramCommand);
+                QString value;
+                if(tmpVal.contains('.'))
+                {
+                    value = tmpVal;
+                }
+                else
+
+                {
+                    uint256_t value256 = dap_uint256_scan_uninteger(params.valueCallback(paramCommand).toStdString().data());
+                    value = QString(dap_chain_balance_to_coins(value256));
+                }
                 uint256_t value_fee = dap_uint256_scan_uninteger(params.feeCallback(paramCommand).toStdString().data());
                 QString valueFee = QString(dap_chain_balance_to_coins(value_fee));
-                QString direction = "to";
+                QString direction = params.directionCallback(paramCommand);
 
                 QJsonObject itemObject;
                 itemObject.insert("network", network);
@@ -577,6 +587,10 @@ void DapTransactionQueueController::updateWalletsInfo()
                 {
                     continue;
                 }
+                if(m_notChangeWalletInfoList.contains(item.nameCommand))
+                {
+                    continue;
+                }
                 Command::QueueInfoConteiner value;
                 QStringList params = item.paramCommand;
 
@@ -603,4 +617,9 @@ void DapTransactionQueueController::setParamsCommandCallback(const QString& comm
     Q_ASSERT_X(callbacks.walletNameCallback && callbacks.addressCallback && callbacks.feeCallback && callbacks.tokenCallback && callbacks.valueCallback,
                "DapTransactionQueueController", "[setParamsCommandCallback] There is no definition of parameters.");
     m_dataParamsPool.insert(commandName, callbacks);
+}
+
+void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& commandName)
+{
+    m_notChangeWalletInfoList.append(commandName);
 }

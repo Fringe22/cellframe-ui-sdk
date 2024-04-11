@@ -17,7 +17,7 @@ DapXchangeOrderPurchaseStack::DapXchangeOrderPurchaseStack(const QString &asServ
     callbacks.tokenCallback         = [](const QStringList &list) -> QString { return list[5];};
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[3];};
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
-
+    callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 

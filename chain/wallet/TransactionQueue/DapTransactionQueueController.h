@@ -42,6 +42,7 @@ public:
         InfoCallback tokenCallback = nullptr;
         InfoCallback valueCallback = nullptr;
         InfoCallback feeCallback = nullptr;
+        InfoCallback directionCallback = nullptr;
     };
     static DapTransactionQueueController* getTransactionController();
     static void deleteTransactionController();
@@ -53,6 +54,7 @@ public:
 
     void setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks);
 
+    void addCommandWithoutInfoWallet(const QString& commandName);
 signals:
     void toCreateTransaction(const QString& nameCommand, const QStringList& paramCommand);
     ///                         networkName, hash
@@ -84,6 +86,8 @@ private:
 private:
     QTimer *m_requestTimer;
     QMutex m_mutex;
+
+    QStringList m_notChangeWalletInfoList;
 
     //   network       walletName     command and etc.
     QMap<QString, QMap<QString, QVector<DataTransaction>>> m_queue;

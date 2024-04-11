@@ -25,6 +25,11 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     void replyFromService() override;
+
+private:
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(hash (.\S+))");
+
+    const QString HASH = "tx_hash";
 };
 
 #endif // DAPXCHANGEORDERREMOVE_H
