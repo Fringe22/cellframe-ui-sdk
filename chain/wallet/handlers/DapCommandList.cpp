@@ -389,85 +389,67 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net)
 }
 
 /// Display information of wallet
-QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString &wallet)
+QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString &wallet, QString &error)
 {
     if(wallet.isEmpty())
     {
-        qWarning() << "getWalletInfo() wallet is empty";
-        return QString();
+        error = "getWalletInfo() wallet is empty";
+        return {};
     }
     else if(net.isEmpty())
     {
-        qWarning() << "getWalletInfo() net name is empty";
-        return QString();
+        error = "getWalletInfo() net name is empty";
+        return {};
     }
 
     auto command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(wallet).arg(net);
 
-    return requestToNode(command);
+    auto resultJson = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "wallet info");
+
+    auto result = resultJson[0].toArray()[0].toObject();
+
+    QJsonDocument resultDoc(result);
+    return resultDoc.toVariant();
 }
 
-DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &wallet)
+DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &wallet, QString *error)
 {
-    auto request = getWalletInfoCommand(net, wallet).toString();
-
     DapWalletSpace::WalletInfoType result;
-
-    auto list = request.split('\n');
-
     DapWalletSpace::BalanceType token;
+    QString errorMsg;
 
-    auto getValue = [](const QString& str) ->QString
+    auto request = getWalletInfoCommand(net, wallet, errorMsg).toJsonObject();
+
+    if(!errorMsg.isEmpty())
     {
-        auto value = str.trimmed().split(": ");
-        if(value.size() != 2)
-        {
-            qWarning() << "The data output format has changed";
-            return QString();
-        }
-        return value[1].trimmed();
-    };
-    for(auto& str: list)
+        qWarning() << errorMsg;
+        if(error) *error = errorMsg;
+        return result;
+    }
+
+    result.walletName = request["nwallet"].toString();
+    result.address = request["addr"].toString();
+    result.networkName = request["network"].toString();
+
+    auto tokensArray = request["tokens"].toArray();
+    for(auto item: tokensArray)
     {
-        if(str.contains("wallet:"))
+        QJsonObject obj = item.toObject();
+        token.coins = obj["coins"].toString();
+        token.datoshi = obj["datoshi"].toString();
+        token.token = obj["token"].toString();
+
+        if(!token.token.isEmpty() && !token.coins.isEmpty() && !token.datoshi.isEmpty())
         {
-            result.walletName = getValue(str);
-        }
-        else if(str.contains("addr:"))
-        {
-            result.address = getValue(str);
-        }
-        else if(str.contains("network:"))
-        {
-            result.networkName = getValue(str);
+            result.tokenList.append(token);
+            token.token.clear();
+            token.coins.clear();
+            token.datoshi.clear();
         }
         else
         {
-            if(str.contains("coins:"))
-            {
-                token.coins = getValue(str);
-            }
-            else if(str.contains("datoshi:"))
-            {
-                token.datoshi = getValue(str);
-            }
-            else if(str.contains("token:"))
-            {
-                token.token = getValue(str);
-            }
-
-            if(!token.token.isEmpty() && !token.coins.isEmpty() && !token.datoshi.isEmpty())
-            {
-                result.tokenList.append(token);
-                token.token.clear();
-                token.coins.clear();
-                token.datoshi.clear();
-            }
+            qWarning() << "There are problems when parsing tokens";
         }
-    }
-    if(!token.token.isEmpty() || !token.coins.isEmpty() || !token.datoshi.isEmpty())
-    {
-        qWarning() << "There are problems when parsing tokens";
     }
     return result;
 }
@@ -475,6 +457,7 @@ DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net,
 /// Transaction history by wallet name
 QVariant DapCommandList::getTXHistory(const QString &net, const QString &wallet)
 {
+
     if(wallet.isEmpty())
     {
         qWarning() << "getTXHistory() wallet is empty";
@@ -1079,7 +1062,6 @@ QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type
 
 QJsonValue DapCommandList::getJsonResult(const QVariant& resultVar, const QString& command)
 {
-
     QJsonDocument resultDocument = resultVar.toJsonDocument();
     if(resultDocument.isNull())
     {
