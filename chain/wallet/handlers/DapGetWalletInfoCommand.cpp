@@ -1,12 +1,5 @@
 #include "DapGetWalletInfoCommand.h"
 #include "../DapTypes/DapCoin.h"
-// #include "TransactionQueue/DapTransactionQueueController.h"
-
-//const QString DapGetWalletInfoCommand::WALLET_NAME = "walletName";
-//const QString DapGetWalletInfoCommand::NETWORKS_INFO = "networksInfo";
-//const QString DapGetWalletInfoCommand::ADDRESS = "address";
-//const QString DapGetWalletInfoCommand::BALANCE = "balance";
-
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -28,19 +21,17 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
-
-    QString tempResult;
-
+    bool isWeb3 = params.contains(WEB3_KEY);
+    QString error;
     QJsonObject walletObj;
 
     QString walletName = params[0];
-    QString update = params[1];
 
     // get list networks
-    QStringList netlist = cmdList->getListNetworks();
+    QStringList netlist = cmdList->getListNetworks(&error);
 
     // get list wallets
-    auto res = cmdList->getListWallets();
+    auto res = cmdList->getListWallets(&error);
 
     // check status wallet
     QString status;
@@ -60,11 +51,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     walletObj.insert("name", walletName);
 
     //------//
-
+    QJsonArray networkArray;
     if(status == "Active" || status.isEmpty())
-    {
-        // DapTransactionQueueController* transactionController = DapTransactionQueueController::getTransactionController();
-        QJsonArray networkArray;
+    {       
         for (const QString &net: netlist)
         {
             // get wallet addresses
@@ -75,8 +64,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             {
                 QJsonObject tokenObj;
 
-                tokenObj.insert("name", token.token );
-                tokenObj.insert("coins", token.coins);
+                tokenObj.insert(isWeb3 ? "tokenName" :"name", token.token );
+                tokenObj.insert(isWeb3 ? "balance" :"coins", token.coins);
 
                 tokenObj.insert("datoshi", token.datoshi);
 
@@ -96,15 +85,30 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             QJsonObject networkObj;
             networkObj.insert("tokens", tokenArray);
             networkObj.insert("address", result.address);
-            networkObj.insert("name", net);
+            networkObj.insert(isWeb3 ? "network" :"name", net);
 
             networkArray.append(networkObj);
 
         }
         walletObj.insert("networks", networkArray);
     }
-
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, walletObj}}));
+    QJsonDocument resultDoc;
+    if(isWeb3)
+    {
+        QJsonObject resultObject;
+        if(!error.isEmpty())
+        {
+            resultObject.insert(ERROR_KEY, error);
+        }
+        resultObject.insert(RESULT_KEY, networkArray);
+        addWeb3Result(resultObject, args);
+        resultDoc.setObject(resultObject);
+    }
+    else
+    {
+        resultDoc.setObject(QJsonObject({{RESULT_KEY, walletObj}}));
+    }
+//
     return resultDoc.toJson();
 }
 

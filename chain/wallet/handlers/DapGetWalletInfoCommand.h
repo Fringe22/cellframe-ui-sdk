@@ -16,11 +16,6 @@
 class DapGetWalletInfoCommand : public DapAbstractCommand
 {
 public:
-
-//    static const QString WALLET_NAME;
-//    static const QString NETWORKS_INFO;
-//    static const QString ADDRESS;
-//    static const QString BALANCE;
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
@@ -43,10 +38,6 @@ private:
     bool getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
                              QString& availableDatoshi, QString& availableCoins);
 private:
-    QString lastResult;
-    const QString BACKUP = "Backup";
-    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
-
     QVector<Command::QueueInfoConteiner> m_queueData;
 };
 
