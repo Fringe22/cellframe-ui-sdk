@@ -62,11 +62,26 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
             QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
             QJsonObject replyObj = replyDoc.object();
             QJsonObject object = replyObj["result"].toObject();
+
             if(object.contains("tx_hash"))
             {
                 hash = object["tx_hash"].toString();
                 resultObj.insert("hash", hash);
                 qDebug() << "[TEST_QUEUE] HASH OK";
+
+                if(isSelf)
+                {
+                    qDebug() << "[DapCreateTransactionCommandStack] A transaction has been created from the queue";
+                    qDebug() << "[TEST_QUEUE] is salf transaction to mempool";
+                    controller->addTransactionHash(networkName, walletName, hash);
+                }
+                else
+                {
+                    qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
+                    qDebug() << "[TEST_QUEUE] not self new transuction with HASH";
+                    controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName, hash);
+                    isQueue = true;
+                }
             }
             else if(!object["success"].toBool())
             {
@@ -76,20 +91,6 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 }
                 error = object["message"].toString();
                 qDebug() << "[TEST_QUEUE] BAD TRANSACTION message = " << error;
-            }
-
-            if(isSelf)
-            {
-                qDebug() << "[DapCreateTransactionCommandStack] A transaction has been created from the queue";
-                qDebug() << "[TEST_QUEUE] is salf transaction to mempool";
-                controller->addTransactionHash(networkName, walletName, hash);
-            }
-            else
-            {
-                qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
-                qDebug() << "[TEST_QUEUE] not self new transuction with HASH";
-                controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName, hash);
-                isQueue = true;
             }
         }
         else if(!isSelf)

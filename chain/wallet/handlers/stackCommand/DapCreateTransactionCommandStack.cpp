@@ -23,6 +23,17 @@ DapCreateTransactionCommandStack::DapCreateTransactionCommandStack(const QString
 
 QVariant DapCreateTransactionCommandStack::respondToClient(const QVariant &args)
 {
+    QStringList params = args.toStringList();
+    if(!params.contains("self") && params.contains(WEB3_KEY))
+    {
+        QString fee = "50000000000000000";
+        auto docFee = cmdList ->getFee(params[0]);
+        if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
+            fee = docFee.validatorFeeList["median"].datoshi;
+
+        params.insert(5, fee);
+        return m_commandManager->respondToClient(params);
+    }
     return m_commandManager->respondToClient(args);
 }
 
