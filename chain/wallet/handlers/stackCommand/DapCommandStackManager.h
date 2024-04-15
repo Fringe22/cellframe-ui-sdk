@@ -9,6 +9,7 @@ class DapCommandStackManager : public QObject
 public:
     using RespondCallback = std::function<QVariant(const QVariant&)>;
     using InfoCallback = std::function<QString(const QStringList&)>;
+    using Web3Update = std::function<void (QJsonObject&, const QVariant&)>;
 
     DapCommandStackManager(const DapAbstractCommand* command);
 
@@ -17,9 +18,12 @@ public:
 
     void setWalletNameCalback(InfoCallback handler) {m_walletNameCallback = handler;}
     void setNetworkNameCalback(InfoCallback handler) {m_networkNameCallback = handler;}
- public slots:
-     QVariant respondToClient(const QVariant &args = QVariant());
+
+    void setWeb3UpdateCalback(Web3Update handler) {m_addWeb3InfoCallBack = handler;}
+public slots:
+    QVariant respondToClient(const QVariant &args = QVariant());
 private:
+    DapAbstractCommand* m_command = nullptr;
     QString m_nameCommand = "";
 
     RespondCallback m_parentCallback = nullptr;
@@ -27,5 +31,7 @@ private:
 
     InfoCallback m_walletNameCallback = nullptr;
     InfoCallback m_networkNameCallback = nullptr;
+
+    Web3Update m_addWeb3InfoCallBack = nullptr;
 };
 

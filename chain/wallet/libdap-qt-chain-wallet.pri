@@ -34,6 +34,7 @@ HEADERS += \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderPurchaseStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.h \
+    $$PWD/handlers/stackCommand/DapTXCondCreateCommandStack.h \
     $$PWD/TransactionQueue/DapTransactionQueueController.h \
     $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
@@ -85,6 +86,7 @@ HEADERS += \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapTokenDeclCommand.h \
+    $$PWD/handlers/DapTXCondCreateCommand.h \
     $$PWD/handlers/DapTokenEmissionCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
@@ -135,6 +137,7 @@ SOURCES += \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderPurchaseStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.cpp \
+    $$PWD/handlers/stackCommand/DapTXCondCreateCommandStack.cpp \
     $$PWD/TransactionQueue/DapTransactionQueueController.cpp \
     $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
@@ -184,6 +187,7 @@ SOURCES += \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapTokenDeclCommand.cpp \
+    $$PWD/handlers/DapTXCondCreateCommand.cpp \
     $$PWD/handlers/DapTokenEmissionCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \

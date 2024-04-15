@@ -21,6 +21,10 @@ DapCommandStackManager::DapCommandStackManager(const DapAbstractCommand *command
 
 QVariant DapCommandStackManager::respondToClient(const QVariant &args)
 {
+    QString error;
+    QJsonObject resultObj;
+    bool isQueue = false;
+    QString hash;
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(!controller)
     {
@@ -29,71 +33,82 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
         return m_parentCallback(args);
     }
-
-    QStringList listArgument = args.toStringList();
-    if(listArgument.isEmpty())
+    else
     {
-        qWarning() << "No arguments";
-    }
-
-    bool isSelf = listArgument.back() == "self";
-
-    QString problem = "There are problems with networkNameCallback " + m_nameCommand;
-    Q_ASSERT_X(m_networkNameCallback, "DapCommandStackManager", problem.toStdString().c_str());
-    QString networkName = m_networkNameCallback(listArgument);//[0];
-
-    problem = "There are problems with walletNameCallback " + m_nameCommand;
-    Q_ASSERT_X(m_walletNameCallback, "DapCommandStackManager", problem.toStdString().c_str());
-    QString walletName = m_walletNameCallback(listArgument);//[1];
-
-    QJsonObject resultObj;
-    bool isQueue = false;
-    if(controller->isReady(networkName, walletName))
-    {
-        QString commandName = m_nameCommand;
-        QString hash;
-
-        QString problem = "There are problems with parentCallback " + m_nameCommand;
-        Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
-        QVariant result = m_parentCallback(args);
-        QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
-        QJsonObject replyObj = replyDoc.object();
-        QJsonObject object = replyObj["result"].toObject();
-        if(object.contains("tx_hash"))
+        QStringList listArgument = args.toStringList();
+        if(listArgument.isEmpty())
         {
-            hash = object["tx_hash"].toString();
+            qWarning() << "No arguments";
         }
-        else if(!object["success"].toBool())
+
+        bool isSelf = listArgument.back() == "self";
+
+        QString problem = "There are problems with networkNameCallback " + m_nameCommand;
+        Q_ASSERT_X(m_networkNameCallback, "DapCommandStackManager", problem.toStdString().c_str());
+        QString networkName = m_networkNameCallback(listArgument);//[0];
+
+        problem = "There are problems with walletNameCallback " + m_nameCommand;
+        Q_ASSERT_X(m_walletNameCallback, "DapCommandStackManager", problem.toStdString().c_str());
+        QString walletName = m_walletNameCallback(listArgument);//[1];
+
+        if(controller->isReady(networkName, walletName))
         {
+            QString commandName = m_nameCommand;
+
+            QString problem = "There are problems with parentCallback " + m_nameCommand;
+            Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
+            QVariant result = m_parentCallback(args);
+            QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
+            QJsonObject replyObj = replyDoc.object();
+            QJsonObject object = replyObj["result"].toObject();
+            if(object.contains("tx_hash"))
+            {
+                hash = object["tx_hash"].toString();
+                resultObj.insert("hash", hash);
+            }
+            else if(!object["success"].toBool())
+            {
+                if(isSelf)
+                {
+                    controller->clearCurrentTransaction(networkName, walletName);
+                }
+                error = object["message"].toString();
+            }
+
             if(isSelf)
             {
-                controller->clearCurrentTransaction(networkName, walletName);
+                qDebug() << "[DapCreateTransactionCommandStack] A transaction has been created from the queue";
+                controller->addTransactionHash(networkName, walletName, hash);
             }
-            return result;
+            else
+            {
+                qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
+                controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName, hash);
+                isQueue = true;
+            }
         }
-
-        if(isSelf)
+        else if(!isSelf)
         {
-            qDebug() << "[DapCreateTransactionCommandStack] A transaction has been created from the queue";
-            controller->addTransactionHash(networkName, walletName, hash);
-        }
-        else
-        {
-            qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
-            controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName, hash);
+            qDebug() << "[DapCreateTransactionCommandStack] Added a transaction to the queue";
+            controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName);
             isQueue = true;
         }
-        return result;
     }
-    else if(!isSelf)
-    {
-        qDebug() << "[DapCreateTransactionCommandStack] Added a transaction to the queue";
-        controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName);
-        isQueue = true;
-    }
-    resultObj.insert("toQueue", isQueue);
+
+    resultObj.insert("toQueue", hash.isEmpty() ? isQueue : false);
     resultObj.insert("success", true);
 
-    QJsonDocument resultDoc(QJsonObject({{"result", resultObj}}));
+    QJsonDocument resultDoc;
+    if(!error.isEmpty())
+    {
+        resultObj.insert("error", error);
+    }
+    resultObj.insert("result", resultObj);
+    if(m_addWeb3InfoCallBack)
+    {
+        m_addWeb3InfoCallBack(resultObj, args);
+    }
+    resultDoc.setObject(resultObj);
+
     return resultDoc.toJson();
 }

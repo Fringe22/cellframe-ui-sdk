@@ -42,7 +42,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 comissions.insert(net,parseNetCommissionInfo(cmdList->getFee(net)));
             }
             itemObject.insert(FEE_NET_KEY, comissions[net].value);
-            itemObject.insert(FEE_TOKEN_KEY, comissions[net].value);
+            itemObject.insert(FEE_TOKEN_KEY, comissions[net].tokenName);
             txHistory.append(std::move(itemObject));
         }
     }

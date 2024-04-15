@@ -155,6 +155,7 @@ public:
     QVariant getVersion();
     QVariant walletActivateOrDeactivate(const QVariant &args);
     QVariant xchangeOrderCreate(const QVariant &args);
+    QVariant txCondCreate(const QVariant &args);
     QVariant xchangeOrderPurchase(const QVariant &args);
     QVariant xchangeOrderRemove(const QVariant &args);
     QVariant getListMempool(const QString &net);

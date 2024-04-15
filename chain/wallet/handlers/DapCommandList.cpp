@@ -759,6 +759,24 @@ QVariant DapCommandList::xchangeOrderCreate(const QVariant &args)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::txCondCreate(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 tx_cond_create -net %2 -token %3 -w %4 -cert %5 -value %6 -fee %7 -unit %8 -srv_uid %9")
+                       .arg(CLI_PATH)
+                       .arg(params[0]) // net
+                       .arg(params[1]) // token
+                       .arg(params[2]) // wallet name
+                       .arg(params[3]) // cert
+                       .arg(params[4]) // value
+                       .arg(params[5]) // fee
+                       .arg(params[6]) // unit 
+                       .arg(params[7]);// srv uid
+
+    return requestToNode(command);
+}
+
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
 ///srv_xchange purchase -order <order hash> -net <net_name> -w <wallet_name> -value <value> -fee <value>
 QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
