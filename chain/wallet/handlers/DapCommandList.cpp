@@ -264,7 +264,7 @@ QMap<QString, QString> DapCommandList::getListWallets()
             if(matchStatus.hasMatch())
             {
                 QString status = matchStatus.captured(1);
-                if(status == "protected-incative")
+                if(status == "protected-inactive")
                 {
                     status = "non-Active";
                 }
