@@ -10,12 +10,16 @@ DapGetAllWalletHistoryCommandBase::DapGetAllWalletHistoryCommandBase(const QStri
 {
 }
 
-QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString* walletAddr,
-                                                      DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
-                                                      QSet<QString>* hashSet,
-                                                      QJsonArray* txHistory)
+QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString& walletAddr,
+                                                      DapGetAllWalletHistoryCommandBase::NetCommissionInfo& netInfo,
+                                                      QSet<QString>& hashSet,
+                                                      QJsonArray& txHistory)
 {
-    QString result = cmdList->getTXHistory(net, walletName).toString();
+    QString result = "";
+    if(walletName.isEmpty())
+        result = cmdList->getTXHistory(net, "", walletAddr).toString();
+    else
+        result = cmdList->getTXHistory(net, walletName, "").toString();
 
     if(!result.isEmpty())
     {
@@ -27,7 +31,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
         }
         else
         {
-            *walletAddr = matchAddr.captured(1);
+            walletAddr = matchAddr.captured(1);
         }
 
         QStringList historyList = result.split("\n");
@@ -166,7 +170,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
 
                 if(txHeader.contains(TX_HASH_KEY) && !txHeader[TX_HASH_KEY].toString().isEmpty())
                 {
-                    txHistory->append(txHeader);
+                    txHistory.append(txHeader);
                 }
             };
 
@@ -288,8 +292,8 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                     txHeader.insert(NETWORK_KEY, net);
                     txHeader.insert(WALLET_NAME_KEY, walletName);
                     txHeader.insert(VALUE_KEY, "0.0");
-                    txHeader.insert(TOKEN_KEY, netInfo->tokenName);
-                    txHeader.insert(FEE_TOKEN_KEY, netInfo->tokenName);
+                    txHeader.insert(TOKEN_KEY, netInfo.tokenName);
+                    txHeader.insert(FEE_TOKEN_KEY, netInfo.tokenName);
                     txHeader.insert(FEE_KEY, "0.0");
                     txHeader.insert(FEE_NET_KEY, "0.0");
                     txHeader.insert(M_VALUE_KEY, "0.0");
@@ -309,13 +313,13 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                     case MainTypeHistoryData::HASH:
                     {
                         txHeader.insert(TX_HASH_KEY, currentParam.second);
-                        if(hashSet->contains(currentParam.second))
+                        if(hashSet.contains(currentParam.second))
                         {
                             continue;
                         }
                         else
                         {
-                            hashSet->insert(currentParam.second);
+                            hashSet.insert(currentParam.second);
                         }
                     }
                     break;
@@ -369,7 +373,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                     else if (data.address.contains(REGULAR_WALLET_ADDRESS))
                     {
                         // Network commission
-                        if(data.address == netInfo->address)
+                        if(data.address == netInfo.address)
                         {
                             if(!dataTransaction.contains(typeHistoryData::NET))
                             {
@@ -419,12 +423,17 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
     return QString();
 }
 
-QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const QString& walletName, QString* walletAddr,
-                                                       DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
-                                                       QSet<QString>* hashSet,
-                                                       QJsonArray* txHistory)
+QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const QString &walletName, QString &walletAddr, const QString &chain,
+                                                       NetCommissionInfo &netInfo,
+                                                       QSet<QString> &hashSet,
+                                                       QJsonArray &txHistory)
 {
-    QString mempoolStr = cmdList->getListMempool(net).toString();
+    QString mempoolStr = "";
+    if(walletName.isEmpty())
+        mempoolStr = cmdList->getListMempool(net, walletAddr, chain).toString();
+    else
+        mempoolStr = cmdList->getListMempool(net, "", "").toString();
+
     QStringList stringsMempool = mempoolStr.split("\n");
 
     bool isStartParce = false;
@@ -454,8 +463,8 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
         txHeader.insert(ATOM_KEY, "");
         txHeader.insert(FEE_KEY, "0.0");
         txHeader.insert(FEE_NET_KEY, "0.0");
-        txHeader.insert(TOKEN_KEY, getTicker(netInfo->tokenName));
-        txHeader.insert(FEE_TOKEN_KEY, getTicker(netInfo->tokenName));
+        txHeader.insert(TOKEN_KEY, getTicker(netInfo.tokenName));
+        txHeader.insert(FEE_TOKEN_KEY, getTicker(netInfo.tokenName));
         txHeader.insert(M_VALUE_KEY, "0.0");
         txHeader.insert(VALUE_KEY, "0.0");
 
@@ -469,7 +478,7 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
 
         for(const auto& item: typesInfo[MemoolTypes::SECTION_TO])
         {
-            if(netInfo->address == item.addr)
+            if(netInfo.address == item.addr)
             {
                 if(direction)
                 {
@@ -515,7 +524,7 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                     maxKeyStr = key;
                 }
             }
-            txHeader.insert(TOKEN_KEY, maxKeyStr.isEmpty() ? getTicker(netInfo->tokenName) : maxKeyStr);
+            txHeader.insert(TOKEN_KEY, maxKeyStr.isEmpty() ? getTicker(netInfo.tokenName) : maxKeyStr);
             txHeader.insert(DIRECTION_KEY, "from");
             txHeader.insert(ADDRESS_KEY, walletName);
         }
@@ -557,7 +566,7 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                 txHeader.insert(M_DIRECTION_KEY, "from");
             }
         }
-        txHistory->append(std::move(txHeader));
+        txHistory.append(std::move(txHeader));
 
         hasAddressSelf = false;
 
@@ -651,11 +660,11 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                 }
                 QRegularExpressionMatch match = REGULAR_MEMPOOL_BEGIN.match(currentString);
                 QString hash = match.captured(1);
-                isStartData = hashSet->contains(hash) ? false : true;
+                isStartData = hashSet.contains(hash) ? false : true;
                 if(isStartData)
                 {
                     tx_hash = hash;
-                    hashSet->insert(hash);
+                    hashSet.insert(hash);
                 }
             }
             else if(isStartData)

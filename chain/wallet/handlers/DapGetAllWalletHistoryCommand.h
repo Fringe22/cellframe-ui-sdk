@@ -2,7 +2,6 @@
 #define DAPGETALLWALLETHISTORYCOMMAND_H
 
 #include "DapGetAllWalletHistoryCommandBase.h"
-#include "dap_chain_common.h"
 
 class DapGetAllWalletHistoryCommand : public DapGetAllWalletHistoryCommandBase
 {

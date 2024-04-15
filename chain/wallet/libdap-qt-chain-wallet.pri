@@ -73,6 +73,7 @@ HEADERS += \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
     $$PWD/handlers/DapGetXchangeTokenPriceHistory.h \
     $$PWD/handlers/DapGetXchangeTxList.h \
+    $$PWD/handlers/DapMempoolListCommand.h \
     $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
@@ -88,6 +89,7 @@ HEADERS += \
     $$PWD/handlers/DapTokenDeclCommand.h \
     $$PWD/handlers/DapTXCondCreateCommand.h \
     $$PWD/handlers/DapTokenEmissionCommand.h \
+    $$PWD/handlers/DapTransactionListCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
     $$PWD/handlers/DapWalletActivateOrDeactivateCommand.h \
@@ -174,6 +176,7 @@ SOURCES += \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \
     $$PWD/handlers/DapGetXchangeTokenPriceHistory.cpp \
     $$PWD/handlers/DapGetXchangeTxList.cpp \
+    $$PWD/handlers/DapMempoolListCommand.cpp \
     $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
@@ -189,6 +192,7 @@ SOURCES += \
     $$PWD/handlers/DapTokenDeclCommand.cpp \
     $$PWD/handlers/DapTXCondCreateCommand.cpp \
     $$PWD/handlers/DapTokenEmissionCommand.cpp \
+    $$PWD/handlers/DapTransactionListCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
     $$PWD/handlers/DapWalletActivateOrDeactivateCommand.cpp \
