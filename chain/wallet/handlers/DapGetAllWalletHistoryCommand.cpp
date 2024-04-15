@@ -54,19 +54,19 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         {
             auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
-            QString historyResult = getHistory(net, walletName, &walletAddr,  &netInfo,  &hashSet, &txHistory);
+            QString historyResult = getHistory(net, walletName, walletAddr, netInfo,  hashSet, txHistory);
             if(!historyResult.isEmpty())
             {
-                qWarning() << historyResult;
+                qWarning() << "getHistory() Error. " << historyResult;
             }
 
             if(walletAddr.isEmpty())
                 continue;
 
-            QString mempoolResult = getMempool(net, walletName, &walletAddr, &netInfo,  &hashSet, &txHistory);
+            QString mempoolResult = getMempool(net, walletName, walletAddr, "", netInfo, hashSet, txHistory);
             if(!mempoolResult.isEmpty())
             {
-                qWarning() << mempoolResult;
+                qWarning() << "getMempool() Error. " << mempoolResult;
             }
         }
     }
@@ -86,5 +86,4 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     }
 
     return QVariant(QString("isEqual"));
-
 }

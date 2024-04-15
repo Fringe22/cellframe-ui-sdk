@@ -34,15 +34,15 @@ public:
     /// @param asCliPath The path to cli nodes.
     DapGetAllWalletHistoryCommandBase(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
-    QString getHistory(const QString& net, const QString& walletName, QString* walletAddr,
-                       DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
-                       QSet<QString>* hashSet,
-                       QJsonArray* txHistory);
+    QString getHistory(const QString& net, const QString& walletName, QString &walletAddr,
+                       NetCommissionInfo &netInfo,
+                       QSet<QString> &hashSet,
+                       QJsonArray &txHistory);
 
-    QString getMempool(const QString& net, const QString& walletName, QString* walletAddr,
-                        DapGetAllWalletHistoryCommandBase::NetCommissionInfo* netInfo,
-                        QSet<QString>* hashSet,
-                        QJsonArray* txHistory);
+    QString getMempool(const QString& net, const QString &walletName, QString& walletAddr, const QString &chain,
+                        DapGetAllWalletHistoryCommandBase::NetCommissionInfo& netInfo,
+                        QSet<QString>& hashSet,
+                        QJsonArray& txHistory);
 
     QJsonArray getQueueTransactions(const QString& walletName);
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);

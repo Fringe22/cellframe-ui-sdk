@@ -455,9 +455,10 @@ DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net,
 }
 
 /// Transaction history by wallet name
-QVariant DapCommandList::getTXHistory(const QString &net, const QString &wallet)
+QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletName, const QString &walletAddr)
 {
-
+    bool byName = walletName.isEmpty() ? false : true;
+    QString wallet = byName ? walletName : walletAddr;
     if(wallet.isEmpty())
     {
         qWarning() << "getTXHistory() wallet is empty";
@@ -468,7 +469,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &wallet)
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("%1 tx_history -net %2 -w %3").arg(CLI_PATH).arg(net).arg(wallet);
+    auto command = QString("%1 tx_history -net %2 %3 %4").arg(CLI_PATH).arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
     return requestToNode(command);
 }
@@ -809,11 +810,16 @@ QVariant DapCommandList::xchangeOrderRemove(const QVariant &args)
 }
 
 /// List mempool (entries or transaction) for (selected chain network or wallet)
-QVariant DapCommandList::getListMempool(const QString &net)
+QVariant DapCommandList::getListMempool(const QString &net, const QString &addr, const QString &chain)
 {
     auto command = QString("%1 mempool list -net %2")
                        .arg(CLI_PATH)
                        .arg(net);
+
+    if(!addr.isEmpty())
+        command += QString(" -addr %1").arg(addr);
+    if(!chain.isEmpty())
+        command += QString(" -chain %1").arg(chain);
 
     return requestToNode(command);
 }
