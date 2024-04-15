@@ -69,6 +69,7 @@ void DapTransactionQueueController::tryStartTransactions()
 
 void DapTransactionQueueController::updateInfoHash()
 {
+    qDebug() << "[TEST_QUEUE] try update info";
     for(auto& network: m_queue.keys())
     {
         for(auto& wallet: m_queue[network].keys())
@@ -76,6 +77,7 @@ void DapTransactionQueueController::updateInfoHash()
             DataTransaction& item = m_queue[network][wallet].first();
             if(!item.hash.isEmpty())
             {
+                qDebug() << "[TEST_QUEUE] emit update info";
                 emit toGetTransactionData(QStringList()<< network << item.hash);
             }
         }
@@ -219,7 +221,9 @@ void DapTransactionQueueController::loadFromFile()
 
 void DapTransactionQueueController::addTransactionHash(const QString& networkName, const QString& walletName, const QString& hash)
 {
+    qDebug() << "[TEST_QUEUE] addTransaction HASh";
     m_mutex.lock();
+    qDebug() << "[TEST_QUEUE] addTransaction HASh";
     if(!m_queue.contains(networkName))
     {
         return;
@@ -234,6 +238,7 @@ void DapTransactionQueueController::addTransactionHash(const QString& networkNam
     saveToFile();
     if(!m_requestTimer->isActive())
     {
+        qDebug() << "[TEST_QUEUE] timer start";
         m_requestTimer->start(TIMEOUT_REQUEST);
     }
     m_mutex.unlock();
@@ -255,7 +260,9 @@ bool DapTransactionQueueController::isReady(const QString& networkName, const QS
 void DapTransactionQueueController::addNewTransaction(const QString& nameCommand, const QStringList& paramCommand,
                                                       const QString &networkName, const QString &walletName, const QString& hash)
 {
+    qDebug() << "[TEST_QUEUE] add new transaction";
     m_mutex.lock();
+    qDebug() << "[TEST_QUEUE] add new transaction";
     //QString networkName = paramCommand[0];
     DataTransaction tmpData;
     tmpData.nameCommand = nameCommand;
@@ -284,6 +291,7 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
     }
     if(!m_requestTimer->isActive())
     {
+        qDebug() << "[TEST_QUEUE] timer start";
         m_requestTimer->start(TIMEOUT_REQUEST);
     }
     tryUpdateInfo();
@@ -293,6 +301,7 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
 
 void DapTransactionQueueController::createTransaction(const QString& networkName, const QString &walletName)
 {
+    qDebug() << "[TEST_QUEUE] create transaction size"  << m_queue.size();
     if(m_queue.isEmpty())
     {
         return;
@@ -305,6 +314,7 @@ void DapTransactionQueueController::createTransaction(const QString& networkName
             if(tmpData.hash.isEmpty() && !tmpData.isRequest)
             {
                 tmpData.isRequest = true;
+                qDebug() << "[TEST_QUEUE] emit new transaction";
                 emit toGetWalletInfo(QStringList() << walletName << networkName);
             }
         }
@@ -314,6 +324,7 @@ void DapTransactionQueueController::createTransaction(const QString& networkName
 void DapTransactionQueueController::clearCurrentTransaction(const QString &networkName, const QString &walletName)
 {
     qInfo() << QString("[DapTransactionQueueController] Transaction number %1 the waiting time has passed or ended").arg(networkName);
+    qDebug() << "[TEST_QUEUE] cleare transaction";
     if(m_queue.contains(networkName))
     {
         if(m_queue[networkName].contains(walletName))
@@ -324,16 +335,19 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &netwo
                 m_queue[networkName].remove(walletName);
                 if(m_queue[networkName].isEmpty())
                 {
+                    qDebug() << "[TEST_QUEUE] remove transaction";
                     m_queue.remove(networkName);
                 }
                 saveToFile();
             }
             else
             {
+                qDebug() << "[TEST_QUEUE] try create transaction";
                 createTransaction(networkName, walletName);
             }
             if(m_queue.isEmpty())
             {
+                qDebug() << "[TEST_QUEUE] timer stop";
                 m_requestTimer->stop();
             }
             tryUpdateInfo();
@@ -351,6 +365,7 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &netwo
 
 void DapTransactionQueueController::tryUpdateInfo()
 {
+    qDebug() << "[TEST_QUEUE] try update info";
     updateWalletsInfo();
     updateHistoryInfo();
 }
@@ -432,6 +447,7 @@ void DapTransactionQueueController::updateHistoryInfo()
 
 void DapTransactionQueueController::transactionDataReceived(const QVariant& requestData)
 {
+    qDebug() << "[TEST_QUEUE] transaction data received";
     QJsonDocument replyDoc = QJsonDocument::fromJson(requestData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonObject result = replyObj["result"].toObject();
@@ -451,7 +467,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
     }
 
     bool inMempool = source == "mempool";
-
+    qDebug() << "[TEST_QUEUE] transaction data is mempool = " << inMempool;
     qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
     if(m_queue.contains(networkName))
     {
@@ -465,6 +481,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
             }
             if(!inMempool || currentTime - itemFirst.time <= TIMEOUT_TRANSACTION)
             {
+                qDebug() << "[TEST_QUEUE] cleare transaction";
                 clearCurrentTransaction(networkName, walletName);
             }
         }
@@ -473,6 +490,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
 
 void DapTransactionQueueController::walletInfoReceived(const QVariant& requestData)
 {
+    qDebug() << "[TEST_QUEUE] wallet info resived";
     QJsonDocument document = QJsonDocument::fromJson(requestData.toByteArray());
     QJsonObject object = document.object();
     if(!object.contains("result"))

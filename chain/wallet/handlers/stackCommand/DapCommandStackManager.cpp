@@ -28,6 +28,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(!controller)
     {
+        qDebug() << "[TEST_QUEUE] not controller";
         qWarning() << "DapTransactionQueueController not initialized";
         QString problem = "There are problems with " + m_nameCommand;
         Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
@@ -65,6 +66,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
             {
                 hash = object["tx_hash"].toString();
                 resultObj.insert("hash", hash);
+                qDebug() << "[TEST_QUEUE] HASH OK";
             }
             else if(!object["success"].toBool())
             {
@@ -73,16 +75,19 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                     controller->clearCurrentTransaction(networkName, walletName);
                 }
                 error = object["message"].toString();
+                qDebug() << "[TEST_QUEUE] BAD TRANSACTION message = " << error;
             }
 
             if(isSelf)
             {
                 qDebug() << "[DapCreateTransactionCommandStack] A transaction has been created from the queue";
+                qDebug() << "[TEST_QUEUE] is salf transaction to mempool";
                 controller->addTransactionHash(networkName, walletName, hash);
             }
             else
             {
                 qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
+                qDebug() << "[TEST_QUEUE] not self new transuction with HASH";
                 controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName, hash);
                 isQueue = true;
             }
@@ -90,6 +95,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         else if(!isSelf)
         {
             qDebug() << "[DapCreateTransactionCommandStack] Added a transaction to the queue";
+            qDebug() << "[TEST_QUEUE] not self new transaction to queue";
             controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName);
             isQueue = true;
         }
