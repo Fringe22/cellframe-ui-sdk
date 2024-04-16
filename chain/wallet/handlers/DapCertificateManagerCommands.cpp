@@ -89,13 +89,47 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             break;
     }
 
-    QJsonObject resultOK {
+    QJsonObject resultObj;
+    if(params.contains(WEB3_KEY))
+    {
+        // public
+        QString newCertName;
+        if(errorMessage.isEmpty() && params[3] == "public")
+        {
+            newCertName = params[1] + "_public";
+            result = DapCertificateOperation::exportPublicCertificateToFile(params[1], newCertName, status, errorMessage, m_sToolPath);
+        }
+
+        if(!errorMessage.isEmpty())
+        {
+            resultObj.insert(ERROR_KEY, errorMessage);
+        }
+        else
+        {
+            QJsonObject data;
+            data.insert("name", params[1]);
+            data.insert("type", params[2]);
+
+            if(params[3] == "public")
+                data.insert("public_name", newCertName);
+
+            resultObj.insert(RESULT_KEY, data);
+        }
+        addWeb3Result(resultObj, args);
+    }
+    else
+    {
+        QJsonObject resultOK {
             { "command", command }
             , { "status", status }
             , { "errorMessage", errorMessage }
             , { "data", QJsonValue::fromVariant(result) }
-    };
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultOK}}));
+        };
+
+        resultObj.insert(RESULT_KEY, resultOK);
+    }
+
+    QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
 
