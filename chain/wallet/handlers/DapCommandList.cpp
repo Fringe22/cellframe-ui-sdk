@@ -327,6 +327,19 @@ QVariant DapCommandList::getNetworkStateCommand(const QString &net)
     return requestToNode(command);
 }
 
+/// Displays the current net status
+QVariant DapCommandList::getNetworkIdCommand(const QString &net)
+{
+    if(net.isEmpty())
+    {
+        qWarning() << "getNetworkId() net name is empty";
+        return QString();
+    }
+    auto command = QString("%1 net -net %2 get id").arg(CLI_PATH).arg(net);
+
+    return requestToNode(command);
+}
+
 NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net)
 {
     QString respond = getNetworkStateCommand(net).toString();
