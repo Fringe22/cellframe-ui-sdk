@@ -15,21 +15,25 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
-
-    if(params.first().isEmpty())
-    {
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error")}}));
-        return resultDoc.toJson();
-    }
+    QString netParam = params.first();
+    bool isWeb3 = params.contains(WEB3_KEY);
+    QString errorMsg = "";
 
     QStringList netList;
 
-    if(params.first() == "all")
+    if(!netParam.isEmpty())
     {
-        netList = cmdList->getListNetworks();
+        if(netParam == "all")
+        {
+            netList = cmdList->getListNetworks();
+        }
+        else
+            netList.append(netParam);
     }
     else
-        netList.append(params.first());
+    {
+        errorMsg = "Error. No have argument Network";
+    }
 
     QJsonObject feeNetworks;
 
@@ -37,11 +41,10 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     {
         auto result = cmdList->getFee(net);
 
-
         QJsonObject objRes;
-
-
         QJsonObject objNet;
+
+        if(isWeb3) objRes.insert("network", net);
 
         objNet.insert("fee_coins", result.netCoins);
         objNet.insert("fee_datoshi", result.netDatoshi);
@@ -55,8 +58,8 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
         if(!result.validatorFeeList.contains("min") || !result.validatorFeeList.contains("max")
             || !result.validatorFeeList.contains("average") || !result.validatorFeeList.contains("median"))
         {
-            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error")}}));
-            return resultDoc.toJson();
+            errorMsg = "Error";
+            break;
         }
         const auto& valList = result.validatorFeeList;
         objValidator.insert("min_fee_coins", valList["min"].coin);
@@ -79,16 +82,32 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
     }
 
-    if(!feeNetworks.isEmpty())
+    QJsonObject resultObject;
+    QJsonDocument resultDoc;
+
+    if(!feeNetworks.isEmpty() && errorMsg.isEmpty())
     {
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, feeNetworks}}));
-        return resultDoc.toJson();
+        resultObject.insert(RESULT_KEY, feeNetworks);
+
+        if(isWeb3)
+            addWeb3Result(resultObject, args);
     }
     else
     {
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error")}}));
-        return resultDoc.toJson();
+        if(isWeb3)
+        {
+            resultObject.insert(ERROR_KEY, errorMsg);
+            resultObject.insert(RESULT_KEY, feeNetworks);
+            addWeb3Result(resultObject, args);
+        }
+        else
+        {
+            resultObject.insert(RESULT_KEY, QString("Error"));
+        }
     }
+
+    resultDoc.setObject(resultObject);
+    return resultDoc.toJson();
 }
 
 void DapGetFeeCommand::replyFromService()
