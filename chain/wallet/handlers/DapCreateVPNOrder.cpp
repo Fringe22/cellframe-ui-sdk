@@ -18,31 +18,34 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QJsonObject resultObj;
     QVariant v_res = cmdList->createVPNOrder(args);
+    QJsonObject resultObject;
+    QString result = v_res.toString();
+    QJsonObject mainResult;
 
-    if(v_res.type() == QMetaType::QJsonDocument) {
-        // if json
-        qWarning() << "NEED JSON PARSING";
-        //TODO
+    if(result.contains("Created order"))
+    {
+        mainResult.insert("success",QJsonValue(true));
+        mainResult.insert("message",QJsonValue("VPN order successfully created"));
+        QRegularExpressionMatch match = REGULAR_HASH.match(result);
+        if(match.hasMatch())
+        {
+            mainResult.insert(HASH, QJsonValue(match.captured(1)));
+        }
     }
     else
     {
-        // if string
-        QString result = v_res.toString();
-        if(result.contains("Created order"))
-        {
-            resultObj.insert("success",QJsonValue(true));
-            resultObj.insert("message",QJsonValue("VPN order successfully created"));
-        }
-        else
-        {
-            resultObj.insert("success",QJsonValue(false));
-            resultObj.insert("message",QJsonValue(result));
-        }
+        mainResult.insert("success",QJsonValue(false));
+        mainResult.insert("message",QJsonValue(result));
+        resultObject.insert(ERROR_KEY, result);
     }
+    resultObject.insert(RESULT_KEY, mainResult);
+    addWeb3Result(resultObject, args);
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    QJsonDocument resultDoc;
+
+    resultDoc.setObject(resultObject);
+
     return resultDoc.toJson();
 }
 
@@ -54,6 +57,5 @@ void DapCreateVPNOrder::replyFromService()
     QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
     emit serviceResponded(resultObj);
 }

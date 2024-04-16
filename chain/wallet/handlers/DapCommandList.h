@@ -178,6 +178,7 @@ private:
 
     void updateConfigParams();
 
+    bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
 private:
     QString m_socketPath = "";
     uint16_t m_socketPort = 0;

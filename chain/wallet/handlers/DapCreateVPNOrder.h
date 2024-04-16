@@ -25,7 +25,10 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     void replyFromService() override;
+private:
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(Created order (.\S+))");
 
+    const QString HASH = "hash";
 signals:
 
 };

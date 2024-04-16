@@ -850,31 +850,43 @@ QVariant DapCommandList::getWalletAddress(const QString &net, const QString &wal
 QVariant DapCommandList::createVPNOrder(const QVariant &args)
 {
     QStringList params = args.toStringList();
+    auto command = QString("%1 net_srv").arg(CLI_PATH);
+    QString tmpParam;
+    if(getParamForPairList(params, "network", tmpParam)) command += QString(" -net %1 order create").arg(tmpParam);
+    else return QString("The network parameter was not found.");
 
-    auto command = QString("%1 net_srv -net %2 order create "
-                           "-direction %3 "
-                           "-srv_uid %4 "
-                           "-price %5 "
-                           "-price_unit %6 "
-                           "-price_token %7 "
-                           "-units %8 "
-                           "-node_addr %9 "
-                           "-cert %10 "
-                           "-region %11 "
-                           "-continent %12")
+    if(getParamForPairList(params, "direction", tmpParam)) command += QString(" -direction %1").arg(tmpParam);
+    else return QString("The direction parameter was not found.");
 
-                       .arg(CLI_PATH)
-                       .arg(params[0])   // network
-                       .arg(params[1])   // direction
-                       .arg(params[2])   // srv_uid
-                       .arg(params[3])   // price
-                       .arg(params[4])   // price_unit
-                       .arg(params[5])   // price_token
-                       .arg(params[6])   // units
-                       .arg(params[7])   // node addr
-                       .arg(params[8])   // cert
-                       .arg(params[9])   // region
-                       .arg(params[10]); // continent
+    if(getParamForPairList(params, "srv_uid", tmpParam)) command += QString(" -srv_uid %1").arg(tmpParam);
+    else return QString("The srv_uid parameter was not found.");
+
+    if(getParamForPairList(params, "price", tmpParam)) command += QString(" -price %1").arg(tmpParam);
+    else return QString("The price parameter was not found.");
+
+    if(getParamForPairList(params, "price_unit", tmpParam)) command += QString(" -price_unit %1").arg(tmpParam);
+    else return QString("The price_unit parameter was not found.");
+
+    if(getParamForPairList(params, "price_token", tmpParam)) command += QString(" -price_token %1").arg(tmpParam);
+    else return QString("The price_token parameter was not found.");
+
+    if(getParamForPairList(params, "units", tmpParam)) command += QString(" -units %1").arg(tmpParam);
+    else return QString("The units parameter was not found.");
+
+    if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
+    else return QString("The cert parameter was not found.");
+
+    if(getParamForPairList(params, "region", tmpParam)) command += QString(" -region %1").arg(tmpParam);
+
+    if(getParamForPairList(params, "continent", tmpParam)) command += QString(" -continent %1").arg(tmpParam);
+
+    if(getParamForPairList(params, "node_addr", tmpParam)) command += QString(" -node_addr %1").arg(tmpParam);
+
+    if(getParamForPairList(params, "tx_cond", tmpParam)) command += QString(" -tx_cond %1").arg(tmpParam);
+
+    if(getParamForPairList(params, "expires", tmpParam)) command += QString(" -expires %1").arg(tmpParam);
+
+    if(getParamForPairList(params, "ext", tmpParam)) command += QString(" -ext %1").arg(tmpParam);
 
     return requestToNode(command);
 }
@@ -1108,4 +1120,24 @@ void DapCommandList::updateConfigParams()
     m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
     m_socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
     delete config;
+}
+
+bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)
+{
+    if(list.contains(paramName))
+    {
+        int index = list.indexOf(paramName);
+        if(list.size() < index + 2)
+        {
+            qWarning() << "A parameter may have been omitted: " << paramName;
+            param.clear();
+            return false;
+        }
+        if(!list[index+1].isEmpty())
+        {
+            param = list[index+1];
+            return true;
+        }
+    }
+    return false;
 }
