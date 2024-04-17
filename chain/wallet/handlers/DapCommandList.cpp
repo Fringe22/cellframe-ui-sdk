@@ -791,6 +791,23 @@ QVariant DapCommandList::txCondCreate(const QVariant &args)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::stakeLockHold(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    QString command = QString("%1 stake_lock hold -net %2 -w %3 -time_staking %4 -token %5 -value %6 -reinvest %7 -fee %8")
+                        .arg(CLI_PATH)
+                        .arg(params[0]) // net
+                        .arg(params[1]) // wallet
+                        .arg(params[2]) // time
+                        .arg(params[3]) // token
+                        .arg(params[4]) // value
+                        .arg(params[5]) // reinvest
+                        .arg(params[6]); // fee 
+
+    return requestToNode(command);
+}
+
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
 ///srv_xchange purchase -order <order hash> -net <net_name> -w <wallet_name> -value <value> -fee <value>
 QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
