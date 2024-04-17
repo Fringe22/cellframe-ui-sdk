@@ -132,6 +132,7 @@ public:
     QVariant getListOrders(const QString &net);
     QVariant getListTokensCommand(const QString &net);
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
+    QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
     QVariant getRequestListWallets();
     QMap<QString, QString> getListWallets(QString* error = nullptr);
     QVariant getNetworkStateCommand(const QString &net);
