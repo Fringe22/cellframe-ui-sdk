@@ -263,6 +263,11 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
     qDebug() << "[TEST_QUEUE] add new transaction";
     m_mutex.lock();
     qDebug() << "[TEST_QUEUE] add new transaction";
+    if(!m_requestTimer->isActive())
+    {
+        qDebug() << "[TEST_QUEUE] timer start";
+        m_requestTimer->start(TIMEOUT_REQUEST);
+    }
     //QString networkName = paramCommand[0];
     DataTransaction tmpData;
     tmpData.nameCommand = nameCommand;
@@ -372,11 +377,12 @@ void DapTransactionQueueController::tryUpdateInfo()
 
 void DapTransactionQueueController::updateHistoryInfo()
 {
+    QMap<QString,QJsonArray> result;
     if(m_queue.isEmpty())
     {
+        emit updateHistoryForWallet(QVariant::fromValue(result));
         return;
     }
-    QMap<QString,QJsonArray> result;
 
     auto appendTransaction = [&result](const QJsonObject& item, const QString& wallet)
     {
@@ -592,6 +598,7 @@ void DapTransactionQueueController::updateWalletsInfo()
 
     if(m_queue.isEmpty())
     {
+        emit updateInfoForWallets(QVariant::fromValue(result));
         return;
     }
 

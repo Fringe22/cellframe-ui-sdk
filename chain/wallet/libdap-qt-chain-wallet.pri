@@ -37,6 +37,7 @@ HEADERS += \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.h \
     $$PWD/handlers/stackCommand/DapTXCondCreateCommandStack.h \
     $$PWD/handlers/stackCommand/DapStakeLockHoldCommandStack.h \
+    $$PWD/handlers/stackCommand/DapStakeLockTakeCommandStack.h \
     $$PWD/handlers/stackCommand/DapCreateJsonTransactionCommandStack.h \
     $$PWD/TransactionQueue/DapTransactionQueueController.h \
     $$PWD/dapconfigreader.h \
@@ -103,6 +104,7 @@ HEADERS += \
     $$PWD/handlers/DapXchangeOrderRemove.h \
     $$PWD/handlers/MempoolCheckCommand.h \
     $$PWD/handlers/DapStakeLockHoldCommand.h \
+    $$PWD/handlers/DapStakeLockTakeCommand.h \
     $$PWD/autocomplete/TreeDictionaryBase.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
@@ -147,6 +149,7 @@ SOURCES += \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.cpp \
     $$PWD/handlers/stackCommand/DapTXCondCreateCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapStakeLockHoldCommandStack.cpp \
+    $$PWD/handlers/stackCommand/DapStakeLockTakeCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapCreateJsonTransactionCommandStack.cpp \
     $$PWD/TransactionQueue/DapTransactionQueueController.cpp \
     $$PWD/dapconfigreader.cpp \
@@ -211,6 +214,7 @@ SOURCES += \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/handlers/MempoolCheckCommand.cpp \
     $$PWD/handlers/DapStakeLockHoldCommand.cpp \
+    $$PWD/handlers/DapStakeLockTakeCommand.cpp \
     $$PWD/handlers/DapCreateJsonTransactionCommand.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
     $$PWD/models/DapBalanceModel.cpp \

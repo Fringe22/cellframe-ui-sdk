@@ -808,6 +808,32 @@ QVariant DapCommandList::stakeLockHold(const QVariant &args)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::stakeLockTake(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    QString command = QString("%1 stake_lock take -net %2 -w %3 -tx %4 -fee %5")
+                        .arg(CLI_PATH)
+                        .arg(params[0]) // net
+                        .arg(params[1]) // wallet
+                        .arg(params[2]) // hash
+                        .arg(params[3]); // fee 
+
+    return requestToNode(command);
+}
+
+QVariant DapCommandList::historyInfoByHash(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    QString command = QString("%1 tx_history -net %2 -tx %4")
+                        .arg(CLI_PATH)
+                        .arg(params[0]) // net
+                        .arg(params[1]); // tx 
+
+    return requestToNode(command, Dap::RequestType::JSON);
+}
+
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
 ///srv_xchange purchase -order <order hash> -net <net_name> -w <wallet_name> -value <value> -fee <value>
 QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
