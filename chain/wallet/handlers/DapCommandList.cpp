@@ -224,6 +224,29 @@ QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QStri
     return result;
 }
 
+/// Ledger tx hash
+QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error)
+{
+    auto command = QString("%1 ledger info -hash %2 -net %3")
+                       .arg(CLI_PATH).arg(hash).arg(net);
+
+    auto request = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "ledger info");
+
+    QJsonObject resultObj;
+
+    if(request.isNull())
+    {
+        error = "Error";
+    }
+    else
+    {
+        resultObj = request.toArray()[0].toObject();
+    }
+
+    QJsonDocument resultDoc(resultObj);
+    return resultDoc.toVariant();
+}
+
 /// Get request list of wallets
 QVariant DapCommandList::getRequestListWallets() {
 
