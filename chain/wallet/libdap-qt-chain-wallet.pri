@@ -37,6 +37,7 @@ HEADERS += \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.h \
     $$PWD/handlers/stackCommand/DapTXCondCreateCommandStack.h \
     $$PWD/handlers/stackCommand/DapStakeLockHoldCommandStack.h \
+    $$PWD/handlers/stackCommand/DapCreateJsonTransactionCommandStack.h \
     $$PWD/TransactionQueue/DapTransactionQueueController.h \
     $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
@@ -111,6 +112,7 @@ HEADERS += \
     $$PWD/models/DapWalletBalanceModel.h \
     $$PWD/models/DapWalletModel.h \
     $$PWD/models/VpnOrdersModel.h \
+    $$PWD/models/DapCreateJsonTransactionCommand.h \
     $$PWD/serviceClient/DapServiceClient.h \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.h \
     $$PWD/DapErrors.h \
@@ -145,6 +147,7 @@ SOURCES += \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.cpp \
     $$PWD/handlers/stackCommand/DapTXCondCreateCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapStakeLockHoldCommandStack.cpp \
+    $$PWD/handlers/stackCommand/DapCreateJsonTransactionCommandStack.cpp \
     $$PWD/TransactionQueue/DapTransactionQueueController.cpp \
     $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
@@ -208,6 +211,7 @@ SOURCES += \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \
     $$PWD/handlers/MempoolCheckCommand.cpp \
     $$PWD/handlers/DapStakeLockHoldCommand.cpp \
+    $$PWD/handlers/DapCreateJsonTransactionCommand.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
