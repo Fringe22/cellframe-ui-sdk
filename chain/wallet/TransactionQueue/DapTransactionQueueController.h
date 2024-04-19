@@ -55,6 +55,8 @@ public:
     void setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks);
 
     void addCommandWithoutInfoWallet(const QString& commandName);
+
+    QVariant tryRemoveTransactions(const QVariant &transactions);
 signals:
     void toCreateTransaction(const QString& nameCommand, const QStringList& paramCommand);
     ///                         networkName, hash

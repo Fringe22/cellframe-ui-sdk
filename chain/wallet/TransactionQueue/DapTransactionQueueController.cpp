@@ -648,3 +648,84 @@ void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& c
 {
     m_notChangeWalletInfoList.append(commandName);
 }
+
+QVariant DapTransactionQueueController::tryRemoveTransactions(const QVariant &transactions)
+{
+    QList<QStringList> listTransaction;
+    QVariantList lists = transactions.toList();
+    for (const QVariant& listVariant : lists) {
+        QStringList strList = listVariant.toStringList();
+        listTransaction.append(strList);
+    }
+
+    int count = 0;
+
+    for(auto& item: listTransaction)
+    {
+        if(item.size() != 3)
+        {
+            continue;
+        }
+        if(!m_queue.contains(item[0]))
+        {
+            continue;
+        }
+        auto& netTransactions = m_queue[item[0]];
+        if(!netTransactions.contains(item[1]))
+        {
+            continue;
+        }
+        auto& walletTransaction = netTransactions[item[1]];
+        bool isRemove = false;
+        for(int i = 0; i < walletTransaction.size(); i++)
+        {
+            if(!walletTransaction[i].hash.isEmpty())
+            {
+                continue;
+            }
+
+            if(walletTransaction[i].time == item[2].toUInt())
+            {
+                walletTransaction.remove(i);
+                count++;
+                if(walletTransaction.isEmpty())
+                {
+                    netTransactions.remove(item[1]);
+                }
+                isRemove = true;
+                break;
+            }
+        }
+        if(isRemove)
+        {
+            if(netTransactions.isEmpty())
+            {
+                m_queue.remove(item[0]);
+            }
+            continue;
+        }
+    }
+    QString result;
+    if(listTransaction.size() == 1 && count == 1)
+    {
+        result = tr("The transaction has been deleted.");
+    }
+    else if(listTransaction.size() == count)
+    {
+        result = tr("Transactions have been deleted.");
+    }
+    else if(count == 0)
+    {
+        result = tr("Nothing has been deleted.");
+    }
+    else if(listTransaction.size() != count)
+    {
+        result = tr("Not all transactions have been deleted.");
+    }
+
+    saveToFile();
+    tryUpdateInfo();
+
+    QJsonDocument resultDoc(QJsonObject{{"result", result}});
+    return resultDoc.toJson();
+}

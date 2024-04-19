@@ -106,6 +106,7 @@ HEADERS += \
     $$PWD/handlers/MempoolCheckCommand.h \
     $$PWD/handlers/DapStakeLockHoldCommand.h \
     $$PWD/handlers/DapStakeLockTakeCommand.h \
+    $$PWD/handlers/DapRemoveTransactionsQueueCommand.h \
     $$PWD/autocomplete/TreeDictionaryBase.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
@@ -218,6 +219,7 @@ SOURCES += \
     $$PWD/handlers/DapStakeLockHoldCommand.cpp \
     $$PWD/handlers/DapStakeLockTakeCommand.cpp \
     $$PWD/handlers/DapCreateJsonTransactionCommand.cpp \
+    $$PWD/handlers/DapRemoveTransactionsQueueCommand.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
