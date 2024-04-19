@@ -169,9 +169,28 @@ NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net)
 }
 
 /// Orders list
-QVariant DapCommandList::getListOrders(const QString &net)
+QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
 {
-    auto command = QString("%1 net_srv -net %2 order find").arg(CLI_PATH).arg(net);
+    QStringList params = args.toStringList();
+    QString tmpParam;
+    QString command;
+
+    if(getParamForPairList(params, "net", tmpParam))
+    {
+        command = QString("%1 net_srv -net %2 order find").arg(CLI_PATH).arg(tmpParam);
+    }
+    else
+    {
+        error = "Error. Network argument is empty";
+        return QString();
+    }
+
+    if(getParamForPairList(params, "direction", tmpParam)) command += QString(" -direction %1").arg(tmpParam);
+    if(getParamForPairList(params, "srv_uid",   tmpParam)) command += QString(" -srv_uid %1").arg(tmpParam);
+    if(getParamForPairList(params, "unit",      tmpParam)) command += QString(" -price_unit %1").arg(tmpParam);
+    if(getParamForPairList(params, "tokenName", tmpParam)) command += QString(" -price_token %1").arg(tmpParam);
+    if(getParamForPairList(params, "price_min", tmpParam)) command += QString(" -price_min %1").arg(tmpParam);
+    if(getParamForPairList(params, "price_max", tmpParam)) command += QString(" -price_max %1").arg(tmpParam);
 
     return requestToNode(command).toString().remove("\r");
 }
@@ -911,7 +930,7 @@ QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
         qWarning() << "Not arguments";
         return {};
     }
-    auto command = QString("%1 mempool_check -net %2 -datum %3")
+    auto command = QString("%1 mempool check -net %2 -datum %3")
                        .arg(CLI_PATH)
                        .arg(params[0])
                        .arg(params[1]);

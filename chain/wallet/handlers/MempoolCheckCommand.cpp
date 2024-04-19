@@ -18,8 +18,51 @@ MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *
 QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
 {
     QJsonObject resultObj;
-    auto value = cmdList->getJsonResult(cmdList->getMempoolHashInfo(args), "mempool_check");
-    auto mempoolObject = value.toArray()[0].toObject();
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, mempoolObject}});
+    QJsonObject mempoolAnswer;
+    QString errorMsg;
+
+    auto request = cmdList->getMempoolHashInfo(args).toJsonObject();
+
+    if(!request["errors"].isNull())
+    {
+        QJsonArray errArr = request["errors"].toArray();
+        QJsonObject errObj = errArr[0].toObject()["error"].toObject();
+        errorMsg = errObj["message"].toString();
+    }
+    else
+    {
+        auto resultValue = cmdList->getJsonResult(request, "mempool check").toArray();
+        mempoolAnswer = resultValue[0].toObject();
+    }
+
+    if(args.toStringList().contains(WEB3_KEY))
+    {
+        if(!errorMsg.isEmpty())
+        {
+            resultObj.insert(ERROR_KEY, errorMsg);
+        }
+        else
+        {
+            QJsonObject data;
+
+            data.insert("chain", mempoolAnswer["chain"].toString());
+            data.insert("find", mempoolAnswer["find"].toBool());
+            data.insert("hash", mempoolAnswer["hash"].toString());
+            data.insert("net", mempoolAnswer["net"].toString());
+            data.insert("source", mempoolAnswer["source"].toString());
+
+            resultObj.insert(RESULT_KEY, data);
+        }
+        addWeb3Result(resultObj, args);
+    }
+    else
+    {
+        if(!errorMsg.isEmpty())
+            qWarning() << "Error." << errorMsg;
+
+        resultObj.insert(RESULT_KEY, mempoolAnswer);
+    }
+
+    QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
