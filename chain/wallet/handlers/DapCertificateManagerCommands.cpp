@@ -92,29 +92,56 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     if(params.contains(WEB3_KEY))
     {
-        // public
-        QString newCertName;
-        if(errorMessage.isEmpty() && params[3] == "public")
+        if(command == DapCertificateCommands::CreateCertificate)
         {
-            newCertName = params[1] + "_public";
-            result = DapCertificateOperation::exportPublicCertificateToFile(params[1], newCertName, status, errorMessage, m_sToolPath);
+            // categoryCert
+            QString newCertName;
+            if(errorMessage.isEmpty() && params[3] == "public")
+            {
+                newCertName = params[1] + "_public";
+                result = DapCertificateOperation::exportPublicCertificateToFile(params[1], newCertName, status, errorMessage, m_sToolPath);
+            }
+
+            if(errorMessage.isEmpty())
+            {
+                QJsonObject data;
+                data.insert("name", params[1]);
+                data.insert("type", params[2]);
+                if(params[3] == "public")
+                    data.insert("public_name", newCertName);
+                resultObj.insert(RESULT_KEY, data);
+            }
+        }
+        else if(command == DapCertificateCommands::UpdateCertificateList)
+        {
+            if(errorMessage.isEmpty())
+            {
+                // categoryCert
+                int accessKeyType = -1;
+                if(params[1] == "public")
+                    accessKeyType = 0;
+                else if(params[1] == "private")
+                    accessKeyType = 1;
+
+                QJsonArray resultArr = result.toJsonArray();
+                QJsonArray data;
+                QJsonObject item;
+
+                for(int i=0; i<resultArr.count(); ++i)
+                {
+                    item = resultArr[i].toObject();
+                    if(accessKeyType >= 0)
+                    {
+                        if(item["accessKeyType"].toInt() != accessKeyType) continue;
+                    }
+                    data.append(item["completeBaseName"].toString());
+                }
+                resultObj.insert(RESULT_KEY, data);
+            }
         }
 
         if(!errorMessage.isEmpty())
-        {
             resultObj.insert(ERROR_KEY, errorMessage);
-        }
-        else
-        {
-            QJsonObject data;
-            data.insert("name", params[1]);
-            data.insert("type", params[2]);
-
-            if(params[3] == "public")
-                data.insert("public_name", newCertName);
-
-            resultObj.insert(RESULT_KEY, data);
-        }
         addWeb3Result(resultObj, args);
     }
     else

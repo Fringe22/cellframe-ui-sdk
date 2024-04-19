@@ -129,7 +129,7 @@ public:
     QVariant createPassForWallet(const QVariant &args);
     QVariant getFeeComand(const QString &net);
     NetworkSpace::FeeInfoStruct getFee(const QString &net);
-    QVariant getListOrders(const QString &net);
+    QVariant getListOrders(const QVariant &args, QString &error);
     QVariant getListTokensCommand(const QString &net);
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
     QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);

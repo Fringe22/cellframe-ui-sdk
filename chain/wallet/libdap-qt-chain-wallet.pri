@@ -29,6 +29,7 @@ HEADERS += \
     $$PWD/VpnOrder.h \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
+    $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
@@ -63,7 +64,6 @@ HEADERS += \
     $$PWD/handlers/DapGetFeeCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
-    $$PWD/handlers/DapGetListOdersCommand.h \
     $$PWD/handlers/DapGetListTokensCommand.h \
     $$PWD/handlers/DapGetListWalletsCommand.h \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
@@ -143,6 +143,7 @@ SOURCES += \
     $$PWD/VpnOrder.cpp \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
+    $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
@@ -175,7 +176,6 @@ SOURCES += \
     $$PWD/handlers/DapGetFeeCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
-    $$PWD/handlers/DapGetListOdersCommand.cpp \
     $$PWD/handlers/DapGetListTokensCommand.cpp \
     $$PWD/handlers/DapGetListWalletsCommand.cpp \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
