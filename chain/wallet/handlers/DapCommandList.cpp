@@ -382,12 +382,13 @@ QVariant DapCommandList::getNetworkIdCommand(const QString &net)
     return requestToNode(command);
 }
 
-NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net)
+NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, QString &error)
 {
     QString respond = getNetworkStateCommand(net).toString();
     NetworkSpace::NetworkStatus result;
     if(respond.isEmpty())
     {
+        error = "Respond of command is empty";
         return result;
     }
 
@@ -437,7 +438,8 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net)
         result.currentAddress.isEmpty() ||
         result.network.isEmpty())
     {
-        qWarning() << "There are problems in the output";
+        error = "There are problems in the output";
+        qWarning() << error;
     }
 
     return result;

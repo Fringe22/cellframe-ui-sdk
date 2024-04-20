@@ -29,8 +29,9 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
+    QString errorMsg;
 
-    auto result = cmdList->getNetworkState(params.first());
+    auto result = cmdList->getNetworkState(params.first(), errorMsg);
 
     QJsonObject resultObj({
                                 {NAME               , result.network},
