@@ -155,6 +155,7 @@ public:
     QVariant tokenDecl(const QVariant &args);
     QVariant tokenEmission(const QVariant &args);
     QVariant getVersion();
+    QVariant nodeDumpCommand(const QString &net);
     QVariant walletActivateOrDeactivate(const QVariant &args);
     QVariant xchangeOrderCreate(const QVariant &args);
     QVariant txCondCreate(const QVariant &args);
@@ -168,6 +169,7 @@ public:
     QVariant getWalletAddress(const QString &net, const QString &wallet);
     QVariant createVPNOrder(const QVariant &args);
     QVariant createStakeOrder(const QVariant &args);
+    QVariant getListKeysCommand(const QString &net);
     QVariant getListChains();
 
     QJsonValue getJsonResult(const QVariant& resultVar, const QString &command);
