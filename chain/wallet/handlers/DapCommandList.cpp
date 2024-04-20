@@ -775,6 +775,13 @@ QVariant DapCommandList::getVersion()
     return version;
 }
 
+QVariant DapCommandList::nodeDumpCommand(const QString &net)
+{
+    auto command = QString("%1 node dump -net %2").arg(CLI_PATH).arg(net);
+
+    return requestToNode(command);
+}
+
 /// Activate or deactivate wallet
 QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 {
@@ -998,6 +1005,13 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
                        .arg(params[0])   // network
                        .arg(params[1])   // value
                        .arg(params[2]);  // cert
+
+    return requestToNode(command);
+}
+
+QVariant DapCommandList::getListKeysCommand(const QString &net)
+{
+    QString command = QString("%1 srv_stake list keys -net %2").arg(CLI_PATH).arg(net);
 
     return requestToNode(command);
 }

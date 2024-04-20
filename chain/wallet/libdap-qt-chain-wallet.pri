@@ -29,9 +29,13 @@ HEADERS += \
     $$PWD/VpnOrder.h \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
+    $$PWD/handlers/DapGetListKeysCommand.h \
+    $$PWD/handlers/DapGetNodeIPCommand.h \
+    $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
+    $$PWD/handlers/DapNodeDumpCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.h \
@@ -143,9 +147,13 @@ SOURCES += \
     $$PWD/VpnOrder.cpp \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
+    $$PWD/handlers/DapGetListKeysCommand.cpp \
+    $$PWD/handlers/DapGetNodeIPCommand.cpp \
+    $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
+    $$PWD/handlers/DapNodeDumpCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.cpp \
