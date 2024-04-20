@@ -28,30 +28,64 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    QStringList params = args.toStringList();
+    bool isWeb3 = params.contains(WEB3_KEY);
+    QString errorMsg;
     QJsonArray netArr;
 
     // Get list of networks
-    QStringList listNetworks = cmdList->getListNetworks();
+    QStringList listNetworks;
+
+    if(isWeb3)
+    {
+        listNetworks.append(params.first());
+    }
+    else
+    {
+        listNetworks = cmdList->getListNetworks();
+    }
 
     // Get state of each network
     for(const QString &net : listNetworks)
     {
         QJsonObject netOjb;
 
-        auto result = cmdList->getNetworkState(net);
-
+        auto result = cmdList->getNetworkState(net, errorMsg);
 
         netOjb.insert("name", result.network);
         netOjb.insert("networkState", result.currantState);
         netOjb.insert("targetState", result.targetState);
         netOjb.insert("nodeAddress", result.currentAddress);
-        netOjb.insert("errorMessage", "");
+        netOjb.insert("errorMessage", errorMsg);
         netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
         netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.totalLinks);
         netArr.append(netOjb);
     }
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, netArr}}));
+    QJsonObject resultObj;
+
+    if(isWeb3)
+    {
+        if(!errorMsg.isEmpty())
+            resultObj.insert(ERROR_KEY, errorMsg);
+
+        QJsonObject sourceData = netArr[0].toObject();
+        QJsonObject data;
+        data.insert("active_links_count", sourceData["activeLinksCount"].toString());
+        data.insert("links_count", sourceData["linksCount"].toString());
+        data.insert("node_address", sourceData["nodeAddress"].toString());
+        data.insert("state", sourceData["networkState"].toString());
+        data.insert("target_state", sourceData["targetState"].toString());
+
+        resultObj.insert(RESULT_KEY, data);
+        addWeb3Result(resultObj, args);
+    }
+    else
+    {
+        resultObj.insert(RESULT_KEY, netArr);
+    }
+
+    QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
 

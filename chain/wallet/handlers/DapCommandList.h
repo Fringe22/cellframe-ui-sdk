@@ -137,7 +137,7 @@ public:
     QMap<QString, QString> getListWallets(QString* error = nullptr);
     QVariant getNetworkStateCommand(const QString &net);
     QVariant getNetworkIdCommand(const QString &net);
-    NetworkSpace::NetworkStatus getNetworkState(const QString &net);
+    NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error);
     QVariant getWalletInfoCommand(const QString &net, const QString &wallet, QString &error);
     DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &wallet, QString *error = nullptr);
     QVariant getTXHistory(const QString &net, const QString &walletName, const QString &walletAddr);
