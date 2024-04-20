@@ -30,7 +30,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
     bool isWeb3 = params.contains(WEB3_KEY);
-    QString errorMsg;
+
     QJsonArray netArr;
 
     // Get list of networks
@@ -49,7 +49,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     for(const QString &net : listNetworks)
     {
         QJsonObject netOjb;
-
+        QString errorMsg;
         auto result = cmdList->getNetworkState(net, errorMsg);
 
         netOjb.insert("name", result.network);
@@ -66,8 +66,8 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 
     if(isWeb3)
     {
-        if(!errorMsg.isEmpty())
-            resultObj.insert(ERROR_KEY, errorMsg);
+        if(netArr.isEmpty())
+            resultObj.insert(ERROR_KEY, "Network not found.");
 
         QJsonObject sourceData = netArr[0].toObject();
         QJsonObject data;

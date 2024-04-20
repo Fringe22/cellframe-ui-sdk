@@ -433,8 +433,6 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
 
     if(result.targetState.isEmpty() ||
         result.currantState.isEmpty() ||
-        result.totalLinks.isEmpty() ||
-        result.activeLinks.isEmpty() ||
         result.currentAddress.isEmpty() ||
         result.network.isEmpty())
     {
