@@ -21,8 +21,8 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     QJsonObject mempoolAnswer;
     QString errorMsg;
 
-    auto request = cmdList->getMempoolHashInfo(args).toJsonObject();
-
+    auto requestDoc = cmdList->getMempoolHashInfo(args);
+    auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {
         QJsonArray errArr = request["errors"].toArray();
@@ -31,7 +31,7 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        auto resultValue = cmdList->getJsonResult(request, "mempool check").toArray();
+        auto resultValue = cmdList->getJsonResult(requestDoc, "mempool check").toArray();
         mempoolAnswer = resultValue[0].toObject();
     }
 
