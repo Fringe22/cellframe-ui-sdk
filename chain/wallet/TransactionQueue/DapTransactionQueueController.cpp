@@ -463,7 +463,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         qWarning() << "[DapTransactionQueueController]Incorrect data.";
         return;
     }
-
+    qDebug() << "[TEST_QUEUE] mempool check = " << result;
     QString networkName = result["net"].toString();
     QString hash = result["hash"].toString();
     QString source;

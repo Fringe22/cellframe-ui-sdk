@@ -62,7 +62,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
             QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
             QJsonObject replyObj = replyDoc.object();
             QJsonObject object = replyObj["result"].toObject();
-
+            qDebug() << "[TEST_QUEUE] object from transaction = " << replyObj;
             if(object.contains("tx_hash"))
             {
                 hash = object["tx_hash"].toString();
