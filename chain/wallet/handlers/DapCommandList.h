@@ -171,6 +171,8 @@ public:
     QVariant createStakeOrder(const QVariant &args);
     QVariant getListKeysCommand(const QString &net);
     QVariant getListChains();
+    QVariant addNode(const QVariant &args);
+    QVariant getServiceLimits(const QVariant &args);
 
     QJsonValue getJsonResult(const QVariant& resultVar, const QString &command);
 
