@@ -195,6 +195,20 @@ QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
     return requestToNode(command).toString().remove("\r");
 }
 
+QVariant DapCommandList::getServiceLimits(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 net_srv get_limits -net %2 -srv_uid %3 -provider_pkey_hash %4 -client_pkey_hash %5")
+                       .arg(CLI_PATH)
+                       .arg(params[0])  // net
+                       .arg(params[1])  // srv_uid
+                       .arg(params[2])  // pr_hash
+                       .arg(params[3]); // cl_hash
+
+    return requestToNode(command);
+}
+
 /// Ledger information
 QVariant DapCommandList::getListTokensCommand(const QString &net)
 {
@@ -656,11 +670,27 @@ QVariant DapCommandList::networkSingleSync(const QString &net)
 }
 
 /// Stop application and exit
-void DapCommandList::restartNode() {
+void DapCommandList::restartNode()
+{
 
     auto command = QString("%1 exit").arg(CLI_PATH);
 
     requestToNode(command);
+}
+
+QVariant DapCommandList::addNode(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 node add -net %2 -addr %3 -cell %4 -ipv4 %5 -port %6")
+                       .arg(CLI_PATH)
+                       .arg(params[0])              // net
+                       .arg(params[1])              // nodeAddr
+                       .arg("0x0000000000000001")   // cell
+                       .arg(params[2])              // ip
+                       .arg(params[3]);             // port
+
+    return requestToNode(command);
 }
 
 /// Delete chain files or global database
