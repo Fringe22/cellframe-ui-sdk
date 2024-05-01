@@ -279,6 +279,14 @@ Item
                                                                     })
 
 
+        property font regular24:               Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[3].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 24 * dapFactor
+                                                                    })
+
+
         property font regular28:               Qt.font({
                                                                         family: dapFonts.dapProjectFonts[3].name,
                                                                         bold: false,
