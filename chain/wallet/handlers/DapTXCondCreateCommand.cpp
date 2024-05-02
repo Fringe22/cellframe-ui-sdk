@@ -15,7 +15,7 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
 
     // if string
     QString result = v_result.toString();
-    resultObj.insert(HASH, QJsonValue(""));
+
     if(result.contains("created succefully"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

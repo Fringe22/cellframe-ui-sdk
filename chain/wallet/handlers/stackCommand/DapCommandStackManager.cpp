@@ -25,6 +25,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     bool isQueue = false;
     QString hash;
+    QJsonValue successValue;
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(!controller)
     {
@@ -63,6 +64,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
             QJsonObject replyObj = replyDoc.object();
             QJsonObject object = replyObj["result"].toObject();
             qDebug() << "[TEST_QUEUE] object from transaction = " << replyObj;
+            successValue = object["success"];
             if(object.contains("tx_hash"))
             {
                 hash = object["tx_hash"].toString();
@@ -83,7 +85,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                     isQueue = true;
                 }
             }
-            else if(!object["success"].toBool())
+            else if(!successValue.toBool())
             {
                 if(isSelf)
                 {
@@ -103,7 +105,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     }
 
     resultObj.insert("toQueue", hash.isEmpty() ? isQueue : false);
-    resultObj.insert("success", true);
+    resultObj.insert("success", isQueue ? true : successValue);
 
     QJsonDocument resultDoc;
     if(!error.isEmpty())
