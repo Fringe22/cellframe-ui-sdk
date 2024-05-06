@@ -14,6 +14,7 @@
 
 class DapGetWalletsInfoCommand : public DapAbstractCommand
 {
+    Q_OBJECT
 public:
     /// Overloaded constructor.
     /// @param asServiceName Service name.
@@ -23,7 +24,8 @@ public:
     DapGetWalletsInfoCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
     QByteArray buffer;
-
+signals:
+    void queuedUpdated(const QVariant& doc);
 public slots:
     /// Send a response to the client.
     /// @details Performed on the service side.

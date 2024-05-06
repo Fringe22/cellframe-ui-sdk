@@ -102,10 +102,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
         QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("isEqual")}}));
         return resultDoc.toJson();
     }
-
-
 }
-
 
 /// Reply from service.
 /// @details Performed on the service side.
@@ -134,6 +131,8 @@ void DapGetWalletsInfoCommand::replyFromService()
 void DapGetWalletsInfoCommand::queueDataUpdate(const QVariant &data)
 {
     m_queueData = data.value<QVector<Command::QueueInfoConteiner>>();
+    QVariant result = respondToClient(QStringList() << "true");
+    emit queuedUpdated(result);
 }
 
 bool DapGetWalletsInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,

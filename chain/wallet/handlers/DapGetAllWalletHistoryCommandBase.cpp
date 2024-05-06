@@ -716,6 +716,12 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
 void DapGetAllWalletHistoryCommandBase::queueDataUpdate(const QVariant &data)
 {
     m_queueObject = data.value<QMap<QString,QJsonArray>>();
+
+    if(!m_argsCash.isNull())
+    {
+        QVariant result = respondToClient(m_argsCash);
+        emit queuedUpdated(result);
+    }
 }
 
 QJsonArray DapGetAllWalletHistoryCommandBase::getQueueTransactions(const QString& walletName)

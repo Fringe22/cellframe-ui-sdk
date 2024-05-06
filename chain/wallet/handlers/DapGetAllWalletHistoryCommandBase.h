@@ -1,6 +1,7 @@
 #ifndef DAPGETALLWALLETHISTORYCOMMANDBASE_H
 #define DAPGETALLWALLETHISTORYCOMMANDBASE_H
 
+#include <QObject>
 #include <QProcess>
 #include <QRegExp>
 #include <QRegularExpression>
@@ -17,6 +18,7 @@
 
 class DapGetAllWalletHistoryCommandBase : public DapAbstractCommand
 {
+    Q_OBJECT
 public:
     using ItemInfo = QMap<QString,QString>;
 
@@ -46,6 +48,9 @@ public:
 
     QJsonArray getQueueTransactions(const QString& walletName);
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
+
+signals:
+    void queuedUpdated(const QVariant& doc);
 
 public slots:
 
@@ -89,6 +94,7 @@ protected:
         SECTION_SRV_STAKE_LOCK,
         SECTION_FROM_EMMISSION
     };
+    QVariant m_argsCash;
 
     QMap<QString,QJsonArray> m_queueObject;
 
