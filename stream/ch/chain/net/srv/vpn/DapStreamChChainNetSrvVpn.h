@@ -114,20 +114,14 @@ namespace Dap {
                 return _instance;
             }
             bool isTunCreated(){
-#ifndef Q_OS_IOS
                 return tun->isCreated();
-#endif
                 }
             void addNewUpstreamRoute(const QString &a_dest) {
-#ifndef Q_OS_IOS
                 tun->addNewUpstreamRoute(a_dest);
-#endif
             }
 
             QString upstreamAddress(){
-#ifndef Q_OS_IOS
                 return tun->upstreamAddress();
-#endif
                 }
             DapServerInfo currentServer(){return m_currentServer;}
 
