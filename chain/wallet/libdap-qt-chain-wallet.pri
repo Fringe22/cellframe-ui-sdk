@@ -70,6 +70,7 @@ HEADERS += \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
     $$PWD/handlers/DapNetworkSyncCommand.h \
     $$PWD/handlers/DapNodeConfigController.h \
+    $$PWD/handlers/DapNodeManagmentCommand.h \
     $$PWD/handlers/DapNodeRestart.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRcvNotify.h \
@@ -161,6 +162,7 @@ SOURCES += \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
     $$PWD/handlers/DapNetworkSyncCommand.cpp \
     $$PWD/handlers/DapNodeConfigController.cpp \
+    $$PWD/handlers/DapNodeManagmentCommand.cpp \
     $$PWD/handlers/DapNodeRestart.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRcvNotify.cpp \

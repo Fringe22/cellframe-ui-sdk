@@ -30,7 +30,8 @@ protected:
     QString m_sCliPath;
     /// Common result key for json-rpc
     QString RESULT_KEY = "result";
-
+    /// Common error key for json-rpc
+    QString ERROR_KEY = "error";
     /// Ptr to commandList class
     DapCommandList* cmdList;
 
