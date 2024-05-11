@@ -30,24 +30,28 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QSet<QString> hashSet;
 
-    QJsonArray arrayQueue = getQueueTransactions(walletName);
-    QMap<QString, NetCommissionInfo> comissions;
-
-    if(!arrayQueue.isEmpty())
+    if(isWalletActivated(walletName))
     {
-        for(QJsonValue item: arrayQueue)
+        QJsonArray arrayQueue = getQueueTransactions(walletName);
+        QMap<QString, NetCommissionInfo> comissions;
+
+        if(!arrayQueue.isEmpty())
         {
-            QJsonObject itemObject = item.toObject();
-            QString net = itemObject[NETWORK_KEY].toString();
-            if(!comissions.contains(net))
+            for(QJsonValue item: arrayQueue)
             {
-                comissions.insert(net,parseNetCommissionInfo(cmdList->getFee(net)));
+                QJsonObject itemObject = item.toObject();
+                QString net = itemObject[NETWORK_KEY].toString();
+                if(!comissions.contains(net))
+                {
+                    comissions.insert(net,parseNetCommissionInfo(cmdList->getFee(net)));
+                }
+                itemObject.insert(FEE_NET_KEY, comissions[net].value);
+                itemObject.insert(FEE_TOKEN_KEY, comissions[net].tokenName);
+                txHistory.append(std::move(itemObject));
             }
-            itemObject.insert(FEE_NET_KEY, comissions[net].value);
-            itemObject.insert(FEE_TOKEN_KEY, comissions[net].tokenName);
-            txHistory.append(std::move(itemObject));
         }
     }
+
     QStringList netList = cmdList->getListNetworks();
     for (const QString &net : qAsConst(netList))
     {
@@ -88,4 +92,18 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
     }
 
     return QVariant(QString("isEqual"));
+}
+
+
+bool DapGetAllWalletHistoryCommand::isWalletActivated(QString wallet)
+{
+    auto walletsList = cmdList->getListWallets();
+    if(walletsList.contains(wallet))
+    {
+        if(walletsList[wallet] != "non-Active")
+        {
+            return true;
+        }
+    }
+    return false;
 }

@@ -22,6 +22,7 @@ public slots:
 
 private:
     QByteArray _lastResult;
+    bool isWalletActivated(QString wallet);
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H
