@@ -17,7 +17,11 @@ private:
     QString toEnable();
     QString toDesable();
     QString getStatus();
-
+#ifdef Q_OS_WIN
+    bool enableServiceAutoStart(bool isEnable);
+    bool startStopService(bool start);
+    bool isServiceRunning();
+#endif
 };
 
 #endif // DAPNODEMANAGMENTCOMMAND_H
