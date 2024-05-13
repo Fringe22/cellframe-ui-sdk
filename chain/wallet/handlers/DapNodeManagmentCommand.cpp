@@ -4,7 +4,7 @@
 #ifdef Q_OS_LINUX
 
 #elif defined Q_OS_WIN
-#include <Windows.h>
+#include <windows.h>
 #include <winsvc.h>
 #elif defined Q_OS_MACOS
 
