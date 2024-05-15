@@ -29,12 +29,13 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
+
     bool isWeb3 = params.contains(WEB3_KEY);
+    NetworkSpace::NetworkStatus w3Result;
 
-    QJsonArray netArr;
-
-    // Get list of networks
     QStringList listNetworks;
+    QString errorMsg;
+    QJsonArray netArr;
 
     if(isWeb3)
     {
@@ -49,7 +50,6 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     for(const QString &net : listNetworks)
     {
         QJsonObject netOjb;
-        QString errorMsg;
         auto result = cmdList->getNetworkState(net, errorMsg);
 
         netOjb.insert("name", result.network);
@@ -60,22 +60,28 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
         netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.totalLinks);
         netArr.append(netOjb);
+
+        if(isWeb3)
+            w3Result = result;
     }
 
     QJsonObject resultObj;
 
     if(isWeb3)
     {
-        if(netArr.isEmpty())
-            resultObj.insert(ERROR_KEY, "Network not found.");
+        if(!errorMsg.isEmpty())
+            resultObj.insert(ERROR_KEY, errorMsg);
 
         QJsonObject sourceData = netArr[0].toObject();
         QJsonObject data;
-        data.insert("active_links_count", sourceData["activeLinksCount"].toString());
-        data.insert("links_count", sourceData["linksCount"].toString());
-        data.insert("node_address", sourceData["nodeAddress"].toString());
-        data.insert("state", sourceData["networkState"].toString());
-        data.insert("target_state", sourceData["targetState"].toString());
+        data.insert("active_links_count", w3Result.activeLinks);
+        data.insert("links_count", w3Result.totalLinks);
+        data.insert("node_address", w3Result.currentAddress);
+        data.insert("state", w3Result.currantState);
+        data.insert("target_state", w3Result.targetState);
+        data.insert("sync_datums", w3Result.syncDatums);
+        data.insert("total_datums", w3Result.totalDatums);
+        data.insert("sync_percent", w3Result.syncPercent);
 
         resultObj.insert(RESULT_KEY, data);
         addWeb3Result(resultObj, args);
