@@ -5,6 +5,7 @@
 
 class DapNodeManagmentCommand : public DapAbstractCommand
 {
+    Q_OBJECT
 public:
     explicit DapNodeManagmentCommand(const QString &asServicename, QObject *parent, const QString &asCliPath = QString());
 
@@ -18,10 +19,11 @@ private:
     QString toDesable();
     QString getStatus();
 #ifdef Q_OS_WIN
-    bool enableServiceAutoStart(bool isEnable);
-    bool startStopService(bool start);
     bool isServiceRunning();
 #endif
+
+signals:
+    void isStartNodeChanged(bool isStart);
 };
 
 #endif // DAPNODEMANAGMENTCOMMAND_H

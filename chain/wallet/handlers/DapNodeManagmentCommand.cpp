@@ -4,8 +4,7 @@
 #ifdef Q_OS_LINUX
 
 #elif defined Q_OS_WIN
-#include <windows.h>
-#include <winsvc.h>
+
 #elif defined Q_OS_MACOS
 
 #endif
@@ -33,6 +32,7 @@ QVariant DapNodeManagmentCommand::respondToClient(const QVariant &args)
         {
             qInfo() << "The user stopped the node.";
             resultObject.insert(RESULT_KEY, "Node stopped");
+            emit isStartNodeChanged(false);
         }
         else
         {
@@ -47,6 +47,7 @@ QVariant DapNodeManagmentCommand::respondToClient(const QVariant &args)
         {
             qInfo() << "The user launched the node.";
             resultObject.insert(RESULT_KEY, "Node started");
+            emit isStartNodeChanged(true);
         }
         else
         {
@@ -99,7 +100,10 @@ QString DapNodeManagmentCommand::startNode()
     process.waitForFinished(3000);
     return process.readAll();
 #elif defined Q_OS_WIN
-    return QString(startStopService(true) ? "" : "Has a problem");
+
+    QProcess::startDetached("schtasks.exe", QStringList({"/run", "/TN", DAP_BRAND_BASE_LO "-node"}));
+    return "";
+
 #elif defined Q_OS_MACOS
 
 #endif
@@ -113,7 +117,10 @@ QString DapNodeManagmentCommand::stopNode()
     process.waitForFinished(3000);
     return process.readAll();
 #elif defined Q_OS_WIN
-    return QString(startStopService(false) ? "" : "Has a problem");
+
+    QProcess::startDetached("schtasks.exe", QStringList({"/end", "/TN", DAP_BRAND_BASE_LO "-node"}));
+    return "";
+
 #elif defined Q_OS_MACOS
 
 #endif
@@ -127,7 +134,10 @@ QString DapNodeManagmentCommand::toEnable()
     process.waitForFinished(3000);
     return process.readAll();
 #elif defined Q_OS_WIN
-    return QString(enableServiceAutoStart(false) ? "" : "Has a problem");
+
+    QProcess::startDetached("schtasks.exe", QStringList({"/change", "/TN", DAP_BRAND_BASE_LO "-node", "/enable"}));
+    return "";
+
 #elif defined Q_OS_MACOS
 
 #endif
@@ -141,7 +151,10 @@ QString DapNodeManagmentCommand::toDesable()
     process.waitForFinished(3000);
     return process.readAll();
 #elif defined Q_OS_WIN
-    return QString(enableServiceAutoStart(true) ? "" : "Has a problem");
+
+    QProcess::startDetached("schtasks.exe", QStringList({"/change", "/TN", DAP_BRAND_BASE_LO "-node", "/disable"}));
+    return "";
+
 #elif defined Q_OS_MACOS
 
 #endif
@@ -171,114 +184,17 @@ QString DapNodeManagmentCommand::getStatus()
 }
 
 #ifdef Q_OS_WIN
-bool DapNodeManagmentCommand::enableServiceAutoStart(bool isEnable)
-{
-    HKEY hKey;
-    QString regPath = "SYSTEM\\CurrentControlSet\\Services\\cellframe-node";
-    LONG regOpenResult = RegOpenKeyEx(HKEY_LOCAL_MACHINE, regPath.toStdWString().c_str(), 0, KEY_SET_VALUE, &hKey);
-
-    if (regOpenResult != ERROR_SUCCESS)
-    {
-        qDebug() << "Failed to open registry key for service cellframe-node";
-        return false;
-    }
-
-    DWORD startType = isEnable ? 2 : 4; // 2 - Automatic // 4 - Disabled
-    LONG regSetValueResult = RegSetValueEx(hKey, L"Start", 0, REG_DWORD, reinterpret_cast<BYTE*>(&startType), sizeof(startType));
-
-    if (regSetValueResult != ERROR_SUCCESS)
-    {
-        qDebug() << "Failed to set registry value for service cellframe-node";
-        RegCloseKey(hKey);
-        return false;
-    }
-
-    qDebug() << "Auto-start enabled for service cellframe-node";
-    RegCloseKey(hKey);
-    return true;
-}
-
-bool DapNodeManagmentCommand::startStopService(bool start)
-{
-    SC_HANDLE scm = OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT);
-    if (!scm)
-    {
-        qDebug() << "Failed to open Service Control Manager";
-        return false;
-    }
-
-    QString serviceName = "cellframe-node";
-
-    SC_HANDLE service = OpenService(scm, serviceName.toStdWString().c_str(), SERVICE_START | SERVICE_STOP);
-    if (!service)
-    {
-        qDebug() << "Failed to open service" << serviceName;
-        CloseServiceHandle(scm);
-        return false;
-    }
-
-    bool isOK = false;
-    if (start)
-    {
-        if (!StartService(service, 0, nullptr))
-        {
-            qDebug() << "Failed to start service" << serviceName;
-        }
-        else
-        {
-            qDebug() << "Service" << serviceName << "started";
-            isOK = true;
-        }
-    }
-    else
-    {
-        SERVICE_STATUS status;
-        if (!ControlService(service, SERVICE_CONTROL_STOP, &status))
-        {
-            qDebug() << "Failed to stop service" << serviceName;
-        }
-        else
-        {
-            qDebug() << "Service" << serviceName << "stopped";
-            isOK = true;
-        }
-    }
-
-    CloseServiceHandle(service);
-    CloseServiceHandle(scm);
-    return isOK;
-}
 
 bool DapNodeManagmentCommand::isServiceRunning()
 {
-    QString serviceName = "cellframe-node";
-    SC_HANDLE scm = OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT);
-    if (!scm)
+    QProcess process;
+    process.start("tasklist");
+    process.waitForFinished(3000);
+    QString message = process.readAll();
+    if(message.contains("cellframe-node"))
     {
-        qDebug() << "Failed to open service control manager";
-        return false;
+        return true;
     }
-
-    SC_HANDLE service = OpenService(scm, reinterpret_cast<const wchar_t*>(serviceName.utf16()), SERVICE_QUERY_STATUS);
-    if (!service)
-    {
-        CloseServiceHandle(scm);
-        qDebug() << "Failed to open service" << serviceName;
-        return false;
-    }
-
-    SERVICE_STATUS status;
-    if (!QueryServiceStatus(service, &status))
-    {
-        CloseServiceHandle(service);
-        CloseServiceHandle(scm);
-        qDebug() << "Failed to query service status";
-        return false;
-    }
-
-    CloseServiceHandle(service);
-    CloseServiceHandle(scm);
-
-    return status.dwCurrentState == SERVICE_RUNNING;
+    return false;
 }
 #endif
