@@ -380,7 +380,7 @@ QVariant DapCommandList::getNetworkStateCommand(const QString &net)
     }
     auto command = QString("%1 net -net %2 get status").arg(CLI_PATH).arg(net);
 
-    return requestToNode(command);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 /// Displays the current net status
@@ -398,51 +398,58 @@ QVariant DapCommandList::getNetworkIdCommand(const QString &net)
 
 NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, QString &error)
 {
-    QString respond = getNetworkStateCommand(net).toString();
     NetworkSpace::NetworkStatus result;
-    if(respond.isEmpty())
+    if(net.isEmpty())
     {
-        error = "Respond of command is empty";
+        error = "Argument of network is empty";
         return result;
     }
 
-    auto getValue = [](const QString& str) ->QString
+    //QString respond = getNetworkStateCommand(net).toString();
+    auto respond = getJsonResult(getNetworkStateCommand(net), "net get status");
+
+    if(respond.isNull())
     {
-        auto value = str.trimmed().split(": ");
-        if(value.size() != 2)
-        {
-            qWarning() << "The data output format has changed";
-            return QString();
-        }
-        return value[1].trimmed();
-    };
-    auto list = respond.split('\n');
-    for(auto& str: list)
+        error = "Error.";
+        return result;
+    }
+
+    auto resultObj = respond.toArray()[0].toObject();
+
+    if(!resultObj.contains("status"))
     {
-        if(str.contains("net:"))
-        {
-            result.network = getValue(str);
-        }
-        else if(str.contains("current_addr:"))
-        {
-            result.currentAddress = getValue(str);
-        }
-        else if(str.contains("active:"))
-        {
-            result.activeLinks = getValue(str);
-        }
-        else if(str.contains("total:"))
-        {
-            result.totalLinks = getValue(str);
-        }
-        else if(str.contains("current:"))
-        {
-            result.currantState = getValue(str);
-        }
-        else if(str.contains("target:"))
-        {
-            result.targetState = getValue(str);
-        }
+        error = "Error.";
+        return result;
+    }
+
+    auto statusObj = resultObj["status"].toObject();
+
+    if(statusObj.contains("net"))
+    {
+        result.network = statusObj["net"].toString();
+    }
+    if(statusObj.contains("current_addr"))
+    {
+        result.currentAddress = statusObj["current_addr"].toString();
+    }
+    if(statusObj.contains("links"))
+    {
+        auto linksObj = statusObj["links"].toObject();
+        result.activeLinks =  QString::number(linksObj["active"].toInt());
+        result.totalLinks = QString::number(linksObj["total"].toInt());
+    }
+    if(statusObj.contains("states"))
+    {
+        auto statesObj = statusObj["states"].toObject();
+        result.currantState = statesObj["current"].toString();
+        result.targetState = statesObj["target"].toString();
+    }
+    if(statusObj.contains("sync_status"))
+    {
+        auto syncObj = statusObj["sync_status"].toObject();
+        result.syncDatums = QString::number(syncObj["sync_datums"].toInt());
+        result.totalDatums = QString::number(syncObj["total_datums"].toInt());
+        result.syncPercent = syncObj["percent"].toString();
     }
 
     if(result.targetState.isEmpty() ||
