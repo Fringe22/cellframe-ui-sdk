@@ -27,12 +27,12 @@ QVariant DapNodeManagmentCommand::respondToClient(const QVariant &args)
     QString firstParam = params[0];
     if(firstParam == "stop")
     {
+        emit isStartNodeChanged(false);
         QString resultMessage = stopNode();
         if(resultMessage.isEmpty())
         {
             qInfo() << "The user stopped the node.";
             resultObject.insert(RESULT_KEY, "Node stopped");
-            emit isStartNodeChanged(false);
         }
         else
         {
@@ -42,12 +42,12 @@ QVariant DapNodeManagmentCommand::respondToClient(const QVariant &args)
     }
     else if(firstParam == "start")
     {
+        emit isStartNodeChanged(true);
         QString resultMessage = startNode();
         if(resultMessage.isEmpty())
         {
             qInfo() << "The user launched the node.";
             resultObject.insert(RESULT_KEY, "Node started");
-            emit isStartNodeChanged(true);
         }
         else
         {
