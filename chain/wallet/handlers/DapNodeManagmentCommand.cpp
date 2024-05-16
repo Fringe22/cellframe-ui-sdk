@@ -85,8 +85,7 @@ QVariant DapNodeManagmentCommand::respondToClient(const QVariant &args)
     }
     else if(firstParam == "isServise")
     {
-        QString resultMessage = getStatus();
-        resultObject.insert("activeNode", resultMessage);
+        resultObject.insert("activeNode", getStatus());
     }
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
@@ -175,7 +174,7 @@ QString DapNodeManagmentCommand::toDesable()
 #endif
 }
 
-QString DapNodeManagmentCommand::getStatus()
+bool DapNodeManagmentCommand::getStatus()
 {
 #ifdef Q_OS_LINUX
     QProcess process;
@@ -184,17 +183,17 @@ QString DapNodeManagmentCommand::getStatus()
     QString message = process.readAll();
     if(message.contains("active "))
     {
-        return "true";
+        return true;
     }
-    return "false";
+    return false;
 #elif defined Q_OS_WIN
     if(isServiceRunning())
     {
-        return "true";
+        return true;
     }
-    return "false";
+    return false;
 #elif defined Q_OS_MACOS
-    return "true";
+    return true;
 #endif
 }
 
@@ -223,13 +222,5 @@ bool DapNodeManagmentCommand::isServiceRunning()
             return QString();
         }
         return QString(userName);
-    }
-
-    void DapNodeManagmentCommand::startNode(bool isStart)
-    {
-        QString name = getUserName();
-        QString address = QString("/Users/%1/Library/LaunchAgents/com.demlabs.cellframe-node.plist").arg(name);
-        QProcess::startDetached("sudo", QStringList({"-u", name, "launchctl", isStart ? "load":"unload", "-w", address}));
-        QProcess::startDetached("launchctl", QStringList({isStart ? "strat" : "stop", "com.demlabs.cellframe-node"}));
     }
 #endif
