@@ -6,7 +6,7 @@
 #elif defined Q_OS_WIN
 
 #elif defined Q_OS_MACOS
-
+#include "dap_common.h"
 #endif
 
 DapNodeManagmentCommand::DapNodeManagmentCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -105,7 +105,11 @@ QString DapNodeManagmentCommand::startNode()
     return "";
 
 #elif defined Q_OS_MACOS
-
+    QString name = getUserName();
+    QString address = QString("/Users/%1/Library/LaunchAgents/com.demlabs.cellframe-node.plist").arg(name);
+    QProcess::startDetached("sudo", QStringList({"-u", name, "launchctl", "load", address}));
+    QProcess::startDetached("sudo", QStringList({"-u", name, "launchctl", "start", "com.demlabs.cellframe-node"}));
+    return "";
 #endif
 }
 
@@ -122,7 +126,12 @@ QString DapNodeManagmentCommand::stopNode()
     return "";
 
 #elif defined Q_OS_MACOS
+    QString name = getUserName();
+    QString address = QString("/Users/%1/Library/LaunchAgents/com.demlabs.cellframe-node.plist").arg(name);
+    QProcess::startDetached("launchctl", QStringList({"stop", "com.demlabs.cellframe-node"}));
+    QProcess::startDetached("sudo", QStringList({"-u", name, "launchctl", "unload", address}));
 
+    return "";
 #endif
 }
 
@@ -139,7 +148,10 @@ QString DapNodeManagmentCommand::toEnable()
     return "";
 
 #elif defined Q_OS_MACOS
-
+    QString name = getUserName();
+    QString address = QString("/Users/%1/Library/LaunchAgents/com.demlabs.cellframe-node.plist").arg(name);
+    QProcess::startDetached("sudo", QStringList({"-u", name, "launchctl", "load", "-w", address}));
+    return "";
 #endif
 }
 
@@ -156,7 +168,10 @@ QString DapNodeManagmentCommand::toDesable()
     return "";
 
 #elif defined Q_OS_MACOS
-
+    QString name = getUserName();
+    QString address = QString("/Users/%1/Library/LaunchAgents/com.demlabs.cellframe-node.plist").arg(name);
+    QProcess::startDetached("sudo", QStringList({"-u", name, "launchctl", "unload", "-w", address}));
+    return "";
 #endif
 }
 
@@ -179,7 +194,7 @@ QString DapNodeManagmentCommand::getStatus()
     }
     return "false";
 #elif defined Q_OS_MACOS
-
+    return "true";
 #endif
 }
 
@@ -197,4 +212,24 @@ bool DapNodeManagmentCommand::isServiceRunning()
     }
     return false;
 }
+#elif defined (Q_OS_MAC)
+    QString DapNodeManagmentCommand::getUserName()
+    {
+        char* userName = NULL;
+        exec_with_ret(&userName, "whoami|tr -d '\n'");
+        if(!userName)
+        {
+            qWarning() << "Fatal Error: Can`t obtain username";
+            return QString();
+        }
+        return QString(userName);
+    }
+
+    void DapNodeManagmentCommand::startNode(bool isStart)
+    {
+        QString name = getUserName();
+        QString address = QString("/Users/%1/Library/LaunchAgents/com.demlabs.cellframe-node.plist").arg(name);
+        QProcess::startDetached("sudo", QStringList({"-u", name, "launchctl", isStart ? "load":"unload", "-w", address}));
+        QProcess::startDetached("launchctl", QStringList({isStart ? "strat" : "stop", "com.demlabs.cellframe-node"}));
+    }
 #endif

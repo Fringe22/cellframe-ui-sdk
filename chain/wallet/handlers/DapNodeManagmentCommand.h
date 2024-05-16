@@ -20,6 +20,9 @@ private:
     QString getStatus();
 #ifdef Q_OS_WIN
     bool isServiceRunning();
+#elif defined (Q_OS_MAC)
+    QString getUserName();
+    void startNode(bool isStart);
 #endif
 
 signals:
