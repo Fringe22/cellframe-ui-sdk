@@ -9,6 +9,8 @@ DapCreateTransactionCommandStack::DapCreateTransactionCommandStack(const QString
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapCreateTransactionCommand::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[1]; });
     m_commandManager->setNetworkNameCalback([&](const QStringList &list) -> QString { return list[0];});
+    m_commandManager->setWeb3UpdateCalback([&](QJsonObject& result, const QVariant& args){ addWeb3Result(result, args); });
+
 
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     DapTransactionQueueController::ParamsFromCommand callbacks;

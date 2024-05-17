@@ -52,9 +52,9 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     QString reciever_address = params[2];
     QString token = params[3];
     QString value = params[4];
-
+    QJsonObject resultObject;
     //Result return in QML form
-    QJsonObject resultObj;
+    QJsonObject result;
     QVariant v_res = cmdList->createTransaction(args);
 
     // if string
@@ -81,18 +81,18 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
         settings.endGroup();
         settings.endGroup();
 
-        resultObj.insert(SUCCESS,true);
+        result.insert(SUCCESS,true);
     }
     else
     {
-        resultObj.insert(SUCCESS,false);
+        result.insert(SUCCESS,false);
 
         QRegExp rxError("not enough funds for transfer");
         rxError.indexIn(resultTx, 0);
         if(!rxError.cap(0).isEmpty())
-            resultObj.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
+            result.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
         else
-            resultObj.insert(ERROR_MESSAGE,resultTx);
+            result.insert(ERROR_MESSAGE,resultTx);
     }
 
     QRegExp hashReg("tx_hash = (0x[a-fA-F0-9]{64})");
@@ -101,14 +101,18 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     QString tx_hash_txt = hashReg.cap(1);
     if(!tx_hash_txt.isEmpty())
     {
-        resultObj.insert(TX_HASH, tx_hash_txt);
+        result.insert(TX_HASH, tx_hash_txt);
     }
     else
     {
         qWarning() << "The node's output has been changed";
     }
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    addWeb3Result(resultObject, args);
+    resultObject.insert(RESULT_KEY, result);
+
+    QJsonDocument resultDoc;
+    resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
 
