@@ -469,7 +469,8 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
         txHeader.insert(VALUE_KEY, "0.0");
 
         bool direction = walletAddr == addressWalletFrom;
-        txHeader.insert(DIRECTION_KEY, !direction ? "from" : "to");
+        txHeader.insert(DIRECTION_KEY, (walletAddr.isEmpty() && walletName.isEmpty()) ? "" :
+                                           !direction ? "from" : "to");
 
         if(typesInfo[MemoolTypes::SECTION_TO].size() == 1 && typesInfo[MemoolTypes::SECTION_TO][0].coins.isEmpty())
         {
