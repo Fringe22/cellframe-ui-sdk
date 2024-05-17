@@ -652,7 +652,7 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
             {
                 if(isStartData)
                 {
-                    if(hasAddressSelf)
+                    if(hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty()))
                     {
                         setMempoolData();
                     }
@@ -706,7 +706,7 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
             }
         }
     }
-    if(isStartData && hasAddressSelf)
+    if(isStartData && (hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty())))
     {
         setMempoolData();
     }
