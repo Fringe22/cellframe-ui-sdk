@@ -21,88 +21,88 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
+    QJsonArray nodeArray;
     if(!nodeAddr.isEmpty())
     {
-        auto result = cmdList->nodeDumpCommand(net).toString();
+        nodeArray.append(nodeAddr);
+    }
+    else
+    {
+        QJsonDocument doc = QJsonDocument::fromJson(params[2].toLatin1());
+        if(doc.isArray())
+        {
+            nodeArray = doc.array();
+        }
+    }
 
+    QString error;
+    if(!nodeArray.isEmpty())
+    {
+        auto result = cmdList->nodeDumpCommand(net).toString();
+        QMap<QString,QString> dumpInfo;
         QRegularExpression regular(
             R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(\S*)(\s*)(.+)   )", QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
-        QJsonObject obj;
-        bool flag = false;
         if(matchItr.hasNext())
         {
             while (matchItr.hasNext())
             {
                 QRegularExpressionMatch match = matchItr.next();
+                dumpInfo.insert(match.captured(1), match.captured(3));
+            }
+        }
 
-                if(match.captured(1) == nodeAddr)
+        if(dumpInfo.isEmpty())
+        {
+            error = result;
+        }
+
+        if(nodeArray.size() == 1)
+        {
+            QString nodeAddr = nodeArray[0].toString();
+            if(!nodeAddr.contains(QRegularExpression(R"(^([0-9A-Fa-f\:]{22}))")) || nodeAddr.size() != 22)
+            {
+                error = "Address node error: " + nodeAddr + ".";
+            }
+            else
+            {
+                if(dumpInfo.contains(nodeAddr))
                 {
-                    obj.insert(nodeAddr, match.captured(3));
-                    flag = true;
-                    break;
+                    resultObj.insert(RESULT_KEY, QJsonObject({{nodeAddr, dumpInfo[nodeAddr]}}));
+                }
+                else
+                {
+                    resultObj.insert(RESULT_KEY, QJsonObject({{nodeAddr, "unknown ip"}}));
                 }
             }
-            if(!flag)
-                obj.insert(nodeAddr, "unknown ip");
-
-            resultObj.insert(RESULT_KEY, obj);
         }
         else
         {
-            resultObj.insert(ERROR_KEY, result);
+            QJsonArray arrResult;
+            for(const auto& value: nodeArray)
+            {
+                QString item = value.toString();
+                if(dumpInfo.contains(item))
+                {
+                    arrResult.append(QJsonObject({{item, dumpInfo[item]}}));
+                }
+                else
+                {
+                    arrResult.append(QJsonObject({{item, "unknown ip"}}));
+                }
+            }
+            resultObj.insert(RESULT_KEY, arrResult);
         }
     }
     else
     {
+        error = "No nodes are specified.";
+    }
 
-        QJsonDocument doc = QJsonDocument::fromJson(params[2].toLatin1());
-        if(doc.isArray())
-        {
-            auto result = cmdList->nodeDumpCommand(net).toString();
-
-            QJsonArray arr = doc.array();
-            QJsonArray arrResult;
-
-            for(const auto &arrItem : qAsConst(arr))
-            {
-                QRegularExpression regular(
-                    R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(\S*)(\s*)(.+)   )", QRegularExpression::MultilineOption);
-                QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
-
-                QString addr = arrItem.toString();
-                bool flag = false;
-                QJsonObject obj;
-
-                if(matchItr.hasNext())
-                {
-                    while (matchItr.hasNext())
-                    {
-                        QRegularExpressionMatch match = matchItr.next();
-
-                        if(match.captured(1) == addr)
-                        {
-                            obj.insert(addr, match.captured(3));
-                            flag = true;
-                            break;
-                        }
-                    }
-                    if(!flag)
-                        obj.insert(addr, "unknown ip");
-
-                    arrResult.append(obj);
-                }
-            }
-            if(arrResult.count())
-                resultObj.insert(RESULT_KEY, arrResult);
-            else
-                resultObj.insert(ERROR_KEY, result);
-        }
-        else
-        {
-            resultObj.insert(ERROR_KEY, "Unknown request data: " + params[2]);
-        }
+    if(!error.isEmpty())
+    {
+        resultObj.insert(ERROR_KEY, error);
     }
 
     addWeb3Result(resultObj, args);
