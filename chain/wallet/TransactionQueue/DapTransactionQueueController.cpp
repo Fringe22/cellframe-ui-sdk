@@ -328,7 +328,7 @@ void DapTransactionQueueController::createTransaction(const QString& networkName
 
 void DapTransactionQueueController::clearCurrentTransaction(const QString &networkName, const QString &walletName)
 {
-    qInfo() << QString("[DapTransactionQueueController] Transaction number %1 the waiting time has passed or ended").arg(networkName);
+    qInfo() << QString("[DapTransactionQueueController] The transaction on the %1 network will be deleted").arg(networkName);
     qDebug() << "[TEST_QUEUE] cleare transaction";
     if(m_queue.contains(networkName))
     {
@@ -434,7 +434,6 @@ void DapTransactionQueueController::updateHistoryInfo()
                 itemObject.insert("token", token);
                 itemObject.insert("value", value);
                 itemObject.insert("fee", valueFee);
-                //itemObject.insert("fee_token", item.paramCommand[3]);
                 itemObject.insert("date_to_secs", QString::number(item.time));
                 itemObject.insert("direction", direction);
                 itemObject.insert("tx_status", "PROCESSING");
@@ -473,6 +472,10 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
     }
 
     bool inMempool = source == "mempool";
+    if(!inMempool)
+    {
+        qInfo() << QString("The transaction with hash %1 from the %2 network is no longer in the mempool").arg(hash).arg(networkName);
+    }
     qDebug() << "[TEST_QUEUE] transaction data is mempool = " << inMempool;
     qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
     if(m_queue.contains(networkName))
@@ -501,7 +504,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     QJsonObject object = document.object();
     if(!object.contains("result"))
     {
-        qWarning() << "[DapTransactionQueueController] Input data error.";
+        qWarning() << "[DapTransactionQueueController] Error there is no --result-- block in the data. " << object;
         return;
     }
 
@@ -513,11 +516,24 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         return;
     }
 
-    if(!resultObject.contains("walletName") || !resultObject.contains("tokens") || !resultObject.contains("networkName"))
+    if(!resultObject.contains("walletName"))
     {
-        qWarning() << "[DapTransactionQueueController] Input data error.";
+        qWarning() << "[DapTransactionQueueController] Error there is no -- walletName -- block in the data.";
         return;
     }
+
+    if(!resultObject.contains("tokens"))
+    {
+        qWarning() << "[DapTransactionQueueController] Error there is no -- tokens -- block in the data.";
+        return;
+    }
+
+    if(!resultObject.contains("networkName"))
+    {
+        qWarning() << "[DapTransactionQueueController] Error there is no -- networkName -- block in the data.";
+        return;
+    }
+
     QString networkName = resultObject["networkName"].toString();
     if(!m_queue.contains(networkName))
     {
@@ -550,8 +566,12 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         QJsonObject item = itemValue.toObject();
         if(!item.contains("name"))
         {
-            qWarning() << "Input data error.";
-            clearCurrentTransaction(networkName, walletName);
+            qWarning() << "[DapTransactionQueueController] the token name was not found in the input block." << item;
+            continue;
+        }
+        if(!item.contains("datoshi"))
+        {
+            qWarning() << "[DapTransactionQueueController] the datoshi block was not found. " << item;
             return;
         }
 
@@ -560,19 +580,15 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
             continue;
         }
 
-        if(!item.contains("datoshi"))
-        {
-            qWarning() << "[DapTransactionQueueController] Input data error.";
-            clearCurrentTransaction(networkName, walletName);
-            return;
-        }
         datoshi = item["datoshi"].toString();
         break;
     }
 
     if(datoshi.isEmpty())
     {
-        qWarning() << "[DapTransactionQueueController] Input data error.";
+        qInfo() << "[DapTransactionQueueController] Required tokens were not found.";
+        qDebug() << "[DapTransactionQueueController] Removing a transaction from the queue. network: "
+                 << networkName << ". wallet:" << walletName;
         clearCurrentTransaction(networkName, walletName);
         return;
     }
