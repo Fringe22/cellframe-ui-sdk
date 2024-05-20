@@ -1,4 +1,6 @@
-HEADERS += $$PWD/DapCoin.h 
+HEADERS += $$PWD/DapCoin.h \
+    $$PWD/DapExpConvert.h
 
 
- SOURCES += $$PWD/DapCoin.cpp 
+ SOURCES += $$PWD/DapCoin.cpp \
+ $$PWD/DapExpConvert.cpp
