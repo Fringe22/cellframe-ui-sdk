@@ -1,4 +1,5 @@
 #include "DapCreateJsonTransactionCommand.h"
+#include <QFile>
 
 DapCreateJsonTransactionCommand::DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -9,11 +10,43 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    QStringList listData = args.toStringList();
+    QRegularExpressionMatch match = REGULAR_JSON.match(listData.at(0));
+
+    QString result, error;
+
+    if (!match.hasMatch())
+    {
+        error = "Incorrect json data";
+        qWarning() << "[DapCreateJsonTransactionCommand] Incorrect json data";
+    }
+    else
+    {
+        QJsonDocument jsonCommand = QJsonDocument::fromJson(match.captured(0).toStdString().data());
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+        QString pathJsonCmd =  QString("/opt/%1/data/").arg(DAP_BRAND_LO);
+#elif defined(Q_OS_MACOS)
+        QString pathJsonCmd =  QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/data/").arg(getenv("USER"));
+#elif defined (Q_OS_WIN)
+        QString pathJsonCmd =  QString("%1/%2/data/").arg(regWGetUsrPath()).arg(DAP_BRAND);
+#endif
+
+        QString path = pathJsonCmd + "tx_json.json";
+        QFile file(path);
+
+        if(file.open(QIODevice::WriteOnly))
+        {
+            file.write(jsonCommand.toJson());
+            file.close();
+        }
+
+        result = cmdList->createJsonTransaction(QStringList() << path).toString();
+    }
+
     QJsonObject resultObject;
 
-    QVariant v_result = cmdList->stakeLockHold(args);
     QJsonObject mainResult;
-    QString result = v_result.toString();
 
     if(result.contains("successfully"))
     {
@@ -30,7 +63,7 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     {
         mainResult.insert(SUCCESS,QJsonValue(false));
         mainResult.insert(MESSAGE,QJsonValue(result));
-        resultObject.insert(ERROR_KEY, result);
+        resultObject.insert(ERROR_KEY, error.isEmpty() ? result : error);
     }
     resultObject.insert(RESULT_KEY, mainResult);
     addWeb3Result(resultObject, args);

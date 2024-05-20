@@ -18,6 +18,7 @@ public slots:
 
 protected:
     const QRegularExpression REGULAR_HASH = QRegularExpression(R"(Transaction (.\S+))");
+    const QRegularExpression REGULAR_JSON = QRegularExpression("{((?>[^{}]+|(?R))*)}");
 
     const QString SUCCESS = "success";
     const QString MESSAGE = "message";

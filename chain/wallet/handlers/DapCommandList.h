@@ -145,6 +145,7 @@ public:
     DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &wallet, QString *error = nullptr);
     QVariant getTXHistory(const QString &net, const QString &walletName, const QString &walletAddr);
     QVariant createTransaction(const QVariant &args);
+    QVariant createJsonTransaction(const QVariant &args);
     QVariant getXchangeOrdersList(const QString &net);
     QVariant getXchangeTokenPairsList(const QString &net);
     QVariant getXchangeAverage(const QVariant &args);

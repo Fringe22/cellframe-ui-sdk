@@ -370,6 +370,17 @@ QVariant DapCommandList::createTransaction(const QVariant &args)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::createJsonTransaction(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 tx_create_json -json %2")
+                       .arg(CLI_PATH)
+                       .arg(params[0]); // path
+
+    return requestToNode(command);
+}
+
 /// Displays the current net status
 QVariant DapCommandList::getNetworkStateCommand(const QString &net)
 {
