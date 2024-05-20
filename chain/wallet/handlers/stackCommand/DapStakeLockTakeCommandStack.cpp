@@ -37,9 +37,9 @@ QVariant DapStakeLockTakeCommandStack::respondToClient(const QVariant &args)
 
         auto infoTransaction = cmdList->getJsonResult(cmdList->historyInfoByHash(QStringList() << params[0] << params[2]), "DapStakeLockTakeCommandStack get data");
         QString tokenName, value, error;
-        if(infoTransaction.isArray())
+        if(infoTransaction.result.isArray())
         {
-            const auto& mainInfo = infoTransaction[0].toObject();
+            const auto& mainInfo = infoTransaction.result[0].toObject();
             if(mainInfo.contains("token_ticker"))
             {
                 tokenName = mainInfo["token_ticker"].toString();

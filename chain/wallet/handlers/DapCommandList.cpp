@@ -26,7 +26,7 @@ QStringList DapCommandList::getListNetworks(QString *error)
     auto command = QString("%1 net list").arg(CLI_PATH);
 
     auto value = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "net list");
-    auto networksObject = value.toArray()[0].toObject();
+    auto networksObject = value.result.toArray()[0].toObject();
     auto networksArray = networksObject["networks"].toArray();
     QStringList listNetworks;
     for(const auto& item: networksArray)
@@ -267,13 +267,13 @@ QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QStrin
 
     QJsonObject resultObj;
 
-    if(request.isNull())
+    if(request.result.isNull())
     {
         error = "Error";
     }
     else
     {
-        resultObj = request.toArray()[0].toObject();
+        resultObj = request.result.toArray()[0].toObject();
     }
 
     QJsonDocument resultDoc(resultObj);
@@ -294,7 +294,7 @@ QMap<QString, QString> DapCommandList::getListWallets(QString *error)
     QString command = QString("%1 wallet list").arg(CLI_PATH);
     QMap<QString, QString> result;
     auto request = getJsonResult(requestToNode(command,Dap::RequestType::JSON), "wallet list");
-    if(!request.isArray())
+    if(!request.result.isArray())
     {
         if(error)
         {
@@ -305,7 +305,7 @@ QMap<QString, QString> DapCommandList::getListWallets(QString *error)
         return result;
     }
 
-    auto wallets = request[0].toArray();
+    auto wallets = request.result[0].toArray();
     for(const auto& item: wallets)
     {
         auto walletObject = item.toObject();
@@ -410,26 +410,35 @@ QVariant DapCommandList::getNetworkIdCommand(const QString &net)
 NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, QString &error)
 {
     NetworkSpace::NetworkStatus result;
+
     if(net.isEmpty())
     {
         error = "Argument of network is empty";
         return result;
     }
 
-    //QString respond = getNetworkStateCommand(net).toString();
     auto respond = getJsonResult(getNetworkStateCommand(net), "net get status");
 
-    if(respond.isNull())
+    auto getError = [](const QJsonValue& json) -> QString
     {
-        error = "Error.";
+        auto errObj = json.toArray()[0].toObject();
+        if(!errObj.contains("error")) return QString();
+        auto errMsg = errObj["error"].toObject();
+        if(!errMsg.contains("message")) return QString();
+        return errMsg["message"].toString();
+    };
+
+    if(respond.result.isNull())
+    {
+        error = "Error." + getError(respond.error);
         return result;
     }
 
-    auto resultObj = respond.toArray()[0].toObject();
+    auto resultObj = respond.result.toArray()[0].toObject();
 
     if(!resultObj.contains("status"))
     {
-        error = "Error.";
+        error = "Error." + getError(respond.result);
         return result;
     }
 
@@ -493,7 +502,7 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString 
 
     auto resultJson = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "wallet info");
 
-    auto result = resultJson[0].toArray()[0].toObject();
+    auto result = resultJson.result[0].toArray()[0].toObject();
 
     QJsonDocument resultDoc(result);
     return resultDoc.toVariant();
@@ -1256,8 +1265,9 @@ QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type
     return type == Dap::RequestType::CLI ? requestToNodeCLI(cmd) : requestToNodeJSON(cmd);
 }
 
-QJsonValue DapCommandList::getJsonResult(const QVariant& resultVar, const QString& command)
+Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar, const QString& command)
 {
+    Dap::JsonCommandsRespond respond;
     QJsonDocument resultDocument = resultVar.toJsonDocument();
     if(resultDocument.isNull())
     {
@@ -1265,12 +1275,14 @@ QJsonValue DapCommandList::getJsonResult(const QVariant& resultVar, const QStrin
         return {};
     }
     QJsonObject resultObject = resultDocument.object();
-    if(!resultObject.contains(Dap::REZULT_TEXT_JSON))
+    if(!resultObject.contains(Dap::RESULT_TEXT_JSON))
     {
         qWarning() << "Couldn't get result (" << command << ")";
         return {};
     }
-    return resultObject[Dap::REZULT_TEXT_JSON];
+    respond.result = resultObject[Dap::RESULT_TEXT_JSON];
+    respond.error = resultObject[Dap::ERROR_TEXT_JSON];
+    return respond;
 }
 
 void DapCommandList::updateConfigParams()

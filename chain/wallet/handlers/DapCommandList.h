@@ -5,6 +5,7 @@
 #include <QProcess>
 #include <QObject>
 #include <QMap>
+#include <QJsonValue>
 
 namespace DapWalletSpace
 {
@@ -119,7 +120,14 @@ namespace Dap {
         JSON
     };
 
-    const QString REZULT_TEXT_JSON = "result";
+    struct JsonCommandsRespond
+    {
+        QJsonValue result;
+        QJsonValue error;
+    };
+
+    const QString RESULT_TEXT_JSON = "result";
+    const QString ERROR_TEXT_JSON = "errors";
 }
 
 class DapCommandList:public QObject
@@ -178,7 +186,7 @@ public:
     QVariant addNode(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);
 
-    QJsonValue getJsonResult(const QVariant& resultVar, const QString &command);
+    Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 
     void restartNode();
 

@@ -31,7 +31,7 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        auto resultValue = cmdList->getJsonResult(requestDoc, "mempool check").toArray();
+        auto resultValue = cmdList->getJsonResult(requestDoc, "mempool check").result.toArray();
         mempoolAnswer = resultValue[0].toObject();
     }
 
