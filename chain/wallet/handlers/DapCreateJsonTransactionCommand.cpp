@@ -1,6 +1,10 @@
 #include "DapCreateJsonTransactionCommand.h"
 #include <QFile>
 
+#ifdef Q_OS_WIN
+#include "registry.h"
+#endif
+
 DapCreateJsonTransactionCommand::DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
