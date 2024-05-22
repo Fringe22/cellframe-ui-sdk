@@ -6,6 +6,7 @@
 //#include <QStringList>
 //#include <dap_chain_common.h>
 #include "../DapTypes/DapCoin.h"
+#include "../DapTypes/DapExpConvert.h"
 
 DapTransactionQueueController* DapTransactionQueueController::s_instance = nullptr;
 
@@ -411,16 +412,20 @@ void DapTransactionQueueController::updateHistoryInfo()
                 QString walletName = params.walletNameCallback(paramCommand);
                 QString address = params.addressCallback(paramCommand);
                 QString token = params.tokenCallback(paramCommand);
-                QString tmpVal = params.valueCallback(paramCommand);
-                QString value;
-                if(tmpVal.contains('.'))
+
+                QString valueTransaction = params.valueCallback(paramCommand);
+                if(DapExpConvert::isExp(valueTransaction))
                 {
-                    value = tmpVal;
+                    valueTransaction = DapExpConvert::expToFixed(valueTransaction);
+                }
+                QString value;
+                if(valueTransaction.contains('.'))
+                {
+                    value = valueTransaction;
                 }
                 else
-
                 {
-                    uint256_t value256 = dap_uint256_scan_uninteger(params.valueCallback(paramCommand).toStdString().data());
+                    uint256_t value256 = dap_uint256_scan_uninteger(valueTransaction.toStdString().data());
                     value = QString(dap_chain_balance_to_coins(value256));
                 }
                 uint256_t value_fee = dap_uint256_scan_uninteger(params.feeCallback(paramCommand).toStdString().data());
@@ -559,6 +564,10 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
 
     QString tokenNameTransaction = params.tokenCallback(firstItem.paramCommand);
     QString valueTransaction = params.valueCallback(firstItem.paramCommand);
+    if(DapExpConvert::isExp(valueTransaction))
+    {
+        valueTransaction = DapExpConvert::expToFixed(valueTransaction);
+    }
 
     QJsonArray tokensArray = resultObject["tokens"].toArray();
     for(const auto& itemValue: tokensArray)
@@ -638,8 +647,12 @@ void DapTransactionQueueController::updateWalletsInfo()
                 Q_ASSERT_X(m_dataParamsPool.contains(item.nameCommand), "DapTransactionQueueController", "[updateWalletsInfo] There is no definition of parameters.");
 
                 auto& paramsCallback = m_dataParamsPool[item.nameCommand];
-
-                value.value = paramsCallback.valueCallback(params);
+                QString valueTransaction = paramsCallback.valueCallback(params);
+                if(DapExpConvert::isExp(valueTransaction))
+                {
+                    valueTransaction = DapExpConvert::expToFixed(valueTransaction);
+                }
+                value.value = valueTransaction;
                 value.ticker = paramsCallback.tokenCallback(params);
                 value.fee = paramsCallback.feeCallback(params);
 

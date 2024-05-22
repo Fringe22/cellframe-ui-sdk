@@ -10,10 +10,10 @@ class DapExpConvert : public QObject
 public:
     explicit DapExpConvert(QObject *parent = nullptr);
 
-    static bool isExp(QString str);
-    static QString expToFixed(QString src);
-    static QString datoshiToCoins(QString datoshi);
-    static QString coinsToDatoshi(QString coins);
+    static bool isExp(const QString &str);
+    static QString expToFixed(const QString &src);
+    static QString datoshiToCoins(const QString &datoshi);
+    static QString coinsToDatoshi(const QString &coins);
 
 private:
     static QString removeNulls(const QString &src);

@@ -8,7 +8,7 @@ DapExpConvert::DapExpConvert(QObject *parent) : QObject(parent)
 
 }
 
-bool DapExpConvert::isExp(QString str)
+bool DapExpConvert::isExp(const QString& str)
 {
     QStringList eSplit = str.split('e');
     if(eSplit.count() != 2) return false;
@@ -37,7 +37,7 @@ bool DapExpConvert::isExp(QString str)
     return true;
 }
 
-QString DapExpConvert::expToFixed(QString src)
+QString DapExpConvert::expToFixed(const QString& src)
 {
     if(!isExp(src)) return src;
 
@@ -100,7 +100,7 @@ QString DapExpConvert::expToFixed(QString src)
     return result;
 }
 
-QString DapExpConvert::datoshiToCoins(QString datoshi)
+QString DapExpConvert::datoshiToCoins(const QString& datoshi)
 {
     const int exponent = 18;
 
@@ -128,7 +128,7 @@ QString DapExpConvert::datoshiToCoins(QString datoshi)
     return result;
 }
 
-QString DapExpConvert::coinsToDatoshi(QString coins)
+QString DapExpConvert::coinsToDatoshi(const QString& coins)
 {
     const int exponent = 18;
 
