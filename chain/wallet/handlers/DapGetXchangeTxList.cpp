@@ -3,7 +3,7 @@
 DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListNetworks = true;
 }
 
 /// Send a response to the client.
@@ -19,9 +19,10 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     // params[2] = timeTo default empty
 
     auto params = args.toStringList();
-
+    QStringList netList = getListNetworks();
+    
     QJsonArray resultArray;
-    for(const auto& net: cmdList->getListNetworks())
+    for(const auto& net: netList)
     {
         QString walletAddress = cmdList->getWalletAddress(net, params[0]).toString();
 

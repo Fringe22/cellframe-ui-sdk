@@ -6,8 +6,9 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     : DapAbstractCommand{asServiceName, parent, asCliPath}
     , m_dictionary(new HelpDictionaryServiceController(asCliPath))
 {
+    m_isNeedListNetworks = true;
+    m_isNeedListWallets = true;
     updateVersionNode();
-    updateData();
 }
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
@@ -21,9 +22,7 @@ void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 
 void DapDictionaryCommand::updateData()
 {
-    m_wallets = cmdList->getListWallets().keys();
     updateCerts();
-    m_networks = cmdList->getListNetworks();
     updateTokens();
     updateMempoolTokens();
     updateChains();
@@ -271,3 +270,19 @@ void DapDictionaryCommand::updateChains()
         m_chains = std::move(result);
     }
 }
+
+void DapDictionaryCommand::rcvListNetworks(const QVariant &netlist)
+{
+    m_networks = netlist.toStringList();
+    if(!m_networksReceived) m_networksReceived = true;
+    if(m_networksReceived && m_walletsReceived) updateData();
+}
+
+void DapDictionaryCommand::rcvListWallets(const QVariant &wallets)
+{
+    QMap<QString, QString> walletsMap = wallets.value<QMap<QString, QString>>();
+    m_wallets = walletsMap.keys();
+    if(!m_walletsReceived) m_walletsReceived = true;
+    if(m_networksReceived && m_walletsReceived) updateData();
+}
+

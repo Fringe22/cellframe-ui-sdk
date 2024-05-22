@@ -8,6 +8,8 @@
 DapGetAllWalletHistoryCommand::DapGetAllWalletHistoryCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapGetAllWalletHistoryCommandBase(asServicename, parent, asCliPath)
 {
+    m_isNeedListNetworks = true;
+    m_isNeedListWallets = true;
 }
 
 /// Send a response to the client.
@@ -52,7 +54,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         }
     }
 
-    QStringList netList = cmdList->getListNetworks();
+    QStringList netList = getListNetworks();
     for (const QString &net : qAsConst(netList))
     {
         QString walletAddr = "";
@@ -97,7 +99,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
 bool DapGetAllWalletHistoryCommand::isWalletActivated(QString wallet)
 {
-    auto walletsList = cmdList->getListWallets();
+    auto walletsList = getListWallets();
     if(walletsList.contains(wallet))
     {
         if(walletsList[wallet] != "non-Active")

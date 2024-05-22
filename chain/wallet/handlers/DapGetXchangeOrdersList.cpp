@@ -4,7 +4,7 @@
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListNetworks = true;
 }
 
 /// Send a response to the client.
@@ -19,7 +19,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     // get list networks
 
-    QStringList netlist = cmdList->getListNetworks();
+    QStringList netlist = getListNetworks();
 
     for (const QString &net : qAsConst(netlist))
     {

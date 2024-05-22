@@ -8,7 +8,7 @@
 DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListNetworks = true;
 }
 
 /// Send a response to the client.
@@ -22,7 +22,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     QStringList params = args.toStringList();
 
     QJsonArray array;
-    QStringList netlist = cmdList->getListNetworks();
+    QStringList netlist = getListNetworks();
     QString tempResult;
 
     bool update = params[0] == "update";

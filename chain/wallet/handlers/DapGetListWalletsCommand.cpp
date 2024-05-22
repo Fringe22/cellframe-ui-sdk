@@ -8,7 +8,7 @@
 DapGetListWalletsCommand::DapGetListWalletsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListWallets = true;
 }
 
 /// Send a response to the client.
@@ -21,8 +21,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
-    QString error;
-    auto resources = cmdList->getListWallets(&error);
+    auto resources = getListWallets();
 
     for(auto key: resources.keys())
     {
@@ -31,12 +30,8 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
         walletObj.insert("status", resources[key]);
         walletsArray.append(walletObj);
     }
-    QJsonObject resultObject;
 
-    if(!error.isEmpty())
-    {
-        resultObject.insert(ERROR_KEY, error);
-    }
+    QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, walletsArray);
     addWeb3Result(resultObject, args);
     walletsDoc.setObject(resultObject);

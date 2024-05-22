@@ -1,9 +1,6 @@
 #include "DapCommandList.h"
 #include <QRegExp>
 #include <QRegularExpression>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
 #include "dapconfigreader.h"
 
 #ifdef Q_OS_UNIX
@@ -21,19 +18,11 @@ DapCommandList::DapCommandList(QObject *parent)
 }
 
 /// List all networks or list all chains in selected network
-QStringList DapCommandList::getListNetworks(QString *error)
+QVariant DapCommandList::getListNetworks()
 {
     auto command = QString("%1 net list").arg(CLI_PATH);
 
-    auto value = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "net list");
-    auto networksObject = value.result.toArray()[0].toObject();
-    auto networksArray = networksObject["networks"].toArray();
-    QStringList listNetworks;
-    for(const auto& item: networksArray)
-    {
-        listNetworks.append(item.toString());
-    }
-    return listNetworks;
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 /// Create new wallet
@@ -285,72 +274,7 @@ QVariant DapCommandList::getRequestListWallets() {
 
     QString command = QString("%1 wallet list").arg(CLI_PATH);
 
-    return requestToNode(std::move(command));
-}
-
-/// Get list of wallets
-QMap<QString, QString> DapCommandList::getListWallets(QString *error)
-{
-    QString command = QString("%1 wallet list").arg(CLI_PATH);
-    QMap<QString, QString> result;
-    auto request = getJsonResult(requestToNode(command,Dap::RequestType::JSON), "wallet list");
-    if(!request.result.isArray())
-    {
-        if(error)
-        {
-            *error = "The result is not a list.";
-        }
-
-        qWarning() << "The result is not a list.";
-        return result;
-    }
-
-    auto wallets = request.result[0].toArray();
-    for(const auto& item: wallets)
-    {
-        auto walletObject = item.toObject();
-
-        if(!walletObject.contains("Wallet"))
-        {
-            continue;
-        }
-        QString tmpName = walletObject["Wallet"].toString();
-        auto tmpList = tmpName.split(".");
-        if(tmpList.size() != 2)
-        {
-            continue;
-        }
-        if(tmpList[1] != "dwallet")
-        {
-            continue;
-        }
-        QString walletName = tmpList[0];
-        if(!walletObject.contains("status"))
-        {
-            qWarning() << "The result is not a list.";
-            continue;
-        }
-        QString status = walletObject["status"].toString();
-        if(status == "protected-inactive")
-        {
-            status = "non-Active";
-        }
-        else if(status == "protected-active")
-        {
-            status = "Active";
-        }
-        else if(status == "unprotected")
-        {
-            status = "";
-        }
-        else
-        {
-            continue;
-        }
-        result.insert(walletName, status);
-    }
-
-    return result;
+    return requestToNode(std::move(command), Dap::RequestType::JSON);
 }
 
 /// Make transaction
@@ -418,15 +342,6 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
     }
 
     auto respond = getJsonResult(getNetworkStateCommand(net), "net get status");
-
-    auto getError = [](const QJsonValue& json) -> QString
-    {
-        auto errObj = json.toArray()[0].toObject();
-        if(!errObj.contains("error")) return QString();
-        auto errMsg = errObj["error"].toObject();
-        if(!errMsg.contains("message")) return QString();
-        return errMsg["message"].toString();
-    };
 
     if(respond.result.isNull())
     {
@@ -1313,3 +1228,12 @@ bool DapCommandList::getParamForPairList(const QStringList& list, const QString&
     }
     return false;
 }
+
+QString DapCommandList::getError(const QJsonValue &json)
+{
+    auto errObj = json.toArray()[0].toObject();
+    if(!errObj.contains("error")) return QString();
+    auto errMsg = errObj["error"].toObject();
+    if(!errMsg.contains("message")) return QString();
+    return errMsg["message"].toString();
+};
