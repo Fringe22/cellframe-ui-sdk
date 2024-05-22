@@ -11,6 +11,8 @@
 DapGetWalletsInfoCommand::DapGetWalletsInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
+    m_isNeedListNetworks = true;
+    m_isNeedListWallets = true;
 }
 
 /// Send a response to the client.
@@ -28,10 +30,10 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
 
     // get list networks
-    QStringList netlist = cmdList->getListNetworks();
+    QStringList netlist = getListNetworks();
 
     // get list wallets
-    auto res = cmdList->getListWallets();
+    auto res = getListWallets();
 
     for (const auto& key: res.keys())
     {

@@ -10,6 +10,7 @@
 DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
+    m_isNeedListNetworks = true;
 }
 
 /// Send a response to the client.
@@ -19,8 +20,7 @@ DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicenam
 QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QString error;
-    QStringList list = cmdList->getListNetworks(&error);
+    QStringList list = getListNetworks();
 
     QJsonArray resultArr;
     for(auto net: list)
@@ -29,10 +29,6 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
     }
     QJsonDocument resultDoc;
     QJsonObject resultObject;
-    if(!error.isEmpty())
-    {
-        resultObject.insert(ERROR_KEY, error);
-    }
     resultObject.insert(RESULT_KEY, resultArr);
     addWeb3Result(resultObject, args);
     resultDoc.setObject(resultObject);

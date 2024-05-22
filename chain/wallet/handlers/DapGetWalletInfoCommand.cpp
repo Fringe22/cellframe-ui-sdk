@@ -9,7 +9,8 @@
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListNetworks = true;
+    m_isNeedListWallets = true;
 }
 
 /// Send a response to the client.
@@ -28,10 +29,10 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString walletName = params[0];
 
     // get list networks
-    QStringList netlist = cmdList->getListNetworks(&error);
+    QStringList netlist = getListNetworks();
 
     // get list wallets
-    auto res = cmdList->getListWallets(&error);
+    auto res = getListWallets();
 
     // check status wallet
     QString status;
@@ -96,10 +97,6 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     if(isWeb3)
     {
         QJsonObject resultObject;
-        if(!error.isEmpty())
-        {
-            resultObject.insert(ERROR_KEY, error);
-        }
         resultObject.insert(RESULT_KEY, networkArray);
         addWeb3Result(resultObject, args);
         resultDoc.setObject(resultObject);

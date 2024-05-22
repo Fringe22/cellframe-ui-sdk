@@ -165,3 +165,15 @@ void DapAbstractCommand::addWeb3Result(QJsonObject& result, const QVariant &args
     int index = list.indexOf(WEB3_KEY);
     result.insert(WEB3_KEY, list[index + 1]);
 }
+
+
+void DapAbstractCommand::rcvListNetworks(const QVariant &netlist)
+{
+    m_listNetworks = netlist.toStringList();
+}
+
+void DapAbstractCommand::rcvListWallets(const QVariant &wallets)
+{
+    QMap<QString, QString> walletsMap = wallets.value<QMap<QString, QString>>();
+    m_listWallets = walletsMap;
+}

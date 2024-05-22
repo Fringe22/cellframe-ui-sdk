@@ -23,6 +23,10 @@ class DapAbstractCommand : public DapCommand
 {
     Q_OBJECT
 
+public:
+    bool isNeedListNetworks() {return m_isNeedListNetworks;}
+    bool isNeedListWallets() {return m_isNeedListWallets;}
+
 protected:
     /// Parent.
     QObject * m_parent {nullptr};
@@ -37,6 +41,12 @@ protected:
 
     /// Ptr to commandList class
     DapCommandList* cmdList;
+
+    QStringList& getListNetworks() {return m_listNetworks;}
+    QMap<QString,QString>& getListWallets() {return m_listWallets;}
+
+    bool m_isNeedListNetworks = false;
+    bool m_isNeedListWallets = false;
 
     /// Overloaded constructor.
     /// @param asServiceName Service name.
@@ -118,8 +128,16 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     virtual void replyFromService();
+    /// Reply new wallets and networks lists from DapRegularRequestsController
+    virtual void rcvListNetworks(const QVariant &netlist);
+    virtual void rcvListWallets(const QVariant &wallets);
 
     QString requestToNode(QString cmd);
+
+private:
+    QStringList m_listNetworks;
+    QMap<QString,QString> m_listWallets;
+
 };
 
 #endif // DAPABSTRACTCOMMAND_H

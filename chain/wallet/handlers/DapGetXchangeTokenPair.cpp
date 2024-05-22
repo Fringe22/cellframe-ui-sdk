@@ -4,7 +4,7 @@
 DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListNetworks = true;
 }
 
 /// Send a response to the client.
@@ -22,7 +22,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     QJsonArray arrPairs;
     // get list of networks
 
-    QStringList netlist = cmdList->getListNetworks();
+    QStringList netlist = getListNetworks();
 
     QString tempResult;
 

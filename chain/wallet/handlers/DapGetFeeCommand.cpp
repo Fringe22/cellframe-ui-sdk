@@ -3,7 +3,7 @@
 DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListNetworks = true;
 }
 
 /// Send a response to the client.
@@ -25,7 +25,7 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     {
         if(netParam == "all")
         {
-            netList = cmdList->getListNetworks();
+            netList = getListNetworks();
         }
         else
             netList.append(netParam);

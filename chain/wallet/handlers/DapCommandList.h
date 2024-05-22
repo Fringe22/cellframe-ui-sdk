@@ -6,6 +6,9 @@
 #include <QObject>
 #include <QMap>
 #include <QJsonValue>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
 
 namespace DapWalletSpace
 {
@@ -135,7 +138,7 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QStringList getListNetworks(QString* error = nullptr);
+    QVariant getListNetworks();
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QVariant &args);
     QVariant getFeeComand(const QString &net);
@@ -145,7 +148,6 @@ public:
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
     QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
     QVariant getRequestListWallets();
-    QMap<QString, QString> getListWallets(QString* error = nullptr);
     QVariant getNetworkStateCommand(const QString &net);
     QVariant getNetworkIdCommand(const QString &net);
     NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error);
@@ -187,6 +189,8 @@ public:
     QVariant getServiceLimits(const QVariant &args);
 
     Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
+
+    QString getError(const QJsonValue &json);
 
     void restartNode();
 

@@ -39,6 +39,10 @@ public slots:
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
+    void rcvListNetworks(const QVariant &netlist) override;
+    void rcvListWallets(const QVariant &wallets) override;
+
+
 private:
     QJsonDocument getData();
 
@@ -51,6 +55,9 @@ private:
     void updateVersionNode(bool isUpdate = true);
 private:
     HelpDictionaryServiceController* m_dictionary = nullptr;
+
+    bool m_walletsReceived = false;
+    bool m_networksReceived = false;
 
     QStringList m_wallets;
     QStringList m_networks;
