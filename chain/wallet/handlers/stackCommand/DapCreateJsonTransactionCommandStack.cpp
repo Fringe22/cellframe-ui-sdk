@@ -21,6 +21,7 @@ DapCreateJsonTransactionCommandStack::DapCreateJsonTransactionCommandStack(const
     callbacks.walletNameCallback    = [&](const QStringList &list) -> QString { return getData(list, DataType::WALLET_NAME);};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
     controller->setParamsCommandCallback(this->getName(), callbacks);
+    controller->addCommandWithoutInfoWallet(this->getName());
 }
 
 QVariant DapCreateJsonTransactionCommandStack::respondToClient(const QVariant &args)
