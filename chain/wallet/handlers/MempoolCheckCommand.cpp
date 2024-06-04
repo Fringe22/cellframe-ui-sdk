@@ -63,8 +63,6 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
         resultObj.insert(RESULT_KEY, mempoolAnswer);
     }
 
-    qDebug() << "[TEST_QUEUE] MempoolCheckCommand mempoolAnswer = " << mempoolAnswer;
-
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }

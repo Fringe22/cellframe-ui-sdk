@@ -18,6 +18,7 @@ DapXchangeOrderPurchaseStack::DapXchangeOrderPurchaseStack(const QString &asServ
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[3];};
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
+    controller->addCommandWithoutInfoWallet(this->getName());
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 
