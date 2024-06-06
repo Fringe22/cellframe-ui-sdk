@@ -27,7 +27,8 @@ public:
     void setBalance(const BalanceInfo_t &a_balanceMap);
     void setBalance(const DapToken* a_token, balance_t a_amount);
 
-    Q_INVOKABLE bool hasBalance(const QString &a_tokenName, const QString &a_tokenAmountString) const;
+    //deprecated qt6 error
+    // Q_INVOKABLE bool hasBalance(const QString &a_tokenName, const QString &a_tokenAmountString) const;
     balance_t balance(const DapToken *a_token) const;
 
     virtual QHash<int, QByteArray> roleNames() const override;

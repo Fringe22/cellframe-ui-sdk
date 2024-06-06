@@ -1,6 +1,7 @@
 #include "DapWallet.h"
 
 #include <QDebug>
+#include <QIODevice>
 
 DapWallet::DapWallet(QObject * parent)
     : QObject(parent)

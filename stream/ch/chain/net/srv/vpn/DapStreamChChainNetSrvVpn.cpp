@@ -45,12 +45,12 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 
 #ifdef Q_OS_ANDROID
 #include <jni.h>
-#include <QtAndroid>
-#include <QAndroidJniEnvironment>
-#include <QAndroidJniObject>
+#include <DapAndroidHelpers.h>
 #endif
 
+#ifndef Q_OS_IOS
 #include <QProcess>
+#endif
 #include <QFile>
 
 
@@ -216,6 +216,7 @@ quint16 ChChainNetSrvVpn::addForwarding(const QString remoteAddr, quint16 remote
 ChChainNetSrvVpn::ChChainNetSrvVpn(DapStreamer * a_streamer, DapSession * mainDapSession)
     :DapChBase(nullptr, 'S'), m_streamer(a_streamer), m_mainDapSession(mainDapSession)
 {
+    qDebug() << "DapTunNative() init";
     tun = new DapTunNative();
     m_fdListener = nullptr;
     connect(tun, &DapTunNative::created,                this, &ChChainNetSrvVpn::tunCreated);
@@ -395,7 +396,9 @@ void ChChainNetSrvVpn::onPktIn(DapChannelPacket* pkt)
         } break;
         case STREAM_SF_PACKET_OP_CODE_RAW_RECV:{
             pkt->unleashData(); // Uleash *data section from pkt object
+#ifndef Q_OS_IOS
             tun->tunWriteData(pktSF);
+#endif
         }break;
         /*case STREAM_SF_PACKET_OP_CODE_CONNECTED:
             qDebug() << "[DapChSockForw] Get connected packet."; // Repsonse to the connect Packet
@@ -411,16 +414,16 @@ void ChChainNetSrvVpn::onPktIn(DapChannelPacket* pkt)
 
 void ChChainNetSrvVpn::saveCurrentServer(const DapServerInfoList &nodelist)
 {
-    for(auto server : nodelist) {
-        if (server.address == upstreamAddress() && server.name != "Auto")
+    for(const auto &server : nodelist) {
+        if (server.address() == upstreamAddress() && server.name() != "Auto")
             m_currentServer = server;
     }
 }
 
-void ChChainNetSrvVpn::saveCurrentServerFromAdress(const DapServerInfoList &nodelist, const QString &a_adress)
+void ChChainNetSrvVpn::saveCurrentServerFromAddress(const DapServerInfoList &nodelist, const QString &a_address)
 {
-    for(auto server : nodelist) {
-        if (server.address == a_adress && server.name != "Auto")
+    for(const auto &server : nodelist) {
+        if (server.address() == a_address && server.name() != "Auto")
             m_currentServer = server;
     }
 }

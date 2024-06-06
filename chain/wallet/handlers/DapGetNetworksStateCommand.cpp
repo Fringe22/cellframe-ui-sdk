@@ -40,11 +40,15 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 
     if(isWeb3)
     {
+<<<<<<< HEAD
         listNetworks.append(params.first());
     }
     else
     {
         listNetworks = getListNetworks();
+=======
+        listNetworks = result.split("\t", Qt::SkipEmptyParts);
+>>>>>>> c2a3750b60e3575c7bc81ffc7e71b67bc8679f1a
     }
 
     // Get state of each network

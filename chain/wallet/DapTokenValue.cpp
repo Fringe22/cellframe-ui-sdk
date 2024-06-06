@@ -1,5 +1,5 @@
 #include "DapTokenValue.h"
-
+#include <QRegExp>
 #include <cmath>
 
 
@@ -50,10 +50,11 @@ void DapTokenValue::setAmount(balance_t a_amount)
     emit this->representationChanged(this->representation());
 }
 
-QString DapTokenValue::tokensAmountStringToDatoshiString(const QString &a_tokensString)
-{
-    return DapTokenValue::datoshiAmountToDatoshiString(DapTokenValue::tokensAmountStringToDatoshiAmount(a_tokensString));
-}
+//deprecated qt6 error
+// QString DapTokenValue::tokensAmountStringToDatoshiString(const QString &a_tokensString)
+// {
+//     return DapTokenValue::datoshiAmountToDatoshiString(DapTokenValue::tokensAmountStringToDatoshiAmount(a_tokensString));
+// }
 
 QString DapTokenValue::datoshiAmountToTokensString(balance_t a_amount)
 {
@@ -103,17 +104,17 @@ balance_t DapTokenValue::datoshiStringToTokensAmount(QString a_datoshiAmount)
     }
     return result;
 }
+//deprecated qt6 error
+// balance_t DapTokenValue::tokensAmountStringToDatoshiAmount(const QString& a_tokensAmount)
+// {
+//     auto strings = a_tokensAmount.split(QRegExp("[\\.,]"));
 
-balance_t DapTokenValue::tokensAmountStringToDatoshiAmount(const QString& a_tokensAmount)
-{
-    auto strings = a_tokensAmount.split(QRegExp("[\\.,]"));
+//     auto& fractPartStr = strings.last();
 
-    auto& fractPartStr = strings.last();
+//     fractPartStr.append(QString(DATOSHI_EXP - fractPartStr.count(), '0'));
 
-    fractPartStr.append(QString(DATOSHI_EXP - fractPartStr.count(), '0'));
-
-    return datoshiStringToTokensAmount(strings.first() + fractPartStr);
-}
+//     return datoshiStringToTokensAmount(strings.first() + fractPartStr);
+// }
 
 QString DapTokenValue::representation() const
 {

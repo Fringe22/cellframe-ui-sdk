@@ -56,17 +56,18 @@ void DapBalanceModel::setBalance(const DapToken *a_token, balance_t a_amount)
         tokenVal->setAmount(a_amount);
 }
 
-bool DapBalanceModel::hasBalance(const QString &a_tokenName, const QString &a_tokenAmountString) const
-{
-    auto token = DapToken::token(a_tokenName);
-    if (!token)
-        return 0;
-    auto tokenBalance = this->balance(token);
+//deprecated qt6 error
+// bool DapBalanceModel::hasBalance(const QString &a_tokenName, const QString &a_tokenAmountString) const
+// {
+//     auto token = DapToken::token(a_tokenName);
+//     if (!token)
+//         return 0;
+//     auto tokenBalance = this->balance(token);
 
-    auto requestedAmount = DapTokenValue::tokensAmountStringToDatoshiAmount(a_tokenAmountString);
+//     auto requestedAmount = DapTokenValue::tokensAmountStringToDatoshiAmount(a_tokenAmountString);
 
-    return  (requestedAmount <= tokenBalance);
-}
+//     return  (requestedAmount <= tokenBalance);
+// }
 
 balance_t DapBalanceModel::balance(const DapToken* a_token) const
 {

@@ -189,7 +189,7 @@ static inline QVariant convertArgument(const QJsonValue &argument,
                                        const ParameterInfo &info)
 {
     if (argument.isUndefined())
-        return QVariant(info.type, Q_NULLPTR);
+        return QVariant(info.type);
 
     if (info.type == QMetaType::QJsonValue || info.type == QMetaType::QVariant ||
         info.type >= QMetaType::User) {
@@ -257,7 +257,7 @@ QJsonValue DapRpcService::convertReturnValue(QVariant &aReturnValue)
 static inline QByteArray methodName(const DapRpcMessage &request)
 {
     const QString &methodPath(request.method());
-    return methodPath.midRef(methodPath.lastIndexOf('.') + 1).toLatin1();
+    return methodPath.mid(methodPath.lastIndexOf('.') + 1).toLatin1();
 }
 
 DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
@@ -300,7 +300,7 @@ DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
             arguments.reserve(info.parameters.size());
             returnType = static_cast<QMetaType::Type>(info.returnType);
             returnValue = (returnType == QMetaType::Void) ?
-                QVariant() : QVariant(returnType, Q_NULLPTR);
+            QVariant() : QVariant(returnType, Q_NULLPTR);
             if (returnType == QMetaType::QVariant)
                 parameters.append(&returnValue);
             else

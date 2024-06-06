@@ -113,12 +113,16 @@ namespace Dap {
             static ChChainNetSrvVpn *instance() {
                 return _instance;
             }
-            bool isTunCreated(){return tun->isCreated();}
+            bool isTunCreated(){
+                return tun->isCreated();
+                }
             void addNewUpstreamRoute(const QString &a_dest) {
                 tun->addNewUpstreamRoute(a_dest);
             }
 
-            QString upstreamAddress(){return tun->upstreamAddress();}
+            QString upstreamAddress(){
+                return tun->upstreamAddress();
+                }
             DapServerInfo currentServer(){return m_currentServer;}
 
             void tunCreate (const QString& a_addr, const QString& a_gw);
@@ -154,7 +158,7 @@ namespace Dap {
             void tunStandby();
 
             void saveCurrentServer(const DapServerInfoList &nodelist);
-            void saveCurrentServerFromAdress(const DapServerInfoList &nodelist, const QString &a_adress);
+            void saveCurrentServerFromAddress(const DapServerInfoList &nodelist, const QString &a_address);
         };
     }
 }

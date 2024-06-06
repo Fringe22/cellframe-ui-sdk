@@ -33,6 +33,8 @@ typedef struct dap_stream_ch_chain_net_srv_pkt_request_hdr{
     dap_chain_hash_fast_t tx_cond; // Conditioned transaction with paymemt for
     dap_chain_net_srv_uid_t srv_uid;
     char token[DAP_CHAIN_TICKER_SIZE_MAX];
+    dap_chain_hash_fast_t client_pkey_hash;
+    dap_chain_hash_fast_t order_hash;
 } DAP_ALIGN_PACKED dap_stream_ch_chain_net_srv_pkt_request_hdr_t;
 
 typedef struct dap_stream_ch_chain_net_srv_pkt_request{
@@ -84,8 +86,8 @@ void ChChainNetSrv::sendReceipt(Chain::Receipt * receipt )
     sendPacket( get_id(),ChChainNetSrvPktType::SIGN_RESPONSE,receipt->value() ,receipt->size() );
 
     // To prevent double free
-    receipt->release();
-    delete receipt;
+//    receipt->release();
+//    delete receipt;
 }
 
 /**
@@ -145,7 +147,12 @@ void ChChainNetSrv::onPktIn(DapChannelPacket* a_pkt)
                 break;
             }
             l_err =reinterpret_cast<const dap_stream_ch_chain_net_srv_pkt_error_t*>(a_pkt->data());
-            emit sigProvideError(l_err->net_id, l_err->srv_uid, l_err->usage_id,  l_err->code );
+            if (l_err->code == TX_COND_NOT_ENOUGH){
+                qWarning() << "Tx cond have not enough funds";
+                emit sigNewTxReq();
+            }else{
+                emit sigProvideError(l_err->net_id, l_err->srv_uid, l_err->usage_id,  l_err->code );
+            }
         } break;
         case NOTIFY_STOPPED: {
             /// TODO add usage id, net id and service id to identify what exactly was stopped
@@ -157,15 +164,31 @@ void ChChainNetSrv::onPktIn(DapChannelPacket* a_pkt)
 
 void ChChainNetSrv::sendRequest(Chain::NetId a_netId,// Network id wheither to request
     Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
-    Chain::NetSrv::Uid a_srvUid, const QString& a_token ) // Service ID
+    Chain::NetSrv::Uid a_srvUid, const QString& a_token, Crypto::HashFast a_orderHash, dap_hash_fast_t *a_pkey_hash) // Service ID
 {
     dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
                 calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
     l_request->hdr.net_id   = a_netId.value();
     l_request->hdr.tx_cond  = a_txCond.value();
     l_request->hdr.srv_uid  = a_srvUid;
+    l_request->hdr.order_hash = a_orderHash.value();
+    l_request->hdr.client_pkey_hash = *a_pkey_hash;
     strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
     qDebug() << "2791: Service req: net_id = " << a_netId.value().uint64 << "tx_cond = " << a_txCond.value().raw;
     sendPacket( get_id(),ChChainNetSrvPktType::REQUEST,l_request,sizeof(*l_request));
     qInfo() << "Sent request for service " << a_srvUid.toString();
+}
+
+void ChChainNetSrv::sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
+    Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
+    Chain::NetSrv::Uid a_srvUid, const QString& a_token )
+{
+    qInfo() << "Send new tx cond to vpn-server";
+    dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
+                calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
+    l_request->hdr.net_id   = a_netId.value();
+    l_request->hdr.tx_cond  = a_txCond.value();
+    l_request->hdr.srv_uid  = a_srvUid;
+    strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
+    sendPacket( get_id(),ChChainNetSrvPktType::NEW_TX_COND_RESPONSE,l_request,sizeof(*l_request));
 }
