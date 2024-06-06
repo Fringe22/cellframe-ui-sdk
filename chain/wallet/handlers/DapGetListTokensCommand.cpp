@@ -135,7 +135,7 @@ QString DapGetListTokensCommand::deleteZeros(QString balance)
     if (balance.back() == '.')
         balance.remove(balance.length()-1, 1);
 
-    balance.remove( QRegExp("^[0]*") );
+    balance.remove( QRegularExpression("^[0]*") );
     if(balance.at(0) == '.')
         balance.insert(0,'0');
 

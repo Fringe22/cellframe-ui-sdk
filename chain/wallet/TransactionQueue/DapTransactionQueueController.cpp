@@ -190,7 +190,7 @@ void DapTransactionQueueController::saveToFile()
         qDebug() << "[DapTransactionQueueController] File is not created";
         return;
     }
-    file.write(jsonDoc.toBinaryData());
+    file.write(jsonDoc.toJson());
     file.close();
 }
 
@@ -204,7 +204,7 @@ void DapTransactionQueueController::loadFromFile()
     }
     QByteArray jsonData = file.readAll();
     file.close();
-    QJsonDocument jsonDocument = QJsonDocument::fromBinaryData(jsonData);
+    QJsonDocument jsonDocument = QJsonDocument::fromJson(jsonData);
     if (jsonDocument.isNull())
     {
         qDebug() << "[DapTransactionQueueController] Error when reading a JSON document from a file";

@@ -300,7 +300,7 @@ DapRpcMessage DapRpcService::dispatch(const DapRpcMessage &aRequest)
             arguments.reserve(info.parameters.size());
             returnType = static_cast<QMetaType::Type>(info.returnType);
             returnValue = (returnType == QMetaType::Void) ?
-            QVariant() : QVariant(returnType, Q_NULLPTR);
+                              QVariant() : QVariant::fromValue(returnType);
             if (returnType == QMetaType::QVariant)
                 parameters.append(&returnValue);
             else

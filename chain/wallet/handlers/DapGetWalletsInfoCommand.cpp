@@ -49,12 +49,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
         if(status == "Active" || status.isEmpty())
         {
-<<<<<<< HEAD
             QJsonArray networkArray;
-=======
-            list = result.split("\n", Qt::SkipEmptyParts);
-        }
->>>>>>> c2a3750b60e3575c7bc81ffc7e71b67bc8679f1a
 
             for (const QString &net: netlist)
             {

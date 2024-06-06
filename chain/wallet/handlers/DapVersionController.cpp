@@ -1,4 +1,8 @@
 #include "DapVersionController.h"
+#include <QRegExp>
+#include <QTextStream>
+
+using namespace std;
 
 const QString DapVersionController::LAST_VERSION = "lastVersion";
 const QString DapVersionController::HAS_UPDATE = "hasUpdate";
@@ -274,36 +278,39 @@ void DapVersionController::downloadPack()
 
 void DapVersionController::createInstallScript()
 {
-    QString path = SCRIPT_PATH + "installScript.sh";
-    s_installScript = new QFile(path);
 
-    if(s_installScript->exists())
-    {
-        s_installScript->remove();
-        s_installScript->deleteLater();
-        s_installScript = new QFile(path);
-    }
-    if(s_installScript->open(QIODevice::ReadWrite | QIODevice::Append))
-    {
-        QTextStream out(s_installScript);
-        out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
-        out <<"  I=$( wget -O cellframe-dashboard.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
-        out <<" P='cellframe-dashboard.deb'" << endl;
-        out <<" sudo dpkg -i $P" << endl;
-        out <<"J=`dpkg -s cellframe-dashboard | grep \"/Status\"/ `"<< endl;
-        out <<"if [ -n \"/$J\"/ ]"<< endl;
-        out <<"then" << endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"    echo                            $J                                  "<< endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"else"<< endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"    echo                            $J                                  "<< endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"fi"<< endl;
-        out <<"rm $P"<< endl;
-        out <<"cd /opt/cellframe-dashboard/bin/"<<endl;
-        out <<"nohup  ./Cellframe-Dashboard"<<endl;
-        s_installScript->close();
-    }
+    //deprecated qt6
+
+    // QString path = SCRIPT_PATH + "installScript.sh";
+    // s_installScript = new QFile(path);
+
+    // if(s_installScript->exists())
+    // {
+    //     s_installScript->remove();
+    //     s_installScript->deleteLater();
+    //     s_installScript = new QFile(path);
+    // }
+    // if(s_installScript->open(QIODevice::ReadWrite | QIODevice::Append))
+    // {
+    //     QTextStream out(s_installScript);
+    //     out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
+    //     out <<"  I=$( wget -O cellframe-dashboard.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
+    //     out <<" P='cellframe-dashboard.deb'" << endl;
+    //     out <<" sudo dpkg -i $P" << endl;
+    //     out <<"J=`dpkg -s cellframe-dashboard | grep \"/Status\"/ `"<< endl;
+    //     out <<"if [ -n \"/$J\"/ ]"<< endl;
+    //     out <<"then" << endl;
+    //     out <<"    echo \"/==============================================================\"/"<< endl;
+    //     out <<"    echo                            $J                                  "<< endl;
+    //     out <<"    echo \"/==============================================================\"/"<< endl;
+    //     out <<"else"<< endl;
+    //     out <<"    echo \"/==============================================================\"/"<< endl;
+    //     out <<"    echo                            $J                                  "<< endl;
+    //     out <<"    echo \"/==============================================================\"/"<< endl;
+    //     out <<"fi"<< endl;
+    //     out <<"rm $P"<< endl;
+    //     out <<"cd /opt/cellframe-dashboard/bin/"<<endl;
+    //     out <<"nohup  ./Cellframe-Dashboard"<<endl;
+    //     s_installScript->close();
+    // }
 }

@@ -1,4 +1,5 @@
 #include "DapGetTransactionsHistoryCommand.h"
+#include <QRegExp>
 
 const QString DapGetTransactionsHistoryCommand::TIME = "time";
 const QString DapGetTransactionsHistoryCommand::AMOUNT = "amount";

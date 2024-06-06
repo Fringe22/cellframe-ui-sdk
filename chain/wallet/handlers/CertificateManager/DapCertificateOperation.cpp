@@ -11,7 +11,7 @@
 #include <QFileInfo>
 #include <QDebug>
 #include <QProcess>
-
+#include <QRegExp>
 
 #include "dap_cert_file.h"
 #include "dap_binary_tree.h"

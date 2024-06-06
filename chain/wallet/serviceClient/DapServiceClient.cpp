@@ -6,7 +6,7 @@ DapServiceClient::DapServiceClient(const QString& asServiceName, QObject *apPare
     // Initialization of the service connection socket
     m_pClientSocket = new DapUiSocket(this);
     // Signal-slot connection broadcasting service connection error
-    connect(m_pClientSocket,static_cast<void(DapUiSocket::*)(DapUiSocketError)> (&DapUiSocket::error),
+    connect(m_pClientSocket,static_cast<QLocalSocket::LocalSocketError(DapUiSocket::*)(DapUiSocketError)> (&DapUiSocket::error),
         this, &DapServiceClient::handleSocketError);
     // Signal-slot connection broadcasting signal of successful connection to the service
     connect(m_pClientSocket,SIGNAL(connected()), this, SLOT(connectedToService()));

@@ -113,7 +113,7 @@ bool HelpDictionaryServiceController::saveDictionary()
         qDebug() << "File is not created";
         return false;
     }
-    qint64 result = file.write(jsonDocument.toBinaryData());
+    qint64 result = file.write(jsonDocument.toJson());
     file.close();
     return result > -1;
 }
@@ -128,7 +128,7 @@ bool HelpDictionaryServiceController::loadDictionary()
     }
     QByteArray jsonData = file.readAll();
     file.close();
-    QJsonDocument jsonDocument = QJsonDocument::fromBinaryData(jsonData);
+    QJsonDocument jsonDocument = QJsonDocument::fromJson(jsonData);
     if (jsonDocument.isNull())
     {
         qDebug() << "Error when reading a JSON document from a file";

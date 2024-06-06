@@ -1,6 +1,8 @@
 #include "DapCreateTransactionCommand.h"
 #include "DapGetTransactionsHistoryCommand.h"
 
+#include <QRegExp>
+
 const QString DapCreateTransactionCommand::SUCCESS = "success";
 const QString DapCreateTransactionCommand::TO_QUEUE = "toQueue";
 const QString DapCreateTransactionCommand::TX_HASH = "tx_hash";
