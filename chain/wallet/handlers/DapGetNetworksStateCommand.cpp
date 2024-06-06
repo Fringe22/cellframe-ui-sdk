@@ -60,6 +60,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         netOjb.insert("errorMessage", errorMsg);
         netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
         netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.totalLinks);
+        netOjb.insert("syncPercent", result.syncPercent);
         netArr.append(netOjb);
 
         if(isWeb3)
