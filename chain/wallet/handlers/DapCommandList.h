@@ -187,6 +187,7 @@ public:
     QVariant getListChains();
     QVariant addNode(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);
+    QVariant srvStakeDelegate(const QVariant &args);
 
     Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 

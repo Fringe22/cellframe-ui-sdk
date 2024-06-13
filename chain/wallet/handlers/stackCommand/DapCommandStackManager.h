@@ -23,6 +23,11 @@ public:
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant());
 private:
+    // hash generator
+    QString getRandomString();
+    QString getNewId();
+    //==============
+private:
     DapAbstractCommand* m_command = nullptr;
     QString m_nameCommand = "";
 
@@ -33,5 +38,7 @@ private:
     InfoCallback m_networkNameCallback = nullptr;
 
     Web3Update m_addWeb3InfoCallBack = nullptr;
+
+    const QString HASH_QUEUE_KEY = "queueHash";
 };
 

@@ -23,6 +23,7 @@ class DapTransactionQueueController: public QObject
     {
         QString nameCommand = "";
         QString hash = "";
+        QString queueHash = "";
         qint64 time = 0;
         bool isRequest = false;
         QStringList paramCommand = {};
@@ -57,6 +58,8 @@ public:
     void addCommandWithoutInfoWallet(const QString& commandName);
 
     QVariant tryRemoveTransactions(const QVariant &transactions);
+
+    QVariant isTtransactioninQueued(const QVariant& args);
 signals:
     void toCreateTransaction(const QString& nameCommand, const QStringList& paramCommand);
     ///                         networkName, hash

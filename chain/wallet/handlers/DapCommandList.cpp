@@ -294,6 +294,21 @@ QVariant DapCommandList::createTransaction(const QVariant &args)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 srv_stake delegate -cert %2 -net %3 -w %4 -value %5 -fee %6")
+                       .arg(CLI_PATH)
+                       .arg(params[0]) // cert name
+                       .arg(params[1]) // network
+                       .arg(params[2]) // wallet_name
+                       .arg(params[3]) // value
+                       .arg(params[4]); // fee
+
+    return requestToNode(command);
+}
+
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
 {
     QStringList params = args.toStringList();

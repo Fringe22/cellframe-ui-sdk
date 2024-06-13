@@ -38,8 +38,10 @@ HEADERS += \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
+    $$PWD/handlers/DapSrvStakeDelegateCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
+    $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderPurchaseStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.h \
@@ -114,6 +116,7 @@ HEADERS += \
     $$PWD/handlers/DapStakeLockHoldCommand.h \
     $$PWD/handlers/DapStakeLockTakeCommand.h \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.h \
+    $$PWD/handlers/DapCheckTransactionsQueueCommand.h \
     $$PWD/autocomplete/TreeDictionaryBase.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
@@ -159,8 +162,10 @@ SOURCES += \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
+    $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
+    $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderPurchaseStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderRemoveStack.cpp \
@@ -234,6 +239,7 @@ SOURCES += \
     $$PWD/handlers/DapStakeLockTakeCommand.cpp \
     $$PWD/handlers/DapCreateJsonTransactionCommand.cpp \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.cpp \
+    $$PWD/handlers/DapCheckTransactionsQueueCommand.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \

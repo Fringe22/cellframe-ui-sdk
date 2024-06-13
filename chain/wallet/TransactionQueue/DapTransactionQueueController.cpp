@@ -261,7 +261,7 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
     {
         m_requestTimer->start(TIMEOUT_REQUEST);
     }
-    //QString networkName = paramCommand[0];
+
     DataTransaction tmpData;
     tmpData.nameCommand = nameCommand;
     tmpData.paramCommand = paramCommand;
@@ -736,5 +736,43 @@ QVariant DapTransactionQueueController::tryRemoveTransactions(const QVariant &tr
     tryUpdateInfo();
 
     QJsonDocument resultDoc(QJsonObject{{"result", result}});
+    return resultDoc.toJson();
+}
+
+QVariant DapTransactionQueueController::isTtransactioninQueued(const QVariant& args)
+{
+
+    /// 0 - network
+    /// 1 - wallet name
+    /// 2 - public key
+
+    QStringList argsList = args.toStringList();
+    QString network = argsList[0];
+    QString walletName = argsList[1];
+
+    bool isQueued = false;
+
+    if(m_queue.contains(network))
+    {
+        if(m_queue[network].contains(walletName))
+        {
+            const auto& queueList = m_queue[network][walletName];
+            for(const DataTransaction& item: queueList)
+            {
+                if(item.hash.isEmpty() && item.paramCommand.contains("queueHash"))
+                {
+                    auto& params = item.paramCommand;
+                    int index = params.indexOf("queueHash");
+                    QString key = params[index + 1];
+                    if(key == argsList[2])
+                    {
+                        isQueued = true;
+                    }
+                }
+            }
+        }
+    }
+
+    QJsonDocument resultDoc(QJsonObject{{"result", isQueued}});
     return resultDoc.toJson();
 }

@@ -1,6 +1,9 @@
 #include "DapCommandStackManager.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
 
+#include <dap_hash.h>
+#include <QRandomGenerator>
+
 DapCommandStackManager::DapCommandStackManager(const DapAbstractCommand *command)
     : QObject()
 {
@@ -24,7 +27,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     QString error;
     QJsonObject resultObj;
     bool isQueue = false;
-    QString hash;
+    QString hash, queueHash;
     QJsonValue successValue;
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(!controller)
@@ -37,6 +40,12 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     else
     {
         QStringList listArgument = args.toStringList();
+        if(!listArgument.contains(HASH_QUEUE_KEY))
+        {
+            listArgument.append(HASH_QUEUE_KEY);
+            queueHash = getNewId();
+            listArgument.append(queueHash);
+        }
         if(listArgument.isEmpty())
         {
             qWarning() << "No arguments";
@@ -52,13 +61,15 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         Q_ASSERT_X(m_walletNameCallback, "DapCommandStackManager", problem.toStdString().c_str());
         QString walletName = m_walletNameCallback(listArgument);//[1];
 
+//        QStringList argsList = args.toStringList();
+
         if(controller->isReady(networkName, walletName))
         {
             QString commandName = m_nameCommand;
 
             QString problem = "There are problems with parentCallback " + m_nameCommand;
             Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
-            QVariant result = m_parentCallback(args);
+            QVariant result = m_parentCallback(listArgument);
             QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
             QJsonObject replyObj = replyDoc.object();
             QJsonObject object = replyObj["result"].toObject();
@@ -78,7 +89,8 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 else
                 {
                     qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
-                    controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName, hash);
+
+                    controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, hash);
                     isQueue = true;
                 }
             }
@@ -94,12 +106,16 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         else if(!isSelf)
         {
             qDebug() << "[DapCreateTransactionCommandStack] Added a transaction to the queue";
-            controller->addNewTransaction(m_nameCommand, args.toStringList(), networkName, walletName);
+            controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName);
             isQueue = true;
         }
     }
-
-    resultObj.insert("toQueue", hash.isEmpty() ? isQueue : false);
+    bool toQueue = hash.isEmpty() ? isQueue : false;
+    if(toQueue)
+    {
+        resultObj.insert("id", queueHash);
+    }
+    resultObj.insert("toQueue", toQueue);
     resultObj.insert("success", isQueue ? true : successValue);
 
     QJsonDocument resultDoc;
@@ -115,4 +131,29 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObj);
 
     return resultDoc.toJson();
+}
+
+QString DapCommandStackManager::getRandomString()
+{
+    QString possibleCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
+    int randomStringLength = 8;
+    QString randomString;
+    for(int i=0; i<randomStringLength; ++i)
+    {
+        int index = QRandomGenerator::global()->bounded(0, possibleCharacters.length());
+        QChar nextChar = possibleCharacters.at(index);
+        randomString.append(nextChar);
+    }
+    return randomString;
+}
+
+QString DapCommandStackManager::getNewId()
+{
+    dap_chain_hash_fast_t l_hash_cert_pkey;
+    QString id = getRandomString();
+    dap_hash_fast(id.constData(), id.size(), &l_hash_cert_pkey);
+    char *l_cert_pkey_hash_str = dap_chain_hash_fast_to_str_new(&l_hash_cert_pkey);
+    QString result = QString::fromLatin1(l_cert_pkey_hash_str);
+    DAP_DEL_Z(l_cert_pkey_hash_str)
+    return result;
 }
