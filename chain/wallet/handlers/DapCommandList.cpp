@@ -463,7 +463,23 @@ DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net,
         QJsonObject obj = item.toObject();
         token.coins = obj["coins"].toString();
         token.datoshi = obj["datoshi"].toString();
-        token.token = obj["token"].toString();
+        auto tokenObj = obj["token"].toObject();
+        if(tokenObj.contains("ticker"))
+        {
+            token.token = tokenObj["ticker"].toString();
+        }
+        else
+        {
+            qWarning() << "The ticker was not found";
+        }
+        if(tokenObj.contains("description"))
+        {
+            token.description = tokenObj["description"].toString();
+        }
+        else
+        {
+            qWarning() << "The description was not found";
+        }
 
         if(!token.token.isEmpty() && !token.coins.isEmpty() && !token.datoshi.isEmpty())
         {

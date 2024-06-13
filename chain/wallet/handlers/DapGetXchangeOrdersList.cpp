@@ -31,7 +31,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         {
             result.remove("\r");
 
-            QRegularExpression rx(R"(^orderHash: (.+)\n ts_created:(.+) \((\S+)\)\n Status: (\S+), amount: (\S+) \((\S+)\) (\S+), filled: (\S+), rate \((\S+)\): (\S+), net: (\S+))", QRegularExpression::MultilineOption);
+            QRegularExpression rx(R"(^orderHash: (.+)\n ts_created:(.+) \((\S+)\)\nStatus: (\S+), amount: (\S+) \((\S+)\) (\S+), filled: (\S+), rate \((\S+)\): (\S+), net: (\S+))", QRegularExpression::MultilineOption);
             QRegularExpressionMatchIterator itr = rx.globalMatch(result);
 
             while (itr.hasNext())
