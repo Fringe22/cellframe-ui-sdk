@@ -17,6 +17,7 @@ namespace DapWalletSpace
         QString coins = "";
         QString datoshi = "";
         QString token = "";
+        QString description = "";
     };
 
     struct WalletInfoType
