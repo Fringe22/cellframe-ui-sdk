@@ -64,6 +64,10 @@ void DapTransactionQueueController::tryStartTransactions()
             {
                 createTransaction(network, wallet);
             }
+            else
+            {
+                emit newTransactionAdded(QStringList() << network << wallet << item.hash);
+            }
         }
     }
 }
@@ -229,6 +233,10 @@ void DapTransactionQueueController::addTransactionHash(const QString& networkNam
     {
         return;
     }
+    if(!hash.isEmpty())
+    {
+        emit newTransactionAdded(QStringList() << networkName << walletName << hash);
+    }
     m_queue[networkName][walletName][0].time = QDateTime::currentSecsSinceEpoch();
     m_queue[networkName][walletName][0].hash = hash;
     tryUpdateInfo();
@@ -267,6 +275,11 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
     tmpData.paramCommand = paramCommand;
     tmpData.time = QDateTime::currentSecsSinceEpoch();
     tmpData.hash = hash;
+
+    if(!hash.isEmpty())
+    {
+        emit newTransactionAdded(QStringList() << networkName << walletName << hash);
+    }
 
     if(m_queue.contains(networkName))
     {
@@ -477,7 +490,10 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
             }
             if(!inMempool || currentTime - itemFirst.time <= TIMEOUT_TRANSACTION)
             {
-                clearCurrentTransaction(networkName, walletName);
+                if(isCurrentTransaction(networkName, walletName, hash))
+                {
+                    clearCurrentTransaction(networkName,walletName);
+                }
             }
         }
     }
@@ -595,6 +611,35 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         qInfo() << "[DapTransactionQueueController] There are enough funds in the account to create a transaction allowed.";
         emit toCreateTransaction(firstItem.nameCommand, firstItem.paramCommand);
     }
+}
+
+void DapTransactionQueueController::updateInfoTransaction(const QVariant& requestData)
+{
+    auto params = requestData.toStringList();
+    QString networkName = params[0];
+    QString walletName = params[1];
+    QString hash = params[2];
+    qInfo() << QString("[DapTransactionQueueController] There is a request to delete a transaction from the queue from the history side.");
+
+    if(isCurrentTransaction(networkName, walletName, hash))
+    {
+        clearCurrentTransaction(networkName,walletName);
+    }
+}
+
+bool DapTransactionQueueController::isCurrentTransaction(const QString& networkName, const QString &walletName, const QString &hash)
+{
+    if(m_queue.contains(networkName))
+    {
+        if(m_queue[networkName].contains(walletName))
+        {
+            if(m_queue[networkName][walletName].first().hash == hash && !m_queue[networkName][walletName].first().hash.isEmpty())
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 void DapTransactionQueueController::updateWalletsInfo()

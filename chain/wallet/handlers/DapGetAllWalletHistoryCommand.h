@@ -5,6 +5,8 @@
 
 class DapGetAllWalletHistoryCommand : public DapGetAllWalletHistoryCommandBase
 {
+    Q_OBJECT
+
 public:
     /// Overloaded constructor.
     /// @param asServiceName Service name.
@@ -20,9 +22,18 @@ public slots:
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
+    void transactionFromQueudAdded(const QVariant& args);
+protected:
+    void mempoolTransactionMoved(const QString& network, const QString& walletName, const QString& hash, const QString& ladgerTs = "") override;
+
+signals:
+    void transactionMoved(const QVariant& params);
+
 private:
     QByteArray _lastResult;
     bool isWalletActivated(QString wallet);
+    ///  network       wallet         hash     isNeedTest
+    QMap<QString, QMap<QString, QPair<QString, bool>>> m_transactionFromQueued;
 };
 
 #endif // DAPGETALLWALLETHISTORYCOMMAND_H

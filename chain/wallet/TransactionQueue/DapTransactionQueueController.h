@@ -67,10 +67,12 @@ signals:
     void updateInfoForWallets(const QVariant& data);
 
     void updateHistoryForWallet(const QVariant& data);
+    void newTransactionAdded(const QVariant& data);
 public slots:
     void transactionDataReceived(const QVariant& requestData);
     void walletInfoReceived(const QVariant& requestData);
 
+    void updateInfoTransaction(const QVariant& requestData);
     void onInit();
 private slots:
     void updateInfoHash();
@@ -85,6 +87,8 @@ private:
     void tryUpdateInfo();
     void updateWalletsInfo();
     void updateHistoryInfo();
+
+    bool isCurrentTransaction(const QString& networkName, const QString &walletName, const QString &hash);
 private:
     QTimer *m_requestTimer;
     QMutex m_mutex;
