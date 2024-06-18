@@ -57,6 +57,9 @@ public slots:
     void queueDataUpdate(const QVariant &data);
 
 protected:
+    virtual void mempoolTransactionMoved(const QString& network, const QString& walletName, const QString& hash, const QString& ladgerTs = "") {}
+
+protected:
 
     struct MempoolInfo
     {
@@ -105,6 +108,7 @@ protected:
     const QRegularExpression REGULAR_MEMPOOL_TYPE = QRegularExpression(R"(type: (\S+))");
     const QRegularExpression REGULAR_MEMPOOL_TIME = QRegularExpression(R"(time_stamp: (\S+))");
     const QRegularExpression REGULAR_MEMPOOL_FROM = QRegularExpression(R"(from: (\S+))");
+    const QRegularExpression REGULAR_MEMPOOL_LADGER_RC = QRegularExpression(R"(ledger_rc: (\S+))");
 
     const QRegularExpression REGULAR_VALUE_MEMPOOL = QRegularExpression(R"(value: (\S+))");
     const QRegularExpression REGULAR_COINS_MEMPOOL = QRegularExpression(R"(coins: (\S+))");

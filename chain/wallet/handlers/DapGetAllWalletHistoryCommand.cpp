@@ -109,3 +109,59 @@ bool DapGetAllWalletHistoryCommand::isWalletActivated(QString wallet)
     }
     return false;
 }
+
+void DapGetAllWalletHistoryCommand::transactionFromQueudAdded(const QVariant& args)
+{
+    QStringList params = args.toStringList();
+    /// 0 - network
+    /// 1 - wallet
+    /// 2 - hash
+    ///
+    if(params.size() != 3)
+    {
+        qWarning() << "incorrect number of parameters";
+    }
+
+    QString network = params[0];
+    QString walletName = params[1];
+    QString hash = params[2];
+    QPair<QString, bool> newHash = {hash, true};
+    if(m_transactionFromQueued.contains(network))
+    {
+        if(m_transactionFromQueued[network].contains(walletName))
+        {
+            m_transactionFromQueued[network][walletName] = newHash;
+
+            return;
+        }
+        else
+        {
+            m_transactionFromQueued[network].insert(walletName, std::move(newHash));
+        }
+    }
+    else
+    {
+        QMap<QString, QPair<QString, bool>> newNet;
+        newNet.insert(walletName, newHash);
+        m_transactionFromQueued.insert(network, std::move(newNet));
+    }
+}
+
+void DapGetAllWalletHistoryCommand::mempoolTransactionMoved(const QString& network, const QString& walletName, const QString& hash, const QString& ladgerTs)
+{
+    if(m_transactionFromQueued.contains(network))
+    {
+        if(m_transactionFromQueued[network].contains(walletName))
+        {
+            if(m_transactionFromQueued[network][walletName].first == hash)
+            {
+                if((ladgerTs.isEmpty() || ladgerTs == "DAP_LEDGER_TX_ALREADY_CACHED")
+                    && m_transactionFromQueued[network][walletName].second)
+                {
+                    emit transactionMoved(QStringList() << network << walletName << hash);
+                    m_transactionFromQueued[network][walletName].second = false;
+                }
+            }
+        }
+    }
+}

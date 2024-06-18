@@ -667,6 +667,10 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                     tx_hash = hash;
                     hashSet.insert(hash);
                 }
+                else
+                {
+                    mempoolTransactionMoved(net, walletName, hash);
+                }
             }
             else if(isStartData)
             {
@@ -698,6 +702,12 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                     {
                         hasAddressSelf = true;
                     }
+                }
+                else if(currentString.contains(REGULAR_MEMPOOL_LADGER_RC))
+                {
+                    QRegularExpressionMatch match = REGULAR_MEMPOOL_LADGER_RC.match(currentString);
+                    mempoolTransactionMoved(net, walletName, tx_hash, match.captured(1));
+
                 }
                 else if(MATCHING_TYPE_MEMPOOL.contains(currentString))
                 {
