@@ -188,6 +188,14 @@ public:
     QVariant getListChains();
     QVariant addNode(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);
+<<<<<<< HEAD
+=======
+    QVariant srvStakeDelegate(const QVariant &args);
+    QVariant votingCreate(const QVariant &args);
+    QVariant votingVote(const QVariant &args);
+    QVariant votingList(const QVariant &args);
+    QVariant votingDump(const QVariant &args);
+>>>>>>> 46c0b47 ([*] add new command for vote)
 
     Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 
@@ -195,6 +203,7 @@ public:
 
     void restartNode();
 
+    bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
 private:
     QString convertCliToJson(const QString &cmd);
     QVariant wrapJsonError(const QString& msg);
@@ -204,7 +213,7 @@ private:
 
     void updateConfigParams();
 
-    bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
+
 private:
     QString m_socketPath = "";
     uint16_t m_socketPort = 0;
