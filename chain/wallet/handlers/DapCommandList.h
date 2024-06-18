@@ -189,6 +189,10 @@ public:
     QVariant addNode(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);
     QVariant srvStakeDelegate(const QVariant &args);
+    QVariant votingCreate(const QVariant &args);
+    QVariant votingVote(const QVariant &args);
+    QVariant votingList(const QVariant &args);
+    QVariant votingDump(const QVariant &args);
 
     Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 
@@ -196,6 +200,7 @@ public:
 
     void restartNode();
 
+    bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
 private:
     QString convertCliToJson(const QString &cmd);
     QVariant wrapJsonError(const QString& msg);
@@ -205,7 +210,7 @@ private:
 
     void updateConfigParams();
 
-    bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
+
 private:
     QString m_socketPath = "";
     uint16_t m_socketPort = 0;

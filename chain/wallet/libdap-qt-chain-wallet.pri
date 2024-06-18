@@ -39,6 +39,10 @@ HEADERS += \
     $$PWD/handlers/DapNetIdCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
     $$PWD/handlers/DapSrvStakeDelegateCommand.h \
+    $$PWD/handlers/DapVoitingCreateCommand.h \
+    $$PWD/handlers/DapVoitingVoteCommand.h \
+    $$PWD/handlers/DapVoitingListCommand.h \
+    $$PWD/handlers/DapVoitingDumpCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.h \
@@ -49,6 +53,8 @@ HEADERS += \
     $$PWD/handlers/stackCommand/DapStakeLockHoldCommandStack.h \
     $$PWD/handlers/stackCommand/DapStakeLockTakeCommandStack.h \
     $$PWD/handlers/stackCommand/DapCreateJsonTransactionCommandStack.h \
+    $$PWD/handlers/stackCommand/DapVoitingCreateCommandStack.h \
+    $$PWD/handlers/stackCommand/DapVoitingVoteCommandStack.h \
     $$PWD/TransactionQueue/DapTransactionQueueController.h \
     $$PWD/dapconfigreader.h \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.h \
@@ -163,6 +169,10 @@ SOURCES += \
     $$PWD/handlers/DapNetIdCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
     $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
+    $$PWD/handlers/DapVoitingCreateCommand.cpp \
+    $$PWD/handlers/DapVoitingVoteCommand.cpp \
+    $$PWD/handlers/DapVoitingListCommand.cpp \
+    $$PWD/handlers/DapVoitingDumpCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.cpp \
@@ -173,6 +183,8 @@ SOURCES += \
     $$PWD/handlers/stackCommand/DapStakeLockHoldCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapStakeLockTakeCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapCreateJsonTransactionCommandStack.cpp \
+    $$PWD/handlers/stackCommand/DapVoitingCreateCommandStack.cpp \
+    $$PWD/handlers/stackCommand/DapVoitingVoteCommandStack.cpp \
     $$PWD/TransactionQueue/DapTransactionQueueController.cpp \
     $$PWD/dapconfigreader.cpp \
     $$PWD/handlers/CertificateManager/DapCertificateCommands.cpp \
