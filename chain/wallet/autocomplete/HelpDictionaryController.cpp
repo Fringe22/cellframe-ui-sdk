@@ -59,9 +59,13 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
         int size = variants.size();
         for(int index = size - 1; index >= 0; --index)
         {
+            qDebug() << "[TEST] [addToCurrListAndFilterVariants] index = " << index;
             auto& var = variants[index];
             if(!var->contains(name))
             {
+                qDebug() << "[TEST] [addToCurrListAndFilterVariants] name = " << name << " variants = " << variants.size()
+                         << " index = " << index;
+
                 variants.remove(index);
             }
         }
@@ -103,6 +107,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
 
     for(int i = 0; i < size; i++)
     {
+        qDebug() << "[TEST] place 0";
         if(variants.isEmpty() && !resultNode->variantList.isEmpty())
         {
             for(const auto& item: qAsConst(resultNode->variantList))
@@ -110,12 +115,12 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                 variants.append(&item);
             }
         }
-
+        qDebug() << "[TEST] place 1";
         if(!resultNode->orList.isEmpty() && !mainOrList)
         {
             mainOrList = &resultNode->orList;
         }
-
+        qDebug() << "[TEST] place 2";
         if(i < maxIndex)
         {
             if(i > 1)
@@ -128,74 +133,98 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                 {
                     network = list[i];
                 }
+                qDebug() << "[TEST] place 3";
             }
 
             if(resultNode->children.contains(list[i]))
             {
+                qDebug() << "[TEST] place 4";
                 resultNode = resultNode->children[list[i]];
                 addToCurrListAndFilterVariants(resultNode->name);
+                qDebug() << "[TEST] place 5";
                 continue;
             }
             else if(!resultNode->data.isEmpty() && resultNode->children.isEmpty())
             {
+                qDebug() << "[TEST] place 6";
                 isParametrLast = false;
                 updateResulNode();
+                qDebug() << "[TEST] place 7";
                 continue;
             }
             else if(!resultNode->data.isEmpty() && !resultNode->children.isEmpty())
             {
+                qDebug() << "[TEST] place 8";
                 if(!list[i].isEmpty())
                 {
+                    qDebug() << "[TEST] place 8";
                     if(resultNode->children.contains(list[i]))
                     {
+                        qDebug() << "[TEST] place 9";
                         resultNode = resultNode->children[list[i]];
                         addToCurrListAndFilterVariants(resultNode->name);
+                        qDebug() << "[TEST] place 10";
                     }
                     else
                     {
+                        qDebug() << "[TEST] place 11";
                         isParametrLast = true;
+                        qDebug() << "[TEST] place 12";
                     }
                 }
+                qDebug() << "[TEST] place 13";
                 continue;
             }
             else if(resultNode->data.isEmpty() && resultNode->children.isEmpty()
                        && resultNode->previousNode != m_treeDictionary->getTree())
             {
+                qDebug() << "[TEST] place 14";
                 updateResulNode();
                 resultNode = resultNode->children[list[i]];
                 addToCurrListAndFilterVariants(resultNode->name);
+                qDebug() << "[TEST] place 15";
                 continue;
             }
             else if(resultNode->data.isEmpty() && resultNode->children.isEmpty()
                        && resultNode->previousNode == m_treeDictionary->getTree())
             {
+                qDebug() << "[TEST] place 16";
                 continue;
             }
+            qDebug() << "[TEST] place 17";
         }
         else if(i == maxIndex)
         {
+            qDebug() << "[TEST] place 18";
             bool isFilter = true;
             if (list[i].isEmpty())
             {
+                qDebug() << "[TEST] place 19";
                 int testIndex = i - 1;
                 if(testIndex >= 0 && list[testIndex] == resultNode->name
                     && resultNode->data.isEmpty() && resultNode->children.isEmpty())
                 {
+                    qDebug() << "[TEST] place 20";
                     updateResulNode();
+                    qDebug() << "[TEST] place 21";
                 }
                 else if(testIndex >= 0 && !list[testIndex].isEmpty() &&
                            !resultNode->data.isEmpty() && !resultNode->children.isEmpty())
                 {
+                    qDebug() << "[TEST] place 22";
                     //You don't have to do anything
                 }
                 else if(--testIndex >= 0 && list[testIndex] == resultNode->name && !resultNode->data.isEmpty())
                 {
+                    qDebug() << "[TEST] place 23";
                     updateResulNode();
+                    qDebug() << "[TEST] place 24";
                 }
             }
             if(resultNode->data.isEmpty() && !resultNode->children.isEmpty())
             {
                 QList<QString> tmpListKeys = resultNode->children.keys();
+                qDebug() << "[TEST] place 25";
                 for(const QString& key: qAsConst(tmpListKeys))
                 {
                     if(key.contains(list[i]))
@@ -203,9 +232,11 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                         resultList.append(key);
                     }
                 }
+                qDebug() << "[TEST] place 26";
             }
             else if (isParametrLast && !resultNode->data.isEmpty() && !resultNode->children.isEmpty())
             {
+                qDebug() << "[TEST] place 27";
                 QList<QString> tmpListKeys = resultNode->children.keys();
                 for(const QString& key: qAsConst(tmpListKeys))
                 {
@@ -214,9 +245,11 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                         resultList.append(key);
                     }
                 }
+                qDebug() << "[TEST] place 28";
             }
             else if(!resultNode->data.isEmpty())
             {
+                qDebug() << "[TEST] place 29";
                 isFilter = false;
                 QStringList tmpList;
                 tmpList.append(getListParamrtrs(wallet, network, resultNode->data));
@@ -225,6 +258,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                     qDebug()<< "problems with parameter data";
                     return {};
                 }
+                qDebug() << "[TEST] place 30";
                 for(const QString& item: tmpList)
                 {
                     if(item.contains(list[i]))
@@ -232,15 +266,19 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                         resultList.append(item);
                     }
                 }
+                qDebug() << "[TEST] place 31";
             }
             else if(resultNode->name == "help" && list.size() == 2)
             {
+                qDebug() << "[TEST] place 32";
                 isFilter = false;
                 resultList.append(resultNode->previousNode->children.keys());
+                qDebug() << "[TEST] place 33";
             }
 
             if(!variants.isEmpty() && isFilter)
             {
+                qDebug() << "[TEST] place 34";
                 for(int index = resultList.size() - 1 ; index >= 0; index--)
                 {
                     bool isContain = false;
@@ -261,8 +299,9 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                         resultList.removeAt(index);
                     }
                 }
+                qDebug() << "[TEST] place 35";
             }
-
+            qDebug() << "[TEST] place 36";
             for(const auto& item: qAsConst(list))
             {
                 if(resultList.contains(item))
@@ -287,8 +326,12 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                     }
                 }
             }
+            qDebug() << "[TEST] place 37";
         }
+        qDebug() << "[TEST] place 38";
     }
+    qDebug() << "[TEST] place 39";
+    qDebug() << "[TEST] result = " << resultList;
     return resultList;
 }
 
