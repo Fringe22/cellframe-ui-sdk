@@ -1026,6 +1026,86 @@ QVariant DapCommandList::getListChains()
     return requestToNode(command);
 }
 
+QVariant DapCommandList::votingCreate(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+    auto command = QString("%1 voting create ").arg(CLI_PATH);
+    QString tmpParam;
+    if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
+    else return QString("The network parameter was not found.");
+
+    if(getParamForPairList(params, "walletName", tmpParam)) command += QString(" -w %1").arg(tmpParam);
+    else return QString("The walletName parameter was not found.");
+
+    if(getParamForPairList(params, "question", tmpParam)) command += QString(" -question %1").arg(tmpParam);
+    else return QString("The question parameter was not found.");
+
+    if(getParamForPairList(params, "voteOptions", tmpParam)) command += QString(" -options %1").arg(tmpParam);
+    else return QString("The voteOptions parameter was not found.");
+
+    if(getParamForPairList(params, "fee", tmpParam)) command += QString(" -fee %1").arg(tmpParam);
+    else return QString("The fee parameter was not found.");
+
+    if(getParamForPairList(params, "expire", tmpParam)) command += QString(" -expire %1").arg(tmpParam);
+
+    if(getParamForPairList(params, "maxVotesCount", tmpParam)) command += QString(" -max_votes_count %1").arg(tmpParam);
+
+    if(getParamForPairList(params, "delegatedKeyRequired", tmpParam)) command += QString(" -delegated_key_required ");
+
+    if(getParamForPairList(params, "voteChangingAllowed", tmpParam)) command += QString(" -vote_changing_allowed ");
+
+    return requestToNode(command);
+}
+
+QVariant DapCommandList::votingVote(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+    auto command = QString("%1 voting vote ").arg(CLI_PATH);
+    QString tmpParam;
+    if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
+    else return QString("The network parameter was not found.");
+
+    if(getParamForPairList(params, "walletName", tmpParam)) command += QString(" -w %1").arg(tmpParam);
+    else return QString("The walletName parameter was not found.");
+
+    if(getParamForPairList(params, "hash", tmpParam)) command += QString(" -hash %1").arg(tmpParam);
+    else return QString("The question parameter was not found.");
+
+    if(getParamForPairList(params, "optionIdx", tmpParam)) command += QString(" -option_idx %1").arg(tmpParam);
+    else return QString("The voteOptions parameter was not found.");
+
+    if(getParamForPairList(params, "fee", tmpParam)) command += QString(" -fee %1").arg(tmpParam);
+    else return QString("The fee parameter was not found.");
+
+    if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
+
+    return requestToNode(command);
+}
+
+QVariant DapCommandList::votingList(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+    if(params.isEmpty())
+    {
+        return {};
+    }
+    auto command = QString("%1 voting list -net %2").arg(CLI_PATH).arg(params[0]);
+
+    return requestToNode(command);
+}
+
+QVariant DapCommandList::votingDump(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+    if(params.isEmpty() || params.size() < 2)
+    {
+        return {};
+    }
+    auto command = QString("%1 voting dump -net %2 -hash %3").arg(CLI_PATH).arg(params[0]).arg(params[1]);
+
+    return requestToNode(command);
+}
+
 // Convert old 'cli-rpc' cmd to new 'json-rpc'
 QString DapCommandList::convertCliToJson(const QString &cmd) {
 
