@@ -20,9 +20,15 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
         auto list = result.split('\n');
 
         int size = list.size();
+        for(auto& item: list)
+        {
+            item = item.trimmed();
+        }
         QString hash;
         QJsonObject voteObject;
-        QJsonArray voteArray;
+        QJsonArray voteArray, additionalInfo;
+        bool isResults = false;
+
         for(int i = 0; i < size; i++)
         {
             if(hash.isEmpty())
@@ -46,6 +52,21 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
             }
             else
             {
+                if(!isResults)
+                {
+                    if(list[i].contains("Results:"))
+                    {
+                        voteObject.insert("additionalInfo", additionalInfo);
+                        isResults = true;
+                        continue;
+                    }
+                    else if(!list[i].isEmpty())
+                    {
+                        additionalInfo.append(list[i]);
+                    }
+                    continue;
+                }
+
                 QRegularExpressionMatch voteMatch = REGULAR_VOTE.match(list[i]);
                 if(voteMatch.hasMatch())
                 {
