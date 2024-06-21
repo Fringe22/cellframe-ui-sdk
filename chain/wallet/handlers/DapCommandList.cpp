@@ -1,6 +1,14 @@
 #include "DapCommandList.h"
 #include <QRegExp>
 #include <QRegularExpression>
+#include "dap_app_cli.h"
+
+#ifdef Q_OS_ANDROID
+#include <QtAndroid>
+#include <QAndroidJniObject>
+#include <QAndroidJniEnvironment>
+#include "dap_app_cli.h"
+#endif
 
 DapCommandList::DapCommandList(QObject *parent)
     :QObject(parent)
@@ -868,7 +876,47 @@ QString DapCommandList::getListChains()
 
 QString DapCommandList::requestToNode(QString cmd)
 {
-    QProcess process;
+#ifdef Q_OS_ANDROID
+    qWarning() << "CFG " << g_config;
+    return QString(testCall());
+    qDebug()<<"JNI check";
+
+    cmd = cmd.remove("/opt/cellframe-node/bin/cellframe-node-cli ");
+
+    QAndroidJniObject cmd_jni = QAndroidJniObject::fromString(cmd);
+    jstring myJString = cmd_jni.object<jstring>();
+
+    QAndroidJniObject nodeJniObj("com/CellframeWallet/Node");
+    if (!nodeJniObj.isValid())
+    {
+        qWarning()<<QString("nodeJni not valid!");
+        return QString();
+    }
+
+    qDebug()<<"JNI: cmd" << cmd_jni.toString();
+    if (QtAndroid::androidContext().isValid())
+        qDebug()<<"JNI context: " << QtAndroid::androidContext().toString();
+    QString res=  nodeJniObj.callObjectMethod("cliCommand",
+                                              "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+                                              QtAndroid::androidContext().object(), myJString).toString();
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck())
+    {
+        // Handle exception here.
+        qDebug("*** JNI exception ***");
+        env->ExceptionDescribe();
+        env->ExceptionClear();
+        return QString();
+    }
+    else
+    {
+        qDebug()<<"JNI: res" << res;
+
+        return res;
+    }
+
+#else
+    /*QProcess process;
     process.start(cmd);
     /// TODO: if you need a list of output commands, then uncomment.
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
@@ -880,5 +928,8 @@ QString DapCommandList::requestToNode(QString cmd)
     } else {
         qWarning() << QString("Timeout request: %1").arg(cmd);
         return QString();
-    }
+    }*/
+    qWarning() << "CFG " << g_config;
+    return QString(testCall());
+#endif
 }

@@ -1,7 +1,7 @@
 #include "TreeDictionaryBase.h"
 #include <QJsonObject>
 #include <QJsonArray>
-
+#include <QDebug>
 TreeNode::~TreeNode()
 {
     for(TreeNode* item: qAsConst(children))
@@ -158,7 +158,7 @@ void TreeDictionaryBase::recursiveTreeNodeFromJson(TreeNode* node, const QJsonOb
     }
     if(tree.contains("orList"))
     {
-        node->orList.insert(intMapFromJson(tree["orList"].toObject()));
+        //node->orList.insert(intMapFromJson(tree["orList"].toObject()));
     }
     if(tree.contains("optionalList"))
     {
