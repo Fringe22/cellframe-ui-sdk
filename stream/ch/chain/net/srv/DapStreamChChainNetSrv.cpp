@@ -61,6 +61,14 @@ typedef struct dap_stream_ch_chain_net_srv_pkt_error{
     uint32_t code; // error code
 } DAP_ALIGN_PACKED dap_stream_ch_chain_net_srv_pkt_error_t;
 
+#pragma pack(push, 1)
+struct dap_stream_ch_chain_net_srv_pkt_remain_service_req_t {
+    dap_chain_net_id_t net_id;
+    dap_chain_net_srv_uid_t srv_uid;
+    dap_hash_fast_t user_pkey_hash;
+};
+#pragma pack(pop)
+
 using namespace Dap;
 using namespace Dap::Stream;
 using namespace Dap::Chain;
@@ -191,4 +199,19 @@ void ChChainNetSrv::sendNewTxResponce(Chain::NetId a_netId,// Network id wheithe
     l_request->hdr.srv_uid  = a_srvUid;
     strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
     sendPacket( get_id(),ChChainNetSrvPktType::NEW_TX_COND_RESPONSE,l_request,sizeof(*l_request));
+}
+
+void ChChainNetSrv::sendRemainServiceRequest(const QString& address, quint16 port, Chain::NetId a_netId,
+                                           Chain::NetSrv::Uid a_srvUid, dap_hash_fast_t *a_pkey_hash) {
+    dap_stream_ch_chain_net_srv_pkt_remain_service_req_t request;
+    request.net_id = a_netId.value();
+    request.srv_uid = a_srvUid;
+    request.user_pkey_hash = *a_pkey_hash;
+
+    QByteArray requestData(reinterpret_cast<const char*>(&request), sizeof(request));
+
+    QString subUrl = "";
+    QString query = QString::fromLatin1(requestData.toBase64());
+
+    emit sigStreamOpenForRemainService(subUrl, query, address, port);
 }

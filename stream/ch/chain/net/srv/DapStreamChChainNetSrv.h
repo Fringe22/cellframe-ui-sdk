@@ -227,6 +227,7 @@ namespace Dap {
             void sigCheckSigned();
             void sigNewTxReq();
             void sigNotifyStopped(); // Service stopped
+            void sigStreamOpenForRemainService(const QString& subUrl, const QString& query, const QString& address, quint16 port);
 
         public slots:
             void onPktIn(DapChannelPacket* a_pkt) override;
@@ -244,6 +245,9 @@ namespace Dap {
                 Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
                 Chain::NetSrv::Uid a_srvUid,
                 const QString& a_token );
+
+            void sendRemainServiceRequest(const QString& address, quint16 port, Chain::NetId a_netId,
+                                          Chain::NetSrv::Uid a_srvUid, dap_hash_fast_t *a_pkey_hash);
         };
     }
 }
