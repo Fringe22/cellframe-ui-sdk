@@ -3,7 +3,7 @@
 DapVoitingVoteCommand::DapVoitingVoteCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedListWallets = true;
 }
 
 QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
@@ -22,25 +22,40 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     }
 
     QJsonObject transactionObj, resultObject;
-    auto result = cmdList->votingVote(params).toString();
-
-    if(result.contains("placed"))
+    bool isWalletBlocked = false;
+    QString tmpParam;
+    cmdList->getParamForPairList(params, "walletName", tmpParam);
+    if(!tmpParam.isEmpty())
     {
-        transactionObj.insert(SUCCESS,QJsonValue(true));
-        transactionObj.insert(MESSAGE,QJsonValue(result));
-
-        QRegularExpressionMatch match = REGULAR_HASH.match(result);
-        if(match.hasMatch())
+        auto& wallets = getListWallets();
+        if(wallets.contains(tmpParam) && wallets[tmpParam] == WALLET_NON_ACTIVE_KEY)
         {
-            transactionObj.insert(HASH, QJsonValue(match.captured(1)));
+            resultObject.insert(ERROR_KEY, "The wallet is blocked.");
+            isWalletBlocked = true;
         }
     }
-    else
-    {
-        transactionObj.insert(SUCCESS,QJsonValue(false));
-        transactionObj.insert(MESSAGE,QJsonValue(result));
-    }
 
+    if(!isWalletBlocked)
+    {
+        auto result = cmdList->votingVote(params).toString();
+
+        if(result.contains("placed"))
+        {
+            transactionObj.insert(SUCCESS,QJsonValue(true));
+            transactionObj.insert(MESSAGE,QJsonValue(result));
+
+            QRegularExpressionMatch match = REGULAR_HASH.match(result);
+            if(match.hasMatch())
+            {
+                transactionObj.insert(HASH, QJsonValue(match.captured(1)));
+            }
+        }
+        else
+        {
+            transactionObj.insert(SUCCESS,QJsonValue(false));
+            transactionObj.insert(MESSAGE,QJsonValue(result));
+        }
+    }
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, transactionObj);
     QJsonDocument resultDoc;

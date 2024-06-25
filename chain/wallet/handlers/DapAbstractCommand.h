@@ -38,6 +38,7 @@ protected:
     const QString WEB3_KEY = "web3";
 
     const QString ERROR_KEY = "error";
+    const QString WALLET_NON_ACTIVE_KEY = "non-Active";
 
     /// Ptr to commandList class
     DapCommandList* cmdList;
