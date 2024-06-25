@@ -15,26 +15,50 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
-
-    auto result = cmdList->addNode(args).toString();
-
-    if(!result.isEmpty())
+    auto params = args.toStringList();
+    if(params.contains(WEB3_KEY))
     {
-        if(result.simplified() == "node added")
+        auto result = cmdList->addNode(args).toString();
+
+        if(!result.isEmpty())
         {
-            resultObj.insert(RESULT_KEY, QString("node added"));
+            if(result.simplified() == "node added")
+            {
+                resultObj.insert(RESULT_KEY, QString("node added"));
+            }
+            else
+            {
+                resultObj.insert(ERROR_KEY, result);
+            }
         }
         else
         {
-            resultObj.insert(ERROR_KEY, result);
+            resultObj.insert(ERROR_KEY, QString("Node is offline"));
         }
+
+        addWeb3Result(resultObj, args);
     }
     else
     {
-        resultObj.insert(ERROR_KEY, QString("Node is offline"));
+        auto result = cmdList->addNodeCommand(args).toString();
+
+        if(!result.isEmpty())
+        {
+            if(result.contains("successfully"))
+            {
+                resultObj.insert(RESULT_KEY, QString("successfully"));
+            }
+            else
+            {
+                resultObj.insert(ERROR_KEY, result);
+            }
+        }
+        else
+        {
+            resultObj.insert(ERROR_KEY, QString("Node is offline"));
+        }
     }
 
-    addWeb3Result(resultObj, args);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }

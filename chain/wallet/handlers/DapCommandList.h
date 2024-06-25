@@ -187,6 +187,7 @@ public:
     QVariant getListKeysCommand(const QString &net);
     QVariant getListChains();
     QVariant addNode(const QVariant &args);
+    QVariant addNodeCommand(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);
     QVariant srvStakeDelegate(const QVariant &args);
     QVariant votingCreate(const QVariant &args);

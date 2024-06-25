@@ -59,7 +59,7 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
             || !result.validatorFeeList.contains("average") || !result.validatorFeeList.contains("median"))
         {
             errorMsg = "Error";
-            break;
+            continue;
         }
         const auto& valList = result.validatorFeeList;
         objValidator.insert("min_fee_coins", valList["min"].coin);

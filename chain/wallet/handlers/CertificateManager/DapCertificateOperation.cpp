@@ -163,6 +163,34 @@ QJsonObject DapCertificateOperation::deleteCertificate(const QString& filePath, 
                       });
 }
 
+QJsonObject DapCertificateOperation::pkeyShow(const QString& certName, QString &status, QString &errorMessage, const QString& s_toolPath)
+{
+    QString commsnd = QString("%1 cert pkey show %2")
+                          .arg(s_toolPath).arg(certName).toLatin1();
+
+    QProcess process;
+    qDebug() << "DapCertificateOperation::pkeyShow";
+    qInfo() << "command:" << commsnd;
+    process.start(commsnd);
+    process.waitForFinished(10000);
+    QString result(QString::fromLatin1(process.readAll()));
+    qInfo() << "certName pkey fo cert " << certName << "result:" << result.simplified();
+
+    if(result.contains("0x"))
+    {
+        status = DapCertificateCommands::statusOK();
+
+        return QJsonObject({
+            { "fileName", certName },
+            { "hash", result }
+        });
+    }
+
+    status = DapCertificateCommands::statusFAIL();
+    errorMessage = tr("No such certificate was found");
+
+    return QJsonObject({{"fileName", certName } });
+}
 
 //QJsonObject DapCertificateOperation::dumpCertificate(const QString &certName, QString &status, QString &errorMessage
 //                                                     , const QString &s_toolPath)

@@ -45,7 +45,7 @@ public:
     static QJsonObject exportPublicCertificateToMempool(const QString& network, const QString& certName
                                        , QString& status, QString& errorMessage, const QString &s_cliPath);
 
-
+    static QJsonObject pkeyShow(const QString& certName, QString &status, QString &errorMessage, const QString& s_toolPath);
 
     //возвращает тип доступа ключа из файла сертификата
     static DapCertificateType::AccessKeyType getAccessKeyType(const QString& certFilePath);

@@ -106,15 +106,13 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         else if(!isSelf)
         {
             qDebug() << "[DapCreateTransactionCommandStack] Added a transaction to the queue";
-            controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName);
+            controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, "", queueHash);
             isQueue = true;
         }
     }
     bool toQueue = hash.isEmpty() ? isQueue : false;
-    if(toQueue)
-    {
-        resultObj.insert("id", queueHash);
-    }
+
+    resultObj.insert("idQueue", queueHash);
     resultObj.insert("toQueue", toQueue);
     resultObj.insert("success", isQueue ? true : successValue);
 
@@ -123,12 +121,15 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     {
         resultObj.insert("error", error);
     }
+
     resultObj.insert("result", resultObj);
+    QJsonObject mainObject;
+    mainObject.insert("result", resultObj);
     if(m_addWeb3InfoCallBack)
     {
-        m_addWeb3InfoCallBack(resultObj, args);
+        m_addWeb3InfoCallBack(mainObject, args);
     }
-    resultDoc.setObject(resultObj);
+    resultDoc.setObject(mainObject);
 
     return resultDoc.toJson();
 }

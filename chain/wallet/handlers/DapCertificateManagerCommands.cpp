@@ -82,7 +82,9 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             //вообще команда только для клиента, если произошел запрос к сервисы то выполняем тоже что и при получении списка
             result = DapCertificateOperation::getCertificateList(status, errorMessage);
             break;
-
+        case DapCertificateCommands::PkeyShow:
+            result = DapCertificateOperation::pkeyShow(params[1], status, errorMessage, m_sToolPath);
+            break;
         default:
             command = command < DapCertificateCommands::UnknownCommand && command > DapCertificateCommands::UpdateCertificateList
                       ? DapCertificateCommands::UnknownCommand : command;

@@ -28,7 +28,8 @@ public:
         ExportPublicCertificateToMempool,
         AddSignatureToCertificate,      //WARNING нереализовано
         DeleteCertificate,
-        UpdateCertificateList           //уведомление только если изменяется папка сертификатов вручную
+        UpdateCertificateList,           //уведомление только если изменяется папка сертификатов вручную
+        PkeyShow
     };
     Q_ENUM(Commands);
 

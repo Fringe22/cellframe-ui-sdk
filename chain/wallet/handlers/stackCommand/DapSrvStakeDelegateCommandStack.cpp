@@ -7,8 +7,8 @@ DapSrvStakeDelegateCommandStack::DapSrvStakeDelegateCommandStack(const QString &
 {
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapSrvStakeDelegateCommand::respondToClient(args); });
-    m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[1]; });
-    m_commandManager->setNetworkNameCalback([&](const QStringList &list) -> QString { return list[0];});
+    m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[2]; });
+    m_commandManager->setNetworkNameCalback([&](const QStringList &list) -> QString { return list[1];});
     m_commandManager->setWeb3UpdateCalback([&](QJsonObject& result, const QVariant& args){ addWeb3Result(result, args); });
 
 
@@ -16,9 +16,9 @@ DapSrvStakeDelegateCommandStack::DapSrvStakeDelegateCommandStack(const QString &
     DapTransactionQueueController::ParamsFromCommand callbacks;
     callbacks.addressCallback       = [](const QStringList &list) -> QString { return "";};
     callbacks.feeCallback           = [](const QStringList &list) -> QString { return list[4];};
-    callbacks.tokenCallback         = [](const QStringList &list) -> QString { return list[5];};
+    callbacks.tokenCallback         = [](const QStringList &list) -> QString { return "";};
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[3];};
-    callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[1];};
+    callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
@@ -26,7 +26,7 @@ DapSrvStakeDelegateCommandStack::DapSrvStakeDelegateCommandStack(const QString &
 QVariant DapSrvStakeDelegateCommandStack::respondToClient(const QVariant &args)
 {
     QStringList argsTest = args.toStringList();
-    if(argsTest.size() < 6)
+    if(argsTest.size() < 5)
     {
         QJsonDocument resultDoc(QJsonObject{{ERROR_KEY, "There are not enough parameters"}});
         return resultDoc.toJson();

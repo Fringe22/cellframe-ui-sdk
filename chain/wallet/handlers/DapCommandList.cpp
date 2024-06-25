@@ -62,96 +62,95 @@ QVariant DapCommandList::getFeeComand(const QString &net)
 {
     auto command = QString("%1 net -net %2 get fee").arg(CLI_PATH).arg(net);
 
-    return requestToNode(command).toString().remove("\r");
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net)
 {
-    auto respond = getFeeComand(net);
+    auto request = getJsonResult(getFeeComand(net), "ledger info");
     NetworkSpace::FeeInfoStruct result;
 
-    auto list = respond.toString().split("\n");
-
-    const QString NET_TEXT = "network:";
-    const QString MIN_TEXT = "min:";
-    const QString MAX_TEXT = "max:";
-    const QString AVEREGE_TEXT = "average:";
-    const QString MEDIAN_TEXT = "median:";
-    const QString VALIDATOR_TEXT = "validators:";
-
-    auto getValue = [](QString& str) -> QString
+    auto testJsonBlock = [](bool expression, const QString& message) -> bool
     {
-        auto tmpList = str.trimmed().split(":");
-        if(tmpList.size() != 2)
+        if(expression)
         {
-            qWarning() << "There are problems in the output. string: " << str;
-            return QString();
+            qWarning() << QString("[getFee] The output of the node has changed or some kind of error has occurred.(%1)").arg(message);
+            return false;
         }
-        return tmpList[1].trimmed();
+        return true;
     };
 
-    bool isValidator = false;
+    if(!testJsonBlock(request.result.isNull(), "the result block was not found"))
+        return result;
+    if(!testJsonBlock(!request.result.isArray(), "The block is no longer an array"))
+        return result;
 
-    for(int i = 0; i < list.size(); i++)
+    auto mainArray = request.result.toArray();
+
+    if(!testJsonBlock(mainArray.isEmpty(), "the array is empty"))
+        return result;
+    if(!testJsonBlock(!mainArray[0].toObject().contains("fees"), "the fees block is missing"))
+        return result;
+
+    auto fees = mainArray[0].toObject()["fees"].toObject();
+    if(!testJsonBlock(!fees.contains("network"), "the network block is missing"))
+        return result;
+
     {
-        if(!isValidator)
-        {
-            if(list[i].contains(VALIDATOR_TEXT))
-            {
-                isValidator = true;
-            }
-            else if(list[i].contains("coins:"))
-            {
-                result.netCoins = getValue(list[i]);
-            }
-            else if(list[i].contains("balance:"))
-            {
-                result.netDatoshi = getValue(list[i]);
-            }
-            else if(list[i].contains("ticker:"))
-            {
-                result.netTicker = getValue(list[i]);
-            }
-            else if(list[i].contains("addr:"))
-            {
-                result.netAddr = getValue(list[i]);
-            }
-        }
-        else
-        {
-            if(list[i].contains("token:"))
-            {
-                result.valTicker = getValue(list[i]);
-            }
-            else if(list[i].contains(MIN_TEXT) || list[i].contains(MAX_TEXT)
-                       || list[i].contains(AVEREGE_TEXT) || list[i].contains(MEDIAN_TEXT))
-            {
-                QString head = list[i].split(":")[0].trimmed();
-                NetworkSpace::ValidatorItem item;
-                i++;
-                if(list[i].contains("coin:"))
-                {
-                    item.coin = getValue(list[i]);
-                }
-                else
-                {
-                    qWarning() << "There are problems in the output. string: " << list[i];
-                    continue;
-                }
-                i++;
-                if(list[i].contains("balance:"))
-                {
-                    item.datoshi = getValue(list[i]);
-                }
-                else
-                {
-                    qWarning() << "There are problems in the output. string: " << list[i];
-                    continue;
-                }
+        auto network = fees["network"].toObject();
+        if(!testJsonBlock(!network.contains("addr"), "the network addr block is missing"))
+            return result;
+        if(!testJsonBlock(!network.contains("balance"), "the network balance block is missing"))
+            return result;
+        if(!testJsonBlock(!network.contains("coins"), "the network coins block is missing"))
+            return result;
+        if(!testJsonBlock(!network.contains("ticker"), "the network ticker block is missing"))
+            return result;
 
-                result.validatorFeeList.insert(head,item);
-            }
-        }
+        result.netCoins = network["coins"].toString();
+        result.netDatoshi = network["balance"].toString();
+        result.netTicker = network["ticker"].toString();
+        result.netAddr = network["addr"].toString();
+    }
+
+    if(!testJsonBlock(!fees.contains("validators"), "the network block is missing"))
+        return result;
+
+    {
+        auto validators = fees["validators"].toObject();
+
+        auto getData = [&result, &testJsonBlock, &validators](const QString& blockName)
+        {
+            auto object = validators[blockName].toObject();
+            if(!testJsonBlock(!object.contains("balance"), "the validators balance block is missing"))
+                return;
+            if(!testJsonBlock(!object.contains("coin"), "the validators coin block is missing"))
+                return;
+            NetworkSpace::ValidatorItem item;
+            item.coin = object["coin"].toString();
+            item.datoshi = object["balance"].toString();
+            result.validatorFeeList.insert(blockName,item);
+        };
+
+        if(!testJsonBlock(!validators.contains("average"), "the validators average block is missing"))
+            return result;
+        getData("average");
+
+        if(!testJsonBlock(!validators.contains("max"), "the validators balance block is missing"))
+            return result;
+        getData("max");
+
+        if(!testJsonBlock(!validators.contains("median"), "the validators coins block is missing"))
+            return result;
+        getData("median");
+
+        if(!testJsonBlock(!validators.contains("min"), "the validators ticker block is missing"))
+            return result;
+        getData("min");
+
+        if(!testJsonBlock(!validators.contains("token"), "the validators addr block is missing"))
+            return result;
+        result.valTicker = validators["token"].toString();
     }
 
     return result;
@@ -662,6 +661,22 @@ QVariant DapCommandList::addNode(const QVariant &args)
                        .arg("0x0000000000000001")   // cell
                        .arg(params[2])              // ip
                        .arg(params[3]);             // port
+
+    return requestToNode(command);
+}
+
+QVariant DapCommandList::addNodeCommand(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("%1 node add -net %2")
+                       .arg(CLI_PATH)
+                       .arg(params[0]);              // net
+
+    if(params.size() > 1)
+    {
+        command += QString(" -port %1").arg(params[1]);// port
+    }
 
     return requestToNode(command);
 }

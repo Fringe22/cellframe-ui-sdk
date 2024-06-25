@@ -106,6 +106,7 @@ QJsonDocument DapTransactionQueueController::getJsonQueue()
             for(const DataTransaction& item: itemWalletName.value())
             {
                 QJsonObject tmpObj;
+                tmpObj.insert("queueHash", item.queueHash);
                 tmpObj.insert("hash", item.hash);
                 tmpObj.insert("nameCommand", item.nameCommand);
                 tmpObj.insert("time", item.time);
@@ -168,6 +169,7 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
                     return;
                 }
                 DataTransaction tmpTransaction;
+                tmpTransaction.queueHash = transactionObject["queueHash"].toString();
                 tmpTransaction.hash = transactionObject["hash"].toString();
                 tmpTransaction.nameCommand = transactionObject["nameCommand"].toString();
                 tmpTransaction.time = transactionObject["time"].toInt();
@@ -262,7 +264,8 @@ bool DapTransactionQueueController::isReady(const QString& networkName, const QS
 }
 
 void DapTransactionQueueController::addNewTransaction(const QString& nameCommand, const QStringList& paramCommand,
-                                                      const QString &networkName, const QString &walletName, const QString& hash)
+                                                      const QString &networkName, const QString &walletName, const QString& hash
+                                                      , const QString& queueHash)
 {
     m_mutex.lock();
     if(!m_requestTimer->isActive())
@@ -275,6 +278,7 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
     tmpData.paramCommand = paramCommand;
     tmpData.time = QDateTime::currentSecsSinceEpoch();
     tmpData.hash = hash;
+    tmpData.queueHash = queueHash;
 
     if(!hash.isEmpty())
     {

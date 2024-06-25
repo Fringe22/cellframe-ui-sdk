@@ -50,7 +50,9 @@ public:
 
     bool isReady(const QString& networkName, const QString &walletName);
     void addTransactionHash(const QString& networkName, const QString &walletName, const QString& hash);
-    void addNewTransaction(const QString& nameCommand, const QStringList& paramCommand, const QString& networkName, const QString& walletName, const QString &hash ="");
+    void addNewTransaction(const QString& nameCommand, const QStringList& paramCommand, const QString& networkName, const QString& walletName
+                                    , const QString &hash ="", const QString &queueHash = "");
+
     void clearCurrentTransaction(const QString& networkName, const QString &walletName);
 
     void setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks);
