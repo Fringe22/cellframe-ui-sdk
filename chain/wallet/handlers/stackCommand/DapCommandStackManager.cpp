@@ -72,6 +72,12 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
             QVariant result = m_parentCallback(listArgument);
             QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
             QJsonObject replyObj = replyDoc.object();
+
+            if(replyObj.contains("error"))
+            {
+                error = replyObj["error"].toString();
+            }
+
             QJsonObject object = replyObj["result"].toObject();
             successValue = object["success"];
             if(object.contains("tx_hash"))
@@ -100,7 +106,10 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 {
                     controller->clearCurrentTransaction(networkName, walletName);
                 }
-                error = object["message"].toString();
+                if(error.isEmpty())
+                {
+                    error = object["message"].toString();
+                }
             }
         }
         else if(!isSelf)
