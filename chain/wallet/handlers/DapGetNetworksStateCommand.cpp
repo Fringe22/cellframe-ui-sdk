@@ -61,6 +61,8 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
         netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.totalLinks);
         netOjb.insert("syncPercent", result.syncPercent);
+        netOjb.insert("displayNetworkState", convertState(result.currantState));
+        netOjb.insert("displayTargetState", convertState(result.targetState));
         netArr.append(netOjb);
 
         if(isWeb3)
@@ -117,3 +119,22 @@ void DapGetNetworksStateCommand::replyFromService()
     }
 
 }
+
+QString DapGetNetworksStateCommand::convertState(const QString &state)
+{
+    if(s_stateStrings.contains(state))
+    {
+        return s_stateStrings[state];
+    }
+
+    auto substr = QString("NET_STATE_");
+    if(state.contains(substr))
+    {
+        QString result = state;
+        result.remove(substr);
+        return result;
+    }
+
+    return state;
+}
+
