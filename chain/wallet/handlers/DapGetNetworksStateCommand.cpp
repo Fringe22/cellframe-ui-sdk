@@ -4,9 +4,11 @@ const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
     { "NET_STATE_OFFLINE", "OFFLINE"},
     { "NET_STATE_ONLINE", "ONLINE"},
     { "NET_STATE_LINKS_PREPARE", "LINKS PREPARE"},
+    { "NET_STATE_LINKS_ESTABLISHED", "LINKS ESTABLISHED"},
     { "NET_STATE_LINKS_CONNECTING", "LINKS CONNECTING"},
     { "NET_STATE_SYNC_CHAINS", "SYNC CHAINS"},
     { "NET_STATE_SYNC_GDB", "SYNC GDB"},
+    { "NET_STATE_ADDR_REQUEST", "ADDR REQUEST"},
     { "UNDEFINED", "ERROR"}
 };
 
@@ -52,6 +54,9 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     {
         QJsonObject netOjb;
         auto result = cmdList->getNetworkState(net, errorMsg);
+
+        if(!errorMsg.isEmpty())
+            qWarning() << "Error. There are problems in the output." << errorMsg;
 
         netOjb.insert("name", result.network);
         netOjb.insert("networkState", result.currantState);
