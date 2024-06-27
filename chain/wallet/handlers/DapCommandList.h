@@ -202,6 +202,7 @@ public:
     void restartNode();
 
     bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
+    bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
 private:
     QString convertCliToJson(const QString &cmd);
     QVariant wrapJsonError(const QString& msg);

@@ -289,8 +289,7 @@ QVariant DapCommandList::createTransaction(const QVariant &args)
                        .arg(params[3]) // token
                        .arg(params[4]) // value
                        .arg(params[5]); // commission
-
-    return requestToNode(command);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
@@ -1377,3 +1376,13 @@ QString DapCommandList::getError(const QJsonValue &json)
     if(!errMsg.contains("message")) return QString();
     return errMsg["message"].toString();
 };
+
+bool DapCommandList::testJsonBlock(bool expression, const QString& message, const QString& commentForLog)
+{
+    if(expression)
+    {
+        qWarning() << QString("[%1] The output of the node has changed or some kind of error has occurred.(%2)").arg(commentForLog).arg(message);
+        return false;
+    }
+    return true;
+}

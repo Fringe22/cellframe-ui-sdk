@@ -129,6 +129,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     if(!error.isEmpty())
     {
         mainObject.insert("error", error);
+        resultObj.insert("error", error);
     }
 
     mainObject.insert("result", resultObj);

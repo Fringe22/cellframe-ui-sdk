@@ -52,28 +52,59 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     QString reciever_address = params[2];
     QString token = params[3];
     QString value = params[4];
-    QJsonObject resultObject;
-    //Result return in QML form
-    QJsonObject result;
-    QVariant v_res = cmdList->createTransaction(args);
 
-    // if string
-    QString resultTx = v_res.toString();
+    QJsonObject resultObject, infoObject;
 
-    QRegExp txHash("tx_hash=0x(\\w+)");
-    txHash.indexIn(resultTx, 0);
+    auto request = cmdList->getJsonResult(cmdList->createTransaction(args), "createTransaction");
+    QString error;
 
-    QRegExp rx("transfer=(\\w+)");
-    rx.indexIn(resultTx, 0);
-
-    if(rx.cap(1) == "Ok")
+    if(cmdList->testJsonBlock(request.error.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
     {
-        QRegExp rxHash("tx_hash=0x(\\w+)");
-        rxHash.indexIn(resultTx, 0);
-
+        auto tmpArray = request.error.toArray();
+        if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapCreateTransactionCommand")) error = "Errors is not an array";
+        else
+        {
+            auto tmpFObject = tmpArray[0].toObject();
+            if(!cmdList->testJsonBlock(!tmpFObject.contains("error"), "the error addr block is missing", "DapCreateTransactionCommand")) error = "The output of the node has changed.";
+            else
+            {
+                auto tmpSObject = tmpFObject["error"].toObject();
+                if(!cmdList->testJsonBlock(!tmpSObject.contains("message"), "the message addr block is missing", "DapCreateTransactionCommand")) error = "The message of the node has changed.";
+                else
+                {
+                    error = tmpSObject["message"].toString();
+                }
+            }
+        }
+    }
+    QString hash, transfer;
+    if(error.isEmpty())
+    {
+        if(cmdList->testJsonBlock(request.result.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
+        {
+            auto tmpArray = request.result.toArray();
+            if(!cmdList->testJsonBlock(tmpArray.isEmpty() || tmpArray.size() < 2, "the array is empty", "DapCreateTransactionCommand")) error = "result is not an array";
+            else
+            {
+                auto tmpFObject = tmpArray[1].toObject();
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("hash"), "the error hash block is missing", "DapCreateTransactionCommand")) error = "The output of the node has changed.";
+                else
+                {
+                    hash = tmpFObject["hash"].toString();
+                }
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("transfer"), "the error transfer block is missing", "DapCreateTransactionCommand")) error = "The output of the node has changed.";
+                else
+                {
+                    transfer = tmpFObject["transfer"].toString();
+                }
+            }
+        }
+    }
+    if(transfer == "Ok")
+    {
         QSettings settings(DAP_BRAND + QString(".ini"), QSettings::IniFormat);
         settings.beginGroup(wallet_name);
-        settings.beginGroup(rxHash.cap(1));
+        settings.beginGroup(hash);
         settings.setValue(DapGetTransactionsHistoryCommand::TIME,       "");
         settings.setValue(DapGetTransactionsHistoryCommand::AMOUNT,     "-" + value);
         settings.setValue(DapGetTransactionsHistoryCommand::TOKEN,      token);
@@ -81,35 +112,32 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
         settings.endGroup();
         settings.endGroup();
 
-        result.insert(SUCCESS,true);
+        infoObject.insert(SUCCESS,true);
+        infoObject.insert("message", "Transaction created.");
     }
     else
     {
-        result.insert(SUCCESS,false);
-
-        QRegExp rxError("not enough funds for transfer");
-        rxError.indexIn(resultTx, 0);
-        if(!rxError.cap(0).isEmpty())
-            result.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
-        else
-            result.insert(ERROR_MESSAGE,resultTx);
+        infoObject.insert(SUCCESS,false);
+        infoObject.insert("message", "Some kind of error occurred when creating the transaction.");
     }
 
-    QRegExp hashReg("tx_hash = (0x[a-fA-F0-9]{64})");
-    hashReg.indexIn(resultTx, 0);
-    auto txts = hashReg.capturedTexts();
-    QString tx_hash_txt = hashReg.cap(1);
-    if(!tx_hash_txt.isEmpty())
+    if(!hash.isEmpty())
     {
-        result.insert(TX_HASH, tx_hash_txt);
+        infoObject.insert(TX_HASH, hash);
+    }
+
+    if(!error.isEmpty())
+    {
+        resultObject.insert(ERROR_KEY, error);
+        infoObject.insert(ERROR_MESSAGE, error);
     }
     else
     {
-        qWarning() << "The node's output has been changed";
+        infoObject.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
     }
 
     addWeb3Result(resultObject, args);
-    resultObject.insert(RESULT_KEY, result);
+    resultObject.insert(RESULT_KEY, infoObject);
 
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
