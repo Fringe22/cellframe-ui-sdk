@@ -33,6 +33,9 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     void replyFromService() override;
+
+private:
+    QString convertState(const QString &state);
 };
 
 #endif // DAPGETNETWORKSSTATECOMMAND_H

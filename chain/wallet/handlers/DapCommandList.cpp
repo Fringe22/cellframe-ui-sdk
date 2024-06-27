@@ -371,34 +371,48 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
         return result;
     }
 
+    auto checkContains = [](const QJsonObject& obj, const QString& key) -> bool
+    {
+        if(!obj.contains(key))
+        {
+            qWarning() << QString("There are problems in the output. The parameter with the key '%1' was not found in the response.").arg(key);
+            return false;
+        }
+        else
+        {
+            return true;
+        }
+    };
+
     auto statusObj = resultObj["status"].toObject();
 
-    if(statusObj.contains("net"))
+    if(checkContains(statusObj, "net"))
     {
         result.network = statusObj["net"].toString();
     }
-    if(statusObj.contains("current_addr"))
+    if(checkContains(statusObj, "current_addr"))
     {
         result.currentAddress = statusObj["current_addr"].toString();
     }
-    if(statusObj.contains("links"))
+    if(checkContains(statusObj, "links"))
     {
         auto linksObj = statusObj["links"].toObject();
-        result.activeLinks =  QString::number(linksObj["active"].toInt());
-        result.totalLinks = QString::number(linksObj["total"].toInt());
+        if(checkContains(linksObj, "active")) result.activeLinks =  QString::number(linksObj["active"].toInt());
+        if(checkContains(linksObj, "required")) result.totalLinks = QString::number(linksObj["required"].toInt());
     }
-    if(statusObj.contains("states"))
+    if(checkContains(statusObj, "states"))
     {
         auto statesObj = statusObj["states"].toObject();
-        result.currantState = statesObj["current"].toString();
-        result.targetState = statesObj["target"].toString();
+        if(checkContains(statesObj, "current")) result.currantState = statesObj["current"].toString();
+        if(checkContains(statesObj, "target")) result.targetState = statesObj["target"].toString();
     }
-    if(statusObj.contains("sync_status"))
+
+    if(checkContains(statusObj, "processed"))
     {
-        auto syncObj = statusObj["sync_status"].toObject();
-        result.syncDatums = QString::number(syncObj["sync_datums"].toInt());
-        result.totalDatums = QString::number(syncObj["total_datums"].toInt());
-        result.syncPercent = syncObj["percent"].toString();
+        auto syncObj = statusObj["processed"].toObject();
+        if(checkContains(syncObj, "current")) result.syncDatums = QString::number(syncObj["current"].toInt());
+        if(checkContains(syncObj, "total")) result.totalDatums = QString::number(syncObj["total"].toInt());
+        if(checkContains(syncObj, "percent")) result.syncPercent = syncObj["percent"].toString();
     }
 
     if(result.targetState.isEmpty() ||
