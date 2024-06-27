@@ -36,6 +36,10 @@ class DapTransactionQueueController: public QObject
     static DapTransactionQueueController* s_instance;
 public:
     using InfoCallback = std::function<QString(const QStringList&)>;
+
+                        //   network       walletName     command and etc.
+    using QueueStack = QMap<QString, QMap<QString, QVector<DataTransaction>>>;
+
     struct ParamsFromCommand
     {
         InfoCallback walletNameCallback = nullptr;
@@ -62,6 +66,8 @@ public:
     QVariant tryRemoveTransactions(const QVariant &transactions);
 
     QVariant isTtransactioninQueued(const QVariant& args);
+
+    const QueueStack& getQueue() const {return m_queue;}
 signals:
     void toCreateTransaction(const QString& nameCommand, const QStringList& paramCommand);
     ///                         networkName, hash
@@ -100,8 +106,7 @@ private:
 
     QStringList m_notChangeWalletInfoList;
 
-    //   network       walletName     command and etc.
-    QMap<QString, QMap<QString, QVector<DataTransaction>>> m_queue;
+    QueueStack m_queue;
     QMap<QString, ParamsFromCommand> m_dataParamsPool;
 
     const QString FILE_NAME = "DapTrQueue.bin";

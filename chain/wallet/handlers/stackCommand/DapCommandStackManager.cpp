@@ -25,7 +25,7 @@ DapCommandStackManager::DapCommandStackManager(const DapAbstractCommand *command
 QVariant DapCommandStackManager::respondToClient(const QVariant &args)
 {
     QString error;
-    QJsonObject resultObj;
+    QJsonObject resultObj, mainObject;
     bool isQueue = false;
     QString hash, queueHash;
     QJsonValue successValue;
@@ -96,7 +96,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 {
                     qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
 
-                    controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, hash);
+                    controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, hash, queueHash);
                     isQueue = true;
                 }
             }
@@ -128,11 +128,11 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     QJsonDocument resultDoc;
     if(!error.isEmpty())
     {
-        resultObj.insert("error", error);
+        mainObject.insert("error", error);
     }
 
-    resultObj.insert("result", resultObj);
-    QJsonObject mainObject;
+    mainObject.insert("result", resultObj);
+
     mainObject.insert("result", resultObj);
     if(m_addWeb3InfoCallBack)
     {
