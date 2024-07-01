@@ -172,6 +172,7 @@ public:
     QVariant tokenEmission(const QVariant &args);
     QVariant getVersion();
     QVariant nodeDumpCommand(const QString &net);
+    QVariant nodeListCommand(const QString &net);
     QVariant walletActivateOrDeactivate(const QVariant &args);
     QVariant xchangeOrderCreate(const QVariant &args);
     QVariant txCondCreate(const QVariant &args);

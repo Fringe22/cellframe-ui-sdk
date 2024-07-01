@@ -20,30 +20,9 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
     auto result = cmdList->nodeDumpCommand(net).toString();
 
     QJsonObject resultObj;
-
-    QRegularExpression regular(
-        R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(\S*)(\s*)(.+)   )", QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
-
-    if(matchItr.hasNext())
+    if(result.contains("Node addr"))
     {
-        QJsonArray arr;
-
-        while (matchItr.hasNext())
-        {
-            QRegularExpressionMatch match = matchItr.next();
-            QJsonObject obj;
-
-            obj.insert("node address", match.captured(1));
-            obj.insert("ipv4", match.captured(3));
-            obj.insert("port", match.captured(5));
-            obj.insert("pinner", match.captured(7));
-            obj.insert("date", match.captured(9));
-
-            arr.append(obj);
-        }
-
-        resultObj.insert(RESULT_KEY, arr);
+        resultObj.insert(RESULT_KEY, result);
     }
     else
     {

@@ -38,6 +38,7 @@ HEADERS += \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
+    $$PWD/handlers/DapNodeListCommand.h \
     $$PWD/handlers/DapSrvStakeDelegateCommand.h \
     $$PWD/handlers/DapVoitingCreateCommand.h \
     $$PWD/handlers/DapVoitingVoteCommand.h \
@@ -169,6 +170,7 @@ SOURCES += \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
+    $$PWD/handlers/DapNodeListCommand.cpp \
     $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
     $$PWD/handlers/DapVoitingCreateCommand.cpp \
     $$PWD/handlers/DapVoitingVoteCommand.cpp \

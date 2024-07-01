@@ -836,6 +836,13 @@ QVariant DapCommandList::nodeDumpCommand(const QString &net)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::nodeListCommand(const QString &net)
+{
+    auto command = QString("%1 node list -net %2").arg(CLI_PATH).arg(net);
+
+    return requestToNode(command);
+}
+
 /// Activate or deactivate wallet
 QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 {
