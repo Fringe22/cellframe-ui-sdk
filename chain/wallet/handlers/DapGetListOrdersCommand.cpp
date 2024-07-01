@@ -75,35 +75,10 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
                     if(str.contains("created:"))
                     {
                         QString date_str = str.remove("created:").simplified();
-                        auto memTime = REGULAR_MEMPOOL_TIME.match(date_str);
 
-                        if(!memTime.hasMatch())
-                        {
-                            qWarning() << "The time output from the node has been changed.";
-                            obj.insert("created", date_str);
-                            continue;
-                        }
+                        QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date);
 
-                        int month = 0;
-                        for(int index = 0; index < MONTH_LIST.count();index++)
-                        {
-                            if(memTime.captured(2) == MONTH_LIST.at(index))
-                            {
-                                month = index+1;
-                                break;
-                            }
-                        }
-
-                        auto memTimeList = memTime.capturedTexts();
-                        QDate date(memTimeList[3].toInt() + 2000 ,month, memTimeList[1].toInt());
-                        QTime time = QTime::fromString(memTime.captured(4));
-
-                        QDateTime resultTime = QDateTime(date, time);
-
-
-                        date_str = resultTime.toString("yyyy-MM-dd hh:mm:ss");
-
-                        obj.insert("created", date_str);
+                        obj.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
 
                         continue;
                     };
