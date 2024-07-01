@@ -576,7 +576,6 @@ QPair<qint64, QString> DapCommandList::getXchangeAverage(const QVariant &args)
     qint64 dateToSecs = date.toSecsSinceEpoch();
 
     QString rate = match.captured(1);
-//    QString time = QString::number(dateToSecs);
     return {dateToSecs, rate};
 }
 
