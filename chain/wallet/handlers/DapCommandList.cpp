@@ -556,7 +556,31 @@ QVariant DapCommandList::getXchangeTokenPairsList(const QString &net)
 }
 
 /// Get average rate for token pair
-QVariant DapCommandList::getXchangeAverage(const QVariant &args)
+QPair<qint64, QString> DapCommandList::getXchangeAverage(const QVariant &args)
+{
+    auto nodeAverage = getXchangeAverageCommand(args);
+
+    QString result = nodeAverage.toString().trimmed();
+
+    QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.*)$)");
+    QRegularExpressionMatch match = regex.match(result);
+
+    QPair<qint64, QString> resaltPair;
+
+    if(!match.hasMatch())
+    {
+        qWarning() << "The data output from the node has been changed.";
+        return {0, QString()};
+    }
+    QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date);
+    qint64 dateToSecs = date.toSecsSinceEpoch();
+
+    QString rate = match.captured(1);
+//    QString time = QString::number(dateToSecs);
+    return {dateToSecs, rate};
+}
+
+QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
 {
     QStringList params = args.toStringList();
 

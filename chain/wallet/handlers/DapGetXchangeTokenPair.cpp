@@ -35,16 +35,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     for (const QString &net : netlist)
     {
         {
-            // get list of xchange token pairs
-            QVariant v_result = cmdList->getXchangeTokenPairsList(net);
 
-            // if json :
-            if(v_result.type() == QMetaType::QJsonDocument) {
-                qWarning() << "NEED JSON PARSING";
-                break;
-            }
-
-            QString result = v_result.toString();
+            QString result = cmdList->getXchangeTokenPairsList(net).toString();
             tempResult.append(result);
 
             int index = result.indexOf("\n");
@@ -65,41 +57,41 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
                         QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last()});
                         QVariant cmdParams2 = QVariant::fromValue(QStringList{net, pair.last(), pair.first()});
 
-                        auto getData = [&](const QVariant &args) ->QPair<QString, QString>
+//                        auto getData = [&](const QVariant &args) ->QPair<QString, QString>
+//                        {
+//                            QVariant v_result = cmdList->getXchangeAverage(args);
+
+//                            if(v_result.type() == QMetaType::QJsonDocument) {
+//                                qWarning() << "NEED JSON PARSING";
+//                                return {QString(), QString()};
+//                            }
+
+//                            QString result = v_result.toString();
+
+//                            QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.+) \(([0-9]+)\))");
+//                            QRegularExpressionMatch match = regex.match(result);
+
+//                            if(!match.hasMatch())
+//                            {
+//                                qWarning() << "The data output from the node has been changed.";
+//                                return {QString(), QString()};
+//                            }
+//                            auto list = match.capturedTexts();
+//                            QString rate = match.captured(1);
+//                            QString time = match.captured(3);
+//                            return {time, rate};
+//                        };
+
+                        auto firstData = cmdList->getXchangeAverage(cmdParams);
+                        auto secondData = cmdList->getXchangeAverage(cmdParams2);
+                        if(!firstData.first || firstData.second.isEmpty()
+                            || !secondData.first || secondData.second.isEmpty())
                         {
-                            QVariant v_result = cmdList->getXchangeAverage(args);
-
-                            if(v_result.type() == QMetaType::QJsonDocument) {
-                                qWarning() << "NEED JSON PARSING";
-                                return {QString(), QString()};
-                            }
-
-                            QString result = v_result.toString();
-
-                            QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.+) \(([0-9]+)\))");
-                            QRegularExpressionMatch match = regex.match(result);
-
-                            if(!match.hasMatch())
-                            {
-                                qWarning() << "The data output from the node has been changed.";
-                                return {QString(), QString()};
-                            }
-                            auto list = match.capturedTexts();
-                            QString rate = match.captured(1);
-                            QString time = match.captured(3);
-                            return {time, rate};
-                        };
-
-                        auto firstData = getData(cmdParams);
-                        auto secondData = getData(cmdParams2);
-                        if(firstData.first.isEmpty() || firstData.second.isEmpty()
-                            || secondData.first.isEmpty() || secondData.second.isEmpty())
-                        {
-                            return QJsonDocument();
+                            continue;
                         }
 
-                        qint64 firstTime = firstData.first.toLongLong();
-                        qint64 secondTime = secondData.first.toLongLong();
+                        qint64 firstTime = firstData.first;
+                        qint64 secondTime = secondData.first;
 
                         QString rate;
                         if(firstTime > secondTime)
