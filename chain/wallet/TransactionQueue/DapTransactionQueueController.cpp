@@ -46,9 +46,9 @@ void DapTransactionQueueController::onInit()
     if(!m_queue.isEmpty())
     {
         tryStartTransactions();
-        m_requestTimer->start(TIMEOUT_REQUEST);
-    }
 
+    }
+    m_requestTimer->start(TIMEOUT_REQUEST);
     connect(m_requestTimer, &QTimer::timeout, this, &DapTransactionQueueController::updateInfoHash);
     tryUpdateInfo();
 }
@@ -243,10 +243,10 @@ void DapTransactionQueueController::addTransactionHash(const QString& networkNam
     m_queue[networkName][walletName][0].hash = hash;
     tryUpdateInfo();
     saveToFile();
-    if(!m_requestTimer->isActive())
-    {
-        m_requestTimer->start(TIMEOUT_REQUEST);
-    }
+//    if(!m_requestTimer->isActive())
+//    {
+//        m_requestTimer->start(TIMEOUT_REQUEST);
+//    }
     m_mutex.unlock();
 }
 
@@ -268,10 +268,10 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
                                                       , const QString& queueHash)
 {
     m_mutex.lock();
-    if(!m_requestTimer->isActive())
-    {
-        m_requestTimer->start(TIMEOUT_REQUEST);
-    }
+//    if(!m_requestTimer->isActive())
+//    {
+//        m_requestTimer->start(TIMEOUT_REQUEST);
+//    }
 
     DataTransaction tmpData;
     tmpData.nameCommand = nameCommand;
@@ -304,10 +304,10 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
         QMap<QString, QVector<DataTransaction>> tmpMap = {{walletName, std::move(tmpVector)}};
         m_queue.insert(networkName, std::move(tmpMap));
     }
-    if(!m_requestTimer->isActive())
-    {
-        m_requestTimer->start(TIMEOUT_REQUEST);
-    }
+//    if(!m_requestTimer->isActive())
+//    {
+//        m_requestTimer->start(TIMEOUT_REQUEST);
+//    }
     tryUpdateInfo();
     saveToFile();
     m_mutex.unlock();
@@ -355,10 +355,10 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &netwo
             {
                 createTransaction(networkName, walletName);
             }
-            if(m_queue.isEmpty())
-            {
-                m_requestTimer->stop();
-            }
+//            if(m_queue.isEmpty())
+//            {
+//                m_requestTimer->stop();
+//            }
             tryUpdateInfo();
         }
         else

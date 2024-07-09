@@ -29,7 +29,7 @@ public:
     static QJsonObject deleteCertificate(const QString& fileName, QString& status, QString& errorMessage);
 
 //    //получение информации о сертификате через -tool, не работает для папки публичных сертификатов
-//    static QJsonObject dumpCertificate(const QString& certName, QString& status, QString& errorMessage, const QString& s_toolPath);
+    static QJsonObject dumpCertificate(const QString& certName, QString& status, QString& errorMessage, const QString& s_toolPath);
 
     //получение информации о сертификате через файл
     static QJsonObject dumpCertificateFile(const QString& certName, const QString& filePath
@@ -46,6 +46,7 @@ public:
                                        , QString& status, QString& errorMessage, const QString &s_cliPath);
 
     static QJsonObject pkeyShow(const QString& certName, QString &status, QString &errorMessage, const QString& s_toolPath);
+    static QJsonObject moveCertificate(const QStringList& params, const QString &certPah, QString &status, QString &errorMessage);
 
     //возвращает тип доступа ключа из файла сертификата
     static DapCertificateType::AccessKeyType getAccessKeyType(const QString& certFilePath);

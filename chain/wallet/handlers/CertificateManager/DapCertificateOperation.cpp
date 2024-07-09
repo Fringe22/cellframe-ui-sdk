@@ -192,36 +192,93 @@ QJsonObject DapCertificateOperation::pkeyShow(const QString& certName, QString &
     return QJsonObject({{"fileName", certName } });
 }
 
-//QJsonObject DapCertificateOperation::dumpCertificate(const QString &certName, QString &status, QString &errorMessage
-//                                                     , const QString &s_toolPath)
-//{
-//    QProcess process;
-//    auto args = QString("%1 cert dump %2 %3").arg(s_toolPath).arg(certName);
-//    process.start(args);
-//    process.waitForFinished(-1);
-//    QString processResult = QString::fromLatin1(process.readAll());
+QJsonObject DapCertificateOperation::moveCertificate(const QStringList& params, const QString& certPah, QString &status, QString &errorMessage)
+{
+    auto moveFile = [&](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
+    {
+        QFile sourceFile(sourceFilePath);
 
-//    //считаем что если ответ пустой то сертификата нет, но это актуально только для дефолтной папки сертификатов
-//    if (processResult.isEmpty()) {
-//        status = DapCertificateCommands::statusFAIL();
-//        errorMessage = tr("Certificate not find");
-//    }
+        if (sourceFile.exists())
+        {
+            QDir destinationDir(destinationDirPath);
+            auto list = sourceFilePath.split('/');
+            auto tmp = sourceFile.fileName();
+            if (QFile::copy(sourceFilePath, destinationDirPath + "/" + list.back())) {
+                qDebug() << "Certificate copyed.";
+                return true;
+            } else {
+                qDebug() << "Certificate not copyed.";
+                return false;
+            }
+        }
+        else
+        {
+            qDebug() << "File not found.";
+            return false;
+        }
+        return false;
+    };
 
-//    return QJsonObject({
-//                            { "certName", certName }
-//                       });
-//}
+    if(!params[2].contains(certPah))
+    {
+        if(moveFile(params[2], certPah))
+        {
+            status = DapCertificateCommands::statusOK();
+        }
+        else
+        {
+            status = DapCertificateCommands::statusFAIL();
+            errorMessage = tr("The certificate could not be transferred");
+        }
+    }
+    else
+    {
+        status = DapCertificateCommands::statusFAIL();
+        errorMessage = tr("The certificate could not be transferred");
+    }
+    return QJsonObject({{"fileName", params[1] } });
+}
+
+QJsonObject DapCertificateOperation::dumpCertificate(const QString &certName, QString &status, QString &errorMessage
+                                                     , const QString &s_toolPath)
+{
+    QProcess process;
+    auto args = QString("%1 cert dump %2").arg(s_toolPath).arg(certName);
+    process.start(args);
+    process.waitForFinished(-1);
+    QString processResult = QString::fromLatin1(process.readAll());
+    QJsonObject resultObject;
+    if (processResult.isEmpty() || !processResult.contains("Certificate name") ) {
+        status = DapCertificateCommands::statusFAIL();
+        errorMessage = tr("Certificate not find");
+    }
+    else
+    {
+        auto list = processResult.split("\n");
+
+        for(auto& item : list)
+        {
+            auto itemList = item.split(":");
+            if(itemList.size() != 2)
+            {
+                continue;
+            }
+            if(itemList[0].contains("Certificate name")) resultObject.insert("name", itemList[1].trimmed());
+            else if(itemList[0].contains("Signature type")) resultObject.insert("signature", itemList[1].trimmed());
+            else if(itemList[0].contains("Private key size")) resultObject.insert("privateKeySize", itemList[1].trimmed());
+            else if(itemList[0].contains("Public key size")) resultObject.insert("publicKeySize", itemList[1].trimmed());
+            else if(itemList[0].contains("Metadata section count")) resultObject.insert("metaSectionCount", itemList[1].trimmed());
+            else if(itemList[0].contains("Certificates signatures chain size")) resultObject.insert("signatureChainSize", itemList[1].trimmed());
+        }
+    }
+
+    return resultObject;
+}
 
 
 QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName, const QString &filePath, QString &status
                                                          , QString &errorMessage)
 {
-    Q_UNUSED(certName)
-    Q_UNUSED(filePath)
-    Q_UNUSED(status)
-    Q_UNUSED(errorMessage)
-
-
     QJsonObject result;
     result.insert("filePath", filePath);
 
@@ -234,7 +291,6 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 
         return result;
     }
-
 
     auto parseCertFile{
         [&result](dap_cert_t * a_cert) {    // -> bool

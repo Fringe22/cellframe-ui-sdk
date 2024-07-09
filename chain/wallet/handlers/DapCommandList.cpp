@@ -281,7 +281,7 @@ QVariant DapCommandList::createTransaction(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 tx_create -net %2 -from_wallet %4 -to_addr %5 -token %6 -value %7 -fee %8 ")
+    auto command = QString("%1 tx_create -net %2 -from_wallet %3 -to_addr %4 -token %5 -value %6 -fee %7 ")
                        .arg(CLI_PATH)
                        .arg(params[0]) // net
                        .arg(params[1]) // wallet name

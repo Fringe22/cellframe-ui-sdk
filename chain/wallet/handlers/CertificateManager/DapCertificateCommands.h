@@ -29,7 +29,8 @@ public:
         AddSignatureToCertificate,      //WARNING нереализовано
         DeleteCertificate,
         UpdateCertificateList,           //уведомление только если изменяется папка сертификатов вручную
-        PkeyShow
+        PkeyShow,
+        MoveCertificate
     };
     Q_ENUM(Commands);
 

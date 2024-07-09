@@ -1,9 +1,26 @@
 #include "DapCertificateManagerCommands.h"
 
 #include <QJsonDocument>
+#include <QDir>
 #include "CertificateManager/DapCertificateOperation.h"
 
+#ifdef Q_OS_WIN
+#include "registry.h"
+#define PRIV_CERT_PATH QString("%1/cellframe-node/var/lib/ca/").arg(regGetUsrPath())
+#define PUB_CERT_PATH QString("%1/cellframe-node/share/ca/").arg(regGetUsrPath())
+#endif
 
+#ifdef Q_OS_MAC
+#include <sys/stat.h>
+#define PUB_CERT_PATH QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/share/ca/").arg(getenv("USER"))
+#define PRIV_CERT_PATH QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca/").arg(getenv("USER"))
+#endif
+
+#ifdef Q_OS_LINUX
+#include <sys/stat.h>
+#define PUB_CERT_PATH QString("/opt/cellframe-node/share/ca")
+#define PRIV_CERT_PATH QString("/opt/cellframe-node/var/lib/ca")
+#endif
 
 DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asServicename, QObject *parent
                                                              , const QString &asCliPath, const QString &asToolPath)
@@ -58,6 +75,11 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
                 QVariantMap metaData = QJsonDocument::fromJson(params[3].toUtf8()).toVariant().value<QVariantMap>();
                 result = DapCertificateOperation::createCertificate(params[1], params[2], metaData
                                                                     , status, errorMessage, m_sToolPath);
+            }
+            break;
+        case DapCertificateCommands::MoveCertificate:
+            {
+                result = DapCertificateOperation::moveCertificate(params, PRIV_CERT_PATH, status, errorMessage);
             }
             break;
         case DapCertificateCommands::DumpCertifiacate:
