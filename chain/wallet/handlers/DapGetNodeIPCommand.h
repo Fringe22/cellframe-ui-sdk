@@ -15,7 +15,7 @@
 class DapGetNodeIPCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetNodeIPCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetNodeIPCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

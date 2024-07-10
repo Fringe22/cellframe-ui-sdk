@@ -21,7 +21,7 @@ public:
     static const QString MESSAGE;
     static const QString URL;
 
-    explicit DapVersionController(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapVersionController(const QString &asServicename, QObject *parent = nullptr, const QString &cliPath = QString());
 
 public slots:
     /// Send a response to the client.

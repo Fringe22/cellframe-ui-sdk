@@ -15,7 +15,7 @@
 class DapGetNodeStatus : public DapAbstractCommand
 {
 public:
-    explicit DapGetNodeStatus(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetNodeStatus(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

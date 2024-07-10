@@ -1,8 +1,8 @@
 #include "DapNetIdCommand.h"
 
 
-DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 

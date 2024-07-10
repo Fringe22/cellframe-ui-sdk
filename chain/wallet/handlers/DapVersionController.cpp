@@ -5,8 +5,8 @@ const QString DapVersionController::HAS_UPDATE = "hasUpdate";
 const QString DapVersionController::MESSAGE = "message";
 const QString DapVersionController::URL = "url";
 
-DapVersionController::DapVersionController(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapVersionController::DapVersionController(const QString &asServicename, QObject *parent, const QString &cliPath)
+    : DapAbstractCommand(asServicename, parent, cliPath)
 {
     QString os_name;
 #ifdef Q_OS_WIN

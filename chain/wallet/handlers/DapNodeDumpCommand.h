@@ -15,7 +15,7 @@
 class DapNodeDumpCommand : public DapAbstractCommand
 {
 public:
-    explicit DapNodeDumpCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapNodeDumpCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

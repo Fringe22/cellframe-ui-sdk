@@ -11,8 +11,10 @@
 #include <winsock.h>
 #endif
 
-DapCommandList::DapCommandList(QObject *parent)
-    :QObject(parent)
+DapCommandList::DapCommandList(QString asCliPath, QString asToolPath, QObject *parent)
+    : QObject(parent)
+    , m_cliPath(asCliPath)
+    , m_toolPath(asToolPath)
 {
     updateConfigParams();
 }
@@ -20,9 +22,9 @@ DapCommandList::DapCommandList(QObject *parent)
 /// List all networks or list all chains in selected network
 QVariant DapCommandList::getListNetworks()
 {
-    auto command = QString("%1 net list").arg(CLI_PATH);
+    auto command = QString("net list");
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(QPair<QString, QString>(m_cliPath, command), Dap::RequestType::JSON);
 }
 
 /// Create new wallet
@@ -30,8 +32,7 @@ QVariant DapCommandList::addWallet(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 wallet new -w %2 -sign %3")
-                       .arg(CLI_PATH)
+    auto command = QString("wallet new -w %1 -sign %2")
                        .arg(params[0]) // wallet name
                        .arg(params[1]); // sign
 
@@ -41,7 +42,7 @@ QVariant DapCommandList::addWallet(const QVariant &args)
     if(!params[3].isEmpty())
         command += " -password "+params[3];
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Create password for wallet
@@ -49,20 +50,20 @@ QVariant DapCommandList::createPassForWallet(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 wallet convert -w %2 -password %3")
-                       .arg(CLI_PATH)
+    auto command = QString("wallet convert -w %1 -password %2")
                        .arg(params[0]) // wallet name
                        .arg(params[1]); // password
 
-    return requestToNode(command);
+
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Displays the current fee
 QVariant DapCommandList::getFeeComand(const QString &net)
 {
-    auto command = QString("%1 net -net %2 get fee").arg(CLI_PATH).arg(net);
+    auto command = QString("net -net %1 get fee").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net)
@@ -165,7 +166,7 @@ QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
 
     if(getParamForPairList(params, "net", tmpParam))
     {
-        command = QString("%1 net_srv -net %2 order find").arg(CLI_PATH).arg(tmpParam);
+        command = QString("net_srv -net %1 order find").arg(tmpParam);
     }
     else
     {
@@ -180,29 +181,28 @@ QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
     if(getParamForPairList(params, "price_min", tmpParam)) command += QString(" -price_min %1").arg(tmpParam);
     if(getParamForPairList(params, "price_max", tmpParam)) command += QString(" -price_max %1").arg(tmpParam);
 
-    return requestToNode(command).toString().remove("\r");
+    return requestToNode(QPair<QString, QString>(m_cliPath,command)).toString().remove("\r");
 }
 
 QVariant DapCommandList::getServiceLimits(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 net_srv get_limits -net %2 -srv_uid %3 -provider_pkey_hash %4 -client_pkey_hash %5")
-                       .arg(CLI_PATH)
+    auto command = QString("net_srv get_limits -net %1 -srv_uid %2 -provider_pkey_hash %3 -client_pkey_hash %4")
                        .arg(params[0])  // net
                        .arg(params[1])  // srv_uid
                        .arg(params[2])  // pr_hash
                        .arg(params[3]); // cl_hash
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Ledger information
 QVariant DapCommandList::getListTokensCommand(const QString &net)
 {
-    auto command = QString("%1 ledger list coins -net %2").arg(CLI_PATH).arg(net);
+    auto command = QString("ledger list coins -net %1").arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QString &net)
@@ -248,10 +248,10 @@ QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QStri
 /// Ledger tx hash
 QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error)
 {
-    auto command = QString("%1 ledger info -hash %2 -net %3")
-                       .arg(CLI_PATH).arg(hash).arg(net);
+    auto command = QString("ledger info -hash %1 -net %2")
+                       .arg(hash).arg(net);
 
-    auto request = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "ledger info");
+    auto request = getJsonResult(requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON), "ledger info");
 
     QJsonObject resultObj;
 
@@ -271,9 +271,9 @@ QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QStrin
 /// Get request list of wallets
 QVariant DapCommandList::getRequestListWallets() {
 
-    QString command = QString("%1 wallet list").arg(CLI_PATH);
+    QString command = QString("wallet list");
 
-    return requestToNode(std::move(command), Dap::RequestType::JSON);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Make transaction
@@ -281,41 +281,38 @@ QVariant DapCommandList::createTransaction(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 tx_create -net %2 -from_wallet %3 -to_addr %4 -token %5 -value %6 -fee %7 ")
-                       .arg(CLI_PATH)
+    auto command = QString("tx_create -net %1 -from_wallet %2 -to_addr %3 -token %4 -value %5 -fee %6 ")
                        .arg(params[0]) // net
                        .arg(params[1]) // wallet name
                        .arg(params[2]) // address
                        .arg(params[3]) // token
                        .arg(params[4]) // value
                        .arg(params[5]); // commission
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_stake delegate -cert %2 -net %3 -w %4 -value %5 -fee %6")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_stake delegate -cert %1 -net %2 -w %3 -value %4 -fee %5")
                        .arg(params[0]) // cert name
                        .arg(params[1]) // network
                        .arg(params[2]) // wallet_name
                        .arg(params[3]) // value
                        .arg(params[4]); // fee
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 tx_create_json -json %2")
-                       .arg(CLI_PATH)
+    auto command = QString("tx_create_json -json %1")
                        .arg(params[0]); // path
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Displays the current net status
@@ -326,9 +323,9 @@ QVariant DapCommandList::getNetworkStateCommand(const QString &net)
         qWarning() << "getNetworkState() net name is empty";
         return QString();
     }
-    auto command = QString("%1 net -net %2 get status").arg(CLI_PATH).arg(net);
+    auto command = QString("net -net %1 get status").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Displays the current net status
@@ -339,9 +336,9 @@ QVariant DapCommandList::getNetworkIdCommand(const QString &net)
         qWarning() << "getNetworkId() net name is empty";
         return QString();
     }
-    auto command = QString("%1 net -net %2 get id").arg(CLI_PATH).arg(net);
+    auto command = QString("net -net %1 get id").arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, QString &error)
@@ -440,9 +437,9 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString 
         return {};
     }
 
-    auto command = QString("%1 wallet info -w %2 -net %3").arg(CLI_PATH).arg(wallet).arg(net);
+    auto command = QString("wallet info -w %1 -net %2").arg(wallet).arg(net);
 
-    auto resultJson = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "wallet info");
+    auto resultJson = getJsonResult(requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON), "wallet info");
 
     auto result = resultJson.result[0].toArray()[0].toObject();
 
@@ -523,9 +520,9 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("%1 tx_history -net %2 %3 %4").arg(CLI_PATH).arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Get the exchange orders list within specified net name
@@ -536,9 +533,9 @@ QVariant DapCommandList::getXchangeOrdersList(const QString &net)
         qWarning() << "getXchangeOrdersList() net name is empty";
         return QString();
     }
-    auto command = QString("%1 srv_xchange orders -net %2").arg(CLI_PATH).arg(net);
+    auto command = QString("srv_xchange orders -net %1").arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// List of all token pairs
@@ -549,10 +546,10 @@ QVariant DapCommandList::getXchangeTokenPairsList(const QString &net)
         qWarning() << "getXchangeTokenPairsList() net name is empty";
         return QString();
     }
-    auto command = QString("%1 srv_xchange token_pair -net %2 list all")
-                       .arg(CLI_PATH).arg(net);
+    auto command = QString("srv_xchange token_pair -net %1 list all")
+                       .arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Get average rate for token pair
@@ -583,14 +580,13 @@ QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange token_pair -net %2 rate average"
-                           " -token_from %4 -token_to %3")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_xchange token_pair -net %1 rate average"
+                           " -token_from %3 -token_to %2")
                        .arg(params[0]) // net
                        .arg(params[1]) // token from
                        .arg(params[2]); // token to
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Print rate history for token pair
@@ -598,9 +594,8 @@ QVariant DapCommandList::getXchangeHistory(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange token_pair -net %2 rate history"
-                           " -token_from %4 -token_to %3")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_xchange token_pair -net %1 rate history"
+                           " -token_from %3 -token_to %2")
                        .arg(params[0]) // net
                        .arg(params[1]) // token from
                        .arg(params[2]); // token to
@@ -613,7 +608,7 @@ QVariant DapCommandList::getXchangeHistory(const QVariant &args)
     }
 
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// List of exchange transactions
@@ -621,8 +616,7 @@ QVariant DapCommandList::getXchangeList(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange tx_list -net %2")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_xchange tx_list -net %1")
                        .arg(params[1]); // net
 
     if(params[0] == "GetOrdersPrivate")
@@ -635,7 +629,7 @@ QVariant DapCommandList::getXchangeList(const QVariant &args)
                            .arg(params[3]) // time from
                            .arg(params[4]); // time to
     }
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 // Не проверено
@@ -644,12 +638,11 @@ QVariant DapCommandList::mempoolProcess(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 mempool_proc -net %2 -chain %3")
-                       .arg(CLI_PATH)
+    auto command = QString("mempool_proc -net %1 -chain %2")
                        .arg(params[0]) // net
                        .arg(params[1]); // chain
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Find and establish links and stay online
@@ -659,54 +652,50 @@ QVariant DapCommandList::networkGoTo(const QVariant &args)
 
     QString target = params[1] == "true" ? "online" : "offline";
 
-    auto command = QString("%1 net -net %2 go %3")
-                       .arg(CLI_PATH)
+    auto command = QString("net -net %1 go %2")
                        .arg(params[0]) // net
                        .arg(target);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Find and establish links and stay online
 QVariant DapCommandList::networkSingleSync(const QString &net)
 {
-    auto command = QString("%1 net -net %2 go sync")
-                       .arg(CLI_PATH)
+    auto command = QString("net -net %1 go sync")
                        .arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Stop application and exit
 void DapCommandList::restartNode()
 {
 
-    auto command = QString("%1 exit").arg(CLI_PATH);
+    auto command = QString("exit");
 
-    requestToNode(command);
+    requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::addNode(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 node add -net %2 -addr %3 -cell %4 -ipv4 %5 -port %6")
-                       .arg(CLI_PATH)
+    auto command = QString("node add -net %1 -addr %2 -cell %3 -ipv4 %4 -port %5")
                        .arg(params[0])              // net
                        .arg(params[1])              // nodeAddr
                        .arg("0x0000000000000001")   // cell
                        .arg(params[2])              // ip
                        .arg(params[3]);             // port
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::addNodeCommand(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 node add -net %2")
-                       .arg(CLI_PATH)
+    auto command = QString("node add -net %1")
                        .arg(params[0]);              // net
 
     if(params.size() > 1)
@@ -714,7 +703,7 @@ QVariant DapCommandList::addNodeCommand(const QVariant &args)
         command += QString(" -port %1").arg(params[1]);// port
     }
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Delete chain files or global database
@@ -727,23 +716,23 @@ QVariant DapCommandList::removeChainsOrGdb(const QVariant &args)
 
     if(flag == "chains")
     {
-        command = QString("%1 remove -chains -all").arg(CLI_PATH);
-        result = requestToNode(command).toString();
+        command = QString("remove -chains -all");
+        result = requestToNode(QPair<QString, QString>(m_cliPath,command)).toString();
     }
     else if(flag == "gdb")
     {
-        command = QString("%1 remove -gdb").arg(CLI_PATH);
-        result = requestToNode(command).toString();
+        command = QString("remove -gdb");
+        result = requestToNode(QPair<QString, QString>(m_cliPath,command)).toString();
     }
     else
     {
-        command = QString("%1 remove -chains -all").arg(CLI_PATH);
-        result = requestToNode(command).toString();
+        command = QString("remove -chains -all");
+        result = requestToNode(QPair<QString, QString>(m_cliPath,command)).toString();
 
         result += "\n";
 
-        command = QString("%1 remove -gdb").arg(CLI_PATH);
-        result += requestToNode(command).toString();
+        command = QString("remove -gdb");
+        result += requestToNode(QPair<QString, QString>(m_cliPath,command)).toString();
     }
 
     return result;
@@ -754,11 +743,11 @@ QVariant DapCommandList::runCmd(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString modePath = params[2].toInt() > 0 ? CLI_PATH : TOOLS_PATH;
+    QString nodePath = params[2].toInt() > 0 ? m_cliPath : m_toolPath;
 
-    QString command = QString("%1 %2").arg(modePath).arg(params[0]);
+    QString command = QString(params[0]);
 
-    QString result = requestToNode(command).toString();
+    QString result = requestToNode(QPair<QString, QString>(nodePath,command)).toString();
 
     if(params[1] == "isConsole")
     {
@@ -777,14 +766,13 @@ QVariant DapCommandList::tokenDecl(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 token_decl -net %2 -token %3 -total_supply %4 -certs %5 -signs_total 1 -signs_emission 1 -decimals 18 -type CF20")
-                       .arg(CLI_PATH)
+    auto command = QString("token_decl -net %1 -token %2 -total_supply %3 -certs %4 -signs_total 1 -signs_emission 1 -decimals 18 -type CF20")
                        .arg(params[1]) // net
                        .arg(params[2]) // name
                        .arg(params[0]) // supply
                        .arg(params[3]); // cert
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 // Не проверено
@@ -793,25 +781,24 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString command = QString("%1 token_emit -net %2 -addr %3 -token %4 -certs %5 -emission_value %6")
-                          .arg(CLI_PATH)
+    QString command = QString("token_emit -net %1 -addr %2 -token %3 -certs %4 -emission_value %5")
                           .arg(params[2]) // net
                           .arg(params[1]) // addr
                           .arg(params[3]) // name
                           .arg(params[4]) // cert
                           .arg(params[0]); // amount
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Return software version
 QVariant DapCommandList::getVersion()
 {
-    QString command = QString("%1 version").arg(CLI_PATH);
+    QString command = QString("version");
 
 //    return requestToNode(command);
 
-    QString request = requestToNode(command).toString();
+    QString request = requestToNode(QPair<QString, QString>(m_cliPath,command)).toString();
     request = request.trimmed();
     QRegularExpression regex(R"(version (\S+))");
     QRegularExpressionMatch match = regex.match(request);
@@ -831,16 +818,16 @@ QVariant DapCommandList::getVersion()
 
 QVariant DapCommandList::nodeDumpCommand(const QString &net)
 {
-    auto command = QString("%1 node dump -net %2").arg(CLI_PATH).arg(net);
+    auto command = QString("node dump -net %1").arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::nodeListCommand(const QString &net)
 {
-    auto command = QString("%1 node list -net %2").arg(CLI_PATH).arg(net);
+    auto command = QString("node list -net %1").arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Activate or deactivate wallet
@@ -853,15 +840,14 @@ QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
     QString target = activate == true ? "activate" : "deactivate";
     QString password = activate == true ? QString(" -password %1").arg(params[2]) : "";
 
-    auto command = QString("%1 wallet %2 -w %3%4")
-                       .arg(CLI_PATH)
+    auto command = QString("wallet %1 -w %2%3")
                        .arg(target) // "activate" or "deactivate"
                        .arg(params[0]) // name wallet
                        .arg(password); // password
 
     if(activate) command += QString(" -ttl %1").arg(params[3]);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
@@ -870,8 +856,7 @@ QVariant DapCommandList::xchangeOrderCreate(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange order create -net %2 -token_sell %3 -token_buy %4 -w %5 -value %6 -rate %7 -fee %8")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_xchange order create -net %1 -token_sell %2 -token_buy %3 -w %4 -value %5 -rate %6 -fee %7")
                        .arg(params[0]) // net
                        .arg(params[1]) // token sell
                        .arg(params[2]) // token buy
@@ -880,15 +865,14 @@ QVariant DapCommandList::xchangeOrderCreate(const QVariant &args)
                        .arg(params[5]) // rate
                        .arg(params[6]);// fee 
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::txCondCreate(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 tx_cond_create -net %2 -token %3 -w %4 -cert %5 -value %6 -fee %7 -unit %8 -srv_uid %9")
-                       .arg(CLI_PATH)
+    auto command = QString("tx_cond_create -net %1 -token %2 -w %3 -cert %4 -value %5 -fee %6 -unit %7 -srv_uid %8")
                        .arg(params[0]) // net
                        .arg(params[1]) // token
                        .arg(params[2]) // wallet name
@@ -898,15 +882,14 @@ QVariant DapCommandList::txCondCreate(const QVariant &args)
                        .arg(params[6]) // unit 
                        .arg(params[7]);// srv uid
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::stakeLockHold(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString command = QString("%1 stake_lock hold -net %2 -w %3 -time_staking %4 -token %5 -value %6 -reinvest %7 -fee %8")
-                        .arg(CLI_PATH)
+    QString command = QString("stake_lock hold -net %1 -w %2 -time_staking %3 -token %4 -value %5 -reinvest %6 -fee %7")
                         .arg(params[0]) // net
                         .arg(params[1]) // wallet
                         .arg(params[2]) // time
@@ -915,33 +898,31 @@ QVariant DapCommandList::stakeLockHold(const QVariant &args)
                         .arg(params[5]) // reinvest
                         .arg(params[6]); // fee 
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::stakeLockTake(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString command = QString("%1 stake_lock take -net %2 -w %3 -tx %4 -fee %5")
-                        .arg(CLI_PATH)
+    QString command = QString("stake_lock take -net %1 -w %2 -tx %3 -fee %4")
                         .arg(params[0]) // net
                         .arg(params[1]) // wallet
                         .arg(params[2]) // hash
                         .arg(params[3]); // fee 
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::historyInfoByHash(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString command = QString("%1 tx_history -net %2 -tx %4")
-                        .arg(CLI_PATH)
+    QString command = QString("tx_history -net %1 -tx %2")
                         .arg(params[0]) // net
                         .arg(params[1]); // tx 
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Exchange tokens with specified order within specified net name. Specify how many datoshies to sell with rate specified by order
@@ -950,15 +931,14 @@ QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange purchase -order %2 -net %3 -w %4 -value %5 -fee %6")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_xchange purchase -order %1 -net %2 -w %3 -value %4 -fee %5")
                        .arg(params[0]) // order hash
                        .arg(params[1]) // net
                        .arg(params[2]) // wallet name
                        .arg(params[3]) // coins
                        .arg(params[4]);// fee 
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// Remove order with specified order hash in specified net name
@@ -966,20 +946,18 @@ QVariant DapCommandList::xchangeOrderRemove(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_xchange order remove -net %2 -order %3 -w %4 -fee %5")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_xchange order remove -net %1 -order %2 -w %3 -fee %4")
                        .arg(params[0]) // net
                        .arg(params[1]) // hash
                        .arg(params[2]) // wallet
                        .arg(params[3]); // fee
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 /// List mempool (entries or transaction) for (selected chain network or wallet)
 QVariant DapCommandList::getListMempool(const QString &net, const QString &addr, const QString &chain)
 {
-    auto command = QString("%1 mempool list -net %2")
-                       .arg(CLI_PATH)
+    auto command = QString("mempool list -net %1")
                        .arg(net);
 
     if(!addr.isEmpty())
@@ -987,7 +965,7 @@ QVariant DapCommandList::getListMempool(const QString &net, const QString &addr,
     if(!chain.isEmpty())
         command += QString(" -chain %1").arg(chain);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
@@ -998,12 +976,11 @@ QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
         qWarning() << "Not arguments";
         return {};
     }
-    auto command = QString("%1 mempool check -net %2 -datum %3")
-                       .arg(CLI_PATH)
+    auto command = QString("mempool check -net %1 -datum %2")
                        .arg(params[0])
                        .arg(params[1]);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getWalletAddress(const QString &net, const QString &wallet)
@@ -1016,7 +993,7 @@ QVariant DapCommandList::getWalletAddress(const QString &net, const QString &wal
 QVariant DapCommandList::createVPNOrder(const QVariant &args)
 {
     QStringList params = args.toStringList();
-    auto command = QString("%1 net_srv").arg(CLI_PATH);
+    auto command = QString("net_srv");
     QString tmpParam;
     if(getParamForPairList(params, "network", tmpParam)) command += QString(" -net %1 order create").arg(tmpParam);
     else return QString("The network parameter was not found.");
@@ -1054,40 +1031,39 @@ QVariant DapCommandList::createVPNOrder(const QVariant &args)
 
     if(getParamForPairList(params, "ext", tmpParam)) command += QString(" -ext %1").arg(tmpParam);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::createStakeOrder(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    auto command = QString("%1 srv_stake order create -net %2 -value %3 -cert %4")
-                       .arg(CLI_PATH)
+    auto command = QString("srv_stake order create -net %1 -value %2 -cert %3")
                        .arg(params[0])   // network
                        .arg(params[1])   // value
                        .arg(params[2]);  // cert
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::getListKeysCommand(const QString &net)
 {
-    QString command = QString("%1 srv_stake list keys -net %2").arg(CLI_PATH).arg(net);
+    QString command = QString("srv_stake list keys -net %1").arg(net);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::getListChains()
 {
-    auto command = QString("%1 net list chains").arg(CLI_PATH);
+    auto command = QString("net list chains");
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::votingCreate(const QVariant &args)
 {
     QStringList params = args.toStringList();
-    auto command = QString("%1 voting create ").arg(CLI_PATH);
+    auto command = QString("voting create ");
     QString tmpParam;
     if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
     else return QString("The network parameter was not found.");
@@ -1112,13 +1088,13 @@ QVariant DapCommandList::votingCreate(const QVariant &args)
 
     if(getParamForPairList(params, "voteChangingAllowed", tmpParam)) command += QString(" -vote_changing_allowed ");
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::votingVote(const QVariant &args)
 {
     QStringList params = args.toStringList();
-    auto command = QString("%1 voting vote ").arg(CLI_PATH);
+    auto command = QString("voting vote ");
     QString tmpParam;
     if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
     else return QString("The network parameter was not found.");
@@ -1137,7 +1113,7 @@ QVariant DapCommandList::votingVote(const QVariant &args)
 
     if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::votingList(const QVariant &args)
@@ -1147,9 +1123,9 @@ QVariant DapCommandList::votingList(const QVariant &args)
     {
         return {};
     }
-    auto command = QString("%1 voting list -net %2").arg(CLI_PATH).arg(params[0]);
+    auto command = QString("voting list -net %1").arg(params[0]);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath,command));
 }
 
 QVariant DapCommandList::votingDump(const QVariant &args)
@@ -1159,9 +1135,9 @@ QVariant DapCommandList::votingDump(const QVariant &args)
     {
         return {};
     }
-    auto command = QString("%1 voting dump -net %2 -hash %3").arg(CLI_PATH).arg(params[0]).arg(params[1]);
+    auto command = QString("voting dump -net %1 -hash %2").arg(m_cliPath).arg(params[0]).arg(params[1]);
 
-    return requestToNode(command);
+    return requestToNode(QPair<QString, QString>(m_cliPath, command));
 }
 
 // Convert old 'cli-rpc' cmd to new 'json-rpc'
@@ -1169,7 +1145,7 @@ QString DapCommandList::convertCliToJson(const QString &cmd) {
 
     QStringList cmdStringList = cmd.split(" ");
 
-    QString cmdMethod = cmdStringList[1];
+    QString cmdMethod = cmdStringList[0];
     QString cmdID = "100"; // temp
 
     if(!cmdMethod.isEmpty()) {
@@ -1183,7 +1159,7 @@ QString DapCommandList::convertCliToJson(const QString &cmd) {
 
         // params
         QString jsonParams = cmdMethod;
-        for(int i = 2 ; i < cmdStringList.size() ; i++ ) {
+        for(int i = 1 ; i < cmdStringList.size() ; i++ ) {
             jsonParams.append(";");
             jsonParams.append(cmdStringList[i]);
         }
@@ -1208,11 +1184,11 @@ QVariant DapCommandList::wrapJsonError(const QString& msg)
     return QJsonDocument::fromJson("{\"error\": \"" + msg.toUtf8() + "\"}");
 }
 
-QVariant DapCommandList::requestToNodeJSON(const QString &cmd)
+QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
 {
 
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
-    QString jsonRequest = convertCliToJson(cmd);
+    QString jsonRequest = convertCliToJson(cmd.second);
 
     if(jsonRequest.isEmpty()) return wrapJsonError("command is empty");
 
@@ -1327,24 +1303,26 @@ QVariant DapCommandList::requestToNodeJSON(const QString &cmd)
     return QVariant(jsonDoc);
 }
 
-QVariant DapCommandList::requestToNodeCLI(const QString& cmd)
+QVariant DapCommandList::requestToNodeCLI(QPair<QString, QString> cmd)
 {
     QProcess process;
-    process.start(cmd);
+    process.setProgram(cmd.first);
+    process.setArguments(cmd.second.split(" "));
+    process.start();
     /// TODO: if you need a list of output commands, then uncomment.
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
-    qDebug() << "command:" << cmd;
+    qDebug()<< process.program() << "command:" << process.arguments();
 
-    if(process.waitForFinished(10000)) {
+    if(process.waitForFinished()) {
         auto result = QString::fromLatin1(process.readAll());
         return result;
     } else {
-        qWarning() << QString("Timeout request: %1").arg(cmd);
+        qWarning() << QString("Timeout request: %1").arg(cmd.second);
         return QString();
     }
 }
 
-QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type)
+QVariant DapCommandList::requestToNode(QPair<QString, QString> cmd, Dap::RequestType type)
 {
     return type == Dap::RequestType::CLI ? requestToNodeCLI(cmd) : requestToNodeJSON(cmd);
 }
@@ -1405,7 +1383,7 @@ QString DapCommandList::getError(const QJsonValue &json)
     auto errMsg = errObj["error"].toObject();
     if(!errMsg.contains("message")) return QString();
     return errMsg["message"].toString();
-};
+}
 
 bool DapCommandList::testJsonBlock(bool expression, const QString& message, const QString& commentForLog)
 {

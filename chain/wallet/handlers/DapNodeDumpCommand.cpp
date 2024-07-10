@@ -1,7 +1,7 @@
 #include "DapNodeDumpCommand.h"
 
-DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 

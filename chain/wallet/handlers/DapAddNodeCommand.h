@@ -15,7 +15,7 @@
 class DapAddNodeCommand : public DapAbstractCommand
 {
 public:
-    explicit DapAddNodeCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapAddNodeCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

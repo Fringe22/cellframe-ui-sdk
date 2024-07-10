@@ -158,7 +158,15 @@ void TreeDictionaryBase::recursiveTreeNodeFromJson(TreeNode* node, const QJsonOb
     }
     if(tree.contains("orList"))
     {
+//        QMap<QString, int> mp = intMapFromJson(tree["orList"].toObject());
+
+//        for (auto it = tree["orList"].toObject().begin(); it != tree["orList"].toObject().end(); ++it) {
+//            QString key = it.key();
+//            int val = it.value().toInt();
+//        }
         node->orList.insert(intMapFromJson(tree["orList"].toObject()));
+
+
     }
     if(tree.contains("optionalList"))
     {

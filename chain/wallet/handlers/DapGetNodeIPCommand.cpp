@@ -1,7 +1,7 @@
 #include "DapGetNodeIPCommand.h"
 
-DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 

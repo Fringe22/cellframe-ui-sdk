@@ -9,13 +9,14 @@
 #include <QFile>
 #include <QProcess>
 #include <QTimer>
+#include <QRegularExpression>
 
 #include "DapAbstractCommand.h"
 
 class DapGetServiceLimitsCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

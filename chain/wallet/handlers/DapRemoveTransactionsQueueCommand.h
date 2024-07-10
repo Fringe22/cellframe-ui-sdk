@@ -6,7 +6,7 @@ class DapRemoveTransactionsQueueCommand : public DapAbstractCommand
 {
 public:
 
-    explicit DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
 

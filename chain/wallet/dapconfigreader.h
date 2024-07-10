@@ -2,6 +2,7 @@
 #define DAPCONFIGREADER_H
 
 #include <QString>
+#include <QDir>
 
 #include "dap_config.h"
 
