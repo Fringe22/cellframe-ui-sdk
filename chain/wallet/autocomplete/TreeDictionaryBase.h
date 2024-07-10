@@ -7,6 +7,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <QDebug>
 
 /// The structure of the tree node.
 /// children - Branching is carried out. here are the main parameters.

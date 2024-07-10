@@ -4,7 +4,7 @@
 
 #include <QObject>
 #include <QString>
-
+#include <QDir>
 
 /*
     part common module

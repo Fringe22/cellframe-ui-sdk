@@ -69,7 +69,27 @@ QString DapConfigReader::getConfigPath()
         qWarning() << "Fatal Error: Can't obtain username";
         return QString();
     }
-    return QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/etc").arg(l_username);
+    QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/etc").arg(l_username));
+    QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/etc");
+
+    if(dirNew.exists())
+    {
+        QFileInfo cfg(QString(dirNew.absolutePath() + "/cellframe-node.cfg"));
+        if(cfg.exists())
+            return dirNew.absolutePath();
+        else
+            return "";
+    }
+    else if(dirOld.exists())
+    {
+        QFileInfo cfg(QString(dirOld.absolutePath() + "/cellframe-node.cfg"));
+        if(cfg.exists())
+            return dirOld.absolutePath();
+        else
+            return "";
+    }
+    else
+        return "";
 #elif defined (Q_OS_WIN)
     return QString("%1/cellframe-node/etc").arg(regWGetUsrPath());
 #elif defined Q_OS_ANDROID

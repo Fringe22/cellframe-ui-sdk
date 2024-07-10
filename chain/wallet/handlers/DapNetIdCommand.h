@@ -15,7 +15,7 @@
 class DapNetIdCommand : public DapAbstractCommand
 {
 public:
-    explicit DapNetIdCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapNetIdCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

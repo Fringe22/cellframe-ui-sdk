@@ -4,8 +4,8 @@
 /// @param asServiceName Service name.
 /// @param apSocket Client connection socket with service.
 /// @param parent Parent.
-DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 
 }

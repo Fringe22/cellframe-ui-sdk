@@ -38,6 +38,21 @@ QString CellframeNodeConfig::getDefaultCADir()
         qWarning() << "Fatal Error: Can't obtain username";
         return "";
     }
+
+    QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca").arg(l_username));
+    QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/var/lib/ca");
+
+
+    if(dirNew.exists())
+    {
+        return dirNew.absolutePath();
+    }
+    else
+    {
+        return dirOld.absolutePath();
+    }
+
+
     return QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca").arg(l_username);
 #elif defined (Q_OS_WIN)
     return QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());

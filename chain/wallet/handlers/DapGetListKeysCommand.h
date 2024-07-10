@@ -15,7 +15,7 @@
 class DapGetListKeysCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetListKeysCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetListKeysCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

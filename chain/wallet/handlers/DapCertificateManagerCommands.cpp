@@ -24,7 +24,7 @@
 
 DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asServicename, QObject *parent
                                                              , const QString &asCliPath, const QString &asToolPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath), m_sToolPath(asToolPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath, asToolPath), m_sToolPath(asToolPath)
 {
 
 }

@@ -9,6 +9,9 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QRegularExpression>
+#include <QDateTime>
+#include <QPair>
 
 namespace DapWalletSpace
 {
@@ -137,7 +140,10 @@ namespace Dap {
 class DapCommandList:public QObject
 {
 public:
-    DapCommandList(QObject *parent=nullptr);
+    DapCommandList(QString asCliPath, QString asToolPath, QObject *parent=nullptr);
+
+    QString m_cliPath{""};
+    QString m_toolPath{""};
 
     QVariant getListNetworks();
     QVariant addWallet(const QVariant &args);
@@ -208,9 +214,9 @@ public:
 private:
     QString convertCliToJson(const QString &cmd);
     QVariant wrapJsonError(const QString& msg);
-    QVariant requestToNodeJSON(const QString& cmd);
-    QVariant requestToNodeCLI(const QString& cmd);
-    QVariant requestToNode(const QString& cmd, Dap::RequestType type = Dap::RequestType::CLI);
+    QVariant requestToNodeJSON(QPair<QString, QString> cmd);
+    QVariant requestToNodeCLI(QPair<QString, QString> cmd);
+    QVariant requestToNode(QPair<QString, QString>, Dap::RequestType type = Dap::RequestType::CLI);
 
     void updateConfigParams();
 

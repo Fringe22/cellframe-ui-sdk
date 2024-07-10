@@ -25,7 +25,17 @@ QString DapRemoveWalletCommand::getWalletsDir() {
     {
         qWarning() << "Fatal Error: Can't obtain username";
         return "";
-    } else return QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/wallet/").arg(l_username);
+    }
+    else
+    {
+        QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/wallet/").arg(l_username));
+        QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/var/lib/wallet/");
+
+        if(dirNew.exists())
+            return QString(dirNew.absolutePath() + QDir::separator());
+        else
+            return QString(dirOld.absolutePath() + QDir::separator());
+    }
 #elif defined (Q_OS_WIN)
     return QString("%1\\cellframe-node\\var\\lib\\wallet\\").arg(regWGetUsrPath());
 #elif defined Q_OS_ANDROID
@@ -37,8 +47,8 @@ QString DapRemoveWalletCommand::getWalletsDir() {
 /// @param asServiceName Service name.
 /// @param parent Parent.
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
     WALLETS_PATH = getWalletsDir();
 }

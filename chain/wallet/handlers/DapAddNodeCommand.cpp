@@ -1,7 +1,7 @@
 #include "DapAddNodeCommand.h"
 
-DapAddNodeCommand::DapAddNodeCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapAddNodeCommand::DapAddNodeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 

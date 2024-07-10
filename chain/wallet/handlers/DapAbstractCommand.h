@@ -12,6 +12,7 @@
 #include <QObject>
 #include <QVariant>
 #include <QProcess>
+#include <QRegularExpression>
 
 #include "DapRpcSocket.h"
 #include "DapRpcLocalServer.h"
@@ -32,6 +33,7 @@ protected:
     QObject * m_parent {nullptr};
     /// The path to cli nodes.
     QString m_sCliPath;
+    QString m_sToolPath;
     /// Common result key for json-rpc
     const QString RESULT_KEY = "result";
 
@@ -54,7 +56,7 @@ protected:
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
     /// @param asCliPath The path to cli nodes.
-    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
 
     void addWeb3Result(QJsonObject& result, const QVariant& args);
 signals:
