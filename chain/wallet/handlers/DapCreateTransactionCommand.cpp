@@ -83,10 +83,10 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
         if(cmdList->testJsonBlock(request.result.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
         {
             auto tmpArray = request.result.toArray();
-            if(!cmdList->testJsonBlock(tmpArray.isEmpty() || tmpArray.size() < 2, "the array is empty", "DapCreateTransactionCommand")) error = "result is not an array";
+            if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapCreateTransactionCommand")) error = "result is not an array";
             else
             {
-                auto tmpFObject = tmpArray[1].toObject();
+                auto tmpFObject = tmpArray[0].toObject();
                 if(!cmdList->testJsonBlock(!tmpFObject.contains("hash"), "the error hash block is missing", "DapCreateTransactionCommand")) error = "The output of the node has changed.";
                 else
                 {
