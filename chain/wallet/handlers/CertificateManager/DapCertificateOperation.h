@@ -59,7 +59,8 @@ public:
 
     static QJsonObject getSimpleCertificateInfo(const QFileInfo &info, const DapCertificateType::DirType& dirType);
 
-
+private:
+    static QString requestToNode(const QString &path, const QString& command);
 };
 
 

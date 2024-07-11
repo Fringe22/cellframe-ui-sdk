@@ -1316,10 +1316,9 @@ QVariant DapCommandList::requestToNodeCLI(QPair<QString, QString> cmd)
     if(process.waitForFinished()) {
         auto result = QString::fromLatin1(process.readAll());
         return result;
-    } else {
-        qWarning() << QString("Timeout request: %1").arg(cmd.second);
-        return QString();
     }
+    qWarning() << QString("Timeout request: %1").arg(cmd.second);
+    return QString();
 }
 
 QVariant DapCommandList::requestToNode(QPair<QString, QString> cmd, Dap::RequestType type)
