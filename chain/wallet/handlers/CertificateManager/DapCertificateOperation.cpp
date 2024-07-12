@@ -76,8 +76,9 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
 QJsonObject DapCertificateOperation::createCertificate(const QString &certName, const QString &signatureType, const QVariantMap &metaData
                                                        , QString &status, QString &errorMessage, const QString& s_toolPath)
 {
-    QFileInfo info(CellframeNodeConfig::instance()->getDefaultCADir() + QString("/%1.dcert").arg(certName) );
-
+    QString path = CellframeNodeConfig::instance()->getDefaultCADir() + QString("/%1.dcert").arg(certName);
+    qInfo() << "[DapCertificateOperation][createCertificate] path = " << path;
+    QFileInfo info(path);
 
     if (info.exists()){
         status = DapCertificateCommands::statusFAIL();
