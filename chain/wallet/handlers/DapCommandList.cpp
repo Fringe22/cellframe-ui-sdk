@@ -1253,14 +1253,14 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
     serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
     // connect
     if (::connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't connect";
+        qWarning() << "Winsock can't connect. Error "<< WSAGetLastError();
         closesocket(clientSocket);
         WSACleanup();
         return wrapJsonError("can't connect to winsock");
     }
     // send data
     if (send(clientSocket, httpRequest.toUtf8(), httpRequest.length(), 0) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't send data";
+        qWarning() << "Winsock can't send data. Error "<< WSAGetLastError();
         closesocket(clientSocket);
         WSACleanup();
         return wrapJsonError("can't send data to winsock");
