@@ -86,6 +86,11 @@ namespace Dap
     Coin Coin::operator-(const Coin& other) const
     {
         uint256_t result;
+        if(*this < other)
+        {
+            qDebug() << "[Coin] There is no support for negative numbers, the result is zero.";
+            return uint256_0;
+        }
         SUBTRACT_256_256(m_value, other.m_value, &result);
         return std::move(result);
     }
