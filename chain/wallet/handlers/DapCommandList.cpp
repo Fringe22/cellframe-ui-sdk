@@ -1352,6 +1352,16 @@ void DapCommandList::updateConfigParams()
     DapConfigReader *config = new DapConfigReader();
     m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
     m_socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
+
+    if(m_socketPort == 0)
+    {
+        QString listenAddr = config->getItemString("cli-server","listen-address","");
+        if(listenAddr.contains(":"))
+        {
+            m_socketPath = "";
+            m_socketPort = listenAddr.split(":").last().toUInt();
+        }
+    }
     delete config;
 }
 
