@@ -2,6 +2,7 @@
 #include <QRegExp>
 #include <QRegularExpression>
 #include "dapconfigreader.h"
+#include <cmath>
 
 #ifdef Q_OS_UNIX
 // UNIX-socket
@@ -380,6 +381,22 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
         }
     };
 
+    auto summChainValues = [](const QJsonObject& obj, const QString& key) -> int
+    {
+        int summ = 0;
+        for(QString chain: obj.keys())
+        {
+            QJsonObject subObj = obj[chain].toObject();
+            if(!subObj.contains(key))
+            {
+                qWarning() << QString("There are problems in the output. The parameter with the key '%1' was not found in the response.").arg(key);
+                continue;
+            }
+            summ += subObj[key].toInt();
+        }
+        return summ;
+    };
+
     auto statusObj = resultObj["status"].toObject();
 
     if(checkContains(statusObj, "net"))
@@ -406,9 +423,12 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
     if(checkContains(statusObj, "processed"))
     {
         auto syncObj = statusObj["processed"].toObject();
-        if(checkContains(syncObj, "current")) result.syncDatums = QString::number(syncObj["current"].toInt());
-        if(checkContains(syncObj, "total")) result.totalDatums = QString::number(syncObj["total"].toInt());
-        if(checkContains(syncObj, "percent")) result.syncPercent = syncObj["percent"].toString();
+        int currSumm = summChainValues(syncObj, "current");
+        int totalSumm = summChainValues(syncObj, "total");
+        double percent = totalSumm == 0 ? 0.0 : static_cast<double>(currSumm) / static_cast<double>(totalSumm) * 100;
+        result.syncDatums = QString::number(currSumm);
+        result.totalDatums = QString::number(totalSumm);
+        result.syncPercent = QString::number(static_cast<int>(std::round(percent)));
     }
 
     if(result.targetState.isEmpty() ||
