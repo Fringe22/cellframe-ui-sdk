@@ -1210,7 +1210,7 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
     socket.setServerName(m_socketPath);
     socket.connectToServer();
 
-    if (socket.waitForConnected()) {
+    if (socket.waitForConnected()) {\
         // send request
         socket.write(httpRequest.toUtf8());
         // read reply
@@ -1220,7 +1220,6 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
         } else {
             qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
         }
-
         // close socket
         socket.close();
     } else {
@@ -1268,15 +1267,36 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
     // read data
     char buffer[1024];
     while (true) {
-        ssize_t bytesRead = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
-        if (bytesRead == -1) {
-            qWarning() << "Error while read data from socket";
+        fd_set readfds;
+        FD_ZERO(&readfds);
+        FD_SET(clientSocket, &readfds);
+
+        struct timeval timeout;
+        timeout.tv_sec = 5;
+        timeout.tv_usec = 0;
+
+        int selectResult = select(0, &readfds, NULL, NULL, &timeout);
+
+        if (selectResult == SOCKET_ERROR) {
+            qWarning() << "Error in select function";
             break;
-        } else if (bytesRead == 0) {
+        } else if (selectResult == 0) {
+            qWarning() << "Read operation timed out";
             break;
         } else {
-            buffer[bytesRead] = '\0';
-            answer.append(buffer);
+            if (FD_ISSET(clientSocket, &readfds)) {
+                ssize_t bytesRead = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
+                if (bytesRead == -1) {
+                    qWarning() << "Error while read data from socket";
+                    break;
+                } else if (bytesRead == 0) {
+                    break;
+                } else {
+                    buffer[bytesRead] = '\0';
+                    answer.append(buffer);
+                }
+                if(checkContentLenght(answer)) break;
+            }
         }
     }
     // close socket
@@ -1302,6 +1322,27 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
 
     return QVariant(jsonDoc);
 }
+
+bool DapCommandList::checkContentLenght(QString body)
+{
+    if(body.indexOf("Content-Length: ") < 0 || body.indexOf("\r\n\r\n") < 0)
+    {
+        qDebug() << "Not found Content-Length and content." << body;
+        return true;
+    }
+    QString temp = body.split("Content-Length: ").last();
+    bool ok;
+    uint32_t contentLength = temp.split("\r\n").first().toUInt(&ok);
+    if(!ok)
+    {
+        qDebug() << "Can't parsing content length." << body;
+        return true;
+    }
+    QString content = body.split("\r\n\r\n").last();
+
+    return static_cast<uint32_t>(content.length()) >= contentLength;
+}
+
 
 QVariant DapCommandList::requestToNodeCLI(QPair<QString, QString> cmd)
 {
@@ -1356,6 +1397,10 @@ void DapCommandList::updateConfigParams()
     if(m_socketPort == 0)
     {
         QString listenAddr = config->getItemString("cli-server","listen-address","");
+        if(listenAddr.isEmpty())
+        {
+            m_socketPath = config->getItemString("cli-server","listen-path","");
+        }
         if(listenAddr.contains(":"))
         {
             m_socketPath = "";
