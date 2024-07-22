@@ -389,7 +389,8 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
             QJsonObject subObj = obj[chain].toObject();
             if(!subObj.contains(key))
             {
-                qWarning() << QString("There are problems in the output. The parameter with the key '%1' was not found in the response.").arg(key);
+                //TODO: This is a normal situation. Perhaps as a log it can be useful for the future.
+//                qWarning() << QString("There are problems in the output. The parameter with the key '%1' was not found in the response.").arg(key);
                 continue;
             }
             summ += subObj[key].toInt();
