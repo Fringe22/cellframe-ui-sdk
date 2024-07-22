@@ -389,8 +389,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
             QJsonObject subObj = obj[chain].toObject();
             if(!subObj.contains(key))
             {
-                //TODO: This is a normal situation. Perhaps as a log it can be useful for the future.
-//                qWarning() << QString("There are problems in the output. The parameter with the key '%1' was not found in the response.").arg(key);
+                qWarning() << QString("There are problems in the output. The parameter with the key '%1' was not found in the response.").arg(key);
                 continue;
             }
             summ += subObj[key].toInt();
@@ -425,7 +424,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
     {
         auto syncObj = statusObj["processed"].toObject();
         int currSumm = summChainValues(syncObj, "current");
-        int totalSumm = summChainValues(syncObj, "total");
+        int totalSumm = summChainValues(syncObj, "in network");
         double percent = totalSumm == 0 ? 0.0 : static_cast<double>(currSumm) / static_cast<double>(totalSumm) * 100;
         result.syncDatums = QString::number(currSumm);
         result.totalDatums = QString::number(totalSumm);
