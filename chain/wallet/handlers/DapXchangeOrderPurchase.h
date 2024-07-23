@@ -13,7 +13,7 @@ public:
     static const QString SUCCESS;
     static const QString MESSAGE;
 
-    DapXchangeOrderPurchase(const QString &asServicename, QObject *parent = nullptr);
+    DapXchangeOrderPurchase(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

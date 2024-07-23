@@ -2,7 +2,7 @@
 #include "TransactionQueue/DapTransactionQueueController.h"
 
 DapXchangeOrderPurchaseStack::DapXchangeOrderPurchaseStack(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapXchangeOrderPurchase(asServicename, parent)
+    : DapXchangeOrderPurchase(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
