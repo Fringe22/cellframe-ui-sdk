@@ -16,6 +16,7 @@ DapCommandStackManager::DapCommandStackManager(const DapAbstractCommand *command
                     QString problem = "There are problems with " + m_nameCommand;
                     Q_ASSERT_X(m_commandCallback, "DapCommandStackManager", problem.toStdString().c_str());
                     QStringList withNewParam = paramCommand;
+                    qDebug() << "[Queue] [DapCommandStackManager] Trying to create a transaction. Command: " << nameCommand << ", param list: " << paramCommand;
                     withNewParam.append("self");
                     m_commandCallback(std::move(withNewParam));
                 }
@@ -32,7 +33,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(!controller)
     {
-        qWarning() << "DapTransactionQueueController not initialized";
+        qWarning() << "[Queue] DapTransactionQueueController not initialized";
         QString problem = "There are problems with " + m_nameCommand;
         Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
         return m_parentCallback(args);
@@ -48,7 +49,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         }
         if(listArgument.isEmpty())
         {
-            qWarning() << "No arguments";
+            qWarning() << "[Queue] No arguments";
         }
 
         bool isSelf = listArgument.back() == "self";
@@ -89,12 +90,12 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
 
                 if(isSelf)
                 {
-                    qDebug() << "[DapCreateTransactionCommandStack] A transaction has been created from the queue";
+                    qDebug() << "[Queue] [DapCreateTransactionCommandStack] A transaction has been created from the queue";
                     controller->addTransactionHash(networkName, walletName, hash);
                 }
                 else
                 {
-                    qDebug() << "[DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
+                    qDebug() << "[Queue] [DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
 
                     controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, hash, queueHash);
                     isQueue = true;
@@ -114,7 +115,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         }
         else if(!isSelf)
         {
-            qDebug() << "[DapCreateTransactionCommandStack] Added a transaction to the queue";
+            qDebug() << "[Queue] [DapCreateTransactionCommandStack] Added a transaction to the queue";
             controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, "", queueHash);
             isQueue = true;
         }
