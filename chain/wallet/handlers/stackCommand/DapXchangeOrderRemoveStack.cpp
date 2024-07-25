@@ -2,7 +2,7 @@
 #include "TransactionQueue/DapTransactionQueueController.h"
 
 DapXchangeOrderRemoveStack::DapXchangeOrderRemoveStack(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapXchangeOrderRemove(asServicename, parent)
+    : DapXchangeOrderRemove(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});

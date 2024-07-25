@@ -193,6 +193,10 @@ namespace Dap
 
     bool Coin::isValid(const QString& str) const
     {
+        if(str.size() > 72)
+        {
+            return false;
+        }
         return str.contains(REGULAR_VALID_VALUE);
     }
 

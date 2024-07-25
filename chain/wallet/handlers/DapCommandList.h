@@ -217,7 +217,7 @@ private:
     QVariant requestToNodeJSON(QPair<QString, QString> cmd);
     QVariant requestToNodeCLI(QPair<QString, QString> cmd);
     QVariant requestToNode(QPair<QString, QString>, Dap::RequestType type = Dap::RequestType::CLI);
-
+    bool checkContentLenght(QString body);
     void updateConfigParams();
 
 
