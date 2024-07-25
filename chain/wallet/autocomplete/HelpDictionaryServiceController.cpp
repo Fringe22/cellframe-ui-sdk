@@ -512,9 +512,12 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
         }
         else if(isRectClose)
         {
-            rect.pop();
-            indexesForDel.append({startSq, i-startSq + 1});
-            startSq = -1;
+            if(!rect.isEmpty())
+            {
+                rect.pop();
+                indexesForDel.append({startSq, i-startSq + 1});
+                startSq = -1;
+            }
         }
         else if(!rect.empty())
         {
