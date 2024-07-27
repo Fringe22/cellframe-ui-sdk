@@ -21,8 +21,6 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-
-signals:
 };
 
 #endif // DAPCREATESTAKEORDER_H

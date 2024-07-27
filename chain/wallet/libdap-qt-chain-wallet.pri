@@ -37,6 +37,7 @@ HEADERS += \
     $$PWD/handlers/DapGetServiceLimitsCommand.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
+    $$PWD/handlers/DapMoveWalletCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
     $$PWD/handlers/DapNodeListCommand.h \
     $$PWD/handlers/DapSrvStakeDelegateCommand.h \
@@ -169,6 +170,7 @@ SOURCES += \
     $$PWD/handlers/DapGetServiceLimitsCommand.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
+    $$PWD/handlers/DapMoveWalletCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
     $$PWD/handlers/DapNodeListCommand.cpp \
     $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
