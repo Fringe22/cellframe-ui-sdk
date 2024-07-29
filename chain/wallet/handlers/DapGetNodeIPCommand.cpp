@@ -38,7 +38,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     QString error;
     if(!nodeArray.isEmpty())
     {
-        auto result = cmdList->nodeDumpCommand(net).toString();
+        auto result = cmdList->nodeListCommand(net).toString();
         QMap<QString,QString> dumpInfo;
         QRegularExpression regular(
             R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(\S*)(\s*)(.+)   )", QRegularExpression::MultilineOption);
