@@ -63,7 +63,7 @@ namespace NetworkSpace
         QMap<QString, ValidatorItem> validatorFeeList;
     };
 }
-
+Q_DECLARE_METATYPE(NetworkSpace::FeeInfoStruct);
 namespace LadgerSpace
 {
     struct StatusToken

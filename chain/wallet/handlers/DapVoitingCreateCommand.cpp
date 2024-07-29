@@ -4,6 +4,7 @@ DapVoitingCreateCommand::DapVoitingCreateCommand(const QString &asServicename, Q
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
     m_isNeedListWallets = true;
+    m_isNeedFee = true;
 }
 
 QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
@@ -14,7 +15,7 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
     if(!params.contains("fee"))
     {
         QString fee = "50000000000000000";
-        auto docFee = cmdList ->getFee(params[0]);
+        auto docFee = m_feeInfoConteiner[params[0]];
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 

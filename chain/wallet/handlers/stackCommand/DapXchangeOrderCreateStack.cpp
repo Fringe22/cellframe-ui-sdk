@@ -5,6 +5,7 @@ DapXchangeOrderCreateStack::DapXchangeOrderCreateStack(const QString &asServicen
     : DapXchangeOrderCreate(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
+    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapXchangeOrderCreate::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[3]; });
@@ -18,6 +19,8 @@ DapXchangeOrderCreateStack::DapXchangeOrderCreateStack(const QString &asServicen
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[4];};
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[3];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
+    callbacks.testExpenses          = []() -> bool { return true;};
+    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 

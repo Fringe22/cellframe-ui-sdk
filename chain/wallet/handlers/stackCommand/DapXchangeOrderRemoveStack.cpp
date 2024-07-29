@@ -5,6 +5,7 @@ DapXchangeOrderRemoveStack::DapXchangeOrderRemoveStack(const QString &asServicen
     : DapXchangeOrderRemove(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
+    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapXchangeOrderRemove::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[2]; });
@@ -18,6 +19,8 @@ DapXchangeOrderRemoveStack::DapXchangeOrderRemoveStack(const QString &asServicen
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[5];};
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "from";};
+    callbacks.testExpenses          = []() -> bool { return false;};
+    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
     controller->setParamsCommandCallback(this->getName(), callbacks);
     controller->addCommandWithoutInfoWallet(this->getName());
 }

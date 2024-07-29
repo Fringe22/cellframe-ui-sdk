@@ -205,4 +205,19 @@ namespace Dap
         os << v.toCoinsString() << " " << v.toDatoshiString();
         return os;
     }
+
+    void Coin::fromDatoshi(const QString& datoshi)
+    {
+        if(datoshi.isEmpty())
+        {
+            qWarning() << "[Coin] datoshi is empty";
+            return;
+        }
+        if(!datoshi.contains(REGULAR_VALID_DATOSHI_VALUE))
+        {
+            qWarning() << "[Coin] Value is not valid. datoshi: " << datoshi;
+            return;
+        }
+        m_value = dap_uint256_scan_uninteger(datoshi.toStdString().data());
+    }
 }

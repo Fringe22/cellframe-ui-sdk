@@ -562,7 +562,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     }
     auto& firstItem = m_queue[networkName][walletName].first();
     firstItem.isRequest = false;
-    QString datoshi = "";
+    QString coins = "";
 
     Q_ASSERT_X(m_dataParamsPool.contains(firstItem.nameCommand), "DapTransactionQueueController", "[walletInfoReceived] There is no definition of parameters.");
 
@@ -574,8 +574,39 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     {
         valueTransaction = DapExpConvert::expToFixed(valueTransaction);
     }
+    if(DapExpConvert::isDatoshi(valueTransaction))
+    {
+        valueTransaction = DapExpConvert::datoshiToCoins(valueTransaction);
+    }
+
+    bool isTestExpenses = params.testExpenses();
+    QString valFee = params.feeCallback(firstItem.paramCommand);
+    if(DapExpConvert::isExp(valFee))
+    {
+        valFee = DapExpConvert::expToFixed(valFee);
+    }
+    if(DapExpConvert::isDatoshi(valFee))
+    {
+        valFee = DapExpConvert::datoshiToCoins(valFee);
+    }
+
+    auto& feeConteiner = params.feeInfo();
+    bool isHasFee = false;
+    NetworkSpace::FeeInfoStruct feeInfo;
+    if(feeConteiner.contains(networkName))
+    {
+        feeInfo = feeConteiner[networkName];
+        isHasFee = true;
+    }
+    else
+    {
+        qWarning() << "[Queue] [DapTransactionQueueController] No commissions were found for network " << networkName;
+    }
 
     QJsonArray tokensArray = resultObject["tokens"].toArray();
+    //   tiker    coin
+    QMap<QString, QPair<QString, Dap::Coin>> tokenConteiner;
+
     for(const auto& itemValue: tokensArray)
     {
         QJsonObject item = itemValue.toObject();
@@ -584,43 +615,96 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
             qWarning() << "[Queue] [DapTransactionQueueController] the token name was not found in the input block." << item;
             continue;
         }
-        if(!item.contains("datoshi"))
+        if(!item.contains("coins"))
         {
-            qWarning() << "[Queue] [DapTransactionQueueController] the datoshi block was not found. " << item;
+            qWarning() << "[Queue] [DapTransactionQueueController] the coins block was not found. " << item;
             return;
         }
+        QString coin = item["coins"].toString();
+        tokenConteiner.insert(item["name"].toString(), {coin, Dap::Coin(coin)});
+    }
 
-        if(item["name"].toString() != tokenNameTransaction)
+    Dap::Coin test = QString("0.0");
+
+    auto checkBalance = [&tokenConteiner](const QString& tiker, const QString& valueCoin) ->bool
+    {
+        if(tokenConteiner.contains(tiker))
         {
-            continue;
+            auto& coin = tokenConteiner[tiker].second;
+            Dap::Coin value = valueCoin;
+            if(coin > value)
+            {
+                coin = coin - value;
+                return true;
+            }
+            else
+            {
+                qDebug() << "[Queue] [DapTransactionQueueController] wallet: " << tokenConteiner[tiker].first
+                         << " Transaction value: " << valueCoin;
+                qInfo() << "[Queue] [DapTransactionQueueController] Insufficient funds in the account.";
+            }
+        }
+        else
+        {
+            qInfo() << "[Queue] [DapTransactionQueueController] Token 1 was not found in the wallet, the transaction will be deleted.";
+        }
+        return false;
+    };
+
+    if(isTestExpenses)
+    {
+        qDebug() << "[Queue] [DapTransactionQueueController] Check main value transaction.";
+        if(!checkBalance(tokenNameTransaction, valueTransaction))
+        {
+            clearCurrentTransaction(networkName, walletName);
+            return;
+        }
+    }
+    QString netTicker, netCoin, valTicker, valCoin;
+    if(isHasFee)
+    {
+        netTicker = feeInfo.netTicker;
+        netCoin = feeInfo.netCoins;
+        if(!netTicker.isEmpty() && !feeInfo.netCoins.isEmpty())
+        {
+
+            qDebug() << "[Queue] [DapTransactionQueueController] Check net fee.";
+            if(!checkBalance(netTicker, netCoin))
+            {
+                clearCurrentTransaction(networkName, walletName);
+                return;
+            }
         }
 
-        datoshi = item["datoshi"].toString();
-        break;
+        valTicker = feeInfo.valTicker;
+        if(!feeInfo.validatorFeeList.isEmpty())
+        {
+            auto& valList = feeInfo.validatorFeeList;
+            if(valList.contains("median"))
+            {
+                valCoin = valList["median"].coin;
+            }
+        }
     }
 
-    if(datoshi.isEmpty())
+    if(!valTicker.isEmpty() && !valFee.isEmpty())
     {
-        qInfo() << "[Queue] [DapTransactionQueueController] Required tokens were not found.";
-        qDebug() << "[Queue] [DapTransactionQueueController] Removing a transaction from the queue. network: "
-                 << networkName << ". wallet:" << walletName;
-        clearCurrentTransaction(networkName, walletName);
-        return;
+        qDebug() << "[Queue] [DapTransactionQueueController] Check val fee.";
+        if(!checkBalance(valTicker, valFee))
+        {
+            clearCurrentTransaction(networkName, walletName);
+            return;
+        }
     }
-    Dap::Coin test = QString("0.0");
-    Dap::Coin value = valueTransaction;
-    Dap::Coin valueInWallet = datoshi;
-    Dap::Coin res = valueInWallet - value;
-    if(res < test)
-    {
-        qInfo() << "[Queue] [DapTransactionQueueController] Insufficient funds in the account";
-        clearCurrentTransaction(networkName, walletName);
-    }
-    else
-    {
-        qInfo() << "[Queue] [DapTransactionQueueController] There are enough funds in the account to create a transaction allowed.";
-        emit toCreateTransaction(firstItem.nameCommand, firstItem.paramCommand);
-    }
+
+    qInfo() << QString("[Queue] [DapTransactionQueueController] %1 %2 will be charged.").arg(valueTransaction).arg(tokenNameTransaction);
+    qInfo() << QString("[Queue] [DapTransactionQueueController] The validator's commission is recommended %1 %2 and is specified in the parameters %3 %2.")
+                   .arg(valCoin).arg(valTicker).arg(valFee);
+    qInfo() << QString("[Queue] [DapTransactionQueueController] The network commission is %1 %2.").arg(netCoin).arg(netTicker);
+
+    qInfo() << "[Queue] [DapTransactionQueueController] There are enough funds in the account to create a transaction allowed.";
+    emit toCreateTransaction(firstItem.nameCommand, firstItem.paramCommand);
+
 }
 
 void DapTransactionQueueController::updateInfoTransaction(const QVariant& requestData)
@@ -703,7 +787,8 @@ void DapTransactionQueueController::updateWalletsInfo()
 
 void DapTransactionQueueController::setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks)
 {
-    Q_ASSERT_X(callbacks.walletNameCallback && callbacks.addressCallback && callbacks.feeCallback && callbacks.tokenCallback && callbacks.valueCallback,
+    Q_ASSERT_X(callbacks.walletNameCallback && callbacks.addressCallback && callbacks.feeCallback && callbacks.tokenCallback && callbacks.valueCallback
+               && callbacks.directionCallback && callbacks.testExpenses && callbacks.feeInfo,
                "DapTransactionQueueController", "[setParamsCommandCallback] There is no definition of parameters.");
     m_dataParamsPool.insert(commandName, callbacks);
 }

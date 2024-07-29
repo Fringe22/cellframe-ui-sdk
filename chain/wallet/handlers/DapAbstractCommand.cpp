@@ -181,3 +181,19 @@ void DapAbstractCommand::rcvListWallets(const QVariant &wallets)
     QMap<QString, QString> walletsMap = wallets.value<QMap<QString, QString>>();
     m_listWallets = walletsMap;
 }
+
+void DapAbstractCommand::rcvFee(const QVariant &fee)
+{
+    auto netFee = fee.value<QPair<QString, NetworkSpace::FeeInfoStruct>>();
+    m_feeInfoConteiner[netFee.first] = netFee.second;
+}
+
+void DapAbstractCommand::rcvFeeClear()
+{
+    m_feeInfoConteiner.clear();
+}
+
+const QMap<QString, NetworkSpace::FeeInfoStruct> &DapAbstractCommand::getFee() const
+{
+    return m_feeInfoConteiner;
+}

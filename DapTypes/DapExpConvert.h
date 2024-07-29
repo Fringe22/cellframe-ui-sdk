@@ -11,6 +11,7 @@ public:
     explicit DapExpConvert(QObject *parent = nullptr);
 
     static bool isExp(const QString &str);
+    static bool isDatoshi(const QString &str);
     static QString expToFixed(const QString &src);
     static QString datoshiToCoins(const QString &datoshi);
     static QString coinsToDatoshi(const QString &coins);

@@ -34,6 +34,8 @@ namespace Dap {
         bool operator>(const Coin& other) const;
         bool operator<(const Coin& other) const;
 
+        void fromDatoshi(const QString& datoshi);
+
         QString toCoinsString() const;
         QString toDatoshiString() const;
 
@@ -43,6 +45,7 @@ namespace Dap {
         uint256_t m_value;
 
         const QRegularExpression REGULAR_VALID_VALUE = QRegularExpression(R"((?=.*[0-9])(?:\d+|\d*\.\d+)$)");
+        const QRegularExpression REGULAR_VALID_DATOSHI_VALUE = QRegularExpression(R"(^[1-9][0-9]*$)");
     };
 
     std::ostream& operator<<(std::ostream& os, const Coin& v);
