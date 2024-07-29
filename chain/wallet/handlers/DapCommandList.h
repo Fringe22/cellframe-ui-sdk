@@ -49,14 +49,14 @@ namespace NetworkSpace
 
     struct ValidatorItem
     {
-        QString coin = "";
-        QString datoshi = "";
+        QString coin = "0.0";
+        QString datoshi = "0";
     };
 
     struct FeeInfoStruct
     {
-        QString netCoins = "";
-        QString netDatoshi = "";
+        QString netCoins = "0.0";
+        QString netDatoshi = "0";
         QString netTicker = "";
         QString netAddr = "";
         QString valTicker = "";
