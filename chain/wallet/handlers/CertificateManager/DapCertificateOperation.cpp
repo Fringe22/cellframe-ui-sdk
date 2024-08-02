@@ -173,50 +173,63 @@ QJsonObject DapCertificateOperation::pkeyShow(const QString& certName, QString &
     return QJsonObject({{"fileName", certName } });
 }
 
-QJsonObject DapCertificateOperation::moveCertificate(const QStringList& params, const QString& certPah, QString &status, QString &errorMessage)
+QJsonObject DapCertificateOperation::moveCertificate(const QStringList& params, const QString& certPath, QString &status, QString &errorMessage)
 {
+    QString error;
     auto moveFile = [&](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
     {
-        QFile sourceFile(sourceFilePath);
 
+        auto list = sourceFilePath.split('/');
+        QString destPath = destinationDirPath + "/" + list.back();
+        QFile destFile(destPath);
+        if(destFile.exists())
+        {
+            qDebug() << "[DapCertificateOperation] [moveCertificate] The file already exists.";
+            return true;
+        }
+
+        QFile sourceFile(sourceFilePath);
         if (sourceFile.exists())
         {
             QDir destinationDir(destinationDirPath);
-            auto list = sourceFilePath.split('/');
+
             auto tmp = sourceFile.fileName();
-            if (QFile::copy(sourceFilePath, destinationDirPath + "/" + list.back())) {
-                qDebug() << "Certificate copyed.";
+            if (QFile::copy(sourceFilePath, destPath)) {
+                qDebug() << "[DapCertificateOperation] [moveCertificate]Certificate copyed.";
                 return true;
             } else {
-                qDebug() << "Certificate not copyed.";
+                error = "Certificate not copyed.";
+                qDebug() << "[DapCertificateOperation] [moveCertificate]Certificate not copyed.";
                 return false;
             }
         }
         else
         {
-            qDebug() << "File not found.";
+            error = "File not found.";
+            qDebug() << "[DapCertificateOperation] [moveCertificate]File not found.";
             return false;
         }
         return false;
     };
 
-    if(!params[2].contains(certPah))
+    if(moveFile(params[2], certPath))
     {
-        if(moveFile(params[2], certPah))
-        {
-            status = DapCertificateCommands::statusOK();
-        }
-        else
-        {
-            status = DapCertificateCommands::statusFAIL();
-            errorMessage = tr("The certificate could not be transferred");
-        }
+        status = DapCertificateCommands::statusOK();
     }
     else
     {
         status = DapCertificateCommands::statusFAIL();
-        errorMessage = tr("The certificate could not be transferred");
+
+        if(error.isEmpty())
+        {
+            errorMessage = "The certificate could not be transferred";
+        }
+        else
+        {
+            errorMessage = error;
+        }
     }
+
     return QJsonObject({{"fileName", params[1] } });
 }
 

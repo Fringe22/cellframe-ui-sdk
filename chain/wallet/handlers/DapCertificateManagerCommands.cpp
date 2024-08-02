@@ -78,12 +78,21 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             }
             break;
         case DapCertificateCommands::MoveCertificate:
-            {
-                result = DapCertificateOperation::moveCertificate(params, PRIV_CERT_PATH, status, errorMessage);
-            }
+            result = DapCertificateOperation::moveCertificate(params, PRIV_CERT_PATH, status, errorMessage);
             break;
         case DapCertificateCommands::DumpCertifiacate:
-            result = DapCertificateOperation::dumpCertificateFile(params[1], params[2], status, errorMessage);   //this cliPath to tools_path
+        {
+            QString path;
+            if(params.size() == 3)
+            {
+                path = params[2];
+            }
+            else
+            {
+                path = PRIV_CERT_PATH + "/" + params[1] + ".dcert";
+            }
+            result = DapCertificateOperation::dumpCertificateFile(params[1], path, status, errorMessage);   //this cliPath to tools_path
+        }
             break;
         case DapCertificateCommands::ImportCertificate:
             //TODO
