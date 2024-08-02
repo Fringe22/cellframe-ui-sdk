@@ -15,7 +15,7 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
     if(!params.contains("fee"))
     {
         QString fee = "50000000000000000";
-        auto docFee = m_feeInfoConteiner[params[0]];
+        auto docFee = m_feeInfoConteiner[getParamsByKey("net", params)];
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 

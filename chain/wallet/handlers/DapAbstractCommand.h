@@ -120,7 +120,7 @@ protected:
     QStringList& getListNetworks() {return m_listNetworks;}
     QMap<QString,QString>& getListWallets() {return m_listWallets;}
     const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
-
+    QString getParamsByKey(const QString& key, const  QStringList& params);
 protected:
     /// Parent.
     QObject * m_parent {nullptr};
