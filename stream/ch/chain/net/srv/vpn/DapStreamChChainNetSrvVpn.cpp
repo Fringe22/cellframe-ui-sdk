@@ -258,13 +258,29 @@ void ChChainNetSrvVpn::packetOut(Dap::Stream::Packet *pkt)
 }
 
 void ChChainNetSrvVpn::getAlive() {
-    Dap::Stream::Packet* pkt = reinterpret_cast<Dap::Stream::Packet*>(::calloc(1, sizeof(pkt->header)));
+    auto* pkt = reinterpret_cast<Dap::Stream::Packet*>(::calloc(1, sizeof(Dap::Stream::Packet)));
+    if (!pkt) {
+        qWarning() << "Failed to allocate memory for packet";
+        return;
+    }
+
     pkt->header.op_code = STREAM_SF_PACKET_OP_CODE_RAW_SEND;
-    DapChannelPacketHdr* hdr= reinterpret_cast<DapChannelPacketHdr*>(::calloc(1, sizeof(DapChannelPacketHdr)));
-    hdr->id='S';
-    hdr->type=CH_KEEPALIVE_PKT;
-    hdr->size=sizeof(pkt->header);
-    emit pktChOut(hdr,pkt);
+    // qDebug() << "Packet header initialized with op_code:" << pkt->header.op_code;
+
+    auto* hdr = reinterpret_cast<DapChannelPacketHdr*>(::calloc(1, sizeof(DapChannelPacketHdr)));
+    if (!hdr) {
+        qWarning() << "Failed to allocate memory for channel packet header";
+        ::free(pkt);
+        return;
+    }
+
+    hdr->id = 'S';
+    hdr->type = CH_KEEPALIVE_PKT;
+    hdr->size = sizeof(pkt->header);
+    // qDebug() << "Channel packet header initialized with id:" << hdr->id << "type:" << hdr->type << "size:" << hdr->size;
+
+    emit pktChOut(hdr, pkt);
+    // qDebug() << "Emitting packet and header via signal";
 }
 
 /**
