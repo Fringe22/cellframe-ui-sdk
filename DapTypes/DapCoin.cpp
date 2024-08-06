@@ -144,6 +144,11 @@ namespace Dap
 #ifdef IS_DEBUG_COIN
         qDebug() << "[Coin] the division operation: " << this->toCoinsString() << " / " << other.toCoinsString();
 #endif
+        if(other == uint256_0)
+        {
+            qDebug() << "[Coin] An attempt to divide by zero.";
+            return uint256_0;
+        }
         uint256_t result;
         DIV_256_COIN(m_value, other.m_value, &result);
         return std::move(result);
@@ -172,11 +177,11 @@ namespace Dap
 
     Coin Coin::operator/(const int int_val) const
     {
-#ifdef IS_DEBUG_COINckj;tybz
+#ifdef IS_DEBUG_COIN
         qDebug() << "[Coin] the division (int) operation: " << this->toCoinsString() << " / " << int_val;
 #endif
         uint256_t result;
-        if(int_val < 0)
+        if(int_val <= 0)
         {
             qDebug() << "Value is not valid: " << int_val;
             result = uint256_0;
