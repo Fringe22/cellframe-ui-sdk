@@ -8,6 +8,7 @@
 DapTransactionListCommand::DapTransactionListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapGetAllWalletHistoryCommandBase(asServicename, parent, asCliPath)
 {
+    m_isNeedFee = true;
 }
 
 /// Send a response to the client.
@@ -27,7 +28,7 @@ QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
     auto addr = params[1].toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
+    auto netInfo = parseNetCommissionInfo(m_feeInfoConteiner[net]);
 
     QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory);
 

@@ -11,7 +11,7 @@
 #include <QDataStream>
 #include <QJsonDocument>
 #include "../handlers/CommandType.h"
-//#include "../handlers/DapCommandList.h"
+#include "../handlers/DapCommandList.h"
 
 class DapTransactionQueueController: public QObject
 {
@@ -36,6 +36,8 @@ class DapTransactionQueueController: public QObject
     static DapTransactionQueueController* s_instance;
 public:
     using InfoCallback = std::function<QString(const QStringList&)>;
+    using TestExpensesCallback = std::function<bool()>;
+    using FeeInfoCallback = std::function<const QMap<QString, NetworkSpace::FeeInfoStruct>()>;
 
                         //   network       walletName     command and etc.
     using QueueStack = QMap<QString, QMap<QString, QVector<DataTransaction>>>;
@@ -48,6 +50,8 @@ public:
         InfoCallback valueCallback = nullptr;
         InfoCallback feeCallback = nullptr;
         InfoCallback directionCallback = nullptr;
+        TestExpensesCallback testExpenses = nullptr;
+        FeeInfoCallback feeInfo = nullptr;
     };
     static DapTransactionQueueController* getTransactionController();
     static void deleteTransactionController();

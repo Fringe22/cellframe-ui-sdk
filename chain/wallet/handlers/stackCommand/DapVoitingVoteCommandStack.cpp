@@ -5,6 +5,7 @@ DapVoitingVoteCommandStack::DapVoitingVoteCommandStack(const QString &asServicen
     : DapVoitingVoteCommand(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
+    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapVoitingVoteCommand::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString {
@@ -36,6 +37,8 @@ DapVoitingVoteCommandStack::DapVoitingVoteCommandStack(const QString &asServicen
         return result;
     };
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
+    callbacks.testExpenses          = []() -> bool { return false;};
+    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 
@@ -47,7 +50,7 @@ QVariant DapVoitingVoteCommandStack::respondToClient(const QVariant &args)
         if(!params.contains("fee"))
         {
             QString fee = "50000000000000000";
-            auto docFee = cmdList ->getFee(params[0]);
+            auto docFee = m_feeInfoConteiner[getParamsByKey("net", params)];
             if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
                 fee = docFee.validatorFeeList["median"].datoshi;
 

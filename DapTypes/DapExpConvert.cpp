@@ -2,6 +2,7 @@
 #include <QRegularExpression>
 #include <QString>
 #include <QRegExp>
+#include "../DapTypes/DapCoin.h"
 
 DapExpConvert::DapExpConvert(QObject *parent) : QObject(parent)
 {
@@ -35,6 +36,12 @@ bool DapExpConvert::isExp(const QString& str)
         if(!containsOnlyDigits(mantissa.remove('.'))) return false;
     }
     return true;
+}
+
+bool DapExpConvert::isDatoshi(const QString &str)
+{
+    const QRegularExpression regular = QRegularExpression(R"(^[1-9][0-9]*$)");
+    return str.contains(regular);
 }
 
 QString DapExpConvert::expToFixed(const QString& src)
@@ -102,30 +109,9 @@ QString DapExpConvert::expToFixed(const QString& src)
 
 QString DapExpConvert::datoshiToCoins(const QString& datoshi)
 {
-    const int exponent = 18;
-
-    QString src = DapExpConvert::expToFixed(datoshi);
-
-    QStringList dotSplit = src.split('.');
-    int dotLeftCount = dotSplit.count() == 2 ? dotSplit[0].length() : src.length();
-
-    QString result = src.remove('.');
-    if(dotLeftCount > exponent)
-    {
-        result.insert(dotLeftCount - exponent, '.');
-    }
-    else
-    {
-        for(int i = 0; i < exponent - dotLeftCount; i++) result.insert(0, '0');
-        result.insert(0, "0.");
-    }
-
-    result = removeNulls(result);
-    result = setLimitSymbols(result, 18);
-
-    //qDebug() << "datoshiToCoins(" << exponent << ") Source:" << datoshi << "  Result:" << result;
-
-    return result;
+    Dap::Coin result;
+    result.fromDatoshi(datoshi);
+    return result.toCoinsString();
 }
 
 QString DapExpConvert::coinsToDatoshi(const QString& coins)

@@ -20,6 +20,8 @@ DapCreateTransactionCommandStack::DapCreateTransactionCommandStack(const QString
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[4];};
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[1];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
+    callbacks.testExpenses          = []() -> bool { return true;};
+    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 
@@ -29,7 +31,7 @@ QVariant DapCreateTransactionCommandStack::respondToClient(const QVariant &args)
     if(!params.contains("self") && params.contains(WEB3_KEY))
     {
         QString fee = "50000000000000000";
-        auto docFee = cmdList ->getFee(params[0]);
+        auto docFee = m_feeInfoConteiner[params[0]];
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 

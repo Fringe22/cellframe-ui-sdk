@@ -170,6 +170,21 @@ void DapAbstractCommand::addWeb3Result(QJsonObject& result, const QVariant &args
     result.insert(WEB3_KEY, list[index + 1]);
 }
 
+QString DapAbstractCommand::getParamsByKey(const QString& key, const  QStringList& params)
+{
+    if(!params.contains(key))
+    {
+        return QString();
+    }
+    int index = params.indexOf(key);
+    int size = params.size();
+    if(index + 1 >=  size)
+    {
+        qWarning() << "[DapAbstractCommand] There are not enough parameters";
+        return QString();
+    }
+    return params[index + 1];
+}
 
 void DapAbstractCommand::rcvListNetworks(const QVariant &netlist)
 {
@@ -180,4 +195,20 @@ void DapAbstractCommand::rcvListWallets(const QVariant &wallets)
 {
     QMap<QString, QString> walletsMap = wallets.value<QMap<QString, QString>>();
     m_listWallets = walletsMap;
+}
+
+void DapAbstractCommand::rcvFee(const QVariant &fee)
+{
+    auto netFee = fee.value<QPair<QString, NetworkSpace::FeeInfoStruct>>();
+    m_feeInfoConteiner[netFee.first] = netFee.second;
+}
+
+void DapAbstractCommand::rcvFeeClear()
+{
+    m_feeInfoConteiner.clear();
+}
+
+const QMap<QString, NetworkSpace::FeeInfoStruct> &DapAbstractCommand::getFee() const
+{
+    return m_feeInfoConteiner;
 }

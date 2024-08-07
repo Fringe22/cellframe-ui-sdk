@@ -27,30 +27,8 @@ class DapAbstractCommand : public DapCommand
 public:
     bool isNeedListNetworks() {return m_isNeedListNetworks;}
     bool isNeedListWallets() {return m_isNeedListWallets;}
-
+    bool isNeedFee() {return m_isNeedFee;}
 protected:
-    /// Parent.
-    QObject * m_parent {nullptr};
-    /// The path to cli nodes.
-    QString m_sCliPath;
-    QString m_sToolPath;
-    /// Common result key for json-rpc
-    const QString RESULT_KEY = "result";
-
-    const QString WEB3_KEY = "web3";
-
-    const QString ERROR_KEY = "error";
-    const QString WALLET_NON_ACTIVE_KEY = "non-Active";
-
-    /// Ptr to commandList class
-    DapCommandList* cmdList;
-
-    QStringList& getListNetworks() {return m_listNetworks;}
-    QMap<QString,QString>& getListWallets() {return m_listWallets;}
-
-    bool m_isNeedListNetworks = false;
-    bool m_isNeedListWallets = false;
-
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
@@ -134,13 +112,39 @@ public slots:
     /// Reply new wallets and networks lists from DapRegularRequestsController
     virtual void rcvListNetworks(const QVariant &netlist);
     virtual void rcvListWallets(const QVariant &wallets);
+    virtual void rcvFee(const QVariant &fee);
+    virtual void rcvFeeClear();
 
     QString requestToNode(QString cmd);
+protected:
+    QStringList& getListNetworks() {return m_listNetworks;}
+    QMap<QString,QString>& getListWallets() {return m_listWallets;}
+    const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
+    QString getParamsByKey(const QString& key, const  QStringList& params);
+protected:
+    /// Parent.
+    QObject * m_parent {nullptr};
+    /// The path to cli nodes.
+    QString m_sCliPath;
+    QString m_sToolPath;
+    /// Common result key for json-rpc
+    const QString RESULT_KEY = "result";
 
-private:
+    const QString WEB3_KEY = "web3";
+
+    const QString ERROR_KEY = "error";
+    const QString WALLET_NON_ACTIVE_KEY = "non-Active";
+
+    /// Ptr to commandList class
+    DapCommandList* cmdList;
+
+    bool m_isNeedListNetworks = false;
+    bool m_isNeedListWallets = false;
+    bool m_isNeedFee = false;
+
     QStringList m_listNetworks;
     QMap<QString,QString> m_listWallets;
-
+    QMap<QString, NetworkSpace::FeeInfoStruct> m_feeInfoConteiner;
 };
 
 #endif // DAPABSTRACTCOMMAND_H
