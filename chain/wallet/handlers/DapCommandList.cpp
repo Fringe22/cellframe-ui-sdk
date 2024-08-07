@@ -902,7 +902,7 @@ QVariant DapCommandList::txCondCreate(const QVariant &args)
                        .arg(params[6]) // unit 
                        .arg(params[7]);// srv uid
 
-    return requestToNode(QPair<QString, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString, QString>(m_cliPath,command),Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::stakeLockHold(const QVariant &args)

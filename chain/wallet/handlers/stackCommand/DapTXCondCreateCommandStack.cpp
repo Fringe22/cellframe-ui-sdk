@@ -5,6 +5,7 @@ DapTXCondCreateCommandStack::DapTXCondCreateCommandStack(const QString &asServic
     : DapTXCondCreateCommand(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
+    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapTXCondCreateCommand::respondToClient(args); });
     m_commandManager->setWeb3UpdateCalback([&](QJsonObject& result, const QVariant& args){ addWeb3Result(result, args); });
@@ -20,6 +21,8 @@ DapTXCondCreateCommandStack::DapTXCondCreateCommandStack(const QString &asServic
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[4];};
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
+    callbacks.testExpenses          = []() -> bool { return false;};
+    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
     controller->setParamsCommandCallback(this->getName(), callbacks);
     controller->addCommandWithoutInfoWallet(this->getName());
 }
@@ -30,7 +33,7 @@ QVariant DapTXCondCreateCommandStack::respondToClient(const QVariant &args)
     if(!params.contains("self"))
     {
         QString fee = "50000000000000000";
-        auto docFee = cmdList ->getFee(params[0]);
+        auto docFee = m_feeInfoConteiner[params[0]];
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 

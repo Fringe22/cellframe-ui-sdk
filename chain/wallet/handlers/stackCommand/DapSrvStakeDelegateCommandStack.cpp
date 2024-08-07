@@ -5,6 +5,7 @@ DapSrvStakeDelegateCommandStack::DapSrvStakeDelegateCommandStack(const QString &
     : DapSrvStakeDelegateCommand(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
+    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapSrvStakeDelegateCommand::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[2]; });
@@ -20,6 +21,8 @@ DapSrvStakeDelegateCommandStack::DapSrvStakeDelegateCommandStack(const QString &
     callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[3];};
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
+    callbacks.testExpenses          = []() -> bool { return true;};
+    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 

@@ -22,7 +22,7 @@ const QString DapCreateTransactionCommand::TOKEN = "token";
 DapCreateTransactionCommand::DapCreateTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
+    m_isNeedFee = true;
 }
 
 /// Send a response to the client.

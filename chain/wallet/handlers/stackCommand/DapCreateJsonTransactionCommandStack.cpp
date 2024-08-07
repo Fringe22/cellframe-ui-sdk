@@ -6,6 +6,7 @@ DapCreateJsonTransactionCommandStack::DapCreateJsonTransactionCommandStack(const
     : DapCreateJsonTransactionCommand(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
+    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapCreateJsonTransactionCommand::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return getData(list, DataType::WALLET_NAME); });
@@ -20,6 +21,8 @@ DapCreateJsonTransactionCommandStack::DapCreateJsonTransactionCommandStack(const
     callbacks.valueCallback         = [&](const QStringList &list) -> QString { return getData(list, DataType::VALUE);};
     callbacks.walletNameCallback    = [&](const QStringList &list) -> QString { return getData(list, DataType::WALLET_NAME);};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
+    callbacks.testExpenses          = []() -> bool { return false;};
+    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
     controller->setParamsCommandCallback(this->getName(), callbacks);
     controller->addCommandWithoutInfoWallet(this->getName());
 }
@@ -68,7 +71,7 @@ QString DapCreateJsonTransactionCommandStack::getData(const QStringList& list, D
     auto getItem = [&](DataType type) ->QString
     {
         QJsonArray items = dataObject["items"].toArray();
-        auto feeInfo = cmdList->getFee(dataObject["net"].toString());
+        auto feeInfo = m_feeInfoConteiner[dataObject["net"].toString()];
         for(const auto& value: items)
         {
             QJsonObject item = value.toObject();

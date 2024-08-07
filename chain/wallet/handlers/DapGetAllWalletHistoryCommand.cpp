@@ -10,6 +10,7 @@ DapGetAllWalletHistoryCommand::DapGetAllWalletHistoryCommand(const QString &asSe
 {
     m_isNeedListNetworks = true;
     m_isNeedListWallets = true;
+    m_isNeedFee = true;
 }
 
 /// Send a response to the client.
@@ -45,7 +46,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
                 QString net = itemObject[NETWORK_KEY].toString();
                 if(!comissions.contains(net))
                 {
-                    comissions.insert(net,parseNetCommissionInfo(cmdList->getFee(net)));
+                    comissions.insert(net,parseNetCommissionInfo(m_feeInfoConteiner[net]));
                 }
                 itemObject.insert(FEE_NET_KEY, comissions[net].value);
                 itemObject.insert(FEE_TOKEN_KEY, comissions[net].tokenName);
@@ -60,7 +61,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         QString walletAddr = "";
         if (!walletName.isEmpty())
         {
-            auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
+            auto netInfo = parseNetCommissionInfo(m_feeInfoConteiner[net]);
 
             QString historyResult = getHistory(net, walletName, walletAddr, netInfo,  hashSet, txHistory);
             if(!historyResult.isEmpty())

@@ -13,6 +13,7 @@ DapGetWalletsInfoCommand::DapGetWalletsInfoCommand(const QString &asServicename,
 {
     m_isNeedListNetworks = true;
     m_isNeedListWallets = true;
+    m_isNeedFee = true;
 }
 
 /// Send a response to the client.
@@ -140,7 +141,7 @@ void DapGetWalletsInfoCommand::queueDataUpdate(const QVariant &data)
 bool DapGetWalletsInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
                                                    QString& availableDatoshi, QString& availableCoins)
 {
-    auto feeInfo = cmdList->getFee(networkName);
+    auto feeInfo = m_feeInfoConteiner[networkName];
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
 
     bool isHasDatoshi = false;

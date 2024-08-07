@@ -11,29 +11,55 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QVariant v_result = cmdList->txCondCreate(args);
+    auto request = cmdList->getJsonResult(cmdList->txCondCreate(args), "condTransaction");
 
-    // if string
-    QString result = v_result.toString();
-
-    if(result.contains("created succefully"))
+    auto createDocArray = [&]() -> QVariant
     {
-        resultObj.insert(SUCCESS,QJsonValue(true));
-        resultObj.insert(MESSAGE,QJsonValue(result));
+        QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+        resultObj.insert(MESSAGE,QJsonValue(request.error.toString().trimmed()));
+        return resultDoc.toJson();
+    };
 
-        QRegularExpressionMatch match = REGULAR_HASH.match(result);
-        if(match.hasMatch())
-        {
-            resultObj.insert(HASH, QJsonValue(match.captured(1)));
-        }
-    }
-    else
+    if(!request.error.isNull())
     {
         resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(result));
+        resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
+        return createDocArray();
     }
+    else
+        if(!request.result.isNull())
+    {
+        auto arrayObject = request.result.toArray();
+        if(arrayObject.isEmpty())
+        {
+            resultObj.insert(SUCCESS,QJsonValue(false));
+            resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
+            return createDocArray();
+        }
 
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
-    return resultDoc.toJson();
+        auto firstValue = arrayObject[0].toObject();
+        if(!firstValue.contains("create_tx_cond"))
+        {
+            resultObj.insert(SUCCESS,QJsonValue(false));
+            resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
+            return createDocArray();
+        }
+
+        bool isCond = firstValue["create_tx_cond"].toBool();
+        if(isCond)
+        {
+            resultObj.insert(SUCCESS,QJsonValue(true));
+            resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
+            resultObj.insert(HASH, QJsonValue(firstValue["hash"].toString()));
+        }
+        else
+        {
+            resultObj.insert(SUCCESS,QJsonValue(false));
+            resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
+        }
+        return createDocArray();
+    }
+    resultObj.insert(SUCCESS,QJsonValue(false));
+    return createDocArray();
 }
 
