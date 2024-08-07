@@ -40,7 +40,7 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     {
         auto result = cmdList->votingVote(params).toString();
 
-        if(result.contains("placed"))
+        if(result.contains("successfully"))
         {
             transactionObj.insert(SUCCESS,QJsonValue(true));
             transactionObj.insert(MESSAGE,QJsonValue(result));

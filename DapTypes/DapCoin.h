@@ -5,6 +5,8 @@
 #include <QString>
 #include <QRegularExpression>
 
+//#define IS_DEBUG_COIN
+
 namespace Dap {
     class Coin
     {

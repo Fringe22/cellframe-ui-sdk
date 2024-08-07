@@ -27,24 +27,32 @@ QVariant DapMoveWalletCommand::respondToClient(const QVariant &args)
 
     auto moveFile = [&](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
     {
+        auto list = sourceFilePath.split('/');
+        QString destPath = destinationDirPath + "/" + list.back();
+        QFile destFile(destPath);
+        if(destFile.exists())
+        {
+            qDebug() << "[DapMoveWalletCommand] The file already exists.";
+            return true;
+        }
+
         QFile sourceFile(sourceFilePath);
 
         if (sourceFile.exists())
         {
             QDir destinationDir(destinationDirPath);
-            auto list = sourceFilePath.split('/');
-            auto tmp = sourceFile.fileName();
+
             if (QFile::copy(sourceFilePath, destinationDirPath + "/" + list.back())) {
-                qDebug() << "Wallet copyed.";
+                qDebug() << "[DapMoveWalletCommand] Wallet copyed.";
                 return true;
             } else {
-                qDebug() << "Wallet not copyed.";
+                qDebug() << "[DapMoveWalletCommand] Wallet not copyed.";
                 return false;
             }
         }
         else
         {
-            qDebug() << "File not found.";
+            qDebug() << "[DapMoveWalletCommand] File not found.";
             return false;
         }
         return false;
