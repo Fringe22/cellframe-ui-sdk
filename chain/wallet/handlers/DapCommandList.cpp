@@ -4,6 +4,8 @@
 #include "dapconfigreader.h"
 #include <cmath>
 
+#include "NodePathManager.h"
+
 #ifdef Q_OS_UNIX
 // UNIX-socket
 #include <QLocalSocket>
@@ -1411,6 +1413,7 @@ void DapCommandList::updateConfigParams()
 {
     qDebug() << "[updateConfigParams] An attempt to get data from the config.";
     DapConfigReader *config = new DapConfigReader();
+
     m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
     m_socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
 
@@ -1419,7 +1422,10 @@ void DapCommandList::updateConfigParams()
         QString listenAddr = config->getItemString("cli-server","listen-address","");
         if(listenAddr.isEmpty())
         {
+            QString nodePath    = NodePathManager::getInstance().getNodeConfigPath();
             m_socketPath = config->getItemString("cli-server","listen-path","");
+            m_socketPath.remove("..");
+            m_socketPath = nodePath + m_socketPath;
         }
         if(listenAddr.contains(":"))
         {
