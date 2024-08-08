@@ -72,7 +72,7 @@ namespace LadgerSpace
         QString signType = "";
         QString bytes = "";
         QMap<QString, QString*> respontStruct = {{"hash", &hash}
-                                                  ,{"sign_type", &signType}
+                                                  ,{"pkey_type", &signType}
                                                   ,{"bytes", &bytes}};
     };
 
