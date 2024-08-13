@@ -178,6 +178,10 @@ void DapDictionaryCommand::updateTokens()
     QMap<QPair<QString, QString>, QStringList> result;
     for(const QString& wallet: qAsConst(m_wallets))
     {
+        if(!m_listWallets.contains(wallet) || (m_listWallets.contains(wallet) && m_listWallets[wallet] == "non-Active"))
+        {
+            continue;
+        }
         for(const QString& net: qAsConst(m_networks))
         {
             auto resultRequest = cmdList->getWalletInfo(net,wallet);
@@ -280,6 +284,7 @@ void DapDictionaryCommand::rcvListNetworks(const QVariant &netlist)
 
 void DapDictionaryCommand::rcvListWallets(const QVariant &wallets)
 {
+    DapAbstractCommand::rcvListWallets(wallets);
     QMap<QString, QString> walletsMap = wallets.value<QMap<QString, QString>>();
     m_wallets = walletsMap.keys();
     if(!m_walletsReceived) m_walletsReceived = true;

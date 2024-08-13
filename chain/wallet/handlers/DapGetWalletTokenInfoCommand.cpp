@@ -23,6 +23,13 @@ QVariant DapGetWalletTokenInfoCommand::respondToClient(const QVariant &args)
     QString walletName = params[0];
     QString net = params[1];
 
+    if(!m_listWallets.contains(walletName) || (m_listWallets.contains(walletName) && m_listWallets[walletName] == "non-Active"))
+    {
+        qDebug() << "[DapGetWalletTokenInfoCommand] The wallet is not active. wallet: " << walletName;
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+        return resultDoc.toJson();
+    }
+
     QStringList token;
     if(!(net.isEmpty() || net.isNull()
          || walletName.isEmpty() || walletName.isNull()))
