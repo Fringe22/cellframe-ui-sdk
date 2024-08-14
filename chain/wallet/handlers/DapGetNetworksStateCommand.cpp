@@ -58,13 +58,13 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         if(!errorMsg.isEmpty())
             qWarning() << "Error. There are problems in the output." << errorMsg;
 
-        netOjb.insert("name", result.network);
+        netOjb.insert("name", result.network.isEmpty() ? net : result.network);
         netOjb.insert("networkState", result.currantState);
         netOjb.insert("targetState", result.targetState);
         netOjb.insert("nodeAddress", result.currentAddress);
         netOjb.insert("errorMessage", errorMsg);
         netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
-        netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.totalLinks);
+        netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.activeLinks);
         netOjb.insert("syncPercent", result.syncPercent);
         netOjb.insert("displayNetworkState", convertState(result.currantState));
         netOjb.insert("displayTargetState", convertState(result.targetState));
