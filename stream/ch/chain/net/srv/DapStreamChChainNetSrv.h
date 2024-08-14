@@ -28,7 +28,6 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include "dap_chain_datum_tx_receipt.h"
 #include "DapChBase.h"
 #include "DapCrypto.h"
-//#include "dap_chain_net.h"
 
 
 
@@ -78,7 +77,7 @@ namespace Dap {
                 }
                 operator dap_chain_net_srv_uid_t& (){ return  m_value; }
 
-                QString toString(){ return QString().sprintf("0x%016llx",m_value.uint64); }
+                QString toString(){ return QString("%1%2").arg("0x", QString::number(m_value.uint64, 16)); }
 
                 dap_chain_net_srv_uid_t& operator=(const Uid& a_netSrvUid) {
                     m_value.uint64 = a_netSrvUid.m_value.uint64;
