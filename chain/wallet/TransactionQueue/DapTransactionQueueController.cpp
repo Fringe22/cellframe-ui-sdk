@@ -800,6 +800,7 @@ void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& c
 
 QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const QVariant &args)
 {
+    qDebug() << "[Queue] [DapTransactionQueueController] try remove transaction.";
     auto params = args.toStringList();
     QString error = "";
     auto getParams = [](const QStringList& list, const QString& paramName, QString& param) ->bool
@@ -822,10 +823,17 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
         return false;
     };
 
+    auto setError = [&](const QString& message)
+    {
+        qDebug() << "[Queue] [DapTransactionQueueController] " << message;
+        error = message;
+    };
+
     QString typeRemove, addParam;
     if(!getParams(params, "typeRemove", typeRemove) || typeRemove.isEmpty())
     {
-        error = "The deletion scheme is not specified.";
+        setError("The deletion scheme is not specified.");
+
     }
 
     getParams(params, "addParam", addParam);
@@ -846,8 +854,8 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
 
             if(network.isEmpty() || wallet.isEmpty())
             {
-                if(network.isEmpty()) error = "The network parameter is not specified.";
-                if(wallet.isEmpty()) error = "The wallet parameter is not specified.";
+                if(network.isEmpty()) setError("The network parameter is not specified.");
+                if(wallet.isEmpty()) setError("The wallet parameter is not specified.");
             }
             else
             {
@@ -864,7 +872,7 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
                             {
                                 if(i == size - 1)
                                 {
-                                    error = "The transaction with id " + idQueue + " was not found.";
+                                    setError("The transaction with id " + idQueue + " was not found.");
                                 }
                                 continue;
                             }
@@ -889,23 +897,27 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
                             }
                             saveToFile();
                             tryUpdateInfo();
+                            if(i == 0 && !walletQueue.isEmpty())
+                            {
+                                createTransaction(network, wallet);
+                            }
                             break;
                         }
                     }
                     else
                     {
-                        error = "No queue found for wallet " + wallet;
+                        setError("No queue found for wallet " + wallet);
                     }
                 }
                 else
                 {
-                    error = "No queue found for network " + network;
+                    setError("No queue found for network " + network);
                 }
             }
         }
         else
         {
-            error = "The queue id is not specified.";
+            setError("The queue id is not specified.");
         }
     }
     else if(typeRemove == "all")
@@ -917,8 +929,8 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
 
         if(network.isEmpty() || wallet.isEmpty())
         {
-            if(network.isEmpty()) error = "The network parameter is not specified.";
-            if(wallet.isEmpty()) error = "The wallet parameter is not specified.";
+            if(network.isEmpty()) setError("The network parameter is not specified.");
+            if(wallet.isEmpty()) setError("The wallet parameter is not specified.");
         }
         else
         {
@@ -948,12 +960,12 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
                 }
                 else
                 {
-                    error = "There is no queue for wallet " + wallet;
+                    setError("There is no queue for wallet " + wallet);
                 }
             }
             else
             {
-                error = "There is no queue for network " + network;
+                setError("There is no queue for network " + network);
             }
         }
     }
