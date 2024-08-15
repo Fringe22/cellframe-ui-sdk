@@ -798,6 +798,166 @@ void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& c
     m_notChangeWalletInfoList.append(commandName);
 }
 
+QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const QVariant &args)
+{
+    auto params = args.toStringList();
+    QString error = "";
+    auto getParams = [](const QStringList& list, const QString& paramName, QString& param) ->bool
+    {
+        if(list.contains(paramName))
+        {
+            int index = list.indexOf(paramName);
+            if(list.size() < index + 2)
+            {
+                qWarning() << "A parameter may have been omitted: " << paramName;
+                param.clear();
+                return false;
+            }
+            if(!list[index+1].isEmpty())
+            {
+                param = list[index+1];
+                return true;
+            }
+        }
+        return false;
+    };
+
+    QString typeRemove, addParam;
+    if(!getParams(params, "typeRemove", typeRemove) || typeRemove.isEmpty())
+    {
+        error = "The deletion scheme is not specified.";
+    }
+
+    getParams(params, "addParam", addParam);
+    bool isHard = addParam == "hard";
+
+    QJsonObject resultObject;
+
+    if(typeRemove == "single")
+    {
+        QString queueId = "";
+        getParams(params, "queueId", queueId);
+        if(!queueId.isEmpty())
+        {
+            QString network = "";
+            getParams(params, "network", network);
+            QString wallet = "";
+            getParams(params, "wallet", wallet);
+
+            if(network.isEmpty() || wallet.isEmpty())
+            {
+                if(network.isEmpty()) error = "The network parameter is not specified.";
+                if(wallet.isEmpty()) error = "The wallet parameter is not specified.";
+            }
+            else
+            {
+                if(m_queue.contains(network))
+                {
+                    auto& netQueue = m_queue[network];
+                    if(netQueue.contains(wallet))
+                    {
+                        auto& walletQueue = netQueue[wallet];
+                        int size = walletQueue.size();
+                        for(int i = 0; i < size; i++)
+                        {
+                            if(walletQueue[i].queueHash != queueId)
+                            {
+                                if(i == size - 1)
+                                {
+                                    error = "The transaction with id " + queueId + " was not found.";
+                                }
+                                continue;
+                            }
+
+                            if(i == 0 && !isHard)
+                            {
+                                error = "The transaction got into the mempool and is now being tracked. If you still want to delete it, use the additional parameter addParam=hard.";
+                                resultObject.insert("txHash", walletQueue[i].hash);
+                                resultObject.insert("command", walletQueue[i].nameCommand);
+                                break;
+                            }
+
+                            walletQueue.remove(i);
+                            resultObject.insert("message", "All references to the transaction have been deleted.");
+                            if(walletQueue.isEmpty())
+                            {
+                                m_queue[network].remove(wallet);
+                            }
+                            if(m_queue[network].isEmpty())
+                            {
+                                m_queue.remove(network);
+                            }
+                            saveToFile();
+                            tryUpdateInfo();
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            error = "The queue id is not specified.";
+        }
+    }
+    else if(typeRemove == "all")
+    {
+        QString network = "";
+        getParams(params, "network", network);
+        QString wallet = "";
+        getParams(params, "wallet", wallet);
+
+        if(network.isEmpty() || wallet.isEmpty())
+        {
+            if(network.isEmpty()) error = "The network parameter is not specified.";
+            if(wallet.isEmpty()) error = "The wallet parameter is not specified.";
+        }
+        else
+        {
+            if(m_queue.contains(network))
+            {
+                auto& netQueue = m_queue[network];
+                if(netQueue.contains(wallet))
+                {
+                    auto& walletQueue = netQueue[wallet];
+                    if(isHard)
+                    {
+                        walletQueue.clear();
+                        netQueue.remove(wallet);
+                        resultObject.insert("message", "The queue has been completely cleared, all transactions that remained in the mempool are now untraceable.");
+                    }
+                    else
+                    {
+                        int size = walletQueue.size();
+                        if(size > 1)
+                        {
+                            walletQueue.remove(1, size - 1);
+                        }
+                        resultObject.insert("message", "All queues are cleared except for the first transactions that track transactions in the mempool.");
+                    }
+                    saveToFile();
+                    tryUpdateInfo();
+                }
+                else
+                {
+                    error = "There is no queue for wallet " + wallet;
+                }
+            }
+            else
+            {
+                error = "There is no queue for network " + network;
+            }
+        }
+    }
+    QJsonObject mainObj;
+    if(!error.isEmpty())
+    {
+        mainObj.insert("error", error);
+    }
+    mainObj.insert("result", resultObject);
+    return mainObj;
+}
+
 QVariant DapTransactionQueueController::tryRemoveTransactions(const QVariant &transactions)
 {
     QList<QStringList> listTransaction;
