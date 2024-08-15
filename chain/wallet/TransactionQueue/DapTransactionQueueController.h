@@ -70,8 +70,6 @@ public:
     QVariant tryRemoveTransactions(const QVariant &transactions);
     QJsonObject tryRemoveTransactionsWithParams(const QVariant &args);
 
-    QJsonObject getInfoTransaction(const QVariant &args);
-
     QVariant isTtransactioninQueued(const QVariant& args);
 
     const QueueStack& getQueue() const {return m_queue;}
