@@ -4,6 +4,8 @@
 #include "dapconfigreader.h"
 #include <cmath>
 
+#include "NodePathManager.h"
+
 #ifdef Q_OS_UNIX
 // UNIX-socket
 #include <QLocalSocket>
@@ -1244,7 +1246,7 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
         socket.close();
     } else {
         // connecting error
-        qWarning() << "Connection to Unix-socket failed:" << socket.errorString();
+        qWarning() << "Connection to Unix-socket failed:" << socket.errorString() << ". Path: " << m_socketPath;
         return wrapJsonError("connection to unix-socket failed");
     }
 #else
@@ -1272,14 +1274,14 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString, QString> cmd)
     serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
     // connect
     if (::connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't connect. Error "<< WSAGetLastError();
+        qWarning() << "Winsock can't connect. Error "<< WSAGetLastError() << ". Port: " << m_socketPort;
         closesocket(clientSocket);
         WSACleanup();
         return wrapJsonError("can't connect to winsock");
     }
     // send data
     if (send(clientSocket, httpRequest.toUtf8(), httpRequest.length(), 0) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't send data. Error "<< WSAGetLastError();
+        qWarning() << "Winsock can't send data. Error "<< WSAGetLastError() << ". Port: " << m_socketPort;
         closesocket(clientSocket);
         WSACleanup();
         return wrapJsonError("can't send data to winsock");
@@ -1411,6 +1413,7 @@ void DapCommandList::updateConfigParams()
 {
     qDebug() << "[updateConfigParams] An attempt to get data from the config.";
     DapConfigReader *config = new DapConfigReader();
+
     m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
     m_socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
 
@@ -1419,7 +1422,10 @@ void DapCommandList::updateConfigParams()
         QString listenAddr = config->getItemString("cli-server","listen-address","");
         if(listenAddr.isEmpty())
         {
+            QString nodePath    = NodePathManager::getInstance().getNodeConfigPath();
             m_socketPath = config->getItemString("cli-server","listen-path","");
+            m_socketPath.remove("..");
+            m_socketPath = nodePath + m_socketPath;
         }
         if(listenAddr.contains(":"))
         {
