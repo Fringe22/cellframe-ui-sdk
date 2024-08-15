@@ -88,8 +88,6 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         data.insert("node_address", w3Result.currentAddress);
         data.insert("state", w3Result.currantState);
         data.insert("target_state", w3Result.targetState);
-        data.insert("sync_datums", w3Result.syncDatums);
-        data.insert("total_datums", w3Result.totalDatums);
         data.insert("sync_percent", w3Result.syncPercent);
 
         resultObj.insert(RESULT_KEY, data);
