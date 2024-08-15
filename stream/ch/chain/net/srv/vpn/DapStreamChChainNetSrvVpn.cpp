@@ -311,18 +311,13 @@ void ChChainNetSrvVpn::netConfigClear()
  */
 void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
 {
-    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
-    QStringList l_addrs;
-    for (const auto &cdb : l_CDBs)
-      l_addrs.append(cdb.address);
-
     m_addr = a_addr;
     m_gw = a_gw;
     tun->create(a_addr,
                 a_gw,
                 m_mainDapSession->upstreamAddress(),
                 m_mainDapSession->upstreamPort(),
-                streamer()->upstreamSocket(), l_addrs);
+                streamer()->upstreamSocket());
 }
 
 /**
@@ -330,17 +325,11 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
  */
 void ChChainNetSrvVpn::tunCreate()
 {
-
-    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
-    QStringList l_addrs;
-    for (const auto &cdb : l_CDBs)
-      l_addrs.append(cdb.address);
-
     tun->create(m_addr,
                 m_gw,
                 m_mainDapSession->upstreamAddress(),
                 m_mainDapSession->upstreamPort(),
-                streamer()->upstreamSocket(), l_addrs);
+                streamer()->upstreamSocket());
 #ifndef ANDROID
     tun->workerStart();
 #endif
