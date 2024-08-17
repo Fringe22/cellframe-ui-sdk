@@ -56,9 +56,9 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject, infoObject;
 
     auto request = cmdList->getJsonResult(cmdList->createTransaction(args), "createTransaction");
-    QString error;
+    QString error = request.error.toString();
 
-    if(!request.error.isNull())
+    if(!error.isEmpty())
     {
         error = request.error.toString();
     }

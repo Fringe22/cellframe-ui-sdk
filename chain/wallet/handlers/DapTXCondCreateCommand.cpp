@@ -25,7 +25,7 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
         return resultDoc.toJson();
     };
 
-    if(!request.error.isNull())
+    if(!request.error.toString().isEmpty())
     {
         resultObj.insert(SUCCESS,QJsonValue(false));
         resultObj.insert(MESSAGE,QJsonValue(request.result));
