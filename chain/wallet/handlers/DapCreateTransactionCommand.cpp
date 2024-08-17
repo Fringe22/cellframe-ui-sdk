@@ -58,24 +58,9 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     auto request = cmdList->getJsonResult(cmdList->createTransaction(args), "createTransaction");
     QString error;
 
-    if(cmdList->testJsonBlock(request.error.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
+    if(!request.error.isNull())
     {
-        auto tmpArray = request.error.toArray();
-        if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapCreateTransactionCommand")) error = "Errors is not an array";
-        else
-        {
-            auto tmpFObject = tmpArray[0].toObject();
-            if(!cmdList->testJsonBlock(!tmpFObject.contains("error"), "the error addr block is missing", "DapCreateTransactionCommand")) error = "The output of the node has changed.";
-            else
-            {
-                auto tmpSObject = tmpFObject["error"].toObject();
-                if(!cmdList->testJsonBlock(!tmpSObject.contains("message"), "the message addr block is missing", "DapCreateTransactionCommand")) error = "The message of the node has changed.";
-                else
-                {
-                    error = tmpSObject["message"].toString();
-                }
-            }
-        }
+        error = request.error.toString();
     }
     QString hash, transfer;
     if(error.isEmpty())

@@ -1399,13 +1399,60 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
         return {};
     }
     QJsonObject resultObject = resultDocument.object();
-    if(!resultObject.contains(Dap::RESULT_TEXT_JSON))
+    QString error;
+    if(resultObject.contains(Dap::ERROR_TEXT_JSON) && !resultObject[Dap::ERROR_TEXT_JSON].isNull())
     {
-        qWarning() << "Couldn't get result (" << command << ")";
-        return {};
+        auto firstErrorArray = resultObject[Dap::ERROR_TEXT_JSON].toArray();
+        if(!firstErrorArray.isEmpty())
+        {
+            auto errorObjectArray = firstErrorArray[0].toObject();
+            if(errorObjectArray.contains("error"))
+            {
+                auto errorObject = errorObjectArray["error"].toObject();
+                QString resultError;
+                if(errorObject.contains("code"))
+                {
+                    resultError = resultError + "Code: " + QString::number(errorObject["code"].toInt()) + " ";
+                }
+                else
+                {
+                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                               << command << "-- The -code- element was not found";
+                }
+                if(errorObject.contains("message"))
+                {
+                    resultError = resultError + "Message: " + errorObject["message"].toString();
+                }
+                else
+                {
+                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                               << command << "-- The -message- element was not found";
+                }
+                if(resultError.isEmpty())
+                {
+                    error = "There have been changes in the responses from the node.";
+                }
+                else
+                {
+                    error = resultError;
+                }
+            }
+            else
+            {
+                error = "There have been changes in the responses from the node.";
+                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                           << command << "-- The null element does not contain the error element.";
+            }
+        }
+        else
+        {
+            error = "There have been changes in the responses from the node.";
+            qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                       << command << "-- The array is empty.";
+        }
     }
     respond.result = resultObject[Dap::RESULT_TEXT_JSON];
-    respond.error = resultObject[Dap::ERROR_TEXT_JSON];
+    respond.error = error;
     return respond;
 }
 
