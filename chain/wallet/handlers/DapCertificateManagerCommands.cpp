@@ -83,7 +83,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
         case DapCertificateCommands::DumpCertifiacate:
         {
             QString path;
-            if(params.size() == 3)
+            if(!params.contains("from"))
             {
                 path = params[2];
             }
