@@ -42,8 +42,6 @@ namespace NetworkSpace
         QString totalLinks = "";
         QString currantState = "";
         QString targetState = "";
-        QString syncDatums = "";
-        QString totalDatums = "";
         QString syncPercent = "";
     };
 
