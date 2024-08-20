@@ -18,6 +18,16 @@ QVariant DapRemoveTransactionsQueueCommand::respondToClient(const QVariant &args
 {
     DapAbstractCommand::respondToClient(args);
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    QStringList params = args.toStringList();
+    if(params.contains(WEB3_KEY))
+    {
+        auto resultObject = controller->tryRemoveTransactionsWithParams(args);
+        addWeb3Result(resultObject, args);
+
+        QJsonDocument resultDoc;
+        resultDoc.setObject(resultObject);
+        return resultDoc.toJson();
+    }
     return controller->tryRemoveTransactions(args);
 }
 

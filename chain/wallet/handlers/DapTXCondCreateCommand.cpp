@@ -15,19 +15,23 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
 
     auto createDocArray = [&]() -> QVariant
     {
-        QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
-        resultObj.insert(MESSAGE,QJsonValue(request.error.toString().trimmed()));
+        QJsonObject mainObj;
+        mainObj.insert(RESULT_KEY, resultObj);
+        if(!request.error.isNull())
+        {
+            mainObj.insert(ERROR_KEY, request.error);
+        }
+        QJsonDocument resultDoc(mainObj);
         return resultDoc.toJson();
     };
 
-    if(!request.error.isNull())
+    if(!request.error.toString().isEmpty())
     {
         resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
+        resultObj.insert(MESSAGE,QJsonValue(request.result));
         return createDocArray();
     }
-    else
-        if(!request.result.isNull())
+    else if(!request.result.isNull())
     {
         auto arrayObject = request.result.toArray();
         if(arrayObject.isEmpty())

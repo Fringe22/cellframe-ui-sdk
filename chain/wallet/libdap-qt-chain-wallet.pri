@@ -41,6 +41,7 @@ HEADERS += \
     $$PWD/handlers/DapNodeDumpCommand.h \
     $$PWD/handlers/DapNodeListCommand.h \
     $$PWD/handlers/DapSrvStakeDelegateCommand.h \
+    $$PWD/handlers/DapTransactionsInfoQueueCommand.h \
     $$PWD/handlers/DapVoitingCreateCommand.h \
     $$PWD/handlers/DapVoitingVoteCommand.h \
     $$PWD/handlers/DapVoitingListCommand.h \
@@ -174,6 +175,7 @@ SOURCES += \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
     $$PWD/handlers/DapNodeListCommand.cpp \
     $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
+    $$PWD/handlers/DapTransactionsInfoQueueCommand.cpp \
     $$PWD/handlers/DapVoitingCreateCommand.cpp \
     $$PWD/handlers/DapVoitingVoteCommand.cpp \
     $$PWD/handlers/DapVoitingListCommand.cpp \

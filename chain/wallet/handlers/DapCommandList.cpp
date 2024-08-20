@@ -383,20 +383,44 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
         }
     };
 
-    auto summChainValues = [](const QJsonObject& obj, const QString& key) -> int
+    auto getChainPercent = [](const QJsonObject& obj, const QString& chain) -> double
     {
-        int summ = 0;
-        for(QString chain: obj.keys())
+        double chainPercent = 0.0;
+        QJsonObject chainObj = obj[chain].toObject();
+        if(chainObj.contains("status"))
         {
-            QJsonObject subObj = obj[chain].toObject();
-            if(!subObj.contains(key))
+            QString status = chainObj["status"].toString();
+            if(status == "synced")
             {
-                qWarning() << QString("There are problems in the output. The parameter with the key '%1' was not found in the response.").arg(key);
-                continue;
+                chainPercent = 100.0;
             }
-            summ += subObj[key].toInt();
+            else if(status == "not synced")
+            {
+                chainPercent = 0.0;
+            }
+            else
+            {
+                if(chainObj.contains("percent"))
+                {
+                    bool ok;
+                    QString percntStr = chainObj["percent"].toString();
+                    chainPercent = percntStr.toDouble(&ok);
+                    if(!ok)
+                    {
+                        qDebug() << "Value of 'percent' is not a number:" << percntStr;
+                    }
+                }
+                else
+                {
+                    qDebug() << "No have key 'percent' in the chain:" << chain;
+                }
+            }
         }
-        return summ;
+        else
+        {
+            qDebug() << "No have key of chain with name:" << chain;
+        }
+        return chainPercent;
     };
 
     auto statusObj = resultObj["status"].toObject();
@@ -421,16 +445,23 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
         if(checkContains(statesObj, "current")) result.currantState = statesObj["current"].toString();
         if(checkContains(statesObj, "target")) result.targetState = statesObj["target"].toString();
     }
-
     if(checkContains(statusObj, "processed"))
     {
+        double summPercent = 0.0;
+
         auto syncObj = statusObj["processed"].toObject();
-        int currSumm = summChainValues(syncObj, "current");
-        int totalSumm = summChainValues(syncObj, "in network");
-        double percent = totalSumm == 0 ? 0.0 : static_cast<double>(currSumm) / static_cast<double>(totalSumm) * 100;
-        result.syncDatums = QString::number(currSumm);
-        result.totalDatums = QString::number(totalSumm);
-        result.syncPercent = QString::number(static_cast<int>(std::round(percent)));
+        if(checkContains(syncObj, "main") && checkContains(syncObj, "zerochain"))
+        {
+            double mainPercent = getChainPercent(syncObj, "main");
+            double zeroPercent = getChainPercent(syncObj, "zerochain");
+            summPercent = mainPercent * 0.45 + zeroPercent * 0.45;
+        }
+        else
+        {
+            qDebug() << "No have keys with name of chains";
+        }
+
+        result.syncPercent = QString::number(static_cast<int>(std::round(summPercent)));
     }
 
     if(result.targetState.isEmpty() ||
@@ -1399,13 +1430,60 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
         return {};
     }
     QJsonObject resultObject = resultDocument.object();
-    if(!resultObject.contains(Dap::RESULT_TEXT_JSON))
+    QString error;
+    if(resultObject.contains(Dap::ERROR_TEXT_JSON) && !resultObject[Dap::ERROR_TEXT_JSON].isNull())
     {
-        qWarning() << "Couldn't get result (" << command << ")";
-        return {};
+        auto firstErrorArray = resultObject[Dap::ERROR_TEXT_JSON].toArray();
+        if(!firstErrorArray.isEmpty())
+        {
+            auto errorObjectArray = firstErrorArray[0].toObject();
+            if(errorObjectArray.contains("error"))
+            {
+                auto errorObject = errorObjectArray["error"].toObject();
+                QString resultError;
+                if(errorObject.contains("code"))
+                {
+                    resultError = resultError + "Code: " + QString::number(errorObject["code"].toInt()) + " ";
+                }
+                else
+                {
+                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                               << command << "-- The -code- element was not found";
+                }
+                if(errorObject.contains("message"))
+                {
+                    resultError = resultError + "Message: " + errorObject["message"].toString();
+                }
+                else
+                {
+                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                               << command << "-- The -message- element was not found";
+                }
+                if(resultError.isEmpty())
+                {
+                    error = "There have been changes in the responses from the node.";
+                }
+                else
+                {
+                    error = resultError;
+                }
+            }
+            else
+            {
+                error = "There have been changes in the responses from the node.";
+                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                           << command << "-- The null element does not contain the error element.";
+            }
+        }
+        else
+        {
+            error = "There have been changes in the responses from the node.";
+            qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                       << command << "-- The array is empty.";
+        }
     }
     respond.result = resultObject[Dap::RESULT_TEXT_JSON];
-    respond.error = resultObject[Dap::ERROR_TEXT_JSON];
+    respond.error = error;
     return respond;
 }
 

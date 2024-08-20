@@ -68,6 +68,7 @@ public:
     void addCommandWithoutInfoWallet(const QString& commandName);
 
     QVariant tryRemoveTransactions(const QVariant &transactions);
+    QJsonObject tryRemoveTransactionsWithParams(const QVariant &args);
 
     QVariant isTtransactioninQueued(const QVariant& args);
 

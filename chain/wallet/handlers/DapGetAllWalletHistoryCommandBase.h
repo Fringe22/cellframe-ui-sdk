@@ -93,6 +93,7 @@ protected:
         SECTION_TO = 0,
         SECTION_CHANGE,
         SECTION_FEE,
+        SECTION_SRV,
         SECTION_SRV_XCHANGE,
         SECTION_SRV_STAKE_LOCK,
         SECTION_FROM_EMMISSION
@@ -124,6 +125,7 @@ protected:
     const QString SECTION_TO_MEMPOOL = "to:";
     const QString SECTION_CHANGE_MEMPOOL = "change:";
     const QString SECTION_FEE_MEMPOOL = "fee:";
+    const QString SECTION_SRV_MEMPOOL = "srv_pay:";
     const QString SECTION_SRV_XCHANGE_MEMPOOL = "srv_xchange:";
     const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock:";
     const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission:";
@@ -131,6 +133,7 @@ protected:
     const QMap<QString, MemoolTypes> MATCHING_TYPE_MEMPOOL = {{SECTION_TO_MEMPOOL, MemoolTypes::SECTION_TO}
                                                              ,{SECTION_CHANGE_MEMPOOL, MemoolTypes::SECTION_CHANGE}
                                                              ,{SECTION_FEE_MEMPOOL, MemoolTypes::SECTION_FEE}
+                                                             ,{SECTION_SRV_MEMPOOL, MemoolTypes::SECTION_SRV}
                                                              ,{SECTION_SRV_XCHANGE_MEMPOOL, MemoolTypes::SECTION_SRV_XCHANGE}
                                                              ,{SECTION_SRV_STAKE_LOCK_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_LOCK}
                                                              ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}};
@@ -180,7 +183,8 @@ protected:
         BASE,
         REWARD,
         FEE_REWARD,
-        XCHANGE
+        XCHANGE,
+        SRV_PAY
     };
 };
 

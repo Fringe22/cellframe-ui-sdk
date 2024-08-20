@@ -58,13 +58,13 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         if(!errorMsg.isEmpty())
             qWarning() << "Error. There are problems in the output." << errorMsg;
 
-        netOjb.insert("name", result.network);
+        netOjb.insert("name", result.network.isEmpty() ? net : result.network);
         netOjb.insert("networkState", result.currantState);
         netOjb.insert("targetState", result.targetState);
         netOjb.insert("nodeAddress", result.currentAddress);
         netOjb.insert("errorMessage", errorMsg);
         netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
-        netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.totalLinks);
+        netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.activeLinks);
         netOjb.insert("syncPercent", result.syncPercent);
         netOjb.insert("displayNetworkState", convertState(result.currantState));
         netOjb.insert("displayTargetState", convertState(result.targetState));
@@ -88,8 +88,6 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         data.insert("node_address", w3Result.currentAddress);
         data.insert("state", w3Result.currantState);
         data.insert("target_state", w3Result.targetState);
-        data.insert("sync_datums", w3Result.syncDatums);
-        data.insert("total_datums", w3Result.totalDatums);
         data.insert("sync_percent", w3Result.syncPercent);
 
         resultObj.insert(RESULT_KEY, data);

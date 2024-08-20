@@ -538,7 +538,6 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                 txHeader.insert(FEE_KEY, item.coins);
                 txHeader.insert(FEE_TOKEN_KEY, item.token);
             }
-
         }
 
         if(!typesInfo[MemoolTypes::SECTION_SRV_XCHANGE].isEmpty())
@@ -550,6 +549,14 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                 txHeader.insert(TOKEN_KEY, item.token);
                 txHeader.insert(DIRECTION_KEY, !direction ? "from" : "to");
             }
+        }
+
+        if(!typesInfo[MemoolTypes::SECTION_SRV].isEmpty())
+        {
+            const auto& item = typesInfo[MemoolTypes::SECTION_SRV][0];
+            txHeader.insert(DIRECTION_KEY, "to");
+            txHeader.insert(VALUE_KEY, item.coins);
+            txHeader.insert(TOKEN_KEY, item.token);
         }
 
         if(!typesInfo[MemoolTypes::SECTION_SRV_STAKE_LOCK].isEmpty())

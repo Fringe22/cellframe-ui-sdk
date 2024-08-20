@@ -47,24 +47,19 @@ QVariant DapStakeLockTakeCommandStack::respondToClient(const QVariant &args)
             {
                 tokenName = mainInfo["token_ticker"].toString();
             }
-            if(mainInfo.contains("items"))
+            if(mainInfo.contains("ITEMS"))
             {
-                for(const auto& item: mainInfo["items"].toArray())
+                for(const auto& item: mainInfo["ITEMS"].toArray())
                 {
                     auto itemObject = item.toObject();
-                    if(itemObject["type"].toString() != "TX_ITEM_TYPE_OUT_COND")
-                    {
-                        continue;
-                    }
-                    auto dataObject = itemObject["data"].toObject();
-                    if(dataObject.contains("subtype") && dataObject["subtype"].toString() != "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK")
+                    if(itemObject.contains("subtype") && itemObject["subtype"].toString() != "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK")
                     {
                         continue;
                     }
 
-                    if(dataObject.contains("value_datoshi"))
+                    if(itemObject.contains("value"))
                     {
-                        value = dataObject["value_datoshi"].toString();
+                        value = itemObject["value"].toString();
                     }
                 }
             }
