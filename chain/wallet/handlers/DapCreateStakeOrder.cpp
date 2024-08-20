@@ -17,17 +17,16 @@ DapCreateStakeOrder::DapCreateStakeOrder(const QString &asServicename, QObject *
 QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-
+    QStringList params = args.toStringList();
     QJsonObject resultObj;
-    QVariant v_res = cmdList->createStakeOrder(args);
 
-    // if json :
-    if(v_res.type() == QMetaType::QJsonDocument) {
-        qWarning() << "NEED JSON PARSING";
-        return resultObj;
+    int index_from = params.indexOf("from");
+    if(index_from >= 0 && params.size() > index_from + 1)
+    {
+        resultObj.insert("from", params[index_from + 1]);
     }
 
-    // if string :
+    QVariant v_res = cmdList->createStakeOrder(args);
     QString result = v_res.toString();
     if(result.contains("Successfully created order"))
     {
