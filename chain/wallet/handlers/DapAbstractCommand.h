@@ -116,6 +116,8 @@ public slots:
     virtual void rcvFeeClear();
 
     QString requestToNode(QString cmd);
+    void setCLIPath(const QString& path);
+    void setToolPath(const QString& path);
 protected:
     QStringList& getListNetworks() {return m_listNetworks;}
     QMap<QString,QString>& getListWallets() {return m_listWallets;}

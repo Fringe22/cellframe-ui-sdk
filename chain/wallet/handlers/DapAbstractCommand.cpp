@@ -212,3 +212,15 @@ const QMap<QString, NetworkSpace::FeeInfoStruct> &DapAbstractCommand::getFee() c
 {
     return m_feeInfoConteiner;
 }
+
+void DapAbstractCommand::setCLIPath(const QString& path)
+{
+    m_sCliPath = path;
+    cmdList->m_cliPath = path;
+}
+
+void DapAbstractCommand::setToolPath(const QString& path)
+{
+    m_sToolPath = path;
+    cmdList->m_toolPath = path;
+}
