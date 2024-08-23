@@ -86,7 +86,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 hash = object["tx_hash"].toString();
                 resultObj.insert("tx_hash", hash);
 
-                qInfo() << QString("The transaction got into the mempool and received a hash of %1").arg(hash);
+                qInfo() << QString("[Queue] The transaction got into the mempool and received a hash of %1").arg(hash);
 
                 if(isSelf)
                 {
