@@ -5,7 +5,6 @@ DapStakeLockHoldCommandStack::DapStakeLockHoldCommandStack(const QString &asServ
     : DapStakeLockHoldCommand(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
-    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapStakeLockHoldCommand::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[1]; });
@@ -31,7 +30,7 @@ QVariant DapStakeLockHoldCommandStack::respondToClient(const QVariant &args)
     if(!params.contains("self") && params.contains(WEB3_KEY))
     {
         QString fee = "50000000000000000";
-        auto docFee = m_feeInfoConteiner[params[0]];
+        auto docFee = getFee()[params[0]];
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 

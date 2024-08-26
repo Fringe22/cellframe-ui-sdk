@@ -3,8 +3,6 @@
 DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    m_isNeedListNetworks = true;
-    m_isNeedFee = true;
 }
 
 /// Send a response to the client.
@@ -40,7 +38,7 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
     for(const QString &net : qAsConst(netList))
     {
-        auto result = m_feeInfoConteiner[net];
+        auto result = getFee()[net];
 
         QJsonObject objRes;
         QJsonObject objNet;

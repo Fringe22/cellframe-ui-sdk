@@ -17,6 +17,8 @@
 #include "DapRpcSocket.h"
 #include "DapRpcLocalServer.h"
 #include "DapCommandList.h"
+#include "RequestController/DapRegularRequestsController.h"
+
 
 typedef  DapRpcService DapCommand;
 
@@ -25,9 +27,7 @@ class DapAbstractCommand : public DapCommand
     Q_OBJECT
 
 public:
-    bool isNeedListNetworks() {return m_isNeedListNetworks;}
-    bool isNeedListWallets() {return m_isNeedListWallets;}
-    bool isNeedFee() {return m_isNeedFee;}
+    void setRegularController(DapRegularRequestsController *controller);
 protected:
     /// Overloaded constructor.
     /// @param asServiceName Service name.
@@ -109,17 +109,12 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     virtual void replyFromService();
-    /// Reply new wallets and networks lists from DapRegularRequestsController
-    virtual void rcvListNetworks(const QVariant &netlist);
-    virtual void rcvListWallets(const QVariant &wallets);
-    virtual void rcvFee(const QVariant &fee);
-    virtual void rcvFeeClear();
 
     QString requestToNode(QString cmd);
 protected:
-    QStringList& getListNetworks() {return m_listNetworks;}
-    QMap<QString,QString>& getListWallets() {return m_listWallets;}
-    const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
+    const QStringList& getListNetworks() const;
+    QMap<QString,QString> getListWallets() const;
+    QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;
     QString getParamsByKey(const QString& key, const  QStringList& params);
 protected:
     /// Parent.
@@ -138,13 +133,7 @@ protected:
     /// Ptr to commandList class
     DapCommandList* cmdList;
 
-    bool m_isNeedListNetworks = false;
-    bool m_isNeedListWallets = false;
-    bool m_isNeedFee = false;
-
-    QStringList m_listNetworks;
-    QMap<QString,QString> m_listWallets;
-    QMap<QString, NetworkSpace::FeeInfoStruct> m_feeInfoConteiner;
+    DapRegularRequestsController* m_regularController = nullptr;
 };
 
 #endif // DAPABSTRACTCOMMAND_H
