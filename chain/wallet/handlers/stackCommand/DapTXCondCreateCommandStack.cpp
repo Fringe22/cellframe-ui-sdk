@@ -5,7 +5,6 @@ DapTXCondCreateCommandStack::DapTXCondCreateCommandStack(const QString &asServic
     : DapTXCondCreateCommand(asServicename, parent, asCliPath)
     , m_commandManager(new DapCommandStackManager(this))
 {
-    m_isNeedFee = true;
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapTXCondCreateCommand::respondToClient(args); });
     m_commandManager->setWeb3UpdateCalback([&](QJsonObject& result, const QVariant& args){ addWeb3Result(result, args); });
@@ -33,7 +32,7 @@ QVariant DapTXCondCreateCommandStack::respondToClient(const QVariant &args)
     if(!params.contains("self"))
     {
         QString fee = "50000000000000000";
-        auto docFee = m_feeInfoConteiner[params[0]];
+        auto docFee = getFee()[params[0]];
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 

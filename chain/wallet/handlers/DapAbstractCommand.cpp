@@ -186,29 +186,34 @@ QString DapAbstractCommand::getParamsByKey(const QString& key, const  QStringLis
     return params[index + 1];
 }
 
-void DapAbstractCommand::rcvListNetworks(const QVariant &netlist)
+QMap<QString, NetworkSpace::FeeInfoStruct> DapAbstractCommand::getFee() const
 {
-    m_listNetworks = netlist.toStringList();
+    if(m_regularController)
+    {
+        return m_regularController->getFee();
+    }
+    return QMap<QString, NetworkSpace::FeeInfoStruct>();
 }
 
-void DapAbstractCommand::rcvListWallets(const QVariant &wallets)
+void DapAbstractCommand::setRegularController(DapRegularRequestsController* controller)
 {
-    QMap<QString, QString> walletsMap = wallets.value<QMap<QString, QString>>();
-    m_listWallets = walletsMap;
+    m_regularController = controller;
 }
 
-void DapAbstractCommand::rcvFee(const QVariant &fee)
+QMap<QString, QString> DapAbstractCommand::getListWallets() const
 {
-    auto netFee = fee.value<QPair<QString, NetworkSpace::FeeInfoStruct>>();
-    m_feeInfoConteiner[netFee.first] = netFee.second;
+    if(m_regularController)
+    {
+        return m_regularController->getListWallets();
+    }
+    return QMap<QString, QString>();
 }
 
-void DapAbstractCommand::rcvFeeClear()
+const QStringList& DapAbstractCommand::getListNetworks() const
 {
-    m_feeInfoConteiner.clear();
-}
-
-const QMap<QString, NetworkSpace::FeeInfoStruct> &DapAbstractCommand::getFee() const
-{
-    return m_feeInfoConteiner;
+    if(m_regularController)
+    {
+        return m_regularController->getNetworkList();
+    }
+    return {};
 }

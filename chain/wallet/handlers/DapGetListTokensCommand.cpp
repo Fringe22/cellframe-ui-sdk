@@ -8,7 +8,6 @@
 DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    m_isNeedListNetworks = true;
 }
 
 /// Send a response to the client.

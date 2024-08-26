@@ -8,7 +8,6 @@
 DapGetListWalletsCommand::DapGetListWalletsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    m_isNeedListWallets = true;
 }
 
 /// Send a response to the client.

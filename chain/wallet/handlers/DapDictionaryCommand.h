@@ -39,10 +39,6 @@ public slots:
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
-    void rcvListNetworks(const QVariant &netlist) override;
-    void rcvListWallets(const QVariant &wallets) override;
-
-
 private:
     QJsonDocument getData();
 
@@ -59,8 +55,6 @@ private:
     bool m_walletsReceived = false;
     bool m_networksReceived = false;
 
-    QStringList m_wallets;
-    QStringList m_networks;
     QStringList m_pubCertName;
     QStringList m_privCertName;
     // network chains

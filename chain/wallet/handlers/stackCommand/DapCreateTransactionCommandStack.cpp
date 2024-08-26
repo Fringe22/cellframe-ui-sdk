@@ -31,7 +31,7 @@ QVariant DapCreateTransactionCommandStack::respondToClient(const QVariant &args)
     if(!params.contains("self") && params.contains(WEB3_KEY))
     {
         QString fee = "50000000000000000";
-        auto docFee = m_feeInfoConteiner[params[0]];
+        auto docFee = getFee()[params[0]];
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 
