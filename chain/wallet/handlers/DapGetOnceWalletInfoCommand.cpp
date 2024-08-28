@@ -18,7 +18,8 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
     QString walletName = params[0];
     QString networkName = params[1];
 
-    if(!m_listWallets.contains(walletName) || (m_listWallets.contains(walletName) && m_listWallets[walletName] == "non-Active"))
+    auto walletList = getListWallets();
+    if(!walletList.contains(walletName) || (walletList.contains(walletName) && walletList[walletName] == "non-Active"))
     {
         qDebug() << "[DapGetOnceWalletInfoCommand] The wallet is not active. wallet: " << walletName;
         QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
