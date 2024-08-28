@@ -85,7 +85,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             QString path;
             if(!params.contains("from"))
             {
-
+                path = params[2];
             }
             else
             {
