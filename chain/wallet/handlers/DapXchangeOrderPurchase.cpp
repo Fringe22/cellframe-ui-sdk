@@ -3,8 +3,8 @@
 const QString DapXchangeOrderPurchase::SUCCESS = "success";
 const QString DapXchangeOrderPurchase::MESSAGE = "message";
 
-DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 
 }
@@ -17,26 +17,22 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 
     QVariant v_result = cmdList->xchangeOrderPurchase(args);
 
-    if(v_result.type() == QMetaType::QJsonDocument)
+    // if string
+    QString result = v_result.toString();
+    if(result.contains("Exchange transaction has done"))
     {
-        // if json
-        qWarning() << "NEED JSON PARSING";
-        return resultObj;
+        resultObj.insert(SUCCESS,QJsonValue(true));
+        resultObj.insert(MESSAGE,QJsonValue("Exchange transaction has done"));
+        QRegularExpressionMatch match = REGULAR_HASH.match(result);
+        if(match.hasMatch())
+        {
+            resultObj.insert(HASH, QJsonValue(match.captured(1)));
+        }
     }
     else
     {
-        // if string
-        QString result = v_result.toString();
-        if(result.contains("Exchange transaction has done"))
-        {
-            resultObj.insert(SUCCESS,QJsonValue(true));
-            resultObj.insert(MESSAGE,QJsonValue("Exchange transaction has done"));
-        }
-        else
-        {
-            resultObj.insert(SUCCESS,QJsonValue(false));
-            resultObj.insert(MESSAGE,QJsonValue(result));
-        }
+        resultObj.insert(SUCCESS,QJsonValue(false));
+        resultObj.insert(MESSAGE,QJsonValue(result));
     }
 
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});

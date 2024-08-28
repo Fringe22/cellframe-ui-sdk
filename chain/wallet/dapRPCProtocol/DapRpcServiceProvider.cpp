@@ -30,10 +30,7 @@ DapRpcService * DapRpcServiceProvider::addService(DapRpcService *apService)
         return nullptr;
     }
 
-    if (m_services.contains(serviceName)) {
-        qJsonRpcDebug() << "service with name " << serviceName << " already exist";
-        return nullptr;
-    }
+    Q_ASSERT_X(!m_services.contains(serviceName), QString("service with name " + serviceName + " already exist").toStdString().c_str(), 0);
 
     apService->cacheInvokableInfo();
     m_services.insert(serviceName, apService);

@@ -12,7 +12,7 @@ public:
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    DapGetWalletAddressesCommand(const QString &asServicename, QObject *parent = nullptr);
+    DapGetWalletAddressesCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send request to service.

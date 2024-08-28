@@ -52,8 +52,9 @@ private:
 private:
     HelpDictionaryServiceController* m_dictionary = nullptr;
 
-    QStringList m_wallets;
-    QStringList m_networks;
+    bool m_walletsReceived = false;
+    bool m_networksReceived = false;
+
     QStringList m_pubCertName;
     QStringList m_privCertName;
     // network chains

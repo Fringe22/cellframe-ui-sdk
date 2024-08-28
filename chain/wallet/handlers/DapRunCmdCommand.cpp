@@ -6,7 +6,7 @@
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath, const QString &asToolPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath, asToolPath)
     , m_sToolPath(asToolPath)
 {
 
@@ -22,7 +22,7 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
 
-    QVariant v_result = cmdList->runCmd(args);
+    QVariant v_result = cmdList->runCmd(args).toString();
 
     // if json :
     if(v_result.type() == QMetaType::QJsonDocument) {

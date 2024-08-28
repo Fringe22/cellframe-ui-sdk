@@ -16,11 +16,16 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
     QJsonObject resultObj;
 
     // if string
-    QString result = cmdList->xchangeOrderRemove(args);
+    QString result = cmdList->xchangeOrderRemove(args).toString();
     if(result.contains("successfully removed"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));
         resultObj.insert(MESSAGE,QJsonValue("Order successfully removed"));
+        QRegularExpressionMatch match = REGULAR_HASH.match(result);
+        if(match.hasMatch())
+        {
+            resultObj.insert(HASH, QJsonValue(match.captured(1)));
+        }
     }
     else
     {

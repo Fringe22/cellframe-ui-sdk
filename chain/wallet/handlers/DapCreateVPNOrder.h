@@ -13,7 +13,7 @@ public:
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    explicit DapCreateVPNOrder(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapCreateVPNOrder(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.
@@ -25,7 +25,10 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     void replyFromService() override;
+private:
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(Created order (.\S+))");
 
+    const QString HASH = "hash";
 signals:
 
 };

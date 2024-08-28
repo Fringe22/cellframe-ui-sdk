@@ -12,10 +12,13 @@
 #include <QObject>
 #include <QVariant>
 #include <QProcess>
+#include <QRegularExpression>
 
 #include "DapRpcSocket.h"
 #include "DapRpcLocalServer.h"
 #include "DapCommandList.h"
+#include "RequestController/DapRegularRequestsController.h"
+
 
 typedef  DapRpcService DapCommand;
 
@@ -23,25 +26,17 @@ class DapAbstractCommand : public DapCommand
 {
     Q_OBJECT
 
+public:
+    void setRegularController(DapRegularRequestsController *controller);
 protected:
-    /// Parent.
-    QObject * m_parent {nullptr};
-    /// The path to cli nodes.
-    QString m_sCliPath;
-    /// Common result key for json-rpc
-    QString RESULT_KEY = "result";
-
-    /// Ptr to commandList class
-    DapCommandList* cmdList;
-
     /// Overloaded constructor.
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
     /// @param asCliPath The path to cli nodes.
-    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
 
-
+    void addWeb3Result(QJsonObject& result, const QVariant& args);
 signals:
     /// The signal is emitted in case of successful notification of the client by the service.
     /// @param aNotify Notification.
@@ -64,7 +59,7 @@ signals:
     /// and just need to get a response from the node
     void toDataSignal(const QVariant &args);
     /// A signal sending a response from the node and converted in the right way
-    void dataGetedSignal(const QVariant reply);
+    void dataGetedSignal(const QVariant& reply);
 
 public slots:
     /// Send a notification to the client. At the same time, you should not expect a response from the client.
@@ -116,6 +111,29 @@ public slots:
     virtual void replyFromService();
 
     QString requestToNode(QString cmd);
+protected:
+    const QStringList& getListNetworks() const;
+    QMap<QString,QString> getListWallets() const;
+    QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;
+    QString getParamsByKey(const QString& key, const  QStringList& params);
+protected:
+    /// Parent.
+    QObject * m_parent {nullptr};
+    /// The path to cli nodes.
+    QString m_sCliPath;
+    QString m_sToolPath;
+    /// Common result key for json-rpc
+    const QString RESULT_KEY = "result";
+
+    const QString WEB3_KEY = "web3";
+
+    const QString ERROR_KEY = "error";
+    const QString WALLET_NON_ACTIVE_KEY = "non-Active";
+
+    /// Ptr to commandList class
+    DapCommandList* cmdList;
+
+    DapRegularRequestsController* m_regularController = nullptr;
 };
 
 #endif // DAPABSTRACTCOMMAND_H

@@ -13,7 +13,7 @@ public:
     static const QString SUCCESS;
     static const QString MESSAGE;
 
-    DapXchangeOrderPurchase(const QString &asServicename, QObject *parent = nullptr);
+    DapXchangeOrderPurchase(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.
@@ -25,6 +25,11 @@ public slots:
     /// @details Performed on the service side.
     /// @return Service reply.
     void replyFromService() override;
+
+private:
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(tx hash: (.\S+))");
+
+    const QString HASH = "tx_hash";
 };
 
 #endif // DAPXCHANGEORDERPURCHASE_H

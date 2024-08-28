@@ -5,10 +5,14 @@
 /// @param parent Parent.
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
-DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
-    : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath)
-    , cmdList(new DapCommandList(this))
+DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath, const QString &asToolPath)
+    : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath), m_sToolPath(asToolPath)
+    , cmdList(new DapCommandList(asCliPath, asToolPath, this))
 {
+
+    qDebug()<<"INIT: " << asServiceName << "CLI PATH = " << asCliPath << "TOOL PATH = " << asToolPath;
+    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << cmdList->m_cliPath << "TOOL PATH = " << cmdList->m_toolPath;
+    qDebug()<<"-------------------------";
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 
@@ -153,4 +157,63 @@ void DapAbstractCommand::replyToClient(const QVariant &args)
     QVariant result = respondToClient(args);
 
     emit dataGetedSignal(std::move(result));
+}
+
+void DapAbstractCommand::addWeb3Result(QJsonObject& result, const QVariant &args)
+{
+    QStringList list = args.toStringList();
+    if(!list.contains(WEB3_KEY))
+    {
+        return;
+    }
+    int index = list.indexOf(WEB3_KEY);
+    result.insert(WEB3_KEY, list[index + 1]);
+}
+
+QString DapAbstractCommand::getParamsByKey(const QString& key, const  QStringList& params)
+{
+    if(!params.contains(key))
+    {
+        return QString();
+    }
+    int index = params.indexOf(key);
+    int size = params.size();
+    if(index + 1 >=  size)
+    {
+        qWarning() << "[DapAbstractCommand] There are not enough parameters";
+        return QString();
+    }
+    return params[index + 1];
+}
+
+QMap<QString, NetworkSpace::FeeInfoStruct> DapAbstractCommand::getFee() const
+{
+    if(m_regularController)
+    {
+        return m_regularController->getFee();
+    }
+    return QMap<QString, NetworkSpace::FeeInfoStruct>();
+}
+
+void DapAbstractCommand::setRegularController(DapRegularRequestsController* controller)
+{
+    m_regularController = controller;
+}
+
+QMap<QString, QString> DapAbstractCommand::getListWallets() const
+{
+    if(m_regularController)
+    {
+        return m_regularController->getListWallets();
+    }
+    return QMap<QString, QString>();
+}
+
+const QStringList& DapAbstractCommand::getListNetworks() const
+{
+    if(m_regularController)
+    {
+        return m_regularController->getNetworkList();
+    }
+    return {};
 }

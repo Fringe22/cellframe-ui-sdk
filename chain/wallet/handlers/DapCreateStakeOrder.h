@@ -13,7 +13,7 @@ public:
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    explicit DapCreateStakeOrder(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapCreateStakeOrder(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.
@@ -21,8 +21,6 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-
-signals:
 };
 
 #endif // DAPCREATESTAKEORDER_H

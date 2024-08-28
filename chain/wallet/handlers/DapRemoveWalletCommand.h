@@ -25,7 +25,7 @@ public:
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    explicit DapRemoveWalletCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapRemoveWalletCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 private:
 

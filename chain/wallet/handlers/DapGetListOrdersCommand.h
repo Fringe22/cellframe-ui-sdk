@@ -1,5 +1,5 @@
-#ifndef DAPGETLISTODERSCOMMAND_H
-#define DAPGETLISTODERSCOMMAND_H
+#ifndef DAPGETLISTORDERSCOMMAND_H
+#define DAPGETLISTORDERSCOMMAND_H
 
 #include <QProcess>
 #include <QRegExp>
@@ -47,4 +47,4 @@ public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 };
 
-#endif // DAPGETLISTODERSCOMMAND_H
+#endif // DAPGETLISTORDERSCOMMAND_H

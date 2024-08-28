@@ -29,7 +29,7 @@ public:
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    explicit DapAddWalletCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapAddWalletCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.

@@ -1,4 +1,4 @@
-#include "DapGetListOdersCommand.h"
+#include "DapGetListOrdersCommand.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -8,7 +8,6 @@
 DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
 }
 
 /// Send a response to the client.
@@ -19,15 +18,38 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    qDebug() << "DapGetListOrdersCommand::respondToClient";
+    QStringList params = args.toStringList();
     QJsonObject objOrders;
+    QString errMsg;
 
-    QStringList listNetworks = cmdList->getListNetworks();
+    bool isWeb3 = params.contains(WEB3_KEY);
+    QStringList listNetworks;
+
+    if(isWeb3)
+    {
+        listNetworks.append(params[1]);  // net
+    }
+    else
+    {
+        listNetworks = getListNetworks();
+    }
 
     for(const QString &net : listNetworks)
     {
-        QString result = cmdList->getListOrders(net);
+        QString result;
         QJsonArray arrOrders;
+
+        if(isWeb3)
+        {
+            result = cmdList->getListOrders(args, errMsg).toString();
+        }
+        else
+        {
+            result = cmdList->getListOrders(QStringList({"net", net}), errMsg).toString();
+        }
+
+        if(!errMsg.isEmpty()) break;
+
         QStringList resultSplit = result.split("== Order");
 
         if(resultSplit.length() < 2)
@@ -47,41 +69,19 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
             {
                 str.remove("\r");
 
-                if(str.contains("created:"))
+                if(!isWeb3)
                 {
-                    QString date_str = str.remove("created:").simplified();
-                    auto memTime = REGULAR_MEMPOOL_TIME.match(date_str);
-
-                    if(!memTime.hasMatch())
+                    if(str.contains("created:"))
                     {
-                        qWarning() << "The time output from the node has been changed.";
-                        obj.insert("created", date_str);
+                        QString date_str = str.remove("created:").simplified();
+
+                        QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date);
+
+                        obj.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
+
                         continue;
-                    }
-
-                    int month = 0;
-                    for(int index = 0; index < MONTH_LIST.count();index++)
-                    {
-                        if(memTime.captured(2) == MONTH_LIST.at(index))
-                        {
-                            month = index+1;
-                            break;
-                        }
-                    }
-
-                    auto memTimeList = memTime.capturedTexts();
-                    QDate date(memTimeList[3].toInt() + 2000 ,month, memTimeList[1].toInt());
-                    QTime time = QTime::fromString(memTime.captured(4));
-
-                    QDateTime resultTime = QDateTime(date, time);
-
-
-                    date_str = resultTime.toString("yyyy-MM-dd hh:mm:ss");
-
-                    obj.insert("created", date_str);
-
-                    continue;
-                }
+                    };
+                };
 
                 str.remove(" ");
 
@@ -100,10 +100,12 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
                     data = str.split(":");
 
-                    if(data[0] == "srv_uid")
-                        data[1] = data[1] == uids.vpn   ? "VPN"   :
-                                  data[1] == uids.stake ? "Stake" : "Other";
-
+                    if(!isWeb3)
+                    {
+                        if(data[0] == "srv_uid")
+                            data[1] = data[1] == uids.vpn   ? "VPN"   :
+                                          data[1] == uids.stake ? "Stake" : "Other";
+                    }
                     obj.insert(data[0],data[1]);
                 }
             }
@@ -112,8 +114,25 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         objOrders.insert(net, arrOrders);
     }
 
-    QJsonDocument docResult;
-    docResult.setObject(objOrders);
+    QJsonObject resultObj;
+    QJsonDocument resultDoc;
 
-    return docResult.toJson();
+    if(isWeb3)
+    {
+        if(!errMsg.isEmpty())
+            resultObj.insert(ERROR_KEY, errMsg);
+
+        resultObj.insert(RESULT_KEY, objOrders[params[1]].toArray());
+        addWeb3Result(resultObj, args);
+        resultDoc.setObject(resultObj);
+    }
+    else
+    {
+        if(!errMsg.isEmpty())
+            qWarning() << errMsg;
+
+        resultDoc.setObject(objOrders);
+    }
+
+    return resultDoc.toJson();
 }

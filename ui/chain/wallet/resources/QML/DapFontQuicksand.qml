@@ -109,6 +109,13 @@ Item
         property font lightCustom:             Qt.font({   family: dapFonts.dapProjectFonts[1].name })
 
 
+        property font normal12:                Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[2].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 12 * dapFactor
+                                                                    })
+
         property font medium10:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
                                                                         bold: true,
@@ -276,6 +283,14 @@ Item
                                                                         bold: false,
                                                                         italic: false,
                                                                         pixelSize: 18 * dapFactor
+                                                                    })
+
+
+        property font regular24:               Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[3].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 24 * dapFactor
                                                                     })
 
 

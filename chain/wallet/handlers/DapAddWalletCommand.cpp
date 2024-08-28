@@ -13,8 +13,8 @@ const QString DapAddWalletCommand::USE_EXISTING = "useExisting";
 /// @param asServiceName Service name.
 /// @param parent Parent.
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-DapAddWalletCommand::DapAddWalletCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapAddWalletCommand::DapAddWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+    : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 
 }
@@ -30,7 +30,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
 
     // if string
-    QString resultStr = cmdList->addWallet(args);
+    QString resultStr = cmdList->addWallet(args).toString();
     if(resultStr.contains("successfully created"))
     {
         QString walletName = args.toStringList().first();

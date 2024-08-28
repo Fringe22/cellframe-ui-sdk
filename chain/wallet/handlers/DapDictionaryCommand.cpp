@@ -7,12 +7,11 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     , m_dictionary(new HelpDictionaryServiceController(asCliPath))
 {
     updateVersionNode();
-    updateData();
 }
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QString version = cmdList->getVersion();
+    QString version = cmdList->getVersion().toString();
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);
@@ -21,9 +20,7 @@ void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 
 void DapDictionaryCommand::updateData()
 {
-    m_wallets = cmdList->getListWallets().keys();
     updateCerts();
-    m_networks = cmdList->getListNetworks();
     updateTokens();
     updateMempoolTokens();
     updateChains();
@@ -100,8 +97,8 @@ QJsonDocument DapDictionaryCommand::getData()
     };
 
     QJsonObject data;
-    data["wallets"] = stringListToJson(m_wallets);
-    data["networks"] = stringListToJson(m_networks);
+    data["wallets"] = stringListToJson(getListWallets().keys());
+    data["networks"] = stringListToJson(getListNetworks());
     data["pubCertName"] = stringListToJson(m_pubCertName);
     data["privCertName"] = stringListToJson(m_privCertName);
 
@@ -177,9 +174,9 @@ void DapDictionaryCommand::updateCerts()
 void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
-    for(const QString& wallet: qAsConst(m_wallets))
+    for(const QString& wallet: getListWallets().keys())
     {
-        for(const QString& net: qAsConst(m_networks))
+        for(const QString& net: getListNetworks())
         {
             auto resultRequest = cmdList->getWalletInfo(net,wallet);
             QStringList listTicker;
@@ -204,7 +201,7 @@ void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
 
-    for(const QString& net: m_networks)
+    for(const QString& net: getListNetworks())
     {
         auto resultRequest = cmdList->getListTokens(net);
 
@@ -228,7 +225,7 @@ void DapDictionaryCommand::updateMempoolTokens()
 void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
-    QString resultRequest = cmdList->getListChains();
+    QString resultRequest = cmdList->getListChains().toString();
 
     resultRequest = resultRequest.remove("Networks:\n\t");
     resultRequest = resultRequest.remove(":");
@@ -254,7 +251,7 @@ void DapDictionaryCommand::updateChains()
 
     for (int i = 0; i < list.length(); ++i)
     {
-        if(m_networks.contains(list[i]))
+        if(getListNetworks().contains(list[i]))
         {
             addToResult();
             net = list[i];
@@ -271,3 +268,4 @@ void DapDictionaryCommand::updateChains()
         m_chains = std::move(result);
     }
 }
+

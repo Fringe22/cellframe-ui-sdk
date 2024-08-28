@@ -21,9 +21,10 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     auto updateHistoryList = [&arrHistory, this](const QString& result, bool isContrary = false)
     {
         QStringList orderList = result.split("\n");
-        QString time = "";
+//        QString time = "";
         QString hash = "";
-
+        QDateTime date;
+        qint64 dateToSecs = 0;
         struct Info
         {
             QString rate = "";
@@ -57,16 +58,16 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
             auto matchTime = REG_TIME.match(str);
             if(matchTime.hasMatch())
             {
-                time = matchTime.captured(1);
-                continue;
+                date = QDateTime::fromString(matchTime.captured(1), Qt::RFC2822Date);
+                dateToSecs = date.toMSecsSinceEpoch();
             }
 
             auto matchRate = REG_RATE.match(str);
             if(matchRate.hasMatch())
             {
-                if(!m_listNeedOrders.contains(matchRate.captured(1)))
+                if(!str.contains(m_needOrders))
                 {
-                    time.clear();
+                    dateToSecs = 0;
                     continue;
                 }
 
@@ -75,10 +76,10 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                 if(!isContrary)
                 {
 
-                    QDateTime date = QDateTime::fromString(time);
-                    qint64 dateToSecs = date.toMSecsSinceEpoch();
+                    dateToSecs = date.toMSecsSinceEpoch();
 
-                    item.rate = matchRate.captured(5);
+                    auto list = matchRate.capturedTexts();
+                    item.rate = matchRate.captured(3);
                     item.time = QString::number(dateToSecs);
                     if(hash.isEmpty())
                     {
@@ -89,10 +90,9 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                 }
                 else
                 {
-                    QDateTime date = QDateTime::fromString(time);
-                    qint64 dateToSecs = date.toMSecsSinceEpoch();
+                    dateToSecs = date.toMSecsSinceEpoch();
                     Dap::Coin oneVal = QString("1.0");
-                    Dap::Coin priceVal = matchRate.captured(5);
+                    Dap::Coin priceVal = matchRate.captured(3);
                     QString result = (oneVal/priceVal).toCoinsString();
 
                     item.rate = result;
@@ -126,14 +126,14 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     };
 
     // get rate history
-    QString result = cmdList->getXchangeHistory(args);
+    QString result = cmdList->getXchangeHistory(args).toString();
     if(!result.isEmpty())
     {
         updateHistoryList(result);
     }
     QStringList pairCont = {params[0], params[2], params[1]};
 
-    result = cmdList->getXchangeHistory(QVariant(pairCont));
+    result = cmdList->getXchangeHistory(QVariant(pairCont)).toString();
     if(!result.isEmpty())
     {
         updateHistoryList(result, true);

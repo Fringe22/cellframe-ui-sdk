@@ -4,7 +4,6 @@
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
 }
 
 /// Send a response to the client.
@@ -18,19 +17,20 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     QJsonObject obj;
 
     // get list networks
-    QStringList netlist = cmdList->getListNetworks();
+
+    QStringList netlist = getListNetworks();
 
     for (const QString &net : qAsConst(netlist))
     {
         QJsonArray arrOrders;
 
         // if string :
-        QString result = cmdList->getXchangeOrdersList(net);
+        QString result = cmdList->getXchangeOrdersList(net).toString();
         if(!result.contains("No orders found"))
         {
             result.remove("\r");
 
-            QRegularExpression rx(R"(^orderHash: (.+)\n ts_created:(.+) \((\S+)\)\n Status: (\S+), amount: (\S+) \((\S+)\) (\S+), filled: (\S+), rate \((\S+)\): (\S+), net: (\S+))", QRegularExpression::MultilineOption);
+            QRegularExpression rx(R"(^orderHash: (.+)\n ts_created:(.+)\n Status: (\S+), amount: (\S+) \((\S+)\) (\S+), filled: (\S+), rate \((\S+)\): (\S+), net: (\S+))", QRegularExpression::MultilineOption);
             QRegularExpressionMatchIterator itr = rx.globalMatch(result);
 
             while (itr.hasNext())
@@ -38,24 +38,24 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
                 QRegularExpressionMatch match = itr.next();
 
                 QJsonObject orderObject;
-                QStringList pair = match.captured(9).split("/");
+                QStringList pair = match.captured(8).split("/");
 
                 if(pair[0].isEmpty() || pair[1].isEmpty())
                     continue;
 
                 orderObject.insert("order_hash", match.captured(1));
-                QDateTime date = QDateTime::fromString(match.captured(2));
+                QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date);
                 orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss")); //D M dd hh:mm:ss YYYY
-                orderObject.insert("created_unix", match.captured(3)); //unix
-                orderObject.insert("status", match.captured(4));
-                orderObject.insert("amount", match.captured(5));
-                orderObject.insert("amount_datoshi", match.captured(6));
-                orderObject.insert("amount_token", match.captured(7));
-                orderObject.insert("sell_token", match.captured(7));
+                orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch())); //unix
+                orderObject.insert("status", match.captured(3));
+                orderObject.insert("amount", match.captured(4));
+                orderObject.insert("amount_datoshi", match.captured(5));
+                orderObject.insert("amount_token", match.captured(6));
+                orderObject.insert("sell_token", match.captured(6));
                 orderObject.insert("buy_token", pair[0]);
-                orderObject.insert("filled", match.captured(8));
-                orderObject.insert("rate", match.captured(10));
-                orderObject.insert("network", match.captured(11));
+                orderObject.insert("filled", match.captured(7));
+                orderObject.insert("rate", match.captured(9));
+                orderObject.insert("network", match.captured(10));
 
                 arrOrders.append(orderObject);
             }

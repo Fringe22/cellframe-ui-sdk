@@ -31,13 +31,13 @@ public slots:
     void replyFromService() override;
 
 private:
-    const QStringList m_listNeedOrders = {"proposed"};
+    const QString m_needOrders = "proposed";
 
     const QString RETURNED_TEXT = "returned";
 
     const QRegularExpression REG_HASH = QRegularExpression(R"(Hash: (.+))");
-    const QRegularExpression REG_TIME = QRegularExpression(R"(ts_created: (.+))");
-    const QRegularExpression REG_RATE = QRegularExpression(R"(^(\S+) (.+) rate \((\S+)\/(\S+)\): (\S+),)");
+    const QRegularExpression REG_TIME = QRegularExpression(R"(ts_created: (\w{3}, \d{2} \w{3} \d{4} \d{2}:\d{2}:\d{2} \+\d{4}))");
+    const QRegularExpression REG_RATE = QRegularExpression(R"(,  rate \((\S+)\/(\S+)\): (\S+),)");
     const QRegularExpression REG_RETURN = QRegularExpression(R"(returned (.+) to owner from order (.\S+))");
 };
 
