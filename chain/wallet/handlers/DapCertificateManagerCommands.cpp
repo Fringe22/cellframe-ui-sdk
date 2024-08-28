@@ -89,7 +89,26 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             }
             else
             {
-                path = PRIV_CERT_PATH + "/" + params[1] + ".dcert";
+                if(params.contains("type"))
+                {
+                    int index = params.indexOf("type");
+                    if(index + 1 >= params.size())
+                    {
+                        path = PRIV_CERT_PATH + "/" + params[1] + ".dcert";
+                    }
+                    else if(params[index + 1] == "private")
+                    {
+                        path = PRIV_CERT_PATH + "/" + params[1] + ".dcert";
+                    }
+                    else
+                    {
+                        path = params[2];
+                    }
+                }
+                else
+                {
+                    path = PRIV_CERT_PATH + "/" + params[1] + ".dcert";
+                }
             }
             result = DapCertificateOperation::dumpCertificateFile(params[1], path, status, errorMessage);   //this cliPath to tools_path
         }

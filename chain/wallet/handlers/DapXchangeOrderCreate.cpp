@@ -15,7 +15,7 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
 
     // if string
     QString result = v_result.toString();
-    resultObj.insert(HASH, QJsonValue(""));
+
     if(result.contains("Successfully created order"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));

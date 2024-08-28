@@ -6,8 +6,6 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     : DapAbstractCommand{asServiceName, parent, asCliPath}
     , m_dictionary(new HelpDictionaryServiceController(asCliPath))
 {
-    m_isNeedListNetworks = true;
-    m_isNeedListWallets = true;
     updateVersionNode();
 }
 
@@ -99,8 +97,8 @@ QJsonDocument DapDictionaryCommand::getData()
     };
 
     QJsonObject data;
-    data["wallets"] = stringListToJson(m_wallets);
-    data["networks"] = stringListToJson(m_networks);
+    data["wallets"] = stringListToJson(getListWallets().keys());
+    data["networks"] = stringListToJson(getListNetworks());
     data["pubCertName"] = stringListToJson(m_pubCertName);
     data["privCertName"] = stringListToJson(m_privCertName);
 
@@ -176,13 +174,9 @@ void DapDictionaryCommand::updateCerts()
 void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
-    for(const QString& wallet: qAsConst(m_wallets))
+    for(const QString& wallet: getListWallets().keys())
     {
-        if(!m_listWallets.contains(wallet) || (m_listWallets.contains(wallet) && m_listWallets[wallet] == "non-Active"))
-        {
-            continue;
-        }
-        for(const QString& net: qAsConst(m_networks))
+        for(const QString& net: getListNetworks())
         {
             auto resultRequest = cmdList->getWalletInfo(net,wallet);
             QStringList listTicker;
@@ -207,7 +201,7 @@ void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
 
-    for(const QString& net: m_networks)
+    for(const QString& net: getListNetworks())
     {
         auto resultRequest = cmdList->getListTokens(net);
 
@@ -257,7 +251,7 @@ void DapDictionaryCommand::updateChains()
 
     for (int i = 0; i < list.length(); ++i)
     {
-        if(m_networks.contains(list[i]))
+        if(getListNetworks().contains(list[i]))
         {
             addToResult();
             net = list[i];
@@ -273,21 +267,5 @@ void DapDictionaryCommand::updateChains()
     {
         m_chains = std::move(result);
     }
-}
-
-void DapDictionaryCommand::rcvListNetworks(const QVariant &netlist)
-{
-    m_networks = netlist.toStringList();
-    if(!m_networksReceived) m_networksReceived = true;
-    if(m_networksReceived && m_walletsReceived) updateData();
-}
-
-void DapDictionaryCommand::rcvListWallets(const QVariant &wallets)
-{
-    DapAbstractCommand::rcvListWallets(wallets);
-    QMap<QString, QString> walletsMap = wallets.value<QMap<QString, QString>>();
-    m_wallets = walletsMap.keys();
-    if(!m_walletsReceived) m_walletsReceived = true;
-    if(m_networksReceived && m_walletsReceived) updateData();
 }
 

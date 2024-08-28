@@ -8,7 +8,6 @@
 DapMempoolListCommand::DapMempoolListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapGetAllWalletHistoryCommandBase(asServicename, parent, asCliPath)
 {
-    m_isNeedFee = true;
 }
 
 /// Send a response to the client.
@@ -29,7 +28,7 @@ QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
     auto chain = params[2].toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(m_feeInfoConteiner[net]);
+    auto netInfo = parseNetCommissionInfo(getFee()[net]);
 
     QString mempoolResult = getMempool(net, "", addr, chain, netInfo, hashSet, txHistory);
 
