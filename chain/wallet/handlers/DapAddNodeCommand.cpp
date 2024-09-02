@@ -22,7 +22,7 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
 
         if(!result.isEmpty())
         {
-            if(result.simplified() == "node added")
+            if(result.simplified() == "Successfully added")
             {
                 resultObj.insert(RESULT_KEY, QString("node added"));
             }
@@ -44,7 +44,7 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
 
         if(!result.isEmpty())
         {
-            if(result.contains("successfully"))
+            if(result.contains("Successfully added"))
             {
                 resultObj.insert(RESULT_KEY, QString("successfully"));
             }
