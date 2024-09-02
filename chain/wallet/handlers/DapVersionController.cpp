@@ -140,7 +140,7 @@ void DapVersionController::checkUpdate()
     s_flagWait = false;
     QNetworkRequest request;
     request.setUrl(QUrl(s_urlPath));
-
+    qDebug() << "[Test_build] [DapVersionController] tryRequest";
     QNetworkReply *reply = s_netManager->get(request);
     connect(reply, &QNetworkReply::finished, this, &DapVersionController::rcvVersion);
 }
@@ -149,7 +149,7 @@ void DapVersionController::rcvVersion()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
     s_error = "";
-
+    qDebug() << "[Test_build] [DapVersionController] rcv";
     if (reply->error() == QNetworkReply::NoError){
         QByteArray content= reply->readAll();
         QTextCodec *codec = QTextCodec::codecForName("utf8");
@@ -168,7 +168,7 @@ void DapVersionController::rcvVersion()
         qWarning()<<reply->errorString();
         s_error = reply->errorString();
     }
-
+    qDebug() << "[Test_build] [DapVersionController] rcv delete";
     reply->deleteLater();
     if(!s_flagWait)
         s_flagWait = true;
