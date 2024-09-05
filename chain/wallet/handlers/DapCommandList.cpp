@@ -1407,7 +1407,7 @@ QVariant DapCommandList::requestToNodeCLI(QPair<QString, QString> cmd)
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
     qDebug()<< process.program() << "command:" << process.arguments();
 
-    if(process.waitForFinished()) {
+    if(process.waitForFinished(120000)) { //2 min
         auto result = QString::fromLatin1(process.readAll());
         return result;
     }
