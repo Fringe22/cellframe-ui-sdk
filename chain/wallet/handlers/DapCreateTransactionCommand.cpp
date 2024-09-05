@@ -1,5 +1,4 @@
 #include "DapCreateTransactionCommand.h"
-#include "DapGetTransactionsHistoryCommand.h"
 
 const QString DapCreateTransactionCommand::SUCCESS = "success";
 const QString DapCreateTransactionCommand::TO_QUEUE = "toQueue";
@@ -10,9 +9,13 @@ const QString DapCreateTransactionCommand::WALLET_NAME = "walletName";
 const QString DapCreateTransactionCommand::NETWORK = "network";
 const QString DapCreateTransactionCommand::RECIEVER_ADDRESS = "recieverAddress";
 const QString DapCreateTransactionCommand::AMOUNT = "amount";
-const QString DapCreateTransactionCommand::TOKEN = "token";
+const QString DapCreateTransactionCommand::TOKEN = "tokenName";
 
-
+const QString DapCreateTransactionCommand::TIME = "time";
+const QString DapCreateTransactionCommand::ADDRESS = "address";
+const QString DapCreateTransactionCommand::HASH = "hash";
+const QString DapCreateTransactionCommand::STATE = "state";
+const QString DapCreateTransactionCommand::INCOME_TYPE = "income";
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -89,10 +92,10 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
         QSettings settings(DAP_BRAND + QString(".ini"), QSettings::IniFormat);
         settings.beginGroup(wallet_name);
         settings.beginGroup(hash);
-        settings.setValue(DapGetTransactionsHistoryCommand::TIME,       "");
-        settings.setValue(DapGetTransactionsHistoryCommand::AMOUNT,     "-" + value);
-        settings.setValue(DapGetTransactionsHistoryCommand::TOKEN,      token);
-        settings.setValue(DapGetTransactionsHistoryCommand::ADDRESS,    reciever_address);
+        settings.setValue(DapCreateTransactionCommand::TIME,       "");
+        settings.setValue(DapCreateTransactionCommand::AMOUNT,     "-" + value);
+        settings.setValue(DapCreateTransactionCommand::TOKEN,      token);
+        settings.setValue(DapCreateTransactionCommand::ADDRESS,    reciever_address);
         settings.endGroup();
         settings.endGroup();
 

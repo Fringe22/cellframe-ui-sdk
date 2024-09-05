@@ -5,6 +5,7 @@
 #include "DapAbstractCommand.h"
 #include <QDateTime>
 #include <QSettings>
+#include "DapErrors.h"
 
 class DapCreateTransactionCommand : public DapAbstractCommand
 {
@@ -19,6 +20,12 @@ public:
     static const QString RECIEVER_ADDRESS;
     static const QString AMOUNT;
     static const QString TOKEN;
+
+    static const QString TIME;
+    static const QString ADDRESS;
+    static const QString HASH;
+    static const QString STATE;
+    static const QString INCOME_TYPE;
 
     /// Overloaded constructor.
     /// @param asServiceName Service name.
