@@ -1494,6 +1494,10 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
 void DapCommandList::updateConfigParams()
 {
     qDebug() << "[updateConfigParams] An attempt to get data from the config.";
+
+    QString unixSocket    = DapConfigToolController::getInstance().getConfigParam("celflrame-node","cli-server", "listen_unix_socket_path");
+
+
     DapConfigReader *config = new DapConfigReader();
 
     m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
@@ -1504,7 +1508,7 @@ void DapCommandList::updateConfigParams()
         QString listenAddr = config->getItemString("cli-server","listen-address","");
         if(listenAddr.isEmpty())
         {
-            QString nodePath    = NodePathManager::getInstance().getNodeConfigPath();
+            QString nodePath    = DapConfigToolController::getInstance().getConfigParam("celflrame-node","cli-server", "listen_unix_socket_path");
             m_socketPath = config->getItemString("cli-server","listen-path","");
             m_socketPath.remove("..");
             m_socketPath = nodePath + m_socketPath;

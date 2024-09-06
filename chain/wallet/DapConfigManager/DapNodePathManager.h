@@ -8,6 +8,8 @@
 #include <QBuffer>
 #include <QFileInfo>
 #include <QDir>
+#include <QRegularExpression>
+#include <QRegularExpressionMatch>
 
 #include "DapNodeInstallManager.h"
 #include "DapConfigToolController.h"
@@ -16,31 +18,33 @@
 #include <windows.h>
 #endif
 
-class NodePathManager: public QObject
+class DapNodePathManager: public QObject
 {
     Q_OBJECT
-    Q_DISABLE_COPY(NodePathManager)
+    Q_DISABLE_COPY(DapNodePathManager)
 
-    explicit NodePathManager(QObject *parent = nullptr);
+    explicit DapNodePathManager(QObject *parent = nullptr);
 
     QString m_keyName = "NodePathInit";
     QString m_target{""};
 
 public:
-    static NodePathManager &getInstance();
+    static DapNodePathManager &getInstance();
 
     bool getInitFlag(){return m_initMemFlag;}
     QString getTarget(){return m_target;}
     QString getUrlForNodeDownload();
     void checkNeedDownload();
 
-    void init(QString target);
+    bool init();
+    void setRole(QString role);
 
     struct NodePaths{
         QString nodeDirPath = "";
         QString nodePath = "";
         QString nodePath_cli = "";
         QString nodePath_tool = "";
+        QString nodeConfigPath = "";
         int nodeInstallType = Unknown;
 
         void reset(int type){
@@ -48,6 +52,7 @@ public:
             nodePath = "";
             nodePath_cli = "";
             nodePath_tool = "";
+            nodeConfigPath = "";
             nodeInstallType = type;
         }
 
@@ -57,7 +62,6 @@ public:
     NodeInstallManager *m_instMngr;
     NodeConfigToolController *m_cfgToolCtrl;
 
-    QString getNodeConfigPath();
     QString getNodeUrl(const QString& ver = "");
 
     void tryCheckUrl(const QString& url);
@@ -77,10 +81,6 @@ private:
     bool initMem();
     bool readMem();
     bool writeMem();
-
-    void checkNodeDir(QString oldPath, QString newPath);
-
-    QString getNodeNewBinaryPath();
 
     void fillNodePath();
 

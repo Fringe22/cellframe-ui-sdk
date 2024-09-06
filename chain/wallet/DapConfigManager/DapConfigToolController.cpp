@@ -1,71 +1,67 @@
 #include "DapConfigToolController.h"
 
-NodeConfigToolController::NodeConfigToolController(QObject *parent)
+DapConfigToolController::DapConfigToolController(QObject *parent)
     : QObject{parent}
 {
-    initConfTool();
+    m_initTimer = new QTimer(this);
+
+    if(initConfTool())
+        return;
+    else
+    {
+        m_initTimer->start(1000);
+        connect(m_initTimer, &QTimer::timeout, [=] {
+            qDebug()<<"Reinit timer tick";
+            if(initConfTool())
+                m_initTimer->stop();
+        });
+    }
 }
 
-NodeConfigToolController &NodeConfigToolController::getInstance()
+DapConfigToolController &DapConfigToolController::getInstance()
 {
-    static NodeConfigToolController instance;
+    static DapConfigToolController instance;
     return instance;
 }
 
-bool NodeConfigToolController::runNode()
+bool DapConfigToolController::runNode()
 {
+    if(!m_statusInitConfTool)
+    {
+        qWarning()<<"ConfigToolController is not init";
+        return false;
+    }
+
     if(m_flagUserStopAutostart)
         return false;
 
-    if(!m_statusInitConfTool)
-        initConfTool();
-
-    if(m_statusInitConfTool)
-    {
-        if(!serviceCommand(Status)["result"].toString().contains("enabled"));
-            serviceCommand(EnableAutostart);
-        return serviceCommand(Start)["result"].toString().contains("started");
-    }
-    else
-    {
-#ifdef Q_OS_WIN
-        HANDLE hEvent = OpenEventA(EVENT_MODIFY_STATE, 0, "Local\\" DAP_BRAND_BASE_LO "-node");
-        if (!hEvent) {
-            bool status = QProcess::startDetached("schtasks.exe", QStringList({"/run", "/I", "/TN", DAP_BRAND_BASE_LO "-node"}));
-            qInfo() << "Restarting the node, old method: "
-                    << status;
-            return status;
-        } else {
-            CloseHandle(hEvent);
-            return false;
-        }
-#endif
-    }
-    return false;
+    if(!serviceCommand(Status)["result"].toString().contains("enabled"));
+        serviceCommand(EnableAutostart);
+    return serviceCommand(Start)["result"].toString().contains("started");
 }
 
-void NodeConfigToolController::stopNode()
+void DapConfigToolController::stopNode()
 {
     serviceCommand(Stop);
 }
 
-void NodeConfigToolController::startNode()
+void DapConfigToolController::startNode()
 {
     serviceCommand(Start);
 }
 
-void NodeConfigToolController::getStatusNode()
+void DapConfigToolController::getStatusNode()
 {
     serviceCommand(Status);
 }
 
-void NodeConfigToolController::swithServiceEnabled(bool flag)
+void DapConfigToolController::swithServiceEnabled(bool flag)
 {
     m_flagUserStopAutostart = !flag;
     serviceCommand(flag ? EnableAutostart : DisableAutostart);
 }
 
-bool NodeConfigToolController::initConfTool()
+void DapConfigToolController::initPathConftool()
 {
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     m_nodeConfToolPath = "/opt/cellframe-node/bin/cellframe-node-config";
@@ -84,18 +80,35 @@ bool NodeConfigToolController::initConfTool()
     m_nodeConfToolPath = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
 #endif
 
+    m_statusInitConfTool = checkConftool();
+    emit changeStatusConftoolInit(m_statusInitConfTool);
+}
+
+bool DapConfigToolController::checkConftool()
+{
     QFileInfo confTool(m_nodeConfToolPath);
     if(!confTool.exists())
     {
         qWarning()<<"Could not find cellframe-node-config";
         return false;
     }
-    m_statusInitConfTool = true;
-    serviceCommand(Status);
+    qInfo()<<"Find cellframe-node-config";
     return true;
 }
 
-QString NodeConfigToolController::getResult(QString find, QStringList list)
+bool DapConfigToolController::initConfTool()
+{
+    initPathConftool();
+
+    if(m_statusInitConfTool)
+    {
+        serviceCommand(Status);
+        return true;
+    }
+    return false;
+}
+
+QString DapConfigToolController::getResult(QString find, QStringList list)
 {
     for(int i = 0; i < list.length(); i++)
     {
@@ -105,7 +118,7 @@ QString NodeConfigToolController::getResult(QString find, QStringList list)
     return "";
 }
 
-QStringList NodeConfigToolController::getConfigNetworkList(const QString& status)
+QStringList DapConfigToolController::getConfigNetworkList(const QString& status)
 {
     QStringList netList;
 
@@ -121,7 +134,7 @@ QStringList NodeConfigToolController::getConfigNetworkList(const QString& status
         auto nameMatch = regName.match(str);
         if(!nameMatch.hasMatch())
         {
-            qWarning() << "[NodeConfigToolController] Problems getting a list of networks. >> " << result;
+            qWarning() << "[DapConfigToolController] Problems getting a list of networks. >> " << result;
             continue;
         }
 
@@ -131,19 +144,31 @@ QStringList NodeConfigToolController::getConfigNetworkList(const QString& status
     return netList;
 }
 
-void NodeConfigToolController::setConfigParam(const QString& configName, const QString& block, const QString& param, const QString& value)
+void DapConfigToolController::setConfigParam(const QString& configName, const QString& block, const QString& param, const QString& value)
 {
     QString command = QString("-e config %1 %2 %3 ensure %4").arg(configName).arg(block).arg(param).arg(value);
     QString result = sendRequest(command);
-    qDebug() << "[NodeConfigToolController] [setConfigParam] command: " << command;
-    qDebug() << "[NodeConfigToolController] [setConfigParam] result: " << result;
+    qDebug() << "[DapConfigToolController] [setConfigParam] command: " << command;
+    qDebug() << "[DapConfigToolController] [setConfigParam] result: " << result;
 }
 
-QJsonObject NodeConfigToolController::serviceCommand(TypeServiceCommands type)
+QString DapConfigToolController::getConfigParam(const QString &configName, const QString &block, const QString &param)
 {
-    if(!m_statusInitConfTool)
-        initConfTool();
+    QString command = QString("-e config %1 %2 %3 get").arg(configName).arg(block).arg(param);
+    QString result = sendRequest(command);
 
+    result = result.split(param).last();
+    result.remove("=").remove(" ").remove("/n").remove("/t");
+
+    return result;
+
+
+    qDebug() << "[DapConfigToolController] [setConfigParam] command: " << command;
+    qDebug() << "[DapConfigToolController] [setConfigParam] result: " << result;
+}
+
+QJsonObject DapConfigToolController::serviceCommand(TypeServiceCommands type)
+{
     QString result;
     bool status;
 
@@ -201,11 +226,8 @@ QJsonObject NodeConfigToolController::serviceCommand(TypeServiceCommands type)
                        {"result", result}};
 }
 
-QString NodeConfigToolController::sendRequest(QString req)
+QString DapConfigToolController::sendRequest(QString req)
 {
-    if(!m_statusInitConfTool)
-        initConfTool();
-
     QProcess proc;
     proc.setProgram(m_nodeConfToolPath);
     proc.setArguments(req.split(" "));
@@ -222,7 +244,7 @@ QString NodeConfigToolController::sendRequest(QString req)
 }
 
 #ifdef WIN32
-LONG NodeConfigToolController::GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue)
+LONG DapConfigToolController::GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue)
 {
     nValue = nDefaultValue;
     DWORD dwBufferSize(sizeof(DWORD));
@@ -241,7 +263,7 @@ LONG NodeConfigToolController::GetDWORDRegKey(HKEY hKey, const std::wstring &str
 }
 
 
-LONG NodeConfigToolController::GetBoolRegKey(HKEY hKey, const std::wstring &strValueName, bool &bValue, bool bDefaultValue)
+LONG DapConfigToolController::GetBoolRegKey(HKEY hKey, const std::wstring &strValueName, bool &bValue, bool bDefaultValue)
 {
     DWORD nDefValue((bDefaultValue) ? 1 : 0);
     DWORD nResult(nDefValue);
@@ -254,7 +276,7 @@ LONG NodeConfigToolController::GetBoolRegKey(HKEY hKey, const std::wstring &strV
 }
 
 
-LONG NodeConfigToolController::GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &strValue, const std::wstring &strDefaultValue)
+LONG DapConfigToolController::GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &strValue, const std::wstring &strDefaultValue)
 {
     strValue = strDefaultValue;
     WCHAR szBuffer[512];
@@ -268,5 +290,3 @@ LONG NodeConfigToolController::GetStringRegKey(HKEY hKey, const std::wstring &st
     return nError;
 }
 #endif
-
-

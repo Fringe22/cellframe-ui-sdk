@@ -7,18 +7,23 @@
 #include <QJsonObject>
 #include <QDebug>
 #include <QThread>
+#include <QTimer>
 
 #ifdef WIN32
 #include <windows.h>
 #endif
 
 
-class NodeConfigToolController : public QObject
+class DapConfigToolController : public QObject
 {
     Q_OBJECT
-    NodeConfigToolController(QObject *parent = nullptr);
+    DapConfigToolController(QObject *parent = nullptr);
+
+private:
+    QTimer * m_initTimer;
+
 public:
-    static NodeConfigToolController &getInstance();
+    static DapConfigToolController &getInstance();
 
     Q_PROPERTY(bool statusProcessNode READ statusProcessNode NOTIFY statusProcessNodeChanged)
     Q_PROPERTY(bool statusServiceNode READ statusServiceNode NOTIFY statusServiceNodeChanged)
@@ -46,6 +51,7 @@ public:
 
 public:
     QJsonObject serviceCommand(TypeServiceCommands type);
+    QString sendRequest(QString req);
 
     bool runNode();
 
@@ -55,6 +61,11 @@ public:
     Q_INVOKABLE void swithServiceEnabled(bool flag);
 
     void setConfigParam(const QString& configName, const QString& block, const QString& param, const QString& value);
+    QString getConfigParam(const QString& configName, const QString& block, const QString& param);
+
+
+    bool checkConftool();
+    void initPathConftool();
 
 #ifdef WIN32
     LONG GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue);
@@ -64,13 +75,16 @@ public:
 
 private:
     bool initConfTool();
-    QString sendRequest(QString req);
     QString getResult(QString find, QStringList list);
 
 
 signals:
+    //QML
     void statusProcessNodeChanged();
     void statusServiceNodeChanged();
+
+    //C++
+    void changeStatusConftoolInit(bool status);
 };
 
 #endif // DAPCONFIGTOOLCONTROLLER_H

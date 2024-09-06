@@ -1,7 +1,6 @@
 #include "DapNodePathManager.h"
-#include <QCoreApplication>
 
-NodePathManager::NodePathManager( QObject *parent)
+DapNodePathManager::DapNodePathManager( QObject *parent)
     : QObject(parent)
     , m_instMngr(new NodeInstallManager(true))
     , m_cfgToolCtrl(&NodeConfigToolController::getInstance())
@@ -11,18 +10,29 @@ NodePathManager::NodePathManager( QObject *parent)
     {
         emit checkedUrlSignal(isReady);
     });
+
+    connect(m_cfgToolCtrl, &NodeConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
+    {
+        if(isReady)
+            init();
+
+        emit checkedUrlSignal(isReady);
+    });
 }
 
-NodePathManager &NodePathManager::getInstance()
+DapNodePathManager &DapNodePathManager::getInstance()
 {
-    static NodePathManager instance;
+    static DapNodePathManager instance;
     return instance;
 }
 
-void NodePathManager::init(QString target)
+void DapNodePathManager::setRole(QString role)
 {
-    m_target = target;
+    m_target = role;
+}
 
+bool DapNodePathManager::init()
+{
     fillNodePath();
 
     m_initMemFlag = initMem();
@@ -37,15 +47,14 @@ void NodePathManager::init(QString target)
             <<"Mem node path: "     + nodePaths.nodePath;
 
     checkNeedDownload();
-
 }
 
-QString NodePathManager::getUrlForNodeDownload()
+QString DapNodePathManager::getUrlForNodeDownload()
 {
     return m_instMngr->getUrlForDownload();
 }
 
-QString NodePathManager::getNodeUrl(const QString& ver)
+QString DapNodePathManager::getNodeUrl(const QString& ver)
 {
     if(ver.isEmpty())
     {
@@ -54,12 +63,12 @@ QString NodePathManager::getNodeUrl(const QString& ver)
     return m_instMngr->getUrl(ver);
 }
 
-void NodePathManager::tryCheckUrl(const QString& url)
+void DapNodePathManager::tryCheckUrl(const QString& url)
 {
     m_instMngr->checkUpdateNode(url);
 }
 
-void NodePathManager::checkNeedDownload()
+void DapNodePathManager::checkNeedDownload()
 {
     if(m_target == "GUI")
     {
@@ -78,12 +87,12 @@ void NodePathManager::checkNeedDownload()
     }
 }
 
-void NodePathManager::slotCheckUpdateNode(QString currentNodeVersion)
+void DapNodePathManager::slotCheckUpdateNode(QString currentNodeVersion)
 {
     m_instMngr->checkUpdateNode(currentNodeVersion);
 }
 
-bool NodePathManager::initMem()
+bool DapNodePathManager::initMem()
 {
     if (m_sharedMemory.isAttached())
         m_sharedMemory.detach();
@@ -91,7 +100,7 @@ bool NodePathManager::initMem()
     return readMem();
 }
 
-bool NodePathManager::readMem()
+bool DapNodePathManager::readMem()
 {
     if (!m_sharedMemory.attach()) {
         qDebug()<<"Unable to attach to shared memory segment. " << m_sharedMemory.errorString() << ". Write attempt mem";
@@ -116,7 +125,7 @@ bool NodePathManager::readMem()
     return true;
 }
 
-bool NodePathManager::writeMem()
+bool DapNodePathManager::writeMem()
 {
     // load into shared memory
     QBuffer buffer;
@@ -143,9 +152,30 @@ bool NodePathManager::writeMem()
     return true;
 }
 
-void NodePathManager::checkNodeDir(QString oldPath, QString newPath)
+void DapNodePathManager::fillNodePath()
 {
-//    QString separator = QDir::separator();
+    QString varsResult = m_cfgToolCtrl->sendRequest("--vars");
+
+    if(varsResult.isEmpty())
+    {
+        qWarning()<<"Empty result --vars";
+        return;
+    }
+
+    const QRegularExpression rxVars = QRegularExpression(R"(CONFIGS_PATH=(.+)\nHOSTNAME=(.+)\nHOST_OS=(.+)\nNODE_BINARY_PATH=(.+))");
+    QRegularExpressionMatch matchVars = rxVars.match(varsResult);
+    if(!matchVars.hasMatch())
+    {
+        qWarning()<<"Error parse /'--vars/'";
+        return;
+    }
+
+    QString configs_path, hostname, host_os, node_binary_path;
+
+    configs_path     = matchVars.captured(1);
+    hostname         = matchVars.captured(2);
+    host_os          = matchVars.captured(3);
+    node_binary_path = matchVars.captured(4);
 
 #ifdef Q_OS_WIN
     QString separator = "\\";
@@ -155,127 +185,10 @@ void NodePathManager::checkNodeDir(QString oldPath, QString newPath)
     QString separator = "/";
 #endif
 
-    separator = "/";
-
-    QFileInfo oldfileNode(oldPath);
-    QFileInfo newfileNode(newPath);
-
-    if(oldfileNode.exists())
-    {
-        QString dir = oldfileNode.absolutePath();
-        nodePaths.nodeDirPath     = dir;
-        nodePaths.nodePath        = dir + separator + "cellframe-node" + suffix;
-        nodePaths.nodePath_cli    = dir + separator + "cellframe-node-cli" + suffix;
-        nodePaths.nodePath_tool   = dir + separator + "cellframe-node-tool" + suffix;
-        nodePaths.nodeInstallType = OldInstall;
-    }
-    else
-    {
-
-        QString dir = newfileNode.absolutePath();
-        nodePaths.nodeDirPath     = dir;
-        nodePaths.nodePath        = dir + separator + "cellframe-node" + suffix;
-        nodePaths.nodePath_cli    = dir + separator + "cellframe-node-cli" + suffix;
-        nodePaths.nodePath_tool   = dir + separator + "cellframe-node-tool" + suffix;
-
-        if(newfileNode.exists())
-            nodePaths.nodeInstallType = NewInstall;
-        else
-        {
-            nodePaths.nodeInstallType = NoInstall;
-
-            #ifdef Q_OS_WIN
-            QString dir_hard = "C:\\Program Files\\cellframe-node";
-            nodePaths.nodeDirPath     = dir_hard;
-            nodePaths.nodePath        = dir_hard + separator + "cellframe-node" + suffix;
-            nodePaths.nodePath_cli    = dir_hard + separator + "cellframe-node-cli" + suffix;
-            nodePaths.nodePath_tool   = dir_hard + separator + "cellframe-node-tool" + suffix;
-            #endif
-        }
-    }
-}
-
-void NodePathManager::fillNodePath()
-{
-
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-
-    checkNodeDir("/opt/cellframe-node/bin/cellframe-node",
-                 getNodeNewBinaryPath());
-
-#elif defined (Q_OS_MACOS)
-
-    checkNodeDir("/Applications/CellframeDashboard.app/Contents/MacOS/cellframe-node",
-                 getNodeNewBinaryPath());
-
-#elif defined (Q_OS_WIN)
-
-    checkNodeDir("./cellframe-node.exe",
-                 getNodeNewBinaryPath());
-
-#elif defined Q_OS_ANDROID
-    qDebug()<<"Unknown node path";
-#else
-    qDebug()<<"Unknown node path";
-#endif
-}
-
-QString NodePathManager::getNodeConfigPath(){
-#ifdef __linux__
-    return "/opt/cellframe-node/";
-#endif
-
-#ifdef __APPLE__
-    return  "/Applications/CellframeNode.app/Contents/Resources/";
-#endif
-
-#ifdef WIN32
-    HKEY hKey;
-    LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ, &hKey);
-    bool bExistsAndSuccess (lRes == ERROR_SUCCESS);
-    bool bDoesNotExistsSpecifically (lRes == ERROR_FILE_NOT_FOUND);
-    std::wstring path;
-    m_cfgToolCtrl->GetStringRegKey(hKey, L"Common Documents", path, L"");
-    std::string stdpath(path.begin(),path.end());
-    return QString::fromWCharArray(path.c_str());
-#endif
-}
-
-QString NodePathManager::getNodeNewBinaryPath(){
-#ifdef __linux__
-    return "/opt/cellframe-node/bin/cellframe-node";
-#endif
-
-#ifdef __APPLE__
-    return  "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node";
-#endif
-
-#ifdef WIN32
-    //HKLM "Software\${APP_NAME}" "Path"
-    HKEY hKey;
-    LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\cellframe-node\\", 0, KEY_READ, &hKey);
-    bool bExistsAndSuccess (lRes == ERROR_SUCCESS);
-    bool bDoesNotExistsSpecifically (lRes == ERROR_FILE_NOT_FOUND);
-    std::wstring path;
-    m_cfgToolCtrl->GetStringRegKey(hKey, L"Path", path, L"");
-    std::string stdpath(path.begin(),path.end());
-
-    if(QString::fromWCharArray(path.c_str()).isEmpty())
-    {
-        QString nodePath = QCoreApplication::applicationDirPath() + "/cellframe-node.exe";
-        QFileInfo fileNode(nodePath);
-        
-        if(fileNode.exists())
-        {
-            return nodePath;
-        }
-        
-        return "C:/Program Files/cellframe-node";
-    }
-    else
-    {
-        return QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node.exe");
-    }
-
-#endif
+    nodePaths.nodeDirPath     = node_binary_path.remove("bin/");
+    nodePaths.nodePath        = node_binary_path + separator + "cellframe-node" + suffix;
+    nodePaths.nodePath_cli    = node_binary_path + separator + "cellframe-node-cli" + suffix;
+    nodePaths.nodePath_tool   = node_binary_path + separator + "cellframe-node-tool" + suffix;
+    nodePaths.nodeConfigPath  = configs_path;
+    nodePaths.nodeInstallType = NewInstall;
 }

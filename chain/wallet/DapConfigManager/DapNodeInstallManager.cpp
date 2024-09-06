@@ -1,6 +1,6 @@
 #include "DapNodeInstallManager.h"
 
-NodeInstallManager::NodeInstallManager(bool flag_RK, QObject *parent)
+DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
     : QObject(parent)
     , m_networkManager(new QNetworkAccessManager())
 {
@@ -47,35 +47,35 @@ NodeInstallManager::NodeInstallManager(bool flag_RK, QObject *parent)
 #endif
 }
 
-NodeInstallManager::~NodeInstallManager()
+DapNodeInstallManager::~DapNodeInstallManager()
 {
 
 }
 
-QString NodeInstallManager::getUrlForDownload()
+QString DapNodeInstallManager::getUrlForDownload()
 {
     return m_url.toString();
 }
 
-QString NodeInstallManager::getUrl(const QString& ver)
+QString DapNodeInstallManager::getUrl(const QString& ver)
 {
     return QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(m_labelUrlFile).arg(m_suffix);
 }
 
-void NodeInstallManager::checkUpdateNode(const QString& url)
+void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
     //todo: this func receive install-pack name and fill m_fileName
     QNetworkAccessManager *manager = new QNetworkAccessManager(this);
     QNetworkRequest request((QUrl(url)));
 
     qDebug() << "[Test url] Try check url. URL: " << url;
-    connect(manager, &QNetworkAccessManager::finished, this, &NodeInstallManager::onGetFileName);
+    connect(manager, &QNetworkAccessManager::finished, this, &DapNodeInstallManager::onGetFileName);
     manager->get(request);
 }
 
-void NodeInstallManager::onGetFileName(QNetworkReply *reply)
+void DapNodeInstallManager::onGetFileName(QNetworkReply *reply)
 {
-    qDebug() << "[NodeInstallManager] [onGetFileName] ";
+    qDebug() << "[DapNodeInstallManager] [onGetFileName] ";
     if(!reply)
     {
         emit singnalReadyUpdateToNode(false);
