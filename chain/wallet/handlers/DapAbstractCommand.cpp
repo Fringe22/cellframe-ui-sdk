@@ -10,8 +10,8 @@ DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *pa
     m_parent(parent),
     cmdList(new DapCommandList(this))
 {
-    m_sCliPath =  &NodePathManager::getInstance().nodePaths.nodePath_cli;
-    m_sToolPath = &NodePathManager::getInstance().nodePaths.nodePath_tool;
+    m_sCliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
+    m_sToolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
 
     qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << m_sCliPath << "TOOL PATH = " << m_sToolPath;
     qDebug()<<"-------------------------";
