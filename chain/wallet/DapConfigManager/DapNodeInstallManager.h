@@ -24,14 +24,9 @@ public:
     QString getUrlForDownload();
     QString getUrl(const QString& ver);
 
-private slots:
-    void onGetFileName(QNetworkReply *reply);
-
 signals:
     void singnalReadyUpdateToNode(bool ready);
 private:
-    QNetworkAccessManager * m_networkManager;
-
     QUrl m_url;
     QString m_baseUrl;
     QString m_labelUrlFile;
@@ -43,6 +38,8 @@ private:
     //#endif
 
     QString m_fileName, m_suffix;
+
+    const int TIMEOUT_CHECK_URL = 30000;
 };
 
 #endif // DAPNODEINSTALLMANAGER_H
