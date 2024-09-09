@@ -59,8 +59,8 @@ public:
     }nodePaths;
 
 
-    NodeInstallManager *m_instMngr;
-    NodeConfigToolController *m_cfgToolCtrl;
+    DapNodeInstallManager *m_instMngr;
+    DapConfigToolController *m_cfgToolCtrl;
 
     QString getNodeUrl(const QString& ver = "");
 

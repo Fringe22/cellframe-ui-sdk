@@ -2,22 +2,25 @@
 
 DapNodePathManager::DapNodePathManager( QObject *parent)
     : QObject(parent)
-    , m_instMngr(new NodeInstallManager(true))
-    , m_cfgToolCtrl(&NodeConfigToolController::getInstance())
+    , m_instMngr(new DapNodeInstallManager(true))
+    , m_cfgToolCtrl(&DapConfigToolController::getInstance())
     , m_sharedMemory(m_keyName)
 {
-    connect(m_instMngr, &NodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
+    connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
     {
         emit checkedUrlSignal(isReady);
     });
 
-    connect(m_cfgToolCtrl, &NodeConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
+    connect(m_cfgToolCtrl, &DapConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
     {
         if(isReady)
             init();
 
         emit checkedUrlSignal(isReady);
     });
+
+    if(m_cfgToolCtrl->m_statusInitConfTool)
+        init();
 }
 
 DapNodePathManager &DapNodePathManager::getInstance()
@@ -178,17 +181,15 @@ void DapNodePathManager::fillNodePath()
     node_binary_path = matchVars.captured(4);
 
 #ifdef Q_OS_WIN
-    QString separator = "\\";
     QString suffix = ".exe";
 #else
     QString suffix = "";
-    QString separator = "/";
 #endif
 
+    nodePaths.nodePath        = node_binary_path + "cellframe-node" + suffix;
+    nodePaths.nodePath_cli    = node_binary_path + "cellframe-node-cli" + suffix;
+    nodePaths.nodePath_tool   = node_binary_path + "cellframe-node-tool" + suffix;
     nodePaths.nodeDirPath     = node_binary_path.remove("bin/");
-    nodePaths.nodePath        = node_binary_path + separator + "cellframe-node" + suffix;
-    nodePaths.nodePath_cli    = node_binary_path + separator + "cellframe-node-cli" + suffix;
-    nodePaths.nodePath_tool   = node_binary_path + separator + "cellframe-node-tool" + suffix;
     nodePaths.nodeConfigPath  = configs_path;
     nodePaths.nodeInstallType = NewInstall;
 }

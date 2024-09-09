@@ -62,6 +62,7 @@ public:
 
     void setConfigParam(const QString& configName, const QString& block, const QString& param, const QString& value);
     QString getConfigParam(const QString& configName, const QString& block, const QString& param);
+    QStringList parseArrayConfigParam(QString str);
 
 
     bool checkConftool();

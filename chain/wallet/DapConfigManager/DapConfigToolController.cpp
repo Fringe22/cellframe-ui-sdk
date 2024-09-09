@@ -158,13 +158,38 @@ QString DapConfigToolController::getConfigParam(const QString &configName, const
     QString result = sendRequest(command);
 
     result = result.split(param).last();
-    result.remove("=").remove(" ").remove("/n").remove("/t");
+    result.remove("=").remove(" ").remove("\n").remove("\t");
+
+    qDebug() << "[DapConfigToolController] [getConfigParam] command: " << command;
+    qDebug() << "[DapConfigToolController] [getConfigParam] result: " << result;
+    return result;
+}
+
+QStringList DapConfigToolController::parseArrayConfigParam(QString str)
+{
+
+    auto isValidInput = [&](const QString& input) -> bool
+    {
+        QRegularExpression regex(R"(^\[\s*([^,\[\]]+\s*(,\s*[^,\[\]]+\s*)*)?\]$)");
+        return regex.match(input).hasMatch();
+    };
+
+    if (!isValidInput(str)) {
+        qDebug() << "Error: Unknown input text format .";
+        return QStringList()<<str;
+    }
+
+    str.remove(0, 1); // remove '['
+    str.remove(str.length() - 1, 1); // remove ']'
+
+    QStringList variables = str.split(",");
+    QStringList result;
+
+    for (const QString &var : variables) {
+        result.append(var.trimmed().remove(".."));
+    }
 
     return result;
-
-
-    qDebug() << "[DapConfigToolController] [setConfigParam] command: " << command;
-    qDebug() << "[DapConfigToolController] [setConfigParam] result: " << result;
 }
 
 QJsonObject DapConfigToolController::serviceCommand(TypeServiceCommands type)

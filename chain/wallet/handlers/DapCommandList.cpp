@@ -18,8 +18,8 @@ DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
 {
 
-    m_cliPath =  &NodePathManager::getInstance().nodePaths.nodePath_cli;
-    m_toolPath = &NodePathManager::getInstance().nodePaths.nodePath_tool;
+    m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
+    m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
 
     // m_cfgToolCtrl;
 
@@ -1495,31 +1495,14 @@ void DapCommandList::updateConfigParams()
 {
     qDebug() << "[updateConfigParams] An attempt to get data from the config.";
 
-    QString unixSocket    = DapConfigToolController::getInstance().getConfigParam("celflrame-node","cli-server", "listen_unix_socket_path");
+    QString nodePath, listenPathCfg, listenPortTCPCfg;
 
+    nodePath = DapNodePathManager::getInstance().nodePaths.nodeConfigPath;
+    listenPathCfg = DapConfigToolController::getInstance().getConfigParam("cellframe-node","cli-server", "listen-path");
+    listenPortTCPCfg = DapConfigToolController::getInstance().getConfigParam("cellframe-node","cli-server", "listen_port_tcp");
 
-    DapConfigReader *config = new DapConfigReader();
-
-    m_socketPath = config->getItemString("conserver","listen_unix_socket_path","");
-    m_socketPort = static_cast<uint16_t>(config->getItemInt("conserver","listen_port_tcp",0));
-
-    if(m_socketPort == 0)
-    {
-        QString listenAddr = config->getItemString("cli-server","listen-address","");
-        if(listenAddr.isEmpty())
-        {
-            QString nodePath    = DapConfigToolController::getInstance().getConfigParam("celflrame-node","cli-server", "listen_unix_socket_path");
-            m_socketPath = config->getItemString("cli-server","listen-path","");
-            m_socketPath.remove("..");
-            m_socketPath = nodePath + m_socketPath;
-        }
-        if(listenAddr.contains(":"))
-        {
-            m_socketPath = "";
-            m_socketPort = listenAddr.split(":").last().toUInt();
-        }
-    }
-    delete config;
+    m_socketPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
+    m_socketPort = listenPortTCPCfg.isEmpty()? 0:listenPortTCPCfg.toUInt();
 }
 
 bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)
