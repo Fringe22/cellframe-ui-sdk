@@ -2,7 +2,6 @@
 
 DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
     : QObject(parent)
-    , m_networkManager(new QNetworkAccessManager())
 {
     QString branch = "master";
 
@@ -49,7 +48,6 @@ DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
 
 DapNodeInstallManager::~DapNodeInstallManager()
 {
-
 }
 
 QString DapNodeInstallManager::getUrlForDownload()
@@ -69,40 +67,50 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
     QNetworkRequest request((QUrl(url)));
 
     qDebug() << "[Test url] Try check url. URL: " << url;
-    connect(manager, &QNetworkAccessManager::finished, this, &DapNodeInstallManager::onGetFileName);
+
+    QTimer *timer = new QTimer(this);
+    timer->setSingleShot(true);
+    connect(timer, &QTimer::timeout, [this, manager]() {
+        qDebug() << "[Test url] [Timeout] Request timed out.";
+        emit singnalReadyUpdateToNode(false);
+        manager->deleteLater();
+    });
+
+    timer->start(TIMEOUT_CHECK_URL);
+
+    connect(manager, &QNetworkAccessManager::finished, [this, timer, manager](QNetworkReply *reply) {
+        timer->stop();
+        qDebug() << "[DapNodeInstallManager] [onGetFileName] ";
+        if(!reply)
+        {
+            emit singnalReadyUpdateToNode(false);
+            return;
+        }
+        auto url = reply->url();
+        if (reply->error() == QNetworkReply::NoError)
+        {
+            qDebug() << "[Test url] Check url, no errors. URL: " << url;
+            QByteArray content = reply->readAll();
+            QTextCodec *codec = QTextCodec::codecForName("utf8");
+            QString str = codec->toUnicode(content.data());
+            QRegExp rw("[\\w+\\s+-\\.]+" + m_suffix);
+
+            rw.indexIn(str);
+            m_fileName = rw.cap(0);
+
+            emit singnalReadyUpdateToNode(true);
+        }
+        else
+        {
+            qDebug() << "[Test url] Check url, Have a error. URL: " << url;
+            qWarning()<<reply->errorString();
+            m_fileName = "";
+
+            emit singnalReadyUpdateToNode(false);
+        }
+        reply->deleteLater(); // Удаляем ответ, чтобы избежать утечек памяти
+        manager->deleteLater(); // Удаляем manager
+    });
+
     manager->get(request);
-}
-
-void DapNodeInstallManager::onGetFileName(QNetworkReply *reply)
-{
-    qDebug() << "[DapNodeInstallManager] [onGetFileName] ";
-    if(!reply)
-    {
-        emit singnalReadyUpdateToNode(false);
-        return;
-    }
-    auto url = reply->url();
-    if (reply->error() == QNetworkReply::NoError)
-    {
-        qDebug() << "[Test url] Check url, no errors. URL: " << url;
-        QByteArray content = reply->readAll();
-        QTextCodec *codec = QTextCodec::codecForName("utf8");
-        QString str = codec->toUnicode(content.data());
-        QRegExp rw("[\\w+\\s+-\\.]+" + m_suffix);
-
-        rw.indexIn(str);
-        m_fileName = rw.cap(0);
-
-        emit singnalReadyUpdateToNode(true);
-    }
-    else
-    {
-        qDebug() << "[Test url] Check url, Have a error. URL: " << url;
-        qWarning()<<reply->errorString();
-        m_fileName = "";
-
-        emit singnalReadyUpdateToNode(false);
-    }
-
-    reply->deleteLater();
 }
