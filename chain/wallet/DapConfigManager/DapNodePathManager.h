@@ -37,7 +37,6 @@ public:
     void checkNeedDownload();
 
     bool init();
-    void setRole(QString role);
 
     struct NodePaths{
         QString nodeDirPath = "";

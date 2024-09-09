@@ -6,6 +6,8 @@ DapNodePathManager::DapNodePathManager( QObject *parent)
     , m_cfgToolCtrl(&DapConfigToolController::getInstance())
     , m_sharedMemory(m_keyName)
 {
+    m_target = QString(PROG_TYPE);
+
     connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
     {
         emit checkedUrlSignal(isReady);
@@ -15,23 +17,14 @@ DapNodePathManager::DapNodePathManager( QObject *parent)
     {
         if(isReady)
             init();
-
-        emit checkedUrlSignal(isReady);
     });
-
-    if(m_cfgToolCtrl->m_statusInitConfTool)
-        init();
+    init();
 }
 
 DapNodePathManager &DapNodePathManager::getInstance()
 {
     static DapNodePathManager instance;
     return instance;
-}
-
-void DapNodePathManager::setRole(QString role)
-{
-    m_target = role;
 }
 
 bool DapNodePathManager::init()
@@ -157,6 +150,12 @@ bool DapNodePathManager::writeMem()
 
 void DapNodePathManager::fillNodePath()
 {
+    if(!m_cfgToolCtrl->m_statusInitConfTool)
+    {
+        nodePaths.nodeInstallType = NoInstall;
+        return;
+    }
+
     QString varsResult = m_cfgToolCtrl->sendRequest("--vars");
 
     if(varsResult.isEmpty())
