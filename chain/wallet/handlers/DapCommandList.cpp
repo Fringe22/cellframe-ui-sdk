@@ -18,8 +18,8 @@ DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
 {
 
-    m_cliPath =  &NodePathManager::getInstance().nodePaths.nodePath_cli;
-    m_toolPath = &NodePathManager::getInstance().nodePaths.nodePath_tool;
+    m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
+    m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
 
     // m_cfgToolCtrl;
 

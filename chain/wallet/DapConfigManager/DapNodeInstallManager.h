@@ -13,12 +13,12 @@
 #include <QFileInfo>
 #include <QSysInfo>
 
-class NodeInstallManager: public QObject
+class DapNodeInstallManager: public QObject
 {
     Q_OBJECT
 public:
-    explicit NodeInstallManager(bool flag_RK, QObject *parent = nullptr);
-    ~NodeInstallManager();
+    explicit DapNodeInstallManager(bool flag_RK, QObject *parent = nullptr);
+    ~DapNodeInstallManager();
 
     void checkUpdateNode(const QString &link);
     QString getUrlForDownload();
