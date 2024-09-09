@@ -2,16 +2,16 @@
 
 DapNodePathManager::DapNodePathManager( QObject *parent)
     : QObject(parent)
-    , m_instMngr(new DapNodeInstallManager(true))
-    , m_cfgToolCtrl(&DapConfigToolController::getInstance())
+    , m_instMngr(new NodeInstallManager(true))
+    , m_cfgToolCtrl(&NodeConfigToolController::getInstance())
     , m_sharedMemory(m_keyName)
 {
-    connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
+    connect(m_instMngr, &NodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
     {
         emit checkedUrlSignal(isReady);
     });
 
-    connect(m_cfgToolCtrl, &DapConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
+    connect(m_cfgToolCtrl, &NodeConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
     {
         if(isReady)
             init();
