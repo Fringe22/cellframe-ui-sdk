@@ -36,7 +36,7 @@ public:
     QString getUrlForNodeDownload();
     void checkNeedDownload();
 
-    bool init();
+    void init();
 
     struct NodePaths{
         QString nodeDirPath = "";

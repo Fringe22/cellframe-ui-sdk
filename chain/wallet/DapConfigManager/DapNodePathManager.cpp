@@ -27,7 +27,7 @@ DapNodePathManager &DapNodePathManager::getInstance()
     return instance;
 }
 
-bool DapNodePathManager::init()
+void DapNodePathManager::init()
 {
     fillNodePath();
 

@@ -1,4 +1,5 @@
 #include "DapNodeInstallManager.h"
+#include <QPointer>
 
 DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
     : QObject(parent)
@@ -63,7 +64,7 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
     //todo: this func receive install-pack name and fill m_fileName
-    QNetworkAccessManager *manager = new QNetworkAccessManager(this);
+    QPointer<QNetworkAccessManager> manager = new QNetworkAccessManager(this);
     QNetworkRequest request((QUrl(url)));
 
     qDebug() << "[Test url] Try check url. URL: " << url;
@@ -108,8 +109,8 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
 
             emit singnalReadyUpdateToNode(false);
         }
-        reply->deleteLater(); // Удаляем ответ, чтобы избежать утечек памяти
-        manager->deleteLater(); // Удаляем manager
+        reply->deleteLater();
+        manager->deleteLater();
     });
 
     manager->get(request);

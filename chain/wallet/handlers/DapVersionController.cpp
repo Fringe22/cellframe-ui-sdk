@@ -138,40 +138,40 @@ void DapVersionController::replyFromService()
 void DapVersionController::checkUpdate()
 {
     s_flagWait = false;
-    QNetworkRequest request;
-    request.setUrl(QUrl(s_urlPath));
+    QPointer<QNetworkAccessManager> manager = new QNetworkAccessManager(this);
+    QNetworkRequest request((QUrl(s_urlPath)));
     qDebug() << "[Test_build] [DapVersionController] tryRequest";
-    QNetworkReply *reply = s_netManager->get(request);
-    connect(reply, &QNetworkReply::finished, this, &DapVersionController::rcvVersion);
-}
 
-void DapVersionController::rcvVersion()
-{
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
-    s_error = "";
-    qDebug() << "[Test_build] [DapVersionController] rcv";
-    if (reply->error() == QNetworkReply::NoError){
-        QByteArray content= reply->readAll();
-        QTextCodec *codec = QTextCodec::codecForName("utf8");
-        QString str = codec->toUnicode(content.data());
-        QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
-        QString fileName;
-        rw.indexIn(str);
-        fileName = rw.cap(0);
+    connect(manager, &QNetworkAccessManager::finished, [this, manager](QNetworkReply *reply) {
 
-        if(fileName != ""){
-            s_lastVersion = fileName;
-            s_hasUpdate = compareVersion();
-            //            installPack(); FOR DEBUG WIN
+        s_error = "";
+        qDebug() << "[Test_build] [DapVersionController] rcv";
+        if (reply->error() == QNetworkReply::NoError){
+            QByteArray content= reply->readAll();
+            QTextCodec *codec = QTextCodec::codecForName("utf8");
+            QString str = codec->toUnicode(content.data());
+            QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
+            QString fileName;
+            rw.indexIn(str);
+            fileName = rw.cap(0);
+
+            if(fileName != ""){
+                s_lastVersion = fileName;
+                s_hasUpdate = compareVersion();
+                //            installPack(); FOR DEBUG WIN
+            }
+        }else{
+            qWarning()<<reply->errorString();
+            s_error = reply->errorString();
         }
-    }else{
-        qWarning()<<reply->errorString();
-        s_error = reply->errorString();
-    }
-    qDebug() << "[Test_build] [DapVersionController] rcv delete";
-    reply->deleteLater();
-    if(!s_flagWait)
-        s_flagWait = true;
+        qDebug() << "[Test_build] [DapVersionController] rcv delete";
+        reply->deleteLater();
+        manager->deleteLater();
+        if(!s_flagWait)
+            s_flagWait = true;
+    });
+
+    s_netManager->get(request);
 }
 
 bool DapVersionController::compareVersion()
