@@ -89,10 +89,11 @@ bool DapConfigToolController::checkConftool()
     QFileInfo confTool(m_nodeConfToolPath);
     if(!confTool.exists())
     {
-        qWarning()<<"Could not find cellframe-node-config";
+        qWarning()<<"[DapConfigToolController] Could not find cellframe-node-config";
         return false;
     }
-    qInfo()<<"Find cellframe-node-config";
+    qInfo()<<"[DapConfigToolController] Find cellframe-node-config";
+    qInfo()<<"[DapConfigToolController] ConfTool path: " << m_nodeConfToolPath;
     return true;
 }
 
@@ -103,6 +104,7 @@ bool DapConfigToolController::initConfTool()
     if(m_statusInitConfTool)
     {
         serviceCommand(Status);
+
         return true;
     }
     return false;
@@ -158,7 +160,7 @@ QString DapConfigToolController::getConfigParam(const QString &configName, const
     QString result = sendRequest(command);
 
     result = result.split(param).last();
-    result.remove("=").remove(" ").remove("\n").remove("\t");
+    result.remove("=").remove(" ").remove("\n").remove("\t").remove("\r");
 
     qDebug() << "[DapConfigToolController] [getConfigParam] command: " << command;
     qDebug() << "[DapConfigToolController] [getConfigParam] result: " << result;

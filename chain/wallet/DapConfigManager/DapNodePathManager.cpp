@@ -152,11 +152,12 @@ void DapNodePathManager::fillNodePath()
 {
     if(!m_cfgToolCtrl->m_statusInitConfTool)
     {
+        qWarning()<<"[DapNodePathManager] ConfTool does't init";
         nodePaths.nodeInstallType = NoInstall;
         return;
     }
 
-    QString varsResult = m_cfgToolCtrl->sendRequest("--vars");
+    QString varsResult = m_cfgToolCtrl->sendRequest("--vars").remove("\r");
 
     if(varsResult.isEmpty())
     {
@@ -185,9 +186,9 @@ void DapNodePathManager::fillNodePath()
     QString suffix = "";
 #endif
 
-    nodePaths.nodePath        = node_binary_path + "cellframe-node" + suffix;
-    nodePaths.nodePath_cli    = node_binary_path + "cellframe-node-cli" + suffix;
-    nodePaths.nodePath_tool   = node_binary_path + "cellframe-node-tool" + suffix;
+    nodePaths.nodePath        = node_binary_path + "/" + "cellframe-node" + suffix;
+    nodePaths.nodePath_cli    = node_binary_path + "/" + "cellframe-node-cli" + suffix;
+    nodePaths.nodePath_tool   = node_binary_path + "/" + "cellframe-node-tool" + suffix;
     nodePaths.nodeDirPath     = node_binary_path.remove("bin/");
     nodePaths.nodeConfigPath  = configs_path;
     nodePaths.nodeInstallType = NewInstall;
