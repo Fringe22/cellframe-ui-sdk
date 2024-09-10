@@ -10,9 +10,8 @@ QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-//    QStringList params = args.toStringList();
     auto result = cmdList->srvStakeDelegate(args).toString();
-
+    qDebug() << "[DapSrvStakeDelegateCommand] result: " << result;
     QJsonObject resultObject;
 
     QJsonObject mainResult;

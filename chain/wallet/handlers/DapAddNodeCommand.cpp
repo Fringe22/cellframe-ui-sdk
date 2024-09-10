@@ -41,7 +41,7 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     else
     {
         auto result = cmdList->addNodeCommand(args).toString();
-
+        qDebug() << "[DapAddNodeCommand] result: " << result;
         if(!result.isEmpty())
         {
             if(result.contains("Successfully added"))
