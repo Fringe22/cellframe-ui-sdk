@@ -1495,14 +1495,18 @@ void DapCommandList::updateConfigParams()
 {
     qDebug() << "[updateConfigParams] An attempt to get data from the config.";
 
-    QString nodePath, listenPathCfg, listenPortTCPCfg;
+    QString nodePath, listenPathCfg, listenAddrCfg;
 
     nodePath = DapNodePathManager::getInstance().nodePaths.nodeConfigPath;
     listenPathCfg = DapConfigToolController::getInstance().getConfigParam("cellframe-node","cli-server", "listen-path");
-    listenPortTCPCfg = DapConfigToolController::getInstance().getConfigParam("cellframe-node","cli-server", "listen_port_tcp");
+    listenAddrCfg = DapConfigToolController::getInstance().getConfigParam("cellframe-node","cli-server", "listen-address");
+
+    listenAddrCfg = DapConfigToolController::getInstance().parseArrayConfigParam(listenAddrCfg).first();
 
     m_socketPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
-    m_socketPort = listenPortTCPCfg.isEmpty()? 0:listenPortTCPCfg.toUInt();
+    m_socketPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
+
+    qDebug()<<"[DapCommandList::updateConfigParams] Connect params: path = " << m_socketPath << " port = " << m_socketPort;
 }
 
 bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)
