@@ -96,7 +96,8 @@ protected:
         SECTION_SRV,
         SECTION_SRV_XCHANGE,
         SECTION_SRV_STAKE_LOCK,
-        SECTION_FROM_EMMISSION
+        SECTION_FROM_EMMISSION,
+        SECTION_SRV_STAKE_POS_DELEGATE
     };
     QVariant m_argsCash;
 
@@ -129,6 +130,7 @@ protected:
     const QString SECTION_SRV_XCHANGE_MEMPOOL = "srv_xchange:";
     const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock:";
     const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission:";
+    const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate:";
 
     const QMap<QString, MemoolTypes> MATCHING_TYPE_MEMPOOL = {{SECTION_TO_MEMPOOL, MemoolTypes::SECTION_TO}
                                                              ,{SECTION_CHANGE_MEMPOOL, MemoolTypes::SECTION_CHANGE}
@@ -136,7 +138,8 @@ protected:
                                                              ,{SECTION_SRV_MEMPOOL, MemoolTypes::SECTION_SRV}
                                                              ,{SECTION_SRV_XCHANGE_MEMPOOL, MemoolTypes::SECTION_SRV_XCHANGE}
                                                              ,{SECTION_SRV_STAKE_LOCK_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_LOCK}
-                                                             ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}};
+                                                             ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}
+                                                             ,{SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE}};
 
     const QString TOKEN = "token";
     const QString TICKER = "ticker";
