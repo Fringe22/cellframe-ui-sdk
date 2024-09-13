@@ -258,13 +258,29 @@ void ChChainNetSrvVpn::packetOut(Dap::Stream::Packet *pkt)
 }
 
 void ChChainNetSrvVpn::getAlive() {
-    Dap::Stream::Packet* pkt = reinterpret_cast<Dap::Stream::Packet*>(::calloc(1, sizeof(pkt->header)));
+    auto* pkt = reinterpret_cast<Dap::Stream::Packet*>(::calloc(1, sizeof(Dap::Stream::Packet)));
+    if (!pkt) {
+        qWarning() << "Failed to allocate memory for packet";
+        return;
+    }
+
     pkt->header.op_code = STREAM_SF_PACKET_OP_CODE_RAW_SEND;
-    DapChannelPacketHdr* hdr= reinterpret_cast<DapChannelPacketHdr*>(::calloc(1, sizeof(DapChannelPacketHdr)));
-    hdr->id='S';
-    hdr->type=CH_KEEPALIVE_PKT;
-    hdr->size=sizeof(pkt->header);
-    emit pktChOut(hdr,pkt);
+    // qDebug() << "Packet header initialized with op_code:" << pkt->header.op_code;
+
+    auto* hdr = reinterpret_cast<DapChannelPacketHdr*>(::calloc(1, sizeof(DapChannelPacketHdr)));
+    if (!hdr) {
+        qWarning() << "Failed to allocate memory for channel packet header";
+        ::free(pkt);
+        return;
+    }
+
+    hdr->id = 'S';
+    hdr->type = CH_KEEPALIVE_PKT;
+    hdr->size = sizeof(pkt->header);
+    // qDebug() << "Channel packet header initialized with id:" << hdr->id << "type:" << hdr->type << "size:" << hdr->size;
+
+    emit pktChOut(hdr, pkt);
+    // qDebug() << "Emitting packet and header via signal";
 }
 
 /**
@@ -295,13 +311,22 @@ void ChChainNetSrvVpn::netConfigClear()
  */
 void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
 {
+    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
+    QStringList l_addrs;
+    for (const auto &cdb : l_CDBs)
+      l_addrs.append(cdb.address);
+
+    QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
+    if (l_kelvpnPub.length())
+        l_addrs.append(l_kelvpnPub);
+
     m_addr = a_addr;
     m_gw = a_gw;
     tun->create(a_addr,
                 a_gw,
                 m_mainDapSession->upstreamAddress(),
                 m_mainDapSession->upstreamPort(),
-                streamer()->upstreamSocket());
+                streamer()->upstreamSocket(), l_addrs);
 }
 
 /**
@@ -309,11 +334,21 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
  */
 void ChChainNetSrvVpn::tunCreate()
 {
+
+    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
+    QStringList l_addrs;
+    for (const auto &cdb : l_CDBs)
+      l_addrs.append(cdb.address);
+
+    QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
+    if (l_kelvpnPub.length())
+        l_addrs.append(l_kelvpnPub);
+
     tun->create(m_addr,
                 m_gw,
                 m_mainDapSession->upstreamAddress(),
                 m_mainDapSession->upstreamPort(),
-                streamer()->upstreamSocket());
+                streamer()->upstreamSocket(), l_addrs);
 #ifndef ANDROID
     tun->workerStart();
 #endif
@@ -411,16 +446,16 @@ void ChChainNetSrvVpn::onPktIn(DapChannelPacket* pkt)
 
 void ChChainNetSrvVpn::saveCurrentServer(const DapServerInfoList &nodelist)
 {
-    for(auto server : nodelist) {
-        if (server.address == upstreamAddress() && server.name != "Auto")
+    for(const auto &server : nodelist) {
+        if (server.address() == upstreamAddress() && server.name() != "Auto")
             m_currentServer = server;
     }
 }
 
-void ChChainNetSrvVpn::saveCurrentServerFromAdress(const DapServerInfoList &nodelist, const QString &a_adress)
+void ChChainNetSrvVpn::saveCurrentServerFromAddress(const DapServerInfoList &nodelist, const QString &a_address)
 {
-    for(auto server : nodelist) {
-        if (server.address == a_adress && server.name != "Auto")
+    for(const auto &server : nodelist) {
+        if (server.address() == a_address && server.name() != "Auto")
             m_currentServer = server;
     }
 }
