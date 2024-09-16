@@ -8,6 +8,7 @@
 #include <QDebug>
 #include <QThread>
 #include <QTimer>
+#include <QRegularExpression>
 
 #ifdef WIN32
 #include <windows.h>
