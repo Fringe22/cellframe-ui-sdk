@@ -900,7 +900,7 @@ QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 
     if(activate) command += QString(" -ttl %1").arg(params[3]);
 
-    return requestToNode(QPair<QString, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
