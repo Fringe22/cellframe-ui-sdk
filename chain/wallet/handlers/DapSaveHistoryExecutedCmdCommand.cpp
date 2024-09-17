@@ -9,8 +9,8 @@
 DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    QDir().mkpath(QFileInfo(m_sCliPath).path());
-    m_File = new QFile(m_sCliPath, this);
+    QDir().mkpath(QFileInfo(*m_sCliPath).path());
+    m_File = new QFile(*m_sCliPath, this);
 }
 
 /// Process the notification from the client on the service side.

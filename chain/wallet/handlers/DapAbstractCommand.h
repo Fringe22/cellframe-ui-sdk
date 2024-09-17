@@ -18,6 +18,7 @@
 #include "DapRpcLocalServer.h"
 #include "DapCommandList.h"
 #include "RequestController/DapRegularRequestsController.h"
+#include "DapNodePathManager.h"
 
 
 typedef  DapRpcService DapCommand;
@@ -120,8 +121,8 @@ protected:
     /// Parent.
     QObject * m_parent {nullptr};
     /// The path to cli nodes.
-    QString m_sCliPath;
-    QString m_sToolPath;
+    QString *m_sCliPath;
+    QString *m_sToolPath;
     /// Common result key for json-rpc
     const QString RESULT_KEY = "result";
 
