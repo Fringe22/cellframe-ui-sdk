@@ -34,7 +34,7 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     if(DAP_BRAND_LO == "cellframe-wallet")
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest/").arg(os_name).arg(DAP_BRAND_LO);
     else
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest/").arg(os_name).arg(DAP_BRAND_LO);
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
