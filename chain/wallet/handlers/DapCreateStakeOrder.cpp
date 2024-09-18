@@ -28,7 +28,8 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
 
     QVariant v_res = cmdList->createStakeOrder(args);
     QString result = v_res.toString();
-    if(result.contains("Successfully created order"))
+    qDebug() << "[DapCreateStakeOrder] result: " << result;
+    if(result.contains("Successfully"))
     {
         resultObj.insert("success",QJsonValue(true));
         resultObj.insert("message",QJsonValue("Stake order successfully created"));

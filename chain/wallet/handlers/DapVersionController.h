@@ -55,7 +55,6 @@ private:
     bool installPack();
 
 private slots:
-    void rcvVersion();
     void downloadPack();
 
 };

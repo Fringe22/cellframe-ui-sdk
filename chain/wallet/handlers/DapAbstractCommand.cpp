@@ -6,13 +6,14 @@
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath, const QString &asToolPath)
-    : DapCommand(asServiceName, parent), m_parent(parent), m_sCliPath(asCliPath), m_sToolPath(asToolPath)
-    , cmdList(new DapCommandList(asCliPath, asToolPath, this))
+    : DapCommand(asServiceName, parent),
+    m_parent(parent),
+    cmdList(new DapCommandList(this))
 {
+    m_sCliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
+    m_sToolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
 
-    qDebug()<<"INIT: " << asServiceName << "CLI PATH = " << asCliPath << "TOOL PATH = " << asToolPath;
-    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << cmdList->m_cliPath << "TOOL PATH = " << cmdList->m_toolPath;
-    qDebug()<<"-------------------------";
+    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << &m_sCliPath << "TOOL PATH = " << &m_sToolPath;
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 

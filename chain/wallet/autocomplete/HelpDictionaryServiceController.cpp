@@ -6,12 +6,27 @@
 #include <QJsonArray>
 #include "../handlers/DapCommandList.h"
 
-HelpDictionaryServiceController::HelpDictionaryServiceController(QString cliPath, QObject *parent)
+HelpDictionaryServiceController::HelpDictionaryServiceController(QObject *parent)
     : QObject{parent}
-    , m_sCliPath(cliPath)
     , m_treeDictionary(new TreeDictionaryBase())
 {
-    onInit();
+    if(DapConfigToolController::getInstance().m_statusInitConfTool)
+    {
+        m_sCliPath = &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
+        onInit();
+    }
+    else
+    {
+        connect(&DapConfigToolController::getInstance(), &DapConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
+        {
+            if(isReady)
+            {
+                onInit();
+                m_sCliPath = &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
+
+            }
+        });
+    }
 }
 
 HelpDictionaryServiceController::~HelpDictionaryServiceController()
@@ -125,7 +140,7 @@ bool HelpDictionaryServiceController::loadDictionary()
     {
         qDebug() << "File not opened";
         return false;
-    }
+    }    
     QByteArray jsonData = file.readAll();
     file.close();
     QJsonDocument jsonDocument = QJsonDocument::fromBinaryData(jsonData);
@@ -145,7 +160,13 @@ bool HelpDictionaryServiceController::loadDictionary()
         qWarning() << "Data is broken";
     }
     m_nodeVersionFromFile = resultObject["version"].toString();
-    m_treeDictionary->dictionaryFromJSON(resultObject["data"].toObject());
+    auto dataObject = resultObject["data"].toObject();
+    if(dataObject.isEmpty())
+    {
+        m_nodeVersion = m_nodeVersionFromFile;
+        return false;
+    }
+    m_treeDictionary->dictionaryFromJSON(dataObject);
     return true;
 }
 
@@ -413,7 +434,7 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
 QMap<QString, QString> HelpDictionaryServiceController::getRawData()
 {
     QMap<QString, QString> result;
-    QString helpCmd = QString(m_sCliPath + " " + CMD_HELP);
+    QString helpCmd = QString(CMD_HELP);
     QString dataList = requestToNode(helpCmd);
     QStringList list = dataList.split('\n');
     QRegularExpression regularHelp(R"(^(\w+):)");
@@ -423,7 +444,7 @@ QMap<QString, QString> HelpDictionaryServiceController::getRawData()
         auto lst = command.capturedTexts();
         if(command.hasMatch() && !command.captured(1).isEmpty())
         {
-            QString tmpResult = requestToNode(m_sCliPath + " " + CMD_HELP + " " + command.captured(1));
+            QString tmpResult = requestToNode(CMD_HELP + " " + command.captured(1));
             result.insert(command.captured(1), std::move(tmpResult));
         }
     }
@@ -433,10 +454,13 @@ QMap<QString, QString> HelpDictionaryServiceController::getRawData()
 QString HelpDictionaryServiceController::requestToNode(QString cmd)
 {
     QProcess process;
-    process.start(cmd);
+    process.setProgram(*m_sCliPath);
+    process.setArguments(cmd.split(" "));
+
+    process.start();
 
     if(process.waitForFinished(10000))
-        return QString::fromLatin1(process.readAll());
+        return QString::fromLatin1(process.readAllStandardOutput());
     else{
         qWarning()<<QString("Timeout request: %1").arg(cmd);
         return QString();

@@ -6,13 +6,13 @@
 #include <QByteArray>
 #include "handlers/DapCommandList.h"
 
-#include "NodePathManager.h"
+#include "DapNodePathManager.h"
 
 class DapRegularRequestsController : public QObject
 {
     Q_OBJECT
 public:
-    DapRegularRequestsController(QString cliPath, QString toolPath, QObject *parent = nullptr);
+    DapRegularRequestsController(QObject *parent = nullptr);
     ~DapRegularRequestsController();
 
     void start();
@@ -31,9 +31,6 @@ private:
     /// Compare it with current to send signals only if them different
     bool compareWithLastRespond(const QVariant &current, QByteArray &last);
 private:
-
-    QString m_nodeCliPath;
-    QString m_nodeToolPath;
     QMap<QString, NetworkSpace::FeeInfoStruct> m_feeInfoConteiner;
     QMap<QString,QString> m_listWallets;
     QStringList m_networkList;

@@ -5,6 +5,7 @@ INCLUDEPATH += $$PWD $$PWD/../ \
 
 #include (../../../cellframe-node/cellframe-sdk/modules/common/common.pri)
 include (dapRPCProtocol/DapRPCProtocol.pri)
+include (DapConfigManager/DapConfigManager.pri)
 
 win32{
     QMAKE_CXXFLAGS +=  -mno-ms-bitfields
@@ -90,7 +91,6 @@ HEADERS += \
     $$PWD/handlers/DapGetNetworksStateCommand.h \
     $$PWD/handlers/DapGetWalletsInfoCommand.h \
     $$PWD/handlers/DapGetWalletAddressesCommand.h \
-    $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
@@ -102,7 +102,6 @@ HEADERS += \
     $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
-    $$PWD/handlers/DapNetworkSyncCommand.h \
     $$PWD/handlers/DapNodeConfigController.h \
     $$PWD/handlers/DapNodeRestart.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
@@ -141,7 +140,6 @@ HEADERS += \
     $$PWD/serviceClient/DapServiceClient.h \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.h \
     $$PWD/DapErrors.h \
-    $$PWD/handlers/DapGetTransactionsHistoryCommand.h \
     $$PWD/DapNetworksList.h \
     $$PWD/DapHelper.h \
     $$PWD/DapSettings.h
@@ -223,7 +221,6 @@ SOURCES += \
     $$PWD/handlers/DapGetNetworksStateCommand.cpp \
     $$PWD/handlers/DapGetWalletsInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletAddressesCommand.cpp \
-    $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \
@@ -235,7 +232,6 @@ SOURCES += \
     $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
-    $$PWD/handlers/DapNetworkSyncCommand.cpp \
     $$PWD/handlers/DapNodeConfigController.cpp \
     $$PWD/handlers/DapNodeRestart.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
@@ -274,7 +270,6 @@ SOURCES += \
     $$PWD/serviceClient/DapServiceClient.cpp \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.cpp \
     $$PWD/DapErrors.cpp \
-    $$PWD/handlers/DapGetTransactionsHistoryCommand.cpp \
     $$PWD/DapNetworksList.cpp \
     $$PWD/DapHelper.cpp \
     $$PWD/DapSettings.cpp

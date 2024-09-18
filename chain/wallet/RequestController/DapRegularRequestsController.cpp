@@ -7,11 +7,9 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 
-DapRegularRequestsController::DapRegularRequestsController(QString cliPath, QString toolPath, QObject *parent)
+DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     : QObject(parent)
-    , m_nodeCliPath(cliPath)
-    , m_nodeToolPath(toolPath)
-    , m_cmdList(new DapCommandList(cliPath, toolPath))
+    , m_cmdList(new DapCommandList())
     , m_timerUpdateListNetworks(new QTimer())
     , m_timerUpdateListWallets(new QTimer())
     , m_timerUpdateFee(new QTimer())
