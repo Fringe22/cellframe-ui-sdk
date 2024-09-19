@@ -408,6 +408,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
                 {
                     bool ok;
                     QString percntStr = chainObj["percent"].toString();
+					percntStr = percntStr.remove("%").trimmed();
                     chainPercent = percntStr.toDouble(&ok);
                     if(!ok)
                     {
