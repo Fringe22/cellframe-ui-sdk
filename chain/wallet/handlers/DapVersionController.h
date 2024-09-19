@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QProcess>
 #include <QTimer>
+#include <QNetworkReply>
 
 #include "DapAbstractCommand.h"
 

@@ -42,6 +42,7 @@ void DapNodePathManager::init()
             <<"Mem dir path: "      + nodePaths.nodeDirPath
             <<"Mem node path: "     + nodePaths.nodePath;
 
+    emit installNodeChanged();
     checkNeedDownload();
 }
 
