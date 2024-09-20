@@ -125,8 +125,15 @@ void DapAbstractCommand::requestToService(const QVariant &args)
 /// @return Reply to client.
 QVariant DapAbstractCommand::respondToClient(const QVariant &args)
 {
+    QStringList listArgs;
+    for(const QString &str: args.toStringList())
+    {
+        if(!str.trimmed().isEmpty())
+            listArgs.append(str);
+    }
+
     //Q_UNUSED(args)
-    qDebug() << "[" << this->getName() << "] [respondToClient] " << args.toStringList();
+    qDebug() << "[" << this->getName() << "] [respondToClient] " << listArgs;
     return QVariant();
 }
 

@@ -80,14 +80,14 @@ private: //const property
     const QString FILE_NAME = QString("/tmp/HelpDictionary.bin");
 #elif defined (Q_OS_WIN)
     const QString FILE_NAME = QString("%1/%2/data/HelpDictionary.bin").arg(regWGetUsrPath()).arg(DAP_BRAND);
-#elif defined Q_OS_ANDROID
+#elif defined (Q_OS_ANDROID)
     static QAndroidJniObject l_pathObj = QtAndroid::androidContext().callObjectMethod(
                 "getExternalFilesDir"
                 , "(Ljava/lang/String;)Ljava/io/File;"
                 , QAndroidJniObject::fromString(QString("")).object());
     const QString FILE_NAME = QString("%1/data/HelpDictionary.bin").arg(l_pathObj.toString());
 #else
-    const QString FILE_NAME = "HelpDictionary.bin";
+    const QString FILE_NAME = "/tmp/HelpDictionary.bin";
 #endif
 
 };
