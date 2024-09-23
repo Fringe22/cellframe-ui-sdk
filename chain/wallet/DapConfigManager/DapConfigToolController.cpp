@@ -187,7 +187,7 @@ QStringList DapConfigToolController::parseArrayConfigParam(QString str)
     QStringList variables = str.split(",");
     QStringList result;
 
-    for (const QString &var : variables) {
+    for (const QString &var : qAsConst(variables)) {
         result.append(var.trimmed().remove(".."));
     }
 
