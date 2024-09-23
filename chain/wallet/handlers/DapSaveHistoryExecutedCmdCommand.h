@@ -6,6 +6,10 @@
 
 #include "DapAbstractCommand.h"
 
+#ifdef Q_OS_WIN
+#include "registry.h"
+#endif
+
 class DapSaveHistoryExecutedCmdCommand : public DapAbstractCommand
 {
     /// Command history file.
