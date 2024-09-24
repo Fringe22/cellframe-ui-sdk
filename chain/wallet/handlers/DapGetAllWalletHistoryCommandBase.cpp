@@ -328,7 +328,8 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                         break;
                     case MainTypeHistoryData::TX_CREATED:
                     {
-                        QDateTime date = QDateTime::fromString(currentParam.second, Qt::RFC2822Date);
+                        QDateTime date = QDateTime::fromString(currentParam.second, Qt::RFC2822Date).toLocalTime();
+                        date.setTimeSpec(Qt::LocalTime);
                         qint64 dateToSecs = date.toSecsSinceEpoch();
                         txHeader.insert(DATA_KEY, date.toString("yyyy-MM-dd"));
                         txHeader.insert(DATE_TO_SECS_KEY, QString::number(dateToSecs));
