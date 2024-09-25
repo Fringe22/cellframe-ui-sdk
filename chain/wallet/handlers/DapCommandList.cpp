@@ -1515,10 +1515,18 @@ void DapCommandList::updateConfigParams()
 
     listenAddrCfg = DapConfigToolController::getInstance().parseArrayConfigParam(listenAddrCfg).first();
 
-    m_socketPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
-    m_socketPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
+#ifdef Q_OS_UNIX
+    if(!nodePath.isEmpty())
+#else
+    if(!listenAddrCfg.isEmpty() || listenAddrCfg.contains(":"))
+#endif
+    {
+        m_socketPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
+        m_socketPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
 
-    qDebug()<<"[DapCommandList::updateConfigParams] Connect params: path = " << m_socketPath << " port = " << m_socketPort;
+        qDebug()<<"[DapCommandList::updateConfigParams] Connect params: path = " << m_socketPath << " port = " << m_socketPort;
+    }
+
 }
 
 bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)
