@@ -21,10 +21,7 @@ HEADERS += \
     $$PWD/DapNetworkStr.h \
     $$PWD/DapNodeType.h \
     $$PWD/DapToken.h \
-    $$PWD/DapTransaction.h \
-    $$PWD/DapTokenValue.h \
     $$PWD/DapVpnOrder.h \
-    $$PWD/DapWallet.h \
     $$PWD/DapWalletHistoryEvent.h \
     $$PWD/DapWalletToken.h \
     $$PWD/VpnOrder.h \
@@ -128,13 +125,8 @@ HEADERS += \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.h \
     $$PWD/handlers/DapCheckTransactionsQueueCommand.h \
     $$PWD/autocomplete/TreeDictionaryBase.h \
-    $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
-    $$PWD/models/DapTransactionsProxyModel.h \
-    $$PWD/models/DapTransactionsModel.h \
     $$PWD/models/DapVpnOrdersModel.h \
-    $$PWD/models/DapWalletBalanceModel.h \
-    $$PWD/models/DapWalletModel.h \
     $$PWD/models/VpnOrdersModel.h \
     $$PWD/models/DapCreateJsonTransactionCommand.h \
     $$PWD/serviceClient/DapServiceClient.h \
@@ -153,10 +145,7 @@ SOURCES += \
     $$PWD/DapNetwork.cpp \
     $$PWD/DapNetworkStr.cpp \
     $$PWD/DapToken.cpp \
-    $$PWD/DapTransaction.cpp \
-    $$PWD/DapTokenValue.cpp \
     $$PWD/DapVpnOrder.cpp \
-    $$PWD/DapWallet.cpp \
     $$PWD/DapWalletHistoryEvent.cpp \
     $$PWD/DapWalletToken.cpp \
     $$PWD/VpnOrder.cpp \
@@ -259,13 +248,8 @@ SOURCES += \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.cpp \
     $$PWD/handlers/DapCheckTransactionsQueueCommand.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
-    $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \
-    $$PWD/models/DapTransactionsProxyModel.cpp \
-    $$PWD/models/DapTransactionsModel.cpp \
     $$PWD/models/DapVpnOrdersModel.cpp \
-    $$PWD/models/DapWalletBalanceModel.cpp \
-    $$PWD/models/DapWalletModel.cpp \
     $$PWD/models/VpnOrdersModel.cpp \
     $$PWD/serviceClient/DapServiceClient.cpp \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.cpp \

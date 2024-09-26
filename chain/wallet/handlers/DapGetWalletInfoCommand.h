@@ -9,7 +9,6 @@
 #include <QBuffer>
 #include <QTextCodec>
 
-#include "DapWallet.h"
 #include "CommandType.h"
 #include "DapAbstractCommand.h"
 
