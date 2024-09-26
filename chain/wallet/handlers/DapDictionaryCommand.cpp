@@ -4,7 +4,7 @@
 
 DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand{asServiceName, parent, asCliPath}
-    , m_dictionary(new HelpDictionaryServiceController(asCliPath))
+    , m_dictionary(new HelpDictionaryServiceController)
 {
     updateVersionNode();
 }

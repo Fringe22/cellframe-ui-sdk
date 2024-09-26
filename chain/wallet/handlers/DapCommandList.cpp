@@ -408,6 +408,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
                 {
                     bool ok;
                     QString percntStr = chainObj["percent"].toString();
+					percntStr = percntStr.remove("%").trimmed();
                     chainPercent = percntStr.toDouble(&ok);
                     if(!ok)
                     {
@@ -1366,7 +1367,7 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
     if (bodyIndex != -1) {
         answer.remove(0, bodyIndex + 4);
     } else {
-        qWarning() << "Can't parsing body of HTTP answer, because \r\n\r\n not found";
+        qWarning() << "Can't parsing body of HTTP answer, because not found";
         return  wrapJsonError("can't parsing body of HTTP answer, because \r\n\r\n not found");
     }
 
@@ -1411,11 +1412,22 @@ QVariant DapCommandList::requestToNodeCLI(QPair<QString*, QString> cmd)
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
     qDebug()<< process.program() << "command:" << process.arguments();
 
-    if(process.waitForFinished(120000)) { //2 min
-        auto result = QString::fromLatin1(process.readAll());
-        return result;
+    int attempt_count = 5;
+
+    while(attempt_count)
+    {
+        if(process.error() == QProcess::FailedToStart)
+            process.start();
+
+        if(process.waitForFinished(120000)) { //2 min
+            auto result = QString::fromLatin1(process.readAll());
+            return result;
+        }
+
+        attempt_count--;
     }
-    qWarning() << QString("Timeout request: %1").arg(cmd.second);
+
+    qWarning() << QString("Timeout request: %1. Error string: %2. Error number: %3.").arg(cmd.second).arg(process.errorString()).arg(process.error());
     return QString();
 }
 

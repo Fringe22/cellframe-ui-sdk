@@ -13,8 +13,7 @@ DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *pa
     m_sCliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_sToolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
 
-    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << *&m_sCliPath << "TOOL PATH = " << *&m_sToolPath;
-    qDebug()<<"-------------------------";
+    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << &m_sCliPath << "TOOL PATH = " << &m_sToolPath;
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 
@@ -126,8 +125,15 @@ void DapAbstractCommand::requestToService(const QVariant &args)
 /// @return Reply to client.
 QVariant DapAbstractCommand::respondToClient(const QVariant &args)
 {
+    QStringList listArgs;
+    for(const QString &str: args.toStringList())
+    {
+        if(!str.trimmed().isEmpty())
+            listArgs.append(str);
+    }
+
     //Q_UNUSED(args)
-    qDebug() << "[" << this->getName() << "] [respondToClient] " << args.toStringList();
+    qDebug() << "[" << this->getName() << "] [respondToClient] " << listArgs;
     return QVariant();
 }
 

@@ -34,7 +34,7 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     if(DAP_BRAND_LO == "cellframe-wallet")
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest/").arg(os_name).arg(DAP_BRAND_LO);
     else
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest/").arg(os_name).arg(DAP_BRAND_LO);
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
@@ -146,7 +146,9 @@ void DapVersionController::checkUpdate()
 
         s_error = "";
         qDebug() << "[Test_build] [DapVersionController] rcv";
-        if (reply->error() == QNetworkReply::NoError){
+        if (reply->error() == QNetworkReply::NoError ||
+            reply->error() == QNetworkReply::ContentNotFoundError)
+            {
             QByteArray content= reply->readAll();
             QTextCodec *codec = QTextCodec::codecForName("utf8");
             QString str = codec->toUnicode(content.data());
@@ -171,7 +173,8 @@ void DapVersionController::checkUpdate()
             s_flagWait = true;
     });
 
-    s_netManager->get(request);
+    QNetworkReply *rep = manager->get(request);
+//    qDebug()<<rep->errorString();
 }
 
 bool DapVersionController::compareVersion()
@@ -254,7 +257,8 @@ void DapVersionController::downloadPack()
     QString path = DOWNLOAD_PATH;
     QString pathPack = path + s_lastVersion.toString();
 
-    if (reply->error() == QNetworkReply::NoError)
+    if (reply->error() == QNetworkReply::NoError ||
+        reply->error() == QNetworkReply::ContentNotFoundError)
     {
         s_downloadfile->write(reply->readAll());
         s_downloadfile->close();

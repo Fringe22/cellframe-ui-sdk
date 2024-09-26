@@ -268,7 +268,14 @@ void DapRpcSocket::processIncomingData()
                     }
                 }
             } else {
-                processRequestMessage(message);
+                try
+                {
+                    processRequestMessage(message);
+                }
+                catch(const std::exception& ex)
+                {
+                    qWarning()<< ex.what();
+                }
             }
         }
     }

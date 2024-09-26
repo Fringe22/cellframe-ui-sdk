@@ -154,7 +154,7 @@ namespace Dap {
             void tunStandby();
 
             void saveCurrentServer(const DapServerInfoList &nodelist);
-            void saveCurrentServerFromAdress(const DapServerInfoList &nodelist, const QString &a_adress);
+            void saveCurrentServerFromAddress(const DapServerInfoList &nodelist, const QString &a_address);
         };
     }
 }

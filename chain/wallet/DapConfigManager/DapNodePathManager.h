@@ -31,6 +31,9 @@ class DapNodePathManager: public QObject
 public:
     static DapNodePathManager &getInstance();
 
+    Q_PROPERTY(int installNode READ installNode NOTIFY installNodeChanged)
+    Q_INVOKABLE int installNode() const {return nodePaths.nodeInstallType;}
+
     bool getInitFlag(){return m_initMemFlag;}
     QString getTarget(){return m_target;}
     QString getUrlForNodeDownload();
@@ -86,6 +89,8 @@ private:
 
 signals:
     Q_INVOKABLE void signalIsNeedInstallNode(bool isNeed, QString url);
+
+    void installNodeChanged();
 
     void checkedUrlSignal(bool check);
 public slots:

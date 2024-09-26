@@ -88,7 +88,9 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
             return;
         }
         auto url = reply->url();
-        if (reply->error() == QNetworkReply::NoError)
+        auto state = reply->error();
+        if (state == QNetworkReply::NoError
+            || state == QNetworkReply::ContentNotFoundError)
         {
             qDebug() << "[Test url] Check url, no errors. URL: " << url;
             QByteArray content = reply->readAll();

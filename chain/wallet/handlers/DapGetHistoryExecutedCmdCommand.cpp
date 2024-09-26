@@ -8,8 +8,8 @@
 DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    QDir().mkpath(QFileInfo(asCliPath).path());
-    m_File = new QFile(asCliPath, this);
+    QDir().mkpath(QFileInfo(cmdHistory).path());
+    m_File = new QFile(cmdHistory, this);
 }
 
 /// Send a response to the client.
