@@ -18,7 +18,6 @@ HEADERS += \
     $$PWD/DapHistoryType.h \
     $$PWD/DapLogMessage.h \
     $$PWD/DapNetwork.h \
-    $$PWD/DapNetworkStr.h \
     $$PWD/DapNodeType.h \
     $$PWD/DapToken.h \
     $$PWD/DapVpnOrder.h \
@@ -132,7 +131,6 @@ HEADERS += \
     $$PWD/serviceClient/DapServiceClient.h \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.h \
     $$PWD/DapErrors.h \
-    $$PWD/DapNetworksList.h \
     $$PWD/DapHelper.h \
     $$PWD/DapSettings.h
 
@@ -143,7 +141,6 @@ SOURCES += \
     $$PWD/DapHistoryType.cpp \
     $$PWD/DapLogMessage.cpp \
     $$PWD/DapNetwork.cpp \
-    $$PWD/DapNetworkStr.cpp \
     $$PWD/DapToken.cpp \
     $$PWD/DapVpnOrder.cpp \
     $$PWD/DapWalletHistoryEvent.cpp \
@@ -254,7 +251,6 @@ SOURCES += \
     $$PWD/serviceClient/DapServiceClient.cpp \
     $$PWD/serviceClient/DapServiceClientNativeAbstract.cpp \
     $$PWD/DapErrors.cpp \
-    $$PWD/DapNetworksList.cpp \
     $$PWD/DapHelper.cpp \
     $$PWD/DapSettings.cpp
 
