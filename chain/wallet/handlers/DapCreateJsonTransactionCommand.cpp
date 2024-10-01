@@ -8,6 +8,9 @@
 DapCreateJsonTransactionCommand::DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
+    #ifdef Q_OS_ANDROID
+    throw  std::runtime_error("TX_CREATE_JSON not supported on android.");
+    #endif
 }
 
 QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
@@ -27,7 +30,7 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     else
     {
         QJsonDocument jsonCommand = QJsonDocument::fromJson(match.captured(0).toStdString().data());
-
+        QString pathJsonCmd = "";
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         QString pathJsonCmd =  QString("/opt/%1/data/").arg(DAP_BRAND_LO);
 #elif defined(Q_OS_MACOS)
