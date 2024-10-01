@@ -30,13 +30,15 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     else
     {
         QJsonDocument jsonCommand = QJsonDocument::fromJson(match.captured(0).toStdString().data());
-        QString pathJsonCmd = "";
+        
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         QString pathJsonCmd =  QString("/opt/%1/data/").arg(DAP_BRAND_LO);
 #elif defined(Q_OS_MACOS)
         QString pathJsonCmd =  QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/data/").arg(getenv("USER"));
 #elif defined (Q_OS_WIN)
         QString pathJsonCmd =  QString("%1/%2/data/").arg(regWGetUsrPath()).arg(DAP_BRAND);
+#elif defined (Q_OS_ANDROID)
+        QString pathJsonCmd = "";
 #endif
 
         QString path = pathJsonCmd + "tx_json.json";
