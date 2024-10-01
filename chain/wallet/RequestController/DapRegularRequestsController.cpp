@@ -242,15 +242,15 @@ void DapRegularRequestsController::updateFeeInfo()
 
             if(!testJsonBlock(!validators.contains("average"), "the validators average block is missing"))
                 continue;
-            getData("average");
+            getData("average", true);
 
             if(!testJsonBlock(!validators.contains("max"), "the validators balance block is missing"))
                 continue;
-            getData("max");
+            getData("max", true);
 
             if(!testJsonBlock(!validators.contains("median"), "the validators coins block is missing"))
                 continue;
-            getData("median");
+            getData("median", true);
 
             if(!testJsonBlock(!validators.contains("min"), "the validators ticker block is missing"))
                 continue;
