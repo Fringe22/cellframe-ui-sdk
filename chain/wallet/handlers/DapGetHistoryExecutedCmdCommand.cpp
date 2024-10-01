@@ -8,6 +8,11 @@
 DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
+
+    #ifdef Q_OS_ANDROID
+    throw  std::runtime_error("DapGetHistoryExecutedCmdCommand not supported on android.");
+    #endif
+
     QDir().mkpath(QFileInfo(cmdHistory).path());
     m_File = new QFile(cmdHistory, this);
 }
