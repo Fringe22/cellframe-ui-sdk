@@ -207,7 +207,7 @@ void DapRegularRequestsController::updateFeeInfo()
         {
             auto validators = fees["validators"].toObject();
 
-            auto getData = [&result, &testJsonBlock, &validators](const QString& blockName)
+            auto getData = [&result, &testJsonBlock, &validators](const QString& blockName, bool nonNull = false)
             {
                 auto object = validators[blockName].toObject();
                 if(!testJsonBlock(!object.contains("balance"), "the validators balance block is missing"))
@@ -215,8 +215,28 @@ void DapRegularRequestsController::updateFeeInfo()
                 if(!testJsonBlock(!object.contains("coin"), "the validators coin block is missing"))
                     return;
                 NetworkSpace::ValidatorItem item;
-                item.coin = object["coin"].toString();
-                item.datoshi = object["balance"].toString();
+                QString coin = object["coin"].toString();
+                QString datoshi = object["balance"].toString();
+                if(nonNull)
+                {
+                    if(datoshi == "0")
+                    {
+                        item.coin = "0.05";
+                        item.datoshi = "50000000000000000";
+                        qWarning() << "[DapRegularRequestsController] fee is not valid. Block: " << blockName << " result: " << object;
+                    }
+                    else
+                    {
+                        item.coin = coin;
+                        item.datoshi = datoshi;
+                    }
+                }
+                else
+                {
+                    item.coin = coin;
+                    item.datoshi = datoshi;
+                }
+
                 result.validatorFeeList.insert(blockName,item);
             };
 
