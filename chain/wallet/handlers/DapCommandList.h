@@ -220,12 +220,9 @@ private:
     bool checkContentLenght(QString body);
     void updateConfigParams();
 
-
 private:
     QString m_socketPath = "";
     uint16_t m_socketPort = 0;
-
-
 };
 
 #endif // DAPCOMMANDLIST_H

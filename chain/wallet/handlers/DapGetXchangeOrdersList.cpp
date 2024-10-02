@@ -44,7 +44,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
                     continue;
 
                 orderObject.insert("order_hash", match.captured(1));
-                QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date);
+                QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date).toLocalTime();
+                date.setTimeSpec(Qt::LocalTime);
                 orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss")); //D M dd hh:mm:ss YYYY
                 orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch())); //unix
                 orderObject.insert("status", match.captured(3));
