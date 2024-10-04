@@ -304,62 +304,60 @@ void ChChainNetSrvVpn::netConfigClear()
     m_gw.clear();
 }
 
+
+// Helper method to get the list of CDB servers and KelVPN public key
+QStringList ChChainNetSrvVpn::getCdbServerAddresses() const
+{
+    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
+    QStringList l_addrs;
+
+    // Append all CDB server addresses
+    for (const auto &cdb : l_CDBs)
+        l_addrs.append(cdb.address);
+
+    // Append KelVPN public key if it's not empty
+    QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
+    if (!l_kelvpnPub.isEmpty())
+        l_addrs.append(l_kelvpnPub);
+
+    return l_addrs;
+}
+
 /**
  * @brief ChChainNetSrvVpn::tunCreate
  * @param a_addr
  * @param a_gw
  */
+// Method to create a VPN tunnel with the option to update the routing table
 void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw, bool a_updateRouteTable)
 {
-    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
-    QStringList l_addrs;
-    for (const auto &cdb : l_CDBs)
-      l_addrs.append(cdb.address);
-
-    QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
-    if (l_kelvpnPub.length())
-        l_addrs.append(l_kelvpnPub);
-
     m_addr = a_addr;
     m_gw = a_gw;
-    tun->create(a_addr,
-                a_gw,
-                m_mainDapSession->upstreamAddress(),
-                m_mainDapSession->upstreamPort(),
-                streamer()->upstreamSocket(), l_addrs);
-}
 
-/**
- * @brief ChChainNetSrvVpn::tunCreate
- */
-void ChChainNetSrvVpn::tunCreate(bool a_updateRouteTable)
-{
+    if (a_updateRouteTable) {
+        // Get the list of CDB servers and KelVPN public key
+        QStringList l_addrs = getCdbServerAddresses();
 
-    if (a_updateRouteTable){
-        DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
-        QStringList l_addrs;
-        for (const auto &cdb : l_CDBs)
-          l_addrs.append(cdb.address);
-
-        QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
-        if (l_kelvpnPub.length())
-            l_addrs.append(l_kelvpnPub);
-
-        tun->create(m_addr,
-                    m_gw,
-                    m_mainDapSession->upstreamAddress(),
-                    m_mainDapSession->upstreamPort(),
-                    streamer()->upstreamSocket(), l_addrs);
-    }else{
-        tun->create(m_addr, m_gw);
-
+        // Create a VPN tunnel with routing table update
+        tun->create(a_addr, a_gw, m_mainDapSession->upstreamAddress(),
+                    m_mainDapSession->upstreamPort(), streamer()->upstreamSocket(), l_addrs);
+    } else {
+        // Create a VPN tunnel without routing table update
+        tun->create(a_addr, a_gw);
     }
+
 #ifndef ANDROID
+    // Start the tunnel worker (not needed for Android)
     tun->workerStart();
 #endif
 }
 
-//
+// Overloaded method to create a VPN tunnel when addresses and gateways are not passed
+void ChChainNetSrvVpn::tunCreate(bool a_updateRouteTable)
+{
+    // Call the main tunCreate method with stored address and gateway
+    tunCreate(m_addr, m_gw, a_updateRouteTable);
+}
 
 void ChChainNetSrvVpn::tunStandby()
 {

@@ -121,6 +121,7 @@ namespace Dap {
             QString upstreamAddress(){return tun->upstreamAddress();}
             DapServerInfo currentServer(){return m_currentServer;}
 
+            QStringList getCdbServerAddresses() const;
             void tunCreate (const QString& a_addr, const QString& a_gw, bool a_updateRouteTable = true);
             void workerStart(int a_tunSocket);
             int tunSocket();
