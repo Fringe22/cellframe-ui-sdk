@@ -309,7 +309,7 @@ void ChChainNetSrvVpn::netConfigClear()
  * @param a_addr
  * @param a_gw
  */
-void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
+void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw, bool a_updateRouteTable)
 {
     DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
     QStringList l_addrs;
@@ -332,23 +332,28 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw)
 /**
  * @brief ChChainNetSrvVpn::tunCreate
  */
-void ChChainNetSrvVpn::tunCreate()
+void ChChainNetSrvVpn::tunCreate(bool a_updateRouteTable)
 {
 
-    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
-    QStringList l_addrs;
-    for (const auto &cdb : l_CDBs)
-      l_addrs.append(cdb.address);
+    if (a_updateRouteTable){
+        DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
+        QStringList l_addrs;
+        for (const auto &cdb : l_CDBs)
+          l_addrs.append(cdb.address);
 
-    QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
-    if (l_kelvpnPub.length())
-        l_addrs.append(l_kelvpnPub);
+        QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
+        if (l_kelvpnPub.length())
+            l_addrs.append(l_kelvpnPub);
 
-    tun->create(m_addr,
-                m_gw,
-                m_mainDapSession->upstreamAddress(),
-                m_mainDapSession->upstreamPort(),
-                streamer()->upstreamSocket(), l_addrs);
+        tun->create(m_addr,
+                    m_gw,
+                    m_mainDapSession->upstreamAddress(),
+                    m_mainDapSession->upstreamPort(),
+                    streamer()->upstreamSocket(), l_addrs);
+    }else{
+        tun->create(m_addr, m_gw);
+
+    }
 #ifndef ANDROID
     tun->workerStart();
 #endif

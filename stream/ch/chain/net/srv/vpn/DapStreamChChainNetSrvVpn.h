@@ -121,7 +121,7 @@ namespace Dap {
             QString upstreamAddress(){return tun->upstreamAddress();}
             DapServerInfo currentServer(){return m_currentServer;}
 
-            void tunCreate (const QString& a_addr, const QString& a_gw);
+            void tunCreate (const QString& a_addr, const QString& a_gw, bool a_updateRouteTable = true);
             void workerStart(int a_tunSocket);
             int tunSocket();
             quint16 addForwarding(const QString remoteAddr, quint16 remotePort, quint16 localPort);
@@ -149,7 +149,7 @@ namespace Dap {
             void requestIP(quint32);
             void netConfigClear();
 
-            void tunCreate(); // create with all predefined before values
+            void tunCreate(bool a_updateRouteTable = true); // create with all predefined before values
             void tunDestroy();
             void tunStandby();
 
