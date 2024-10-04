@@ -75,7 +75,8 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
                     {
                         QString date_str = str.remove("created:").simplified();
 
-                        QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date);
+                        QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date).toLocalTime();
+                        date.setTimeSpec(Qt::LocalTime);
 
                         obj.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
 
