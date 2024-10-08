@@ -122,10 +122,6 @@ bool CellframeNodeFsBasedImpl::nodeInstalled() const {
     {
         return true;
     }
-    
-    if (!fs::exists(node_bin_path)) {qDebug() << "!NEX "<< QString::fromStdString(node_bin_path.generic_string());}
-    if (!fs::exists(node_config_path)) {qDebug() << "!NEX "<< QString::fromStdString(node_config_path.generic_string());}
-    if (!fs::exists(node_tool_path)) {qDebug() << "!NEX "<< QString::fromStdString(node_tool_path.generic_string());}
 
     return false;
 } 
