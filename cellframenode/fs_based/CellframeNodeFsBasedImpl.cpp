@@ -73,8 +73,16 @@ std::string join(const std::vector<std::string>& strings, const std::string &del
 std::string callShellCommandForStdout(std::string bin, std::vector<std::string> params)
 {
     QProcess process;
-    process.start(QString::fromStdString(bin), fromStdStringContainer(params.begin(), params.end()));
-    process.waitForFinished();
+    process.setProgram(QString::fromStdString(bin));
+    process.setArguments(fromStdStringContainer(params.begin(), params.end()));
+    process.start();
+
+    if(!process.waitForFinished(180000))
+        qWarning() << QString("===== callShellCommandForStdout. Timeout request. Error string: %2. Error number: %3.")
+                          .arg(process.errorString())
+                          .arg(process.error());
+
+
     QByteArray res = process.readAllStandardOutput();
     return std::string(res.data(), res.size());
 }
@@ -210,6 +218,8 @@ std::string CellframeNodeFsBasedImpl::configValue(const std::string &config,
 {
     if (!nodeInstalled()) return  "";
 
+    std::cout << "===== configValue .Config - " << config << ". Param - " << group << ". Group - " << param << std::endl;
+
     std::string config_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "config", config, group, param, "get"});
     auto res = tokenize_by(config_stdout, SYM_EQUAL);
     return res.size() > 1 ? res[1] : "";
@@ -259,17 +269,20 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
         std::string addr = get_node_rpc_address(this, node_maincfg_relative_path, &is_unix_socket);
         std::string rpc_out = callNodeRPCCommand(tokenize_by(cmd, SPACES), addr, is_unix_socket,  "");
         std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
+        return rpc_out;
     }
     return "";
 }
 
 std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
     if (!nodeInstalled()) return  "";
+    std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_tool_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 
 std::string CellframeNodeFsBasedImpl::configCommand(std::string cmd) {
     if (!nodeInstalled()) return  "";
+    std::cout << "===== configCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_config_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 

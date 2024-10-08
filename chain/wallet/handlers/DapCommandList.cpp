@@ -229,12 +229,13 @@ QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QStri
             if(tokenDetailInfoList[i].contains("line"))
             {
                 LadgerSpace::StatusToken status;
-                i++;
                 Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
-                i++;
-                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
-                i++;
-                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
+//                i++;
+//                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
+//                i++;
+//                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
+//                i++;
+//                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
                 if(status.hash.isEmpty() || status.signType.isEmpty() || status.bytes.isEmpty())
                 {
                     qWarning() << "there are problems with status parsing";
@@ -1250,7 +1251,7 @@ QVariant DapCommandList::requestToNodeJSON(QString cmd)
                                                     ->nodeCommand(cmd.toStdString(), 
                                                     true).c_str());
 
-    return jsonDoc;
+    return QVariant(jsonDoc);
     
     /*
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
@@ -1386,7 +1387,7 @@ QVariant DapCommandList::requestToNodeJSON(QString cmd)
         return wrapJsonError("can't parsing answer, because it's not a JSON object");
     }
     */
-    return QVariant(jsonDoc);
+//    return QVariant(jsonDoc);
 }
 
 bool DapCommandList::checkContentLenght(QString body)

@@ -1,8 +1,10 @@
 HEADERS += \
-        $$PWD/CellframeNode.h 
+        $$PWD/CellframeNode.h  \
+        $$PWD/CellframeNodeQmlWrapper.h
 
 SOURCES += \
-        $$PWD/CellframeNode.cpp         
+        $$PWD/CellframeNode.cpp          \
+        $$PWD/CellframeNodeQmlWrapper.cpp
 
 linux: {
     HEADERS += $$PWD/os/linux/CellframeNodeLinuxImpl.h \

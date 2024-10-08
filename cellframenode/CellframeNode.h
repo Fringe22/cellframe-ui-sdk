@@ -34,7 +34,7 @@ class ICellframeNode : public QObject {
         virtual bool nodeServiceLoaded() const = 0; //check if node is loaded for autostart
         virtual bool nodeRunning() const = 0;       //check if node process is running
         virtual std::vector<CellframeNodeNetwork> networks() const = 0; //get configured network list
-        virtual std::string configValue(const std::string &config, 
+        virtual std::string configValue(const std::string &config,
                                                               const std::string &group,
                                                               const std::string &param) const = 0; //get param value from config
 
