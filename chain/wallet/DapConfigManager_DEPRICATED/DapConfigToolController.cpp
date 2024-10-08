@@ -1,5 +1,9 @@
 #include "DapConfigToolController.h"
 
+#ifdef Q_OS_ANDROID
+    #include "node.h"
+#endif 
+
 DapConfigToolController::DapConfigToolController(QObject *parent)
     : QObject{parent}
 {
@@ -80,7 +84,12 @@ void DapConfigToolController::initPathConftool()
     m_nodeConfToolPath = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
 #endif
 
-    m_statusInitConfTool = checkConftool();
+    #ifdef Q_OS_ANDROID
+        m_statusInitConfTool = dap_android::node::nodeServicePresent();
+        qDebug() << "============ initPathConftool: ANDROID service present" <<  m_statusInitConfTool;
+    #else
+        m_statusInitConfTool = checkConftool();
+    #endif
     emit changeStatusConftoolInit(m_statusInitConfTool);
 }
 
@@ -124,7 +133,7 @@ QStringList DapConfigToolController::getConfigNetworkList(const QString& status)
 {
     QStringList netList;
 
-    QString result = sendRequest("-e net_list " + status);
+    QString result = sendRequest("net_list " + status);
     auto list = result.split('\n');
     const QRegularExpression regName = QRegularExpression(R"(name: (\S+))");
 
@@ -148,7 +157,7 @@ QStringList DapConfigToolController::getConfigNetworkList(const QString& status)
 
 void DapConfigToolController::setConfigParam(const QString& configName, const QString& block, const QString& param, const QString& value)
 {
-    QString command = QString("-e config %1 %2 %3 ensure %4").arg(configName).arg(block).arg(param).arg(value);
+    QString command = QString("config %1 %2 %3 ensure %4").arg(configName).arg(block).arg(param).arg(value);
     QString result = sendRequest(command);
     qDebug() << "[DapConfigToolController] [setConfigParam] command: " << command;
     qDebug() << "[DapConfigToolController] [setConfigParam] result: " << result;
@@ -156,7 +165,7 @@ void DapConfigToolController::setConfigParam(const QString& configName, const QS
 
 QString DapConfigToolController::getConfigParam(const QString &configName, const QString &block, const QString &param)
 {
-    QString command = QString("-e config %1 %2 %3 get").arg(configName).arg(block).arg(param);
+    QString command = QString("config %1 %2 %3 get").arg(configName).arg(block).arg(param);
     QString result = sendRequest(command);
 
     result = result.split(param).last();
@@ -202,7 +211,12 @@ QJsonObject DapConfigToolController::serviceCommand(TypeServiceCommands type)
     switch (type) {
     case Status:
     {
-        result = sendRequest("-e service status");
+        #ifdef Q_OS_ANDROID
+        m_statusProcessNode = dap_android::node::nodeServiceRunning();
+        m_statusServiceNode = dap_android::node::nodeServiceReady();
+
+        #else
+        result = sendRequest("service status");
 
         QStringList resList = result.split("\n");
         m_statusProcessNode = getResult("process: ", resList).contains("running");
@@ -210,35 +224,36 @@ QJsonObject DapConfigToolController::serviceCommand(TypeServiceCommands type)
 
         emit statusProcessNodeChanged();
         emit statusServiceNodeChanged();
+        #endif
         break;
     }
     case EnableAutostart:
     {
-        result = sendRequest("-e service enable");
+        result = sendRequest("service enable");
         serviceCommand(Status);
         break;
     }
     case DisableAutostart:
     {
-        result = sendRequest("-e service disable");
+        result = sendRequest("service disable");
         serviceCommand(Status);
         break;
     }
     case Stop:
     {
-        result = sendRequest("-e service stop");
+        result = sendRequest("service stop");
         serviceCommand(Status);
         break;
     }
     case Start:
     {
-        result = sendRequest("-e service start");
+        result = sendRequest("service start");
         serviceCommand(Status);
         break;
     }
     case Restart:
     {
-        result = sendRequest("-e service restart");
+        result = sendRequest("service restart");
         serviceCommand(Status);
         break;
     }
@@ -255,9 +270,12 @@ QJsonObject DapConfigToolController::serviceCommand(TypeServiceCommands type)
 
 QString DapConfigToolController::sendRequest(QString req)
 {
+    #ifdef Q_OS_ANDROID
+    
+    #else
     QProcess proc;
     proc.setProgram(m_nodeConfToolPath);
-    proc.setArguments(req.split(" "));
+    proc.setArguments((QString("-e ")+ req.split(" ")));
 
     proc.start();
 
@@ -265,9 +283,11 @@ QString DapConfigToolController::sendRequest(QString req)
     {
         return proc.readAll();
     }
+    #endif
 
     qDebug()<< "Timeout request";
     return QString();
+    
 }
 
 #ifdef WIN32

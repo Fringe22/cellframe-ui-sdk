@@ -1,11 +1,9 @@
 HEADERS += \
-           $$PWD/DapConfigToolController.h \
-           $$PWD/DapNodeInstallManager.h \
-           $$PWD/DapNodePathManager.h
+           $$PWD/DapNodePathManager.h \
+            $$PWD/DapNodeInstallManager.h \
 
 SOURCES += \
-           $$PWD/DapConfigToolController.cpp \
            $$PWD/DapNodeInstallManager.cpp \
-           $$PWD/DapNodePathManager.cpp
+           $$PWD/DapNodePathManager.cpp \
 
 INCLUDEPATH += $$PWD

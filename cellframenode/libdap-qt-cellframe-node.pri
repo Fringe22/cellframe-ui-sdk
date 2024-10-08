@@ -1,0 +1,33 @@
+HEADERS += \
+        $$PWD/CellframeNode.h 
+
+SOURCES += \
+        $$PWD/CellframeNode.cpp         
+
+linux: {
+    HEADERS += $$PWD/os/linux/CellframeNodeLinuxImpl.h \
+                $$PWD/fs_based/CellframeNodeFsBasedImpl.h
+
+    SOURCES += $$PWD/os/linux/CellframeNodeLinuxImpl.cpp \ 
+                $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
+}
+
+win32: {
+    HEADERS += $$PWD/os/windows/CellframeNodeWindowsImpl.h \
+                $$PWD/fs_based/CellframeNodeFsBasedImpl.h
+                
+    SOURCES += $$PWD/os/windows/CellframeNodeWindowsImpl.cpp \ 
+                $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
+}
+
+macos: {
+    HEADERS += $$PWD/os/macos/CellframeNodeMacosImpl.h \
+                $$PWD/fs_based/CellframeNodeFsBasedImpl.h
+                
+    SOURCES += $$PWD/os/macos/CellframeNodeMacosImpl.cpp \ 
+                $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
+}
+
+LIBS += -lstdc++fs
+
+INCLUDEPATH += $$PWD

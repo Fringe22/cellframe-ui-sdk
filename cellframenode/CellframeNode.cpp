@@ -1,0 +1,38 @@
+#include "CellframeNode.h"
+#include <iostream>
+
+#if (defined (LINUX) || defined (__linux__))
+#include "./os/linux/CellframeNodeLinuxImpl.h"
+#endif
+
+#ifdef Q_OS_WINDOWS
+#include "./os/windows/CellframeNodeWindowsImpl.h"
+#endif
+
+#ifdef Q_OS_MACOS
+#include "./os/macos/CellframeNodeMacosImpl.h"
+#endif
+
+namespace cellframe_node {
+
+
+
+std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_address)
+{
+    #if (defined (LINUX) || defined (__linux__))
+        std::cout << "Requested Linux Node interface to "<<node_address<<std::endl;
+        return std::shared_ptr<ICellframeNode> (new CellframeNodeLinuxImpl(node_address));
+    #endif
+
+    #if (defined (_WIN32))
+        std::cout << "Requested Windows Node interface to "<<node_address<<std::endl;
+        return std::shared_ptr<ICellframeNode> (new CellframeNodeWindowsImpl(node_address));
+    #endif
+
+    #if (defined (Q_OS_MACOS))
+        std::cout << "Requested Windows Node interface to "<<node_address<<std::endl;
+        return std::shared_ptr<ICellframeNode> (new CellframeNodeWindowsImpl(node_address));
+    #endif
+}
+
+}

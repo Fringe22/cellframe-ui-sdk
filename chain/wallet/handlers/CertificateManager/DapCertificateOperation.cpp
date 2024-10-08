@@ -11,7 +11,7 @@
 #include <QFileInfo>
 #include <QDebug>
 #include <QProcess>
-
+#include "CellframeNode.h"
 
 #include "dap_cert_file.h"
 #include "dap_binary_tree.h"
@@ -20,7 +20,10 @@
 #include "dap_string.h"
 #include "dap_strfuncs.h"
 
-
+/*
+WARNING: all s_toolPath vars are ignores
+left for qml-code compatibility, real tool use in requestToNode throug new ICellframeNode interface
+*/
 
 bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const QVariantMap& metaData, const QString &s_toolPath)
 {
@@ -408,26 +411,6 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 }
 
 
-QJsonObject DapCertificateOperation::exportPublicCertificateToMempool(const QString &network, const QString &certName, QString &status
-                                                                      , QString &errorMessage, const QString& s_cliPath)
-{
-    QString command(QString(" mempool_add_ca -net %1 -ca_name %2").arg(network).arg(certName));   // newCertName
-
-    QString result = requestToNode(s_cliPath, command);//WARNING тут тоже ответ пустой
-
-    if (result.isEmpty()) {
-
-    } else {
-
-    }
-
-    //qDebug() << args << "\nexportPublicCertificateToMempool" << certName << network << ", result:" << result;
-
-    return QJsonObject({
-                    { "certName", certName }
-                  , { "network", network }
-              });
-}
 
 
 DapCertificateType::AccessKeyType DapCertificateOperation::getAccessKeyType(const QString &certFilePath)
@@ -556,17 +539,5 @@ QJsonObject DapCertificateOperation::getSimpleCertificateInfo(const QFileInfo &i
 
 QString DapCertificateOperation::requestToNode(const QString& path, const QString& command)
 {
-    QProcess process;
-    process.setProgram(path);
-    process.setArguments(command.split(" "));
-    process.start();
-
-    if(process.waitForFinished()) {
-        auto result = QString::fromLatin1(process.readAll());
-        qInfo() << "result:" << result.simplified();
-        return result;
-    }
-
-    qWarning() << QString("Timeout request: %1").arg(command);
-    return QString();
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->toolCommand(command.toStdString()));
 }

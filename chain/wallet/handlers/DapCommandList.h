@@ -13,7 +13,6 @@
 #include <QDateTime>
 #include <QPair>
 
-#include "DapNodePathManager.h"
 
 namespace DapWalletSpace
 {
@@ -142,8 +141,6 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QString *m_cliPath;
-    QString *m_toolPath;
 
     QVariant getListNetworks();
     QVariant addWallet(const QVariant &args);
@@ -214,9 +211,9 @@ public:
 private:
     QString convertCliToJson(const QString &cmd);
     QVariant wrapJsonError(const QString& msg);
-    QVariant requestToNodeJSON(QPair<QString*, QString> cmd);
-    QVariant requestToNodeCLI(QPair<QString*, QString> cmd);
-    QVariant requestToNode(QPair<QString*, QString>, Dap::RequestType type = Dap::RequestType::CLI);
+    QVariant requestToNodeJSON(QString cmd);
+    QVariant requestToNodeCLI(QString cmd);
+    QVariant requestToNode(QString, Dap::RequestType type = Dap::RequestType::CLI);
     bool checkContentLenght(QString body);
     void updateConfigParams();
 

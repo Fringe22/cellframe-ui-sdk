@@ -21,7 +21,6 @@
 #endif
 
 #include "TreeDictionaryBase.h"
-#include "DapNodePathManager.h"
 
 class HelpDictionaryServiceController : public QObject
 {
