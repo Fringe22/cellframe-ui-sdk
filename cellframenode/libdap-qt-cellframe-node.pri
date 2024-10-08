@@ -12,6 +12,7 @@ linux: {
 
     SOURCES += $$PWD/os/linux/CellframeNodeLinuxImpl.cpp \ 
                 $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
+    LIBS += -lstdc++fs
 }
 
 win32: {
@@ -20,6 +21,9 @@ win32: {
                 
     SOURCES += $$PWD/os/windows/CellframeNodeWindowsImpl.cpp \ 
                 $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
+
+    LIBS += -lstdc++fs
+
 }
 
 macos: {
@@ -30,6 +34,5 @@ macos: {
                 $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
 }
 
-LIBS += -lstdc++fs
 
 INCLUDEPATH += $$PWD

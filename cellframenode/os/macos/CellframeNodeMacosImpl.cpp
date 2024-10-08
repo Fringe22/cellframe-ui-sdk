@@ -7,11 +7,11 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address) : CellframeN
 {
     if (address == "local")
     {
-        configure(  fs::path("/opt/cellframe-node/bin/cellframe-node"),
-                    fs::path("/opt/cellframe-node/bin/cellframe-node-cli"),
-                    fs::path("/opt/cellframe-node/bin/cellframe-node-config"),
-                    fs::path("/opt/cellframe-node/bin/cellframe-node-tool"),
-                    fs::path("/opt/cellframe-node/etc/")
+        configure(  fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node"),
+                    fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-cli"),
+                    fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config"),
+                    fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-tool"),
+                    fs::path("/Applications/CellframeNode.app/Contents/Resources/etc/")
                 );
     }
     else {throw std::runtime_error("Macos Node Implementation supports only local fs installation for now");}
