@@ -207,7 +207,7 @@ void DapRegularRequestsController::updateFeeInfo()
         {
             auto validators = fees["validators"].toObject();
 
-            auto getData = [&result, &testJsonBlock, &validators](const QString& blockName)
+            auto getData = [&result, &testJsonBlock, &validators](const QString& blockName, bool nonNull = false)
             {
                 auto object = validators[blockName].toObject();
                 if(!testJsonBlock(!object.contains("balance"), "the validators balance block is missing"))
@@ -215,22 +215,42 @@ void DapRegularRequestsController::updateFeeInfo()
                 if(!testJsonBlock(!object.contains("coin"), "the validators coin block is missing"))
                     return;
                 NetworkSpace::ValidatorItem item;
-                item.coin = object["coin"].toString();
-                item.datoshi = object["balance"].toString();
+                QString coin = object["coin"].toString();
+                QString datoshi = object["balance"].toString();
+                if(nonNull)
+                {
+                    if(datoshi == "0")
+                    {
+                        item.coin = "0.05";
+                        item.datoshi = "50000000000000000";
+                        qWarning() << "[DapRegularRequestsController] fee is not valid. Block: " << blockName << " result: " << object;
+                    }
+                    else
+                    {
+                        item.coin = coin;
+                        item.datoshi = datoshi;
+                    }
+                }
+                else
+                {
+                    item.coin = coin;
+                    item.datoshi = datoshi;
+                }
+
                 result.validatorFeeList.insert(blockName,item);
             };
 
             if(!testJsonBlock(!validators.contains("average"), "the validators average block is missing"))
                 continue;
-            getData("average");
+            getData("average", true);
 
             if(!testJsonBlock(!validators.contains("max"), "the validators balance block is missing"))
                 continue;
-            getData("max");
+            getData("max", true);
 
             if(!testJsonBlock(!validators.contains("median"), "the validators coins block is missing"))
                 continue;
-            getData("median");
+            getData("median", true);
 
             if(!testJsonBlock(!validators.contains("min"), "the validators ticker block is missing"))
                 continue;
