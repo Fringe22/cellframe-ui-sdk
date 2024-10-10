@@ -17,7 +17,7 @@ public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 protected:
-    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(Transaction (.\S+))");
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(hash: ([a-zA-Z0-9]+))");
     const QRegularExpression REGULAR_JSON = QRegularExpression("{((?>[^{}]+|(?R))*)}");
 
     const QString SUCCESS = "success";
