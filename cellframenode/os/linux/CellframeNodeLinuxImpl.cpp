@@ -17,5 +17,4 @@ CellframeNodeLinuxImpl::CellframeNodeLinuxImpl(std::string address) : CellframeN
     else {throw std::runtime_error("Linux Node Implementation supports only local fs installation for now");}
 }
 
-
-}
+} //namespace cellframe_node

@@ -1,5 +1,5 @@
-#include "CellframeNode.h"
 #include <iostream>
+#include "CellframeNode.h"
 
 #if (defined (LINUX) || defined (__linux__))
 #include "./os/linux/CellframeNodeLinuxImpl.h"

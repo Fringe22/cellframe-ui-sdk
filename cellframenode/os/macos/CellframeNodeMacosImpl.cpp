@@ -2,7 +2,6 @@
 
 namespace cellframe_node {
 
-
 CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address) : CellframeNodeFsBasedImpl()
 {
     if (address == "local")
@@ -17,5 +16,4 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address) : CellframeN
     else {throw std::runtime_error("Macos Node Implementation supports only local fs installation for now");}
 }
 
-
-}
+} //namespace celflrame_node

@@ -9,30 +9,28 @@
 #include <QObject>
 
 namespace cellframe_node {
-namespace notify
-{
+namespace notify {
 
 class CellframeNotificationChannel {
-    public:
+    public: //types
         enum E_NOTIFY_STATUS {
             CONNECTED,
             DISCONNECTED,
         };
-
         typedef std::function <void(const std::string &data)> notify_callback_t;
-
     
+    public:
         virtual E_NOTIFY_STATUS status() = 0;
         void addNotifyDataCallback(notify_callback_t);
-      
+
     private:
         std::vector <notify_callback_t> m_callbacks = std::vector<notify_callback_t>();
+
     protected: 
         void notifyAllCallbacks(const std::string &data);
 };
     
 } // namespace notify
-
 
 struct CellframeNodeNetwork {
     std::string name;
@@ -45,9 +43,6 @@ struct CellframeNodeVersion {
     std::string build_date;
     std::string commit;
 };
-
-
-
 
 class ICellframeNode : public QObject {
     Q_OBJECT
@@ -75,12 +70,12 @@ class ICellframeNode : public QObject {
         virtual bool nodeProcessStart() = 0;
         virtual bool nodeProcessStop() = 0;
 
+    //request notification channel
         virtual std::shared_ptr<notify::CellframeNotificationChannel> openNotificationChannel() = 0;
-
 };
 
-
 std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_address);
-}
+
+}   //nampespace cellframe_node
 
 #endif

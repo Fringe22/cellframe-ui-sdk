@@ -20,6 +20,7 @@ class NotificationChannelTcpSocketImpl:  public QObject, public CellframeNotific
     public:
         NotificationChannelTcpSocketImpl(const std::string &addr,int port);
         virtual E_NOTIFY_STATUS status();
+        
     private slots:
         void socketReadyRead();
         void socketStateChanged(QAbstractSocket::SocketState socketState);

@@ -21,6 +21,7 @@ class NotificationChannelLocalSocketImpl:  public QObject, public CellframeNotif
     public:
         NotificationChannelLocalSocketImpl(const std::string &addr);
         virtual E_NOTIFY_STATUS status();
+        
     private slots:
         void socketReadyRead();
         void socketStateChanged(QLocalSocket::LocalSocketState  socketState);

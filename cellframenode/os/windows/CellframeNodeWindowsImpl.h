@@ -3,13 +3,10 @@
 namespace cellframe_node
 {
 
-
 class CellframeNodeWindowsImpl: public CellframeNodeFsBasedImpl {
     public:
         CellframeNodeWindowsImpl(std::string address);
-
 };
 
-}    
-// namespace cellframe_node
+}   // namespace cellframe_node
 

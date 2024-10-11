@@ -3,11 +3,9 @@
 namespace cellframe_node
 {
 
-
 class CellframeNodeLinuxImpl: public CellframeNodeFsBasedImpl {
     public:
         CellframeNodeLinuxImpl(std::string address);
-
 };
 
 }    

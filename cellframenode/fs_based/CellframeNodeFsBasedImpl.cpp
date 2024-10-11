@@ -132,10 +132,8 @@ std::string callNodeRPCCommand( std::vector<std::string> params,
     auto res = httpclient.Post("/", QJsonDocument(request_obj).toJson().toStdString(), "application/json");
     cmd_id ++;
 
-    if (res)
-        return res->body;
-    else
-        return "";
+    
+    return res ? res->body : "";
 }   
 
 bool CellframeNodeFsBasedImpl::nodeInstalled() const {
@@ -374,9 +372,6 @@ std::shared_ptr<notify::CellframeNotificationChannel> CellframeNodeFsBasedImpl::
     std::string listen_address = this->configValue("cellframe-node", "notify_server", "listen_address");
     std::string listen_path = this->configValue("cellframe-node", "notify_server", "listen_path");
 
-    qDebug() << "Requested to open notify channel "<< QString::fromStdString(listen_address);
-    qDebug() << "Requested to open notify channel "<< QString::fromStdString(listen_path); 
-    
     bool is_unix_socket =  listen_path.empty() ? false : true;
     std::string raw_addr_string = listen_path.empty() ? listen_address : listen_path;
         
