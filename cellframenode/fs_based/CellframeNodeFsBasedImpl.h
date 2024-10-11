@@ -1,6 +1,16 @@
-#include "../CellframeNode.h"
-#include <filesystem>
+#ifndef CELLFRAME_NODE_FS_BASED_IMPL
+#define CELLFRAME_NODE_FS_BASED_IMPL
 
+
+#include <filesystem>
+#include <QObject>
+#include <QIODevice>
+#include <QTcpSocket>
+#include <QLocalSocket>
+
+#include "../notify/NotificationChannelLocalSocketImpl.h"
+#include "../notify/NotificationChannelTcpSocketImpl.h"
+#include "../CellframeNode.h"
 
 namespace cellframe_node
 {
@@ -30,6 +40,8 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
         virtual bool nodeProcessStart();
         virtual bool nodeProcessStop();
 
+        virtual std::shared_ptr<notify::CellframeNotificationChannel> openNotificationChannel();
+
     private:
 
         fs::path node_bin_path;
@@ -45,8 +57,10 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
                                 const fs::path &node_tool_path, 
                                 const fs::path &node_maincfg_relative_path);
 
+    
 };
 
 }    
 // namespace cellframe_node
 
+#endif

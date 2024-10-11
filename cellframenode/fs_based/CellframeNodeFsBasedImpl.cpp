@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <regex>
 #include <sstream>
+#include <memory>
 #include <QProcess>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -22,6 +23,28 @@ QStringList fromStdStringContainer(InIt begin_it, InIt end_it){
 
 namespace fs = std::filesystem;
 namespace cellframe_node {
+
+const char* ws = " \t\n\r\f\v";
+
+// trim from end of string (right)
+inline std::string& rtrim(std::string& s, const char* t = ws)
+{
+    s.erase(s.find_last_not_of(t) + 1);
+    return s;
+}
+
+// trim from beginning of string (left)
+inline std::string& ltrim(std::string& s, const char* t = ws)
+{
+    s.erase(0, s.find_first_not_of(t));
+    return s;
+}
+
+// trim from both ends of string (right then left)
+inline std::string& trim(std::string& s, const char* t = ws)
+{
+    return ltrim(rtrim(s, t), t);
+}
 
 std::vector<std::string> tokenize(const std::string &str, const std::regex re)
 {
@@ -44,6 +67,7 @@ enum ETokenizeBy {
     SPACES,
     SYM_EQUAL,
     SYM_COMMA_SPACES,
+    SYM_COLON,
 };
 
 std::map<ETokenizeBy, std::regex> RE_TOKENIZE_MAP = {
@@ -51,6 +75,7 @@ std::map<ETokenizeBy, std::regex> RE_TOKENIZE_MAP = {
     {SPACES,std::regex("\\s+")},
     {SYM_EQUAL,std::regex("=")},
     {SYM_COMMA_SPACES, std::regex(",\\s+")},
+    {SYM_COLON, std::regex(":")},
 };
 
 std::vector<std::string> tokenize_by(const std::string &str, ETokenizeBy by)
@@ -211,28 +236,38 @@ std::vector<CellframeNodeNetwork> CellframeNodeFsBasedImpl::networks() const {
     return result;
 }
 
-//get configuration value
+
+/*
+    get configuration value from node
+*/
 std::string CellframeNodeFsBasedImpl::configValue(const std::string &config, 
                         const std::string &group,
                         const std::string &param) const  //get configured network list
 {
     if (!nodeInstalled()) return  "";
 
-    std::cout << "===== configValue .Config - " << config << ". Param - " << group << ". Group - " << param << std::endl;
-
     std::string config_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "config", config, group, param, "get"});
     auto res = tokenize_by(config_stdout, SYM_EQUAL);
-    return res.size() > 1 ? res[1] : "";
+    std::string ret = res.size() > 1 ? res[1] : "";
+    trim(ret);
+    return ret;
 }
 
+/*
+    parse configuration array for first element
+*/
 std::string get_first_from_config_array(const std::string array, bool *found=nullptr) {
     auto re = std::regex("\\[([^,]+),?\\]"); //get first address from array
     std::smatch matches;
     if(!std::regex_search(array, matches, re)) {if (found) *found=false; return "";} //bad configuration
     if (found) *found = true;
+    
     return matches[1];
 }
 
+/*
+    ask configuration for RPC address (tcp or local)
+*/
 std::string get_node_rpc_address(ICellframeNode* node, fs::path node_maincfg_relative_path, bool *is_unix_socket)
 {
     std::string listen_address = node->configValue("cellframe-node", "cli-server", "listen-address");
@@ -254,7 +289,9 @@ std::string get_node_rpc_address(ICellframeNode* node, fs::path node_maincfg_rel
     return node_rpc_addr;
 }
 
-//write and change node state
+/*
+    cli command
+*/
 std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc) {
     if (!nodeInstalled()) return  "";
     if (!nodeRunning()) return  "";
@@ -274,43 +311,91 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
     return "";
 }
 
+/*
+    tool command
+*/
 std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
     if (!nodeInstalled()) return  "";
     std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_tool_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 
+
+/*
+    config command
+*/
 std::string CellframeNodeFsBasedImpl::configCommand(std::string cmd) {
     if (!nodeInstalled()) return  "";
     std::cout << "===== configCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_config_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 
-//Work in progress...
+/*
+    enabled node service (autostart)
+*/
 bool CellframeNodeFsBasedImpl::nodeServiceLoad()
 {
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "enable"});
-    return true;
+    return service_stdout.find("enabled") != std::string::npos;
 }
 
+/*
+    disable node service
+*/
 bool CellframeNodeFsBasedImpl::nodeServiceUnload()
 {
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "disable"});
-    return true;
+    return service_stdout.find("disabled") != std::string::npos;
 }
 
+/*
+    run node 
+*/
 bool CellframeNodeFsBasedImpl::nodeProcessStart()
 {
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "start"});
-    return true;
+    return service_stdout.find("started") != std::string::npos;
 }
 
+/*
+    stop node
+*/
 bool CellframeNodeFsBasedImpl::nodeProcessStop()
 {
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "stop"});
-    return true;
+    return service_stdout.find("stoped") != std::string::npos;
 }
 
+/*
+    reques a notification channel object to recieve notify events
+*/
+std::shared_ptr<notify::CellframeNotificationChannel> CellframeNodeFsBasedImpl::openNotificationChannel() {
+
+    std::string listen_address = this->configValue("cellframe-node", "notify_server", "listen_address");
+    std::string listen_path = this->configValue("cellframe-node", "notify_server", "listen_path");
+
+    qDebug() << "Requested to open notify channel "<< QString::fromStdString(listen_address);
+    qDebug() << "Requested to open notify channel "<< QString::fromStdString(listen_path); 
+    
+    bool is_unix_socket =  listen_path.empty() ? false : true;
+    std::string raw_addr_string = listen_path.empty() ? listen_address : listen_path;
+        
+    bool parsed = false;
+    int port = 0;
+    std::string addr_string = get_first_from_config_array(raw_addr_string, &parsed); if (!parsed) {qDebug() << "Notify: Bad configuration: listen-address"; return nullptr; }
+    std::string node_notification_addr = tokenize_by(addr_string, SYM_COLON)[0];
+    
+    if (!is_unix_socket) //get port
+        int port = atoi(tokenize_by(addr_string, SYM_COLON)[1].c_str());
+    else //get canonical path to notify pipe
+        node_notification_addr  = fs::weakly_canonical(fs::path(node_maincfg_relative_path/node_notification_addr)).generic_string();
+
+    
+    if (is_unix_socket)
+        return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelLocalSocketImpl(node_notification_addr));
+    else
+        return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelTcpSocketImpl(node_notification_addr, port));
 }
 
+} //namespace
 

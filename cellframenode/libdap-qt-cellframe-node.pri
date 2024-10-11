@@ -1,10 +1,14 @@
 HEADERS += \
         $$PWD/CellframeNode.h  \
+        $$PWD/notify/NotificationChannelLocalSocketImpl.h  \
+        $$PWD/notify/NotificationChannelTcpSocketImpl.h \
         $$PWD/CellframeNodeQmlWrapper.h
 
 SOURCES += \
         $$PWD/CellframeNode.cpp          \
-        $$PWD/CellframeNodeQmlWrapper.cpp
+        $$PWD/CellframeNodeQmlWrapper.cpp \
+        $$PWD/notify/NotificationChannelLocalSocketImpl.cpp  \
+        $$PWD/notify/NotificationChannelTcpSocketImpl.cpp \
 
 linux: {
     HEADERS += $$PWD/os/linux/CellframeNodeLinuxImpl.h \
