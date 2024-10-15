@@ -204,8 +204,9 @@ void DapDictionaryCommand::updateTokens()
 void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
+    QStringList netList = getListNetworks();
 
-    for(const QString& net: getListNetworks())
+    for(const QString& net: netList)
     {
         auto resultRequest = cmdList->getListTokens(net);
 

@@ -830,23 +830,24 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 /// Return software version
 QVariant DapCommandList::getVersion()
 {
-    QString command = QString("version");
+//    QString command = QString("version");
 
-    QString request = requestToNode(command).toString();
-    request = request.trimmed();
-    QRegularExpression regex(R"(version (\S+))");
-    QRegularExpressionMatch match = regex.match(request);
-    if(!match.hasMatch())
-    {
-        qWarning() << "The output of the node version information has changed";
-        return {};
-    }
-    QString version = match.captured(1);
-    if(version.isEmpty())
-    {
-        qWarning() << "Couldn't find out the node version";
-        return {};
-    }
+//    QString request = requestToNode(command).toString();
+//    request = request.trimmed();
+//    QRegularExpression regex(R"(version (\S+))");
+//    QRegularExpressionMatch match = regex.match(request);
+//    if(!match.hasMatch())
+//    {
+//        qWarning() << "The output of the node version information has changed";
+//        return {};
+//    }
+//    QString version = match.captured(1);
+//    if(version.isEmpty())
+//    {
+//        qWarning() << "Couldn't find out the node version";
+//        return {};
+//    }
+    QString version = QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeVersion().version);
     return version;
 }
 
