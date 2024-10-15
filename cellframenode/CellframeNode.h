@@ -14,8 +14,8 @@ namespace notify {
 class CellframeNotificationChannel {
     public: //types
         enum E_NOTIFY_STATUS {
-            CONNECTED,
             DISCONNECTED,
+            CONNECTED,
         };
         typedef std::function <void(const std::string &data)> notify_callback_t;
     

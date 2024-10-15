@@ -43,7 +43,7 @@ void CellframeNotificationChannel::addNotifyDataCallback(CellframeNotificationCh
 }
 
 void CellframeNotificationChannel::notifyAllCallbacks(const std::string &data){
-    for (auto callback : m_callbacks) callback(data);
+    for (const auto &callback : m_callbacks) callback(data);
 }
 
 } // namespace notify

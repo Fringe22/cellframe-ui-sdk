@@ -190,7 +190,7 @@ bool CellframeNodeFsBasedImpl::nodeServiceLoaded() const {
 
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "status"});
 
-    for (auto line : tokenize_by(service_stdout, LINES)) {
+    for (const auto &line : tokenize_by(service_stdout, LINES)) {
         if (line.find("service:") == std::string::npos) continue;
         if (line.find("enabled") != std::string::npos) return true;
         else return false;
@@ -206,7 +206,7 @@ bool CellframeNodeFsBasedImpl::nodeRunning() const {
 
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "status"});
 
-    for (auto line : tokenize_by(service_stdout, LINES)) {
+    for (const auto &line : tokenize_by(service_stdout, LINES)) {
         if (line.find("process:") == std::string::npos) continue;
         if (line.find("running") != std::string::npos) return true;
         else return false;
@@ -224,7 +224,7 @@ std::vector<CellframeNodeNetwork> CellframeNodeFsBasedImpl::networks() const {
 
     //parse output format : name: netname state: on|off
     std::vector<CellframeNodeNetwork> result;
-    for (auto line : tokenize_by(service_stdout, LINES)) {
+    for (const auto &line : tokenize_by(service_stdout, LINES)) {
         auto re = std::regex("name:\\s+(\\w+)\\s+state:(\\w+)");
         std::smatch matches;
         if(!std::regex_search(line, matches, re)) continue;
@@ -381,7 +381,7 @@ std::shared_ptr<notify::CellframeNotificationChannel> CellframeNodeFsBasedImpl::
     std::string node_notification_addr = tokenize_by(addr_string, SYM_COLON)[0];
     
     if (!is_unix_socket) //get port
-        int port = atoi(tokenize_by(addr_string, SYM_COLON)[1].c_str());
+        port = atoi(tokenize_by(addr_string, SYM_COLON)[1].c_str());
     else //get canonical path to notify pipe
         node_notification_addr  = fs::weakly_canonical(fs::path(node_maincfg_relative_path/node_notification_addr)).generic_string();
 
