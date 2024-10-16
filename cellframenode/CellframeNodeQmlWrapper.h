@@ -43,7 +43,7 @@ private:
     bool s_nodeRunning{false};
     QString s_nodeVersion{""};
 
-private slots:
+private:
     void configCommand(std::string cmd);
 
 signals:

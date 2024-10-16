@@ -41,7 +41,6 @@ void NotificationChannelTcpSocketImpl::socketStateChanged(QAbstractSocket::Socke
                 m_socket->connectToHost(QString::fromStdString(m_addr), m_port);
         });
     }
-
     notifyStatusCallbacks(status());
 }
 

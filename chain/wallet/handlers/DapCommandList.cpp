@@ -581,7 +581,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
     }
     auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
-    return requestToNode(command);
+    return requestToNode(command, Dap::RequestType::CLI);
 }
 
 /// Get the exchange orders list within specified net name
