@@ -5,6 +5,8 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QTimer>
+#include <QtConcurrent/QtConcurrent>
+#include <QThreadPool>
 
 #include "CellframeNode.h"
 
@@ -41,7 +43,7 @@ private:
     bool s_nodeRunning{false};
     QString s_nodeVersion{""};
 
-private:
+private slots:
     void configCommand(std::string cmd);
 
 signals:

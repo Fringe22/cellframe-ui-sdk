@@ -28,7 +28,7 @@ class NotificationChannelLocalSocketImpl:  public QObject, public CellframeNotif
 
     private:
         std::string m_addr;
-        QLocalSocket *m_socket;        
+        QLocalSocket *m_socket;
 };
 
 } //namespace notify 

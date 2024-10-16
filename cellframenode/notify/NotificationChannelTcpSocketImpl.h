@@ -28,7 +28,7 @@ class NotificationChannelTcpSocketImpl:  public QObject, public CellframeNotific
     private:
         std::string m_addr;
         int m_port;
-        QTcpSocket *m_socket;        
+        QTcpSocket *m_socket;
 };
 
 } //namespace notify

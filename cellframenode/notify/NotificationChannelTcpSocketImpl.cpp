@@ -41,7 +41,8 @@ void NotificationChannelTcpSocketImpl::socketStateChanged(QAbstractSocket::Socke
                 m_socket->connectToHost(QString::fromStdString(m_addr), m_port);
         });
     }
-    
+
+    notifyStatusCallbacks(status());
 }
 
 CellframeNotificationChannel::E_NOTIFY_STATUS NotificationChannelTcpSocketImpl::NotificationChannelTcpSocketImpl::status()

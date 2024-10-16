@@ -40,6 +40,7 @@ void NotificationChannelLocalSocketImpl::socketStateChanged(QLocalSocket::LocalS
                 m_socket->connectToServer(QString::fromStdString(m_addr))  ; 
         });
     }
+    notifyStatusCallbacks(status());
 }
 
 CellframeNotificationChannel::E_NOTIFY_STATUS NotificationChannelLocalSocketImpl::status()

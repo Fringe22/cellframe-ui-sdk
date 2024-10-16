@@ -18,16 +18,20 @@ class CellframeNotificationChannel {
             CONNECTED,
         };
         typedef std::function <void(const std::string &data)> notify_callback_t;
+        typedef std::function <void(const E_NOTIFY_STATUS &status)> notify_status_callback_t;
     
     public:
         virtual E_NOTIFY_STATUS status() = 0;
         void addNotifyDataCallback(notify_callback_t);
+        void addNotifyStatusCallback(notify_status_callback_t);
 
     private:
-        std::vector <notify_callback_t> m_callbacks = std::vector<notify_callback_t>();
+        std::vector <notify_callback_t> m_dataCallbacks = std::vector<notify_callback_t>();
+        std::vector <notify_status_callback_t> m_statusCallbacks = std::vector<notify_status_callback_t>();
 
     protected: 
         void notifyAllCallbacks(const std::string &data);
+        void notifyStatusCallbacks(const E_NOTIFY_STATUS &status);
 };
     
 } // namespace notify

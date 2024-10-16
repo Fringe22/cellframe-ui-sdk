@@ -89,5 +89,7 @@ void CellframeNodeQmlWrapper::stopNode()
 
 void CellframeNodeQmlWrapper::configCommand(std::string cmd)
 {
-    cellframe_node::getCellframeNodeInterface("local")->configCommand(cmd);
+    QtConcurrent::run([=]{
+        cellframe_node::getCellframeNodeInterface("local")->configCommand(cmd);
+    });
 }
