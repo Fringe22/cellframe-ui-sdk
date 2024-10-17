@@ -1447,7 +1447,7 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
     }
     QJsonObject resultObject = resultDocument.object();
     QString error;
-    if(resultObject.contains(Dap::ERROR_TEXT_JSON) && !resultObject[Dap::ERROR_TEXT_JSON].isNull())
+    if(!resultObject[Dap::ERROR_TEXT_JSON].isNull())
     {
         auto firstErrorArray = resultObject[Dap::ERROR_TEXT_JSON].toArray();
         if(!firstErrorArray.isEmpty())

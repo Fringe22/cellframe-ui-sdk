@@ -46,6 +46,10 @@ QVariant DapStakeLockTakeCommandStack::respondToClient(const QVariant &args)
             {
                 tokenName = mainInfo["token_ticker"].toString();
             }
+            else if(mainInfo.contains("token ticker"))
+            {
+                tokenName = mainInfo["token ticker"].toString();
+            }
             if(mainInfo.contains("ITEMS"))
             {
                 for(const auto& item: mainInfo["ITEMS"].toArray())
