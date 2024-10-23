@@ -363,7 +363,7 @@ bool DapCertificateOperation::existsCertificate(const QString &certName, const Q
 {
     qDebug() << "DapCertificateOperation::existsCertificate";
 
-    QString command = QString(" cert dump %1").arg(certName);
+    QString command = QString("cert dump %1").arg(certName);
     QString result = requestToNode(s_toolPath, command);
     qInfo() << "result:" << result.simplified();
     //qDebug() << "DapCertificateOperation::existsCertificate" << certName << s_toolPath << result;
@@ -393,7 +393,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 
     qDebug() << "DapCertificateOperation::exportPublicCertificateToFile";
 
-    QString command(QString(" cert create_cert_pkey %1 %2").arg(certName).arg(newCertName));
+    QString command(QString("cert create_cert_pkey %1 %2").arg(certName).arg(newCertName));
     QString result = requestToNode(s_toolPath, command);
 
     qInfo() << "result:" << result.simplified();
@@ -411,7 +411,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 QJsonObject DapCertificateOperation::exportPublicCertificateToMempool(const QString &network, const QString &certName, QString &status
                                                                       , QString &errorMessage, const QString& s_cliPath)
 {
-    QString command(QString(" mempool_add_ca -net %1 -ca_name %2").arg(network).arg(certName));   // newCertName
+    QString command(QString("mempool_add_ca -net %1 -ca_name %2").arg(network).arg(certName));   // newCertName
 
     QString result = requestToNode(s_cliPath, command);//WARNING тут тоже ответ пустой
 
