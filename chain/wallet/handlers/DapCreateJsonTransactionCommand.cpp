@@ -77,4 +77,3 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
