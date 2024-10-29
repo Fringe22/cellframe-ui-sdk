@@ -176,7 +176,7 @@ public:
     QVariant runCmd(const QVariant &args);
     QVariant tokenDecl(const QVariant &args);
     QVariant tokenEmission(const QVariant &args);
-    QVariant getVersion();
+    QString getVersion();
     QVariant nodeDumpCommand(const QString &net);
     QVariant nodeListCommand(const QString &net);
     QVariant walletActivateOrDeactivate(const QVariant &args);

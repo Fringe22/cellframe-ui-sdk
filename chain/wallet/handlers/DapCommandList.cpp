@@ -912,7 +912,7 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 }
 
 /// Return software version
-QVariant DapCommandList::getVersion()
+QString DapCommandList::getVersion()
 {
     QString command = QString("version");
 

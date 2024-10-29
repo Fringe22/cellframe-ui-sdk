@@ -206,6 +206,7 @@ QMap<QString, NetworkSpace::FeeInfoStruct> DapAbstractCommand::getFee() const
 void DapAbstractCommand::setRegularController(DapRegularRequestsController* controller)
 {
     m_regularController = controller;
+    initRegularRequestController();
 }
 
 QMap<QString, QString> DapAbstractCommand::getListWallets() const
@@ -224,4 +225,13 @@ const QStringList& DapAbstractCommand::getListNetworks() const
         return m_regularController->getNetworkList();
     }
     return {};
+}
+
+const QString& DapAbstractCommand::getVersion() const
+{
+    if(m_regularController)
+    {
+        return m_regularController->getVersion();
+    }
+    return QString();
 }
