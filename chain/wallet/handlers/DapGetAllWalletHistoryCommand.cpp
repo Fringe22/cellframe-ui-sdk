@@ -37,7 +37,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
         if(!arrayQueue.isEmpty())
         {
-            for(QJsonValue item: arrayQueue)
+            for(const QJsonValue &item: qAsConst(arrayQueue))
             {
                 QJsonObject itemObject = item.toObject();
                 QString net = itemObject[NETWORK_KEY].toString();
@@ -59,7 +59,6 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
         if (!walletName.isEmpty())
         {
             auto netInfo = parseNetCommissionInfo(getFee()[net]);
-
             QString historyResult = getHistory(net, walletName, walletAddr, netInfo,  hashSet, txHistory);
             if(!historyResult.isEmpty())
             {

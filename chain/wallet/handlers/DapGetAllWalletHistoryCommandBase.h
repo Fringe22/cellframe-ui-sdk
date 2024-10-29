@@ -72,9 +72,10 @@ protected:
     struct HistoryData
     {
         HistoryData() = default;
-        HistoryData(const QString& status, const QString& value, const QString& token, const QString& direction, const QString& address);
-        QString status = "";
+        HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address);
+        QString status = ""; //tx_type
         QString value = "";
+        QString value_datoshi = "";
         QString token = "";
         QString direction = "";
         QString address = "";
@@ -147,7 +148,7 @@ protected:
     const QString VALUE = "value";
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";
-    const QString REWARD_HISTORY = "reward";
+    const QString REWARD_HISTORY = "reward collecting";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QMap<QString, QString> TYPES_SERVICE_TRANSACTION = {{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_POS_DELEGATE", " Service stake pos delegate"}
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}

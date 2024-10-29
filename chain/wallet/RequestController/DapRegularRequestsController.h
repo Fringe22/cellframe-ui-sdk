@@ -44,7 +44,8 @@ private:
     QByteArray m_lastRespondNetworks;
     QByteArray m_lastRespondWallets;
 
-    const int TIMER_COUNT = 1000;
+    const int WALLETLIST_COUNT = 10000;
+    const int NETLIST_TIMER = 30000;
     const int FEE_TIMER = 30000;
 };
 

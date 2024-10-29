@@ -174,9 +174,12 @@ void DapDictionaryCommand::updateCerts()
 void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
-    for(const QString& wallet: getListWallets().keys())
+
+    QMap <QString, QString> wallets = getListWallets();
+    QStringList nets = getListNetworks();
+    for(const QString& wallet: wallets.keys())
     {
-        for(const QString& net: getListNetworks())
+        for(const QString& net: nets)
         {
             auto resultRequest = cmdList->getWalletInfo(net,wallet);
             QStringList listTicker;
@@ -200,8 +203,9 @@ void DapDictionaryCommand::updateTokens()
 void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
+    QStringList nets = getListNetworks();
 
-    for(const QString& net: getListNetworks())
+    for(const QString& net: nets)
     {
         auto resultRequest = cmdList->getListTokens(net);
 

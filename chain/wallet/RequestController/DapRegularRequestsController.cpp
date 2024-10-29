@@ -26,8 +26,8 @@ DapRegularRequestsController::~DapRegularRequestsController()
 
 void DapRegularRequestsController::start()
 {
-    m_timerUpdateListNetworks->start(TIMER_COUNT);
-    m_timerUpdateListWallets->start(TIMER_COUNT);
+    m_timerUpdateListNetworks->start(NETLIST_TIMER);
+    m_timerUpdateListWallets->start(WALLETLIST_COUNT);
     m_timerUpdateFee->start(FEE_TIMER);
 
     connect(m_timerUpdateListNetworks, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);

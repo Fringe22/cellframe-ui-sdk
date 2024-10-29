@@ -42,6 +42,7 @@ HEADERS += \
     $$PWD/handlers/DapMoveWalletCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
     $$PWD/handlers/DapNodeListCommand.h \
+    $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapSrvStakeDelegateCommand.h \
     $$PWD/handlers/DapTransactionsInfoQueueCommand.h \
     $$PWD/handlers/DapVoitingCreateCommand.h \
@@ -105,7 +106,6 @@ HEADERS += \
     $$PWD/handlers/DapNodeConfigController.h \
     $$PWD/handlers/DapNodeRestart.h \
     $$PWD/handlers/DapQuitApplicationCommand.h \
-    $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
     $$PWD/handlers/DapRemoveWalletCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
@@ -174,6 +174,7 @@ SOURCES += \
     $$PWD/handlers/DapMoveWalletCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
     $$PWD/handlers/DapNodeListCommand.cpp \
+    $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
     $$PWD/handlers/DapTransactionsInfoQueueCommand.cpp \
     $$PWD/handlers/DapVoitingCreateCommand.cpp \
@@ -235,7 +236,6 @@ SOURCES += \
     $$PWD/handlers/DapNodeConfigController.cpp \
     $$PWD/handlers/DapNodeRestart.cpp \
     $$PWD/handlers/DapQuitApplicationCommand.cpp \
-    $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
     $$PWD/handlers/DapRemoveWalletCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \

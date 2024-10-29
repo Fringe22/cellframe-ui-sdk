@@ -3,6 +3,7 @@
 #include <QRegularExpression>
 #include "dapconfigreader.h"
 #include <cmath>
+#include "../httplib.h"
 
 #include "DapNodePathManager.h"
 
@@ -13,6 +14,65 @@
 // WinSocket
 #include <winsock.h>
 #endif
+
+
+/////
+
+#include <stdlib.h>
+#include <iostream>
+using namespace std;
+
+
+std::vector<std::string> tokenize(const std::string &str, const std::regex re)
+{
+    std::regex_token_iterator it{ str.begin(), str.end(), re, -1 };
+    std::vector<std::string> tokenized{ it, {} };
+
+    tokenized.erase(
+        std::remove_if(tokenized.begin(),
+                       tokenized.end(),
+                       [](std::string const& s) {
+                           return s.size() == 0;
+                       }),
+        tokenized.end());
+
+    return tokenized;
+}
+
+enum ETokenizeBy {
+    LINES,
+    SPACES,
+    SYM_EQUAL,
+    SYM_COMMA_SPACES,
+    SYM_COLON,
+};
+
+std::map<ETokenizeBy, std::regex> RE_TOKENIZE_MAP = {
+    {LINES, std::regex("(?:\\r?\\n)")},
+    {SPACES,std::regex("\\s+")},
+    {SYM_EQUAL,std::regex("=")},
+    {SYM_COMMA_SPACES, std::regex(",\\s+")},
+    {SYM_COLON, std::regex(":")},
+    };
+
+std::vector<std::string> tokenize_by(const std::string &str, ETokenizeBy by)
+{
+    return tokenize(str, RE_TOKENIZE_MAP[by]);
+}
+
+std::string join(const std::vector<std::string>& strings, const std::string &delimeter)
+{
+    return std::accumulate(
+        std::next(strings.begin()),
+        strings.end(),
+        strings[0],
+        [&delimeter](std::string a, std::string b) {
+            return a + delimeter + b;
+        }
+        );
+}
+
+/////
 
 DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
@@ -578,9 +638,11 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3 -limit 200").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    QVariant result = requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+
+    return result;
 }
 
 /// Get the exchange orders list within specified net name
@@ -1245,6 +1307,34 @@ QVariant DapCommandList::wrapJsonError(const QString& msg)
 QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
 {
 
+    //TODO: Don't normal work
+//    std::vector<std::string> params = tokenize_by(cmd.second.toStdString(), SPACES);
+
+//    QString method_name = QString::fromStdString(params[0]);
+//    static int cmd_id = 0;
+
+//    QJsonObject request_obj;
+//    request_obj["method"] = method_name;
+//    request_obj["params"] =  [&params] () {QJsonArray jsonobj = {QString::fromStdString(join(params, ";"))}; return jsonobj;}();
+//    request_obj["id"] = QString::number(cmd_id);
+
+//    std::string uri = m_socketPort ? QString("http://127.0.0.1:" + QString::number(m_socketPort)).toStdString() : m_socketPath.toStdString();
+//    httplib::Client httpclient = httplib::Client(uri);
+//    if (!m_socketPort) httpclient.set_address_family(AF_UNIX);
+
+//    auto res = httpclient.Post("/", QJsonDocument(request_obj).toJson().toStdString(), "application/json");
+//    cmd_id ++;
+
+//    QJsonDocument jsonRes = QJsonDocument::fromJson((res ? (res->body) : "").c_str());
+
+//    std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
+//    std::cout<< QString("JSON REQ BODY").toStdString() << QJsonDocument(request_obj).toJson().toStdString() << std::endl;
+//    std::cout<< QString("JSON REP BODY").toStdString() << jsonRes.toJson().toStdString() << std::endl;
+
+
+//    return QVariant(jsonRes);
+
+
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
     QString jsonRequest = convertCliToJson(cmd.second);
 
@@ -1259,31 +1349,62 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
                                                                     "\r\n" + jsonRequest;
 
 #ifdef Q_OS_UNIX
-    // Linux & Mac (unix-socket)
-    QLocalSocket socket;
+
     if(m_socketPath.isEmpty())
     {
         updateConfigParams();
     }
-    socket.setServerName(m_socketPath);
-    socket.connectToServer();
 
-    if (socket.waitForConnected()) {\
-        // send request
-        socket.write(httpRequest.toUtf8());
-        // read reply
-        if (socket.waitForReadyRead()) {
-            QByteArray responseData = socket.readAll();
-            answer = QString::fromUtf8(responseData);
-        } else {
-            qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
+    if(m_socketPort)
+    {
+        QTcpSocket socket;
+        socket.connectToHost("127.0.0.1", m_socketPort);
+        if(socket.waitForConnected())
+        {
+            if (socket.waitForConnected()) {
+                    // send request
+                    socket.write(httpRequest.toUtf8());
+                // read reply
+                if (socket.waitForReadyRead(180000)) {
+                    QByteArray responseData = socket.readAll();
+                    answer = QString::fromUtf8(responseData);
+                } else {
+                    qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
+                }
+                // close socket
+                socket.close();
+            } else {
+                // connecting error
+                qWarning() << "Connection to 127.0.0.1 failed:" << socket.errorString() << ". Path: " << m_socketPath;
+                return wrapJsonError("connection to unix-socket failed");
+            }
         }
-        // close socket
-        socket.close();
-    } else {
-        // connecting error
-        qWarning() << "Connection to Unix-socket failed:" << socket.errorString() << ". Path: " << m_socketPath;
-        return wrapJsonError("connection to unix-socket failed");
+    }
+    else
+    {
+        // Linux & Mac (unix-socket)
+        QLocalSocket socket;
+
+        socket.setServerName(m_socketPath);
+        socket.connectToServer();
+
+        if (socket.waitForConnected()) {
+            // send request
+            socket.write(httpRequest.toUtf8());
+            // read reply
+            if (socket.waitForReadyRead(180000)) {
+                QByteArray responseData = socket.readAll();
+                answer = QString::fromUtf8(responseData);
+            } else {
+                qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
+            }
+            // close socket
+            socket.close();
+        } else {
+            // connecting error
+            qWarning() << "Connection to Unix-socket failed:" << socket.errorString() << ". Path: " << m_socketPath;
+            return wrapJsonError("connection to unix-socket failed");
+        }
     }
 #else
     // Windows (winsock)
@@ -1361,6 +1482,10 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
     closesocket(clientSocket);
     WSACleanup();
 #endif
+
+//    std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
+//    std::cout<< QString("JSON REQ ").toStdString() << jsonRequest.toStdString() << std::endl;
+//    std::cout<< QString("JSON REP ").toStdString() << answer.toStdString() << std::endl;
 
     // Get http body
     int bodyIndex = answer.indexOf("\r\n\r\n");
@@ -1446,49 +1571,48 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
         return {};
     }
     QJsonObject resultObject = resultDocument.object();
-    QString error;
-    if(!resultObject[Dap::ERROR_TEXT_JSON].isNull())
+    QString error{""};
+    if(resultObject[Dap::RESULT_TEXT_JSON].toArray().first().toObject().contains(Dap::ERROR_TEXT_JSON))
     {
-        auto firstErrorArray = resultObject[Dap::ERROR_TEXT_JSON].toArray();
-        if(!firstErrorArray.isEmpty())
+        auto errorObjectArray = resultObject[Dap::RESULT_TEXT_JSON].toArray().first().toObject()[Dap::ERROR_TEXT_JSON].toArray().first().toObject();
+        if(!errorObjectArray.isEmpty())
         {
-            auto errorObjectArray = firstErrorArray[0].toObject();
-            if(errorObjectArray.contains("error"))
+            QString errorCode{""};
+            QString errorMessage{""};
+
+            QString resultError{""};
+
+            if(errorObjectArray.contains("code"))
             {
-                auto errorObject = errorObjectArray["error"].toObject();
-                QString resultError;
-                if(errorObject.contains("code"))
-                {
-                    resultError = resultError + "Code: " + QString::number(errorObject["code"].toInt()) + " ";
-                }
-                else
-                {
-                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                               << command << "-- The -code- element was not found";
-                }
-                if(errorObject.contains("message"))
-                {
-                    resultError = resultError + "Message: " + errorObject["message"].toString();
-                }
-                else
-                {
-                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                               << command << "-- The -message- element was not found";
-                }
-                if(resultError.isEmpty())
-                {
-                    error = "There have been changes in the responses from the node.";
-                }
-                else
-                {
-                    error = resultError;
-                }
+                errorCode = errorObjectArray["code"].toString();
+                resultError = resultError + " Code: " + errorCode;
             }
             else
+            {
+                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                           << command << "-- The -code- element was not found";
+            }
+
+            if(errorObjectArray.contains("message"))
+            {
+                errorMessage = QString::number(errorObjectArray["message"].toInt());
+                resultError = resultError + " Message: " + errorMessage;
+            }
+            else
+            {
+                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                           << command << "-- The -message- element was not found";
+            }
+
+            if(resultError.isEmpty())
             {
                 error = "There have been changes in the responses from the node.";
                 qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
                            << command << "-- The null element does not contain the error element.";
+            }
+            else
+            {
+                error = resultError;
             }
         }
         else
