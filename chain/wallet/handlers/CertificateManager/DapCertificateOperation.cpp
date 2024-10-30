@@ -83,7 +83,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
     if (info.exists()){
         status = DapCertificateCommands::statusFAIL();
         ///TODO: It should be replaced with an error code and the text should be transferred to qml.
-        errorMessage = tr("Certificate is already exists");
+        errorMessage = tr("Certificate already exists");
 
         return QJsonObject({
                                { "fileName", certName }
@@ -387,7 +387,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
     if (info.exists()) {
         status = DapCertificateCommands::statusFAIL();
         ///TODO: It should be replaced with an error code and the text should be transferred to qml.
-        errorMessage = tr("Certificate is already exists");
+        errorMessage = tr("Certificate already exists");
         return QJsonObject({
                         { "fileName", newCertName + ".dcert" }
                       , { "completeBaseName", newCertName }
