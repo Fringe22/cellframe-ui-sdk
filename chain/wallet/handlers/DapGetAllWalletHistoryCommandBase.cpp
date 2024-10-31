@@ -1,4 +1,5 @@
 #include "DapGetAllWalletHistoryCommandBase.h"
+#include <QElapsedTimer>
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -16,6 +17,10 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                                                       QSet<QString>& hashSet,
                                                       QJsonArray& txHistory)
 {
+    ///TODO: history request time test
+    QElapsedTimer timer;
+    timer.start();
+
     QVariant resultDoc;
     if(walletName.isEmpty())
         resultDoc = cmdList->getTXHistory(net, "", walletAddr);
@@ -37,6 +42,9 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
     // 2...N - tx
     QJsonArray transactions = dataRes.first().toArray();
 
+    ///TODO: history request time test
+    qint64 elapsedTime = timer.elapsed();
+    qDebug() << QString("[getHistory] The history request for the  %1 network took %2 milliseconds").arg(net).arg(elapsedTime);
 
     if(transactions.count() > 2)
     {
@@ -61,7 +69,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                     hashSet.insert(txObj["hash"].toString());
                 }
 
-                QJsonObject txHeader;
+                QJsonObject txHeader;               
                 QMap<typeHistoryData, HistoryData> dataTransaction;
 
                 auto getStatus = [](const QString& tx_status) -> QString
@@ -246,6 +254,13 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                 txHeader.insert(TX_HASH_KEY,      txObj["hash"].toString());
                 txHeader.insert(ATOM_KEY,         txObj["atom_hash"].toString());
                 txHeader.insert(NETWORK_KEY,      net);
+                txHeader.insert(WALLET_NAME_KEY, walletName);
+                txHeader.insert(VALUE_KEY, "0.0");
+                txHeader.insert(TOKEN_KEY, netInfo.tokenName);
+                txHeader.insert(FEE_TOKEN_KEY, netInfo.tokenName);
+                txHeader.insert(FEE_KEY, "0.0");
+                txHeader.insert(FEE_NET_KEY, "0.0");
+                txHeader.insert(M_VALUE_KEY, "0.0");
 
                 QJsonArray txItemsArray = txObj["data"].toArray();
                 for(const auto &arrVal: txItemsArray)
