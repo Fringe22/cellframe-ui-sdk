@@ -1085,7 +1085,7 @@ QVariant DapCommandList::getListMempool(const QString &net, const QString &addr,
     if(!chain.isEmpty())
         command += QString(" -chain %1").arg(chain);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
@@ -1361,19 +1361,25 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
         socket.connectToHost("127.0.0.1", m_socketPort);
         if(socket.waitForConnected())
         {
-            if (socket.waitForConnected()) {
+            if (socket.waitForConnected())
+            {
                     // send request
                     socket.write(httpRequest.toUtf8());
                 // read reply
-                if (socket.waitForReadyRead(180000)) {
+                if (socket.waitForReadyRead(180000))
+                    {
                     QByteArray responseData = socket.readAll();
                     answer = QString::fromUtf8(responseData);
-                } else {
+                }
+                else
+                {
                     qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
                 }
                 // close socket
                 socket.close();
-            } else {
+            }
+            else
+            {
                 // connecting error
                 qWarning() << "Connection to 127.0.0.1 failed:" << socket.errorString() << ". Path: " << m_socketPath;
                 return wrapJsonError("connection to unix-socket failed");
@@ -1388,19 +1394,25 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
         socket.setServerName(m_socketPath);
         socket.connectToServer();
 
-        if (socket.waitForConnected()) {
+        if (socket.waitForConnected())
+        {
             // send request
             socket.write(httpRequest.toUtf8());
             // read reply
-            if (socket.waitForReadyRead(180000)) {
+            if (socket.waitForReadyRead(180000))
+            {
                 QByteArray responseData = socket.readAll();
                 answer = QString::fromUtf8(responseData);
-            } else {
+            }
+            else
+            {
                 qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
             }
             // close socket
             socket.close();
-        } else {
+        }
+        else
+        {
             // connecting error
             qWarning() << "Connection to Unix-socket failed:" << socket.errorString() << ". Path: " << m_socketPath;
             return wrapJsonError("connection to unix-socket failed");
@@ -1483,9 +1495,9 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
     WSACleanup();
 #endif
 
-//    std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
-//    std::cout<< QString("JSON REQ ").toStdString() << jsonRequest.toStdString() << std::endl;
-//    std::cout<< QString("JSON REP ").toStdString() << answer.toStdString() << std::endl;
+   // std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
+   // std::cout<< QString("JSON REQ ").toStdString() << jsonRequest.toStdString() << std::endl;
+   // std::cout<< QString("JSON REP ").toStdString() << answer.toStdString() << std::endl;
 
     // Get http body
     int bodyIndex = answer.indexOf("\r\n\r\n");

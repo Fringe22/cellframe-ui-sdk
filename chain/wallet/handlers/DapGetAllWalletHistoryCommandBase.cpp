@@ -354,18 +354,67 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                                                        QSet<QString> &hashSet,
                                                        QJsonArray &txHistory)
 {
-    QString mempoolStr = "";
-    if(!walletAddr.isEmpty())
-        mempoolStr = cmdList->getListMempool(net, walletAddr, chain).toString();
+    QVariant mempoolVariant;
+    if(!walletAddr.isEmpty() && walletName.isEmpty())
+        mempoolVariant = cmdList->getListMempool(net, walletAddr, chain);
     else
-        mempoolStr = cmdList->getListMempool(net, "", "").toString();
+        mempoolVariant = cmdList->getListMempool(net, "", "");
 
-    QStringList stringsMempool = mempoolStr.split("\n");
+    auto mempoolJson = cmdList->getJsonResult(mempoolVariant, "DapGetAllWalletHistoryCommandBase get mempool");
 
-    bool isStartParce = false;
+    if(!mempoolJson.result.isArray())
+    {
+        return QString("The result is not a list.");
+    }
+    QJsonArray resultArray = mempoolJson.result.toArray();
+    if(resultArray.isEmpty())
+    {
+        return QString("The result is empty..");
+    }
+    QJsonObject resultObject = resultArray[0].toObject();
+    if(!resultObject.contains("chains"))
+    {
+        return QString("There are no chains in the object.");
+    }
+    QJsonArray chainsArray = resultObject["chains"].toArray();
+    if(chainsArray.isEmpty())
+    {
+        return QString("No chains found.");
+    }
+    QJsonObject chainObject;
+    for(const auto& itemValue: chainsArray)
+    {
+        if(QJsonObject item = itemValue.toObject(); item.contains("name"))
+        {
+            QString chaineName = item["name"].toString();
+            if((chain.isEmpty() && chaineName == "main") || (!chain.isEmpty() && chaineName == chain) )
+            {
+                chainObject = item;
+            }
+        }
+    }
+    if(chainObject.isEmpty())
+    {
+        return "";
+    }
+    if(!chainObject.contains("datums"))
+    {
+        return QString("No datums found.");
+    }
+    if(chainObject["datums"].isNull())
+    {
+        return QString();
+    }
+    QJsonArray datumsArray = chainObject["datums"].toArray();
+    if(datumsArray.isEmpty())
+    {
+        return QString();
+    }
+
+   // QStringList stringsMempool = mempoolStr.split("\n");
+
     bool hasAddressSelf = false;
     bool isAnstake = false;
-    bool isStartData = false;
 
     QString addressWalletFrom, tx_hash, timeStamp, time;
     QMap<MemoolTypes, QList<MempoolItem>> typesInfo;
@@ -513,7 +562,6 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
         hasAddressSelf = false;
 
         isAnstake = false;
-        isStartData = false;
         addressWalletFrom.clear();
         tx_hash.clear();
         timeStamp.clear();
@@ -521,144 +569,96 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
         typesInfo.clear();
     };
 
-    auto getTypeInfo = [this, &stringsMempool, &hasAddressSelf, &walletAddr](int& currentIndex) -> QList<MempoolItem>
+
+    auto getValue = [](const QJsonObject& object, const QString& name) -> QString
+    {
+        if(object.contains(name))
+        {
+            return object[name].toString();
+        }
+        return QString();
+    };
+
+    auto getTypeInfo = [this, &hasAddressSelf, &walletAddr, &getValue](const QJsonValue& value) -> QList<MempoolItem>
     {
         QList<MempoolItem> result;
-        MempoolItem itemResult;
 
-        for(int i = currentIndex; i < stringsMempool.size(); i++)
+        for(const auto& itemValue: value.toArray())
         {
-            QString currantStr = stringsMempool[i].trimmed();
-            if(currantStr.isEmpty())
+            QJsonObject item = itemValue.toObject();
+            MempoolItem itemResult;
+            itemResult.addr = getValue(item, ADDR_MEMPOOL);
+            if(itemResult.addr == walletAddr)
             {
-                continue;
+                hasAddressSelf = true;
             }
-            else if(currantStr.contains(MONEY_MEMPOOL))
+
+            if(item.contains(MONEY_MEMPOOL))
             {
-                if(!itemResult.value.isEmpty())
-                {
-                    result.append(itemResult);
-                    itemResult = MempoolItem();
-                }
-                continue;
+                item = item[MONEY_MEMPOOL].toObject();
             }
-            else if(currantStr.contains(VALUE_MEMPOOL))
-            {
-                QRegularExpressionMatch match = REGULAR_VALUE_MEMPOOL.match(currantStr);
-                itemResult.value = match.captured(1);
-                continue;
-            }
-            else if(currantStr.contains(COINS_MEMPOOL))
-            {
-                QRegularExpressionMatch match = REGULAR_COINS_MEMPOOL.match(currantStr);
-                itemResult.coins = match.captured(1);
-                continue;
-            }
-            else if(currantStr.contains(TOKEN_MEMPOOL))
-            {
-                QRegularExpressionMatch match = REGULAR_TOKEN_MEMPOOL.match(currantStr);
-                itemResult.token = match.captured(1);
-                continue;
-            }
-            else if(currantStr.contains(ADDR_MEMPOOL))
-            {
-                QRegularExpressionMatch match = REGULAR_ADDR_MEMPOOL.match(currantStr);
-                itemResult.addr = match.captured(1);
-                if(itemResult.addr == walletAddr)
-                {
-                    hasAddressSelf = true;
-                }
-                continue;
-            }
+            itemResult.value = getValue(item, VALUE_MEMPOOL);
+            itemResult.coins = getValue(item, COINS_MEMPOOL);
+            itemResult.token = getValue(item, TOKEN_MEMPOOL);
             result.append(itemResult);
-            itemResult = MempoolItem();
-            currentIndex = i - 1;
-            break;
         }
         return result;
     };
 
-    for(int i = 0; i < stringsMempool.size(); i++)
+    for(const auto& itemValue: datumsArray)
     {
-        if(!isStartParce)
+        QJsonObject item = itemValue.toObject();
+        QString hash = getValue(item, HASH_MEMPOOL);
+        if(hashSet.contains(hash))
         {
-            if(stringsMempool[i].contains("name: main"))
+            mempoolTransactionMoved(net, walletName, hash);
+            continue;
+        }
+
+        tx_hash = hash;
+        QString type = getValue(item, TYPE_MEMPOOL);
+        if(type != "DATUM_TX")
+        {
+            continue;
+        }
+        if(item.contains(CREATED_MEMPOOL))
+        {
+            QJsonObject timeObject = item[CREATED_MEMPOOL].toObject();
+            if(timeObject.contains(TIME_MEMPOOL))
             {
-                isStartParce = true;
+                qint64 timestamp = timeObject[TIME_MEMPOOL].toInt();
+                QDateTime datetime = QDateTime::fromSecsSinceEpoch(timestamp);
+
+                qint64 date_to_secs = datetime.toSecsSinceEpoch();
+
+                timeStamp = QString::number(date_to_secs);
+                time = datetime.toString("yyyy-MM-dd");
+            }
+            else
+            {
+                qWarning() << "The timestamp is not specified";
             }
         }
         else
         {
-            QString currentString = stringsMempool[i].trimmed();
-            if(currentString.contains(REGULAR_MEMPOOL_BEGIN))
+            qWarning() << "The time of the transaction creation is not specified.";
+        }
+        addressWalletFrom = getValue(item, FROM_MEMPOOL);
+        if(addressWalletFrom == walletAddr)
+        {
+            hasAddressSelf = true;
+        }
+        mempoolTransactionMoved(net, walletName, tx_hash, getValue(item, LADGER_RC_MEMPOOL));
+
+        for(const auto& key: MATCHING_TYPE_MEMPOOL.keys())
+        {
+            if(item.contains(key))
             {
-                if(isStartData)
-                {
-                    if(hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty()))
-                    {
-                        setMempoolData();
-                    }
-                    hasAddressSelf = false;
-                }
-                QRegularExpressionMatch match = REGULAR_MEMPOOL_BEGIN.match(currentString);
-                QString hash = match.captured(1);
-                isStartData = hashSet.contains(hash) ? false : true;
-                if(isStartData)
-                {
-                    tx_hash = hash;
-                    hashSet.insert(hash);
-                }
-                else
-                {
-                    mempoolTransactionMoved(net, walletName, hash);
-                }
-            }
-            else if(isStartData)
-            {
-                if(currentString.contains(REGULAR_MEMPOOL_TYPE))
-                {
-                    QRegularExpressionMatch match = REGULAR_MEMPOOL_TYPE.match(currentString);
-                    if(match.captured(1) != "DATUM_TX")
-                    {
-                        isStartData = false;
-                    }
-
-                }
-                else if(currentString.contains(REGULAR_MEMPOOL_TIME))
-                {
-                    QRegularExpressionMatch match = REGULAR_MEMPOOL_TIME.match(currentString);
-                    qint64 timestamp = match.captured(1).toLongLong();
-                    QDateTime datetime = QDateTime::fromSecsSinceEpoch(timestamp);
-
-                    qint64 date_to_secs = datetime.toSecsSinceEpoch();
-
-                    timeStamp = QString::number(date_to_secs);
-                    time = datetime.toString("yyyy-MM-dd");
-                }
-                else if(currentString.contains(REGULAR_MEMPOOL_FROM))
-                {
-                    QRegularExpressionMatch match = REGULAR_MEMPOOL_FROM.match(currentString);
-                    addressWalletFrom = match.captured(1);
-                    if(addressWalletFrom == walletAddr)
-                    {
-                        hasAddressSelf = true;
-                    }
-                }
-                else if(currentString.contains(REGULAR_MEMPOOL_LADGER_RC))
-                {
-                    QRegularExpressionMatch match = REGULAR_MEMPOOL_LADGER_RC.match(currentString);
-                    mempoolTransactionMoved(net, walletName, tx_hash, match.captured(1));
-
-                }
-                else if(MATCHING_TYPE_MEMPOOL.contains(currentString))
-                {
-                    i++;
-                    typesInfo.insert(MATCHING_TYPE_MEMPOOL[currentString], getTypeInfo(i));
-                }
+                typesInfo.insert(MATCHING_TYPE_MEMPOOL[key], getTypeInfo(item[key]));
             }
         }
     }
-    if(isStartData && (hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty())))
+    if(hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty()))
     {
         setMempoolData();
     }
