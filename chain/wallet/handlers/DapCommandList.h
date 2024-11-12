@@ -13,6 +13,10 @@
 #include <QDateTime>
 #include <QPair>
 
+#include <QIODevice>
+#include <QLocalSocket>
+#include <QTcpSocket>
+
 #include "DapNodePathManager.h"
 
 namespace DapWalletSpace

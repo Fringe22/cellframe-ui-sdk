@@ -3,7 +3,6 @@
 #include <QRegularExpression>
 #include "dapconfigreader.h"
 #include <cmath>
-#include "../httplib.h"
 
 #include "DapNodePathManager.h"
 
@@ -1306,35 +1305,6 @@ QVariant DapCommandList::wrapJsonError(const QString& msg)
 
 QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
 {
-
-    //TODO: Don't normal work
-//    std::vector<std::string> params = tokenize_by(cmd.second.toStdString(), SPACES);
-
-//    QString method_name = QString::fromStdString(params[0]);
-//    static int cmd_id = 0;
-
-//    QJsonObject request_obj;
-//    request_obj["method"] = method_name;
-//    request_obj["params"] =  [&params] () {QJsonArray jsonobj = {QString::fromStdString(join(params, ";"))}; return jsonobj;}();
-//    request_obj["id"] = QString::number(cmd_id);
-
-//    std::string uri = m_socketPort ? QString("http://127.0.0.1:" + QString::number(m_socketPort)).toStdString() : m_socketPath.toStdString();
-//    httplib::Client httpclient = httplib::Client(uri);
-//    if (!m_socketPort) httpclient.set_address_family(AF_UNIX);
-
-//    auto res = httpclient.Post("/", QJsonDocument(request_obj).toJson().toStdString(), "application/json");
-//    cmd_id ++;
-
-//    QJsonDocument jsonRes = QJsonDocument::fromJson((res ? (res->body) : "").c_str());
-
-//    std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
-//    std::cout<< QString("JSON REQ BODY").toStdString() << QJsonDocument(request_obj).toJson().toStdString() << std::endl;
-//    std::cout<< QString("JSON REP BODY").toStdString() << jsonRes.toJson().toStdString() << std::endl;
-
-
-//    return QVariant(jsonRes);
-
-
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
     QString jsonRequest = convertCliToJson(cmd.second);
 
@@ -1349,93 +1319,25 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
                                                                     "\r\n" + jsonRequest;
 
 
-
     if(m_socketPath.isEmpty())
     {
         updateConfigParams();
     }
 
+    QIODevice * socket;
+
     if(m_socketPort)
     {
-        QTcpSocket socket;
-
-        socket.connectToHost("127.0.0.1", m_socketPort);
-        if (socket.waitForConnected(60000))
-        {
-            // send request
-            socket.write(httpRequest.toUtf8());
-            // read reply
-            if (socket.waitForReadyRead(180000))
-            {
-                QByteArray responseData = socket.readAll();
-
-                //0-header
-                //1-body
-                QStringList dataRcv = QString::fromUtf8(responseData).split("\r\n\r\n");
-
-                if(dataRcv.count() > 1)
-                {
-                    int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
-                    answer = dataRcv.last(); //write first body
-
-                    while (contentSize != answer.size())
-                    {
-                        socket.waitForReadyRead();
-                        if(!socket.bytesAvailable())
-                            break;
-
-                        QByteArray buff = socket.readAll();
-                        answer += QString::fromUtf8(buff);
-                    }
-                }
-                else
-                    qDebug() << "Incorrect dataRcv count";
-            }
-            else
-                qWarning() << "Error. Can't read answer from tcp socket:" << socket.errorString();
-
-            // close socket
-            socket.close();
-        }
-        else
-        {
-            // connecting error
-            qWarning() << "Connection to 127.0.0.1 failed:" << socket.errorString() << ". Path: " << m_socketPath;
-            return wrapJsonError("connection to tcp socket failed");
-        }
+        socket = new QTcpSocket();
+        ((QTcpSocket*)socket)->connectToHost("127.0.0.1", m_socketPort);
     }
 #ifdef Q_OS_UNIX
-    else if(m_socketPath)
+    else if(!m_socketPath.isEmpty())
     {
         // Linux & Mac (unix-socket)
-        QLocalSocket socket;
-
-        socket.setServerName(m_socketPath);
-        socket.connectToServer();
-
-        if (socket.waitForConnected())
-        {
-            // send request
-            socket.write(httpRequest.toUtf8());
-            // read reply
-            if (socket.waitForReadyRead(180000))
-            {
-                QByteArray responseData = socket.readAll();
-                answer = QString::fromUtf8(responseData);
-            }
-            else
-            {
-                qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
-            }
-            // close socket
-            socket.close();
-        }
-        else
-        {
-            // connecting error
-            qWarning() << "Connection to Unix-socket failed:" << socket.errorString() << ". Path: " << m_socketPath;
-            return wrapJsonError("connection to unix-socket failed");
-        }
+        socket = new QLocalSocket();
+        ((QLocalSocket*)socket)->setServerName(m_socketPath);
+        ((QLocalSocket*)socket)->connectToServer();
     }
 #endif
     else
@@ -1443,6 +1345,49 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
         qWarning()<<"ERROR INIT JSON RPC CONNECT PARAMS";
         return QVariant();
     }
+
+    if (((QAbstractSocket*)socket)->waitForConnected(60000))
+    {
+        // send request
+        socket->write(httpRequest.toUtf8());
+        // read reply
+        if (socket->waitForReadyRead(180000))
+        {
+            QByteArray responseData = socket->readAll();
+
+            //0-header
+            //1-body
+            QStringList dataRcv = QString::fromUtf8(responseData).split("\r\n\r\n");
+
+            if(dataRcv.count() > 1)
+            {
+                int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
+                answer = dataRcv.last(); //write first body
+
+                while (contentSize != answer.size())
+                {
+                    ((QAbstractSocket*)socket)->waitForReadyRead();
+                    if(!socket->bytesAvailable())
+                        break;
+
+                    QByteArray buff = socket->readAll();
+                    answer += QString::fromUtf8(buff);
+                }
+            }
+            else
+                qDebug() << "Incorrect dataRcv count";
+        }
+        else
+            qWarning() << "Error. Can't read answer from tcp socket:" << socket->errorString();
+    }
+    else
+    {
+        // connecting error
+        qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
+        return wrapJsonError("connection to tcp socket failed");
+    }
+
+    socket->deleteLater();
 
     //FOR DEBUG
    // std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
