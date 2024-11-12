@@ -638,7 +638,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("tx_history -net %1 %2 %3 -limit 200").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3 -limit 150").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
     QVariant result = requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 
@@ -1341,14 +1341,14 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
     if(jsonRequest.isEmpty()) return wrapJsonError("command is empty");
 
     // HTTP request
-    QString answer;
+    QString answer{""};
     QString httpRequest = "POST http://localhost/connect HTTP/1.1\r\n"
                           "Host: localhost\r\n"
                           "Content-Type: application/json\r\n"
                           "Content-Length: " + QString::number(jsonRequest.length()) + "\r\n"
                                                                     "\r\n" + jsonRequest;
 
-#ifdef Q_OS_UNIX
+
 
     if(m_socketPath.isEmpty())
     {
@@ -1358,35 +1358,54 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
     if(m_socketPort)
     {
         QTcpSocket socket;
+
         socket.connectToHost("127.0.0.1", m_socketPort);
-        if(socket.waitForConnected())
+        if (socket.waitForConnected(60000))
         {
-            if (socket.waitForConnected())
+            // send request
+            socket.write(httpRequest.toUtf8());
+            // read reply
+            if (socket.waitForReadyRead(180000))
             {
-                    // send request
-                    socket.write(httpRequest.toUtf8());
-                // read reply
-                if (socket.waitForReadyRead(180000))
+                QByteArray responseData = socket.readAll();
+
+                //0-header
+                //1-body
+                QStringList dataRcv = QString::fromUtf8(responseData).split("\r\n\r\n");
+
+                if(dataRcv.count() > 1)
+                {
+                    int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
+                    answer = dataRcv.last(); //write first body
+
+                    while (contentSize != answer.size())
                     {
-                    QByteArray responseData = socket.readAll();
-                    answer = QString::fromUtf8(responseData);
+                        socket.waitForReadyRead();
+                        if(!socket.bytesAvailable())
+                            break;
+
+                        QByteArray buff = socket.readAll();
+                        answer += QString::fromUtf8(buff);
+                    }
                 }
                 else
-                {
-                    qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
-                }
-                // close socket
-                socket.close();
+                    qDebug() << "Incorrect dataRcv count";
             }
             else
-            {
-                // connecting error
-                qWarning() << "Connection to 127.0.0.1 failed:" << socket.errorString() << ". Path: " << m_socketPath;
-                return wrapJsonError("connection to unix-socket failed");
-            }
+                qWarning() << "Error. Can't read answer from tcp socket:" << socket.errorString();
+
+            // close socket
+            socket.close();
+        }
+        else
+        {
+            // connecting error
+            qWarning() << "Connection to 127.0.0.1 failed:" << socket.errorString() << ". Path: " << m_socketPath;
+            return wrapJsonError("connection to tcp socket failed");
         }
     }
-    else
+#ifdef Q_OS_UNIX
+    else if(m_socketPath)
     {
         // Linux & Mac (unix-socket)
         QLocalSocket socket;
@@ -1418,92 +1437,19 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
             return wrapJsonError("connection to unix-socket failed");
         }
     }
-#else
-    // Windows (winsock)
-    WSADATA wsaData;
-    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
-        qWarning() << "Can't init winsock";
-        return wrapJsonError("can't init winsock");
-    }
-    // create
-    SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, 0);
-    if (clientSocket == INVALID_SOCKET) {
-        qWarning() << "Can't create winsock";
-        WSACleanup();
-        return wrapJsonError("can't create winsock");
-    }
-    // set
-    sockaddr_in serverAddress;
-    serverAddress.sin_family = AF_INET;
-    if(m_socketPort == 0)
-    {
-        updateConfigParams();
-    }
-    serverAddress.sin_port = htons(m_socketPort);
-    serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
-    // connect
-    if (::connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't connect. Error "<< WSAGetLastError() << ". Port: " << m_socketPort;
-        closesocket(clientSocket);
-        WSACleanup();
-        return wrapJsonError("can't connect to winsock");
-    }
-    // send data
-    if (send(clientSocket, httpRequest.toUtf8(), httpRequest.length(), 0) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't send data. Error "<< WSAGetLastError() << ". Port: " << m_socketPort;
-        closesocket(clientSocket);
-        WSACleanup();
-        return wrapJsonError("can't send data to winsock");
-    }
-    // read data
-    char buffer[1024];
-    while (true) {
-        fd_set readfds;
-        FD_ZERO(&readfds);
-        FD_SET(clientSocket, &readfds);
-
-        struct timeval timeout;
-        timeout.tv_sec = 5;
-        timeout.tv_usec = 0;
-
-        int selectResult = select(0, &readfds, NULL, NULL, &timeout);
-
-        if (selectResult == SOCKET_ERROR) {
-            qWarning() << "Error in select function";
-            break;
-        } else if (selectResult == 0) {
-            qWarning() << "Read operation timed out";
-            break;
-        } else {
-            if (FD_ISSET(clientSocket, &readfds)) {
-                ssize_t bytesRead = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
-                if (bytesRead == -1) {
-                    qWarning() << "Error while read data from socket";
-                    break;
-                } else if (bytesRead == 0) {
-                    break;
-                } else {
-                    buffer[bytesRead] = '\0';
-                    answer.append(buffer);
-                }
-                if(checkContentLenght(answer)) break;
-            }
-        }
-    }
-    // close socket
-    closesocket(clientSocket);
-    WSACleanup();
 #endif
+    else
+    {
+        qWarning()<<"ERROR INIT JSON RPC CONNECT PARAMS";
+        return QVariant();
+    }
 
+    //FOR DEBUG
    // std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
    // std::cout<< QString("JSON REQ ").toStdString() << jsonRequest.toStdString() << std::endl;
    // std::cout<< QString("JSON REP ").toStdString() << answer.toStdString() << std::endl;
 
-    // Get http body
-    int bodyIndex = answer.indexOf("\r\n\r\n");
-    if (bodyIndex != -1) {
-        answer.remove(0, bodyIndex + 4);
-    } else {
+    if (answer.isEmpty()) {
         qWarning() << "Can't parsing body of HTTP answer, because not found";
         return  wrapJsonError("can't parsing body of HTTP answer, because \r\n\r\n not found");
     }

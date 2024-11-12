@@ -355,8 +355,10 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
                                                        QJsonArray &txHistory)
 {
     QVariant mempoolVariant;
-    if(!walletAddr.isEmpty() && walletName.isEmpty())
+    if(!walletAddr.isEmpty())
         mempoolVariant = cmdList->getListMempool(net, walletAddr, chain);
+    else if(!walletName.isEmpty())
+        mempoolVariant = cmdList->getListMempool(net, walletName, chain);
     else
         mempoolVariant = cmdList->getListMempool(net, "", "");
 
