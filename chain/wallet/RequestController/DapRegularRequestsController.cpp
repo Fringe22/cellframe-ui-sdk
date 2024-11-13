@@ -131,9 +131,10 @@ void DapRegularRequestsController::updateListWallets()
 
 void DapRegularRequestsController::updateVersion()
 {
-    if(m_version != m_cmdList->getVersion())
+    QString version = m_cmdList->getVersion();
+    if(m_version != version)
     {
-        m_version = m_cmdList->getVersion();
+        m_version = version;
         emit versionNodeUpadeted();
     }
 }
@@ -278,8 +279,7 @@ void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
         if(it.key()=="connect_state")
         {
             auto state = it.value();
-            if(state.toString() == QAbstractSocket::SocketState::ConnectedState ||
-                state.toString() == QAbstractSocket::SocketState::ConnectingState)
+            if(state.toString() == QAbstractSocket::SocketState::ConnectedState)
             {
                 qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
                 updateListNetworks();

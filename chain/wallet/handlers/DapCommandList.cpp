@@ -400,7 +400,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
                 {
                     bool ok;
                     QString percntStr = chainObj["percent"].toString();
-					percntStr = percntStr.remove("%").trimmed();
+                    percntStr = percntStr.remove("%").trimmed();
                     chainPercent = percntStr.toDouble(&ok);
                     if(!ok)
                     {
@@ -915,7 +915,7 @@ QVariant DapCommandList::xchangeOrderCreate(const QVariant &args)
                        .arg(params[3]) // wallet name
                        .arg(params[4]) // amount
                        .arg(params[5]) // rate
-                       .arg(params[6]);// fee 
+                       .arg(params[6]);// fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -931,7 +931,7 @@ QVariant DapCommandList::txCondCreate(const QVariant &args)
                        .arg(params[3]) // cert
                        .arg(params[4]) // value
                        .arg(params[5]) // fee
-                       .arg(params[6]) // unit 
+                       .arg(params[6]) // unit
                        .arg(params[7]);// srv uid
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command),Dap::RequestType::JSON);
@@ -948,7 +948,7 @@ QVariant DapCommandList::stakeLockHold(const QVariant &args)
                         .arg(params[3]) // token
                         .arg(params[4]) // value
                         .arg(params[5]) // reinvest
-                        .arg(params[6]); // fee 
+                        .arg(params[6]); // fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -961,7 +961,7 @@ QVariant DapCommandList::stakeLockTake(const QVariant &args)
                         .arg(params[0]) // net
                         .arg(params[1]) // wallet
                         .arg(params[2]) // hash
-                        .arg(params[3]); // fee 
+                        .arg(params[3]); // fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -972,7 +972,7 @@ QVariant DapCommandList::historyInfoByHash(const QVariant &args)
 
     QString command = QString("tx_history -net %1 -tx %2")
                         .arg(params[0]) // net
-                        .arg(params[1]); // tx 
+                        .arg(params[1]); // tx
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
@@ -988,7 +988,7 @@ QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
                        .arg(params[1]) // net
                        .arg(params[2]) // wallet name
                        .arg(params[3]) // coins
-                       .arg(params[4]);// fee 
+                       .arg(params[4]);// fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -1263,6 +1263,13 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
     {
         socket = new QTcpSocket();
         ((QTcpSocket*)socket)->connectToHost("127.0.0.1", m_socketPort);
+
+        if(!((QTcpSocket*)socket)->waitForConnected(60000))
+        {
+            // connecting error
+            qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
+            return wrapJsonError("connection to tcp socket failed");
+        }
     }
 #ifdef Q_OS_UNIX
     else if(!m_socketPath.isEmpty())
@@ -1271,54 +1278,53 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
         socket = new QLocalSocket();
         ((QLocalSocket*)socket)->setServerName(m_socketPath);
         ((QLocalSocket*)socket)->connectToServer();
+
+        if (!((QLocalSocket*)socket)->waitForConnected(60000))
+        {
+            // connecting error
+            qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
+            return wrapJsonError("connection to tcp socket failed");
+        }
     }
 #endif
     else
     {
-        qWarning()<<"ERROR INIT JSON RPC CONNECT PARAMS";
-        return QVariant();
+        qWarning()<<"Error init JSON-RPC connect params";
+        return wrapJsonError("Error init JSON-RPC connect params");
     }
 
-    if (((QAbstractSocket*)socket)->waitForConnected(60000))
+    // send request
+    socket->write(httpRequest.toUtf8());
+    // read reply
+    if (socket->waitForReadyRead(180000))
     {
-        // send request
-        socket->write(httpRequest.toUtf8());
-        // read reply
-        if (socket->waitForReadyRead(180000))
+        QByteArray responseData = socket->readAll();
+
+        //0-header
+        //1-body
+        QStringList dataRcv = QString::fromUtf8(responseData).split("\r\n\r\n");
+
+        if(dataRcv.count() > 1)
         {
-            QByteArray responseData = socket->readAll();
+            int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
+            answer = dataRcv.last(); //write first body
 
-            //0-header
-            //1-body
-            QStringList dataRcv = QString::fromUtf8(responseData).split("\r\n\r\n");
-
-            if(dataRcv.count() > 1)
+            while (contentSize != answer.size())
             {
-                int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
-                answer = dataRcv.last(); //write first body
+                ((QAbstractSocket*)socket)->waitForReadyRead();
+                if(!socket->bytesAvailable())
+                    break;
 
-                while (contentSize != answer.size())
-                {
-                    ((QAbstractSocket*)socket)->waitForReadyRead();
-                    if(!socket->bytesAvailable())
-                        break;
-
-                    QByteArray buff = socket->readAll();
-                    answer += QString::fromUtf8(buff);
-                }
+                QByteArray buff = socket->readAll();
+                answer += QString::fromUtf8(buff);
             }
-            else
-                qDebug() << "Incorrect dataRcv count";
         }
         else
-            qWarning() << "Error. Can't read answer from tcp socket:" << socket->errorString();
+            qDebug() << "Incorrect dataRcv count";
     }
     else
-    {
-        // connecting error
-        qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
-        return wrapJsonError("connection to tcp socket failed");
-    }
+        qWarning() << "Error. Can't read answer from tcp socket:" << socket->errorString();
+
 
     socket->deleteLater();
 
