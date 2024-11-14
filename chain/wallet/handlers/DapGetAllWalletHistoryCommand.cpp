@@ -87,6 +87,7 @@ QVariant DapGetAllWalletHistoryCommand::respondToClient(const QVariant &args)
 
     if(_lastResult != result || update)
     {
+        _lastResult = result;
         return result;
     }
 

@@ -621,7 +621,9 @@ QPair<qint64, QString> DapCommandList::getXchangeAverage(const QVariant &args)
         qWarning() << "The data output from the node has been changed.";
         return {0, QString()};
     }
-    QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date);
+
+    QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date).toLocalTime();
+    date.setTimeSpec(Qt::LocalTime);
     qint64 dateToSecs = date.toSecsSinceEpoch();
 
     QString rate = match.captured(1);
@@ -635,8 +637,8 @@ QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
     auto command = QString("srv_xchange token_pair -net %1 rate average"
                            " -token_from %3 -token_to %2")
                        .arg(params[0]) // net
-                       .arg(params[1]) // token from
-                       .arg(params[2]); // token to
+                       .arg(params[1]) // token to
+                       .arg(params[2]); // token from
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
