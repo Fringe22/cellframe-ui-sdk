@@ -223,8 +223,8 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                 {
                     HistoryData result;
                     QString direction = itemTx["tx_type"].toString();
-                    result.status     = itemTx["tx_type"].toString();
-                    result.direction  = getStatus(direction);
+                    result.status     = direction;
+                    result.direction  = direction == "send" ? "to" : "from";
 
                     if(direction == "send")
                     {
@@ -386,7 +386,8 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
     QJsonObject chainObject;
     for(const auto& itemValue: chainsArray)
     {
-        if(QJsonObject item = itemValue.toObject(); item.contains("name"))
+        QJsonObject item = itemValue.toObject();
+        if(item.contains("name"))
         {
             QString chaineName = item["name"].toString();
             if((chain.isEmpty() && chaineName == "main") || (!chain.isEmpty() && chaineName == chain) )
