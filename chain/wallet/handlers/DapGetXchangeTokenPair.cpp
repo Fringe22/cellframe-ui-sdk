@@ -83,8 +83,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
                         auto firstData = cmdList->getXchangeAverage(cmdParams);
                         auto secondData = cmdList->getXchangeAverage(cmdParams2);
-                        if(!firstData.first || firstData.second.isEmpty()
-                            || !secondData.first || secondData.second.isEmpty())
+                        if(firstData.second.isEmpty() || secondData.second.isEmpty())
                         {
                             continue;
                         }

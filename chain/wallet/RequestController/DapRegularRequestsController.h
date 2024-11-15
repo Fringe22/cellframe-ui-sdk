@@ -8,6 +8,7 @@
 
 #include "DapNodePathManager.h"
 
+
 class DapRegularRequestsController : public QObject
 {
     Q_OBJECT
@@ -19,14 +20,17 @@ public:
     const QMap<QString,QString>& getListWallets() const {return m_listWallets;}
     const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
     const QStringList& getNetworkList() const {return m_networkList;}
-//signals:
-//    void listNetworksUpdated(const QVariant &netlist);
-//    void listWalletsUpdated(const QVariant &wallets);
+    const QString& getVersion() const {return m_version; }
 
+signals:
+    void versionNodeUpadeted();
+public slots:
+    void notifyWatcherRespond(QVariant nodeStatus);
 private slots:
     void updateListNetworks();
     void updateListWallets();
     void updateFeeInfo();
+    void updateVersion();
 private:
     /// Compare it with current to send signals only if them different
     bool compareWithLastRespond(const QVariant &current, QByteArray &last);
@@ -34,17 +38,18 @@ private:
     QMap<QString, NetworkSpace::FeeInfoStruct> m_feeInfoConteiner;
     QMap<QString,QString> m_listWallets;
     QStringList m_networkList;
+    QString m_version = "";
 
     DapCommandList *m_cmdList = nullptr;
 
-    QTimer *m_timerUpdateListNetworks = nullptr;
     QTimer *m_timerUpdateListWallets = nullptr;
     QTimer *m_timerUpdateFee = nullptr;
 
-    QByteArray m_lastRespondNetworks;
     QByteArray m_lastRespondWallets;
 
-    const int TIMER_COUNT = 1000;
+    bool isCanGetNetworkList = false;
+
+    const int WALLETLIST_COUNT = 10000;
     const int FEE_TIMER = 30000;
 };
 

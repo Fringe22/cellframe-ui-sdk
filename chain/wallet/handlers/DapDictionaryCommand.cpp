@@ -6,12 +6,11 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     : DapAbstractCommand{asServiceName, parent, asCliPath}
     , m_dictionary(new HelpDictionaryServiceController)
 {
-    updateVersionNode();
 }
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QString version = cmdList->getVersion().toString();
+    QString version = getVersion();
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);
@@ -31,10 +30,20 @@ DapDictionaryCommand::~DapDictionaryCommand()
     delete m_dictionary;
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
+void DapDictionaryCommand::initRegularRequestController()
+{
+    if(m_regularController)
+    {
+        connect(m_regularController, &DapRegularRequestsController::versionNodeUpadeted, this, &DapDictionaryCommand::slotUpdateVersionNode);
+    }
+    slotUpdateVersionNode();
+}
+
+void DapDictionaryCommand::slotUpdateVersionNode()
+{
+    updateVersionNode();
+}
+
 QVariant DapDictionaryCommand::respondToClient(const QVariant &args)
 {
     if(!m_dictionary)
@@ -174,9 +183,12 @@ void DapDictionaryCommand::updateCerts()
 void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
-    for(const QString& wallet: getListWallets().keys())
+
+    QMap <QString, QString> wallets = getListWallets();
+    QStringList nets = getListNetworks();
+    for(const QString& wallet: wallets.keys())
     {
-        for(const QString& net: getListNetworks())
+        for(const QString& net: nets)
         {
             auto resultRequest = cmdList->getWalletInfo(net,wallet);
             QStringList listTicker;
@@ -200,8 +212,9 @@ void DapDictionaryCommand::updateTokens()
 void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
+    QStringList nets = getListNetworks();
 
-    for(const QString& net: getListNetworks())
+    for(const QString& net: nets)
     {
         auto resultRequest = cmdList->getListTokens(net);
 
