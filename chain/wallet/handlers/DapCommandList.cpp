@@ -704,11 +704,11 @@ QVariant DapCommandList::networkGoTo(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString target = params[1] == "true" ? "online" : "offline";
+//    QString target = params[1] == "true" ? "online" : "offline";
 
     auto command = QString("net -net %1 go %2")
                        .arg(params[0]) // net
-                       .arg(target);
+                       .arg(params[1]);
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
