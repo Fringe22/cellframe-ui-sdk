@@ -39,6 +39,7 @@ private:
     QMap<QString,QString> m_listWallets;
     QStringList m_networkList;
     QString m_version = "";
+    QString notifyStatusConnect{QAbstractSocket::SocketState::UnconnectedState};
 
     DapCommandList *m_cmdList = nullptr;
 

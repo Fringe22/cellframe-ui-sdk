@@ -278,8 +278,13 @@ void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
     {
         if(it.key()=="connect_state")
         {
-            auto state = it.value();
-            if(state.toString() == QAbstractSocket::SocketState::ConnectedState)
+            auto state = it.value().toString();
+            if(state == notifyStatusConnect)
+                continue;
+
+            notifyStatusConnect = state;
+
+            if(notifyStatusConnect == QAbstractSocket::SocketState::ConnectedState)
             {
                 qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
                 updateListNetworks();
