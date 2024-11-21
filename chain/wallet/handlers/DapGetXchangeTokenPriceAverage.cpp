@@ -42,8 +42,8 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 
     auto firstData = cmdList->getXchangeAverage(args);
     auto secondData = cmdList->getXchangeAverage(QStringList() << params[0] << params[2] << params[1]);
-    if(!firstData.first || firstData.second.isEmpty()
-        || !secondData.first || secondData.second.isEmpty())
+    if(firstData.second.isEmpty() ||
+       secondData.second.isEmpty())
     {
         return QJsonDocument();
     }
