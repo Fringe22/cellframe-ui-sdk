@@ -13,7 +13,7 @@ DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *pa
     m_sCliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_sToolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
 
-    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << &m_sCliPath << "TOOL PATH = " << &m_sToolPath;
+    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << *m_sCliPath << "TOOL PATH = " << *m_sToolPath;
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 
@@ -206,6 +206,7 @@ QMap<QString, NetworkSpace::FeeInfoStruct> DapAbstractCommand::getFee() const
 void DapAbstractCommand::setRegularController(DapRegularRequestsController* controller)
 {
     m_regularController = controller;
+    initRegularRequestController();
 }
 
 QMap<QString, QString> DapAbstractCommand::getListWallets() const
@@ -224,4 +225,13 @@ const QStringList& DapAbstractCommand::getListNetworks() const
         return m_regularController->getNetworkList();
     }
     return {};
+}
+
+const QString& DapAbstractCommand::getVersion() const
+{
+    if(m_regularController)
+    {
+        return m_regularController->getVersion();
+    }
+    return QString();
 }

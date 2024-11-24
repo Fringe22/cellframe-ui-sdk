@@ -7,9 +7,6 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject
     : DapAbstractCommand(asServiceName, parent), m_csLogFile(asLogFile)
 {
     qInfo() << "Initialization of DapUpdateLogsCommand...";
-    #ifdef Q_OS_ANDROID
-    throw  std::runtime_error("DapUpdateLogsCommand not supported on android.");
-    #endif
 }
 
 /// Process the notification from the client on the service side.

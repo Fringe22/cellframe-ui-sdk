@@ -25,9 +25,6 @@ class DapNodePathManager: public QObject
 
     explicit DapNodePathManager(QObject *parent = nullptr);
 
-    QString m_keyName = "NodePathInit";
-    QString m_target{""};
-
 public:
     static DapNodePathManager &getInstance();
 
@@ -60,14 +57,31 @@ public:
 
     }nodePaths;
 
-
-    DapNodeInstallManager *m_instMngr;
-    DapConfigToolController *m_cfgToolCtrl;
-
     QString getNodeUrl(const QString& ver = "");
 
     void tryCheckUrl(const QString& url);
+public slots:
+    void slotCheckUpdateNode(QString currentNodeVersion);
+    //    void slotBreakInstallNode();
+signals:
+    Q_INVOKABLE void signalIsNeedInstallNode(bool isNeed, QString url);
+
+    void installNodeChanged();
+
+    void checkedUrlSignal(bool check);
+
 private:
+
+    bool initMem();
+    bool readMem();
+    bool writeMem();
+
+    void fillNodePath();
+private:
+    DapNodeInstallManager *m_instMngr;
+    DapConfigToolController *m_cfgToolCtrl;
+    QString m_keyName = "NodePathInit";
+    QString m_target{""};
     QSharedMemory m_sharedMemory;
     bool m_initMemFlag{false};
 
@@ -78,24 +92,8 @@ private:
         NewInstall
     };
 
-private:
-
-    bool initMem();
-    bool readMem();
-    bool writeMem();
-
-    void fillNodePath();
 
 
-signals:
-    Q_INVOKABLE void signalIsNeedInstallNode(bool isNeed, QString url);
-
-    void installNodeChanged();
-
-    void checkedUrlSignal(bool check);
-public slots:
-    void slotCheckUpdateNode(QString currentNodeVersion);
-//    void slotBreakInstallNode();
 };
 
 #endif // DAPNODEPATHMANAGER_H

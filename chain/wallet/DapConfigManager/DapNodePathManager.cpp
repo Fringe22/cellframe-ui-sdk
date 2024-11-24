@@ -8,12 +8,12 @@ DapNodePathManager::DapNodePathManager( QObject *parent)
 {
     m_target = QString(PROG_TYPE);
 
-    connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
+    connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, this, [this] (bool isReady)
     {
         emit checkedUrlSignal(isReady);
     });
 
-    connect(m_cfgToolCtrl, &DapConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
+    connect(m_cfgToolCtrl, &DapConfigToolController::changeStatusConftoolInit, this, [this] (bool isReady)
     {
         if(isReady)
             init();

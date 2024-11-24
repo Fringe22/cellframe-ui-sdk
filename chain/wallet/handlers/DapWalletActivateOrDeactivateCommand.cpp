@@ -21,63 +21,60 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 
     QJsonObject resultObj;
 
-    auto request = cmdList->getJsonResult(cmdList->walletActivateOrDeactivate(args),"walletActivateOrDeactivate");
+    QVariant v_result = cmdList->walletActivateOrDeactivate(args);
 
-    bool status = false;
-    QString message;
-    QString error = request.error.toString();
-    if(error.isEmpty())
+    if(v_result.type() == QMetaType::QJsonDocument)
     {
-        if(cmdList->testJsonBlock(request.result.isNull(), "the result block was not found", this->getName()))
+        // if json
+        qWarning() << "NEED JSON PARSING";
+        //TODO
+    }
+    else
+    {
+        // if string
+        QString result = v_result.toString();
+        if(result.contains("deactivated")){
+            resultObj.insert("success",QJsonValue(true));
+            resultObj.insert("message",QJsonValue("Wallet deactivated"));
+            resultObj.insert("cmd",QJsonValue(params[1]));
+        }
+        else if(result.contains("activated")){
+            resultObj.insert("success",QJsonValue(true));
+            resultObj.insert("message",QJsonValue("Wallet activated"));
+            resultObj.insert("cmd",QJsonValue(params[1]));
+        }
+        else if(result.contains("Invalid"))
         {
-            auto tmpArray = request.result.toArray();
-
-            if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", this->getName())) error = "result is not an array";
-            else
-            {
-                auto tmpArray2 = tmpArray[0].toArray();
-
-                if(!cmdList->testJsonBlock(tmpArray2.isEmpty(), "the array inside array is empty", this->getName())) error = "result is not an array";
-                else
-                {
-                    QString protection = "";
-                    auto tmpObject = tmpArray2[0].toObject();
-
-                    if(!cmdList->testJsonBlock(!tmpObject.contains("protection"), "the error protection block is missing", this->getName())) error = "The output of the node has changed.";
-                    else
-                    {
-                        protection = tmpObject["protection"].toString() ;
-                    }
-
-                    if(protection.contains("deactivated"))
-                    {
-                        status = true;
-                        message = "Wallet deactivated";
-                    }
-                    else if(protection.contains("activated"))
-                    {
-                        status = true;
-                        message = "Wallet activated";
-                    }
-                    else
-                    {
-                        message = "Status of protection not found";
-                    }
-                }
-            }
+            resultObj.insert("success",QJsonValue(false));
+            resultObj.insert("message",QJsonValue("Invalid password"));
+            resultObj.insert("cmd",QJsonValue(params[1]));
+        }
+        else if(result.contains("not found"))
+        {
+            resultObj.insert("success",QJsonValue(false));
+            resultObj.insert("message",QJsonValue("Wallet not found"));
+            resultObj.insert("cmd",QJsonValue(params[1]));
+        }
+        else
+        {
+            resultObj.insert("success",QJsonValue(false));
+            resultObj.insert("message",QJsonValue(result));
+            resultObj.insert("cmd",QJsonValue(params[1]));
         }
     }
 
-    if(!error.isEmpty())
-    {
-        status = false;
-        message = error;
-    }
-
-    resultObj.insert("success",QJsonValue(status));
-    resultObj.insert("message",QJsonValue(message));
-    resultObj.insert("cmd",QJsonValue(params[1]));
-
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
+}
+
+void DapWalletActivateOrDeactivateCommand::replyFromService()
+{
+    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
+    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+
+    emit serviceResponded(resultObj);
 }
