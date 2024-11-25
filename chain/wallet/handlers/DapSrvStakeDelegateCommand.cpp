@@ -2,35 +2,97 @@
 
 DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
-{
-
-}
+{}
 
 QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto result = cmdList->srvStakeDelegate(args).toString();
-    qDebug() << "[DapSrvStakeDelegateCommand] result: " << result;
-    QJsonObject resultObject;
+    auto request = cmdList->getJsonResult(cmdList->srvStakeDelegate(args), "SrvStakeDelegate");
+    QString error = QString();
 
-    QJsonObject mainResult;
-
-    if(result.contains(OK_RESULT_TEXT))
+    if(!error.isEmpty())
     {
-        mainResult.insert("success",QJsonValue(true));
-        mainResult.insert("message",QJsonValue("VPN order successfully created"));
-        QRegularExpressionMatch match = REGULAR_HASH.match(result);
-        if(match.hasMatch())
+        error = request.error.toString();
+    }
+    QString hash = QString();
+    QString status = QString();
+    if(error.isEmpty())
+    {
+        if(cmdList->testJsonBlock(request.result.isNull(), "the result block was not found", "DapSrvStakeDelegateCommand"))
         {
-            mainResult.insert("tx_hash", QJsonValue(match.captured(1)));
+            auto tmpArray = request.result.toArray();
+            if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapSrvStakeDelegateCommand"))
+            {
+                error = "result is not an array";
+            }
+            else
+            {
+                auto tmpFObject = tmpArray[0].toObject();
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("tx_hash"), "the error tx_hash block is missing", "DapSrvStakeDelegateCommand"))
+                {
+                    error = "The output of the node has changed. Hash not found";
+                }
+                else
+                {
+                    hash = tmpFObject["tx_hash"].toString();
+                }
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("status"), "the error status block is missing", "DapSrvStakeDelegateCommand"))
+                {
+                    error = "The output of the node has changed. Status not found";
+                }
+                else
+                {
+                    status = tmpFObject["status"].toString();
+                }
+            }
         }
     }
     else
     {
+        if(cmdList->testJsonBlock(request.error.isNull(), "the error block was not found", "DapSrvStakeDelegateCommand"))
+        {
+            auto tmpArray = request.error.toArray();
+            if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapSrvStakeDelegateCommand"))
+            {
+                error = "result is not an array";
+            }
+            else
+            {
+                auto tmpFObject = tmpArray[0].toObject();
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("code"), "the code hash block is missing", "DapSrvStakeDelegateCommand"))
+                {
+                    error = "The output of the node has changed. No error code";
+                }
+                else
+                {
+                    error = "Error code: " + tmpFObject["code"].toString();
+                }
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("message"), "the error message block is missing", "DapSrvStakeDelegateCommand"))
+                {
+                    error += "The output of the node has changed. No error message";
+                }
+                else
+                {
+                    error += " messge: " + tmpFObject["message"].toString();
+                }
+            }
+        }
+    }
+
+    QJsonObject resultObject;
+    QJsonObject mainResult;
+    if(!hash.isEmpty())
+    {
+        mainResult.insert("success",QJsonValue(true));
+        mainResult.insert("message",QJsonValue("VPN order successfully created"));
+        mainResult.insert("tx_hash",QJsonValue(hash));
+    }
+    else
+    {
         mainResult.insert("success",QJsonValue(false));
-        mainResult.insert("message",QJsonValue(result));
-        resultObject.insert(ERROR_KEY, result);
+        mainResult.insert("message",QJsonValue(error));
+        resultObject.insert(ERROR_KEY, QJsonValue(error));
     }
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc;
