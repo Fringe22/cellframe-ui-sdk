@@ -580,7 +580,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
 /// Get the exchange orders list within specified net name
 QVariant DapCommandList::getXchangeOrdersList(const QString &net)
 {
-    if(net.isEmpty())
+    if(net.isNull() || net.isEmpty())
     {
         qWarning() << "getXchangeOrdersList() net name is empty";
         return QString();
