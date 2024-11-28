@@ -12,7 +12,7 @@ DapCommandList::DapCommandList(QObject *parent)
 
     m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
-
+    m_nodePath = &DapNodePathManager::getInstance().nodePaths.nodePath;
     // m_cfgToolCtrl;
 
     updateConfigParams();
@@ -848,20 +848,19 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 /// Return software version
 QString DapCommandList::getVersion()
 {
-    QString command = QString("version");
+    QString command = QString("-version");
 
 //    return requestToNode(command);
 
-    QString request = requestToNode(QPair<QString*, QString>(m_cliPath,command)).toString();
-    request = request.trimmed();
-    QRegularExpression regex(R"(version (\S+))");
-    QRegularExpressionMatch match = regex.match(request);
-    if(!match.hasMatch())
+    QString request = requestToNode(QPair<QString*, QString>(m_nodePath,command)).toString();
+    auto requestList = request.split(',');
+
+    if(requestList.isEmpty() || requestList.size() < 2)
     {
         qWarning() << "The output of the node version information has changed";
         return {};
     }
-    QString version = match.captured(1);
+    QString version = requestList[1].trimmed();
     if(version.isEmpty())
     {
         qWarning() << "Couldn't find out the node version";
