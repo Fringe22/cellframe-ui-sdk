@@ -450,6 +450,7 @@ void DapTransactionQueueController::updateHistoryInfo()
                 itemObject.insert("date", dateTime.toString("yyyy-MM-dd"));
                 itemObject.insert("tx_hash", "UNKNOWN");
                 itemObject.insert("status", "Queued");
+                itemObject.insert("queueHash", item.queueHash);
                 appendTransaction(std::move(itemObject), wallet);
             }
         }
@@ -969,6 +970,11 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
             }
         }
     }
+    else
+    {
+        setError("There is no such type. type: " + typeRemove);
+    }
+
     QJsonObject mainObj;
     if(!error.isEmpty())
     {
