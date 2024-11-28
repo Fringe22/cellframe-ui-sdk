@@ -25,6 +25,8 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     bool isWeb3 = params.contains(WEB3_KEY);
     QStringList listNetworks;
 
+    QStringList results;
+
     if(isWeb3)
     {
         listNetworks.append(params[1]);  // net
@@ -53,7 +55,10 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         QStringList resultSplit = result.split("== Order");
 
         if(resultSplit.length() < 2)
+        {
+            results.append(result);
             continue;
+        }
 
         resultSplit.removeAt(0);
 
@@ -122,6 +127,9 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     {
         if(!errMsg.isEmpty())
             resultObj.insert(ERROR_KEY, errMsg);
+
+        if(objOrders.isEmpty())
+            resultObj.insert(ERROR_KEY, results.first());
 
         resultObj.insert(RESULT_KEY, objOrders[params[1]].toArray());
         addWeb3Result(resultObj, args);
