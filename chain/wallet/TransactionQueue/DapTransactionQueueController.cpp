@@ -239,10 +239,21 @@ void DapTransactionQueueController::addTransactionHash(const QString& networkNam
     {
         emit newTransactionAdded(QStringList() << networkName << walletName << hash);
     }
-    m_queue[networkName][walletName][0].time = QDateTime::currentSecsSinceEpoch();
-    m_queue[networkName][walletName][0].hash = hash;
-    tryUpdateInfo();
-    saveToFile();
+    if(!hash.contains(QRegularExpression(R"(0x[a-fA-F0-9]{64})")))
+    {
+        qWarning() << QString("[Queue] [DapTransactionQueueController] An invalid hash was "
+                                                "detected for a type %1 transaction for wallet %2 and network %3. "
+                                                "The output may have changed at the command of this transaction.")
+                                            .arg(m_queue[networkName][walletName][0].nameCommand).arg(walletName).arg(networkName);
+        clearCurrentTransaction(networkName, walletName);
+    }
+    else
+    {
+        m_queue[networkName][walletName][0].time = QDateTime::currentSecsSinceEpoch();
+        m_queue[networkName][walletName][0].hash = hash;
+        tryUpdateInfo();
+        saveToFile();
+    }
 //    if(!m_requestTimer->isActive())
 //    {
 //        m_requestTimer->start(TIMEOUT_REQUEST);
