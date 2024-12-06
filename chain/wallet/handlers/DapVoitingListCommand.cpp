@@ -15,36 +15,22 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
     {
         resultObject.insert(ERROR_KEY, "Error. Noda gave an empty answer.");
     }
-    else if(result.contains("List of votings"))
+
+    QRegularExpression regular(
+        R"(Voting hash: (.+)\n\s+Voting question: (.+)\n)", QRegularExpression::MultilineOption);
+    QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
+
+    if(matchItr.hasNext())
     {
         QJsonArray resultArray;
-        auto list = result.split('\n');
-        int size = list.size();
-        QString hash, question;
-
-        for(int i = 0; i < size; i++)
+        while (matchItr.hasNext())
         {
+            QRegularExpressionMatch match = matchItr.next();
 
-            QRegularExpressionMatch match = REGULAR_HASH.match(list[i]);
-            if(match.hasMatch())
-            {
-                hash = match.captured(1);
-            }
-            else if(list[i].contains("Voting question"))
-            {
-                i++;
-                question = list[i].trimmed();
-            }
-
-            if(!hash.isEmpty() && !question.isEmpty())
-            {
-                QJsonObject object;
-                object.insert("hash", hash);
-                object.insert("question", question);
-                resultArray.append(std::move(object));
-                question.clear();
-                hash.clear();
-            }
+            QJsonObject object;
+            object.insert("hash",     match.captured(1).simplified());
+            object.insert("question", match.captured(2).simplified());
+            resultArray.append(std::move(object));
         }
         resultObject.insert(RESULT_KEY, std::move(resultArray));
     }

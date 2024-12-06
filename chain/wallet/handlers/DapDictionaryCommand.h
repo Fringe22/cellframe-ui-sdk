@@ -33,12 +33,10 @@ public:
 
     ~DapDictionaryCommand();
 public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
 
+    QVariant respondToClient(const QVariant &args = QVariant()) override;
+protected:
+    void initRegularRequestController() override;
 private:
     QJsonDocument getData();
 
@@ -49,6 +47,9 @@ private:
 
     void updateData();
     void updateVersionNode(bool isUpdate = true);
+private slots:
+    void slotUpdateVersionNode();
+
 private:
     HelpDictionaryServiceController* m_dictionary = nullptr;
 

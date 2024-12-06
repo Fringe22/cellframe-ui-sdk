@@ -114,6 +114,9 @@ protected:
 
     void addWeb3Result(QJsonObject& result, const QVariant& args);
 
+    virtual void initRegularRequestController() {};
+
+    const QString& getVersion() const;
     const QStringList& getListNetworks() const;
     QMap<QString,QString> getListWallets() const;
     QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;

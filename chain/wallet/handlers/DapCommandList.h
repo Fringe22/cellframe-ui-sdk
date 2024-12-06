@@ -13,6 +13,10 @@
 #include <QDateTime>
 #include <QPair>
 
+#include <QIODevice>
+#include <QLocalSocket>
+#include <QTcpSocket>
+
 #include "DapNodePathManager.h"
 
 namespace DapWalletSpace
@@ -142,9 +146,6 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QString *m_cliPath;
-    QString *m_toolPath;
-
     QVariant getListNetworks();
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QVariant &args);
@@ -176,7 +177,7 @@ public:
     QVariant runCmd(const QVariant &args);
     QVariant tokenDecl(const QVariant &args);
     QVariant tokenEmission(const QVariant &args);
-    QVariant getVersion();
+    QString getVersion();
     QVariant nodeDumpCommand(const QString &net);
     QVariant nodeListCommand(const QString &net);
     QVariant walletActivateOrDeactivate(const QVariant &args);
@@ -221,6 +222,10 @@ private:
     void updateConfigParams();
 
 private:
+    QString *m_cliPath;
+    QString *m_toolPath;
+    QString *m_nodePath;
+
     QString m_socketPath = "";
     uint16_t m_socketPort = 0;
 };

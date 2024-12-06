@@ -23,7 +23,7 @@ DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
 
     m_url = QUrl(QString("https://pub.cellframe.net/macos/cellframe-node/%1/%2/").arg(branch).arg(latest));//todo: need branch
     m_suffix =  QString(".pkg");
-    m_labelUrlFile = "-amd64";
+    m_labelUrlFile = "-amd64-signed";
     m_baseUrl = QString("https://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_WIN)

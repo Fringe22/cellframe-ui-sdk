@@ -6,21 +6,13 @@
 
 #include "DapNodePathManager.h"
 
-#ifdef Q_OS_UNIX
-// UNIX-socket
-#include <QLocalSocket>
-#else
-// WinSocket
-#include <winsock.h>
-#endif
-
 DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
 {
 
     m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
-
+    m_nodePath = &DapNodePathManager::getInstance().nodePaths.nodePath;
     // m_cfgToolCtrl;
 
     updateConfigParams();
@@ -408,7 +400,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
                 {
                     bool ok;
                     QString percntStr = chainObj["percent"].toString();
-					percntStr = percntStr.remove("%").trimmed();
+                    percntStr = percntStr.remove("%").trimmed();
                     chainPercent = percntStr.toDouble(&ok);
                     if(!ok)
                     {
@@ -578,15 +570,17 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3 -limit 150").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    QVariant result = requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+
+    return result;
 }
 
 /// Get the exchange orders list within specified net name
 QVariant DapCommandList::getXchangeOrdersList(const QString &net)
 {
-    if(net.isEmpty())
+    if(net.isNull() || net.isEmpty())
     {
         qWarning() << "getXchangeOrdersList() net name is empty";
         return QString();
@@ -627,7 +621,9 @@ QPair<qint64, QString> DapCommandList::getXchangeAverage(const QVariant &args)
         qWarning() << "The data output from the node has been changed.";
         return {0, QString()};
     }
-    QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date);
+
+    QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date).toLocalTime();
+    date.setTimeSpec(Qt::LocalTime);
     qint64 dateToSecs = date.toSecsSinceEpoch();
 
     QString rate = match.captured(1);
@@ -641,8 +637,8 @@ QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
     auto command = QString("srv_xchange token_pair -net %1 rate average"
                            " -token_from %3 -token_to %2")
                        .arg(params[0]) // net
-                       .arg(params[1]) // token from
-                       .arg(params[2]); // token to
+                       .arg(params[1]) // token to
+                       .arg(params[2]); // token from
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -708,11 +704,11 @@ QVariant DapCommandList::networkGoTo(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString target = params[1] == "true" ? "online" : "offline";
+//    QString target = params[1] == "true" ? "online" : "offline";
 
     auto command = QString("net -net %1 go %2")
                        .arg(params[0]) // net
-                       .arg(target);
+                       .arg(params[1]);
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -850,22 +846,21 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 }
 
 /// Return software version
-QVariant DapCommandList::getVersion()
+QString DapCommandList::getVersion()
 {
-    QString command = QString("version");
+    QString command = QString("-version");
 
 //    return requestToNode(command);
 
-    QString request = requestToNode(QPair<QString*, QString>(m_cliPath,command)).toString();
-    request = request.trimmed();
-    QRegularExpression regex(R"(version (\S+))");
-    QRegularExpressionMatch match = regex.match(request);
-    if(!match.hasMatch())
+    QString request = requestToNode(QPair<QString*, QString>(m_nodePath,command)).toString();
+    auto requestList = request.split(',');
+
+    if(requestList.isEmpty() || requestList.size() < 2)
     {
         qWarning() << "The output of the node version information has changed";
         return {};
     }
-    QString version = match.captured(1);
+    QString version = requestList[1].trimmed();
     if(version.isEmpty())
     {
         qWarning() << "Couldn't find out the node version";
@@ -921,7 +916,7 @@ QVariant DapCommandList::xchangeOrderCreate(const QVariant &args)
                        .arg(params[3]) // wallet name
                        .arg(params[4]) // amount
                        .arg(params[5]) // rate
-                       .arg(params[6]);// fee 
+                       .arg(params[6]);// fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -937,7 +932,7 @@ QVariant DapCommandList::txCondCreate(const QVariant &args)
                        .arg(params[3]) // cert
                        .arg(params[4]) // value
                        .arg(params[5]) // fee
-                       .arg(params[6]) // unit 
+                       .arg(params[6]) // unit
                        .arg(params[7]);// srv uid
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command),Dap::RequestType::JSON);
@@ -954,7 +949,7 @@ QVariant DapCommandList::stakeLockHold(const QVariant &args)
                         .arg(params[3]) // token
                         .arg(params[4]) // value
                         .arg(params[5]) // reinvest
-                        .arg(params[6]); // fee 
+                        .arg(params[6]); // fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -967,7 +962,7 @@ QVariant DapCommandList::stakeLockTake(const QVariant &args)
                         .arg(params[0]) // net
                         .arg(params[1]) // wallet
                         .arg(params[2]) // hash
-                        .arg(params[3]); // fee 
+                        .arg(params[3]); // fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -978,7 +973,7 @@ QVariant DapCommandList::historyInfoByHash(const QVariant &args)
 
     QString command = QString("tx_history -net %1 -tx %2")
                         .arg(params[0]) // net
-                        .arg(params[1]); // tx 
+                        .arg(params[1]); // tx
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
@@ -994,7 +989,7 @@ QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
                        .arg(params[1]) // net
                        .arg(params[2]) // wallet name
                        .arg(params[3]) // coins
-                       .arg(params[4]);// fee 
+                       .arg(params[4]);// fee
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -1023,7 +1018,7 @@ QVariant DapCommandList::getListMempool(const QString &net, const QString &addr,
     if(!chain.isEmpty())
         command += QString(" -chain %1").arg(chain);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
@@ -1244,129 +1239,102 @@ QVariant DapCommandList::wrapJsonError(const QString& msg)
 
 QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
 {
-
     // Convert old 'cli-rpc' cmd to new 'json-rpc'
     QString jsonRequest = convertCliToJson(cmd.second);
 
     if(jsonRequest.isEmpty()) return wrapJsonError("command is empty");
 
     // HTTP request
-    QString answer;
+    QString answer{""};
     QString httpRequest = "POST http://localhost/connect HTTP/1.1\r\n"
                           "Host: localhost\r\n"
                           "Content-Type: application/json\r\n"
                           "Content-Length: " + QString::number(jsonRequest.length()) + "\r\n"
                                                                     "\r\n" + jsonRequest;
 
-#ifdef Q_OS_UNIX
-    // Linux & Mac (unix-socket)
-    QLocalSocket socket;
+
     if(m_socketPath.isEmpty())
     {
         updateConfigParams();
     }
-    socket.setServerName(m_socketPath);
-    socket.connectToServer();
 
-    if (socket.waitForConnected()) {\
-        // send request
-        socket.write(httpRequest.toUtf8());
-        // read reply
-        if (socket.waitForReadyRead()) {
-            QByteArray responseData = socket.readAll();
-            answer = QString::fromUtf8(responseData);
-        } else {
-            qWarning() << "Error. Can't read answer from Unix-socket:" << socket.errorString();
-        }
-        // close socket
-        socket.close();
-    } else {
-        // connecting error
-        qWarning() << "Connection to Unix-socket failed:" << socket.errorString() << ". Path: " << m_socketPath;
-        return wrapJsonError("connection to unix-socket failed");
-    }
-#else
-    // Windows (winsock)
-    WSADATA wsaData;
-    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
-        qWarning() << "Can't init winsock";
-        return wrapJsonError("can't init winsock");
-    }
-    // create
-    SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, 0);
-    if (clientSocket == INVALID_SOCKET) {
-        qWarning() << "Can't create winsock";
-        WSACleanup();
-        return wrapJsonError("can't create winsock");
-    }
-    // set
-    sockaddr_in serverAddress;
-    serverAddress.sin_family = AF_INET;
-    if(m_socketPort == 0)
+    QIODevice * socket;
+
+    if(m_socketPort)
     {
-        updateConfigParams();
-    }
-    serverAddress.sin_port = htons(m_socketPort);
-    serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
-    // connect
-    if (::connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't connect. Error "<< WSAGetLastError() << ". Port: " << m_socketPort;
-        closesocket(clientSocket);
-        WSACleanup();
-        return wrapJsonError("can't connect to winsock");
-    }
-    // send data
-    if (send(clientSocket, httpRequest.toUtf8(), httpRequest.length(), 0) == SOCKET_ERROR) {
-        qWarning() << "Winsock can't send data. Error "<< WSAGetLastError() << ". Port: " << m_socketPort;
-        closesocket(clientSocket);
-        WSACleanup();
-        return wrapJsonError("can't send data to winsock");
-    }
-    // read data
-    char buffer[1024];
-    while (true) {
-        fd_set readfds;
-        FD_ZERO(&readfds);
-        FD_SET(clientSocket, &readfds);
+        socket = new QTcpSocket();
+        ((QTcpSocket*)socket)->connectToHost("127.0.0.1", m_socketPort);
 
-        struct timeval timeout;
-        timeout.tv_sec = 5;
-        timeout.tv_usec = 0;
+        if(!((QTcpSocket*)socket)->waitForConnected(60000))
+        {
+            // connecting error
+            qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
+            return wrapJsonError("connection to tcp socket failed");
+        }
+    }
+#ifdef Q_OS_UNIX
+    else if(!m_socketPath.isEmpty())
+    {
+        // Linux & Mac (unix-socket)
+        socket = new QLocalSocket();
+        ((QLocalSocket*)socket)->setServerName(m_socketPath);
+        ((QLocalSocket*)socket)->connectToServer();
 
-        int selectResult = select(0, &readfds, NULL, NULL, &timeout);
+        if (!((QLocalSocket*)socket)->waitForConnected(60000))
+        {
+            // connecting error
+            qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
+            return wrapJsonError("connection to tcp socket failed");
+        }
+    }
+#endif
+    else
+    {
+        qWarning()<<"Error init JSON-RPC connect params";
+        return wrapJsonError("Error init JSON-RPC connect params");
+    }
 
-        if (selectResult == SOCKET_ERROR) {
-            qWarning() << "Error in select function";
-            break;
-        } else if (selectResult == 0) {
-            qWarning() << "Read operation timed out";
-            break;
-        } else {
-            if (FD_ISSET(clientSocket, &readfds)) {
-                ssize_t bytesRead = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
-                if (bytesRead == -1) {
-                    qWarning() << "Error while read data from socket";
+    // send request
+    socket->write(httpRequest.toUtf8());
+    // read reply
+    if (socket->waitForReadyRead(180000))
+    {
+        QByteArray responseData = socket->readAll();
+
+        //0-header
+        //1-body
+        QStringList dataRcv = QString::fromUtf8(responseData).split("\r\n\r\n");
+
+        if(dataRcv.count() > 1)
+        {
+            int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
+            answer = dataRcv.last(); //write first body
+
+            while (contentSize != answer.size())
+            {
+                ((QAbstractSocket*)socket)->waitForReadyRead();
+                if(!socket->bytesAvailable())
                     break;
-                } else if (bytesRead == 0) {
-                    break;
-                } else {
-                    buffer[bytesRead] = '\0';
-                    answer.append(buffer);
-                }
-                if(checkContentLenght(answer)) break;
+
+                QByteArray buff = socket->readAll();
+                answer += QString::fromUtf8(buff);
             }
         }
+        else
+            qDebug() << "Incorrect dataRcv count";
     }
-    // close socket
-    closesocket(clientSocket);
-    WSACleanup();
-#endif
+    else
+        qWarning() << "Error. Can't read answer from tcp socket:" << socket->errorString();
 
-    // Get http body
-    int bodyIndex = answer.indexOf("\r\n\r\n");
-    if (bodyIndex != -1) {
-        answer.remove(0, bodyIndex + 4);
-    } else {
+
+    socket->deleteLater();
+
+    //FOR DEBUG
+   // std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
+   // std::cout<< QString("JSON REQ ").toStdString() << jsonRequest.toStdString() << std::endl;
+   // std::cout<< QString("JSON REP ").toStdString() << answer.toStdString() << std::endl;
+
+    if (answer.isEmpty()) {
         qWarning() << "Can't parsing body of HTTP answer, because not found";
         return  wrapJsonError("can't parsing body of HTTP answer, because \r\n\r\n not found");
     }
@@ -1446,49 +1414,48 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
         return {};
     }
     QJsonObject resultObject = resultDocument.object();
-    QString error;
-    if(resultObject.contains(Dap::ERROR_TEXT_JSON) && !resultObject[Dap::ERROR_TEXT_JSON].isNull())
+    QString error{""};
+    if(resultObject[Dap::RESULT_TEXT_JSON].toArray().first().toObject().contains(Dap::ERROR_TEXT_JSON))
     {
-        auto firstErrorArray = resultObject[Dap::ERROR_TEXT_JSON].toArray();
-        if(!firstErrorArray.isEmpty())
+        auto errorObjectArray = resultObject[Dap::RESULT_TEXT_JSON].toArray().first().toObject()[Dap::ERROR_TEXT_JSON].toArray().first().toObject();
+        if(!errorObjectArray.isEmpty())
         {
-            auto errorObjectArray = firstErrorArray[0].toObject();
-            if(errorObjectArray.contains("error"))
+            QString errorCode{""};
+            QString errorMessage{""};
+
+            QString resultError{""};
+
+            if(errorObjectArray.contains("code"))
             {
-                auto errorObject = errorObjectArray["error"].toObject();
-                QString resultError;
-                if(errorObject.contains("code"))
-                {
-                    resultError = resultError + "Code: " + QString::number(errorObject["code"].toInt()) + " ";
-                }
-                else
-                {
-                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                               << command << "-- The -code- element was not found";
-                }
-                if(errorObject.contains("message"))
-                {
-                    resultError = resultError + "Message: " + errorObject["message"].toString();
-                }
-                else
-                {
-                    qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                               << command << "-- The -message- element was not found";
-                }
-                if(resultError.isEmpty())
-                {
-                    error = "There have been changes in the responses from the node.";
-                }
-                else
-                {
-                    error = resultError;
-                }
+                errorCode = errorObjectArray["code"].toString();
+                resultError = resultError + " Code: " + errorCode;
             }
             else
+            {
+                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                           << command << "-- The -code- element was not found";
+            }
+
+            if(errorObjectArray.contains("message"))
+            {
+                errorMessage = QString::number(errorObjectArray["message"].toInt());
+                resultError = resultError + " Message: " + errorMessage;
+            }
+            else
+            {
+                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
+                           << command << "-- The -message- element was not found";
+            }
+
+            if(resultError.isEmpty())
             {
                 error = "There have been changes in the responses from the node.";
                 qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
                            << command << "-- The null element does not contain the error element.";
+            }
+            else
+            {
+                error = resultError;
             }
         }
         else

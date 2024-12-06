@@ -103,6 +103,8 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
 
     for(int i = 0; i < size; i++)
     {
+        if(!resultNode) continue;
+
         if(variants.isEmpty() && !resultNode->variantList.isEmpty())
         {
             for(const auto& item: qAsConst(resultNode->variantList))
@@ -158,15 +160,18 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                 }
                 continue;
             }
-            else if(resultNode->data.isEmpty() && resultNode->children.isEmpty()
+            else if(resultNode && resultNode->data.isEmpty() && resultNode->children.isEmpty()
                        && resultNode->previousNode != m_treeDictionary->getTree())
             {
                 updateResulNode();
                 resultNode = resultNode->children[list[i]];
-                addToCurrListAndFilterVariants(resultNode->name);
+                if(resultNode)
+                {
+                    addToCurrListAndFilterVariants(resultNode->name);
+                }
                 continue;
             }
-            else if(resultNode->data.isEmpty() && resultNode->children.isEmpty()
+            else if(resultNode && resultNode->data.isEmpty() && resultNode->children.isEmpty()
                        && resultNode->previousNode == m_treeDictionary->getTree())
             {
                 continue;

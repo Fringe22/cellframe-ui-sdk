@@ -10,7 +10,6 @@
 DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     : QObject(parent)
     , m_cmdList(new DapCommandList())
-    , m_timerUpdateListNetworks(new QTimer())
     , m_timerUpdateListWallets(new QTimer())
     , m_timerUpdateFee(new QTimer())
 {
@@ -19,18 +18,15 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
 DapRegularRequestsController::~DapRegularRequestsController()
 {
     delete m_timerUpdateListWallets;
-    delete m_timerUpdateListNetworks;
     delete m_timerUpdateFee;
     delete m_cmdList;
 }
 
 void DapRegularRequestsController::start()
 {
-    m_timerUpdateListNetworks->start(TIMER_COUNT);
-    m_timerUpdateListWallets->start(TIMER_COUNT);
+    m_timerUpdateListWallets->start(WALLETLIST_COUNT);
     m_timerUpdateFee->start(FEE_TIMER);
 
-    connect(m_timerUpdateListNetworks, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
     connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
     connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
     updateListNetworks();
@@ -43,9 +39,6 @@ void DapRegularRequestsController::updateListNetworks()
 
     // Request
     auto respondVar = m_cmdList->getListNetworks();
-
-    // Compare with last respond
-    if(compareWithLastRespond(respondVar, m_lastRespondNetworks)) return;
 
     // Parsing
     auto respond = m_cmdList->getJsonResult(respondVar,"net list");
@@ -66,8 +59,6 @@ void DapRegularRequestsController::updateListNetworks()
     m_networkList = listNetworks;
 
     updateFeeInfo();
-//    QVariant result = QVariant::fromValue(listNetworks);
-//    emit listNetworksUpdated(std::move(result));
 }
 
 void DapRegularRequestsController::updateListWallets()
@@ -136,6 +127,16 @@ void DapRegularRequestsController::updateListWallets()
     }
 
     m_listWallets = listWallets;
+}
+
+void DapRegularRequestsController::updateVersion()
+{
+    QString version = m_cmdList->getVersion();
+    if(m_version != version)
+    {
+        m_version = version;
+        emit versionNodeUpadeted();
+    }
 }
 
 bool DapRegularRequestsController::compareWithLastRespond(const QVariant &current, QByteArray &last)
@@ -268,4 +269,35 @@ void DapRegularRequestsController::updateFeeInfo()
 const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::getFee() const
 {
     return m_feeInfoConteiner;
+}
+
+void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
+{
+    QVariantMap map = nodeStatus.toMap();
+    for(auto it=map.begin(); it!=map.end(); it++)
+    {
+        if(it.key()=="connect_state")
+        {
+            auto state = it.value().toString();
+            if(state == notifyStatusConnect)
+                continue;
+
+            notifyStatusConnect = state;
+
+            if(notifyStatusConnect == QAbstractSocket::SocketState::ConnectedState)
+            {
+                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
+                updateListNetworks();
+                updateVersion();
+                isCanGetNetworkList = true;
+            }
+            else
+            {
+                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
+                m_networkList.clear();
+                m_version.clear();
+                isCanGetNetworkList = false;
+            }
+        }
+    }
 }
