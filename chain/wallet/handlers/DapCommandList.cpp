@@ -1166,7 +1166,7 @@ QVariant DapCommandList::votingVote(const QVariant &args)
 
     if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingList(const QVariant &args)
