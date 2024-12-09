@@ -12,7 +12,7 @@ DapCommandList::DapCommandList(QObject *parent)
 
     m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
-
+    m_nodePath = &DapNodePathManager::getInstance().nodePaths.nodePath;
     // m_cfgToolCtrl;
 
     updateConfigParams();
@@ -570,7 +570,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("tx_history -net %1 %2 %3 -limit 150").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
     QVariant result = requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 
@@ -580,7 +580,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
 /// Get the exchange orders list within specified net name
 QVariant DapCommandList::getXchangeOrdersList(const QString &net)
 {
-    if(net.isEmpty())
+    if(net.isNull() || net.isEmpty())
     {
         qWarning() << "getXchangeOrdersList() net name is empty";
         return QString();
@@ -848,20 +848,19 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 /// Return software version
 QString DapCommandList::getVersion()
 {
-    QString command = QString("version");
+    QString command = QString("-version");
 
 //    return requestToNode(command);
 
-    QString request = requestToNode(QPair<QString*, QString>(m_cliPath,command)).toString();
-    request = request.trimmed();
-    QRegularExpression regex(R"(version (\S+))");
-    QRegularExpressionMatch match = regex.match(request);
-    if(!match.hasMatch())
+    QString request = requestToNode(QPair<QString*, QString>(m_nodePath,command)).toString();
+    auto requestList = request.split(',');
+
+    if(requestList.isEmpty() || requestList.size() < 2)
     {
         qWarning() << "The output of the node version information has changed";
         return {};
     }
-    QString version = match.captured(1);
+    QString version = requestList[1].trimmed();
     if(version.isEmpty())
     {
         qWarning() << "Couldn't find out the node version";
@@ -1167,7 +1166,7 @@ QVariant DapCommandList::votingVote(const QVariant &args)
 
     if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingList(const QVariant &args)
