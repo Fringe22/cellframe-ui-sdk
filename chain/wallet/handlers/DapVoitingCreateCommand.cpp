@@ -52,6 +52,10 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
             {
                 transactionObj.insert(HASH, QJsonValue(match.captured(1)));
             }
+            else
+            {
+                qWarning() << "[DapVoitingCreateCommand] Create voting I can't get a hash";
+            }
         }
         else
         {
