@@ -47,12 +47,4 @@ private:
     const QString TOTAL_COINS_KEY = "totalCoins";
     const QString TOTAL_DATOSHI_KEY = "totalDatoshi";
     const QString TOKEN_KEY = "token";
-
-    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(Dump of voting (.\S+):)");
-    const QRegularExpression REGULAR_VOTE = QRegularExpression(R"((\S+)\)  (.+))");
-    const QRegularExpression REGULAR_VOTE_PERCENT = QRegularExpression(R"(Votes: (.+) \((.+)\%\))");
-    const QRegularExpression REGULAR_VOTE_WEIGHT = QRegularExpression(R"(Weight: (.+) \((.+)\) (.\S+) \((.+)\%\))");
-
-    const QRegularExpression REGULAR_TOTAL_NUMBER = QRegularExpression(R"(Total number of votes: (.+))");
-    const QRegularExpression REGULAR_TOTAL_WIDTH = QRegularExpression(R"(Total weight: (.+) \((.+)\) (.+))");
 };
