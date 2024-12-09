@@ -570,7 +570,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("tx_history -net %1 %2 %3 -limit 150").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
     QVariant result = requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 
@@ -1166,7 +1166,7 @@ QVariant DapCommandList::votingVote(const QVariant &args)
 
     if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingList(const QVariant &args)

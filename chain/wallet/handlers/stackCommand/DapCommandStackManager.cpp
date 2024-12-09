@@ -122,6 +122,14 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     }
     bool toQueue = hash.isEmpty() ? isQueue : false;
 
+    if(resultObj.contains("tx_hash"))
+    {
+        if(!resultObj["tx_hash"].toString().contains(QRegularExpression(R"(0x[a-fA-F0-9])")))
+        {
+            error = "An invalid hash value was received. Perhaps the answer has changed in the node.";
+        }
+    }
+
     resultObj.insert("idQueue", queueHash);
     resultObj.insert("toQueue", toQueue);
     resultObj.insert("success", isQueue ? true : successValue);
