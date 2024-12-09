@@ -1103,7 +1103,7 @@ QVariant DapCommandList::getListKeysCommand(const QString &net)
 {
     QString command = QString("srv_stake list keys -net %1").arg(net);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListChains()
