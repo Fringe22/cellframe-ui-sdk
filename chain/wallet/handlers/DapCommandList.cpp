@@ -1096,7 +1096,7 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
                        .arg(params[1])   // value
                        .arg(params[2]);  // cert
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListKeysCommand(const QString &net)

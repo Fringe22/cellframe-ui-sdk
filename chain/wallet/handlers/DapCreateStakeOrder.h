@@ -9,18 +9,20 @@
 class DapCreateStakeOrder : public DapAbstractCommand
 {
 public:
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
-    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
     explicit DapCreateStakeOrder(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+
+    void replyFromService() override;
+private:
+    const QString ERRORS_KEY = "errors";
+    const QString STUTUS_KEY = "status";
+    const QString ORDER_HASH_KEY = "order_hash";
+
+    const QString SUCCESS_KEY = "success";
+    const QString MESSAGE_KEY = "message";
+    const QString TX_HASH = "tx_hash";
 };
 
 #endif // DAPCREATESTAKEORDER_H
