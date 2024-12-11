@@ -90,6 +90,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                     bool isReward = dataTransaction.contains(typeHistoryData::REWARD);
                     bool isRewardFee = dataTransaction.contains(typeHistoryData::FEE_REWARD);
                     bool isXChange = dataTransaction.contains(typeHistoryData::XCHANGE);
+                    bool isVote = dataTransaction.contains(typeHistoryData::VOTE);
 
                     if(isReward)
                     {
@@ -126,7 +127,12 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                         txHeader.insert(FEE_KEY, dataTransaction[typeHistoryData::VALIDATOR].value);
                     }
 
-                    if(isValidator && !isStateLock && !isEmission && !isNullAddr && !isBase && !isServicePay && !isReward)
+                    if(isVote)
+                    {
+                        txHeader.insert(STATUS_KEY, "Vote");
+                    }
+
+                    if(isValidator && !isStateLock && !isEmission && !isNullAddr && !isBase && !isServicePay && !isReward && !isVote)
                     {
                         txHeader.insert(STATUS_KEY, "Unknown");
                     }
@@ -262,6 +268,8 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                 txHeader.insert(FEE_NET_KEY, "0.0");
                 txHeader.insert(M_VALUE_KEY, "0.0");
 
+                QString action = txObj["action"].toString();
+
                 QJsonArray txItemsArray = txObj["data"].toArray();
                 for(const auto &arrVal: txItemsArray)
                 {
@@ -279,6 +287,14 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                         if(!dataTransaction.contains(typeHistoryData::VALIDATOR))
                         {
                             dataTransaction.insert(typeHistoryData::VALIDATOR, data);
+                        }
+
+                        if(action == "use")// vote //todo optimize
+                        {
+                            if(!dataTransaction.contains(typeHistoryData::VOTE))
+                            {
+                                dataTransaction.insert(typeHistoryData::VOTE, HistoryData({}));
+                            }
                         }
                     }
                     else if(data.address == SRV_XCHANGE)
