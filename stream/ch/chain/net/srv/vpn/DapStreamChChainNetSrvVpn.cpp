@@ -26,6 +26,7 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include "DapStreamer.h"
 #include "DapStreamChChainVpnPacket.h"
 #include "DapStreamChChainNetSrvVpn.h"
+#include "DapServiceDataLocal.h"
 
 #if defined(Q_OS_UNIX)
 #include <arpa/inet.h>
@@ -308,7 +309,7 @@ void ChChainNetSrvVpn::netConfigClear()
 // Helper method to get the list of CDB servers and KelVPN public key
 QStringList ChChainNetSrvVpn::getCdbServerAddresses() const
 {
-    DapCdbServerList l_CDBs = DapDataLocal::instance()->cdbServersList();
+    DapCdbServerList l_CDBs = DapServiceDataLocal::instance()->cdbServersList();
     QStringList l_addrs;
 
     // Append all CDB server addresses
@@ -316,7 +317,7 @@ QStringList ChChainNetSrvVpn::getCdbServerAddresses() const
         l_addrs.append(cdb.address);
 
     // Append KelVPN public key if it's not empty
-    QString l_kelvpnPub = DapDataLocal::instance()->KelvpnPub();
+    QString l_kelvpnPub = DapServiceDataLocal::instance()->KelvpnPub();
     if (!l_kelvpnPub.isEmpty())
         l_addrs.append(l_kelvpnPub);
 
