@@ -40,7 +40,6 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     {
         QJsonObject votingAnswer;
 
-
         auto requestDoc = cmdList->votingVote(params);
         auto request = requestDoc.toJsonObject();
         if(!request["errors"].isNull())
