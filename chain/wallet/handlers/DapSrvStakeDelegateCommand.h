@@ -13,10 +13,6 @@ public:
 public slots:
 
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-
-private:
-    const QString OK_RESULT_TEXT = "SAVE TO TAKE";
-    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(Stake transaction (.\S+) has done)");
 };
 
 #endif // DAPSRVSTAKEDELEGATECOMMAND_H

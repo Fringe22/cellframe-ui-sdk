@@ -17,60 +17,75 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
     QStringList params = args.toStringList();
 
     auto net = params[0];
+    QString errorMsg;
+    QJsonObject resultObject;
 
-    auto result = cmdList->getListKeysCommand(net).toString();
-
-    QJsonObject resultObj;
-    QJsonArray arr;
     QJsonObject data;
 
-    QRegularExpression regular(
-        R"(pkey_hash: (.+)\n\s+stake_value: (.+)\n\s+effective_value: (.+)\n\s+related_weight: (.+)\n\s+tx_hash: (.+)\n\s+node_addr: (.+)\n\s+sovereign_addr: (.+)\n\s+sovereign_tax: (.+)\n)", QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
-
-    if(matchItr.hasNext())
+    auto requestDoc = cmdList->getListKeysCommand(net);
+    auto request = requestDoc.toJsonObject();
+    if(!request["errors"].isNull())
     {
-        while (matchItr.hasNext())
-        {
-            QRegularExpressionMatch match = matchItr.next();
-            QJsonObject obj;
-
-            obj.insert("pKey hash",       match.captured(1).simplified());
-            obj.insert("stake value",     match.captured(2).simplified());
-            obj.insert("effective value", match.captured(3).simplified());
-            obj.insert("related weight",  match.captured(4).simplified());
-            obj.insert("tx hash",         match.captured(5).simplified());
-            obj.insert("node addr",       match.captured(6).simplified());
-            obj.insert("sovereign addr",  match.captured(7).simplified());
-            obj.insert("sovereign tax",   match.captured(8).simplified());
-
-            arr.append(obj);
-        }
-
-        data.insert("keys", arr);
-
-        QRegularExpression rx(R"***(total_keys: (.+)\n\s+total_weight_coins: (.+)\n\s+total_weight_str: (.+)\n\s+total_effective_weight_coins: (.+)\n\s+total_effective_weight: (.+)\n\s+key_delegating_min_value: (.+)\n\s+key_delegating_min_value_ticker: (.+)\n\s+ each_validator_max_related_weight: (.+)\n)***");
-        QRegularExpressionMatch match = rx.match(result);
-
-        if(match.hasMatch()) {
-            data.insert("total keys",                        match.captured(1).simplified());
-            data.insert("total weight coins",                match.captured(2).simplified());
-            data.insert("total weight str",                  match.captured(3).simplified());
-            data.insert("total effective weight coins",      match.captured(4).simplified());
-            data.insert("total effective weight",            match.captured(5).simplified());
-            data.insert("key delegating min value",          match.captured(6).simplified());
-            data.insert("key delegating min value ticker",   match.captured(7).simplified());
-            data.insert("each validator max related weight", match.captured(8).simplified());
-        }
-
-        resultObj.insert(RESULT_KEY, data);
+        QJsonArray errArr = request["errors"].toArray();
+        QJsonObject errObj = errArr[0].toObject()["error"].toObject();
+        errorMsg = errObj["message"].toString();
+        qDebug() << "[DapGetListKeysCommand] ERROR REQUEST: " << errorMsg;
+    }
+    else if(!request.contains("result"))
+    {
+        qWarning() << "[DapGetListKeysCommand][respondToClient] The result block was not found, the node output may have changed.";
+        errorMsg = "The result block was not found, the node output may have changed.";
     }
     else
     {
-        resultObj.insert(ERROR_KEY, result);
-    }
+        QJsonArray resultArray;
+        if(request.value("result").toArray().isEmpty())
+        {
+            qWarning() << "[DapGetListKeysCommand][respondToClient] The structure of the command output may have been changed.";
+            errorMsg = "The structure of the command output may have been changed.";
+        }
+        else
+        {
+            resultArray = request.value("result").toArray()[0].toArray();
+        }
+        QJsonArray keyArray;
+        for(const auto& itemValue: resultArray)
+        {
+            QJsonObject itemObject = itemValue.toObject();
 
-    addWeb3Result(resultObj, args);
-    QJsonDocument resultDoc(resultObj);
+            if(itemObject.contains("total_keys"))
+            {
+                data.insert("total keys",                        itemObject.value("total_keys").toInt());
+                data.insert("total weight coins",                itemObject.value("total_weight_coins").toString());
+                data.insert("total weight str",                  itemObject.value("total_weight_str").toString());
+                data.insert("total effective weight coins",      itemObject.value("total_effective_weight_coins").toString());
+                data.insert("total effective weight",            itemObject.value("total_effective_weight").toString());
+                data.insert("key delegating min value",          itemObject.value("key_delegating_min_value").toString());
+                data.insert("key delegating min value ticker",   itemObject.value("key_delegating_min_value_ticker").toString());
+                data.insert("each validator max related weight", itemObject.value("each_validator_max_related_weight").toString());
+            }
+            else
+            {
+                QJsonObject object;
+                object.insert("pKey hash",       itemObject.value("pkey_hash").toString());
+                object.insert("stake value",     itemObject.value("stake_value").toString());
+                object.insert("effective value", itemObject.value("effective_value").toString());
+                object.insert("related weight",  itemObject.value("related_weight").toString());
+                object.insert("tx hash",         itemObject.value("tx_hash").toString());
+                object.insert("node addr",       itemObject.value("node_addr").toString());
+                object.insert("sovereign addr",  itemObject.value("sovereign_addr").toString());
+                object.insert("sovereign tax",   itemObject.value("sovereign_tax").toString());
+                keyArray.append(object);
+            }
+        }
+        data.insert("keys", keyArray);
+    }
+    resultObject.insert(RESULT_KEY, data);
+    if(!errorMsg.isEmpty())
+    {
+        resultObject.insert(ERROR_KEY, errorMsg);
+    }
+    addWeb3Result(resultObject, args);
+    QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
