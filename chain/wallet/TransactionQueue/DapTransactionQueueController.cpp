@@ -292,7 +292,7 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
 {
     m_mutex.lock();
 
-    if(!hash.contains(REGULAR_HASH))
+    if(!hash.isEmpty() && !hash.contains(REGULAR_HASH))
     {
         qWarning() << QString("[Queue] [DapTransactionQueueController] An invalid hash was "
                               "detected for a type %1 transaction for wallet %2 and network %3. "
