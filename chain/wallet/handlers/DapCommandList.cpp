@@ -301,7 +301,7 @@ QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
                        .arg(params[3]) // value
                        .arg(params[4]); // fee
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
@@ -1096,14 +1096,14 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
                        .arg(params[1])   // value
                        .arg(params[2]);  // cert
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListKeysCommand(const QString &net)
 {
     QString command = QString("srv_stake list keys -net %1").arg(net);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListChains()
@@ -1141,7 +1141,7 @@ QVariant DapCommandList::votingCreate(const QVariant &args)
 
     if(getParamForPairList(params, "voteChangingAllowed", tmpParam)) command += QString(" -vote_changing_allowed ");
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingVote(const QVariant &args)
@@ -1190,7 +1190,7 @@ QVariant DapCommandList::votingDump(const QVariant &args)
     }
     auto command = QString("voting dump -net %1 -hash %2").arg(params[0]).arg(params[1]);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath, command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath, command), Dap::RequestType::JSON);
 }
 
 // Convert old 'cli-rpc' cmd to new 'json-rpc'
