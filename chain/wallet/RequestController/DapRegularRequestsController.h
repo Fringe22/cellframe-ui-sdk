@@ -48,8 +48,6 @@ private:
 
     QByteArray m_lastRespondWallets;
 
-    bool isCanGetNetworkList = false;
-
     const int WALLETLIST_COUNT = 10000;
     const int FEE_TIMER = 30000;
 };

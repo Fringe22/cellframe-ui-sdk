@@ -40,9 +40,10 @@ void DapRegularRequestsController::updateListNetworks()
     // Request
     auto respondVar = m_cmdList->getListNetworks();
 
+    qDebug() << "[TEST] NetList: " << respondVar;
+
     // Parsing
     auto respond = m_cmdList->getJsonResult(respondVar,"net list");
-
     QString errorMsg = m_cmdList->getError(respond.error);
     if(!errorMsg.isEmpty())
     {
@@ -263,7 +264,6 @@ void DapRegularRequestsController::updateFeeInfo()
         }
         m_feeInfoConteiner[network] = result;
     }
-
 }
 
 const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::getFee() const
@@ -289,14 +289,13 @@ void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
                 qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
                 updateListNetworks();
                 updateVersion();
-                isCanGetNetworkList = true;
+
             }
             else
             {
                 qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
                 m_networkList.clear();
                 m_version.clear();
-                isCanGetNetworkList = false;
             }
         }
     }
