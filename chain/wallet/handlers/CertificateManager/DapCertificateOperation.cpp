@@ -515,7 +515,7 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
     publicCa = CellframeNodeConfig::instance()->getShareCADir();
 
     parseDir(privateCa, DapCertificateType::DefaultDir );
-    parseDir(publicCa,  DapCertificateType::ShareDir   ;
+    parseDir(publicCa,  DapCertificateType::ShareDir   );
 
     qDebug() << "[CellframeNodeConfig::instance()->getDefaultCADir()] " << privateCa;
     qDebug() << "[CellframeNodeConfig::instance()->getShareCADir()] "   << publicCa;
