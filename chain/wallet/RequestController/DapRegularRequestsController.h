@@ -52,8 +52,6 @@ private:
     const int WALLETLIST_COUNT = 10000;
     const int FEE_TIMER = 30000;
     const int NETLIST_TIMER = 10000;
-
-    bool netListReqIgnore{false};
 };
 
 #endif // DAPREGULARREQUESTSCONTROLLER_H
