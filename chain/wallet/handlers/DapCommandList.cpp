@@ -1261,10 +1261,10 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
                                                                     "\r\n" + jsonRequest;
 
 
-    if(m_socketPath.isEmpty())
-    {
+//    if(m_socketPath.isEmpty())
+//    {
         updateConfigParams();
-    }
+//    }
 
     QIODevice * socket;
 
