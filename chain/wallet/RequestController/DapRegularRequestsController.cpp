@@ -12,6 +12,7 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     , m_cmdList(new DapCommandList())
     , m_timerUpdateListWallets(new QTimer())
     , m_timerUpdateFee(new QTimer())
+    , m_timerUpdateNetList(new QTimer())
 {
 }
 
@@ -19,6 +20,7 @@ DapRegularRequestsController::~DapRegularRequestsController()
 {
     delete m_timerUpdateListWallets;
     delete m_timerUpdateFee;
+    delete m_timerUpdateNetList;
     delete m_cmdList;
 }
 
@@ -26,9 +28,11 @@ void DapRegularRequestsController::start()
 {
     m_timerUpdateListWallets->start(WALLETLIST_COUNT);
     m_timerUpdateFee->start(FEE_TIMER);
+    m_timerUpdateNetList->start(NETLIST_TIMER);
 
     connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
     connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
+    connect(m_timerUpdateNetList, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
     updateListNetworks();
     updateListWallets();
 }
@@ -40,9 +44,10 @@ void DapRegularRequestsController::updateListNetworks()
     // Request
     auto respondVar = m_cmdList->getListNetworks();
 
+    qDebug() << "[TEST] NetList: " << respondVar;
+
     // Parsing
     auto respond = m_cmdList->getJsonResult(respondVar,"net list");
-
     QString errorMsg = m_cmdList->getError(respond.error);
     if(!errorMsg.isEmpty())
     {
@@ -56,9 +61,11 @@ void DapRegularRequestsController::updateListNetworks()
     {
         listNetworks.append(item.toString());
     }
-    m_networkList = listNetworks;
-
-    updateFeeInfo();
+    if(m_networkList != listNetworks)
+    {
+        m_networkList = listNetworks;
+        updateFeeInfo();
+    }
 }
 
 void DapRegularRequestsController::updateListWallets()
@@ -263,7 +270,6 @@ void DapRegularRequestsController::updateFeeInfo()
         }
         m_feeInfoConteiner[network] = result;
     }
-
 }
 
 const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::getFee() const
@@ -289,14 +295,13 @@ void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
                 qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
                 updateListNetworks();
                 updateVersion();
-                isCanGetNetworkList = true;
+
             }
             else
             {
                 qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
                 m_networkList.clear();
                 m_version.clear();
-                isCanGetNetworkList = false;
             }
         }
     }
