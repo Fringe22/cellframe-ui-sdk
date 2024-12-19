@@ -45,11 +45,13 @@ private:
 
     QTimer *m_timerUpdateListWallets = nullptr;
     QTimer *m_timerUpdateFee = nullptr;
+    QTimer *m_timerUpdateNetList = nullptr;
 
     QByteArray m_lastRespondWallets;
 
     const int WALLETLIST_COUNT = 10000;
     const int FEE_TIMER = 30000;
+    const int NETLIST_TIMER = 10000;
 };
 
 #endif // DAPREGULARREQUESTSCONTROLLER_H

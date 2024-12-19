@@ -12,6 +12,7 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     , m_cmdList(new DapCommandList())
     , m_timerUpdateListWallets(new QTimer())
     , m_timerUpdateFee(new QTimer())
+    , m_timerUpdateNetList(new QTimer())
 {
 }
 
@@ -26,15 +27,19 @@ void DapRegularRequestsController::start()
 {
     m_timerUpdateListWallets->start(WALLETLIST_COUNT);
     m_timerUpdateFee->start(FEE_TIMER);
+    m_timerUpdateNetList->start(NETLIST_TIMER);
 
     connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
     connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
+    connect(m_timerUpdateNetList, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
     updateListNetworks();
     updateListWallets();
 }
 
 void DapRegularRequestsController::updateListNetworks()
 {
+    m_timerUpdateNetList->stop();
+
     QStringList listNetworks;
 
     // Request
@@ -58,6 +63,9 @@ void DapRegularRequestsController::updateListNetworks()
         listNetworks.append(item.toString());
     }
     m_networkList = listNetworks;
+
+    if(!m_networkList.count())
+        m_timerUpdateNetList->start(NETLIST_TIMER);
 
     updateFeeInfo();
 }
