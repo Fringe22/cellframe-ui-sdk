@@ -14,6 +14,7 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     , m_timerUpdateFee(new QTimer())
     , m_timerUpdateNetList(new QTimer())
 {
+    connect(this, &DapRegularRequestsController::needReinit, &DapNodePathManager::getInstance(), &DapNodePathManager::slotReinit);
 }
 
 DapRegularRequestsController::~DapRegularRequestsController()
@@ -141,6 +142,7 @@ void DapRegularRequestsController::updateVersion()
     QString version = m_cmdList->getVersion();
     if(m_version != version)
     {
+        emit needReinit();
         m_version = version;
         emit versionNodeUpadeted();
     }
@@ -279,7 +281,7 @@ const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::
 
 const QString &DapRegularRequestsController::getVersion()
 {
-    if(m_version.simplified().isEmpty())
+    if(m_version.simplified().isEmpty() )
         updateVersion();
 
     return m_version;

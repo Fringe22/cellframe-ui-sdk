@@ -24,6 +24,7 @@ public:
 
 signals:
     void versionNodeUpadeted();
+    void needReinit();
 public slots:
     void notifyWatcherRespond(QVariant nodeStatus);
 private slots:
