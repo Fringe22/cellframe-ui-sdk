@@ -212,6 +212,9 @@ public:
 
     bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
+
+public slots:
+    void initPaths();
 private:
     QString convertCliToJson(const QString &cmd);
     QVariant wrapJsonError(const QString& msg);
@@ -228,6 +231,7 @@ private:
 
     QString m_socketPath = "";
     uint16_t m_socketPort = 0;
+
 };
 
 #endif // DAPCOMMANDLIST_H

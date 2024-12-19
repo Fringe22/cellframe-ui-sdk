@@ -9,7 +9,13 @@
 DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
 {
+    connect(&DapNodePathManager::getInstance(), &DapNodePathManager::reinitDoneSignal, this, &DapCommandList::initPaths);
 
+    initPaths();
+}
+
+void DapCommandList::initPaths()
+{
     m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
     m_nodePath = &DapNodePathManager::getInstance().nodePaths.nodePath;
