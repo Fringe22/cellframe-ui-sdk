@@ -39,8 +39,6 @@ void DapRegularRequestsController::start()
 
 void DapRegularRequestsController::updateListNetworks()
 {
-    m_timerUpdateNetList->stop();
-
     QStringList listNetworks;
 
     // Request
@@ -54,8 +52,6 @@ void DapRegularRequestsController::updateListNetworks()
     if(!errorMsg.isEmpty())
     {
         qWarning() << "Get net list. Error:" << errorMsg;
-        m_timerUpdateNetList->start(NETLIST_TIMER);
-
         return;
     }
 
@@ -65,12 +61,11 @@ void DapRegularRequestsController::updateListNetworks()
     {
         listNetworks.append(item.toString());
     }
-    m_networkList = listNetworks;
-
-    if(!m_networkList.count())
-        m_timerUpdateNetList->start(NETLIST_TIMER);
-
-    updateFeeInfo();
+    if(m_networkList != listNetworks)
+    {
+        m_networkList = listNetworks;
+        updateFeeInfo();
+    }
 }
 
 void DapRegularRequestsController::updateListWallets()
