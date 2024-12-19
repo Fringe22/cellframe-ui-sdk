@@ -9,7 +9,12 @@
 DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
 {
+    initPaths();
+    connect(&DapNodePathManager::getInstance(), &DapNodePathManager::signalReinitFinish, this, &DapCommandList::initPaths);
+}
 
+void DapCommandList::initPaths()
+{
     m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
     m_nodePath = &DapNodePathManager::getInstance().nodePaths.nodePath;
@@ -1256,10 +1261,10 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
                                                                     "\r\n" + jsonRequest;
 
 
-    if(m_socketPath.isEmpty())
-    {
+//    if(m_socketPath.isEmpty())
+//    {
         updateConfigParams();
-    }
+//    }
 
     QIODevice * socket;
 

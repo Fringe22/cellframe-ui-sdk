@@ -221,6 +221,9 @@ private:
     bool checkContentLenght(QString body);
     void updateConfigParams();
 
+private slots:
+    void initPaths();
+
 private:
     QString *m_cliPath;
     QString *m_toolPath;

@@ -20,10 +20,11 @@ public:
     const QMap<QString,QString>& getListWallets() const {return m_listWallets;}
     const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
     const QStringList& getNetworkList() const {return m_networkList;}
-    const QString& getVersion() const {return m_version; }
+    const QString& getVersion();
 
 signals:
     void versionNodeUpadeted();
+    void needReinit();
 public slots:
     void notifyWatcherRespond(QVariant nodeStatus);
 private slots:
