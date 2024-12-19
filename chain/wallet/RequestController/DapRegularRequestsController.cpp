@@ -277,6 +277,14 @@ const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::
     return m_feeInfoConteiner;
 }
 
+const QString &DapRegularRequestsController::getVersion()
+{
+    if(m_version.simplified().isEmpty())
+        updateVersion();
+
+    return m_version;
+}
+
 void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
 {
     QVariantMap map = nodeStatus.toMap();

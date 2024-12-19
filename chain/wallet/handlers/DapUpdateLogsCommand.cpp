@@ -20,7 +20,7 @@ QVariant DapUpdateLogsCommand::respondToClient(const QVariant &args)
     readLogFile();
 
     QJsonArray resultArr;
-    for(auto item: m_bufLog)
+    for(const auto &item: qAsConst(m_bufLog))
     {
         resultArr.append(item);
     }
