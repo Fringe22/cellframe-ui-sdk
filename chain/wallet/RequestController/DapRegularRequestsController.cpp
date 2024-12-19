@@ -44,8 +44,6 @@ void DapRegularRequestsController::updateListNetworks()
     // Request
     auto respondVar = m_cmdList->getListNetworks();
 
-    qDebug() << "[TEST] NetList: " << respondVar;
-
     // Parsing
     auto respond = m_cmdList->getJsonResult(respondVar,"net list");
     QString errorMsg = m_cmdList->getError(respond.error);

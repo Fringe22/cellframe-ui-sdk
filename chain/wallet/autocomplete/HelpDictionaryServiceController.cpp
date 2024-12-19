@@ -436,6 +436,11 @@ QMap<QString, QString> HelpDictionaryServiceController::getRawData()
     QMap<QString, QString> result;
     QString helpCmd = QString(CMD_HELP);
     QString dataList = requestToNode(helpCmd);
+    if(dataList.isEmpty())
+    {
+        qWarning() << "[HelpDictionaryServiceController] [getRawData] The help output was not received.";
+        return result;
+    }
     QStringList list = dataList.split('\n');
     QRegularExpression regularHelp(R"(^(\w+):)");
     for(const auto &str: list)
@@ -453,6 +458,7 @@ QMap<QString, QString> HelpDictionaryServiceController::getRawData()
 
 QString HelpDictionaryServiceController::requestToNode(QString cmd)
 {
+    qDebug() << "[HelpDictionaryServiceController] [requestToNode] Getting information about: " << cmd;
     QProcess process;
     process.setProgram(*m_sCliPath);
     process.setArguments(cmd.split(" "));
