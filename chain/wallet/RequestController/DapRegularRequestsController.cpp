@@ -20,6 +20,7 @@ DapRegularRequestsController::~DapRegularRequestsController()
 {
     delete m_timerUpdateListWallets;
     delete m_timerUpdateFee;
+    delete m_timerUpdateNetList;
     delete m_cmdList;
 }
 
@@ -53,6 +54,8 @@ void DapRegularRequestsController::updateListNetworks()
     if(!errorMsg.isEmpty())
     {
         qWarning() << "Get net list. Error:" << errorMsg;
+        m_timerUpdateNetList->start(NETLIST_TIMER);
+
         return;
     }
 
