@@ -21,7 +21,9 @@ void DapCommandList::initPaths()
     m_nodePath = &DapNodePathManager::getInstance().nodePaths.nodePath;
     // m_cfgToolCtrl;
 
-    updateConfigParams();
+    QTimer::singleShot(2000, [=](){
+        updateConfigParams();
+    });
 }
 
 /// List all networks or list all chains in selected network

@@ -40,7 +40,8 @@ void DapNodePathManager::init()
             <<"Mem cli path: "      + nodePaths.nodePath_cli
             <<"Mem tool path: "     + nodePaths.nodePath_tool
             <<"Mem dir path: "      + nodePaths.nodeDirPath
-            <<"Mem node path: "     + nodePaths.nodePath;
+            <<"Mem node path: "     + nodePaths.nodePath
+            <<"Mem config path: "   + nodePaths.nodeConfigPath;
 
     emit installNodeChanged();
     checkNeedDownload();
@@ -57,7 +58,8 @@ void DapNodePathManager::reinit()
              <<"Mem cli path: "      + nodePaths.nodePath_cli
              <<"Mem tool path: "     + nodePaths.nodePath_tool
              <<"Mem dir path: "      + nodePaths.nodeDirPath
-             <<"Mem node path: "     + nodePaths.nodePath;
+             <<"Mem node path: "     + nodePaths.nodePath
+             <<"Mem config path: "   + nodePaths.nodeConfigPath;
 
     emit installNodeChanged();
     checkNeedDownload();

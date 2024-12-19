@@ -70,7 +70,6 @@ signals:
     void installNodeChanged();
 
     void checkedUrlSignal(bool check);
-
     void reinitDoneSignal();
 
 private:
