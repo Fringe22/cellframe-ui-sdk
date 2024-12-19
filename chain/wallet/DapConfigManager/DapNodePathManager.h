@@ -37,6 +37,7 @@ public:
     void checkNeedDownload();
 
     void init();
+    void reinit();
 
     struct NodePaths{
         QString nodeDirPath = "";
@@ -69,6 +70,8 @@ signals:
     void installNodeChanged();
 
     void checkedUrlSignal(bool check);
+
+    void reinitDoneSignal();
 
 private:
 
