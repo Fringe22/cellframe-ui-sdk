@@ -17,7 +17,6 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
 
-
     QJsonArray arrPairs;
     // get list of networks
 
@@ -33,28 +32,26 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     for (const QString &net : netlist)
     {
+        QString result = cmdList->getXchangeTokenPairsList(net).toString();
+        tempResult.append(result);
+
+        int index = result.indexOf("\n");
+
+        QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
+        for(const auto &p : pairs)
         {
-
-            QString result = cmdList->getXchangeTokenPairsList(net).toString();
-            tempResult.append(result);
-
-            int index = result.indexOf("\n");
-
-            QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
-            for(auto p : pairs)
+            if (p.contains(":"))
             {
-                if (p.contains(":"))
+                QStringList pair = p.split(":");
+
+                QJsonObject orderObj;
+                orderObj.insert("token1", pair.first());
+                orderObj.insert("token2", pair.last());
+
+                if (fullInfo == "full_info")
                 {
-                    QStringList pair = p.split(":");
-
-                    QJsonObject orderObj;
-                    orderObj.insert("token1", pair.first());
-                    orderObj.insert("token2", pair.last());
-
-                    if (fullInfo == "full_info")
-                    {
-                        QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last()});
-                        QVariant cmdParams2 = QVariant::fromValue(QStringList{net, pair.last(), pair.first()});
+//                        QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last()});
+//                        QVariant cmdParams2 = QVariant::fromValue(QStringList{net, pair.last(), pair.first()});
 
 //                        auto getData = [&](const QVariant &args) ->QPair<QString, QString>
 //                        {
@@ -81,56 +78,56 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 //                            return {time, rate};
 //                        };
 
-                        auto firstData = cmdList->getXchangeAverage(cmdParams);
-                        auto secondData = cmdList->getXchangeAverage(cmdParams2);
-                        if(firstData.second.isEmpty() || secondData.second.isEmpty())
-                        {
-                            continue;
-                        }
+//                        auto firstData = cmdList->getXchangeAverage(cmdParams);
+//                        auto secondData = cmdList->getXchangeAverage(cmdParams2);
+//                        if(firstData.second.isEmpty() || secondData.second.isEmpty())
+//                        {
+//                            continue;
+//                        }
 
-                        qint64 firstTime = firstData.first;
-                        qint64 secondTime = secondData.first;
+//                        qint64 firstTime = firstData.first;
+//                        qint64 secondTime = secondData.first;
 
-                        QString rate;
-                        if(firstTime > secondTime)
-                        {
-                            rate = firstData.second;
-                        }
-                        else
-                        {
-                            if(secondData.second == "0.0")
-                            {
-                                rate = secondData.second;
-                            }
-                            else
-                            {
-                                QRegularExpression regex(R"((\d+\.\d+))");
-                                QRegularExpressionMatch match = regex.match(secondData.second);
+//                        QString rate;
+//                        if(firstTime > secondTime)
+//                        {
+//                            rate = firstData.second;
+//                        }
+//                        else
+//                        {
+//                            if(secondData.second == "0.0")
+//                            {
+//                                rate = secondData.second;
+//                            }
+//                            else
+//                            {
+//                                QRegularExpression regex(R"((\d+\.\d+))");
+//                                QRegularExpressionMatch match = regex.match(secondData.second);
 
-                                if(!match.hasMatch())
-                                {
-                                    qWarning() << "Problems with the number : " << secondData.second;
-                                    rate = "1.0";
-                                }
-                                else
-                                {
-                                    Dap::Coin oneVal = QString("1.0");
-                                    Dap::Coin priceVal = secondData.second;
-                                    rate = (oneVal/priceVal).toCoinsString();
-                                }
-                            }
-                        }
-                        orderObj.insert("rate", rate);
+//                                if(!match.hasMatch())
+//                                {
+//                                    qWarning() << "Problems with the number : " << secondData.second;
+//                                    rate = "1.0";
+//                                }
+//                                else
+//                                {
+//                                    Dap::Coin oneVal = QString("1.0");
+//                                    Dap::Coin priceVal = secondData.second;
+//                                    rate = (oneVal/priceVal).toCoinsString();
+//                                }
+//                            }
+//                        }
+                    orderObj.insert("rate", "-");
 
-                        orderObj.insert("network",  net);
+                    orderObj.insert("network",  net);
 
-                        orderObj.insert("change", "0%");
-                    }
-
-                    arrPairs.append(orderObj);
+                    orderObj.insert("change", "0%");
                 }
+
+                arrPairs.append(orderObj);
             }
         }
+
     }
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, arrPairs}}));

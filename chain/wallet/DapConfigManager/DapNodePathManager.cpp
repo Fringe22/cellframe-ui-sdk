@@ -34,16 +34,37 @@ void DapNodePathManager::init()
     m_initMemFlag = initMem();
 
     qDebug()<<"--------------------------- Init QShareMemory ---------------------------"
-            <<"Mem target: "        + m_target
-            <<"Mem status: "        + QString(m_initMemFlag?"true":"false")
-            <<"Node install type: " + QString::number(nodePaths.nodeInstallType)
-            <<"Mem cli path: "      + nodePaths.nodePath_cli
-            <<"Mem tool path: "     + nodePaths.nodePath_tool
-            <<"Mem dir path: "      + nodePaths.nodeDirPath
-            <<"Mem node path: "     + nodePaths.nodePath;
+            <<"Mem target: "               + m_target
+            <<"Mem status: "               + QString(m_initMemFlag?"true":"false")
+            <<"Node install type: "        + QString::number(nodePaths.nodeInstallType)
+            <<"Mem cli path: "             + nodePaths.nodePath_cli
+            <<"Mem tool path: "            + nodePaths.nodePath_tool
+            <<"Mem dir path: "             + nodePaths.nodeDirPath
+            <<"Mem node path: "            + nodePaths.nodePath
+            <<"Mem node config path: "     + nodePaths.nodeConfigPath;
 
     emit installNodeChanged();
     checkNeedDownload();
+}
+
+void DapNodePathManager::slotReinit()
+{
+    fillNodePath();
+    writeMem();
+
+    qDebug()<<"--------------------------- Reinit QShareMemory ---------------------------"
+            <<"Mem target: "               + m_target
+            <<"Node install type: "        + QString::number(nodePaths.nodeInstallType)
+            <<"Mem cli path: "             + nodePaths.nodePath_cli
+            <<"Mem tool path: "            + nodePaths.nodePath_tool
+            <<"Mem dir path: "             + nodePaths.nodeDirPath
+            <<"Mem node path: "            + nodePaths.nodePath
+            <<"Mem node config path: "     + nodePaths.nodeConfigPath;
+
+    emit installNodeChanged();
+    checkNeedDownload();
+
+    emit signalReinitFinish();
 }
 
 QString DapNodePathManager::getUrlForNodeDownload()

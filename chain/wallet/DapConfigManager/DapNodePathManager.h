@@ -62,6 +62,7 @@ public:
     void tryCheckUrl(const QString& url);
 public slots:
     void slotCheckUpdateNode(QString currentNodeVersion);
+    void slotReinit();
     //    void slotBreakInstallNode();
 signals:
     Q_INVOKABLE void signalIsNeedInstallNode(bool isNeed, QString url);
@@ -69,7 +70,7 @@ signals:
     void installNodeChanged();
 
     void checkedUrlSignal(bool check);
-
+    void signalReinitFinish();
 private:
 
     bool initMem();

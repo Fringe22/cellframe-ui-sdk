@@ -510,8 +510,15 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
 
 
     //предполагаем что в разных папках лежат, разные ключи.
-    parseDir(CellframeNodeConfig::instance()->getDefaultCADir(), DapCertificateType::DefaultDir );
-    parseDir(CellframeNodeConfig::instance()->getShareCADir(), DapCertificateType::ShareDir );
+    QString privateCa, publicCa;
+    privateCa = CellframeNodeConfig::instance()->getDefaultCADir();
+    publicCa = CellframeNodeConfig::instance()->getShareCADir();
+
+    parseDir(privateCa, DapCertificateType::DefaultDir );
+    parseDir(publicCa,  DapCertificateType::ShareDir   );
+
+    qDebug() << "[CellframeNodeConfig::instance()->getDefaultCADir()] " << privateCa;
+    qDebug() << "[CellframeNodeConfig::instance()->getShareCADir()] "   << publicCa;
 
     for(int i = 0; i < result.count(); i++)
     {

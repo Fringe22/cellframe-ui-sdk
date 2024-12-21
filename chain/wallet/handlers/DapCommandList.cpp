@@ -9,10 +9,15 @@
 DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
 {
+    initPaths();
+    connect(&DapNodePathManager::getInstance(), &DapNodePathManager::signalReinitFinish, this, &DapCommandList::initPaths);
+}
 
+void DapCommandList::initPaths()
+{
     m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
-
+    m_nodePath = &DapNodePathManager::getInstance().nodePaths.nodePath;
     // m_cfgToolCtrl;
 
     updateConfigParams();
@@ -301,7 +306,7 @@ QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
                        .arg(params[3]) // value
                        .arg(params[4]); // fee
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
@@ -350,7 +355,10 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
         return result;
     }
 
-    auto respond = getJsonResult(getNetworkStateCommand(net), "net get status");
+    auto respondCommand = getNetworkStateCommand(net);
+    qDebug() << "[TEST] net: " << net;
+    qDebug() << "[TEST] respondCommand: " << respondCommand;
+    auto respond = getJsonResult(respondCommand, "net get status");
 
     if(respond.result.isNull())
     {
@@ -570,7 +578,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("tx_history -net %1 %2 %3 -limit 150").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
     QVariant result = requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 
@@ -580,7 +588,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
 /// Get the exchange orders list within specified net name
 QVariant DapCommandList::getXchangeOrdersList(const QString &net)
 {
-    if(net.isEmpty())
+    if(net.isNull() || net.isEmpty())
     {
         qWarning() << "getXchangeOrdersList() net name is empty";
         return QString();
@@ -848,20 +856,19 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 /// Return software version
 QString DapCommandList::getVersion()
 {
-    QString command = QString("version");
+    QString command = QString("-version");
 
 //    return requestToNode(command);
 
-    QString request = requestToNode(QPair<QString*, QString>(m_cliPath,command)).toString();
-    request = request.trimmed();
-    QRegularExpression regex(R"(version (\S+))");
-    QRegularExpressionMatch match = regex.match(request);
-    if(!match.hasMatch())
+    QString request = requestToNode(QPair<QString*, QString>(m_nodePath,command)).toString();
+    auto requestList = request.split(',');
+
+    if(requestList.isEmpty() || requestList.size() < 2)
     {
         qWarning() << "The output of the node version information has changed";
         return {};
     }
-    QString version = match.captured(1);
+    QString version = requestList[1].trimmed();
     if(version.isEmpty())
     {
         qWarning() << "Couldn't find out the node version";
@@ -1097,14 +1104,14 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
                        .arg(params[1])   // value
                        .arg(params[2]);  // cert
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListKeysCommand(const QString &net)
 {
     QString command = QString("srv_stake list keys -net %1").arg(net);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListChains()
@@ -1142,7 +1149,7 @@ QVariant DapCommandList::votingCreate(const QVariant &args)
 
     if(getParamForPairList(params, "voteChangingAllowed", tmpParam)) command += QString(" -vote_changing_allowed ");
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingVote(const QVariant &args)
@@ -1167,7 +1174,7 @@ QVariant DapCommandList::votingVote(const QVariant &args)
 
     if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingList(const QVariant &args)
@@ -1191,7 +1198,7 @@ QVariant DapCommandList::votingDump(const QVariant &args)
     }
     auto command = QString("voting dump -net %1 -hash %2").arg(params[0]).arg(params[1]);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath, command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath, command), Dap::RequestType::JSON);
 }
 
 // Convert old 'cli-rpc' cmd to new 'json-rpc'
@@ -1254,10 +1261,10 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
                                                                     "\r\n" + jsonRequest;
 
 
-    if(m_socketPath.isEmpty())
-    {
+//    if(m_socketPath.isEmpty())
+//    {
         updateConfigParams();
-    }
+//    }
 
     QIODevice * socket;
 

@@ -71,7 +71,11 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
                     resultObject.insert("idQueue", idQueue);
                     resultObject.insert("wallet", wallet);
                     resultObject.insert("network", network);
-                    resultObject.insert("txHash", walletQueue[i].hash);
+                    QString hash = walletQueue[i].hash;
+                    if(!hash.isEmpty())
+                    {
+                        resultObject.insert("txHash", hash);
+                    }
                     resultObject.insert("command", walletQueue[i].nameCommand);
                     resultObject.insert("placeQueue", i);
                     break;

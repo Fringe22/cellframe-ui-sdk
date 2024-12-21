@@ -146,9 +146,6 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QString *m_cliPath;
-    QString *m_toolPath;
-
     QVariant getListNetworks();
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QVariant &args);
@@ -224,7 +221,14 @@ private:
     bool checkContentLenght(QString body);
     void updateConfigParams();
 
+private slots:
+    void initPaths();
+
 private:
+    QString *m_cliPath;
+    QString *m_toolPath;
+    QString *m_nodePath;
+
     QString m_socketPath = "";
     uint16_t m_socketPort = 0;
 };

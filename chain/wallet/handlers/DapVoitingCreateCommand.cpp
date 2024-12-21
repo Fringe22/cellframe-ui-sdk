@@ -8,7 +8,7 @@ DapVoitingCreateCommand::DapVoitingCreateCommand(const QString &asServicename, Q
 QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-
+    QString errorMsg;
     QStringList params = args.toStringList();
     if(!params.contains("fee"))
     {
@@ -40,26 +40,56 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
 
     if(!isWalletBlocked)
     {
-        auto result = cmdList->votingCreate(params).toString();
+        QJsonObject votingAnswer;
 
-        if(result.contains("successfully"))
+        auto requestDoc = cmdList->votingCreate(params);
+        auto request = requestDoc.toJsonObject();
+        if(!request["errors"].isNull())
         {
-            transactionObj.insert(SUCCESS,QJsonValue(true));
-            transactionObj.insert(MESSAGE,QJsonValue(result));
-
-            QRegularExpressionMatch match = REGULAR_HASH.match(result);
-            if(match.hasMatch())
-            {
-                transactionObj.insert(HASH, QJsonValue(match.captured(1)));
-            }
+            QJsonArray errArr = request["errors"].toArray();
+            QJsonObject errObj = errArr[0].toObject()["error"].toObject();
+            errorMsg = errObj["message"].toString();
         }
         else
         {
-            transactionObj.insert(SUCCESS,QJsonValue(false));
+            QJsonArray result;
+            bool isSuccess = false;
+            QString hash;
+            if(request.contains("result"))
+            {
+                result = request["result"].toArray();
+
+            }
+            if(result.isEmpty())
+            {
+                errorMsg = "It is possible to change the output of the node. there is no result.";
+            }
+            else
+            {
+                QJsonObject firstValue = result[0].toObject();
+                for(const QString& itemKey: firstValue.keys())
+                {
+                    if(itemKey.contains("successfully"))
+                    {
+                        isSuccess = true;
+                        hash = firstValue.value(itemKey).toString();
+                    }
+                }
+            }
+
+            transactionObj.insert(SUCCESS,QJsonValue(isSuccess));
             transactionObj.insert(MESSAGE,QJsonValue(result));
+            if(isSuccess)
+            {
+                transactionObj.insert(HASH, QJsonValue(hash));
+            }
         }
     }
 
+    if(!errorMsg.isEmpty())
+    {
+        resultObject.insert(ERROR_KEY, errorMsg);
+    }
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, transactionObj);
     QJsonDocument resultDoc;

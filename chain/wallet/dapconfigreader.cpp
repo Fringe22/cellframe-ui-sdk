@@ -71,7 +71,16 @@ QString DapConfigReader::getConfigPath()
     }
     QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/etc").arg(l_username));
     QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/etc");
+    QDir dirNewNew("/Library/Application\ Support/CellframeNode/etc/");
 
+    if(dirNewNew.exists())
+    {
+        QFileInfo cfg(QString(dirNewNew.absolutePath() + "/cellframe-node.cfg"));
+        if(cfg.exists())
+            return dirNewNew.absolutePath();
+        else
+            return "";
+    }
     if(dirNew.exists())
     {
         QFileInfo cfg(QString(dirNew.absolutePath() + "/cellframe-node.cfg"));
