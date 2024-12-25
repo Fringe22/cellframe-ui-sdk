@@ -33,7 +33,7 @@ QVariant DapSrvStakeDelegateCommandStack::respondToClient(const QVariant &args)
         QJsonDocument resultDoc(QJsonObject{{ERROR_KEY, "There are not enough parameters"}});
         return resultDoc.toJson();
     }
-    return m_commandManager->respondToClient(args);
+    return m_commandManager->respondToClient(addFeeTicker(args, args.toStringList().value(1)));
 }
 
 DapSrvStakeDelegateCommandStack::~DapSrvStakeDelegateCommandStack()

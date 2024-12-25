@@ -26,7 +26,7 @@ DapXchangeOrderPurchaseStack::DapXchangeOrderPurchaseStack(const QString &asServ
 
 QVariant DapXchangeOrderPurchaseStack::respondToClient(const QVariant &args)
 {
-    return m_commandManager->respondToClient(args);
+    return m_commandManager->respondToClient(addFeeTicker(args, args.toStringList().value(1)));
 }
 
 DapXchangeOrderPurchaseStack::~DapXchangeOrderPurchaseStack()

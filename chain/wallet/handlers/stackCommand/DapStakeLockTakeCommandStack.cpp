@@ -85,7 +85,7 @@ QVariant DapStakeLockTakeCommandStack::respondToClient(const QVariant &args)
 
         if(error.isEmpty())
         {
-            return m_commandManager->respondToClient(params);
+            return m_commandManager->respondToClient(addFeeTicker(params, args.toStringList().value(0)));
         }
 
         QJsonObject result;
@@ -100,7 +100,7 @@ QVariant DapStakeLockTakeCommandStack::respondToClient(const QVariant &args)
 
         return resultDoc.toJson();
     }
-    return m_commandManager->respondToClient(args);
+    return m_commandManager->respondToClient(addFeeTicker(args, args.toStringList().value(0)));
 }
 
 DapStakeLockTakeCommandStack::~DapStakeLockTakeCommandStack()

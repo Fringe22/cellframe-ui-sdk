@@ -56,9 +56,9 @@ QVariant DapVoitingCreateCommandStack::respondToClient(const QVariant &args)
             params.append("fee");
             params.append(fee);
         }
-        return m_commandManager->respondToClient(params);
+        return m_commandManager->respondToClient(addFeeTicker(params, getParamsByKey("net", params)));
     }
-    return m_commandManager->respondToClient(args);
+    return m_commandManager->respondToClient(addFeeTicker(args, getParamsByKey("net", params)));
 }
 
 DapVoitingCreateCommandStack::~DapVoitingCreateCommandStack()

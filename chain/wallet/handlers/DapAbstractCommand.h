@@ -121,6 +121,7 @@ protected:
     QMap<QString,QString> getListWallets() const;
     QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;
     QString getParamsByKey(const QString& key, const  QStringList& params);
+    QStringList addFeeTicker(const QVariant &args, const QString& networkName);
 protected:
     /// Parent.
     QObject * m_parent {nullptr};

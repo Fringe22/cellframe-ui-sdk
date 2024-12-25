@@ -769,18 +769,59 @@ bool DapTransactionQueueController::isCurrentTransaction(const QString& networkN
 
 void DapTransactionQueueController::updateWalletsInfo()
 {
+    QJsonDocument resultDocument;
     QVector<Command::QueueInfoConteiner> result;
 
     if(m_queue.isEmpty())
     {
-        emit updateInfoForWallets(QVariant::fromValue(result));
+        emit updateInfoForWallets(resultDocument.toJson());
         return;
     }
+    QJsonObject resultObject;
 
     for(auto& network: m_queue.keys())
     {
+        QJsonObject networkObject;
         for(auto& wallet: m_queue[network].keys())
         {
+            //   tiker   coins
+            QMap<QString,QString> spendingList;
+            auto addCoin = [&spendingList](const QString& value, const QString& tiker, bool isIntiger = false)
+            {
+                QString currentValue = "0.0";
+                if(spendingList.contains(tiker))
+                {
+                    currentValue = spendingList.value(tiker);
+                }
+                Dap::Coin currentCoin = currentValue;
+                Dap::Coin valueCoin;
+                if(isIntiger)
+                {
+                    valueCoin = dap_uint256_scan_uninteger(value.toStdString().data());
+                }
+                else
+                {
+                    valueCoin = value;
+                }
+                currentCoin = currentCoin + valueCoin;
+                spendingList[tiker] = currentCoin.toCoinsString();
+            };
+            auto getParamsByKey = [](const QString& key, const  QStringList& params) -> QString
+            {
+                if(!params.contains(key))
+                {
+                    return QString();
+                }
+                int index = params.indexOf(key);
+                int size = params.size();
+                if(index + 1 >=  size)
+                {
+                    qWarning() << "[DapAbstractCommand] There are not enough parameters";
+                    return QString();
+                }
+                return params[index + 1];
+            };
+
             for(auto& item: m_queue[network][wallet])
             {
                 if(!item.hash.isEmpty())
@@ -797,23 +838,54 @@ void DapTransactionQueueController::updateWalletsInfo()
                 Q_ASSERT_X(m_dataParamsPool.contains(item.nameCommand), "DapTransactionQueueController", "[updateWalletsInfo] There is no definition of parameters.");
 
                 auto& paramsCallback = m_dataParamsPool[item.nameCommand];
-                QString valueTransaction = paramsCallback.valueCallback(params);
-                if(DapExpConvert::isExp(valueTransaction))
-                {
-                    valueTransaction = DapExpConvert::expToFixed(valueTransaction);
-                }
-                value.value = valueTransaction;
-                value.ticker = paramsCallback.tokenCallback(params);
-                value.fee = paramsCallback.feeCallback(params);
 
-                value.networkName = network;
-                value.walletName = wallet;
-                result.append(std::move(value));
+                {
+                    QString valueTransaction = paramsCallback.valueCallback(params);
+                    if(DapExpConvert::isExp(valueTransaction))
+                    {
+                        valueTransaction = DapExpConvert::expToFixed(valueTransaction);
+                    }
+                    QString tiker = paramsCallback.tokenCallback(params);
+                    addCoin(valueTransaction, tiker, true);
+                }
+                {
+                    if(params.contains("feeTicker"))
+                    {
+                        QString tiker = getParamsByKey("feeTicker", params);
+                        QString fee = paramsCallback.feeCallback(params);
+                        if(!tiker.isEmpty())
+                        {
+                            addCoin(fee, tiker, true);
+
+                            if(params.contains("netCoins"))
+                            {
+                                QString netFee = getParamsByKey("netCoins", params);
+                                if(!tiker.isEmpty())
+                                {
+                                    addCoin(netFee, tiker);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if(!spendingList.isEmpty())
+            {
+                QJsonObject walletObject;
+                for(const auto& tiker: spendingList.keys())
+                {
+                    walletObject.insert(tiker, spendingList.value(tiker));
+                }
+                networkObject.insert(wallet, walletObject);
             }
         }
+        if(!networkObject.isEmpty())
+        {
+            resultObject.insert(network, networkObject);
+        }
     }
-
-    emit updateInfoForWallets(QVariant::fromValue(result));
+    resultDocument.setObject(resultObject);
+    emit updateInfoForWallets(resultDocument.toJson());
 }
 
 void DapTransactionQueueController::setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks)
