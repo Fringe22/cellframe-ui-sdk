@@ -150,8 +150,8 @@ void DapConfigToolController::setConfigParam(const QString& configName, const QS
 {
     QString command = QString("-e config %1 %2 %3 ensure %4").arg(configName).arg(block).arg(param).arg(value);
     QString result = sendRequest(command);
-    qDebug() << "[DapConfigToolController] [setConfigParam] command: " << command;
-    qDebug() << "[DapConfigToolController] [setConfigParam] result: " << result;
+//    qDebug() << "[DapConfigToolController] [setConfigParam] command: " << command;
+//    qDebug() << "[DapConfigToolController] [setConfigParam] result: " << result;
 }
 
 QString DapConfigToolController::getConfigParam(const QString &configName, const QString &block, const QString &param)
@@ -162,8 +162,8 @@ QString DapConfigToolController::getConfigParam(const QString &configName, const
     result = result.split(param).last();
     result.remove("=").remove(" ").remove("\n").remove("\t").remove("\r");
 
-    qDebug() << "[DapConfigToolController] [getConfigParam] command: " << command;
-    qDebug() << "[DapConfigToolController] [getConfigParam] result: " << result;
+//    qDebug() << "[DapConfigToolController] [getConfigParam] command: " << command;
+//    qDebug() << "[DapConfigToolController] [getConfigParam] result: " << result;
     return result;
 }
 
@@ -177,7 +177,7 @@ QStringList DapConfigToolController::parseArrayConfigParam(QString str)
     };
 
     if (!isValidInput(str)) {
-        qDebug() << "Error: Unknown input text format. " << str;
+//        qDebug() << "Error: Unknown input text format. " << str;
         return QStringList()<<str;
     }
 

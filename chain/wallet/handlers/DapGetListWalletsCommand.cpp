@@ -22,7 +22,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
     auto resources = getListWallets();
 
-    for(auto key: resources.keys())
+    for(const auto &key: resources.keys())
     {
         QJsonObject walletObj;
         walletObj.insert("name", key);
