@@ -33,12 +33,6 @@ public slots:
     /// @return Service reply.
     void replyFromService() override;
 
-    void queueDataUpdate(const QVariant& data);
-private:
-    bool getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
-                             QString& availableDatoshi, QString& availableCoins);
-private:
-    QVector<Command::QueueInfoConteiner> m_queueData;
 };
 
 #endif // DAPGETWALLETINFOCOMMAND_H

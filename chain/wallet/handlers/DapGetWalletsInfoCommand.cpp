@@ -66,14 +66,6 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                     tokenObj.insert("datoshi", token.datoshi);
                     tokenObj.insert("availableCoins", "");
                     tokenObj.insert("availableDatoshi", "");
-                    QString availableDatoshi, availableCoins;
-
-                    if(getAvailableBalance(walletName, token.datoshi, net,
-                                            token.token, availableDatoshi, availableCoins))
-                    {
-                        tokenObj.insert("availableCoins", availableCoins);
-                        tokenObj.insert("availableDatoshi", availableDatoshi);
-                    }
 
                     tokenArray.append(tokenObj);
                 }
@@ -126,49 +118,4 @@ void DapGetWalletsInfoCommand::replyFromService()
         QString resultStr = replyObj[RESULT_KEY].toVariant().toString();
         emit serviceResponded(QVariant(resultStr));
     }
-}
-
-void DapGetWalletsInfoCommand::queueDataUpdate(const QVariant &data)
-{
-    m_queueData = data.value<QVector<Command::QueueInfoConteiner>>();
-    QVariant result = respondToClient(QStringList() << "true");
-    emit queuedUpdated(result);
-}
-
-bool DapGetWalletsInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
-                                                   QString& availableDatoshi, QString& availableCoins)
-{
-    auto feeInfo = getFee()[networkName];
-    Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
-
-    bool isHasDatoshi = false;
-
-    for(const auto& item: m_queueData)
-    {
-        if(item.walletName == walletName && item.networkName == networkName && ticker == feeInfo.valTicker)
-        {
-            Dap::Coin value = dap_uint256_scan_uninteger(item.fee.toStdString().data());
-            res = res - value;
-            isHasDatoshi = true;
-        }
-        if(item.walletName == walletName && item.networkName == networkName && ticker == feeInfo.netTicker)
-        {
-            Dap::Coin value = feeInfo.netCoins;
-            res = res - value;
-            isHasDatoshi = true;
-        }
-        if(walletName == item.walletName && networkName == item.networkName && ticker == item.ticker)
-        {
-            Dap::Coin value = dap_uint256_scan_uninteger(item.value.toStdString().data());
-            res = res - value;
-            isHasDatoshi = true;
-        }
-    }
-    if(!isHasDatoshi)
-    {
-        return false;
-    }
-    availableDatoshi = res.toDatoshiString();
-    availableCoins = res.toCoinsString();
-    return true;
 }

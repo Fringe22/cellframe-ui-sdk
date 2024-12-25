@@ -235,3 +235,25 @@ const QString& DapAbstractCommand::getVersion() const
     }
     return QString();
 }
+
+QStringList DapAbstractCommand::addFeeTicker(const QVariant &args, const QString &networkName)
+{
+    QStringList arguments = args.toStringList();
+    if(!arguments.contains("feeTicker"))
+    {
+        auto docFee = getFee()[networkName];
+        QString ticker = docFee.valTicker;
+        if(!ticker.isEmpty())
+        {
+            arguments.append("feeTicker");
+            arguments.append(ticker);
+        }
+        QString netCoins = docFee.netCoins;
+        if(!netCoins.isEmpty() && netCoins != "0.0" && netCoins != "0")
+        {
+            arguments.append("netCoins");
+            arguments.append(netCoins);
+        }
+    }
+    return arguments;
+}

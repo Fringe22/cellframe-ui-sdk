@@ -127,6 +127,7 @@ HEADERS += \
     $$PWD/handlers/DapStakeLockTakeCommand.h \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.h \
     $$PWD/handlers/DapCheckTransactionsQueueCommand.h \
+    $$PWD/handlers/DapQueueWalletInfoCommand.h \
     $$PWD/autocomplete/TreeDictionaryBase.h \
     $$PWD/models/DapBalanceModel.h \
     $$PWD/models/DapNetworksModel.h \
@@ -258,6 +259,7 @@ SOURCES += \
     $$PWD/handlers/DapCreateJsonTransactionCommand.cpp \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.cpp \
     $$PWD/handlers/DapCheckTransactionsQueueCommand.cpp \
+    $$PWD/handlers/DapQueueWalletInfoCommand.cpp \
     $$PWD/autocomplete/TreeDictionaryBase.cpp \
     $$PWD/models/DapBalanceModel.cpp \
     $$PWD/models/DapNetworksModel.cpp \

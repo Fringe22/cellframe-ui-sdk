@@ -26,7 +26,7 @@ DapXchangeOrderRemoveStack::DapXchangeOrderRemoveStack(const QString &asServicen
 
 QVariant DapXchangeOrderRemoveStack::respondToClient(const QVariant &args)
 {
-    return m_commandManager->respondToClient(args);
+    return m_commandManager->respondToClient(addFeeTicker(args, args.toStringList().value(0)));
 }
 
 DapXchangeOrderRemoveStack::~DapXchangeOrderRemoveStack()

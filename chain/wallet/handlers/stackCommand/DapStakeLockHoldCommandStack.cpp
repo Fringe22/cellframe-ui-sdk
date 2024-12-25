@@ -35,9 +35,9 @@ QVariant DapStakeLockHoldCommandStack::respondToClient(const QVariant &args)
             fee = docFee.validatorFeeList["median"].datoshi;
 
         params.insert(6, fee);
-        return m_commandManager->respondToClient(params);
+        return m_commandManager->respondToClient(addFeeTicker(params, args.toStringList().value(0)));
     }
-    return m_commandManager->respondToClient(args);
+    return m_commandManager->respondToClient(addFeeTicker(args, args.toStringList().value(0)));
 }
 
 DapStakeLockHoldCommandStack::~DapStakeLockHoldCommandStack()
