@@ -1480,7 +1480,10 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
 
 void DapCommandList::updateConfigParams()
 {
-    qDebug() << "[updateConfigParams] An attempt to get data from the config.";
+    if(PROG_TYPE != "GUI")
+    {
+        qDebug() << "[updateConfigParams] An attempt to get data from the config.";
+    }
 
     QString nodePath, listenPathCfg, listenAddrCfg;
 
@@ -1499,9 +1502,11 @@ void DapCommandList::updateConfigParams()
         m_socketPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
         m_socketPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
 
-        qDebug()<<"[DapCommandList::updateConfigParams] Connect params: path = " << m_socketPath << " port = " << m_socketPort;
+        if(PROG_TYPE != "GUI")
+        {
+            qDebug()<<"[DapCommandList::updateConfigParams] Connect params: path = " << m_socketPath << " port = " << m_socketPort;
+        }
     }
-
 }
 
 bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)
