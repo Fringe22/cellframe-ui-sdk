@@ -17,7 +17,7 @@ public:
     ~DapRegularRequestsController();
 
     void start();
-    const QMap<QString,QString>& getListWallets() const {return m_listWallets;}
+    const QMap<QString,QString>& getListWallets(bool isUpdate = false);
     const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
     const QStringList& getNetworkList() const {return m_networkList;}
     const QString& getVersion();

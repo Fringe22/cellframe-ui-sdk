@@ -17,10 +17,11 @@ DapGetListWalletsCommand::DapGetListWalletsCommand(const QString &asServicename,
 QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
+    bool isUpdate = args.toString() == "update";
 
     QJsonDocument walletsDoc;
     QJsonArray walletsArray;
-    auto resources = getListWallets();
+    auto resources = getListWallets(isUpdate);
 
     for(const auto &key: resources.keys())
     {

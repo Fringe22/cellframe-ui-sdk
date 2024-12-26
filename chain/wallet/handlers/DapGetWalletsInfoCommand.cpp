@@ -56,7 +56,7 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
                 QJsonArray tokenArray;
 
-                for(const auto& token: result.tokenList)
+                for(const auto& token: qAsConst(result.tokenList))
                 {
                     QJsonObject tokenObj;
 

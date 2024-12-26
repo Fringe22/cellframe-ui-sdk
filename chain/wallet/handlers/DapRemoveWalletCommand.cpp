@@ -90,7 +90,7 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
     // find backups
     QRegularExpression regex;
     regex.setPattern(QString("^%1_\\d*\\.backup$").arg(walletName));
-    for(auto fileName: files) {
+    for(const auto &fileName: files) {
         QRegularExpressionMatch match = regex.match(fileName);
         if(match.hasMatch()) {
             filesForRemove.append(QString("%1%2").arg(WALLETS_PATH).arg(fileName));
@@ -99,7 +99,7 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
 
     // remove all wallets
     int success = 0;
-    for(auto filePath: filesForRemove) {
+    for(const auto &filePath: filesForRemove) {
         QFile file(filePath);
         if(file.remove()) {
             ++success;

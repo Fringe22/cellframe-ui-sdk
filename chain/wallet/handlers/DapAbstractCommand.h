@@ -118,7 +118,7 @@ protected:
 
     const QString& getVersion() const;
     const QStringList& getListNetworks() const;
-    QMap<QString,QString> getListWallets() const;
+    QMap<QString,QString> getListWallets(bool isUpdate = false) const;
     QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;
     QString getParamsByKey(const QString& key, const  QStringList& params);
     QStringList addFeeTicker(const QVariant &args, const QString& networkName);

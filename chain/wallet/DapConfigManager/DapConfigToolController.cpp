@@ -177,10 +177,10 @@ QStringList DapConfigToolController::parseArrayConfigParam(QString str)
     };
 
     if (!isValidInput(str)) {
-        if(PROG_TYPE != "GUI")
-        {
-            qDebug() << "Error: Unknown input text format. " << str;
-        }
+//        if(PROG_TYPE != "GUI")
+//        {
+//            qDebug() << "Error: Unknown input text format. " << str;
+//        }
         return QStringList()<<str;
     }
 

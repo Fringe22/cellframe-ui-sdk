@@ -212,11 +212,11 @@ void DapAbstractCommand::setRegularController(DapRegularRequestsController* cont
     initRegularRequestController();
 }
 
-QMap<QString, QString> DapAbstractCommand::getListWallets() const
+QMap<QString, QString> DapAbstractCommand::getListWallets(bool isUpdate) const
 {
     if(m_regularController)
     {
-        return m_regularController->getListWallets();
+        return m_regularController->getListWallets(isUpdate);
     }
     return QMap<QString, QString>();
 }

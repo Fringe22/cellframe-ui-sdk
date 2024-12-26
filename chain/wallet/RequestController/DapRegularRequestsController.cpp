@@ -38,6 +38,16 @@ void DapRegularRequestsController::start()
     updateListWallets();
 }
 
+const QMap<QString, QString> &DapRegularRequestsController::getListWallets(bool isUpdate)
+{
+    if(isUpdate)
+    {
+        updateListWallets();
+    }
+
+    return m_listWallets;
+}
+
 void DapRegularRequestsController::updateListNetworks()
 {
     QStringList listNetworks;
