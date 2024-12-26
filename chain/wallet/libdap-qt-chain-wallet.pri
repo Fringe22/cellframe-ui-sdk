@@ -49,6 +49,7 @@ HEADERS += \
     $$PWD/handlers/DapVoitingVoteCommand.h \
     $$PWD/handlers/DapVoitingListCommand.h \
     $$PWD/handlers/DapVoitingDumpCommand.h \
+    $$PWD/handlers/ParseCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.h \

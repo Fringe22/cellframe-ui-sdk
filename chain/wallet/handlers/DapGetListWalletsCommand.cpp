@@ -1,34 +1,34 @@
 #include "DapGetListWalletsCommand.h"
+#include "ParseCommand.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetListWalletsCommand::DapGetListWalletsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-
-    QJsonDocument walletsDoc;
-    QJsonArray walletsArray;
-    auto resources = getListWallets();
-
-    for(const auto &key: resources.keys())
+    QStringList argsList = args.toStringList();
+    QMap<QString, QString> walletMap;
+    if(argsList.contains("saveData"))
     {
-        QJsonObject walletObj;
-        walletObj.insert("name", key);
-        walletObj.insert("status", resources[key]);
-        walletsArray.append(walletObj);
+        walletMap = getListWallets();
     }
+    else
+    {
+        qDebug() << "[DapGetListWalletsCommand][respondToClient] new wallet list";
+        auto respondVar = cmdList->getRequestListWallets();
+        auto respond = cmdList->getJsonResult(respondVar,"[DapGetListWalletsCommand][respondToClient] wallet list");
+        QString errorMsg = cmdList->getError(respond.error);
+        if(!errorMsg.isEmpty())
+        {
+            qWarning() << "[DapGetListWalletsCommand][respondToClient] Get wallet list. Error:" << errorMsg;
+        }
+        walletMap = ParseCommand::parseWalletList(respond.result[0].toArray());
+    }
+    QJsonDocument walletsDoc;
+    QJsonArray walletsArray = getJson(walletMap);
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, walletsArray);
@@ -37,15 +37,38 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     return walletsDoc.toJson();
 }
 
-void DapGetListWalletsCommand::replyFromService()
+QJsonArray DapGetListWalletsCommand::getJson(const QMap<QString,QString>& list)
 {
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+    QJsonArray result;
 
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
+    for(const auto &key: list.keys())
+    {
+        QJsonObject walletObj;
+        walletObj.insert("name", key);
+        walletObj.insert("status", list[key]);
+        result.append(walletObj);
+    }
+    return result;
+}
 
-    QJsonDocument resultDoc(resultArr);
-    emit serviceResponded(resultDoc.toJson());
+void DapGetListWalletsCommand::notifedFromService(const QVariant &rcvData)
+{
+    emit clientNotifed(rcvData);
+}
+
+void DapGetListWalletsCommand::notifyToClient(const QVariant &rcvData)
+{
+    const QMap<QString,QString>& list = rcvData.value<QMap<QString, QString>>();
+    QJsonDocument walletsDoc;
+    QJsonArray walletsArray = getJson(list);
+
+    QJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, walletsArray);
+    walletsDoc.setObject(resultObject);
+    DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
+
+    Q_ASSERT(server);
+
+    DapRpcMessage request = DapRpcMessage::createNotification(QString("%1.%2").arg(this->getName()).arg("notifedFromService"), walletsDoc.toJson());
+    server->notifyConnectedClients(request);
 }

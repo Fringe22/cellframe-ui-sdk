@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include "handlers/ParseCommand.h"
 
 DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     : QObject(parent)
@@ -71,8 +72,6 @@ void DapRegularRequestsController::updateListNetworks()
 
 void DapRegularRequestsController::updateListWallets()
 {
-    QMap<QString, QString> listWallets;
-
     // Request
     auto respondVar = m_cmdList->getRequestListWallets();
 
@@ -88,53 +87,9 @@ void DapRegularRequestsController::updateListWallets()
         qWarning() << "Get wallet list. Error:" << errorMsg;
         return;
     }
-
-    auto wallets = respond.result[0].toArray();
-    for(const auto& item: qAsConst(wallets))
-    {
-        auto walletObject = item.toObject();
-
-        if(!walletObject.contains("Wallet"))
-        {
-            continue;
-        }
-        QString tmpName = walletObject["Wallet"].toString();
-        auto tmpList = tmpName.split(".");
-        if(tmpList.size() != 2)
-        {
-            continue;
-        }
-        if(tmpList[1] != "dwallet")
-        {
-            continue;
-        }
-        QString walletName = tmpList[0];
-        if(!walletObject.contains("status"))
-        {
-            qWarning() << "The result is not a list.";
-            continue;
-        }
-        QString status = walletObject["status"].toString();
-        if(status == "protected-inactive")
-        {
-            status = "non-Active";
-        }
-        else if(status == "protected-active")
-        {
-            status = "Active";
-        }
-        else if(status == "unprotected")
-        {
-            status = "";
-        }
-        else
-        {
-            continue;
-        }
-        listWallets.insert(walletName, status);
-    }
-
+    QMap<QString, QString> listWallets = ParseCommand::parseWalletList(respond.result[0].toArray());
     m_listWallets = listWallets;
+    emit walletListChanged(m_listWallets);
 }
 
 void DapRegularRequestsController::updateVersion()

@@ -25,6 +25,7 @@ public:
 signals:
     void versionNodeUpadeted();
     void needReinit();
+    void walletListChanged(const QMap<QString,QString>& list);
 public slots:
     void notifyWatcherRespond(QVariant nodeStatus);
 private slots:
