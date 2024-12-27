@@ -309,6 +309,19 @@ QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
     return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
+QVariant DapCommandList::srvStakeInvalidate(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("srv_stake invalidate -net %1 -tx %2 -w %3 -fee %4")
+                       .arg(params[0]) // network
+                       .arg(params[1]) // hash
+                       .arg(params[2]) // wallet_name
+                       .arg(params[3]); // fee
+
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+}
+
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
 {
     QStringList params = args.toStringList();
@@ -764,6 +777,18 @@ QVariant DapCommandList::addNodeCommand(const QVariant &args)
     {
         command += QString(" -port %1").arg(params[1]);// port
     }
+
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+}
+
+QVariant DapCommandList::delNode(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("node del -net %1")
+                       .arg(params[0]) // net
+                       .arg(params[1]) // addr node
+                       ;
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
