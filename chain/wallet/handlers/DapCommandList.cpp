@@ -1496,8 +1496,13 @@ void DapCommandList::updateConfigParams()
     if(!listenAddrCfg.isEmpty() || listenAddrCfg.contains(":"))
 #endif
     {
+<<<<<<< Updated upstream
         m_socketPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
         m_socketPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
+=======
+        QString newPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
+        uint16_t newPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
+>>>>>>> Stashed changes
 
         qDebug()<<"[DapCommandList::updateConfigParams] Connect params: path = " << m_socketPath << " port = " << m_socketPort;
     }
