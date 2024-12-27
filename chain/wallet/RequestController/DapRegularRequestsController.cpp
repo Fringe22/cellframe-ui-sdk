@@ -289,30 +289,34 @@ const QString &DapRegularRequestsController::getVersion()
 
 void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
 {
-    QVariantMap map = nodeStatus.toMap();
-    for(auto it=map.begin(); it!=map.end(); it++)
-    {
-        if(it.key()=="connect_state")
-        {
-            auto state = it.value().toString();
-            if(state == notifyStatusConnect)
-                continue;
+    QString status;
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(nodeStatus.toByteArray());
 
-            notifyStatusConnect = state;
-
-            if(notifyStatusConnect == QAbstractSocket::SocketState::ConnectedState)
-            {
-                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
-                updateListNetworks();
-                updateVersion();
-
-            }
-            else
-            {
-                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
-                m_networkList.clear();
-                m_version.clear();
+    if (jsonDoc.isArray()) {
+        QJsonArray jsonArray = jsonDoc.array();
+        if (!jsonArray.isEmpty()) {
+            QJsonValue jsonValue = jsonArray.first();
+            if (jsonValue.isString()) {
+                status = jsonValue.toString();
             }
         }
+    }
+
+    if(status == notifyStatusConnect)
+        return;
+
+    notifyStatusConnect = status;
+
+    if(notifyStatusConnect == QAbstractSocket::SocketState::ConnectedState)
+    {
+        qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
+        updateListNetworks();
+        updateVersion();
+    }
+    else
+    {
+        qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
+        m_networkList.clear();
+        m_version.clear();
     }
 }
