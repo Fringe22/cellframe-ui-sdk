@@ -162,8 +162,8 @@ QString DapConfigToolController::getConfigParam(const QString &configName, const
     result = result.split(param).last();
     result.remove("=").remove(" ").remove("\n").remove("\t").remove("\r");
 
-    qDebug() << "[DapConfigToolController] [getConfigParam] command: " << command;
-    qDebug() << "[DapConfigToolController] [getConfigParam] result: " << result;
+//    qDebug() << "[DapConfigToolController] [getConfigParam] command: " << command;
+//    qDebug() << "[DapConfigToolController] [getConfigParam] result: " << result;
     return result;
 }
 
@@ -177,7 +177,7 @@ QStringList DapConfigToolController::parseArrayConfigParam(QString str)
     };
 
     if (!isValidInput(str)) {
-        qDebug() << "Error: Unknown input text format. " << str;
+//        qDebug() << "Error: Unknown input text format. " << str;
         return QStringList()<<str;
     }
 

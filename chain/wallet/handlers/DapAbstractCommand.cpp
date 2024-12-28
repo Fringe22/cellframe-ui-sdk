@@ -13,7 +13,9 @@ DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *pa
     m_sCliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
     m_sToolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
 
-    qDebug()<<"INIT: CMD LIST" << "CLI PATH = " << *m_sCliPath << "TOOL PATH = " << *m_sToolPath;
+    if(PROG_TYPE != "GUI")
+        qDebug()<<"INIT: " << asServiceName << ". CLI PATH = " << *m_sCliPath << "TOOL PATH = " << *m_sToolPath;
+
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 
@@ -133,6 +135,13 @@ QVariant DapAbstractCommand::respondToClient(const QVariant &args)
     }
 
     //Q_UNUSED(args)
+//    if(listArgs.count() >= 3)
+    if(this->getName() == "DapAddWalletCommand")
+    {
+        if(listArgs.count() > 3)
+            listArgs[3] = "****"; //hide pass in logs
+    }
+
     qDebug() << "[" << this->getName() << "] [respondToClient] " << listArgs;
     return QVariant();
 }

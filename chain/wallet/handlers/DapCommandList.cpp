@@ -309,6 +309,19 @@ QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
     return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
+QVariant DapCommandList::srvStakeInvalidate(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("srv_stake invalidate -net %1 -tx %2 -w %3 -fee %4")
+                       .arg(params[0]) // network
+                       .arg(params[1]) // hash
+                       .arg(params[2]) // wallet_name
+                       .arg(params[3]); // fee
+
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+}
+
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
 {
     QStringList params = args.toStringList();
@@ -764,6 +777,18 @@ QVariant DapCommandList::addNodeCommand(const QVariant &args)
     {
         command += QString(" -port %1").arg(params[1]);// port
     }
+
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+}
+
+QVariant DapCommandList::delNode(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("node del -net %1")
+                       .arg(params[0]) // net
+                       .arg(params[1]) // addr node
+                       ;
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command));
 }
@@ -1380,13 +1405,21 @@ bool DapCommandList::checkContentLenght(QString body)
 
 QVariant DapCommandList::requestToNodeCLI(QPair<QString*, QString> cmd)
 {
+    QStringList args = cmd.second.split(" ");
     QProcess process;
     process.setProgram(*cmd.first);
-    process.setArguments(cmd.second.split(" "));
+    process.setArguments(args);
     process.start();
     /// TODO: if you need a list of output commands, then uncomment.
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
-    qDebug()<< process.program() << "command:" << process.arguments();
+    if(args.contains("-password"))
+    {
+        int idx = args.indexOf("-password");
+        if(args.count() >= idx+1)
+            args[idx+1] = "****";
+    }
+
+    qDebug()<< process.program() << "command:" << args;
 
     int attempt_count = 5;
 
@@ -1403,7 +1436,7 @@ QVariant DapCommandList::requestToNodeCLI(QPair<QString*, QString> cmd)
         attempt_count--;
     }
 
-    qWarning() << QString("Timeout request: %1. Error string: %2. Error number: %3.").arg(cmd.second).arg(process.errorString()).arg(process.error());
+    qWarning() << "Timeout request: " << args << QString("Error string: %2. Error number: %3.").arg(process.errorString()).arg(process.error());
     return QString();
 }
 
@@ -1480,7 +1513,7 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
 
 void DapCommandList::updateConfigParams()
 {
-    qDebug() << "[updateConfigParams] An attempt to get data from the config.";
+//    qDebug() << "[updateConfigParams] An attempt to get data from the config.";
 
     QString nodePath, listenPathCfg, listenAddrCfg;
 
@@ -1496,12 +1529,19 @@ void DapCommandList::updateConfigParams()
     if(!listenAddrCfg.isEmpty() || listenAddrCfg.contains(":"))
 #endif
     {
-        m_socketPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
-        m_socketPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
+        QString newPath = nodePath + DapConfigToolController::getInstance().parseArrayConfigParam(listenPathCfg).first();
+        uint16_t newPort = (listenAddrCfg.isEmpty() || !listenAddrCfg.contains(":")) ? 0 : listenAddrCfg.split(":").last().toUInt();
 
-        qDebug()<<"[DapCommandList::updateConfigParams] Connect params: path = " << m_socketPath << " port = " << m_socketPort;
+        if(newPath != m_socketPath || newPort != m_socketPort)
+        {
+            qDebug()<<"[DapCommandList::updateConfigParams]  Update JSON RPC connect params";
+            qDebug()<<"Old path = " << m_socketPath << " Old port = " << m_socketPort;
+            qDebug()<<"New path = " << newPath      << " New port = " << newPort;
+
+            m_socketPath = newPath;
+            m_socketPort = newPort;
+        }
     }
-
 }
 
 bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)
