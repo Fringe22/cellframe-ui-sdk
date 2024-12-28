@@ -1436,7 +1436,7 @@ QVariant DapCommandList::requestToNodeCLI(QPair<QString*, QString> cmd)
         attempt_count--;
     }
 
-    qWarning() << QString("Timeout request: %1. Error string: %2. Error number: %3.").arg(cmd.second).arg(process.errorString()).arg(process.error());
+    qWarning() << QString("Timeout request: %1. Error string: %2. Error number: %3.").arg(args).arg(process.errorString()).arg(process.error());
     return QString();
 }
 
