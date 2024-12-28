@@ -1405,13 +1405,21 @@ bool DapCommandList::checkContentLenght(QString body)
 
 QVariant DapCommandList::requestToNodeCLI(QPair<QString*, QString> cmd)
 {
+    QStringList args = cmd.second.split(" ");
     QProcess process;
     process.setProgram(*cmd.first);
-    process.setArguments(cmd.second.split(" "));
+    process.setArguments(args);
     process.start();
     /// TODO: if you need a list of output commands, then uncomment.
     /// In the usual case, it is better to avoid this because it causes logging redundancy.
-    qDebug()<< process.program() << "command:" << process.arguments();
+    if(args.contains("-password"))
+    {
+        int idx = args.indexOf("-password");
+        if(args.count() >= idx+1)
+            args[idx+1] = "****";
+    }
+
+    qDebug()<< process.program() << "command:" << args;
 
     int attempt_count = 5;
 
