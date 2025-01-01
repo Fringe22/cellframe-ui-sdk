@@ -28,15 +28,7 @@ class DapAbstractCommand : public DapCommand
 
 public:
     void setRegularController(DapRegularRequestsController *controller);
-protected:
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
-    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    /// @param asCliPath The path to cli nodes.
-    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
 
-    void addWeb3Result(QJsonObject& result, const QVariant& args);
 signals:
     /// The signal is emitted in case of successful notification of the client by the service.
     /// @param aNotify Notification.
@@ -112,6 +104,18 @@ public slots:
 
     QString requestToNode(QString cmd);
 protected:
+    /// Overloaded constructor.
+    /// @param asServiceName Service name.
+    /// @param parent Parent.
+    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
+    /// @param asCliPath The path to cli nodes.
+    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
+
+    void addWeb3Result(QJsonObject& result, const QVariant& args);
+
+    virtual void initRegularRequestController() {};
+
+    const QString& getVersion() const;
     const QStringList& getListNetworks() const;
     QMap<QString,QString> getListWallets() const;
     QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;
@@ -119,7 +123,7 @@ protected:
 protected:
     /// Parent.
     QObject * m_parent {nullptr};
-    
+
     /// Common result key for json-rpc
     const QString RESULT_KEY = "result";
 

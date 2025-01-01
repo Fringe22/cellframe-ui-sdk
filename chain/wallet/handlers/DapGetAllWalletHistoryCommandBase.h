@@ -72,9 +72,10 @@ protected:
     struct HistoryData
     {
         HistoryData() = default;
-        HistoryData(const QString& status, const QString& value, const QString& token, const QString& direction, const QString& address);
-        QString status = "";
+        HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address);
+        QString status = ""; //tx_type
         QString value = "";
+        QString value_datoshi = "";
         QString token = "";
         QString direction = "";
         QString address = "";
@@ -103,34 +104,28 @@ protected:
 
     QMap<QString,QJsonArray> m_queueObject;
 
-    const QRegularExpression REGULAR_HISTORY_BEGIN = QRegularExpression(R"(status: (\S+))");
     const QRegularExpression REGULAR_WALLET_ADDRESS = QRegularExpression(R"([a-zA-Z0-9]{64})");
-    const QRegularExpression REGULAR_NETWORK = QRegularExpression(R"(Network: (\S+) \((\S+)\) (\S+) Addr: (\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_BEGIN = QRegularExpression(R"(hash: (\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_TYPE = QRegularExpression(R"(type: (\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_TIME = QRegularExpression(R"(time_stamp: (\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_FROM = QRegularExpression(R"(from: (\S+))");
-    const QRegularExpression REGULAR_MEMPOOL_LADGER_RC = QRegularExpression(R"(ledger_rc: (\S+))");
 
-    const QRegularExpression REGULAR_VALUE_MEMPOOL = QRegularExpression(R"(value: (\S+))");
-    const QRegularExpression REGULAR_COINS_MEMPOOL = QRegularExpression(R"(coins: (\S+))");
-    const QRegularExpression REGULAR_TOKEN_MEMPOOL = QRegularExpression(R"(token: (\S+))");
-    const QRegularExpression REGULAR_ADDR_MEMPOOL = QRegularExpression(R"(addr: (\S+))");
+    const QString VALUE_MEMPOOL = "value";
+    const QString COINS_MEMPOOL = "coins";
+    const QString TOKEN_MEMPOOL = "token";
+    const QString ADDR_MEMPOOL = "addr";
+    const QString MONEY_MEMPOOL = "money";
 
-    const QString VALUE_MEMPOOL = "value:";
-    const QString COINS_MEMPOOL = "coins:";
-    const QString TOKEN_MEMPOOL = "token:";
-    const QString ADDR_MEMPOOL = "addr:";
-    const QString MONEY_MEMPOOL = "money:";
-
-    const QString SECTION_TO_MEMPOOL = "to:";
-    const QString SECTION_CHANGE_MEMPOOL = "change:";
-    const QString SECTION_FEE_MEMPOOL = "fee:";
-    const QString SECTION_SRV_MEMPOOL = "srv_pay:";
-    const QString SECTION_SRV_XCHANGE_MEMPOOL = "srv_xchange:";
-    const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock:";
-    const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission:";
-    const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate:";
+    const QString LADGER_RC_MEMPOOL = "ledger_rc";
+    const QString FROM_MEMPOOL = "from";
+    const QString TIME_MEMPOOL = "time_stamp";
+    const QString CREATED_MEMPOOL = "created";
+    const QString TYPE_MEMPOOL = "type";
+    const QString HASH_MEMPOOL = "hash";
+    const QString SECTION_TO_MEMPOOL = "to";
+    const QString SECTION_CHANGE_MEMPOOL = "change";
+    const QString SECTION_FEE_MEMPOOL = "fee";
+    const QString SECTION_SRV_MEMPOOL = "srv_pay";
+    const QString SECTION_SRV_XCHANGE_MEMPOOL = "srv_xchange";
+    const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock";
+    const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission";
+    const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate";
 
     const QMap<QString, MemoolTypes> MATCHING_TYPE_MEMPOOL = {{SECTION_TO_MEMPOOL, MemoolTypes::SECTION_TO}
                                                              ,{SECTION_CHANGE_MEMPOOL, MemoolTypes::SECTION_CHANGE}
@@ -141,13 +136,9 @@ protected:
                                                              ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}
                                                              ,{SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE}};
 
-    const QString TOKEN = "token";
-    const QString TICKER = "ticker";
-    const QString SUBTYPE = "subtype";
-    const QString VALUE = "value";
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";
-    const QString REWARD_HISTORY = "reward";
+    const QString REWARD_HISTORY = "reward collecting";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QMap<QString, QString> TYPES_SERVICE_TRANSACTION = {{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_POS_DELEGATE", " Service stake pos delegate"}
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}

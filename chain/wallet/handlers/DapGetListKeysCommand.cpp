@@ -25,7 +25,7 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
     QJsonObject data;
 
     QRegularExpression regular(
-        R"(^Pkey hash: (.+)\n\tStake value: (.+)\n\tRelated weight: (.+)\n\tTx hash: (.+)\n\tNode addr: (.+))", QRegularExpression::MultilineOption);
+        R"(^Pkey hash: (.+)\n\tStake value: (.+)\n\tEffective value: (.+)\n\tRelated weight: (.+)\n\tTx hash: (.+)\n\tNode addr: (.+))", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
     if(matchItr.hasNext())
@@ -37,9 +37,10 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
 
             obj.insert("pKey hash", match.captured(1).simplified());
             obj.insert("stake value", match.captured(2).simplified());
-            obj.insert("related weight", match.captured(3).simplified());
-            obj.insert("tx hash", match.captured(4).simplified());
-            obj.insert("node addr", match.captured(5).simplified());
+            obj.insert("effective value", match.captured(3).simplified());
+            obj.insert("related weight", match.captured(4).simplified());
+            obj.insert("tx hash", match.captured(5).simplified());
+            obj.insert("node addr", match.captured(6).simplified());
 
             arr.append(obj);
         }

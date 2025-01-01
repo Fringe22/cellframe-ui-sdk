@@ -8,6 +8,7 @@
 #include <QBuffer>
 #include <QTextCodec>
 
+#include "DapWallet.h"
 #include "DapAbstractCommand.h"
 
 class DapGetOnceWalletInfoCommand : public DapAbstractCommand

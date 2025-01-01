@@ -6,10 +6,6 @@
 
 #include "DapAbstractCommand.h"
 
-#if defined (Q_OS_ANDROID)
-    #include "../../android/fs.h"
-#endif
-
 #ifdef Q_OS_WIN
 #include "registry.h"
 #endif
@@ -28,7 +24,11 @@ private:
 #elif defined (Q_OS_WIN)
     const QString cmdHistory = QString("%1/%2/data/cmd_history.txt").arg(regWGetUsrPath()).arg(DAP_BRAND);
 #elif defined (Q_OS_ANDROID)
-    const QString cmdHistory = QString("%1/data/cmd_history.txt").arg(dap_android::fs::getApplicationFilesStorageDir().absolutePath());
+    static QAndroidJniObject l_pathObj = QtAndroid::androidContext().callObjectMethod(
+        "getExternalFilesDir"
+        , "(Ljava/lang/String;)Ljava/io/File;"
+        , QAndroidJniObject::fromString(QString("")).object());
+    const QString cmdHistory = QString("%1/data/cmd_history.txt").arg(l_pathObj.toString());
 #else
     const QString cmdHistory = "/tmp/cmd_history.txt";
 #endif

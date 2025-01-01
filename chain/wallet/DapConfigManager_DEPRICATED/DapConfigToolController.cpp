@@ -14,7 +14,7 @@ DapConfigToolController::DapConfigToolController(QObject *parent)
     else
     {
         m_initTimer->start(1000);
-        connect(m_initTimer, &QTimer::timeout, [=] {
+        connect(m_initTimer, &QTimer::timeout, this, [this] {
             qDebug()<<"Reinit timer tick";
             if(initConfTool())
                 m_initTimer->stop();
@@ -179,14 +179,14 @@ QString DapConfigToolController::getConfigParam(const QString &configName, const
 QStringList DapConfigToolController::parseArrayConfigParam(QString str)
 {
 
-    auto isValidInput = [&](const QString& input) -> bool
+    auto isValidInput = [](const QString& input) -> bool
     {
         QRegularExpression regex(R"(^\[\s*([^,\[\]]+\s*(,\s*[^,\[\]]+\s*)*)?\]$)");
         return regex.match(input).hasMatch();
     };
 
     if (!isValidInput(str)) {
-        qDebug() << "Error: Unknown input text format .";
+        qDebug() << "Error: Unknown input text format. " << str;
         return QStringList()<<str;
     }
 
@@ -224,7 +224,6 @@ QJsonObject DapConfigToolController::serviceCommand(TypeServiceCommands type)
 
         emit statusProcessNodeChanged();
         emit statusServiceNodeChanged();
-        #endif
         break;
     }
     case EnableAutostart:

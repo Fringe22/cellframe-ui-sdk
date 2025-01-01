@@ -11,11 +11,10 @@
 #include <QRegularExpressionMatch>
 #include <QRegularExpressionMatchIterator>
 
-
-#if defined (Q_OS_ANDROID)
-    #include "../../android/fs.h"
+#ifdef Q_OS_ANDROID
+#include <QtAndroid>
+#include <QAndroidJniObject>
 #endif
-
 #ifdef Q_OS_WIN
 #include "registry.h"
 #endif
@@ -81,7 +80,11 @@ private: //const property
 #elif defined (Q_OS_WIN)
     const QString FILE_NAME = QString("%1/%2/data/HelpDictionary.bin").arg(regWGetUsrPath()).arg(DAP_BRAND);
 #elif defined (Q_OS_ANDROID)
-    const QString FILE_NAME = QString("%1/data/HelpDictionary.bin").arg(dap_android::fs::getApplicationFilesStorageDir().absolutePath());
+    static QAndroidJniObject l_pathObj = QtAndroid::androidContext().callObjectMethod(
+                "getExternalFilesDir"
+                , "(Ljava/lang/String;)Ljava/io/File;"
+                , QAndroidJniObject::fromString(QString("")).object());
+    const QString FILE_NAME = QString("%1/data/HelpDictionary.bin").arg(l_pathObj.toString());
 #else
     const QString FILE_NAME = "/tmp/HelpDictionary.bin";
 #endif

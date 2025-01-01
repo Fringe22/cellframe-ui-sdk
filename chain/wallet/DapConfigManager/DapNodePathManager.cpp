@@ -11,7 +11,7 @@ DapNodePathManager::DapNodePathManager( QObject *parent)
         emit checkedUrlSignal(isReady);
     });
 
-    
+
     init();
 }
 
@@ -21,7 +21,10 @@ DapNodePathManager &DapNodePathManager::getInstance()
     return instance;
 }
 
-bool DapNodePathManager::nodeInstalled(){return cellframe_node::getCellframeNodeInterface("local")->nodeInstalled();}
+bool DapNodePathManager::nodeInstalled()
+{
+    return cellframe_node::getCellframeNodeInterface("local")->nodeInstalled();
+}
 
 void DapNodePathManager::init()
 {
@@ -50,7 +53,7 @@ void DapNodePathManager::tryCheckUrl(const QString& url)
 
 void DapNodePathManager::checkNeedDownload()
 {
-    if(m_target == "GUI") 
+    if(m_target == "GUI")
     {
         if (!cellframe_node::getCellframeNodeInterface("local")->nodeInstalled())
         {
@@ -60,7 +63,7 @@ void DapNodePathManager::checkNeedDownload()
             emit signalIsNeedInstallNode(false, "");
         }
     }
-    
+
 }
 
 void DapNodePathManager::slotCheckUpdateNode(QString currentNodeVersion)

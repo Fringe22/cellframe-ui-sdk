@@ -25,9 +25,6 @@ class DapNodePathManager: public QObject
 
     explicit DapNodePathManager(QObject *parent = nullptr);
 
-    QString m_keyName = "NodePathInit";
-    QString m_target{""};
-
 public:
     static DapNodePathManager &getInstance();
 
@@ -41,14 +38,11 @@ public:
 
 
     DapNodeInstallManager *m_instMngr;
-    
+
 
     QString getNodeUrl(const QString& ver = "");
 
     void tryCheckUrl(const QString& url);
-private:
-
-
 signals:
     Q_INVOKABLE void signalIsNeedInstallNode(bool isNeed, QString url);
 

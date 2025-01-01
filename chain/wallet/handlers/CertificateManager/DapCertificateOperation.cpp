@@ -85,6 +85,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
 
     if (info.exists()){
         status = DapCertificateCommands::statusFAIL();
+        ///TODO: It should be replaced with an error code and the text should be transferred to qml.
         errorMessage = tr("Certificate is exists");
 
         return QJsonObject({
@@ -127,6 +128,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
                          });
     } else {
         status = DapCertificateCommands::statusFAIL();
+        ///TODO: It should be replaced with an error code and the text should be transferred to qml.
         errorMessage = tr("Certificate not created");
 
         return QJsonObject({
@@ -144,6 +146,7 @@ QJsonObject DapCertificateOperation::deleteCertificate(const QString& filePath, 
 
     if (!QFile::remove(filePath)) {
         status = DapCertificateCommands::statusFAIL();
+        ///TODO: It should be replaced with an error code and the text should be transferred to qml.
         errorMessage = tr("File not deleted.");
     }
 
@@ -171,6 +174,7 @@ QJsonObject DapCertificateOperation::pkeyShow(const QString& certName, QString &
     }
 
     status = DapCertificateCommands::statusFAIL();
+    ///TODO: It should be replaced with an error code and the text should be transferred to qml.
     errorMessage = tr("No such certificate was found");
 
     return QJsonObject({{"fileName", certName } });
@@ -245,6 +249,7 @@ QJsonObject DapCertificateOperation::dumpCertificate(const QString &certName, QS
     QJsonObject resultObject;
     if (processResult.isEmpty() || !processResult.contains("Certificate name") ) {
         status = DapCertificateCommands::statusFAIL();
+        ///TODO: It should be replaced with an error code and the text should be transferred to qml.
         errorMessage = tr("Certificate not find");
     }
     else
@@ -281,6 +286,7 @@ QJsonObject DapCertificateOperation::dumpCertificateFile(const QString &certName
 
     if (certFile == nullptr) {
         status = DapCertificateCommands::statusFAIL();
+        ///TODO: It should be replaced with an error code and the text should be transferred to qml.
         errorMessage = tr("Certificate does not exist");
         result.insert("name", certName);
 
@@ -366,7 +372,7 @@ bool DapCertificateOperation::existsCertificate(const QString &certName, const Q
 {
     qDebug() << "DapCertificateOperation::existsCertificate";
 
-    QString command = QString(" cert dump %1").arg(certName);
+    QString command = QString("cert dump %1").arg(certName);
     QString result = requestToNode(s_toolPath, command);
     qInfo() << "result:" << result.simplified();
     //qDebug() << "DapCertificateOperation::existsCertificate" << certName << s_toolPath << result;
@@ -383,6 +389,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 
     if (info.exists()) {
         status = DapCertificateCommands::statusFAIL();
+        ///TODO: It should be replaced with an error code and the text should be transferred to qml.
         errorMessage = tr("Certificate is exists");
         return QJsonObject({
                         { "fileName", newCertName + ".dcert" }
@@ -396,7 +403,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 
     qDebug() << "DapCertificateOperation::exportPublicCertificateToFile";
 
-    QString command(QString(" cert create_cert_pkey %1 %2").arg(certName).arg(newCertName));
+    QString command(QString("cert create_cert_pkey %1 %2").arg(certName).arg(newCertName));
     QString result = requestToNode(s_toolPath, command);
 
     qInfo() << "result:" << result.simplified();
@@ -411,6 +418,26 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
 }
 
 
+QJsonObject DapCertificateOperation::exportPublicCertificateToMempool(const QString &network, const QString &certName, QString &status
+                                                                      , QString &errorMessage, const QString& s_cliPath)
+{
+    QString command(QString("mempool_add_ca -net %1 -ca_name %2").arg(network).arg(certName));   // newCertName
+
+    QString result = requestToNode(s_cliPath, command);//WARNING тут тоже ответ пустой
+
+    if (result.isEmpty()) {
+
+    } else {
+
+    }
+
+    //qDebug() << args << "\nexportPublicCertificateToMempool" << certName << network << ", result:" << result;
+
+    return QJsonObject({
+                    { "certName", certName }
+                  , { "network", network }
+              });
+}
 
 
 DapCertificateType::AccessKeyType DapCertificateOperation::getAccessKeyType(const QString &certFilePath)

@@ -11,7 +11,7 @@ HelpDictionaryServiceController::HelpDictionaryServiceController(QObject *parent
     : QObject{parent}
     , m_treeDictionary(new TreeDictionaryBase())
 {
-
+    onInit();
 }
 
 HelpDictionaryServiceController::~HelpDictionaryServiceController()
@@ -552,7 +552,9 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
         else if(isTriangeClose && fig.empty())
         {
             tmpStr +=str[i];
-            triangl.pop();
+            if(triangl.length())
+                triangl.pop();
+
             if(triangl.empty())
             {
                 addStrToList();

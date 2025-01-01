@@ -10,7 +10,6 @@
 DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     : QObject(parent)
     , m_cmdList(new DapCommandList())
-    , m_timerUpdateListNetworks(new QTimer())
     , m_timerUpdateListWallets(new QTimer())
     , m_timerUpdateFee(new QTimer())
 {
@@ -19,18 +18,15 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
 DapRegularRequestsController::~DapRegularRequestsController()
 {
     delete m_timerUpdateListWallets;
-    delete m_timerUpdateListNetworks;
     delete m_timerUpdateFee;
     delete m_cmdList;
 }
 
 void DapRegularRequestsController::start()
 {
-    m_timerUpdateListNetworks->start(TIMER_COUNT);
-    m_timerUpdateListWallets->start(TIMER_COUNT);
+    m_timerUpdateListWallets->start(WALLETLIST_COUNT);
     m_timerUpdateFee->start(FEE_TIMER);
 
-    connect(m_timerUpdateListNetworks, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
     connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
     connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
     updateListNetworks();
@@ -43,9 +39,6 @@ void DapRegularRequestsController::updateListNetworks()
 
     // Request
     auto respondVar = m_cmdList->getListNetworks();
-
-    // Compare with last respond
-    if(compareWithLastRespond(respondVar, m_lastRespondNetworks)) return;
 
     // Parsing
     auto respond = m_cmdList->getJsonResult(respondVar,"net list");
@@ -66,8 +59,6 @@ void DapRegularRequestsController::updateListNetworks()
     m_networkList = listNetworks;
 
     updateFeeInfo();
-//    QVariant result = QVariant::fromValue(listNetworks);
-//    emit listNetworksUpdated(std::move(result));
 }
 
 void DapRegularRequestsController::updateListWallets()
@@ -136,6 +127,16 @@ void DapRegularRequestsController::updateListWallets()
     }
 
     m_listWallets = listWallets;
+}
+
+void DapRegularRequestsController::updateVersion()
+{
+    QString version = m_cmdList->getVersion();
+    if(m_version != version)
+    {
+        m_version = version;
+        emit versionNodeUpadeted();
+    }
 }
 
 bool DapRegularRequestsController::compareWithLastRespond(const QVariant &current, QByteArray &last)
@@ -207,7 +208,7 @@ void DapRegularRequestsController::updateFeeInfo()
         {
             auto validators = fees["validators"].toObject();
 
-            auto getData = [&result, &testJsonBlock, &validators](const QString& blockName)
+            auto getData = [&result, &testJsonBlock, &validators](const QString& blockName, bool nonNull = false)
             {
                 auto object = validators[blockName].toObject();
                 if(!testJsonBlock(!object.contains("balance"), "the validators balance block is missing"))
@@ -215,22 +216,42 @@ void DapRegularRequestsController::updateFeeInfo()
                 if(!testJsonBlock(!object.contains("coin"), "the validators coin block is missing"))
                     return;
                 NetworkSpace::ValidatorItem item;
-                item.coin = object["coin"].toString();
-                item.datoshi = object["balance"].toString();
+                QString coin = object["coin"].toString();
+                QString datoshi = object["balance"].toString();
+                if(nonNull)
+                {
+                    if(datoshi == "0")
+                    {
+                        item.coin = "0.05";
+                        item.datoshi = "50000000000000000";
+                        qWarning() << "[DapRegularRequestsController] fee is not valid. Block: " << blockName << " result: " << object;
+                    }
+                    else
+                    {
+                        item.coin = coin;
+                        item.datoshi = datoshi;
+                    }
+                }
+                else
+                {
+                    item.coin = coin;
+                    item.datoshi = datoshi;
+                }
+
                 result.validatorFeeList.insert(blockName,item);
             };
 
             if(!testJsonBlock(!validators.contains("average"), "the validators average block is missing"))
                 continue;
-            getData("average");
+            getData("average", true);
 
             if(!testJsonBlock(!validators.contains("max"), "the validators balance block is missing"))
                 continue;
-            getData("max");
+            getData("max", true);
 
             if(!testJsonBlock(!validators.contains("median"), "the validators coins block is missing"))
                 continue;
-            getData("median");
+            getData("median", true);
 
             if(!testJsonBlock(!validators.contains("min"), "the validators ticker block is missing"))
                 continue;
@@ -248,4 +269,35 @@ void DapRegularRequestsController::updateFeeInfo()
 const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::getFee() const
 {
     return m_feeInfoConteiner;
+}
+
+void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
+{
+    QVariantMap map = nodeStatus.toMap();
+    for(auto it=map.begin(); it!=map.end(); it++)
+    {
+        if(it.key()=="connect_state")
+        {
+            auto state = it.value().toString();
+            if(state == notifyStatusConnect)
+                continue;
+
+            notifyStatusConnect = state;
+
+            if(notifyStatusConnect == QAbstractSocket::SocketState::ConnectedState)
+            {
+                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
+                updateListNetworks();
+                updateVersion();
+                isCanGetNetworkList = true;
+            }
+            else
+            {
+                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
+                m_networkList.clear();
+                m_version.clear();
+                isCanGetNetworkList = false;
+            }
+        }
+    }
 }

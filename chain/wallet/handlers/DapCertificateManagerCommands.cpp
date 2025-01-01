@@ -119,6 +119,9 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
         case DapCertificateCommands::ExportPublicCertificateToFile:
             result = DapCertificateOperation::exportPublicCertificateToFile(params[1], params[2], status, errorMessage, "");
             break;
+        case DapCertificateCommands::ExportPublicCertificateToMempool:
+            result = DapCertificateOperation::exportPublicCertificateToMempool(params[1], params[2], status, errorMessage, "");
+            break;
         case DapCertificateCommands::AddSignatureToCertificate:
             //TODO
             break;

@@ -6,6 +6,7 @@
 #include <QRegularExpression>
 #include <QByteArray>
 
+#include "DapWallet.h"
 #include "DapAbstractCommand.h"
 
 class DapGetListWalletsCommand : public DapAbstractCommand

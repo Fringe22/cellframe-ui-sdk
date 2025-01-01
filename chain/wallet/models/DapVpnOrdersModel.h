@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <QList>
 #include "DapVpnOrder.h"
+#include "DapTokenValue.h"
 
 class DapVpnOrdersModel: public QAbstractListModel
 {
