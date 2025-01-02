@@ -215,12 +215,9 @@ public:
     bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
 private:
-    QString convertCliToJson(const QString &cmd);
-    QVariant wrapJsonError(const QString& msg);
     QVariant requestToNodeJSON(QString cmd);
     QVariant requestToNodeCLI(QString cmd);
     QVariant requestToNode(QString, Dap::RequestType type = Dap::RequestType::CLI);
-    bool checkContentLenght(QString body);
 };
 
 #endif // DAPCOMMANDLIST_H
