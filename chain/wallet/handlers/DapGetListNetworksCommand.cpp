@@ -22,7 +22,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
     QStringList list = getListNetworks();
 
     QJsonArray resultArr;
-    for(auto net: list)
+    for(const auto &net: list)
     {
         resultArr.append(QJsonValue({net}));
     }

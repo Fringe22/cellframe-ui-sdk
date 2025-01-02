@@ -11,7 +11,7 @@
 #include <QFileInfo>
 #include <QDebug>
 #include <QProcess>
-
+#include "CellframeNode.h"
 
 #include "dap_cert_file.h"
 #include "dap_binary_tree.h"
@@ -20,7 +20,10 @@
 #include "dap_string.h"
 #include "dap_strfuncs.h"
 
-
+/*
+WARNING: all s_toolPath vars are ignores
+left for qml-code compatibility, real tool use in requestToNode throug new ICellframeNode interface
+*/
 
 bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const QVariantMap& metaData, const QString &s_toolPath)
 {
@@ -83,7 +86,7 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
     if (info.exists()){
         status = DapCertificateCommands::statusFAIL();
         ///TODO: It should be replaced with an error code and the text should be transferred to qml.
-        errorMessage = tr("Certificate already exists");
+        errorMessage = tr("Certificate is exists");
 
         return QJsonObject({
                                { "fileName", certName }
@@ -387,7 +390,7 @@ QJsonObject DapCertificateOperation::exportPublicCertificateToFile(const QString
     if (info.exists()) {
         status = DapCertificateCommands::statusFAIL();
         ///TODO: It should be replaced with an error code and the text should be transferred to qml.
-        errorMessage = tr("Certificate already exists");
+        errorMessage = tr("Certificate is exists");
         return QJsonObject({
                         { "fileName", newCertName + ".dcert" }
                       , { "completeBaseName", newCertName }
@@ -563,17 +566,5 @@ QJsonObject DapCertificateOperation::getSimpleCertificateInfo(const QFileInfo &i
 
 QString DapCertificateOperation::requestToNode(const QString& path, const QString& command)
 {
-    QProcess process;
-    process.setProgram(path);
-    process.setArguments(command.split(" "));
-    process.start();
-
-    if(process.waitForFinished()) {
-        auto result = QString::fromLatin1(process.readAll());
-        qInfo() << "result:" << result.simplified();
-        return result;
-    }
-
-    qWarning() << QString("Timeout request: %1").arg(command);
-    return QString();
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->toolCommand(command.toStdString()));
 }

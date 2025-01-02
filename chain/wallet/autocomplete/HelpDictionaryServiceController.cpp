@@ -5,28 +5,13 @@
 #include <QHash>
 #include <QJsonArray>
 #include "../handlers/DapCommandList.h"
+#include "CellframeNode.h"
 
 HelpDictionaryServiceController::HelpDictionaryServiceController(QObject *parent)
     : QObject{parent}
     , m_treeDictionary(new TreeDictionaryBase())
 {
-    if(DapConfigToolController::getInstance().m_statusInitConfTool)
-    {
-        m_sCliPath = &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
-        onInit();
-    }
-    else
-    {
-        connect(&DapConfigToolController::getInstance(), &DapConfigToolController::changeStatusConftoolInit, [this] (bool isReady)
-        {
-            if(isReady)
-            {
-                onInit();
-                m_sCliPath = &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
-
-            }
-        });
-    }
+    onInit();
 }
 
 HelpDictionaryServiceController::~HelpDictionaryServiceController()
@@ -453,18 +438,7 @@ QMap<QString, QString> HelpDictionaryServiceController::getRawData()
 
 QString HelpDictionaryServiceController::requestToNode(QString cmd)
 {
-    QProcess process;
-    process.setProgram(*m_sCliPath);
-    process.setArguments(cmd.split(" "));
-
-    process.start();
-
-    if(process.waitForFinished(10000))
-        return QString::fromLatin1(process.readAllStandardOutput());
-    else{
-        qWarning()<<QString("Timeout request: %1").arg(cmd);
-        return QString();
-    }
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeCommand(cmd.toStdString()));
 }
 
 HelpDictionaryServiceController::TmpDataStruct::TmpDataStruct(const QString& name, TreeNode* node, const int layer, const int countOrList)

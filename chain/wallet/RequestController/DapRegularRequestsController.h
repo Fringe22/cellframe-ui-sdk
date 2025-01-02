@@ -6,8 +6,6 @@
 #include <QByteArray>
 #include "handlers/DapCommandList.h"
 
-#include "DapNodePathManager.h"
-
 
 class DapRegularRequestsController : public QObject
 {

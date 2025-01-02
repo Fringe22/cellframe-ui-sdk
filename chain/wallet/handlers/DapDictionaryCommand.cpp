@@ -6,6 +6,7 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     : DapAbstractCommand{asServiceName, parent, asCliPath}
     , m_dictionary(new HelpDictionaryServiceController)
 {
+    updateVersionNode();
 }
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
@@ -183,16 +184,17 @@ void DapDictionaryCommand::updateCerts()
 void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
+    QStringList walletList, netList;
+    walletList = getListWallets().keys();
+    netList = getListNetworks();
 
-    QMap <QString, QString> wallets = getListWallets();
-    QStringList nets = getListNetworks();
-    for(const QString& wallet: wallets.keys())
+    for(const QString& wallet: qAsConst(walletList))
     {
-        for(const QString& net: nets)
+        for(const QString& net: qAsConst(netList))
         {
             auto resultRequest = cmdList->getWalletInfo(net,wallet);
             QStringList listTicker;
-            for(const auto& token: resultRequest.tokenList)
+            for(const auto& token: qAsConst(resultRequest.tokenList))
             {
                 listTicker.append(token.token);
             }
@@ -212,9 +214,9 @@ void DapDictionaryCommand::updateTokens()
 void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
-    QStringList nets = getListNetworks();
+    QStringList netList = getListNetworks();
 
-    for(const QString& net: nets)
+    for(const QString& net: netList)
     {
         auto resultRequest = cmdList->getListTokens(net);
 
