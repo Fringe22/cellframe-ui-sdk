@@ -115,7 +115,7 @@ protected:
 
     virtual void initRegularRequestController() {};
 
-    const QString& getVersion() const;
+    const QString getVersion() const;
     const QStringList& getListNetworks() const;
     QMap<QString,QString> getListWallets() const;
     QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;

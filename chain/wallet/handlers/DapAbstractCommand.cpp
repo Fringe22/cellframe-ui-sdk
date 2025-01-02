@@ -223,7 +223,7 @@ const QStringList& DapAbstractCommand::getListNetworks() const
     return {};
 }
 
-const QString& DapAbstractCommand::getVersion() const
+const QString DapAbstractCommand::getVersion() const
 {
     if(m_regularController)
     {

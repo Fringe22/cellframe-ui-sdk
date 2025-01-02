@@ -50,7 +50,9 @@ signals:
     void checkedUrlSignal(bool check);
 public slots:
     void slotCheckUpdateNode(QString currentNodeVersion);
-
+private:
+    QString m_keyName = "NodePathInit";
+    QString m_target{""};
 };
 
 #endif // DAPNODEPATHMANAGER_H
