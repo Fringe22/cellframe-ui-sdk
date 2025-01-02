@@ -113,7 +113,7 @@ protected:
 
     void addWeb3Result(QJsonObject& result, const QVariant& args);
 
-    virtual void initRegularRequestController() {};
+    virtual void initRegularRequestController() {}
 
     const QString getVersion() const;
     const QStringList& getListNetworks() const;

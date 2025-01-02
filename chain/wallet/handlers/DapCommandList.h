@@ -146,7 +146,6 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-
     QVariant getListNetworks();
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QVariant &args);
@@ -198,8 +197,10 @@ public:
     QVariant getListChains();
     QVariant addNode(const QVariant &args);
     QVariant addNodeCommand(const QVariant &args);
+    QVariant delNode(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);
     QVariant srvStakeDelegate(const QVariant &args);
+    QVariant srvStakeInvalidate(const QVariant &args);
     QVariant votingCreate(const QVariant &args);
     QVariant votingVote(const QVariant &args);
     QVariant votingList(const QVariant &args);
@@ -220,12 +221,6 @@ private:
     QVariant requestToNodeCLI(QString cmd);
     QVariant requestToNode(QString, Dap::RequestType type = Dap::RequestType::CLI);
     bool checkContentLenght(QString body);
-    void updateConfigParams();
-
-
-private:
-    QString m_socketPath = "";
-    uint16_t m_socketPort = 0;
 };
 
 #endif // DAPCOMMANDLIST_H

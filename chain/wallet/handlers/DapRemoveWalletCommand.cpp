@@ -30,8 +30,11 @@ QString DapRemoveWalletCommand::getWalletsDir() {
     {
         QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/wallet/").arg(l_username));
         QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/var/lib/wallet/");
+        QDir dirNewNew("/Library/Application\ Support/CellframeNode/var/lib/wallet/");
 
-        if(dirNew.exists())
+        if(dirNewNew.exists())
+            return QString(dirNewNew.absolutePath() + QDir::separator());
+        else if(dirNew.exists())
             return QString(dirNew.absolutePath() + QDir::separator());
         else
             return QString(dirOld.absolutePath() + QDir::separator());

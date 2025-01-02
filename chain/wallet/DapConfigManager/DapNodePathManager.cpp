@@ -28,8 +28,16 @@ bool DapNodePathManager::nodeInstalled()
 
 void DapNodePathManager::init()
 {
+    emit nodeInstalledChanged(); // <-- head changes
+    checkNeedDownload();
+}
+
+void DapNodePathManager::slotReinit()
+{
     emit nodeInstalledChanged();
     checkNeedDownload();
+
+    emit signalReinitFinish();
 }
 
 QString DapNodePathManager::getUrlForNodeDownload()

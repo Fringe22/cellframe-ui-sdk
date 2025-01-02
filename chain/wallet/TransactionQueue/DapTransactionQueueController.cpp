@@ -81,7 +81,19 @@ void DapTransactionQueueController::updateInfoHash()
             DataTransaction& item = m_queue[network][wallet].first();
             if(!item.hash.isEmpty())
             {
-                emit toGetTransactionData(QStringList()<< network << item.hash);
+                QString hash = item.hash;
+                if(!hash.contains(REGULAR_HASH))
+                {
+                    qWarning() << QString("[Queue] [DapTransactionQueueController] An invalid hash was "
+                                          "detected for a type %1 transaction for wallet %2 and network %3. "
+                                          "The output may have changed at the command of this transaction. \ntx_hash: %4")
+                                      .arg(m_queue[network][wallet][0].nameCommand).arg(wallet).arg(network).arg(hash);
+                    clearCurrentTransaction(network, wallet);
+                }
+                else
+                {
+                    emit toGetTransactionData(QStringList()<< network << hash);
+                }
             }
         }
     }
@@ -239,10 +251,21 @@ void DapTransactionQueueController::addTransactionHash(const QString& networkNam
     {
         emit newTransactionAdded(QStringList() << networkName << walletName << hash);
     }
-    m_queue[networkName][walletName][0].time = QDateTime::currentSecsSinceEpoch();
-    m_queue[networkName][walletName][0].hash = hash;
-    tryUpdateInfo();
-    saveToFile();
+    if(!hash.contains(REGULAR_HASH))
+    {
+        qWarning() << QString("[Queue] [DapTransactionQueueController] An invalid hash was "
+                                                "detected for a type %1 transaction for wallet %2 and network %3. "
+                                                "The output may have changed at the command of this transaction.")
+                                            .arg(m_queue[networkName][walletName][0].nameCommand).arg(walletName).arg(networkName);
+        clearCurrentTransaction(networkName, walletName);
+    }
+    else
+    {
+        m_queue[networkName][walletName][0].time = QDateTime::currentSecsSinceEpoch();
+        m_queue[networkName][walletName][0].hash = hash;
+        tryUpdateInfo();
+        saveToFile();
+    }
 //    if(!m_requestTimer->isActive())
 //    {
 //        m_requestTimer->start(TIMEOUT_REQUEST);
@@ -268,48 +291,55 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
                                                       , const QString& queueHash)
 {
     m_mutex.lock();
-//    if(!m_requestTimer->isActive())
-//    {
-//        m_requestTimer->start(TIMEOUT_REQUEST);
-//    }
 
-    DataTransaction tmpData;
-    tmpData.nameCommand = nameCommand;
-    tmpData.paramCommand = paramCommand;
-    tmpData.time = QDateTime::currentSecsSinceEpoch();
-    tmpData.hash = hash;
-    tmpData.queueHash = queueHash;
-
-    if(!hash.isEmpty())
+    if(!hash.isEmpty() && !hash.contains(REGULAR_HASH))
     {
-        emit newTransactionAdded(QStringList() << networkName << walletName << hash);
+        qWarning() << QString("[Queue] [DapTransactionQueueController] An invalid hash was "
+                              "detected for a type %1 transaction for wallet %2 and network %3. "
+                              "The output may have changed at the command of this transaction.")
+                          .arg(nameCommand).arg(walletName).arg(networkName);
     }
-
-    if(m_queue.contains(networkName))
+    else
     {
-        auto& netContainer = m_queue[networkName];
-        if(netContainer.contains(walletName))
+        DataTransaction tmpData;
+        tmpData.nameCommand = nameCommand;
+        tmpData.paramCommand = paramCommand;
+        tmpData.time = QDateTime::currentSecsSinceEpoch();
+        tmpData.hash = hash;
+        tmpData.queueHash = queueHash;
+
+        if(!hash.isEmpty())
         {
-            netContainer[walletName].append(std::move(tmpData));
+            emit newTransactionAdded(QStringList() << networkName << walletName << hash);
+        }
+
+        if(m_queue.contains(networkName))
+        {
+            auto& netContainer = m_queue[networkName];
+            if(netContainer.contains(walletName))
+            {
+                netContainer[walletName].append(std::move(tmpData));
+            }
+            else
+            {
+                QVector<DataTransaction> tmpVector = {std::move(tmpData)};
+                netContainer.insert(walletName,std::move(tmpVector));
+            }
         }
         else
         {
             QVector<DataTransaction> tmpVector = {std::move(tmpData)};
-            netContainer.insert(walletName,std::move(tmpVector));
+            QMap<QString, QVector<DataTransaction>> tmpMap = {{walletName, std::move(tmpVector)}};
+            m_queue.insert(networkName, std::move(tmpMap));
         }
+        //    if(!m_requestTimer->isActive())
+        //    {
+        //        m_requestTimer->start(TIMEOUT_REQUEST);
+        //    }
+        tryUpdateInfo();
+        saveToFile();
     }
-    else
-    {
-        QVector<DataTransaction> tmpVector = {std::move(tmpData)};
-        QMap<QString, QVector<DataTransaction>> tmpMap = {{walletName, std::move(tmpVector)}};
-        m_queue.insert(networkName, std::move(tmpMap));
-    }
-//    if(!m_requestTimer->isActive())
-//    {
-//        m_requestTimer->start(TIMEOUT_REQUEST);
-//    }
-    tryUpdateInfo();
-    saveToFile();
+
     m_mutex.unlock();
 }
 
@@ -450,6 +480,7 @@ void DapTransactionQueueController::updateHistoryInfo()
                 itemObject.insert("date", dateTime.toString("yyyy-MM-dd"));
                 itemObject.insert("tx_hash", "UNKNOWN");
                 itemObject.insert("status", "Queued");
+                itemObject.insert("queueHash", item.queueHash);
                 appendTransaction(std::move(itemObject), wallet);
             }
         }
@@ -969,6 +1000,11 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactionsWithParams(const
             }
         }
     }
+    else
+    {
+        setError("There is no such type. type: " + typeRemove);
+    }
+
     QJsonObject mainObj;
     if(!error.isEmpty())
     {
