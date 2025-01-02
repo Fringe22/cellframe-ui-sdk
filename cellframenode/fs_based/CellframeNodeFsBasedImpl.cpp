@@ -252,6 +252,23 @@ std::string CellframeNodeFsBasedImpl::configValue(const std::string &config,
 }
 
 /*
+    set configuration value in node
+ */
+std::string CellframeNodeFsBasedImpl::setConfigValue(const std::string &config,
+                                                     const std::string &group,
+                                                     const std::string &param,
+                                                     const std::string &value) const //set value in config
+{
+    if (!nodeInstalled()) return  "";
+
+    std::string config_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "config", config, group, param, "ensure", value});
+    auto res = tokenize_by(config_stdout, SYM_EQUAL);
+    std::string ret = res.size() > 1 ? res[1] : "";
+    trim(ret);
+    return ret;
+}
+
+/*
     parse configuration array for first element
 */
 std::string get_first_from_config_array(const std::string array, bool *found=nullptr) {

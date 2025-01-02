@@ -26,9 +26,13 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
         virtual bool nodeServiceLoaded() const; //check if node is loaded for autostart
         virtual bool nodeRunning() const;       //check if node process is running
         virtual std::vector<CellframeNodeNetwork> networks() const; //node networks status
-        virtual std::string configValue(const std::string &config, 
-                                                              const std::string &group,
-                                                              const std::string &param) const; //get configured network list
+        virtual std::string configValue(const std::string &config,
+                                        const std::string &group,
+                                        const std::string &param) const; //get configuration value from node
+        virtual std::string setConfigValue(const std::string &config,
+                                        const std::string &group,
+                                        const std::string &param,
+                                        const std::string &value) const; //set configuration value in node
 
     //write and change node state
         virtual std::string nodeCommand(std::string cmd, bool jsonrpc = true);

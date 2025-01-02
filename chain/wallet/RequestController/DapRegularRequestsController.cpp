@@ -14,6 +14,7 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     , m_timerUpdateFee(new QTimer())
     , m_timerUpdateNetList(new QTimer())
 {
+    m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
     connect(this, &DapRegularRequestsController::needReinit, &DapNodePathManager::getInstance(), &DapNodePathManager::slotReinit);
 }
 
@@ -287,36 +288,26 @@ const QString &DapRegularRequestsController::getVersion()
     return m_version;
 }
 
-void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
+void DapRegularRequestsController::notifyWatcherRespond()
 {
-    QString status;
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(nodeStatus.toByteArray());
+    m_node_notify->addNotifyStatusCallback([this](const cellframe_node::notify::CellframeNotificationChannel::E_NOTIFY_STATUS &status)
+    {
+       if(status != notifyStatusConnect)
+        {
+            notifyStatusConnect = status;
 
-    if (jsonDoc.isArray()) {
-        QJsonArray jsonArray = jsonDoc.array();
-        if (!jsonArray.isEmpty()) {
-            QJsonValue jsonValue = jsonArray.first();
-            if (jsonValue.isString()) {
-                status = jsonValue.toString();
+            if(status == cellframe_node::notify::CellframeNotificationChannel::CONNECTED)
+            {
+               qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
+               updateListNetworks();
+               updateVersion();
+            }
+            else
+            {
+               qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
+               m_networkList.clear();
+               m_version.clear();
             }
         }
-    }
-
-    if(status == notifyStatusConnect)
-        return;
-
-    notifyStatusConnect = status;
-
-    if(notifyStatusConnect == QAbstractSocket::SocketState::ConnectedState)
-    {
-        qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
-        updateListNetworks();
-        updateVersion();
-    }
-    else
-    {
-        qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
-        m_networkList.clear();
-        m_version.clear();
-    }
+    });
 }

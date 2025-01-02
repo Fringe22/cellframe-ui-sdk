@@ -23,8 +23,6 @@ public:
 signals:
     void versionNodeUpadeted();
     void needReinit();
-public slots:
-    void notifyWatcherRespond(QVariant nodeStatus);
 private slots:
     void updateListNetworks();
     void updateListWallets();
@@ -33,7 +31,10 @@ private slots:
 private:
     /// Compare it with current to send signals only if them different
     bool compareWithLastRespond(const QVariant &current, QByteArray &last);
+    void notifyWatcherRespond();
 private:
+    std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel> m_node_notify;
+
     QMap<QString, NetworkSpace::FeeInfoStruct> m_feeInfoConteiner;
     QMap<QString,QString> m_listWallets;
     QStringList m_networkList;
