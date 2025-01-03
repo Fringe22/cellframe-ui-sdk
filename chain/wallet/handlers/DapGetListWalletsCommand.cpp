@@ -22,7 +22,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
     auto resources = getListWallets();
 
-    for(auto key: resources.keys())
+    for(const auto &key: resources.keys())
     {
         QJsonObject walletObj;
         walletObj.insert("name", key);
@@ -35,17 +35,4 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     addWeb3Result(resultObject, args);
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
-}
-
-void DapGetListWalletsCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
-
-    QJsonDocument resultDoc(resultArr);
-    emit serviceResponded(resultDoc.toJson());
 }

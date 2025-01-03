@@ -314,13 +314,13 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
     if (!jsonrpc)
     {
         std::string cli_stdout = callShellCommandForStdout(node_cli_path.generic_string(), tokenize_by(cmd, SPACES));
-        std::cout << "===== Node CLI command result: " << cli_stdout <<  std::endl;
+//        std::cout << "===== Node CLI command result: " << cli_stdout <<  std::endl;
         return cli_stdout;
     } else {
         bool is_unix_socket = false;
         std::string addr = get_node_rpc_address(this, node_maincfg_relative_path, &is_unix_socket);
         std::string rpc_out = callNodeRPCCommand(tokenize_by(cmd, SPACES), addr, is_unix_socket,  "");
-        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
+//        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
         return rpc_out;
     }
     return "";
