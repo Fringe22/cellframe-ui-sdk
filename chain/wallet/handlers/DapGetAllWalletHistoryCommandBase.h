@@ -178,7 +178,8 @@ protected:
         REWARD,
         FEE_REWARD,
         XCHANGE,
-        SRV_PAY
+        SRV_PAY,
+        VOTE
     };
 };
 

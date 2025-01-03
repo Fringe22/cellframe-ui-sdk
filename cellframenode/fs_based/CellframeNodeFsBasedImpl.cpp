@@ -252,6 +252,23 @@ std::string CellframeNodeFsBasedImpl::configValue(const std::string &config,
 }
 
 /*
+    set configuration value in node
+ */
+std::string CellframeNodeFsBasedImpl::setConfigValue(const std::string &config,
+                                                     const std::string &group,
+                                                     const std::string &param,
+                                                     const std::string &value) const //set value in config
+{
+    if (!nodeInstalled()) return  "";
+
+    std::string config_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "config", config, group, param, "ensure", value});
+    auto res = tokenize_by(config_stdout, SYM_EQUAL);
+    std::string ret = res.size() > 1 ? res[1] : "";
+    trim(ret);
+    return ret;
+}
+
+/*
     parse configuration array for first element
 */
 std::string get_first_from_config_array(const std::string array, bool *found=nullptr) {
@@ -297,13 +314,13 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
     if (!jsonrpc)
     {
         std::string cli_stdout = callShellCommandForStdout(node_cli_path.generic_string(), tokenize_by(cmd, SPACES));
-        std::cout << "===== Node CLI command result: " << cli_stdout <<  std::endl;
+//        std::cout << "===== Node CLI command result: " << cli_stdout <<  std::endl;
         return cli_stdout;
     } else {
         bool is_unix_socket = false;
         std::string addr = get_node_rpc_address(this, node_maincfg_relative_path, &is_unix_socket);
         std::string rpc_out = callNodeRPCCommand(tokenize_by(cmd, SPACES), addr, is_unix_socket,  "");
-        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
+//        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
         return rpc_out;
     }
     return "";

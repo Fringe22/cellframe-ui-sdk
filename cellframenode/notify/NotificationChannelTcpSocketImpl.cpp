@@ -28,8 +28,27 @@ NotificationChannelTcpSocketImpl::NotificationChannelTcpSocketImpl(const std::st
 
 void NotificationChannelTcpSocketImpl::socketReadyRead()
 {
-    std::string data = QString(m_socket->readAll()).toStdString();
-    notifyAllCallbacks(data);
+    QByteArray data = m_socket->readAll();
+    if (data[data.length() - 1] != '}')
+        data = data.left(data.length() - 1);
+
+    if (data[0] != '{')
+        data = data.right(data.length() - 1);
+
+    QByteArrayList list = data.split('\x00');
+
+    for (int i = 0; i < list.length(); ++i)
+    {
+        QJsonParseError error;
+        QJsonDocument reply = QJsonDocument::fromJson(list[i], &error);
+        if (error.error != QJsonParseError::NoError) {
+            qWarning()<<"Notify parse error. " << error.errorString(); // more logs
+        }
+        else
+        {
+            notifyAllCallbacks(reply.toJson().toStdString());
+        }
+    }
 }
 
 void NotificationChannelTcpSocketImpl::socketStateChanged(QAbstractSocket::SocketState socketState)

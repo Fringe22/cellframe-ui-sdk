@@ -104,30 +104,6 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     }
 }
 
-/// Reply from service.
-/// @details Performed on the service side.
-/// @return Service reply.
-void DapGetWalletsInfoCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-
-    if(replyObj[RESULT_KEY].isArray())
-    {
-        QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
-        QJsonDocument resultDoc(resultArr);
-        emit serviceResponded(resultDoc.toJson());
-    }
-    else
-    {
-        QString resultStr = replyObj[RESULT_KEY].toVariant().toString();
-        emit serviceResponded(QVariant(resultStr));
-    }
-}
-
 void DapGetWalletsInfoCommand::queueDataUpdate(const QVariant &data)
 {
     m_queueData = data.value<QVector<Command::QueueInfoConteiner>>();

@@ -18,12 +18,11 @@ public:
     const QMap<QString,QString>& getListWallets() const {return m_listWallets;}
     const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
     const QStringList& getNetworkList() const {return m_networkList;}
-    const QString& getVersion() const {return m_version; }
+    const QString& getVersion();
 
 signals:
     void versionNodeUpadeted();
-public slots:
-    void notifyWatcherRespond(QVariant nodeStatus);
+    void needReinit();
 private slots:
     void updateListNetworks();
     void updateListWallets();
@@ -32,7 +31,10 @@ private slots:
 private:
     /// Compare it with current to send signals only if them different
     bool compareWithLastRespond(const QVariant &current, QByteArray &last);
+    void notifyWatcherRespond();
 private:
+    std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel> m_node_notify;
+
     QMap<QString, NetworkSpace::FeeInfoStruct> m_feeInfoConteiner;
     QMap<QString,QString> m_listWallets;
     QStringList m_networkList;
@@ -43,13 +45,13 @@ private:
 
     QTimer *m_timerUpdateListWallets = nullptr;
     QTimer *m_timerUpdateFee = nullptr;
+    QTimer *m_timerUpdateNetList = nullptr;
 
     QByteArray m_lastRespondWallets;
 
-    bool isCanGetNetworkList = false;
-
     const int WALLETLIST_COUNT = 10000;
     const int FEE_TIMER = 30000;
+    const int NETLIST_TIMER = 10000;
 };
 
 #endif // DAPREGULARREQUESTSCONTROLLER_H

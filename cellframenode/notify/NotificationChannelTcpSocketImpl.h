@@ -8,6 +8,9 @@
 #include <QTcpSocket>
 #include <QLocalSocket>
 
+#include <QJsonDocument>
+#include <QJsonParseError>
+
 namespace cellframe_node
 {
 namespace notify {

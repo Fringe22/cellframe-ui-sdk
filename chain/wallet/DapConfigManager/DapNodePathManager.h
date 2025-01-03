@@ -43,13 +43,18 @@ public:
     QString getNodeUrl(const QString& ver = "");
 
     void tryCheckUrl(const QString& url);
+
+public slots:
+    void slotCheckUpdateNode(QString currentNodeVersion);
+    void slotReinit();
+    //    void slotBreakInstallNode();
 signals:
     Q_INVOKABLE void signalIsNeedInstallNode(bool isNeed, QString url);
 
     void nodeInstalledChanged();
     void checkedUrlSignal(bool check);
-public slots:
-    void slotCheckUpdateNode(QString currentNodeVersion);
+    void signalReinitFinish();
+
 private:
     QString m_keyName = "NodePathInit";
     QString m_target{""};

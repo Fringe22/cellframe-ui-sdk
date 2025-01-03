@@ -12,13 +12,17 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     , m_cmdList(new DapCommandList())
     , m_timerUpdateListWallets(new QTimer())
     , m_timerUpdateFee(new QTimer())
+    , m_timerUpdateNetList(new QTimer())
 {
+    m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
+    connect(this, &DapRegularRequestsController::needReinit, &DapNodePathManager::getInstance(), &DapNodePathManager::slotReinit);
 }
 
 DapRegularRequestsController::~DapRegularRequestsController()
 {
     delete m_timerUpdateListWallets;
     delete m_timerUpdateFee;
+    delete m_timerUpdateNetList;
     delete m_cmdList;
 }
 
@@ -26,9 +30,11 @@ void DapRegularRequestsController::start()
 {
     m_timerUpdateListWallets->start(WALLETLIST_COUNT);
     m_timerUpdateFee->start(FEE_TIMER);
+    m_timerUpdateNetList->start(NETLIST_TIMER);
 
     connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
     connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
+    connect(m_timerUpdateNetList, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
     updateListNetworks();
     updateListWallets();
 }
@@ -40,9 +46,10 @@ void DapRegularRequestsController::updateListNetworks()
     // Request
     auto respondVar = m_cmdList->getListNetworks();
 
+    qDebug() << "[TEST] NetList: " << respondVar;
+
     // Parsing
     auto respond = m_cmdList->getJsonResult(respondVar,"net list");
-
     QString errorMsg = m_cmdList->getError(respond.error);
     if(!errorMsg.isEmpty())
     {
@@ -56,9 +63,11 @@ void DapRegularRequestsController::updateListNetworks()
     {
         listNetworks.append(item.toString());
     }
-    m_networkList = listNetworks;
-
-    updateFeeInfo();
+    if(m_networkList != listNetworks)
+    {
+        m_networkList = listNetworks;
+        updateFeeInfo();
+    }
 }
 
 void DapRegularRequestsController::updateListWallets()
@@ -134,6 +143,7 @@ void DapRegularRequestsController::updateVersion()
     QString version = m_cmdList->getVersion();
     if(m_version != version)
     {
+        emit needReinit();
         m_version = version;
         emit versionNodeUpadeted();
     }
@@ -263,7 +273,6 @@ void DapRegularRequestsController::updateFeeInfo()
         }
         m_feeInfoConteiner[network] = result;
     }
-
 }
 
 const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::getFee() const
@@ -271,33 +280,34 @@ const QMap<QString, NetworkSpace::FeeInfoStruct> &DapRegularRequestsController::
     return m_feeInfoConteiner;
 }
 
-void DapRegularRequestsController::notifyWatcherRespond(QVariant nodeStatus)
+const QString &DapRegularRequestsController::getVersion()
 {
-    QVariantMap map = nodeStatus.toMap();
-    for(auto it=map.begin(); it!=map.end(); it++)
+    if(m_version.simplified().isEmpty() )
+        updateVersion();
+
+    return m_version;
+}
+
+void DapRegularRequestsController::notifyWatcherRespond()
+{
+    m_node_notify->addNotifyStatusCallback([this](const cellframe_node::notify::CellframeNotificationChannel::E_NOTIFY_STATUS &status)
     {
-        if(it.key()=="connect_state")
+       if(status != notifyStatusConnect)
         {
-            auto state = it.value().toString();
-            if(state == notifyStatusConnect)
-                continue;
+            notifyStatusConnect = status;
 
-            notifyStatusConnect = state;
-
-            if(notifyStatusConnect == QAbstractSocket::SocketState::ConnectedState)
+            if(status == cellframe_node::notify::CellframeNotificationChannel::CONNECTED)
             {
-                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
-                updateListNetworks();
-                updateVersion();
-                isCanGetNetworkList = true;
+               qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] We are trying to get a list of networks.";
+               updateListNetworks();
+               updateVersion();
             }
             else
             {
-                qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
-                m_networkList.clear();
-                m_version.clear();
-                isCanGetNetworkList = false;
+               qDebug() << "[DapRegularRequestsController][notifyWatcherRespond] There is no way to get a list of networks.";
+               m_networkList.clear();
+               m_version.clear();
             }
         }
-    }
+    });
 }

@@ -114,6 +114,8 @@ private:
     QueueStack m_queue;
     QMap<QString, ParamsFromCommand> m_dataParamsPool;
 
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(0x[a-fA-F0-9])");
+
     const QString FILE_NAME = "DapTrQueue.bin";
     const QString MEMPOOL_CHECK_COMMAND = "MempoolCheckCommand";
 

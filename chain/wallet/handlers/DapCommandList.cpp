@@ -10,12 +10,6 @@ DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
 {
 
-    //m_cliPath =  &DapNodePathManager::getInstance().nodePaths.nodePath_cli;
-    //m_toolPath = &DapNodePathManager::getInstance().nodePaths.nodePath_tool;
-
-    // m_cfgToolCtrl;
-
-    updateConfigParams();
 }
 
 /// List all networks or list all chains in selected network
@@ -305,6 +299,19 @@ QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::srvStakeInvalidate(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("srv_stake invalidate -net %1 -tx %2 -w %3 -fee %4")
+                       .arg(params[0]) // network
+                       .arg(params[1]) // hash
+                       .arg(params[2]) // wallet_name
+                       .arg(params[3]); // fee
+
+    return requestToNode(command);
+}
+
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
 {
     QStringList params = args.toStringList();
@@ -351,7 +358,10 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
         return result;
     }
 
-    auto respond = getJsonResult(getNetworkStateCommand(net), "net get status");
+    auto respondCommand = getNetworkStateCommand(net);
+    qDebug() << "[TEST] net: " << net;
+    qDebug() << "[TEST] respondCommand: " << respondCommand;
+    auto respond = getJsonResult(respondCommand, "net get status");
 
     if(respond.result.isNull())
     {
@@ -571,7 +581,7 @@ QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletN
         qWarning() << "getTXHistory() net name is empty";
         return QString();
     }
-    auto command = QString("tx_history -net %1 %2 %3 -limit 150").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
 
     return requestToNode(command, Dap::RequestType::JSON);
 }
@@ -744,6 +754,18 @@ QVariant DapCommandList::addNode(const QVariant &args)
     return requestToNode(command);
 }
 
+QVariant DapCommandList::delNode(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("node del -net %1")
+                       .arg(params[0]) // net
+                       .arg(params[1]) // addr node
+                       ;
+
+    return requestToNode(command);
+}
+
 QVariant DapCommandList::addNodeCommand(const QVariant &args)
 {
     QStringList params = args.toStringList();
@@ -824,23 +846,6 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 /// Return software version
 QString DapCommandList::getVersion()
 {
-//    QString command = QString("version");
-
-//    QString request = requestToNode(command).toString();
-//    request = request.trimmed();
-//    QRegularExpression regex(R"(version (\S+))");
-//    QRegularExpressionMatch match = regex.match(request);
-//    if(!match.hasMatch())
-//    {
-//        qWarning() << "The output of the node version information has changed";
-//        return {};
-//    }
-//    QString version = match.captured(1);
-//    if(version.isEmpty())
-//    {
-//        qWarning() << "Couldn't find out the node version";
-//        return {};
-//    }
     QString version = QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeVersion().version);
     return version;
 }
@@ -1196,189 +1201,13 @@ QVariant DapCommandList::runCmd(const QVariant &args)
     return result;
 }
 
-// Convert old 'cli-rpc' cmd to new 'json-rpc'
-QString DapCommandList::convertCliToJson(const QString &cmd) {
-
-    QStringList cmdStringList = cmd.split(" ");
-
-    QString cmdMethod = cmdStringList[0];
-    QString cmdID = "100"; // temp
-
-    if(!cmdMethod.isEmpty()) {
-
-        QJsonObject jsonObj;
-        QJsonArray jsonArr;
-        QString jsonRequest;
-
-        // method
-        jsonObj["method"] = cmdMethod;
-
-        // params
-        QString jsonParams = cmdMethod;
-        for(int i = 1 ; i < cmdStringList.size() ; i++ ) {
-            jsonParams.append(";");
-            jsonParams.append(cmdStringList[i]);
-        }
-        jsonArr.append(QJsonValue(jsonParams));
-        jsonObj["params"] = jsonArr;
-
-        // id
-        jsonObj["id"] = cmdID;
-
-        QJsonDocument jsonDoc(jsonObj);
-        jsonRequest = QString::fromUtf8(jsonDoc.toJson());
-
-        return jsonRequest;
-    } else {
-        qWarning() << "Unknown command: " << cmd;
-        return "";
-    }
-}
-
-QVariant DapCommandList::wrapJsonError(const QString& msg)
-{
-    return QJsonDocument::fromJson("{\"error\": \"" + msg.toUtf8() + "\"}");
-}
-
 QVariant DapCommandList::requestToNodeJSON(QString cmd)
 {
     QJsonDocument jsonDoc = QJsonDocument::fromJson(cellframe_node::getCellframeNodeInterface("local")
                                                     ->nodeCommand(cmd.toStdString(), 
                                                     true).c_str());
-
     return QVariant(jsonDoc);
-    
-    /*
-    // Convert old 'cli-rpc' cmd to new 'json-rpc'
-    QString jsonRequest = convertCliToJson(cmd.second);
-
-    if(jsonRequest.isEmpty()) return wrapJsonError("command is empty");
-
-    // HTTP request
-    QString answer{""};
-    QString httpRequest = "POST http://localhost/connect HTTP/1.1\r\n"
-                          "Host: localhost\r\n"
-                          "Content-Type: application/json\r\n"
-                          "Content-Length: " + QString::number(jsonRequest.length()) + "\r\n"
-                                                                    "\r\n" + jsonRequest;
-
-
-    if(m_socketPath.isEmpty())
-    {
-        updateConfigParams();
-    }
-
-    QIODevice * socket;
-
-    if(m_socketPort)
-    {
-        socket = new QTcpSocket();
-        ((QTcpSocket*)socket)->connectToHost("127.0.0.1", m_socketPort);
-
-        if(!((QTcpSocket*)socket)->waitForConnected(60000))
-        {
-            // connecting error
-            qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
-            return wrapJsonError("connection to tcp socket failed");
-        }
-    }
-#ifdef Q_OS_UNIX
-    else if(!m_socketPath.isEmpty())
-    {
-        // Linux & Mac (unix-socket)
-        socket = new QLocalSocket();
-        ((QLocalSocket*)socket)->setServerName(m_socketPath);
-        ((QLocalSocket*)socket)->connectToServer();
-
-        if (!((QLocalSocket*)socket)->waitForConnected(60000))
-        {
-            // connecting error
-            qWarning() << "Connection to 127.0.0.1 failed:" << socket->errorString() << ". Path: " << m_socketPath;
-            return wrapJsonError("connection to tcp socket failed");
-        }
-    }
-#endif
-    else
-    {
-        qWarning()<<"Error init JSON-RPC connect params";
-        return wrapJsonError("Error init JSON-RPC connect params");
-    }
-
-    // send request
-    socket->write(httpRequest.toUtf8());
-    // read reply
-    if (socket->waitForReadyRead(180000))
-    {
-        QByteArray responseData = socket->readAll();
-
-        //0-header
-        //1-body
-        QStringList dataRcv = QString::fromUtf8(responseData).split("\r\n\r\n");
-
-        if(dataRcv.count() > 1)
-        {
-            int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
-            answer = dataRcv.last(); //write first body
-
-            while (contentSize != answer.size())
-            {
-                ((QAbstractSocket*)socket)->waitForReadyRead();
-                if(!socket->bytesAvailable())
-                    break;
-
-                QByteArray buff = socket->readAll();
-                answer += QString::fromUtf8(buff);
-            }
-        }
-        else
-            qDebug() << "Incorrect dataRcv count";
-    }
-    else
-        qWarning() << "Error. Can't read answer from tcp socket:" << socket->errorString();
-
-
-    socket->deleteLater();
-
-    //FOR DEBUG
-   // std::cout<< "---------- " << QTime::currentTime().toString().toStdString() << " ----------" << std::endl;
-   // std::cout<< QString("JSON REQ ").toStdString() << jsonRequest.toStdString() << std::endl;
-   // std::cout<< QString("JSON REP ").toStdString() << answer.toStdString() << std::endl;
-
-    if (answer.isEmpty()) {
-        qWarning() << "Can't parsing body of HTTP answer, because not found";
-        return  wrapJsonError("can't parsing body of HTTP answer, because \r\n\r\n not found");
-    }
-
-    // Parsing json answer
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(answer.toUtf8());
-    if (!jsonDoc.isObject()) {
-        qWarning() << "Can't parsing answer, because it's not a JSON object";
-        return wrapJsonError("can't parsing answer, because it's not a JSON object");
-    }
-    */
-//    return QVariant(jsonDoc);
 }
-
-bool DapCommandList::checkContentLenght(QString body)
-{
-    if(body.indexOf("Content-Length: ") < 0 || body.indexOf("\r\n\r\n") < 0)
-    {
-        qDebug() << "Not found Content-Length and content." << body;
-        return true;
-    }
-    QString temp = body.split("Content-Length: ").last();
-    bool ok;
-    uint32_t contentLength = temp.split("\r\n").first().toUInt(&ok);
-    if(!ok)
-    {
-        qDebug() << "Can't parsing content length." << body;
-        return true;
-    }
-    QString content = body.split("\r\n\r\n").last();
-
-    return static_cast<uint32_t>(content.length()) >= contentLength;
-}
-
 
 QVariant DapCommandList::requestToNodeCLI(QString cmd)
 {
@@ -1454,11 +1283,6 @@ Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar
     respond.result = resultObject[Dap::RESULT_TEXT_JSON];
     respond.error = error;
     return respond;
-}
-
-void DapCommandList::updateConfigParams()
-{
-    qDebug() << "[updateConfigParams] An attempt to get data from the config.";
 }
 
 bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)

@@ -61,6 +61,10 @@ class ICellframeNode : public QObject {
         virtual std::string configValue(const std::string &config,
                                                               const std::string &group,
                                                               const std::string &param) const = 0; //get param value from config
+        virtual std::string setConfigValue(const std::string &config,
+                                        const std::string &group,
+                                        const std::string &param,
+                                        const std::string &value) const = 0; //set param value in config
 
     //write and change node state
         virtual std::string nodeCommand(std::string cmd, bool jsonrpc = true) = 0;

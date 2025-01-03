@@ -129,6 +129,13 @@ QVariant DapAbstractCommand::respondToClient(const QVariant &args)
     }
 
     //Q_UNUSED(args)
+//    if(listArgs.count() >= 3)
+    if(this->getName() == "DapAddWalletCommand")
+    {
+        if(listArgs.count() > 3)
+            listArgs[3] = "****"; //hide pass in logs
+    }
+
     qDebug() << "[" << this->getName() << "] [respondToClient] " << listArgs;
     return QVariant();
 }
