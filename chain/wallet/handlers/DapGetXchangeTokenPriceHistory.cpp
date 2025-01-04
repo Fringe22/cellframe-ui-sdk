@@ -65,7 +65,7 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
             auto matchRate = REG_RATE.match(str);
             if(matchRate.hasMatch())
             {
-                if(!str.contains(m_needOrders))
+                if(!str.contains(TYPE_ORDERS))
                 {
                     dateToSecs = 0;
                     continue;

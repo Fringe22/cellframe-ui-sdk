@@ -634,7 +634,7 @@ QPair<qint64, QString> DapCommandList::getXchangeAverage(const QVariant &args)
 
     if(result == "Can't find orders for specified token pair")
     {
-        QDateTime date = QDateTime::currentDateTime();
+        QDateTime date = QDateTime::fromMSecsSinceEpoch(0);
         qint64 dateToSecs = date.toSecsSinceEpoch();
         QString rate = "0.0";
         return {dateToSecs, rate};
