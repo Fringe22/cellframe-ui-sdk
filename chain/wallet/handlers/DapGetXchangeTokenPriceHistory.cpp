@@ -50,6 +50,12 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                 continue;
             }
 
+            if(hash.isEmpty())
+            {
+                qWarning() << "Hash is not defined.";
+                continue;
+            }
+
             auto matchTime = REG_TIME.match(str);
             if(matchTime.hasMatch())
             {
@@ -84,17 +90,12 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                     rate = result;
                 }
 
-                if(hash.isEmpty())
-                {
-                    qWarning() << "Hash is not defined.";
-                    continue;
-                }
 
                 QJsonObject rateObject;
-                rateObject.insert("rate",       rate);
-                rateObject.insert("time",       time);
-                rateObject.insert("time_norm",  dateStr);
-                rateObject.insert("hash",       hash);
+                rateObject.insert("rate",  rate);
+                rateObject.insert("time",  time);
+                rateObject.insert("date",  dateStr);
+                rateObject.insert("hash",  hash);
                 arrHistory.append(std::move(rateObject));
             }
         }
