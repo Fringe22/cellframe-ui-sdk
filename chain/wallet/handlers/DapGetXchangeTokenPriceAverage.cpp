@@ -56,7 +56,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     if(firstTime > secondTime)
     {
         rate = firstData.second;
-        time = firstData.first;
+        time = QString::number(firstData.first);
     }
     else
     {
@@ -81,7 +81,7 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
                 rate = (oneVal/priceVal).toCoinsString();
             }
         }
-        time = secondData.first;
+        time = QString::number(secondData.first);
     }
 
     QJsonObject resultObj;

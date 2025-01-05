@@ -21,17 +21,12 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     auto updateHistoryList = [&arrHistory, this](const QString& result, bool isContrary = false)
     {
         QStringList orderList = result.split("\n");
-//        QString time = "";
         QString hash = "";
+        QString rate = "";
+        QString dateStr = "";
         QDateTime date;
-        qint64 dateToSecs = 0;
-        struct Info
-        {
-            QString rate = "";
-            QString time = "";
-        };
-
-        QMap<QString, Info> resultArray;
+        qint64 dateToSecs = date.toMSecsSinceEpoch();
+        QString time = QString::number(dateToSecs);
 
         for(QString& str: orderList)
         {
@@ -55,74 +50,55 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                 continue;
             }
 
+            if(hash.isEmpty())
+            {
+                qWarning() << "Hash is not defined.";
+                continue;
+            }
+
             auto matchTime = REG_TIME.match(str);
             if(matchTime.hasMatch())
             {
-                date = QDateTime::fromString(matchTime.captured(1), Qt::RFC2822Date);
+                dateStr = matchTime.captured(1);
+                date = QDateTime::fromString(dateStr, Qt::RFC2822Date);
                 dateToSecs = date.toMSecsSinceEpoch();
+                time = QString::number(dateToSecs);
             }
 
             auto matchRate = REG_RATE.match(str);
             if(matchRate.hasMatch())
             {
-                if(!str.contains(m_needOrders))
+                if(!str.contains(TYPE_ORDERS))
                 {
+                    dateStr = "";
                     dateToSecs = 0;
+                    time = QString::number(dateToSecs);
+                    rate = "";
+                    hash = "";
                     continue;
                 }
 
-                Info item;
-
                 if(!isContrary)
                 {
-
-                    dateToSecs = date.toMSecsSinceEpoch();
-
-                    auto list = matchRate.capturedTexts();
-                    item.rate = matchRate.captured(3);
-                    item.time = QString::number(dateToSecs);
-                    if(hash.isEmpty())
-                    {
-                        qWarning() << "Hash is not defined.";
-                        continue;
-                    }
-                    resultArray.insert(hash, item);
+                    rate = matchRate.captured(3);
                 }
                 else
                 {
-                    dateToSecs = date.toMSecsSinceEpoch();
                     Dap::Coin oneVal = QString("1.0");
                     Dap::Coin priceVal = matchRate.captured(3);
                     QString result = (oneVal/priceVal).toCoinsString();
+                    rate = result;
+                }
 
-                    item.rate = result;
-                    item.time = QString::number(dateToSecs);
-                    if(hash.isEmpty())
-                    {
-                        qWarning() << "Hash is not defined.";
-                        continue;
-                    }
-                    resultArray.insert(hash, item);
-                }
-            }
-            auto matchReturn = REG_RETURN.match(str);
-            if(matchReturn.hasMatch())
-            {
-                auto list = matchReturn.capturedTexts();
-                if(resultArray.contains(matchReturn.captured(2)))
-                {
-                    resultArray.remove(matchReturn.captured(2));
-                }
+
+                QJsonObject rateObject;
+                rateObject.insert("rate",  rate);
+                rateObject.insert("time",  time);
+                rateObject.insert("date",  dateStr);
+                rateObject.insert("hash",  hash);
+                arrHistory.append(std::move(rateObject));
             }
         }
-        for(const auto& item: resultArray)
-        {
-            QJsonObject rateObject;
-            rateObject.insert("rate", item.rate);
-            rateObject.insert("time", item.time);
-            arrHistory.append(std::move(rateObject));
-        }
-
     };
 
     // get rate history
