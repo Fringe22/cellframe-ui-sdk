@@ -133,17 +133,3 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, arrPairs}}));
     return resultDoc.toJson();
 }
-
-void DapGetXchangeTokenPair::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
-
-    QJsonDocument resultDoc(std::move(resultArr));
-
-    emit serviceResponded(resultDoc.toJson());
-}
