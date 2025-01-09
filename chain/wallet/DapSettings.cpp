@@ -27,12 +27,12 @@ DapSettings::DapSettings(const QString &asFileName, QObject *parent)
 /// Initialize the components.
 void DapSettings::init()
 {
-    connect(this, &DapSettings::fileNameChanged, this, [=] (const QString &asFileName)
+    connect(this, &DapSettings::fileNameChanged, this, [this] (const QString &asFileName)
     {
         m_file.setFileName(asFileName);
     });
 
-    connect(this, &DapSettings::fileNeedClosed, [=] () { m_file.close(); });
+    connect(this, &DapSettings::fileNeedClosed, [this] () { m_file.close(); });
 }
 
 /// Read settings file.
