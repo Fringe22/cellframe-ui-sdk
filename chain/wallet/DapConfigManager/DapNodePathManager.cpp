@@ -4,7 +4,7 @@ DapNodePathManager::DapNodePathManager( QObject *parent)
     : QObject(parent)
     , m_instMngr(new DapNodeInstallManager(true))
 {
-    m_target = QString(PROG_TYPE);
+    m_target = "GUI";
 
     connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
     {
@@ -61,17 +61,13 @@ void DapNodePathManager::tryCheckUrl(const QString& url)
 
 void DapNodePathManager::checkNeedDownload()
 {
-    if(m_target == "GUI")
+    if (!cellframe_node::getCellframeNodeInterface("local")->nodeInstalled())
     {
-        if (!cellframe_node::getCellframeNodeInterface("local")->nodeInstalled())
-        {
-            emit signalIsNeedInstallNode(true, getUrlForNodeDownload());
-        }
-        else {
-            emit signalIsNeedInstallNode(false, "");
-        }
+        emit signalIsNeedInstallNode(true, getUrlForNodeDownload());
     }
-
+    else {
+        emit signalIsNeedInstallNode(false, "");
+    }
 }
 
 void DapNodePathManager::slotCheckUpdateNode(QString currentNodeVersion)

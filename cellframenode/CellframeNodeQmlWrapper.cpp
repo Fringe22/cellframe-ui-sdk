@@ -13,7 +13,7 @@ CellframeNodeQmlWrapper::CellframeNodeQmlWrapper(QQmlApplicationEngine *engine, 
 
 #ifndef Q_OS_ANDROID
     m_updateNodeServiceStatusTimer = new QTimer(this);
-    connect(m_updateNodeServiceStatusTimer, &QTimer::timeout, this, [=] (){
+    connect(m_updateNodeServiceStatusTimer, &QTimer::timeout, this, [this] (){
         nodeServiceLoaded();
         nodeRunning();
         emit signalServiceLoadedChange();
@@ -89,7 +89,7 @@ void CellframeNodeQmlWrapper::stopNode()
 
 void CellframeNodeQmlWrapper::configCommand(std::string cmd)
 {
-    QtConcurrent::run([=]{
+    QtConcurrent::run([this, cmd]{
         cellframe_node::getCellframeNodeInterface("local")->configCommand(cmd);
     });
 }

@@ -88,7 +88,7 @@ void DapWalletModel::appendWallet(DapWallet* aWallet)
 
 void DapWalletModel::appendToken(const QString &asWalletAddress, DapWalletToken* aToken)
 {
-    auto wallet = std::find_if(m_wallets.begin(), m_wallets.end(), [=] (DapWallet* aWallet)
+    auto wallet = std::find_if(m_wallets.begin(), m_wallets.end(), [this, asWalletAddress, aToken] (DapWallet* aWallet)
     {
         return aWallet->getAddresses().values().contains(asWalletAddress);
     });
@@ -99,7 +99,7 @@ void DapWalletModel::appendToken(const QString &asWalletAddress, DapWalletToken*
 void DapWalletModel::removeWallet(const QString &asWalletAddress)
 {
     int removeIndex = -1;
-    auto wallet = std::find_if(m_wallets.cbegin(), m_wallets.cend(), [=] (DapWallet* aWallet)
+    auto wallet = std::find_if(m_wallets.cbegin(), m_wallets.cend(), [this, asWalletAddress] (DapWallet* aWallet)
     {
         return aWallet->getAddresses().values().contains(asWalletAddress);
     });
