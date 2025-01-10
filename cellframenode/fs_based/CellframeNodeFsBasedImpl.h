@@ -46,6 +46,8 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
 
         virtual std::shared_ptr<notify::CellframeNotificationChannel> openNotificationChannel();
 
+        std::string remote_node_addr;
+
     private:
 
         fs::path node_bin_path;
@@ -55,13 +57,12 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
         fs::path node_maincfg_relative_path;
 
     protected:
-    void configure(const fs::path &node_bin_path, 
-                                const fs::path &node_cli_path, 
-                                const fs::path &node_config_path, 
-                                const fs::path &node_tool_path, 
-                                const fs::path &node_maincfg_relative_path);
 
-    
+    void configure(const fs::path &node_bin_path, 
+                                const fs::path &node_cli_path,
+                                const fs::path &node_config_path,
+                                const fs::path &node_tool_path,
+                                const fs::path &node_maincfg_relative_path);
 };
 
 }    

@@ -14,6 +14,10 @@ CellframeNodeLinuxImpl::CellframeNodeLinuxImpl(std::string address) : CellframeN
                     fs::path("/opt/cellframe-node/etc/")
                 );
     }
+    else if(address == "remote")
+    {
+
+    }
     else {throw std::runtime_error("Linux Node Implementation supports only local fs installation for now");}
 }
 

@@ -1,0 +1,19 @@
+#ifndef NODEGLOBALS_H
+#define NODEGLOBALS_H
+
+#include <QtGlobal>
+#include <QSettings>
+
+enum NodeMode{
+    LOCAL = 0,
+    REMOTE = 1
+};
+
+extern NodeMode g_node_mode;
+extern std::string g_remote_node_addr;
+
+extern NodeMode getNodeMode();
+extern void setNodeMode(NodeMode mode);
+extern void resetNodeMode();
+
+#endif // NODEGLOBALS_H

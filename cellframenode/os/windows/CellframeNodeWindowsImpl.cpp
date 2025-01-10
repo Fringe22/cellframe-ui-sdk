@@ -86,6 +86,10 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address) : Cellfr
                     fs::path(get_node_configs_path()/"etc")
                 );
     }
+    else if(address == "remote")
+    {
+
+    }
     else {throw std::runtime_error("Windows Node Implementation supports only local fs installation for now");}
 }
 

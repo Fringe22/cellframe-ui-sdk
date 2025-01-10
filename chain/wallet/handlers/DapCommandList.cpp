@@ -4,6 +4,7 @@
 #include "dapconfigreader.h"
 #include <cmath>
 #include "CellframeNode.h"
+#include "node_globals/NodeGlobals.h"
 
 
 DapCommandList::DapCommandList(QObject *parent)
@@ -846,7 +847,7 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 /// Return software version
 QString DapCommandList::getVersion()
 {
-    QString version = QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeVersion().version);
+    QString version = QString::fromStdString(cellframe_node::getCellframeNodeInterface(getNodeMode()==LOCAL ? "local":"remote")->nodeVersion().version);
     return version;
 }
 
@@ -1182,11 +1183,11 @@ QVariant DapCommandList::runCmd(const QVariant &args)
     QString result;
     if (params[2].toInt() > 0)
     {
-        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeCommand(command.toStdString()));
+        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(getNodeMode()==LOCAL ? "local":"remote")->nodeCommand(command.toStdString()));
     } //cli
     else
     {
-        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->toolCommand(command.toStdString()));
+        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(getNodeMode()==LOCAL ? "local":"remote")->toolCommand(command.toStdString()));
     }//tool
 
     if(params[1] == "isConsole")
@@ -1203,7 +1204,7 @@ QVariant DapCommandList::runCmd(const QVariant &args)
 
 QVariant DapCommandList::requestToNodeJSON(QString cmd)
 {
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(cellframe_node::getCellframeNodeInterface("local")
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(cellframe_node::getCellframeNodeInterface(getNodeMode()==LOCAL ? "local":"remote")
                                                     ->nodeCommand(cmd.toStdString(), 
                                                     true).c_str());
     return QVariant(jsonDoc);
@@ -1211,7 +1212,7 @@ QVariant DapCommandList::requestToNodeJSON(QString cmd)
 
 QVariant DapCommandList::requestToNodeCLI(QString cmd)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeCommand(cmd.toStdString(), false));
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(getNodeMode()==LOCAL ? "local":"remote")->nodeCommand(cmd.toStdString(), false));
 }
 
 QVariant DapCommandList::requestToNode(QString cmd, Dap::RequestType type)

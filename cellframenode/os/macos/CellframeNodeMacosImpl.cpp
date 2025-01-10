@@ -13,6 +13,10 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address) : CellframeN
                     fs::path("/Applications/CellframeNode.app/Contents/Resources/etc/")
                 );
     }
+    else if(address == "remote")
+    {
+
+    }
     else {throw std::runtime_error("Macos Node Implementation supports only local fs installation for now");}
 }
 

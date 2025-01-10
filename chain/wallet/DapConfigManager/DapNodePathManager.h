@@ -13,6 +13,7 @@
 
 #include "DapNodeInstallManager.h"
 #include "CellframeNode.h"
+#include "node_globals/NodeGlobals.h"
 
 #ifdef WIN32
 #include <windows.h>
