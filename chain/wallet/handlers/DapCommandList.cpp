@@ -620,10 +620,17 @@ QPair<qint64, QString> DapCommandList::getXchangeAverage(const QVariant &args)
 
     QString result = nodeAverage.toString().trimmed();
 
+    if(result == "Can't find orders for specified token pair")
+    {
+        qint64 dateToSecs = 0;
+        QString rate = "0.0";
+        return {dateToSecs, rate};
+    }
+
     QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.*)$)");
     QRegularExpressionMatch match = regex.match(result);
 
-    QPair<qint64, QString> resaltPair;
+    QPair<qint64, QString> resultPair;
 
     if(!match.hasMatch())
     {
@@ -1195,11 +1202,11 @@ QVariant DapCommandList::runCmd(const QVariant &args)
         {
             int deleteLen = result.length() - 14000;
             result.remove(0,deleteLen);
+            }
         }
-    }
 
     return result;
-}
+    }
 
 QVariant DapCommandList::requestToNodeJSON(QString cmd)
 {

@@ -31,7 +31,7 @@ public slots:
     void replyFromService() override;
 
 private:
-    const QString m_needOrders = "proposed";
+    const QString TYPE_ORDERS = "changed";
 
     const QString RETURNED_TEXT = "returned";
 
