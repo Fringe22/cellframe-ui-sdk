@@ -22,14 +22,7 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 
     QString nodeMode = DapCommandList::getNodeMode(args.toStringList());
     QVariant respondVar;
-    if(nodeMode.isEmpty())
-    {
-        respondVar = cmdList->getListNetworks();
-    }
-    else
-    {
-        respondVar = cmdList->getListNetworks(nodeMode);
-    }
+    respondVar = cmdList->getListNetworks(nodeMode);
 
     auto respond = cmdList->getJsonResult(respondVar,"net list");
     QString errorMsg = cmdList->getError(respond.error);

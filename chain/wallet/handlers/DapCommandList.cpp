@@ -1321,6 +1321,11 @@ QString DapCommandList::getNodeMode(const QStringList &list)
 {
     QString result;
     getParamForPairList(list, Dap::CommandParamKeys::NODE_MODE_KEY, result);
+
+    if(result.isEmpty())
+    {
+        result = Dap::NodeMode::LOCAL_MODE;
+    }
     return result;
 }
 
