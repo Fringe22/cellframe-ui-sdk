@@ -72,10 +72,11 @@ fs::path get_node_configs_path(){
     return (std::filesystem::path{stdpath}/"cellframe-node/");
 }
 
-CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address) : CellframeNodeFsBasedImpl()
+CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
+    : CellframeNodeFsBasedImpl()
 {
     qDebug() << "Requesting Windows node interface to " <<  QString::fromStdString(get_node_installation_path().generic_string());
-    if (address == "local")
+    if (address == Dap::NodeMode::LOCAL_MODE.toStdString())
     {
         auto node_install = get_node_installation_path();
 
@@ -86,9 +87,10 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address) : Cellfr
                     fs::path(get_node_configs_path()/"etc")
                 );
     }
-    else if(address == "remote")
+    else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
-
+        setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
+        setIsRemoteNode(true);
     }
     else {throw std::runtime_error("Windows Node Implementation supports only local fs installation for now");}
 }

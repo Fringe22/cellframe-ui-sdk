@@ -11,7 +11,8 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include "../httplib.h"
-#include "node_globals/NodeGlobals.h"
+
+const std::string cellframe_node::CellframeNodeFsBasedImpl::REMOTE_NODE_ADDR = "rpc.cellframe.net";
 
 template <typename InIt>
 QStringList fromStdStringContainer(InIt begin_it, InIt end_it){
@@ -138,7 +139,7 @@ std::string callNodeRPCCommand( std::vector<std::string> params,
 }   
 
 bool CellframeNodeFsBasedImpl::nodeInstalled() const {
-    if (getNodeMode() == REMOTE) return true;
+    if (m_remoteNode) return true;
 
     //three main binaries
     if (fs::exists(node_bin_path) &&
@@ -153,6 +154,7 @@ bool CellframeNodeFsBasedImpl::nodeInstalled() const {
 
 
 CellframeNodeFsBasedImpl::CellframeNodeFsBasedImpl()
+    : ICellframeNode()
 {
 
 }
@@ -170,6 +172,11 @@ void CellframeNodeFsBasedImpl::configure(const fs::path &node_bin_path,
     this->node_maincfg_relative_path = fs::path(node_maincfg_relative_path);
 }
 
+void CellframeNodeFsBasedImpl::setNodeRpcAddress(const std::string& addr)
+{
+    m_node_rpc_addr = addr;
+}
+
 /*
     call cellframe-node -version and parse responce
 */
@@ -178,12 +185,12 @@ CellframeNodeVersion CellframeNodeFsBasedImpl::nodeVersion() const {
 
     std::string version_stdout;
 
-    if(getNodeMode() == LOCAL){
+    if(!m_remoteNode){
         version_stdout = callShellCommandForStdout(node_bin_path.generic_string(), {"-version"});
     }
     else{
         std::string cmd = "version";
-        std::string addr = "http://"+g_remote_node_addr;
+        std::string addr = m_node_rpc_addr;
         version_stdout = callNodeRPCCommand(tokenize_by(cmd, SPACES), addr, false, "");
         return {"",version_stdout,"",""}; //todo
     }
@@ -198,7 +205,7 @@ CellframeNodeVersion CellframeNodeFsBasedImpl::nodeVersion() const {
     call "cellframe-node-config service status" and parse responce
 */
 bool CellframeNodeFsBasedImpl::nodeServiceLoaded() const {
-    if (getNodeMode() == REMOTE) return true;
+    if (m_remoteNode) return true;
     if (!nodeInstalled()) return  false;
 
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "status"});
@@ -215,7 +222,7 @@ bool CellframeNodeFsBasedImpl::nodeServiceLoaded() const {
     call "cellframe-node-config service status" and parse responce
 */
 bool CellframeNodeFsBasedImpl::nodeRunning() const {
-    if (getNodeMode() == REMOTE) return true;
+    if (m_remoteNode) return true;
    if (!nodeInstalled()) return  "";
 
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "status"});
@@ -256,7 +263,7 @@ std::string CellframeNodeFsBasedImpl::configValue(const std::string &config,
                         const std::string &group,
                         const std::string &param) const  //get configured network list
 {
-    if (getNodeMode() == REMOTE) return "";
+    if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
 
     std::string config_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "config", config, group, param, "get"});
@@ -274,7 +281,7 @@ std::string CellframeNodeFsBasedImpl::setConfigValue(const std::string &config,
                                                      const std::string &param,
                                                      const std::string &value) const //set value in config
 {
-    if (getNodeMode() == REMOTE) return "";
+    if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
 
     std::string config_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "config", config, group, param, "ensure", value});
@@ -301,27 +308,21 @@ std::string get_first_from_config_array(const std::string array, bool *found=nul
 */
 std::string get_node_rpc_address(ICellframeNode* node, fs::path node_maincfg_relative_path, bool *is_unix_socket)
 {
-    std::string node_rpc_addr;
+    std::string node_rpc_addr;   
 
-    if(getNodeMode() == LOCAL)
-    {
-        std::string listen_address = node->configValue("cellframe-node", "cli-server", "listen-address");
-        std::string listen_path = node->configValue("cellframe-node", "cli-server", "listen-path");
-        bool parsed = false;
+    std::string listen_address = node->configValue("cellframe-node", "cli-server", "listen-address");
+    std::string listen_path = node->configValue("cellframe-node", "cli-server", "listen-path");
+    bool parsed = false;
 
-        //listen path have priority
-        if (!listen_path.empty()) {
-            std::string path = get_first_from_config_array(listen_path, &parsed); if (!parsed) {qDebug() << "Bad configuration: listen-path"; return ""; }
-            node_rpc_addr = fs::weakly_canonical(fs::path(node_maincfg_relative_path/path)).generic_string();
-            *is_unix_socket = true;
-        } else {
-            std::string path = get_first_from_config_array(listen_address, &parsed); if (!parsed) {qDebug() << "Bad configuration: listen-address"; return ""; }
-            node_rpc_addr = "http://"+path;
-            *is_unix_socket = false;
-        }
-    }
-    else{
-        node_rpc_addr = "http://"+g_remote_node_addr;
+    //listen path have priority
+    if (!listen_path.empty()) {
+        std::string path = get_first_from_config_array(listen_path, &parsed); if (!parsed) {qDebug() << "Bad configuration: listen-path"; return ""; }
+        node_rpc_addr = fs::weakly_canonical(fs::path(node_maincfg_relative_path/path)).generic_string();
+        *is_unix_socket = true;
+    } else {
+        std::string path = get_first_from_config_array(listen_address, &parsed); if (!parsed) {qDebug() << "Bad configuration: listen-address"; return ""; }
+        node_rpc_addr = "http://" + path;
+        *is_unix_socket = false;
     }
 
     return node_rpc_addr;
@@ -341,7 +342,8 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
         return cli_stdout;
     } else {
         bool is_unix_socket = false;
-        std::string addr = get_node_rpc_address(this, node_maincfg_relative_path, &is_unix_socket);
+        std::string addr = m_node_rpc_addr.empty() ? get_node_rpc_address(this, node_maincfg_relative_path, &is_unix_socket)
+                                                   : m_node_rpc_addr;
         std::string rpc_out = callNodeRPCCommand(tokenize_by(cmd, SPACES), addr, is_unix_socket,  "");
 //        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
         return rpc_out;
@@ -353,7 +355,7 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
     tool command
 */
 std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
-    if (getNodeMode() == REMOTE) return "";
+    if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
     std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_tool_path.generic_string(), tokenize_by(cmd, SPACES));
@@ -364,7 +366,7 @@ std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
     config command
 */
 std::string CellframeNodeFsBasedImpl::configCommand(std::string cmd) {
-    if (getNodeMode() == REMOTE) return "";
+    if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
     std::cout << "===== configCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_config_path.generic_string(), tokenize_by(cmd, SPACES));
@@ -375,7 +377,7 @@ std::string CellframeNodeFsBasedImpl::configCommand(std::string cmd) {
 */
 bool CellframeNodeFsBasedImpl::nodeServiceLoad()
 {
-    if (getNodeMode() == REMOTE) return true;
+    if (m_remoteNode) return true;
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "enable"});
     return service_stdout.find("enabled") != std::string::npos;
 }
@@ -385,7 +387,7 @@ bool CellframeNodeFsBasedImpl::nodeServiceLoad()
 */
 bool CellframeNodeFsBasedImpl::nodeServiceUnload()
 {
-    if (getNodeMode() == REMOTE) return false;
+    if (m_remoteNode) return false;
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "disable"});
     return service_stdout.find("disabled") != std::string::npos;
 }
@@ -395,7 +397,7 @@ bool CellframeNodeFsBasedImpl::nodeServiceUnload()
 */
 bool CellframeNodeFsBasedImpl::nodeProcessStart()
 {
-    if (getNodeMode() == REMOTE) return true;
+    if (m_remoteNode) return true;
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "start"});
     return service_stdout.find("started") != std::string::npos;
 }
@@ -405,7 +407,7 @@ bool CellframeNodeFsBasedImpl::nodeProcessStart()
 */
 bool CellframeNodeFsBasedImpl::nodeProcessStop()
 {
-    if (getNodeMode() == REMOTE) return false;
+    if (m_remoteNode) return false;
     std::string service_stdout = callShellCommandForStdout(node_config_path.generic_string(), {"-e", "service", "stop"});
     return service_stdout.find("stoped") != std::string::npos;
 }

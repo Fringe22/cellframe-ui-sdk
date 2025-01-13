@@ -11,6 +11,7 @@
 #include "../notify/NotificationChannelLocalSocketImpl.h"
 #include "../notify/NotificationChannelTcpSocketImpl.h"
 #include "../CellframeNode.h"
+#include "CommandKeys.h"
 
 namespace cellframe_node
 {
@@ -48,6 +49,20 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
 
         std::string remote_node_addr;
 
+    protected:
+
+        void configure(const fs::path &node_bin_path,
+                                const fs::path &node_cli_path,
+                                const fs::path &node_config_path,
+                                const fs::path &node_tool_path,
+                                const fs::path &node_maincfg_relative_path);
+
+        void setNodeRpcAddress(const std::string& addr);
+        void setIsRemoteNode(bool isRemote) { m_remoteNode = isRemote; }
+    protected:
+
+        static const std::string REMOTE_NODE_ADDR;
+
     private:
 
         fs::path node_bin_path;
@@ -56,13 +71,8 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
         fs::path node_tool_path;
         fs::path node_maincfg_relative_path;
 
-    protected:
-
-    void configure(const fs::path &node_bin_path, 
-                                const fs::path &node_cli_path,
-                                const fs::path &node_config_path,
-                                const fs::path &node_tool_path,
-                                const fs::path &node_maincfg_relative_path);
+        std::string m_node_rpc_addr = "";
+        bool m_remoteNode = false;
 };
 
 }    

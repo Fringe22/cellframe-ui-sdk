@@ -13,6 +13,7 @@ win32{
 
 HEADERS += \
     $$PWD/CellframeNodeConfig.h \
+    $$PWD/CommandKeys.h \
     $$PWD/DapChainConvertor.h \
     $$PWD/DapFont.h \
     $$PWD/DapHistoryType.h \
@@ -150,6 +151,7 @@ HEADERS += \
 
 SOURCES += \
     $$PWD/CellframeNodeConfig.cpp \
+    $$PWD/CommandKeys.cpp \
     $$PWD/DapChainConvertor.cpp \
     $$PWD/DapFont.cpp \
     $$PWD/DapHistoryType.cpp \

@@ -19,13 +19,28 @@ DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicenam
 QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QStringList list = getListNetworks();
 
-    QJsonArray resultArr;
-    for(const auto &net: list)
+    QString nodeMode = DapCommandList::getNodeMode(args.toStringList());
+    QVariant respondVar;
+    if(nodeMode.isEmpty())
     {
-        resultArr.append(QJsonValue({net}));
+        respondVar = cmdList->getListNetworks();
     }
+    else
+    {
+        respondVar = cmdList->getListNetworks(nodeMode);
+    }
+
+    auto respond = cmdList->getJsonResult(respondVar,"net list");
+    QString errorMsg = cmdList->getError(respond.error);
+    if(!errorMsg.isEmpty())
+    {
+        qWarning() << "Get net list. Error:" << errorMsg;
+    }
+
+    auto networksObject = respond.result.toArray()[0].toObject();
+    QJsonArray resultArr = networksObject["networks"].toArray();
+
     QJsonDocument resultDoc;
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultArr);
@@ -33,22 +48,4 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
 
     return resultDoc.toJson();
-}
-
-void DapGetListNetworksCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
-
-    QStringList resultList;
-    for(int i = 0; i < resultArr.size(); i++)
-    {
-        resultList.append(resultArr.at(i).toString());
-    }
-
-    emit serviceResponded(resultList);
 }

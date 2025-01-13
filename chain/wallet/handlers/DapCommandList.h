@@ -16,6 +16,7 @@
 #include <QIODevice>
 #include <QLocalSocket>
 #include <QTcpSocket>
+#include "CommandKeys.h"
 
 #include "DapNodePathManager.h"
 
@@ -146,7 +147,7 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QVariant getListNetworks();
+    QVariant getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QVariant &args);
     QVariant getFeeComand(const QString &net);
@@ -177,7 +178,7 @@ public:
     QVariant runCmd(const QVariant &args);
     QVariant tokenDecl(const QVariant &args);
     QVariant tokenEmission(const QVariant &args);
-    QString getVersion();
+    QString getVersion(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant nodeDumpCommand(const QString &net);
     QVariant nodeListCommand(const QString &net);
     QVariant walletActivateOrDeactivate(const QVariant &args);
@@ -210,14 +211,15 @@ public:
 
     QString getError(const QJsonValue &json);
 
-    void restartNode();
-
-    bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
+    void restartNode();   
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
+
+    static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
+    static QString getNodeMode(const QStringList &list);
 private:
-    QVariant requestToNodeJSON(QString cmd);
-    QVariant requestToNodeCLI(QString cmd);
-    QVariant requestToNode(QString, Dap::RequestType type = Dap::RequestType::CLI);
+    QVariant requestToNodeJSON(QString cmd, const QString &nodeMode);
+    QVariant requestToNodeCLI(QString cmd, const QString &nodeMode);
+    QVariant requestToNode(const QString &, Dap::RequestType type, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
 };
 
 #endif // DAPCOMMANDLIST_H

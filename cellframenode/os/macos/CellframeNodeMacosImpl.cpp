@@ -2,9 +2,10 @@
 
 namespace cellframe_node {
 
-CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address) : CellframeNodeFsBasedImpl()
+CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address)
+    : CellframeNodeFsBasedImpl()
 {
-    if (address == "local")
+    if (address == Dap::NodeMode::LOCAL_MODE.toStdString())
     {
         configure(  fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node"),
                     fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-cli"),
@@ -13,9 +14,10 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address) : CellframeN
                     fs::path("/Applications/CellframeNode.app/Contents/Resources/etc/")
                 );
     }
-    else if(address == "remote")
+    else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
-
+        setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
+        setIsRemoteNode(true);
     }
     else {throw std::runtime_error("Macos Node Implementation supports only local fs installation for now");}
 }
