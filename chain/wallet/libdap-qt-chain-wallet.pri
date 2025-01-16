@@ -3,7 +3,6 @@
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
 
-#include (../../../cellframe-node/cellframe-sdk/modules/common/common.pri)
 include (dapRPCProtocol/DapRPCProtocol.pri)
 include (DapConfigManager/DapConfigManager.pri)
 
@@ -33,6 +32,7 @@ HEADERS += \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
     $$PWD/handlers/DapAddNodeCommand.h \
+    $$PWD/handlers/DapCreateTxCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
     $$PWD/handlers/DapGetNodeStatus.h \
@@ -50,6 +50,9 @@ HEADERS += \
     $$PWD/handlers/DapVoitingVoteCommand.h \
     $$PWD/handlers/DapVoitingListCommand.h \
     $$PWD/handlers/DapVoitingDumpCommand.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDefault.h \
+    $$PWD/handlers/Transactions/DapTransactionController.h \
+    $$PWD/handlers/Transactions/base/DapAbstractTransactionCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.h \
@@ -170,6 +173,7 @@ SOURCES += \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
     $$PWD/handlers/DapAddNodeCommand.cpp \
+    $$PWD/handlers/DapCreateTxCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
     $$PWD/handlers/DapGetNodeStatus.cpp \
@@ -187,6 +191,9 @@ SOURCES += \
     $$PWD/handlers/DapVoitingVoteCommand.cpp \
     $$PWD/handlers/DapVoitingListCommand.cpp \
     $$PWD/handlers/DapVoitingDumpCommand.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDefault.cpp \
+    $$PWD/handlers/Transactions/DapTransactionController.cpp \
+    $$PWD/handlers/Transactions/base/DapAbstractTransactionCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.cpp \

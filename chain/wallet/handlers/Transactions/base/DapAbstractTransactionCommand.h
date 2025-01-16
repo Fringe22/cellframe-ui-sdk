@@ -1,0 +1,40 @@
+#ifndef DAPABSTRACTTRANSACTIONCOMMAND_H
+#define DAPABSTRACTTRANSACTIONCOMMAND_H
+
+#include <QObject>
+#include <QVariantMap>
+
+
+#include "../../DapCommandList.h"
+#include "../../DapTypes/DapCoin.h"
+//#include "dap_chain_net_tx.h"
+
+class DapAbstractTransactionCommand : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit DapAbstractTransactionCommand(QObject *parent = nullptr);
+    ~DapAbstractTransactionCommand();
+
+    int getTypeTx();
+    void setTypeTx(int type);
+
+    virtual QByteArray preparationJson(QVariant data, QVariant change);
+    virtual QByteArray createTx(QVariant data, QString nodeMode);
+
+    QByteArray signTx(QByteArray txJson);
+    QByteArray calculateChange(QVariant data, QString nodeMode); //outputs proc
+    QByteArray sendTx(QByteArray json, QString nodeMode);
+
+private:
+    QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token);
+
+private:
+    DapCommandList *p_cmdList;
+    int p_typeTx{-1};
+
+
+};
+
+#endif // DAPABSTRACTTRANSACTIONCOMMAND_H
