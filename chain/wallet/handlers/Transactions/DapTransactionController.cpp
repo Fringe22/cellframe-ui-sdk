@@ -3,6 +3,7 @@
 DapTransactionController::DapTransactionController(QObject *parent)
     : QObject{parent}
 {
+    init();
 }
 
 DapTransactionController::~DapTransactionController()

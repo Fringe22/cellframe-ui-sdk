@@ -37,7 +37,7 @@ const QString KeysParam::ADDR_TO          = "addr_to";
 const QString KeysParam::ADDR_FROM        = "addr_from";
 
 const QString KeysParam::WALLET_ADDRESS   = "wallet_address";
-const QString KeysParam::WALLET_NAME      = "wallet_name";
+const QString KeysParam::WALLET_NAME      = "wallet";
 
 const QString KeysParam::NETWORK_ADDRESS  = "network_address";
 const QString KeysParam::NETWORK_NAME     = "network";

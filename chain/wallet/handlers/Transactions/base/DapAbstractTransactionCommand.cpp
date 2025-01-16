@@ -25,9 +25,40 @@ QByteArray DapAbstractTransactionCommand::createTx(QVariant data, QString nodeMo
 QByteArray DapAbstractTransactionCommand::preparationJson(QVariant data, QVariant change)
 {}
 
-QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson)
+QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, QString walletName, QString nodeMode)
 {
-    //TODO: need link dap_chain_net_tx
+//    if(nodeMode == Dap::NodeMode::REMOTE_MODE) // for test
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        if(walletName.isEmpty())
+        {
+            qWarning()<<"Empty wallet name";
+            return QByteArray();
+        }
+        QJsonObject txJsonObj = QJsonDocument::fromJson(txJson).object();
+        QJsonArray itemsArr = txJsonObj["items"].toArray();
+
+        QJsonObject signObj;
+        signObj.insert(Dap::KeysParam::TYPE_TX,     "sign");
+        signObj.insert(Dap::KeysParam::WALLET_NAME, walletName);
+
+        itemsArr.append(signObj);
+
+        txJsonObj.insert("items", itemsArr);
+        QJsonDocument doc(txJsonObj);
+
+        return doc.toJson();
+    }
+    else if(nodeMode == Dap::NodeMode::REMOTE_MODE)
+    {
+        //TODO: SDK sign
+        return txJson;
+    }
+    else
+    {
+        qWarning()<<"Error Sign TX. Unknown node mode: " << nodeMode;
+        return QByteArray();
+    }
 }
 
 QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString nodeMode)
@@ -41,16 +72,14 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
                                  .arg(amount);
 
         auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(requestChange.toStdString()));
-
-        qDebug()<< result.toUtf8();
-
+//        qDebug()<< result.toUtf8();
         return result.toUtf8();
     };
 
 
     QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
 
-    QString addr_from    = objTx[Dap::KeysParam::WALLET_ADDRESS].toString();
+    QString addr_from    = objTx[Dap::KeysParam::ADDR_FROM].toString();
     QString net          = objTx[Dap::KeysParam::NETWORK_NAME].toString();
     QString token        = objTx[Dap::KeysParam::TOKEN_TICKER].toString();
     QString tokenNative  = objTx[Dap::KeysParam::TOKEN_NATIVE].toString();
@@ -65,8 +94,8 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
     if(tokenNative == token)
     {
         Dap::Coin coin_sumTxOuts(amount);
-        Dap::Coin coin_fee(fee.isEmpty() || fee == "0" || fee == "0.0"  ? "0.0" : fee);
-        Dap::Coin coin_feeNet(feeNet.isEmpty() || feeNet == "0" || feeNet == "0.0" ? "0.0" : feeNet);
+        Dap::Coin coin_fee(fee.isEmpty() || fee == "0" ? "0.0" : fee);
+        Dap::Coin coin_feeNet(feeNet.isEmpty() || feeNet == "0" ? "0.0" : feeNet);
         coin_sumTxOuts += coin_fee + coin_feeNet;
         QString sumTxOuts = coin_sumTxOuts.toCoinsString();
 
@@ -77,8 +106,8 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
     else
     {
         Dap::Coin coin_sumFees("0.0");
-        Dap::Coin coin_fee(fee.isEmpty() || fee == "0" || fee == "0.0"  ? "0.0" : fee);
-        Dap::Coin coin_feeNet(feeNet.isEmpty() || feeNet == "0" || feeNet == "0.0" ? "0.0" : feeNet);
+        Dap::Coin coin_fee(fee.isEmpty() || fee == "0" ? "0.0" : fee);
+        Dap::Coin coin_feeNet(feeNet.isEmpty() || feeNet == "0" ? "0.0" : feeNet);
         coin_sumFees = coin_fee + coin_feeNet;
         QString sumFees = coin_sumFees.toCoinsString();
 
@@ -87,7 +116,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
         changeToken = walletOutputsProcessing(outputsReqeust(addr_from, net, token, amount), amount, token);
 
         QJsonArray nativeTokenChangeArray = QJsonDocument::fromJson(changeTokenNative).array();
-        QJsonArray tokenChangeArray = QJsonDocument::fromJson(changeTokenNative).array();
+        QJsonArray tokenChangeArray = QJsonDocument::fromJson(changeToken).array();
 
         for(auto item: tokenChangeArray)
         {
@@ -114,7 +143,8 @@ QByteArray DapAbstractTransactionCommand::walletOutputsProcessing(QByteArray res
     else if(obj["result"].isArray())
     {
         QJsonArray resultArr = obj["result"].toArray();
-        resultObj = resultArr.first().toObject();
+        QJsonValue item = resultArr.first().toArray().first();
+        resultObj = item.toObject();
     }
     else
     {
@@ -133,39 +163,66 @@ QByteArray DapAbstractTransactionCommand::walletOutputsProcessing(QByteArray res
         QJsonObject resultObj;
         resultObj.insert(Dap::KeysParam::TYPE_TX,      "in");
         resultObj.insert(Dap::KeysParam::PREV_HASH,    objOut[Dap::KeysParam::PREV_HASH].toString());
-        resultObj.insert(Dap::KeysParam::OUT_PREV_IDX, QString::number(objOut[Dap::KeysParam::OUT_PREV_IDX].toInt()));
+        resultObj.insert(Dap::KeysParam::OUT_PREV_IDX, objOut[Dap::KeysParam::OUT_PREV_IDX].toInt());
 
         resultArray.append(resultObj);
     }
 
-    Dap::Coin coin_sumTxOuts(amount);
-    Dap::Coin coin_sumOuts(sumOuts);
-    Dap::Coin coin_change("0.0");
+    if(!sumOuts.isEmpty() && sumOuts != "0.0")
+    {
+        Dap::Coin coin_sumTxOuts(amount);
+        Dap::Coin coin_sumOuts(sumOuts);
+        Dap::Coin coin_change("0.0");
 
-    coin_change = coin_sumOuts - coin_sumTxOuts;
+        coin_change = coin_sumOuts - coin_sumTxOuts;
 
-    QString valueChange = coin_change.toCoinsString();
+        QString valueChange = coin_change.toCoinsString();
 
-    QJsonObject changeObject;
-    changeObject.insert(Dap::KeysParam::TYPE_TX,         "out_ext");
-    changeObject.insert(Dap::KeysParam::VALUE,           valueChange);
-    changeObject.insert(Dap::KeysParam::ADDR,            addr);
-    changeObject.insert(Dap::KeysParam::TOKEN_TICKER,    token);
+        QJsonObject changeObject;
+        changeObject.insert(Dap::KeysParam::TYPE_TX,         "out_ext");
+        changeObject.insert(Dap::KeysParam::VALUE,           valueChange);
+        changeObject.insert(Dap::KeysParam::ADDR,            addr);
+        changeObject.insert(Dap::KeysParam::TOKEN_TICKER,    token);
 
-    resultArray.append(changeObject);
+        resultArray.append(changeObject);
+    }
 
     QJsonDocument docResult(resultArray);
     return docResult.toJson();
 }
 
-QByteArray DapAbstractTransactionCommand::sendTx(QByteArray json, QString nodeMode)
+bool DapAbstractTransactionCommand::checkStandartData(QVariant data)
 {
-    QString jsonStr = QString::fromUtf8(json);
+    QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
 
-    auto sendTxCommand = QString("tx_create_json -json %1")
-                                 .arg(jsonStr);
+    QString addr_from    = objTx[Dap::KeysParam::ADDR_FROM].toString();
+    QString net          = objTx[Dap::KeysParam::NETWORK_NAME].toString();
+    QString token        = objTx[Dap::KeysParam::TOKEN_TICKER].toString();
+    QString tokenNative  = objTx[Dap::KeysParam::TOKEN_NATIVE].toString();
+    QString amount       = objTx[Dap::KeysParam::AMOUNT].toString();
+    QString fee          = objTx[Dap::KeysParam::FEE].toString();
 
-    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(sendTxCommand.toStdString()));
-    return result.toUtf8();
+    if(   addr_from.isEmpty() || net.isEmpty()
+       || token.isEmpty()     || tokenNative.isEmpty()
+       || amount.isEmpty()    || amount == "0"
+       || amount == "0.0"     || fee.isEmpty()
+       || fee == "0")
+    {
+        return false;
+    }
+
+    return true;
 }
 
+QByteArray DapAbstractTransactionCommand::sendTx(QByteArray json, QString nodeMode)
+{
+    //TODO: need new send json rpc method
+
+//    QString jsonStr = QString::fromUtf8(json);
+
+//    auto sendTxCommand = QString("tx_create_json -json %1")
+//                             .arg(jsonStr);
+
+//    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(sendTxCommand.toStdString()));
+//    return result.toUtf8();
+}

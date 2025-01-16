@@ -23,9 +23,11 @@ public:
     virtual QByteArray preparationJson(QVariant data, QVariant change);
     virtual QByteArray createTx(QVariant data, QString nodeMode);
 
-    QByteArray signTx(QByteArray txJson);
+    QByteArray signTx(QByteArray txJson, QString walletName, QString nodeMode);
     QByteArray calculateChange(QVariant data, QString nodeMode); //outputs proc
     QByteArray sendTx(QByteArray json, QString nodeMode);
+
+    bool checkStandartData(QVariant data);
 
 private:
     QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token);

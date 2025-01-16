@@ -8,9 +8,18 @@ DapTxDefault::DapTxDefault(DapAbstractTransactionCommand *parent)
 
 QByteArray DapTxDefault::createTx(QVariant data, QString nodeMode)
 {
+    bool ok = checkStandartData(data);
+    if(!ok)
+    {
+        qWarning()<<"Fail check data TX";
+        return QByteArray();
+    }
+
+    QString walletName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_NAME].toString();
+
     QByteArray changeArray = calculateChange(data, nodeMode);
     QByteArray jsonTx = preparationJson(data, changeArray);
-    QByteArray signedJsonTx = signTx(jsonTx);
+    QByteArray signedJsonTx = signTx(jsonTx, walletName, nodeMode);
 
     QByteArray result = sendTx(signedJsonTx, nodeMode);
 
@@ -43,7 +52,7 @@ QByteArray DapTxDefault::preparationJson(QVariant data, QVariant change)
     QJsonObject outItem;
     outItem.insert(Dap::KeysParam::ADDR,          addr_to);
     outItem.insert(Dap::KeysParam::TYPE_TX,       "out_ext");
-    outItem.insert(Dap::KeysParam::AMOUNT,        amount);
+    outItem.insert(Dap::KeysParam::VALUE,         amount);
     outItem.insert(Dap::KeysParam::TOKEN_TICKER,  ticker);
     itemsArray.append(outItem);
 
