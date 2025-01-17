@@ -7,7 +7,8 @@
 
 #include "../../DapCommandList.h"
 #include "../../DapTypes/DapCoin.h"
-//#include "dap_chain_net_tx.h"
+#include "dap_chain_net_tx.h"
+#include "dap_chain_wallet.h"
 
 class DapAbstractTransactionCommand : public QObject
 {

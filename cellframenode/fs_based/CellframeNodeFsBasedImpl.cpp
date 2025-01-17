@@ -136,7 +136,31 @@ std::string callNodeRPCCommand( std::vector<std::string> params,
 
     
     return res ? res->body : "";
-}   
+}
+
+//std::string callNodeNewRPCCommand( std::vector<std::string> params,
+//                               const std::string uri,
+//                               bool is_unix_socket,
+//                               const std::string auth_key)
+//{
+//    QString method_name = QString::fromStdString(params[0]);
+//    static int cmd_id = 0;
+
+//    QJsonObject request_obj;
+//    request_obj["method"] = method_name;
+//    request_obj["params"] =  [&params] () {QJsonArray jsonobj = {QString::fromStdString(join(params, ";"))}; return jsonobj;}();
+//    request_obj["id"] = cmd_id;
+
+//    httplib::Client httpclient = httplib::Client(uri);
+
+//    if (is_unix_socket)  httpclient.set_address_family(AF_UNIX);
+
+//    auto res = httpclient.Post("/", QJsonDocument(request_obj).toJson().toStdString(), "application/json");
+//    cmd_id ++;
+
+
+//    return res ? res->body : "";
+//}
 
 bool CellframeNodeFsBasedImpl::nodeInstalled() const {
     if (m_remoteNode) return true;
