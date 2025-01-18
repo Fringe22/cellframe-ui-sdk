@@ -21,76 +21,90 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
     bool isWeb3 = params.contains(WEB3_KEY);
-    QString error;
-    QJsonObject walletObj;
-
-    QString walletName = params[0];
-
-    // get list networks
-    QStringList netlist = getListNetworks();
-
-    // get list wallets
-    auto res = getListWallets();
-
-    // check status wallet
-    QString status;
-
-    if(res.contains(walletName))
+    auto getNetworkObject = [this](const QString& wallet,const QString& network) -> QJsonObject
     {
-        status = res[walletName];
-        walletObj.insert("status", status);
+        auto result = cmdList->getWalletInfo(network, wallet);
+
+        QJsonArray tokenArray;
+        for(const auto& token: result.tokenList)
+        {
+            QJsonObject tokenObj;
+
+            tokenObj.insert("tokenName", token.token );
+            tokenObj.insert("balance", token.coins);
+
+            tokenObj.insert("datoshi", token.datoshi);
+
+            tokenObj.insert("availableCoins", "");
+            tokenObj.insert("availableDatoshi", "");
+            QString availableDatoshi, availableCoins;
+
+            if(getAvailableBalance(wallet, token.datoshi, network,
+                                    token.token, availableDatoshi, availableCoins))
+            {
+                tokenObj.insert("availableCoins", availableCoins);
+                tokenObj.insert("availableDatoshi", availableDatoshi);
+            }
+
+            tokenArray.append(tokenObj);
+        }
+        QJsonObject networkObj;
+        networkObj.insert("tokens", tokenArray);
+        networkObj.insert("address", result.address);
+        networkObj.insert("network", network);
+        return networkObj;
+    };
+
+    QJsonArray networkArray;
+    QJsonObject walletObj;
+    QString walletName = params[0];
+    if(isWeb3)
+    {
+        // get list networks
+        QStringList netlist = getListNetworks();
+
+        // get list wallets
+        auto res = getListWallets();
+
+        // check status wallet
+        QString status;
+
+        if(res.contains(walletName))
+        {
+            status = res[walletName];
+            walletObj.insert("status", status);
+        }
+        else
+        {
+            qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
+            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
+            return resultDoc.toJson();
+        }
+
+        walletObj.insert("name", walletName);
+
+        //------//
+
+        if(status == "Active" || status.isEmpty())
+        {       
+            for (const QString &net: netlist)
+            {
+                auto networkObj = getNetworkObject(walletName, net);
+                networkArray.append(networkObj);
+
+            }
+            walletObj.insert("networks", networkArray);
+        }
     }
     else
     {
-        qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
-        return resultDoc.toJson();
+        QString network = params[1];
+        walletObj.insert("walletName", walletName);
+        walletObj.insert("networkName", network);
+        auto networkObj = getNetworkObject(walletName, network);
+        walletObj.insert("network", networkObj);
     }
 
-    walletObj.insert("name", walletName);
-
-    //------//
-    QJsonArray networkArray;
-    if(status == "Active" || status.isEmpty())
-    {       
-        for (const QString &net: netlist)
-        {
-            // get wallet addresses
-            auto result = cmdList->getWalletInfo(net, walletName);
-
-            QJsonArray tokenArray;
-            for(const auto& token: result.tokenList)
-            {
-                QJsonObject tokenObj;
-
-                tokenObj.insert(isWeb3 ? "tokenName" :"name", token.token );
-                tokenObj.insert(isWeb3 ? "balance" :"coins", token.coins);
-
-                tokenObj.insert("datoshi", token.datoshi);
-
-                tokenObj.insert("availableCoins", "");
-                tokenObj.insert("availableDatoshi", "");
-                QString availableDatoshi, availableCoins;
-
-                if(getAvailableBalance(walletName, token.datoshi, net,
-                                        token.token, availableDatoshi, availableCoins))
-                {
-                    tokenObj.insert("availableCoins", availableCoins);
-                    tokenObj.insert("availableDatoshi", availableDatoshi);
-                }
-
-                tokenArray.append(tokenObj);
-            }
-            QJsonObject networkObj;
-            networkObj.insert("tokens", tokenArray);
-            networkObj.insert("address", result.address);
-            networkObj.insert(isWeb3 ? "network" :"name", net);
-
-            networkArray.append(networkObj);
-
-        }
-        walletObj.insert("networks", networkArray);
-    }
     QJsonDocument resultDoc;
     if(isWeb3)
     {
@@ -103,7 +117,6 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     {
         resultDoc.setObject(QJsonObject({{RESULT_KEY, walletObj}}));
     }
-//
     return resultDoc.toJson();
 }
 

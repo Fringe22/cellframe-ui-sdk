@@ -53,16 +53,16 @@ QVariant DapCommandList::createPassForWallet(const QVariant &args)
 }
 
 /// Displays the current fee
-QVariant DapCommandList::getFeeComand(const QString &net)
+QVariant DapCommandList::getFeeComand(const QString &net, const QString &nodeMode)
 {
     auto command = QString("net -net %1 get fee").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
-NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net)
+NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net, const QString &nodeMode)
 {
-    auto request = getJsonResult(getFeeComand(net), "ledger info");
+    auto request = getJsonResult(getFeeComand(net, nodeMode), "ledger info");
     NetworkSpace::FeeInfoStruct result;
 
     auto testJsonBlock = [](bool expression, const QString& message) -> bool

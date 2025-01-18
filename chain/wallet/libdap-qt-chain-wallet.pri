@@ -15,6 +15,7 @@ HEADERS += \
     $$PWD/CellframeNodeConfig.h \
     $$PWD/CommandKeys.h \
     $$PWD/DapChainConvertor.h \
+    $$PWD/DapCommonMethods.h \
     $$PWD/DapFont.h \
     $$PWD/DapHistoryType.h \
     $$PWD/DapLogMessage.h \
@@ -153,6 +154,7 @@ SOURCES += \
     $$PWD/CellframeNodeConfig.cpp \
     $$PWD/CommandKeys.cpp \
     $$PWD/DapChainConvertor.cpp \
+    $$PWD/DapCommonMethods.cpp \
     $$PWD/DapFont.cpp \
     $$PWD/DapHistoryType.cpp \
     $$PWD/DapLogMessage.cpp \
