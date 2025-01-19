@@ -1,4 +1,4 @@
-#include "DapGetAllWalletHistoryCommandBase.h"
+#include "DapGetWalletHistoryCommandBase.h"
 #include <QElapsedTimer>
 
 /// Overloaded constructor.
@@ -6,14 +6,12 @@
 /// @param parent Parent.
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
-DapGetAllWalletHistoryCommandBase::DapGetAllWalletHistoryCommandBase(const QString &asServicename, QObject *parent, const QString &asCliPath)
+DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
-{
+{}
 
-}
-
-QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString& walletAddr,
-                                                      DapGetAllWalletHistoryCommandBase::NetCommissionInfo& netInfo,
+QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString& walletAddr,
+                                                      DapGetWalletHistoryCommandBase::NetCommissionInfo& netInfo,
                                                       QSet<QString>& hashSet,
                                                       QJsonArray& txHistory)
 {
@@ -27,7 +25,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
     else
         resultDoc = cmdList->getTXHistory(net, walletName, "");
 
-    auto historyJson = cmdList->getJsonResult(resultDoc, "DapGetAllWalletHistoryCommandBase get history");
+    auto historyJson = cmdList->getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
 
 
     if(!historyJson.error.toString().isEmpty())
@@ -365,7 +363,7 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
     return QString();
 }
 
-QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const QString &walletName, QString &walletAddr, const QString &chain,
+QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QString &walletName, QString &walletAddr, const QString &chain,
                                                        NetCommissionInfo &netInfo,
                                                        QSet<QString> &hashSet,
                                                        QJsonArray &txHistory)
@@ -378,7 +376,7 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
     else
         mempoolVariant = cmdList->getListMempool(net, "", "");
 
-    auto mempoolJson = cmdList->getJsonResult(mempoolVariant, "DapGetAllWalletHistoryCommandBase get mempool");
+    auto mempoolJson = cmdList->getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
 
     if(!mempoolJson.result.isArray())
     {
@@ -684,7 +682,7 @@ QString DapGetAllWalletHistoryCommandBase::getMempool(const QString& net, const 
     return QString();
 }
 
-void DapGetAllWalletHistoryCommandBase::queueDataUpdate(const QVariant &data)
+void DapGetWalletHistoryCommandBase::queueDataUpdate(const QVariant &data)
 {
     m_queueObject = data.value<QMap<QString,QJsonArray>>();
 
@@ -695,7 +693,7 @@ void DapGetAllWalletHistoryCommandBase::queueDataUpdate(const QVariant &data)
     }
 }
 
-QJsonArray DapGetAllWalletHistoryCommandBase::getQueueTransactions(const QString& walletName)
+QJsonArray DapGetWalletHistoryCommandBase::getQueueTransactions(const QString& walletName)
 {
     if(m_queueObject.contains(walletName))
     {
@@ -704,7 +702,7 @@ QJsonArray DapGetAllWalletHistoryCommandBase::getQueueTransactions(const QString
     return QJsonArray();
 }
 
-DapGetAllWalletHistoryCommandBase::NetCommissionInfo DapGetAllWalletHistoryCommandBase::parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee)
+DapGetWalletHistoryCommandBase::NetCommissionInfo DapGetWalletHistoryCommandBase::parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee)
 {
     NetCommissionInfo result;
     result.value = fee.netCoins;
@@ -712,6 +710,6 @@ DapGetAllWalletHistoryCommandBase::NetCommissionInfo DapGetAllWalletHistoryComma
     result.address = fee.netAddr;
     return result;
 }
-DapGetAllWalletHistoryCommandBase::HistoryData::HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address)
+DapGetWalletHistoryCommandBase::HistoryData::HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address)
     : status(status), value(value), value_datoshi(value_datoshi), token(token), direction(direction), address(address)
 {}

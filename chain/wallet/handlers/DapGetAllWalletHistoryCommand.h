@@ -1,9 +1,9 @@
 #ifndef DAPGETALLWALLETHISTORYCOMMAND_H
 #define DAPGETALLWALLETHISTORYCOMMAND_H
 
-#include "DapGetAllWalletHistoryCommandBase.h"
+#include "DapGetWalletHistoryCommandBase.h"
 
-class DapGetAllWalletHistoryCommand : public DapGetAllWalletHistoryCommandBase
+class DapGetAllWalletHistoryCommand : public DapGetWalletHistoryCommandBase
 {
     Q_OBJECT
 

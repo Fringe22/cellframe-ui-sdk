@@ -6,7 +6,7 @@
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapTransactionListCommand::DapTransactionListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapGetAllWalletHistoryCommandBase(asServicename, parent, asCliPath)
+    : DapGetWalletHistoryCommandBase(asServicename, parent, asCliPath)
 {
 }
 
