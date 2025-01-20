@@ -25,8 +25,6 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     QString walletName = paramsMap[Dap::CommandParamKeys::WALLET_NAME_KEY].toString();
     QString networkName = paramsMap[Dap::CommandParamKeys::NETWORK_KEY].toString();
     QString walletAddress = paramsMap[Dap::CommandParamKeys::WALLET_ADDRESS_KEY].toString();
-    QString limit = paramsMap[Dap::CommandParamKeys::LIMIT_KEY].toString();
-    QString offset = paramsMap[Dap::CommandParamKeys::OFFSET_KEY].toString();
     QJsonObject netFeeObject = paramsMap[Dap::CommandParamKeys::NET_FEE_INFO_KEY].toJsonObject();
 
     qInfo() << "Get history for wallet: " << walletName;
@@ -34,13 +32,8 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
     auto netInfo = parseNetCommissionInfo(cmdList->getFee(networkName, nodeMode));
 
-    // QString walletName = params[0].toString();
-    // bool update = params[1].toBool();
-    // bool isLastActions = params[2].toBool();
-
     QSet<QString> hashSet;
 
-    // if(isWalletActivated(walletName))
     {
         QJsonArray arrayQueue = getQueueTransactions(walletName);
         QMap<QString, NetCommissionInfo> comissions;
@@ -66,60 +59,32 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
         }
     }
 
-    // QStringList netList = getListNetworks();
-    // for (const QString &net : qAsConst(netList))
-    // {
-        // QString walletAddr = "";
-        if (!walletName.isEmpty())
+    if (!walletName.isEmpty())
+    {
+        QString historyResult = getHistory(networkName, walletName, walletAddress, netInfo,  hashSet, txHistory, paramsMap);
+        if(!historyResult.isEmpty())
         {
-            QString historyResult = getHistory(networkName, walletName, walletAddress, netInfo,  hashSet, txHistory, paramsMap);
-            if(!historyResult.isEmpty())
-            {
-                qWarning() << "getHistory() Error. " << historyResult;
-            }
-
-            QString mempoolResult = getMempool(networkName, walletName, walletAddress, "", netInfo, hashSet, txHistory, paramsMap);
-            if(!mempoolResult.isEmpty())
-            {
-                qWarning() << "getMempool() Error. " << mempoolResult;
-            }
+            qWarning() << "getHistory() Error. " << historyResult;
         }
-    // }
+
+        QString mempoolResult = getMempool(networkName, walletName, walletAddress, "", netInfo, hashSet, txHistory, paramsMap);
+        if(!mempoolResult.isEmpty())
+        {
+            qWarning() << "getMempool() Error. " << mempoolResult;
+        }
+    }
 
     QJsonObject resultObject;
     resultObject.insert("history", txHistory);
     resultObject.insert("walletName", walletName);
     resultObject.insert("walletAddr", walletAddress);
     resultObject.insert("networkName", networkName);
-    // resultObject.insert("isLastActions", isLastActions);
 
     QJsonDocument docResult;
     docResult.setObject(resultObject);
     QByteArray result = docResult.toJson();
     return result;
-
-    // if(_lastResult != result)
-    // {
-    //     _lastResult = result;
-    //     return result;
-    // }
-
-    // return QVariant(QString("isEqual"));
 }
-
-
-// bool DapGetWalletHistoryCommand::isWalletActivated(QString wallet)
-// {
-//     auto walletsList = getListWallets();
-//     if(walletsList.contains(wallet))
-//     {
-//         if(walletsList[wallet] != Dap::WalletStatus::NON_ACTIVE_KEY)
-//         {
-//             return true;
-//         }
-//     }
-//     return false;
-// }
 
 void DapGetWalletHistoryCommand::transactionFromQueudAdded(const QVariant& args)
 {
