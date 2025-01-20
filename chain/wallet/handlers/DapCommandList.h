@@ -162,7 +162,7 @@ public:
     NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error);
     QVariant getWalletInfoCommand(const QString &net, const QString &wallet, QString &error);
     DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &wallet, QString *error = nullptr);
-    QVariant getTXHistory(const QString &net, const QString &walletName, const QString &walletAddr);
+    QVariant getTXHistory(const QString &net, const QString &walletAddr, const QString &nodeMode);
     QVariant createTransaction(const QVariant &args);
     QVariant createJsonTransaction(const QVariant &args);
     QVariant getXchangeOrdersList(const QString &net);
@@ -189,7 +189,7 @@ public:
     QVariant historyInfoByHash(const QVariant &args);
     QVariant xchangeOrderPurchase(const QVariant &args);
     QVariant xchangeOrderRemove(const QVariant &args);
-    QVariant getListMempool(const QString &net, const QString &addr, const QString &chain);
+    QVariant getListMempool(const QString &net, const QString &addr, const QString &chain, const QString &nodeMode);
     QVariant getMempoolHashInfo(const QVariant &args);
     QVariant getWalletAddress(const QString &net, const QString &wallet);
     QVariant createVPNOrder(const QVariant &args);

@@ -11,22 +11,21 @@ DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const QString &as
 {}
 
 QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString& walletAddr,
-                                                      DapGetWalletHistoryCommandBase::NetCommissionInfo& netInfo,
+                                                      const DapGetWalletHistoryCommandBase::NetCommissionInfo& netInfo,
                                                       QSet<QString>& hashSet,
-                                                      QJsonArray& txHistory)
+                                                   QJsonArray& txHistory, const QVariantMap& params)
 {
     ///TODO: history request time test
     QElapsedTimer timer;
     timer.start();
 
+    QString nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+
     QVariant resultDoc;
-    if(walletName.isEmpty())
-        resultDoc = cmdList->getTXHistory(net, "", walletAddr);
-    else
-        resultDoc = cmdList->getTXHistory(net, walletName, "");
+    resultDoc = cmdList->getTXHistory(net, walletAddr, nodeMode);
 
     auto historyJson = cmdList->getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
-
 
     if(!historyJson.error.toString().isEmpty())
         return historyJson.error.toString();
@@ -51,7 +50,9 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
             QJsonObject txObj = tx.toObject();
 
             if(txObj.contains("address"))
-                walletAddr = txObj["address"].toString();
+            {
+                // walletAddr = txObj["address"].toString();
+            }
             else if(txObj.contains("limit"))
                 continue;
             else if(txObj.contains("status") && txObj["status"].toString() == "empty")
@@ -364,17 +365,19 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
 }
 
 QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QString &walletName, QString &walletAddr, const QString &chain,
-                                                       NetCommissionInfo &netInfo,
-                                                       QSet<QString> &hashSet,
-                                                       QJsonArray &txHistory)
+                                                   const NetCommissionInfo &netInfo,
+                                                   QSet<QString> &hashSet,
+                                                   QJsonArray &txHistory, const QVariantMap &params)
 {
     QVariant mempoolVariant;
+
+    QString nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+
     if(!walletAddr.isEmpty())
-        mempoolVariant = cmdList->getListMempool(net, walletAddr, chain);
-    else if(!walletName.isEmpty())
-        mempoolVariant = cmdList->getListMempool(net, walletName, chain);
+        mempoolVariant = cmdList->getListMempool(net, walletAddr, chain, nodeMode);
     else
-        mempoolVariant = cmdList->getListMempool(net, "", "");
+        mempoolVariant = cmdList->getListMempool(net, "", "", nodeMode);
 
     auto mempoolJson = cmdList->getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
 

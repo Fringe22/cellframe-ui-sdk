@@ -37,14 +37,14 @@ public:
     DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
     QString getHistory(const QString& net, const QString& walletName, QString &walletAddr,
-                       NetCommissionInfo &netInfo,
+                       const NetCommissionInfo &netInfo,
                        QSet<QString> &hashSet,
-                       QJsonArray &txHistory);
+                       QJsonArray &txHistory, const QVariantMap& params = {});
 
     QString getMempool(const QString& net, const QString &walletName, QString& walletAddr, const QString &chain,
-                        DapGetWalletHistoryCommandBase::NetCommissionInfo& netInfo,
+                        const DapGetWalletHistoryCommandBase::NetCommissionInfo& netInfo,
                         QSet<QString>& hashSet,
-                        QJsonArray& txHistory);
+                        QJsonArray& txHistory, const QVariantMap& params = {});
 
     QJsonArray getQueueTransactions(const QString& walletName);
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);

@@ -39,6 +39,7 @@ HEADERS += \
     $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapGetServiceLimitsCommand.h \
+    $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletHistoryCommandBase.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
@@ -85,7 +86,6 @@ HEADERS += \
     $$PWD/handlers/DapDictionaryCommand.h \
     $$PWD/handlers/DapServiceInitCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
-    $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
     $$PWD/handlers/DapGetFeeCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
@@ -177,6 +177,7 @@ SOURCES += \
     $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapGetServiceLimitsCommand.cpp \
+    $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
@@ -221,7 +222,6 @@ SOURCES += \
     $$PWD/handlers/DapDictionaryCommand.cpp \
     $$PWD/handlers/DapServiceInitCommand.cpp \    
     $$PWD/handlers/DapExportLogCommand.cpp \
-    $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetFeeCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
