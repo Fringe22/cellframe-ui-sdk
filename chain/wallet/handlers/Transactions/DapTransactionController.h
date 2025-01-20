@@ -6,6 +6,17 @@
 
 #include "base/DapAbstractTransactionCommand.h"
 #include "Commands/DapTxDefault.h"
+#include "Commands/DapTxCond.h"
+#include "Commands/DapTxDexOrderCreate.h"
+#include "Commands/DapTxDexOrderRemove.h"
+#include "Commands/DapTxDexPurchase.h"
+#include "Commands/DapTxJson.h"
+#include "Commands/DapTxStakeDelegate.h"
+#include "Commands/DapTxStakeInvalidate.h"
+#include "Commands/DapTxStakeLock.h"
+#include "Commands/DapTxStakeTake.h"
+#include "Commands/DapTxVote.h"
+#include "Commands/DapTxVoting.h"
 
 class DapTransactionController : public QObject
 {

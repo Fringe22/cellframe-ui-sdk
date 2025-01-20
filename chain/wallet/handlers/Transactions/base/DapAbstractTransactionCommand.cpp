@@ -53,28 +53,28 @@ QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, QString wall
     {
         //TODO: SDK sign
 
-        dap_chain_datum_tx_t * s_tx = NULL;
-        dap_enc_key_t *s_key = NULL;
-        const char *s_wallet_path = walletName.toLocal8Bit().data();
-        const char *s_wallet_pwd = walletName.toLocal8Bit().data();
+        // dap_chain_datum_tx_t * s_tx = NULL;
+        // dap_enc_key_t *s_key = NULL;
+        // const char *s_wallet_path = walletName.toLocal8Bit().data();
+        // const char *s_wallet_pwd = walletName.toLocal8Bit().data();
 
-        dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_pwd, NULL);
-        if(!s_wallet) {
-            dap_chain_datum_tx_delete(s_tx);
-            printf("Can't open wallet %s\n\r", s_wallet_path);
-        }
-        s_key = dap_chain_wallet_get_key(s_wallet, 0);
+        // dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_pwd, NULL);
+        // if(!s_wallet) {
+        //     dap_chain_datum_tx_delete(s_tx);
+        //     printf("Can't open wallet %s\n\r", s_wallet_path);
+        // }
+        // s_key = dap_chain_wallet_get_key(s_wallet, 0);
 
 
-        struct json_object *s_json = json_tokener_parse(txJson.data());
+        // struct json_object *s_json = json_tokener_parse(txJson.data());
 
-        if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
-            printf("Successfully create tx\n\r");
-        } else {
-            printf("Can't create tx\n\r");
-        }
+        // if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
+        //     printf("Successfully create tx\n\r");
+        // } else {
+        //     printf("Can't create tx\n\r");
+        // }
 
-        dap_chain_datum_tx_add_sign_item(&s_tx, s_key);
+        // dap_chain_datum_tx_add_sign_item(&s_tx, s_key);
 
         return txJson;
     }

@@ -20,6 +20,17 @@ DapTransactionController &DapTransactionController::getInstance()
 void DapTransactionController::init()
 {
     addTransaction(DEFAULT, new DapTxDefault());
+    addTransaction(COND, new DapTxCond());
+    addTransaction(STAKE_LOCK, new DapTxStakeLock());
+    addTransaction(STAKE_TAKE, new DapTxStakeTake());
+    addTransaction(STAKE_DELEGATE, new DapTxStakeDelegate());
+    addTransaction(STAKE_INVALIDATE, new DapTxStakeInvalidate());
+    addTransaction(DEX_PURCHASE, new DapTxDexPurchase());
+    addTransaction(DEX_ORDER_CREATE, new DapTxDexOrderCreate());
+    addTransaction(DEX_ORDER_REMOVE, new DapTxDexOrderRemove());
+    addTransaction(VOTE, new DapTxVote());
+    addTransaction(VOTING, new DapTxVoting());
+    addTransaction(JSON, new DapTxJson());
 }
 
 void DapTransactionController::addTransaction(TxType type, DapAbstractTransactionCommand *transaction)
