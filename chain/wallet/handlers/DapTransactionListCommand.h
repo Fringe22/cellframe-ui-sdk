@@ -1,9 +1,9 @@
 #ifndef DAPTRANSACTIONLISTCOMMAND_H
 #define DAPTRANSACTIONLISTCOMMAND_H
 
-#include "DapGetAllWalletHistoryCommandBase.h"
+#include "DapGetWalletHistoryCommandBase.h"
 
-class DapTransactionListCommand : public DapGetAllWalletHistoryCommandBase
+class DapTransactionListCommand : public DapGetWalletHistoryCommandBase
 {
 public:
     /// Overloaded constructor.

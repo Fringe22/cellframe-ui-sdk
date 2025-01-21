@@ -7,9 +7,17 @@ const QString NodeMode::LOCAL_MODE  = "local";
 const QString NodeMode::REMOTE_MODE = "remote";
 
 const QString CommandParamKeys::NODE_MODE_KEY = "nodeMode";
+
 const QString CommandParamKeys::RESULT_KEY    = "result";
 const QString CommandParamKeys::COMMAND_KEY   = "command";
 const QString CommandParamKeys::DATA_KEY      = "data";
+
+const QString CommandParamKeys::WALLET_ADDRESS_KEY = "walletAddress";
+const QString CommandParamKeys::NETWORK_KEY = "network";
+const QString CommandParamKeys::WALLET_NAME_KEY = "walletName";
+const QString CommandParamKeys::LIMIT_KEY = "limit";
+const QString CommandParamKeys::OFFSET_KEY = "offset";
+const QString CommandParamKeys::NET_FEE_INFO_KEY = "netFeeInfo";
 
 const QString KeysParam::TYPE_TX          = "type";
 const QString KeysParam::SUBTYPE          = "subtype";
@@ -45,5 +53,9 @@ const QString KeysParam::NETWORK_ADDRESS  = "network_address";
 const QString KeysParam::NETWORK_NAME     = "network";
 const QString KeysParam::NET              = "net";
 const QString KeysParam::CHAIN            = "chain";
+
+
+const QString WalletStatus::NON_ACTIVE_KEY = "non-Active";
+
 
 }

@@ -53,16 +53,16 @@ QVariant DapCommandList::createPassForWallet(const QVariant &args)
 }
 
 /// Displays the current fee
-QVariant DapCommandList::getFeeComand(const QString &net)
+QVariant DapCommandList::getFeeComand(const QString &net, const QString &nodeMode)
 {
     auto command = QString("net -net %1 get fee").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
-NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net)
+NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net, const QString &nodeMode)
 {
-    auto request = getJsonResult(getFeeComand(net), "ledger info");
+    auto request = getJsonResult(getFeeComand(net, nodeMode), "ledger info");
     NetworkSpace::FeeInfoStruct result;
 
     auto testJsonBlock = [](bool expression, const QString& message) -> bool
@@ -568,23 +568,11 @@ DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net,
 }
 
 /// Transaction history by wallet name
-QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletName, const QString &walletAddr)
+QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletAddr, const QString &nodeMode)
 {
-    bool byName = walletName.isEmpty() ? false : true;
-    QString wallet = byName ? walletName : walletAddr;
-    if(wallet.isEmpty())
-    {
-        qWarning() << "getTXHistory() wallet is empty";
-        return QString();
-    }
-    else if(net.isEmpty())
-    {
-        qWarning() << "getTXHistory() net name is empty";
-        return QString();
-    }
-    auto command = QString("tx_history -net %1 %2 %3").arg(net).arg(byName ? "-w" : "-addr").arg(wallet);
+    auto command = QString("tx_history -net %1 -addr %2").arg(net).arg(walletAddr);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 /// Get the exchange orders list within specified net name
@@ -995,7 +983,7 @@ QVariant DapCommandList::xchangeOrderRemove(const QVariant &args)
 }
 
 /// List mempool (entries or transaction) for (selected chain network or wallet)
-QVariant DapCommandList::getListMempool(const QString &net, const QString &addr, const QString &chain)
+QVariant DapCommandList::getListMempool(const QString &net, const QString &addr, const QString &chain, const QString &nodeMode)
 {
     auto command = QString("mempool list -net %1")
                        .arg(net);
@@ -1005,7 +993,7 @@ QVariant DapCommandList::getListMempool(const QString &net, const QString &addr,
     if(!chain.isEmpty())
         command += QString(" -chain %1").arg(chain);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)

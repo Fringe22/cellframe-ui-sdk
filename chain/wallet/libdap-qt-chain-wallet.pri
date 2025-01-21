@@ -14,6 +14,7 @@ HEADERS += \
     $$PWD/CellframeNodeConfig.h \
     $$PWD/CommandKeys.h \
     $$PWD/DapChainConvertor.h \
+    $$PWD/DapCommonMethods.h \
     $$PWD/DapFont.h \
     $$PWD/DapHistoryType.h \
     $$PWD/DapLogMessage.h \
@@ -38,6 +39,8 @@ HEADERS += \
     $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapGetServiceLimitsCommand.h \
+    $$PWD/handlers/DapGetWalletHistoryCommand.h \
+    $$PWD/handlers/DapGetWalletHistoryCommandBase.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
     $$PWD/handlers/DapMoveWalletCommand.h \
@@ -92,13 +95,11 @@ HEADERS += \
     $$PWD/handlers/DapCertificateManagerCommands.h \
     $$PWD/handlers/DapCreateStakeOrder.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
-    $$PWD/handlers/DapGetAllWalletHistoryCommandBase.h \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapCreateVPNOrder.h \
     $$PWD/handlers/DapDictionaryCommand.h \
     $$PWD/handlers/DapServiceInitCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
-    $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
     $$PWD/handlers/DapGetFeeCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
@@ -167,6 +168,7 @@ SOURCES += \
     $$PWD/CellframeNodeConfig.cpp \
     $$PWD/CommandKeys.cpp \
     $$PWD/DapChainConvertor.cpp \
+    $$PWD/DapCommonMethods.cpp \
     $$PWD/DapFont.cpp \
     $$PWD/DapHistoryType.cpp \
     $$PWD/DapLogMessage.cpp \
@@ -190,6 +192,8 @@ SOURCES += \
     $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapGetServiceLimitsCommand.cpp \
+    $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
+    $$PWD/handlers/DapGetWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
     $$PWD/handlers/DapMoveWalletCommand.cpp \
@@ -242,13 +246,11 @@ SOURCES += \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
     $$PWD/handlers/DapCreateStakeOrder.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
-    $$PWD/handlers/DapGetAllWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapCreateVPNOrder.cpp \
     $$PWD/handlers/DapDictionaryCommand.cpp \
     $$PWD/handlers/DapServiceInitCommand.cpp \    
     $$PWD/handlers/DapExportLogCommand.cpp \
-    $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetFeeCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
