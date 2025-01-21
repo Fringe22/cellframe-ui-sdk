@@ -35,6 +35,7 @@ HEADERS += \
     $$PWD/autocomplete/HelpDictionaryController.h \
     $$PWD/handlers/DapAddNodeCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
+    $$PWD/handlers/DapGetListWalletsByPathCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
     $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
@@ -173,6 +174,7 @@ SOURCES += \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
     $$PWD/handlers/DapAddNodeCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
+    $$PWD/handlers/DapGetListWalletsByPathCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
     $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \

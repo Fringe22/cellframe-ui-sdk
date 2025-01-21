@@ -22,33 +22,32 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
     public:
         CellframeNodeFsBasedImpl();
         
-        virtual bool nodeInstalled() const; //check installation of node package
-        virtual CellframeNodeVersion nodeVersion() const; //get node version string
-        virtual bool nodeServiceLoaded() const; //check if node is loaded for autostart
-        virtual bool nodeRunning() const;       //check if node process is running
-        virtual std::vector<CellframeNodeNetwork> networks() const; //node networks status
-        virtual std::string configValue(const std::string &config,
+        bool nodeInstalled() const override; //check installation of node package
+        CellframeNodeVersion nodeVersion() const override; //get node version string
+        bool nodeServiceLoaded() const override; //check if node is loaded for autostart
+        bool nodeRunning() const override;       //check if node process is running
+        std::vector<CellframeNodeNetwork> networks() const override; //node networks status
+        std::string configValue(const std::string &config,
                                         const std::string &group,
-                                        const std::string &param) const; //get configuration value from node
-        virtual std::string setConfigValue(const std::string &config,
+                                        const std::string &param) const override; //get configuration value from node
+        std::string setConfigValue(const std::string &config,
                                         const std::string &group,
                                         const std::string &param,
-                                        const std::string &value) const; //set configuration value in node
+                                        const std::string &value) const override; //set configuration value in node
 
     //write and change node state
-        virtual std::string nodeCommand(std::string cmd, bool jsonrpc = true);
-        virtual std::string toolCommand(std::string cmd);
-        virtual std::string configCommand(std::string cmd);
+        std::string nodeCommand(std::string cmd, bool jsonrpc = true) override;
+        std::string toolCommand(std::string cmd) override;
+        std::string configCommand(std::string cmd) override;
 
-        virtual bool nodeServiceLoad();
-        virtual bool nodeServiceUnload();
-        virtual bool nodeProcessStart();
-        virtual bool nodeProcessStop();
+        bool nodeServiceLoad() override;
+        bool nodeServiceUnload() override;
+        bool nodeProcessStart() override;
+        bool nodeProcessStop() override;
 
-        virtual std::shared_ptr<notify::CellframeNotificationChannel> openNotificationChannel();
+        std::shared_ptr<notify::CellframeNotificationChannel> openNotificationChannel() override;
 
-        std::string remote_node_addr;
-
+        std::string getWalletPath() const override { return wallet_path.generic_string(); }
     protected:
 
         void configure(const fs::path &node_bin_path,
@@ -56,6 +55,8 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
                                 const fs::path &node_config_path,
                                 const fs::path &node_tool_path,
                                 const fs::path &node_maincfg_relative_path);
+
+        void setWalletsPath(const fs::path &wallets_path);
 
         void setNodeRpcAddress(const std::string& addr);
         void setIsRemoteNode(bool isRemote) { m_remoteNode = isRemote; }
@@ -70,6 +71,8 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
         fs::path node_config_path;
         fs::path node_tool_path;
         fs::path node_maincfg_relative_path;
+
+        fs::path wallet_path;
 
         std::string m_node_rpc_addr = "";
         bool m_remoteNode = false;

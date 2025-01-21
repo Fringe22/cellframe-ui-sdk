@@ -25,6 +25,7 @@ struct CommandParamKeys
 struct WalletStatus
 {
     static const QString NON_ACTIVE_KEY;
+    static const QString ACTIVE_KEY;
 };
 
 }

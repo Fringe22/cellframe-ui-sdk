@@ -156,7 +156,6 @@ bool CellframeNodeFsBasedImpl::nodeInstalled() const {
 CellframeNodeFsBasedImpl::CellframeNodeFsBasedImpl()
     : ICellframeNode()
 {
-
 }
 
 void CellframeNodeFsBasedImpl::configure(const fs::path &node_bin_path,
@@ -170,6 +169,11 @@ void CellframeNodeFsBasedImpl::configure(const fs::path &node_bin_path,
     this->node_config_path = fs::path(node_config_path);
     this->node_tool_path = fs::path(node_tool_path);
     this->node_maincfg_relative_path = fs::path(node_maincfg_relative_path);
+}
+
+void CellframeNodeFsBasedImpl::setWalletsPath(const fs::path &wallets_path)
+{
+    wallet_path = fs::path(wallets_path);
 }
 
 void CellframeNodeFsBasedImpl::setNodeRpcAddress(const std::string& addr)

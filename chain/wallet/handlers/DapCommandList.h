@@ -17,7 +17,7 @@
 #include <QLocalSocket>
 #include <QTcpSocket>
 #include "CommandKeys.h"
-
+#include <filesystem>
 #include "DapNodePathManager.h"
 
 namespace DapWalletSpace
@@ -157,6 +157,7 @@ public:
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
     QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
     QVariant getRequestListWallets();
+    QMap<QString,QString> getListWallets();
     QVariant getNetworkStateCommand(const QString &net);
     QVariant getNetworkIdCommand(const QString &net);
     NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error);
@@ -206,6 +207,8 @@ public:
     QVariant votingVote(const QVariant &args);
     QVariant votingList(const QVariant &args);
     QVariant votingDump(const QVariant &args);
+
+    const std::string getWalletPath(const QString &nodeMode);
 
     Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 

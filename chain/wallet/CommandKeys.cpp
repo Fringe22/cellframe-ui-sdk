@@ -16,5 +16,6 @@ const QString CommandParamKeys::OFFSET_KEY = "offset";
 const QString CommandParamKeys::NET_FEE_INFO_KEY = "netFeeInfo";
 
 const QString WalletStatus::NON_ACTIVE_KEY = "non-Active";
+const QString WalletStatus::ACTIVE_KEY = "Active";
 
 }
