@@ -30,6 +30,7 @@ struct KeysParam
     static const QString WALLET_NAME;
     static const QString WALLET_ADDRESS;
     static const QString WALLET_PATH;
+    static const QString WALLET_PASSWORD;
 
     //TX
     static const QString SUBTYPE;

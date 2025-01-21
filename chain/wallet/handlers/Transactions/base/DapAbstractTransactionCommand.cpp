@@ -19,22 +19,16 @@ void DapAbstractTransactionCommand::setTypeTx(int type)
     p_typeTx = type;
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, QString walletName, QString nodeMode)
+QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, WalletData walletData, QString nodeMode)
 {
-//    if(nodeMode == Dap::NodeMode::REMOTE_MODE) // for test
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
-        if(walletName.isEmpty())
-        {
-            qWarning()<<"Empty wallet name";
-            return QByteArray();
-        }
         QJsonObject txJsonObj = QJsonDocument::fromJson(txJson).object();
         QJsonArray itemsArr = txJsonObj["items"].toArray();
 
         QJsonObject signObj;
         signObj.insert(Dap::KeysParam::TYPE_TX,     "sign");
-        signObj.insert(Dap::KeysParam::WALLET_NAME, walletName);
+        signObj.insert(Dap::KeysParam::WALLET_NAME, walletData.name);
 
         itemsArr.append(signObj);
 
@@ -45,32 +39,47 @@ QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, QString wall
     }
     else if(nodeMode == Dap::NodeMode::REMOTE_MODE)
     {
-        //TODO: SDK sign
+        dap_chain_datum_tx_t *s_tx = NULL;
+        dap_enc_key_t *s_key = NULL;
+        const char *s_wallet_path = walletData.path.toLocal8Bit().data();
+        const char *s_wallet_pwd = walletData.password.toLocal8Bit().data();
 
-//        dap_chain_datum_tx_t * s_tx = NULL;
-//        dap_enc_key_t *s_key = NULL;
-//        const char *s_wallet_path = walletName.toLocal8Bit().data();
-//        const char *s_wallet_pwd = walletName.toLocal8Bit().data();
+        //Open wallet
+        dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_pwd, NULL);
+        if(!s_wallet) {
+            qWarning()<<"Can't open wallet " << s_wallet_path;
+            return QByteArray();
+        }
+        //Get wallet key
+        s_key = dap_chain_wallet_get_key(s_wallet, 0);
+        dap_chain_wallet_close(s_wallet);
 
-//        dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_pwd, NULL);
-//        if(!s_wallet) {
-//            dap_chain_datum_tx_delete(s_tx);
-//            printf("Can't open wallet %s\n\r", s_wallet_path);
-//        }
-//        s_key = dap_chain_wallet_get_key(s_wallet, 0);
+        //Datum ptocessing
+        struct json_object *s_json = json_tokener_parse(txJson.data());
+        if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
+            qInfo()<<"Successfully datum processing";
+        } else {
+            qWarning()<<"Can't create datum";
+            return QByteArray();
+        }
 
+        //Sign datum
+        dap_chain_datum_tx_add_sign_item(&s_tx, s_key);
+        dap_enc_key_delete(s_key);
 
-//        struct json_object *s_json = json_tokener_parse(txJson.data());
+        //Convert signed datum to char
+        json_object *s_out_json = json_object_new_object();
+        char *s_out = NULL;
+        if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
+        {
+            const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
+            s_out = dap_strdup(s_out_buf);
+            json_object_put(s_out_json);
+        }
 
-//        if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
-//            printf("Successfully create tx\n\r");
-//        } else {
-//            printf("Can't create tx\n\r");
-//        }
+        dap_chain_datum_tx_delete(s_tx);
 
-//        dap_chain_datum_tx_add_sign_item(&s_tx, s_key);
-
-        return txJson;
+        return s_out;
     }
     else
     {
@@ -124,7 +133,6 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
     QByteArray changeTokenNative;
     QByteArray changeToken;
 
-
     if(tokenNative == token)
     {
         Dap::Coin coin_sumTxOuts(amount);
@@ -146,8 +154,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
         QString sumFees = coin_sumFees.toCoinsString();
 
         changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, amount), sumFees, tokenNative);
-
-        changeToken = walletOutputsProcessing(outputsReqeust(addr_from, net, token, amount), amount, token);
+        changeToken       = walletOutputsProcessing(outputsReqeust(addr_from, net, token, amount), amount, token, false);
 
         QJsonArray nativeTokenChangeArray = QJsonDocument::fromJson(changeTokenNative).array();
         QJsonArray tokenChangeArray = QJsonDocument::fromJson(changeToken).array();
@@ -163,7 +170,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
     }
 }
 
-QByteArray DapAbstractTransactionCommand::walletOutputsProcessing(QByteArray resultOutputs, QString amount , QString token)
+QByteArray DapAbstractTransactionCommand::walletOutputsProcessing(QByteArray resultOutputs, QString amount , QString token, bool isNative)
 {
     QJsonDocument doc = QJsonDocument::fromJson(resultOutputs);
     QJsonObject obj = doc.object();
@@ -219,7 +226,7 @@ QByteArray DapAbstractTransactionCommand::walletOutputsProcessing(QByteArray res
         QString valueChange = coin_change.toCoinsString();
 
         QJsonObject changeObject;
-        changeObject.insert(Dap::KeysParam::TYPE_TX,         "out_ext");
+        changeObject.insert(Dap::KeysParam::TYPE_TX,         isNative ? "out" : "out_ext");
         changeObject.insert(Dap::KeysParam::VALUE,           valueChange);
         changeObject.insert(Dap::KeysParam::ADDR,            addr);
         changeObject.insert(Dap::KeysParam::TOKEN_TICKER,    token);
@@ -260,6 +267,6 @@ QByteArray DapAbstractTransactionCommand::sendTx(QByteArray json, QString nodeMo
     mapReq.insert("method", "tx_create_json");
     mapReq.insert("arguments", json);
 
-//    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand_MAP(mapReq));
-//    return result.toUtf8();
+    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand_MAP(mapReq));
+    return result.toUtf8();
 }

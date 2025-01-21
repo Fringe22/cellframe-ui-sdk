@@ -172,8 +172,8 @@ std::string callNodeNewRPCCommand(QVariantMap params,
 
     if (is_unix_socket)  httpclient.set_address_family(AF_UNIX);
 
-    QJsonDocument doc(request_obj);
-    qDebug()<<doc.toJson();
+//    QJsonDocument doc(request_obj);
+//    qDebug()<<doc.toJson();
 
     auto res = httpclient.Post("/", QJsonDocument(request_obj).toJson().toStdString(), "application/json");
     cmd_id ++;
