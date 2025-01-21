@@ -14,12 +14,50 @@ struct CommandParamKeys
 {
     static const QString NODE_MODE_KEY;
     static const QString RESULT_KEY;
+
+    static const QString COMMAND_KEY;
+    static const QString DATA_KEY;
     static const QString WALLET_ADDRESS_KEY;
     static const QString NETWORK_KEY;
     static const QString WALLET_NAME_KEY;
     static const QString LIMIT_KEY;
     static const QString OFFSET_KEY;
     static const QString NET_FEE_INFO_KEY;
+};
+
+struct KeysParam
+{
+    //Network
+    static const QString NETWORK_NAME;
+    static const QString NET;
+    static const QString NETWORK_ADDRESS;
+    static const QString CHAIN;
+
+    //Wallet
+    static const QString WALLET_NAME;
+    static const QString WALLET_ADDRESS;
+    static const QString WALLET_PATH;
+    static const QString WALLET_PASSWORD;
+
+    //TX
+    static const QString SUBTYPE;
+    static const QString TYPE_TX;
+    static const QString PREV_HASH;
+    static const QString OUT_PREV_IDX;
+    static const QString ADDR_FROM;
+    static const QString ADDR_TO;
+    static const QString ADDR;
+    static const QString VALUE;
+    static const QString AMOUNT;
+    static const QString AMOUNT_DATOSHI;
+    static const QString FEE;
+    static const QString FEE_DATOSHI;
+    static const QString FEE_NET;
+    static const QString FEE_NET_DATOSHI;
+    static const QString FEE_NET_ADDR;
+    static const QString TOKEN_TICKER;
+    static const QString TOKEN_NAME;
+    static const QString TOKEN_NATIVE;
 };
 
 struct WalletStatus

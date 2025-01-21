@@ -1256,11 +1256,11 @@ QVariant DapCommandList::runCmd(const QVariant &args)
         {
             int deleteLen = result.length() - 14000;
             result.remove(0,deleteLen);
-            }
         }
+    }
 
     return result;
-    }
+}
 
 const std::string DapCommandList::getWalletPath(const QString& nodeMode)
 {
