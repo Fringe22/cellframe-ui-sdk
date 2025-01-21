@@ -7,6 +7,7 @@
 #include <QIODevice>
 #include <QTcpSocket>
 #include <QLocalSocket>
+#include <QVariantMap>
 
 #include "../notify/NotificationChannelLocalSocketImpl.h"
 #include "../notify/NotificationChannelTcpSocketImpl.h"
@@ -37,6 +38,7 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
 
     //write and change node state
         virtual std::string nodeCommand(std::string cmd, bool jsonrpc = true);
+        virtual std::string nodeCommand_MAP(QVariantMap cmd_map);
         virtual std::string toolCommand(std::string cmd);
         virtual std::string configCommand(std::string cmd);
 

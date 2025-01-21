@@ -8,20 +8,45 @@ DapTxDefault::DapTxDefault(DapAbstractTransactionCommand *parent)
 
 QByteArray DapTxDefault::createTx(QVariant data, QString nodeMode)
 {
-    bool ok = checkStandartData(data);
-    if(!ok)
+    if(!checkStandartData(data))
     {
         qWarning()<<"Fail check data TX";
         return QByteArray();
     }
 
     QString walletName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_NAME].toString();
+    QString walletPath = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PATH].toString();
+    QString networkName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::NETWORK_NAME].toString();
+
+    if(walletName.isEmpty() && nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        qWarning()<<"Error create TX. Empty wallet name";
+        return QByteArray();
+    }
+
+    if(walletPath.isEmpty() && nodeMode == Dap::NodeMode::REMOTE_MODE)
+    {
+        qWarning()<<"Error create TX. Empty wallet path";
+        return QByteArray();
+    }
 
     QByteArray changeArray = calculateChange(data, nodeMode);
+    if(changeArray.isEmpty())
+    {
+        qWarning()<<"Error create TX. Empty Change array";
+        return QByteArray();
+    }
+
     QByteArray jsonTx = preparationJson(data, changeArray);
     QByteArray signedJsonTx = signTx(jsonTx, walletName, nodeMode);
 
-    QByteArray result = sendTx(signedJsonTx, nodeMode);
+
+    QJsonObject txStruct;
+    txStruct.insert(Dap::KeysParam::CHAIN, "main");
+    txStruct.insert(Dap::KeysParam::NET,    networkName);
+    txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
+
+    QByteArray result = sendTx(QJsonDocument(txStruct).toJson(), nodeMode);
 
     return result;
 }
@@ -40,12 +65,17 @@ QByteArray DapTxDefault::preparationJson(QVariant data, QVariant change)
     QString feeNet      = objTx[Dap::KeysParam::FEE_NET].toString();
     QString feeNetAddr  = objTx[Dap::KeysParam::FEE_NET_ADDR].toString();
 
+    qInfo()<<"TX create data"
+           << ". Addr from: " << addr_from
+           << ". Addr to: "   << addr_to
+           << ". Amount: "    << amount
+           << ". Token: "     << ticker
+           << ". Type TX: "   << getTypeTx();
+
     //change
     QJsonArray arrChange = QJsonDocument::fromJson(change.toByteArray()).array();
 
     QJsonObject txJson;
-    txJson.insert(Dap::KeysParam::CHAIN,        "main");
-    txJson.insert(Dap::KeysParam::NETWORK_NAME, net);
 
     QJsonArray itemsArray;
 

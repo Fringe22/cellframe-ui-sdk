@@ -7,8 +7,8 @@
 
 #include "../../DapCommandList.h"
 #include "../../DapTypes/DapCoin.h"
-#include "dap_chain_net_tx.h"
-#include "dap_chain_wallet.h"
+//#include "dap_chain_net_tx.h"
+//#include "dap_chain_wallet.h"
 
 class DapAbstractTransactionCommand : public QObject
 {
@@ -21,8 +21,8 @@ public:
     int getTypeTx();
     void setTypeTx(int type);
 
-    virtual QByteArray preparationJson(QVariant data, QVariant change);
-    virtual QByteArray createTx(QVariant data, QString nodeMode);
+    virtual QByteArray preparationJson(QVariant data, QVariant change) = 0;
+    virtual QByteArray createTx(QVariant data, QString nodeMode) = 0;
 
     QByteArray signTx(QByteArray txJson, QString walletName, QString nodeMode);
     QByteArray calculateChange(QVariant data, QString nodeMode); //outputs proc

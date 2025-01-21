@@ -22,12 +22,14 @@ struct KeysParam
 {
     //Network
     static const QString NETWORK_NAME;
+    static const QString NET;
     static const QString NETWORK_ADDRESS;
     static const QString CHAIN;
 
     //Wallet
     static const QString WALLET_NAME;
     static const QString WALLET_ADDRESS;
+    static const QString WALLET_PATH;
 
     //TX
     static const QString SUBTYPE;
