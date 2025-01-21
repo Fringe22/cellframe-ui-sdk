@@ -7,6 +7,7 @@
 #include <functional>
 #include <memory>
 #include <QObject>
+#include <QVariantMap>
 
 namespace cellframe_node {
 namespace notify {
@@ -68,6 +69,7 @@ class ICellframeNode : public QObject {
 
     //write and change node state
         virtual std::string nodeCommand(std::string cmd, bool jsonrpc = true) = 0;
+        virtual std::string nodeCommand_MAP(QVariantMap cmd_map) = 0;
         virtual std::string toolCommand(std::string cmd) = 0;
         virtual std::string configCommand(std::string cmd) = 0;
 

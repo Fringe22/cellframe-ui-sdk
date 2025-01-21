@@ -8,20 +8,56 @@ DapTxDefault::DapTxDefault(DapAbstractTransactionCommand *parent)
 
 QByteArray DapTxDefault::createTx(QVariant data, QString nodeMode)
 {
-    bool ok = checkStandartData(data);
-    if(!ok)
+    if(!checkStandartData(data))
     {
         qWarning()<<"Fail check data TX";
         return QByteArray();
     }
 
-    QString walletName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_NAME].toString();
+    WalletData walletData;
+
+    walletData.name     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_NAME].toString();
+    walletData.path     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PATH].toString();
+    walletData.password = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PASSWORD].toString();
+    QString networkName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::NETWORK_NAME].toString();
+
+    if(walletData.name.isEmpty() && nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        qWarning()<<"Error create TX. Empty wallet name";
+        return QByteArray();
+    }
+
+    if(walletData.path.isEmpty() && nodeMode == Dap::NodeMode::REMOTE_MODE)
+    {
+        qWarning()<<"Error create TX. Empty wallet path";
+        return QByteArray();
+    }
 
     QByteArray changeArray = calculateChange(data, nodeMode);
-    QByteArray jsonTx = preparationJson(data, changeArray);
-    QByteArray signedJsonTx = signTx(jsonTx, walletName, nodeMode);
+    if(changeArray.isEmpty())
+    {
+        qWarning()<<"Error create TX. Empty change array";
+        return QByteArray();
+    }
 
-    QByteArray result = sendTx(signedJsonTx, nodeMode);
+    QByteArray jsonTx = preparationJson(data, changeArray);
+
+    QByteArray signedJsonTx = signTx(jsonTx, walletData, nodeMode);
+    if(signedJsonTx.isEmpty())
+    {
+        qWarning()<<"Error create TX. Empty signed json";
+        return QByteArray();
+    }
+
+    QJsonObject txStruct;
+    txStruct.insert(Dap::KeysParam::CHAIN, "main");
+    txStruct.insert(Dap::KeysParam::NET,    networkName);
+    txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
+
+    QJsonDocument doc(txStruct);
+//    qDebug()<<doc.toJson();
+
+    QByteArray result = sendTx(doc.toJson(), nodeMode);
 
     return result;
 }
@@ -40,18 +76,25 @@ QByteArray DapTxDefault::preparationJson(QVariant data, QVariant change)
     QString feeNet      = objTx[Dap::KeysParam::FEE_NET].toString();
     QString feeNetAddr  = objTx[Dap::KeysParam::FEE_NET_ADDR].toString();
 
+    bool isNative = ticker == nativeToken;
+
+    qInfo()<<"TX create data"
+           << ". Addr from: " << addr_from
+           << ". Addr to: "   << addr_to
+           << ". Amount: "    << amount
+           << ". Token: "     << ticker
+           << ". Type TX: "   << getTypeTx();
+
     //change
     QJsonArray arrChange = QJsonDocument::fromJson(change.toByteArray()).array();
 
     QJsonObject txJson;
-    txJson.insert(Dap::KeysParam::CHAIN,        "main");
-    txJson.insert(Dap::KeysParam::NETWORK_NAME, net);
 
     QJsonArray itemsArray;
 
     QJsonObject outItem;
     outItem.insert(Dap::KeysParam::ADDR,          addr_to);
-    outItem.insert(Dap::KeysParam::TYPE_TX,       "out_ext");
+    outItem.insert(Dap::KeysParam::TYPE_TX,       isNative ? "out" : "out_ext");
     outItem.insert(Dap::KeysParam::VALUE,         amount);
     outItem.insert(Dap::KeysParam::TOKEN_TICKER,  ticker);
     itemsArray.append(outItem);
@@ -66,7 +109,7 @@ QByteArray DapTxDefault::preparationJson(QVariant data, QVariant change)
     if(!feeNet.isEmpty() && feeNet != "0" && feeNet != "0.0")
     {
         QJsonObject feeNetItem;
-        feeNetItem.insert(Dap::KeysParam::TYPE_TX,        "out_ext");
+        feeNetItem.insert(Dap::KeysParam::TYPE_TX,        isNative ? "out" : "out_ext");
         feeNetItem.insert(Dap::KeysParam::ADDR,           feeNetAddr);
         feeNetItem.insert(Dap::KeysParam::VALUE,          feeNet);
         feeNetItem.insert(Dap::KeysParam::TOKEN_TICKER,   nativeToken);
