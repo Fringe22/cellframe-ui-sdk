@@ -3,7 +3,6 @@
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
 
-#include (../../../cellframe-node/cellframe-sdk/modules/common/common.pri)
 include (dapRPCProtocol/DapRPCProtocol.pri)
 include (DapConfigManager/DapConfigManager.pri)
 
@@ -34,6 +33,7 @@ HEADERS += \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
     $$PWD/handlers/DapAddNodeCommand.h \
+    $$PWD/handlers/DapCreateTxCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
     $$PWD/handlers/DapGetNodeStatus.h \
@@ -53,6 +53,20 @@ HEADERS += \
     $$PWD/handlers/DapVoitingVoteCommand.h \
     $$PWD/handlers/DapVoitingListCommand.h \
     $$PWD/handlers/DapVoitingDumpCommand.h \
+    $$PWD/handlers/Transactions/Commands/DapTxCond.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDefault.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderCreate.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderRemove.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDexPurchase.h \
+    $$PWD/handlers/Transactions/Commands/DapTxJson.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeDelegate.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeInvalidate.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeLock.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeTake.h \
+    $$PWD/handlers/Transactions/Commands/DapTxVote.h \
+    $$PWD/handlers/Transactions/Commands/DapTxVoting.h \
+    $$PWD/handlers/Transactions/DapTransactionController.h \
+    $$PWD/handlers/Transactions/base/DapAbstractTransactionCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.h \
@@ -172,6 +186,7 @@ SOURCES += \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
     $$PWD/handlers/DapAddNodeCommand.cpp \
+    $$PWD/handlers/DapCreateTxCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
     $$PWD/handlers/DapGetNodeStatus.cpp \
@@ -191,6 +206,20 @@ SOURCES += \
     $$PWD/handlers/DapVoitingVoteCommand.cpp \
     $$PWD/handlers/DapVoitingListCommand.cpp \
     $$PWD/handlers/DapVoitingDumpCommand.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxCond.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDefault.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderCreate.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderRemove.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDexPurchase.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxJson.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeDelegate.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeInvalidate.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeLock.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeTake.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxVote.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxVoting.cpp \
+    $$PWD/handlers/Transactions/DapTransactionController.cpp \
+    $$PWD/handlers/Transactions/base/DapAbstractTransactionCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.cpp \

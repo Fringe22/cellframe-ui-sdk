@@ -136,7 +136,50 @@ std::string callNodeRPCCommand( std::vector<std::string> params,
 
     
     return res ? res->body : "";
-}   
+}
+
+std::string callNodeNewRPCCommand(QVariantMap params,
+                               const std::string uri,
+                               bool is_unix_socket,
+                               const std::string auth_key)
+{
+    static int cmd_id = 0;
+
+    QJsonObject request_obj;
+    request_obj["method"]    =  params.value("method").toString();
+    request_obj["arguments"] =  QJsonDocument::fromJson(params.value("arguments").toByteArray()).object();
+    request_obj["id"]        =  cmd_id;
+
+    if(!params.value("subcommand").isNull())
+    {
+        QStringList subcommands = params.value("subcommand").toString().split(",");
+        if(subcommands.length()>1)
+        {
+            QJsonArray arrSubcommands;
+            for(const auto &item : subcommands)
+            {
+                arrSubcommands.append(item);
+            }
+            request_obj["subcommand"] = arrSubcommands;
+        }
+        else
+        {
+            request_obj["subcommand"] = params.value("subcommand").toString();
+        }
+    }
+
+    httplib::Client httpclient = httplib::Client(uri);
+
+    if (is_unix_socket)  httpclient.set_address_family(AF_UNIX);
+
+//    QJsonDocument doc(request_obj);
+//    qDebug()<<doc.toJson();
+
+    auto res = httpclient.Post("/", QJsonDocument(request_obj).toJson().toStdString(), "application/json");
+    cmd_id ++;
+
+    return res ? res->body : "";
+}
 
 bool CellframeNodeFsBasedImpl::nodeInstalled() const {
     if (m_remoteNode) return true;
@@ -348,6 +391,21 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
 //        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
         return rpc_out;
     }
+    return "";
+}
+
+std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(QVariantMap cmd_map)
+{
+    if (!nodeInstalled()) return  "";
+    if (!nodeRunning()) return  "";
+
+    bool is_unix_socket = false;
+    std::string addr = m_node_rpc_addr.empty() ? get_node_rpc_address(this, node_maincfg_relative_path, &is_unix_socket)
+                                               : m_node_rpc_addr;
+    std::string rpc_out = callNodeNewRPCCommand(cmd_map, addr, is_unix_socket,  "");
+    //        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
+    return rpc_out;
+
     return "";
 }
 

@@ -18,6 +18,7 @@
 #include "DapRpcLocalServer.h"
 #include "DapCommandList.h"
 #include "RequestController/DapRegularRequestsController.h"
+#include "CommandKeys.h"
 
 
 typedef  DapRpcService DapCommand;
