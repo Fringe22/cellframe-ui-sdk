@@ -1,5 +1,7 @@
 #include "NodeGlobals.h"
 
+namespace DapNodeMode {
+
 NodeMode g_node_mode = (NodeMode)QSettings().value("g_node_mode", REMOTE).toInt();
 std::string g_remote_node_addr = "rpc.cellframe.net";
 
@@ -18,3 +20,6 @@ void resetNodeMode()
 {
     setNodeMode(REMOTE);
 }
+
+}
+
