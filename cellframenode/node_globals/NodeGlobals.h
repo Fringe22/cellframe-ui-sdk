@@ -4,6 +4,8 @@
 #include <QtGlobal>
 #include <QSettings>
 
+namespace DapNodeMode {
+
 enum NodeMode{
     LOCAL = 0,
     REMOTE = 1
@@ -15,5 +17,7 @@ extern std::string g_remote_node_addr;
 extern NodeMode getNodeMode();
 extern void setNodeMode(NodeMode mode);
 extern void resetNodeMode();
+
+}
 
 #endif // NODEGLOBALS_H
