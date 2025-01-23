@@ -20,6 +20,7 @@ HEADERS += \
     $$PWD/DapNetwork.h \
     $$PWD/DapNetworkStr.h \
     $$PWD/DapNodeType.h \
+    $$PWD/DapPathDefines.h \
     $$PWD/DapToken.h \
     $$PWD/DapTransaction.h \
     $$PWD/DapTokenValue.h \

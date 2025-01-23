@@ -4,23 +4,7 @@
 #include <QDir>
 #include "CertificateManager/DapCertificateOperation.h"
 
-#ifdef Q_OS_WIN
-#include "registry.h"
-#define PRIV_CERT_PATH QString("%1/cellframe-node/var/lib/ca/").arg(regGetUsrPath())
-#define PUB_CERT_PATH QString("%1/cellframe-node/share/ca/").arg(regGetUsrPath())
-#endif
-
-#ifdef Q_OS_MAC
-#include <sys/stat.h>
-#define PUB_CERT_PATH QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/share/ca/").arg(getenv("USER"))
-#define PRIV_CERT_PATH QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca/").arg(getenv("USER"))
-#endif
-
-#ifdef Q_OS_LINUX
-#include <sys/stat.h>
-#define PUB_CERT_PATH QString("/opt/cellframe-node/share/ca")
-#define PRIV_CERT_PATH QString("/opt/cellframe-node/var/lib/ca")
-#endif
+#include "DapPathDefines.h"
 
 DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asServicename, QObject *parent
                                                              , const QString &asCliPath, const QString &asToolPath)
