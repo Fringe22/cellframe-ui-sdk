@@ -13,7 +13,7 @@ NodeMode getNodeMode()
 void setNodeMode(NodeMode mode)
 {
     g_node_mode = mode;
-    QSettings().setValue("g_node_mode", mode);
+    QSettings().setValue("g_node_mode", (int)mode);
 }
 
 void resetNodeMode()
