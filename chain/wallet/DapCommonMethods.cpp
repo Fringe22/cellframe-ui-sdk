@@ -38,3 +38,10 @@ bool DapCommonMethods::isEqualStringList(const QStringList& list1, const QString
     QSet<QString> setList2(list2.begin(), list2.end());
     return setList1 == setList2;
 }
+
+QStringList DapCommonMethods::getDifference(const QStringList list1, const QStringList list2)
+{
+    QSet<QString> setList1(list1.begin(), list1.end());
+    QSet<QString> setList2(list2.begin(), list2.end());
+    return setList1.subtract(setList2).toList();
+}

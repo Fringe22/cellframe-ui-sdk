@@ -21,9 +21,12 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
     QStringList params = args.toStringList();
     bool isWeb3 = params.contains(WEB3_KEY);
-    auto getNetworkObject = [this](const QString& wallet,const QString& network) -> QJsonObject
+    QString nodeMode = DapCommandList::getNodeMode(args.toStringList());
+
+    auto getNetworkObject = [this, &nodeMode](const QString& wallet,const QString& network) -> QJsonObject
     {
-        auto result = cmdList->getWalletInfo(network, wallet);
+
+        auto result = cmdList->getWalletInfo(network, wallet, nodeMode);
 
         QJsonArray tokenArray;
         for(const auto& token: result.tokenList)
@@ -57,7 +60,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
     QJsonArray networkArray;
     QJsonObject walletObj;
-    QString walletName = params[0];
+    QString walletIdent = params[0];
     if(isWeb3)
     {
         // get list networks
@@ -69,19 +72,19 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         // check status wallet
         QString status;
 
-        if(res.contains(walletName))
+        if(res.contains(walletIdent))
         {
-            status = res[walletName];
+            status = res[walletIdent];
             walletObj.insert("status", status);
         }
         else
         {
-            qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
+            qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletIdent;
             QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
             return resultDoc.toJson();
         }
 
-        walletObj.insert("name", walletName);
+        walletObj.insert("name", walletIdent);
 
         //------//
 
@@ -89,7 +92,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         {       
             for (const QString &net: netlist)
             {
-                auto networkObj = getNetworkObject(walletName, net);
+                auto networkObj = getNetworkObject(walletIdent, net);
                 networkArray.append(networkObj);
 
             }
@@ -99,9 +102,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     else
     {
         QString network = params[1];
-        walletObj.insert("walletName", walletName);
+        walletObj.insert("walletIdent", walletIdent);
         walletObj.insert("networkName", network);
-        auto networkObj = getNetworkObject(walletName, network);
+        auto networkObj = getNetworkObject(walletIdent, network);
         walletObj.insert("network", networkObj);
     }
 

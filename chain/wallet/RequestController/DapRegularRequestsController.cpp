@@ -73,70 +73,7 @@ void DapRegularRequestsController::updateListNetworks()
 
 void DapRegularRequestsController::updateListWallets()
 {
-    QMap<QString, QString> listWallets;
-
-    // Request
-    auto respondVar = m_cmdList->getRequestListWallets();
-
-    // Compare with last respond
-    if(compareWithLastRespond(respondVar, m_lastRespondWallets)) return;
-
-    // Parsing
-    auto respond = m_cmdList->getJsonResult(respondVar,"wallet list");
-
-    QString errorMsg = m_cmdList->getError(respond.error);
-    if(!errorMsg.isEmpty())
-    {
-        qWarning() << "Get wallet list. Error:" << errorMsg;
-        return;
-    }
-
-    auto wallets = respond.result[0].toArray();
-    for(const auto& item: qAsConst(wallets))
-    {
-        auto walletObject = item.toObject();
-
-        if(!walletObject.contains("Wallet"))
-        {
-            continue;
-        }
-        QString tmpName = walletObject["Wallet"].toString();
-        auto tmpList = tmpName.split(".");
-        if(tmpList.size() != 2)
-        {
-            continue;
-        }
-        if(tmpList[1] != "dwallet")
-        {
-            continue;
-        }
-        QString walletName = tmpList[0];
-        if(!walletObject.contains("status"))
-        {
-            qWarning() << "The result is not a list.";
-            continue;
-        }
-        QString status = walletObject["status"].toString();
-        if(status == "protected-inactive")
-        {
-            status = "non-Active";
-        }
-        else if(status == "protected-active")
-        {
-            status = "Active";
-        }
-        else if(status == "unprotected")
-        {
-            status = "";
-        }
-        else
-        {
-            continue;
-        }
-        listWallets.insert(walletName, status);
-    }
-
-    m_listWallets = listWallets;
+    m_listWallets = m_cmdList->getListWallets();
 }
 
 void DapRegularRequestsController::updateVersion()

@@ -1,11 +1,8 @@
 #include "DapCommandList.h"
 #include <QRegExp>
 #include <QRegularExpression>
-#include "dapconfigreader.h"
 #include <cmath>
 #include "CellframeNode.h"
-#include "node_globals/NodeGlobals.h"
-
 
 DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
@@ -271,6 +268,70 @@ QVariant DapCommandList::getRequestListWallets() {
     return result;
 }
 
+QMap<QString,QString> DapCommandList::getListWallets()
+{
+    QMap<QString, QString> listWallets;
+
+    // Request
+    auto respondVar = getRequestListWallets();
+
+    // Parsing
+    auto respond = getJsonResult(respondVar,"wallet list");
+
+    QString errorMsg = getError(respond.error);
+    if(!errorMsg.isEmpty())
+    {
+        qWarning() << "Get wallet list. Error:" << errorMsg;
+        return listWallets;
+    }
+
+    auto wallets = respond.result[0].toArray();
+    for(const auto& item: qAsConst(wallets))
+    {
+        auto walletObject = item.toObject();
+
+        if(!walletObject.contains("Wallet"))
+        {
+            continue;
+        }
+        QString tmpName = walletObject["Wallet"].toString();
+        auto tmpList = tmpName.split(".");
+        if(tmpList.size() != 2)
+        {
+            continue;
+        }
+        if(tmpList[1] != "dwallet")
+        {
+            continue;
+        }
+        QString walletName = tmpList[0];
+        if(!walletObject.contains("status"))
+        {
+            qWarning() << "The result is not a list.";
+            continue;
+        }
+        QString status = walletObject["status"].toString();
+        if(status == "protected-inactive")
+        {
+            status = Dap::WalletStatus::NON_ACTIVE_KEY;
+        }
+        else if(status == "protected-active")
+        {
+            status = Dap::WalletStatus::ACTIVE_KEY;
+        }
+        else if(status == "unprotected")
+        {
+            status = "";
+        }
+        else
+        {
+            continue;
+        }
+        listWallets.insert(walletName, status);
+    }
+    return listWallets;
+}
+
 /// Make transaction
 QVariant DapCommandList::createTransaction(const QVariant &args)
 {
@@ -486,22 +547,19 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
 }
 
 /// Display information of wallet
-QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString &wallet, QString &error)
+QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString &walletIdent, const QString &nodeMode)
 {
-    if(wallet.isEmpty())
+    QString command;
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
-        error = "getWalletInfo() wallet is empty";
-        return {};
+        command = QString("wallet info -w %1 -net %2").arg(walletIdent).arg(net);
     }
-    else if(net.isEmpty())
+    else
     {
-        error = "getWalletInfo() net name is empty";
-        return {};
+        command = QString("wallet info -addr %1 -net %2").arg(walletIdent).arg(net);
     }
 
-    auto command = QString("wallet info -w %1 -net %2").arg(wallet).arg(net);
-
-    auto resultJson = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "wallet info");
+    auto resultJson = getJsonResult(requestToNode(command, Dap::RequestType::JSON, nodeMode), "wallet info");
 
     auto result = resultJson.result[0].toArray()[0].toObject();
 
@@ -509,20 +567,12 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString 
     return resultDoc.toVariant();
 }
 
-DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &wallet, QString *error)
+DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &walletIdent, const QString& nodeMode)
 {
     DapWalletSpace::WalletInfoType result;
     DapWalletSpace::BalanceType token;
-    QString errorMsg;
 
-    auto request = getWalletInfoCommand(net, wallet, errorMsg).toJsonObject();
-
-    if(!errorMsg.isEmpty())
-    {
-        qWarning() << errorMsg;
-        if(error) *error = errorMsg;
-        return result;
-    }
+    auto request = getWalletInfoCommand(net, walletIdent, nodeMode).toJsonObject();
 
     result.walletName = request["nwallet"].toString();
     result.address = request["addr"].toString();
@@ -1199,6 +1249,11 @@ QVariant DapCommandList::runCmd(const QVariant &args)
     }
 
     return result;
+}
+
+const std::string DapCommandList::getWalletPath(const QString& nodeMode)
+{
+    return cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->getWalletPath();
 }
 
 QVariant DapCommandList::requestToNodeJSON(QString cmd, const QString& nodeMode)

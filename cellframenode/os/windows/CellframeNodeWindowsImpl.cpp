@@ -1,6 +1,7 @@
 #include "CellframeNodeWindowsImpl.h"
 #include <windows.h>
 #include <QDebug>
+
 namespace cellframe_node {
 
 LONG GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue)
@@ -86,9 +87,11 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
                     fs::path(node_install/"cellframe-node-tool.exe"),
                     fs::path(get_node_configs_path()/"etc")
                 );
+        setWalletsPath(get_node_configs_path()/"var/lib/wallet");
     }
     else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
+        setWalletsPath(regWGetUsrPath()/std::string(DAP_BRAND)/"data/wallet");
         setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
         setIsRemoteNode(true);
     }

@@ -14,9 +14,11 @@ CellframeNodeLinuxImpl::CellframeNodeLinuxImpl(std::string address)
                     fs::path("/opt/cellframe-node/bin/cellframe-node-tool"),
                     fs::path("/opt/cellframe-node/etc/")
                 );
+        setWalletsPath("/opt/cellframe-node/var/lib/wallet");
     }
     else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
+        setWalletsPath("/opt/" + std::string(DAP_BRAND) + "/data/wallet");
         setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
         setIsRemoteNode(true);
     }

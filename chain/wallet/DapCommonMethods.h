@@ -10,5 +10,6 @@ public:
 
     static QByteArray convertJsonResult(const QByteArray &data);
     static bool isEqualStringList(const QStringList& list1, const QStringList& list2);
+    static QStringList getDifference(const QStringList list1, const QStringList list2);
 };
 
