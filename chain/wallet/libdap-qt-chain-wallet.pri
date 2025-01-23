@@ -28,6 +28,7 @@ HEADERS += \
     $$PWD/DapWallet.h \
     $$PWD/DapWalletHistoryEvent.h \
     $$PWD/DapWalletToken.h \
+    $$PWD/SDKInterface/DapWalletInterface.h \
     $$PWD/VpnOrder.h \
     $$PWD/RequestController/DapRegularRequestsController.h \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
@@ -35,11 +36,11 @@ HEADERS += \
     $$PWD/handlers/DapAddNodeCommand.h \
     $$PWD/handlers/DapCreateTxCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
-    $$PWD/handlers/DapGetListWalletsByPathCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
     $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapGetServiceLimitsCommand.h \
+    $$PWD/handlers/DapGetWalletAddressCommand.h \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletHistoryCommandBase.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
@@ -109,7 +110,6 @@ HEADERS += \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
     $$PWD/handlers/DapGetNetworksStateCommand.h \
     $$PWD/handlers/DapGetWalletsInfoCommand.h \
-    $$PWD/handlers/DapGetWalletAddressesCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
@@ -182,6 +182,7 @@ SOURCES += \
     $$PWD/DapWallet.cpp \
     $$PWD/DapWalletHistoryEvent.cpp \
     $$PWD/DapWalletToken.cpp \
+    $$PWD/SDKInterface/DapWalletInterface.cpp \
     $$PWD/VpnOrder.cpp \
     $$PWD/RequestController/DapRegularRequestsController.cpp \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
@@ -189,11 +190,11 @@ SOURCES += \
     $$PWD/handlers/DapAddNodeCommand.cpp \
     $$PWD/handlers/DapCreateTxCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
-    $$PWD/handlers/DapGetListWalletsByPathCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
     $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapGetServiceLimitsCommand.cpp \
+    $$PWD/handlers/DapGetWalletAddressCommand.cpp \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
@@ -261,7 +262,6 @@ SOURCES += \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
     $$PWD/handlers/DapGetNetworksStateCommand.cpp \
     $$PWD/handlers/DapGetWalletsInfoCommand.cpp \
-    $$PWD/handlers/DapGetWalletAddressesCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \

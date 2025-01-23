@@ -32,6 +32,7 @@ struct KeysParam
     static const QString NET;
     static const QString NETWORK_ADDRESS;
     static const QString CHAIN;
+    static const QString NETWORK_LIST;
 
     //Wallet
     static const QString WALLET_NAME;
@@ -58,12 +59,15 @@ struct KeysParam
     static const QString TOKEN_TICKER;
     static const QString TOKEN_NAME;
     static const QString TOKEN_NATIVE;
+
+    static const QString RESULT_ARRAY;
 };
 
 struct WalletStatus
 {
     static const QString NON_ACTIVE_KEY;
     static const QString ACTIVE_KEY;
+    static const QString INVALID_KEY;
 };
 
 }

@@ -53,10 +53,12 @@ const QString KeysParam::NETWORK_ADDRESS  = "network_address";
 const QString KeysParam::NETWORK_NAME     = "network";
 const QString KeysParam::NET              = "net";
 const QString KeysParam::CHAIN            = "chain";
+const QString KeysParam::NETWORK_LIST     = "network_list";
 
+const QString KeysParam::RESULT_ARRAY     = "result_array";
 
 const QString WalletStatus::NON_ACTIVE_KEY = "non-Active";
 const QString WalletStatus::ACTIVE_KEY = "Active";
-
+const QString WalletStatus::INVALID_KEY = "Invalid";
 
 }
