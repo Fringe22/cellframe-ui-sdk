@@ -23,7 +23,7 @@ DapNodePathManager &DapNodePathManager::getInstance()
 
 bool DapNodePathManager::nodeInstalled()
 {
-    return cellframe_node::getCellframeNodeInterface(getNodeMode()==LOCAL ? "local":"remote")->nodeInstalled();
+    return cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeInstalled();
 }
 
 void DapNodePathManager::init()
@@ -61,7 +61,7 @@ void DapNodePathManager::tryCheckUrl(const QString& url)
 
 void DapNodePathManager::checkNeedDownload()
 {
-    if (!cellframe_node::getCellframeNodeInterface(getNodeMode()==LOCAL ? "local":"remote")->nodeInstalled())
+    if (!cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeInstalled())
     {
         emit signalIsNeedInstallNode(true, getUrlForNodeDownload());
     }

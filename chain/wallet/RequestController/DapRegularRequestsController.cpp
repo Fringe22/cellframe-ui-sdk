@@ -14,7 +14,7 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     , m_timerUpdateFee(new QTimer())
     , m_timerUpdateNetList(new QTimer())
 {
-    if(getNodeMode() == LOCAL)
+    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
         m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
         connect(this, &DapRegularRequestsController::needReinit, &DapNodePathManager::getInstance(), &DapNodePathManager::slotReinit);
