@@ -2,7 +2,7 @@
 
 namespace DapNodeMode {
 
-NodeMode g_node_mode = (NodeMode)QSettings().value("g_node_mode", REMOTE).toInt();
+NodeMode g_node_mode =  REMOTE;
 std::string g_remote_node_addr = "rpc.cellframe.net";
 
 NodeMode getNodeMode()
@@ -13,7 +13,6 @@ NodeMode getNodeMode()
 void setNodeMode(NodeMode mode)
 {
     g_node_mode = mode;
-    QSettings().setValue("g_node_mode", (int)mode);
 }
 
 void resetNodeMode()

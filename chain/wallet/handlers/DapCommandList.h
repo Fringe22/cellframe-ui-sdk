@@ -158,9 +158,9 @@ public:
     QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
     QVariant getRequestListWallets();
     QMap<QString,QString> getListWallets();
-    QVariant getNetworkStateCommand(const QString &net);
+    QVariant getNetworkStateCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getNetworkIdCommand(const QString &net);
-    NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error);
+    NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getWalletInfoCommand(const QString &net, const QString &walletIdent, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &walletIdent, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getTXHistory(const QString &net, const QString &walletAddr, const QString &nodeMode);

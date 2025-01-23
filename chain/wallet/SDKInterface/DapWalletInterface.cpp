@@ -1,10 +1,4 @@
 #include "DapWalletInterface.h"
-#include <QDebug>
-#include <QMap>
-#include "CellframeNode.h"
-#include "CommandKeys.h"
-#include <QJsonObject>
-#include "dap_chain_wallet.h"
 
 const QMap<QString, uint64_t> DapWalletInterface::NETWORKS_ID = {{QString("Backbone"), 0x0404202200000000}
                                                                 ,{QString("KelVPN"), 0x1807202300000000}
@@ -115,4 +109,22 @@ QString DapWalletInterface::getWalletAddress(const QString& walletName, const QS
     }
     dap_chain_wallet_close(l_wallet);
     return result;
+}
+
+dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletPath, const QString &walletPassword)
+{
+    const char *s_wallet_path = walletPath.toLocal8Bit().data();
+    const char *s_wallet_password = walletPassword.toLocal8Bit().data();
+    dap_enc_key_t *s_key = NULL;
+
+    dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_password, NULL);
+    if(!s_wallet) {
+        qWarning()<<"Can't open wallet " << s_wallet_path;
+        return s_key;
+    }
+
+    s_key = dap_chain_wallet_get_key(s_wallet, 0);
+    dap_chain_wallet_close(s_wallet);
+
+    return s_key;
 }

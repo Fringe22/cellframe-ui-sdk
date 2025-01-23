@@ -385,7 +385,7 @@ QVariant DapCommandList::createJsonTransaction(const QVariant &args)
 }
 
 /// Displays the current net status
-QVariant DapCommandList::getNetworkStateCommand(const QString &net)
+QVariant DapCommandList::getNetworkStateCommand(const QString &net, const QString& nodeMode)
 {
     if(net.isEmpty())
     {
@@ -394,7 +394,7 @@ QVariant DapCommandList::getNetworkStateCommand(const QString &net)
     }
     auto command = QString("net -net %1 get status").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 /// Displays the current net status
@@ -410,7 +410,7 @@ QVariant DapCommandList::getNetworkIdCommand(const QString &net)
     return requestToNode(command, Dap::RequestType::CLI);
 }
 
-NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, QString &error)
+NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, QString &error, const QString &nodeMode)
 {
     NetworkSpace::NetworkStatus result;
 
@@ -420,7 +420,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
         return result;
     }
 
-    auto respondCommand = getNetworkStateCommand(net);
+    auto respondCommand = getNetworkStateCommand(net, nodeMode);
     qDebug() << "[TEST] net: " << net;
     qDebug() << "[TEST] respondCommand: " << respondCommand;
     auto respond = getJsonResult(respondCommand, "net get status");

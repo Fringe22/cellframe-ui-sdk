@@ -41,18 +41,12 @@ QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, WalletData w
     {
         dap_chain_datum_tx_t *s_tx = NULL;
         dap_enc_key_t *s_key = NULL;
-        const char *s_wallet_path = walletData.path.toLocal8Bit().data();
-        const char *s_wallet_pwd = walletData.password.toLocal8Bit().data();
 
-        //Open wallet
-        dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_pwd, NULL);
-        if(!s_wallet) {
-            qWarning()<<"Can't open wallet " << s_wallet_path;
+        s_key = DapWalletInterface::getWalletKey(walletData.path, walletData.password);
+        if(!s_key)
+        {
             return QByteArray();
         }
-        //Get wallet key
-        s_key = dap_chain_wallet_get_key(s_wallet, 0);
-        dap_chain_wallet_close(s_wallet);
 
         //Datum ptocessing
         struct json_object *s_json = json_tokener_parse(txJson.data());
@@ -153,7 +147,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
         coin_sumFees = coin_fee + coin_feeNet;
         QString sumFees = coin_sumFees.toCoinsString();
 
-        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, amount), sumFees, tokenNative);
+        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, amount), sumFees, tokenNative, false);
         changeToken       = walletOutputsProcessing(outputsReqeust(addr_from, net, token, amount), amount, token, false);
 
         QJsonArray nativeTokenChangeArray = QJsonDocument::fromJson(changeTokenNative).array();
