@@ -27,7 +27,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     QString walletAddress = paramsMap[Dap::CommandParamKeys::WALLET_ADDRESS_KEY].toString();
     QJsonObject netFeeObject = paramsMap[Dap::CommandParamKeys::NET_FEE_INFO_KEY].toJsonObject();
 
-    qInfo() << "Get history for wallet: " << walletName;
+    qInfo() << "Get history for wallet: " << walletName << " address: " << walletAddress << " network: " << networkName;
     QJsonArray txHistory;
 
     auto netInfo = parseNetCommissionInfo(cmdList->getFee(networkName, nodeMode));

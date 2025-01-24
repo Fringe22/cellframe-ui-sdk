@@ -421,8 +421,6 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
     }
 
     auto respondCommand = getNetworkStateCommand(net, nodeMode);
-    qDebug() << "[TEST] net: " << net;
-    qDebug() << "[TEST] respondCommand: " << respondCommand;
     auto respond = getJsonResult(respondCommand, "net get status");
 
     if(respond.result.isNull())
