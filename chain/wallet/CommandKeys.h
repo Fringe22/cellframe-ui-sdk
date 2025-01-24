@@ -63,6 +63,25 @@ struct KeysParam
     static const QString RESULT_ARRAY;
 };
 
+struct JsonKeys
+{
+    static const QString WALLET_IDENT;
+    static const QString WALLET_NAME;
+    static const QString NETWORK_NAME;
+    static const QString NAME;
+    static const QString NETWORK;
+    static const QString ADDRESS;
+    static const QString TOKENS;
+    static const QString TOKEN_NAME;
+    static const QString BALANCE;
+    static const QString DATOSHI;
+    static const QString AVAILABLE_COINS;
+    static const QString AVAILABLE_DATOSHI;
+    static const QString PATH;
+    static const QString STATUS;
+
+};
+
 struct WalletStatus
 {
     static const QString NON_ACTIVE_KEY;

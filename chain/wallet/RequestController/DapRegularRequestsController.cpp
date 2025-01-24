@@ -23,6 +23,7 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
 
 DapRegularRequestsController::~DapRegularRequestsController()
 {
+    disconnect();
     delete m_timerUpdateListWallets;
     delete m_timerUpdateFee;
     delete m_timerUpdateNetList;
