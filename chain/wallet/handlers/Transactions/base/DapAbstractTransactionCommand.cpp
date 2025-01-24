@@ -135,7 +135,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
         coin_sumTxOuts += coin_fee + coin_feeNet;
         QString sumTxOuts = coin_sumTxOuts.toCoinsString();
 
-        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, amount), sumTxOuts, tokenNative);
+        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, sumTxOuts), sumTxOuts, tokenNative);
 
         return changeTokenNative;
     }
@@ -147,7 +147,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString
         coin_sumFees = coin_fee + coin_feeNet;
         QString sumFees = coin_sumFees.toCoinsString();
 
-        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, amount), sumFees, tokenNative, false);
+        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, sumFees), sumFees, tokenNative, false);
         changeToken       = walletOutputsProcessing(outputsReqeust(addr_from, net, token, amount), amount, token, false);
 
         QJsonArray nativeTokenChangeArray = QJsonDocument::fromJson(changeTokenNative).array();

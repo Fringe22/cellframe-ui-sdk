@@ -111,6 +111,11 @@ QString DapWalletInterface::getWalletAddress(const QString& walletName, const QS
     return result;
 }
 
+QPair<bool, QString> DapWalletInterface::createWallet(const QString &walletName, const QString &walletPath, const QString &hash, const QString &password)
+{
+
+}
+
 dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletPath, const QString &walletPassword)
 {
     const char *s_wallet_path = walletPath.toLocal8Bit().data();
