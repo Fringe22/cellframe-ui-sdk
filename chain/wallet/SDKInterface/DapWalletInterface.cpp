@@ -48,8 +48,8 @@ QJsonArray DapWalletInterface::getWalletList()
     for(const auto &key: resultMap.keys())
     {
         QJsonObject walletObj;
-        walletObj.insert("name", key);
-        walletObj.insert("path", resultMap[key].parent_path().c_str());
+        walletObj.insert(Dap::JsonKeys::NAME, key);
+        walletObj.insert(Dap::JsonKeys::PATH, resultMap[key].parent_path().c_str());
         QString status = getWalletStatus(resultMap[key]);
         if(status == Dap::WalletStatus::INVALID_KEY)
         {
@@ -66,8 +66,10 @@ QJsonArray DapWalletInterface::getWalletList()
 QString DapWalletInterface::getWalletStatus(const fs::path &file)
 {
     unsigned int res = 0;
-    const char *a_wallet_path = QString(file.parent_path().c_str()).toLocal8Bit().data();
-    const char *l_file_name = QString(file.filename().c_str()).toLocal8Bit().data();
+    std::string parentPath = file.parent_path().string();
+    const char *a_wallet_path = parentPath.c_str();
+    std::string fileName = file.filename().string();
+    const char *l_file_name = fileName.c_str();
     dap_chain_wallet_t *l_wallet = dap_chain_wallet_open(l_file_name, a_wallet_path, &res);
     QString result;
     if (l_wallet)
@@ -96,16 +98,18 @@ QString DapWalletInterface::getWalletAddress(const QString& walletName, const QS
 {
     unsigned int res = 0;
     QString fileName = walletName + ".dwallet";
-    const char *a_wallet_path = walletPath.toLocal8Bit().data();
-    const char *l_file_name = fileName.toLocal8Bit().data();
+    std::string stdWalletPath = walletPath.toStdString();
+    const char *a_wallet_path = stdWalletPath.c_str();
+    std::string stdWalletFile = fileName.toStdString();
+    const char *l_file_name = stdWalletFile.c_str();
     dap_chain_wallet_t *l_wallet = dap_chain_wallet_open(l_file_name, a_wallet_path, &res);
     QString result;
     if (l_wallet)
     {
         dap_chain_net_id_t l_net_id = {.uint64 = NETWORKS_ID.value(networkName)};
         dap_chain_addr_t *l_addr = dap_chain_wallet_get_addr(l_wallet, l_net_id);
-        const char*l_addr_str = dap_chain_addr_to_str_static(l_addr);
-        result = QString(l_addr_str);
+        std::string l_addr_str(dap_chain_addr_to_str_static(l_addr));
+        result = QString(l_addr_str.c_str());
     }
     dap_chain_wallet_close(l_wallet);
     return result;
@@ -118,8 +122,10 @@ QPair<bool, QString> DapWalletInterface::createWallet(const QString &walletName,
 
 dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletPath, const QString &walletPassword)
 {
-    const char *s_wallet_path = walletPath.toLocal8Bit().data();
-    const char *s_wallet_password = walletPassword.toLocal8Bit().data();
+    std::string stdWalletPath = walletPath.toStdString();
+    const char *s_wallet_path = stdWalletPath.c_str();
+    std::string stdWalletPass = walletPassword.toStdString();
+    const char *s_wallet_password = stdWalletPass.c_str();
     dap_enc_key_t *s_key = NULL;
 
     dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_password, NULL);

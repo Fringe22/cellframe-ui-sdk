@@ -33,28 +33,28 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         {
             QJsonObject tokenObj;
 
-            tokenObj.insert("tokenName", token.token );
-            tokenObj.insert("balance", token.coins);
+            tokenObj.insert(Dap::JsonKeys::TOKEN_NAME, token.token );
+            tokenObj.insert(Dap::JsonKeys::BALANCE, token.coins);
 
-            tokenObj.insert("datoshi", token.datoshi);
+            tokenObj.insert(Dap::JsonKeys::DATOSHI, token.datoshi);
 
-            tokenObj.insert("availableCoins", "");
-            tokenObj.insert("availableDatoshi", "");
+            tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, "");
+            tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
             QString availableDatoshi, availableCoins;
 
             if(getAvailableBalance(wallet, token.datoshi, network,
                                     token.token, availableDatoshi, availableCoins))
             {
-                tokenObj.insert("availableCoins", availableCoins);
-                tokenObj.insert("availableDatoshi", availableDatoshi);
+                tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, availableCoins);
+                tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, availableDatoshi);
             }
 
             tokenArray.append(tokenObj);
         }
         QJsonObject networkObj;
-        networkObj.insert("tokens", tokenArray);
-        networkObj.insert("address", result.address);
-        networkObj.insert("network", network);
+        networkObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
+        networkObj.insert(Dap::JsonKeys::ADDRESS, result.address);
+        networkObj.insert(Dap::JsonKeys::NETWORK, network);
         return networkObj;
     };
 
@@ -75,7 +75,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         if(res.contains(walletIdent))
         {
             status = res[walletIdent];
-            walletObj.insert("status", status);
+            walletObj.insert(Dap::JsonKeys::STATUS, status);
         }
         else
         {
@@ -84,7 +84,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             return resultDoc.toJson();
         }
 
-        walletObj.insert("name", walletIdent);
+        walletObj.insert(Dap::JsonKeys::NAME, walletIdent);
 
         //------//
 
@@ -102,10 +102,10 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     else
     {
         QString network = params[1];
-        walletObj.insert("walletIdent", walletIdent);
-        walletObj.insert("networkName", network);
+        walletObj.insert(Dap::JsonKeys::WALLET_IDENT, walletIdent);
+        walletObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
         auto networkObj = getNetworkObject(walletIdent, network);
-        walletObj.insert("network", networkObj);
+        walletObj.insert(Dap::JsonKeys::NETWORK, networkObj);
     }
 
     QJsonDocument resultDoc;

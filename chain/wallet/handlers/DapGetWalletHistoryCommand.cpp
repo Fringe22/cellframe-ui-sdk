@@ -76,9 +76,9 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert("history", txHistory);
-    resultObject.insert("walletName", walletName);
+    resultObject.insert(Dap::JsonKeys::WALLET_NAME, walletName);
     resultObject.insert("walletAddr", walletAddress);
-    resultObject.insert("networkName", networkName);
+    resultObject.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
 
     QJsonDocument docResult;
     docResult.setObject(resultObject);

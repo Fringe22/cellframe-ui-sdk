@@ -57,6 +57,21 @@ const QString KeysParam::NETWORK_LIST     = "network_list";
 
 const QString KeysParam::RESULT_ARRAY     = "result_array";
 
+const QString JsonKeys::WALLET_IDENT        = "walletIdent";
+const QString JsonKeys::WALLET_NAME         = "walletName";
+const QString JsonKeys::NETWORK_NAME        = "networkName";
+const QString JsonKeys::NAME                = "name";
+const QString JsonKeys::NETWORK             = "network";
+const QString JsonKeys::ADDRESS             = "address";
+const QString JsonKeys::TOKENS              = "tokens";
+const QString JsonKeys::TOKEN_NAME          = "tokenName";
+const QString JsonKeys::BALANCE             = "balance";
+const QString JsonKeys::DATOSHI             = "datoshi";
+const QString JsonKeys::AVAILABLE_COINS     = "availableCoins";
+const QString JsonKeys::AVAILABLE_DATOSHI   = "availableDatoshi";
+const QString JsonKeys::PATH                = "path";
+const QString JsonKeys::STATUS              = "status";
+
 const QString WalletStatus::NON_ACTIVE_KEY = "non-Active";
 const QString WalletStatus::ACTIVE_KEY = "Active";
 const QString WalletStatus::INVALID_KEY = "Invalid";
