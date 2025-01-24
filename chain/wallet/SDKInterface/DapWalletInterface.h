@@ -23,7 +23,7 @@ public:
     static QString getWalletStatus(const fs::path &file);
 
     static QString getWalletAddress(const QString& walletName, const QString& walletPath, const QString& networkName);
-    static QPair<bool, QString> createWallet(const QString& walletName, const QString& walletPath, const QString& hash = "", const QString& password = "");
+    static QPair<bool, QString> createWallet(const QString& walletName, const QString& walletPath, const QString& signature, const QString& hash = "", const QString& password = "");
 
     static dap_enc_key_t* getWalletKey(const QString &walletPath , const QString &walletPassword = "");
 protected:
