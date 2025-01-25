@@ -24,12 +24,12 @@ QJsonArray DapWalletInterface::getWalletList()
             if (fs::is_regular_file(entry.status()))
             {
                 fs::path file = entry.path();
-                std::string extension = file.extension();
+                std::string extension = file.extension().string();
                 if(extension != ".dwallet")
                 {
                     continue;
                 }
-                std::string fileName = file.stem();
+                std::string fileName = file.stem().string();
                 result.insert(fileName.c_str(), file);
             }
         }
