@@ -22,6 +22,9 @@ class DapTransactionController : public QObject
 {
     Q_OBJECT
 
+    explicit DapTransactionController(QObject *parent = nullptr);
+
+public:
     enum TxType{
         UNKNOWN = -1,
         DEFAULT = 0, //tx_create
@@ -37,10 +40,6 @@ class DapTransactionController : public QObject
         VOTING,
         JSON
     };
-
-    explicit DapTransactionController(QObject *parent = nullptr);
-
-public:
 
     ~DapTransactionController();
     static DapTransactionController &getInstance();

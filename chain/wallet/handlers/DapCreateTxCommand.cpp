@@ -14,12 +14,19 @@ QVariant DapCreateTxCommand::respondToClient(const QVariant &args)
        && map.contains(Dap::CommandParamKeys::NODE_MODE_KEY)
        && map.contains(Dap::CommandParamKeys::DATA_KEY))
     {
-        return DapTransactionController::getInstance().createTx(map.value(Dap::KeysParam::TYPE_TX),
+
+        QVariant resultData =  DapTransactionController::getInstance().createTx(map.value(Dap::KeysParam::TYPE_TX),
                                                          map.value(Dap::CommandParamKeys::NODE_MODE_KEY).toString(),
                                                          map.value(Dap::CommandParamKeys::DATA_KEY));
+
+        QVariantMap resultMap;
+        resultMap.insert(Dap::KeysParam::TYPE_TX, map.value(Dap::KeysParam::TYPE_TX));
+        resultMap.insert(Dap::CommandParamKeys::DATA_KEY, resultData);
+
+        return resultMap;
     }
     else
     {
-        return QByteArray();
+        return QVariantMap();
     }
 }
