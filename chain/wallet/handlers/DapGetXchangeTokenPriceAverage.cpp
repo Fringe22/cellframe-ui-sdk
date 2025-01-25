@@ -12,8 +12,12 @@ DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &as
 QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-
-    QStringList params = args.toStringList();
+    auto paramsMap = args.toMap();
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QString network = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
+    QString token1 = paramsMap[Dap::KeysParam::TOKEN_1].toString();
+    QString token2 = paramsMap[Dap::KeysParam::TOKEN_2].toString();
 
 //    auto getData = [&](const QVariant &args) ->QPair<QString, QString>
 //    {
@@ -40,8 +44,8 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 //        return {time, rate};
 //    };
 
-    auto firstData = cmdList->getXchangeAverage(args);
-    auto secondData = cmdList->getXchangeAverage(QStringList() << params[0] << params[2] << params[1]);
+    auto firstData = cmdList->getXchangeAverage(QStringList() << network << token1 << token2 << nodeMode);
+    auto secondData = cmdList->getXchangeAverage(QStringList() << network << token2 << token1 << nodeMode);
     if(firstData.second.isEmpty() ||
        secondData.second.isEmpty())
     {
@@ -85,9 +89,9 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     }
 
     QJsonObject resultObj;
-    resultObj.insert("token1",params[1]);
-    resultObj.insert("token2",params[2]);
-    resultObj.insert("network",params[0]);
+    resultObj.insert("token1", token1);
+    resultObj.insert("token2", token2);
+    resultObj.insert("network", network);
     resultObj.insert("rate", rate);
     resultObj.insert("time", time);
 

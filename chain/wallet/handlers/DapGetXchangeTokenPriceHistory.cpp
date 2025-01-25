@@ -16,7 +16,12 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QJsonArray arrHistory;
-    QStringList params = args.toStringList();
+    auto paramsMap = args.toMap();
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QString network = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
+    QString token1 = paramsMap[Dap::KeysParam::TOKEN_1].toString();
+    QString token2 = paramsMap[Dap::KeysParam::TOKEN_2].toString();
 
     auto updateHistoryList = [&arrHistory, this](const QString& result, bool isContrary = false)
     {
@@ -102,14 +107,12 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     };
 
     // get rate history
-    QString result = cmdList->getXchangeHistory(args).toString();
+    QString result = cmdList->getXchangeHistory(QStringList() << network << token1 << token2 << nodeMode).toString();
     if(!result.isEmpty())
     {
         updateHistoryList(result);
     }
-    QStringList pairCont = {params[0], params[2], params[1]};
-
-    result = cmdList->getXchangeHistory(QVariant(pairCont)).toString();
+    result = cmdList->getXchangeHistory(QStringList() << network << token2 << token1 << nodeMode).toString();
     if(!result.isEmpty())
     {
         updateHistoryList(result, true);
@@ -117,9 +120,9 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert("history", arrHistory);
-    resultObject.insert("token1", params[1]);
-    resultObject.insert("token2", params[2]);
-    resultObject.insert("network", params[0]);
+    resultObject.insert("token1", token1);
+    resultObject.insert("token2", token2);
+    resultObject.insert("network", network);
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();

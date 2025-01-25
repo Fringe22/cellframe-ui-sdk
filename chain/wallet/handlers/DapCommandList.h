@@ -167,7 +167,7 @@ public:
     QVariant createTransaction(const QVariant &args);
     QVariant createJsonTransaction(const QVariant &args);
     QVariant getXchangeOrdersList(const QString &net);
-    QVariant getXchangeTokenPairsList(const QString &net);
+    QVariant getXchangeTokenPairsList(const QString &net, const QString &nodeMode);
     QVariant getXchangeAverageCommand(const QVariant &args);
     QPair<qint64, QString> getXchangeAverage(const QVariant &args);
     QVariant getXchangeHistory(const QVariant &args);

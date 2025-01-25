@@ -49,7 +49,8 @@ QJsonArray DapWalletInterface::getWalletList()
     {
         QJsonObject walletObj;
         walletObj.insert(Dap::JsonKeys::NAME, key);
-        walletObj.insert(Dap::JsonKeys::PATH, resultMap[key].parent_path().c_str());
+        std::string parentPath = resultMap[key].parent_path().string();
+        walletObj.insert(Dap::JsonKeys::PATH, QString::fromStdString(parentPath));
         QString status = getWalletStatus(resultMap[key]);
         if(status == Dap::WalletStatus::INVALID_KEY)
         {

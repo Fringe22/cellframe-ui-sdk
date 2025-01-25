@@ -6,33 +6,26 @@ DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QOb
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    qDebug() << "args " << args;
 
-    QStringList params = args.toStringList();
+    auto paramsMap = args.toMap();
+
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QStringList netList = paramsMap[Dap::KeysParam::NETWORK_LIST].toStringList();
 
     QJsonArray arrPairs;
     // get list of networks
 
-    QStringList netlist = getListNetworks();
-
     QString tempResult;
 
-    QString fullInfo = params[0];
+    QString fullInfo = "full_info";
 
-    bool update = false;
-    if (params[0] == "update" || params[1] == "update")
-        update = true;
-
-    for (const QString &net : netlist)
+    for (const QString &net : netList)
     {
-        QString result = cmdList->getXchangeTokenPairsList(net).toString();
+        QString result = cmdList->getXchangeTokenPairsList(net, nodeMode).toString();
         tempResult.append(result);
 
         int index = result.indexOf("\n");

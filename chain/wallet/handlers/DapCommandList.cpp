@@ -637,7 +637,7 @@ QVariant DapCommandList::getXchangeOrdersList(const QString &net)
 }
 
 /// List of all token pairs
-QVariant DapCommandList::getXchangeTokenPairsList(const QString &net)
+QVariant DapCommandList::getXchangeTokenPairsList(const QString &net, const QString& nodeMode)
 {
     if(net.isEmpty())
     {
@@ -706,14 +706,6 @@ QVariant DapCommandList::getXchangeHistory(const QVariant &args)
                        .arg(params[0]) // net
                        .arg(params[1]) // token from
                        .arg(params[2]); // token to
-    if(params.size() > 3)
-    {
-        if(!(params[3].isEmpty() && params[4].isEmpty()))
-            command += QString(" -time_from %1 -time_to %2")
-                           .arg(params[3]) // time from
-                           .arg(params[4]); // time to
-    }
-
 
     return requestToNode(command, Dap::RequestType::CLI);
 }
@@ -721,21 +713,15 @@ QVariant DapCommandList::getXchangeHistory(const QVariant &args)
 /// List of exchange transactions
 QVariant DapCommandList::getXchangeList(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap params = args.toMap();
 
     auto command = QString("srv_xchange tx_list -net %1")
-                       .arg(params[1]); // net
+                       .arg(params[Dap::KeysParam::NETWORK_NAME].toString()); // net
 
-    if(params[0] == "GetOrdersPrivate")
+    if(QString address = params.value(Dap::KeysParam::WALLET_ADDRESS).toString(); !address.isEmpty())
         command += QString(" -addr %1 ")
-                       .arg(params[2]); // address
-    if(params.size() > 3)
-    {
-        if(!(params[3].isEmpty() && params[4].isEmpty()))
-            command += QString(" -time_from %1 -time_to %2")
-                           .arg(params[3]) // time from
-                           .arg(params[4]); // time to
-    }
+                       .arg(address); // address
+    QString nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
     return requestToNode(command, Dap::RequestType::CLI);
 }
 

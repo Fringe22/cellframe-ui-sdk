@@ -61,6 +61,9 @@ struct KeysParam
     static const QString TOKEN_NATIVE;
 
     static const QString RESULT_ARRAY;
+    static const QString WALLET_ADDRESSES;
+    static const QString TOKEN_1;
+    static const QString TOKEN_2;
 };
 
 struct JsonKeys
