@@ -230,6 +230,86 @@ QPair<bool, QString> DapWalletInterface::createWallet(const QString &walletName,
     }
 }
 
+QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletPath, const QString &command, const QString &ttl, const QString &password)
+{
+    std::string std_string_walletPath = walletPath.toStdString();
+    std::string std_string_password   = password.toStdString();
+
+    const char *s_wallet_path     = std_string_walletPath.c_str();
+    const char *s_wallet_password = NULL;
+    const uint16_t s_wallet_ttl   = ttl.toUInt();
+
+    if(!password.isEmpty())
+    {
+        s_wallet_password = std_string_password.c_str();
+    }
+
+    int res = 0;
+    QString resStr = "";
+
+    if(command == "activate")
+    {
+        res = dap_chain_wallet_activate(s_wallet_path, strlen(s_wallet_path), s_wallet_password, strlen(s_wallet_password), s_wallet_ttl);
+    }
+    else
+    {
+        res = dap_chain_wallet_deactivate(s_wallet_path, strlen(s_wallet_path));
+    }
+
+    switch (res) {
+    case -22: //Error
+    {
+        resStr = "Error.";
+        break;
+    }
+    case -16: //Wallet has been activated, do deactivation first
+    {
+        resStr = "Error. Wallet has been activated, do deactivation first";
+        break;
+    }
+    case -11: //Invalid password
+    {
+        resStr = "Error. Invalid password";
+        break;
+    }
+    case -101: //Can't activate unprotected wallet
+    {
+        resStr = "Error. Can't activate unprotected wallet";
+        break;
+    }
+    case -2: //No such file or directory
+    {
+        resStr = "Error. Wallet not found";
+        break;
+    }
+    case 0: //Success
+    {
+        resStr = command == "activate" ? "activated" : "deactivated";
+        break;
+    }
+    default:
+        break;
+    }
+
+    return resStr;
+
+}
+
+QVariant DapWalletInterface::addPasswordWallet(const QString &walletName, const QString &password)
+{
+
+}
+
+QVariant DapWalletInterface::removePasswordWallet(const QString &walletName, const QString &password)
+{
+
+}
+
+QVariant DapWalletInterface::removeWallet(const QString &walletName, const QString &password)
+{
+
+}
+
 dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletPath, const QString &walletPassword)
 {
     std::string stdWalletPath = walletPath.toStdString();

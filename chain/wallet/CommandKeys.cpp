@@ -57,13 +57,15 @@ const QString KeysParam::NETWORK_LIST     = "network_list";
 
 const QString KeysParam::RESULT_ARRAY     = "result_array";
 
-const QString KeysParam::WALLET_ADDRESSES = "walletAddreses";
+const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
 const QString KeysParam::TOKEN_1            = "token1";
 const QString KeysParam::TOKEN_2            = "token2";
 
 const QString JsonKeys::WALLET_IDENT        = "walletIdent";
 const QString JsonKeys::WALLET_NAME         = "walletName";
 const QString JsonKeys::NETWORK_NAME        = "networkName";
+const QString JsonKeys::PASSWORD            = "password";
+const QString JsonKeys::TTL                 = "ttl";
 const QString JsonKeys::NAME                = "name";
 const QString JsonKeys::NETWORK             = "network";
 const QString JsonKeys::ADDRESS             = "address";

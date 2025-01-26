@@ -895,7 +895,6 @@ QVariant DapCommandList::nodeListCommand(const QString &net)
 /// Activate or deactivate wallet
 QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 {
-
     QStringList params = args.toStringList();
 
     bool activate = params[1] == "activate";
