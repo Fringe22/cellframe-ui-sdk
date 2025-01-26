@@ -17,11 +17,22 @@ DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const
 QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &args)
 {
     qDebug() << "[" << this->getName() << "] [respondToClient]";
-    QStringList params = args.toStringList();
+
+    QVariantMap map = args.toMap();
+    QString mode    = map.value(Dap::CommandParamKeys::NODE_MODE_KEY).toString();
+    QString target  = map.value(Dap::CommandParamKeys::COMMAND_KEY).toString();
+    QString name    = map.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString path    = map.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString pass    = map.value(Dap::JsonKeys::PASSWORD).toString();
+    QString ttl     = map.value(Dap::JsonKeys::TTL).toString();
 
     QJsonObject resultObj;
+    QVariant v_result;
 
-    QVariant v_result = cmdList->walletActivateOrDeactivate(args);
+    if(mode == Dap::NodeMode::LOCAL_MODE)
+        v_result = cmdList->walletActivateOrDeactivate(QStringList()<<name << target << pass << ttl);
+    else
+        v_result = DapWalletInterface::activateOrDeactivateWallet(path, target, ttl, pass);
 
     if(v_result.type() == QMetaType::QJsonDocument)
     {
@@ -36,31 +47,27 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
         if(result.contains("deactivated")){
             resultObj.insert("success",QJsonValue(true));
             resultObj.insert("message",QJsonValue("Wallet deactivated"));
-            resultObj.insert("cmd",QJsonValue(params[1]));
         }
         else if(result.contains("activated")){
             resultObj.insert("success",QJsonValue(true));
             resultObj.insert("message",QJsonValue("Wallet activated"));
-            resultObj.insert("cmd",QJsonValue(params[1]));
         }
         else if(result.contains("Invalid"))
         {
             resultObj.insert("success",QJsonValue(false));
             resultObj.insert("message",QJsonValue("Invalid password"));
-            resultObj.insert("cmd",QJsonValue(params[1]));
         }
         else if(result.contains("not found"))
         {
             resultObj.insert("success",QJsonValue(false));
             resultObj.insert("message",QJsonValue("Wallet not found"));
-            resultObj.insert("cmd",QJsonValue(params[1]));
         }
         else
         {
             resultObj.insert("success",QJsonValue(false));
             resultObj.insert("message",QJsonValue(result));
-            resultObj.insert("cmd",QJsonValue(params[1]));
         }
+        resultObj.insert("cmd",QJsonValue(map.value(Dap::CommandParamKeys::COMMAND_KEY).toString()));
     }
 
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
