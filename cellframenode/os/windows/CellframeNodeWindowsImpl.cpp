@@ -1,6 +1,7 @@
 #include "CellframeNodeWindowsImpl.h"
 #include <windows.h>
 #include <QDebug>
+#include "registry.h"
 
 namespace cellframe_node {
 
