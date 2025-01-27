@@ -15,6 +15,7 @@ public:
     ~DapRegularRequestsController();
 
     void start();
+    void setNodeMode(DapNodeMode::NodeMode);
     const QMap<QString,QString>& getListWallets() const {return m_listWallets;}
     const QMap<QString, NetworkSpace::FeeInfoStruct>& getFee() const;
     const QStringList& getNetworkList() const {return m_networkList;}
@@ -48,6 +49,8 @@ private:
     QTimer *m_timerUpdateNetList = nullptr;
 
     QByteArray m_lastRespondWallets;
+
+    DapNodeMode::NodeMode m_node_mode{DapNodeMode::LOCAL};
 
     const int WALLETLIST_COUNT = 10000;
     const int FEE_TIMER = 30000;

@@ -33,11 +33,15 @@ DapDictionaryCommand::~DapDictionaryCommand()
 
 void DapDictionaryCommand::initRegularRequestController()
 {
-    if(m_regularController)
+
+    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        connect(m_regularController, &DapRegularRequestsController::versionNodeUpadeted, this, &DapDictionaryCommand::slotUpdateVersionNode);
+        if(m_regularController)
+        {
+            connect(m_regularController, &DapRegularRequestsController::versionNodeUpadeted, this, &DapDictionaryCommand::slotUpdateVersionNode);
+        }
+        slotUpdateVersionNode();
     }
-    slotUpdateVersionNode();
 }
 
 void DapDictionaryCommand::slotUpdateVersionNode()

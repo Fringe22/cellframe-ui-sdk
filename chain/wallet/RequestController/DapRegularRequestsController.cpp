@@ -14,11 +14,6 @@ DapRegularRequestsController::DapRegularRequestsController(QObject *parent)
     , m_timerUpdateFee(new QTimer())
     , m_timerUpdateNetList(new QTimer())
 {
-    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-    {
-        m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
-        connect(this, &DapRegularRequestsController::needReinit, &DapNodePathManager::getInstance(), &DapNodePathManager::slotReinit);
-    }
 }
 
 DapRegularRequestsController::~DapRegularRequestsController()
@@ -30,25 +25,38 @@ DapRegularRequestsController::~DapRegularRequestsController()
     delete m_cmdList;
 }
 
+void DapRegularRequestsController::setNodeMode(DapNodeMode::NodeMode nodeMode)
+{
+    m_node_mode = nodeMode;
+}
+
 void DapRegularRequestsController::start()
 {
-    m_timerUpdateListWallets->start(WALLETLIST_COUNT);
+    if(m_node_mode == DapNodeMode::LOCAL)
+    {
+        m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
+        connect(this, &DapRegularRequestsController::needReinit, &DapNodePathManager::getInstance(), &DapNodePathManager::slotReinit);
+
+        m_timerUpdateListWallets->start(WALLETLIST_COUNT);
+        connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
+        updateListWallets();
+    }
+
     m_timerUpdateFee->start(FEE_TIMER);
     m_timerUpdateNetList->start(NETLIST_TIMER);
 
-    connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
     connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
     connect(m_timerUpdateNetList, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
     updateListNetworks();
-    updateListWallets();
 }
+
 
 void DapRegularRequestsController::updateListNetworks()
 {
     QStringList listNetworks;
 
     // Request
-    auto respondVar = m_cmdList->getListNetworks();
+    auto respondVar = m_cmdList->getListNetworks(m_node_mode == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE);
 
     // Parsing
     auto respond = m_cmdList->getJsonResult(respondVar,"net list");
@@ -79,7 +87,7 @@ void DapRegularRequestsController::updateListWallets()
 
 void DapRegularRequestsController::updateVersion()
 {
-    QString version = m_cmdList->getVersion();
+    QString version = m_cmdList->getVersion(m_node_mode == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE);
     if(m_version != version)
     {
         emit needReinit();
@@ -104,7 +112,7 @@ void DapRegularRequestsController::updateFeeInfo()
 {
     for(const auto& network: qAsConst(m_networkList))
     {
-        auto request = m_cmdList->getJsonResult(m_cmdList->getFeeComand(network), "fee info").result;
+        auto request = m_cmdList->getJsonResult(m_cmdList->getFeeComand(network,m_node_mode == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE), "fee info").result;
 
         NetworkSpace::FeeInfoStruct result;
 
