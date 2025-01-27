@@ -1,4 +1,5 @@
 #include "DapConfigToolController.h"
+#include "DapPathDefines.h"
 
 DapConfigToolController::DapConfigToolController(QObject *parent)
     : QObject{parent}
@@ -63,23 +64,7 @@ void DapConfigToolController::swithServiceEnabled(bool flag)
 
 void DapConfigToolController::initPathConftool()
 {
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    m_nodeConfToolPath = "/opt/cellframe-node/bin/cellframe-node-config";
-#elif defined (Q_OS_MACOS)
-    m_nodeConfToolPath = "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config";
-#elif defined (Q_OS_WIN)
-    //HKLM "Software\${APP_NAME}" "Path"
-    HKEY hKey;
-    LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\cellframe-node\\", 0, KEY_READ, &hKey);
-    bool bExistsAndSuccess (lRes == ERROR_SUCCESS);
-    bool bDoesNotExistsSpecifically (lRes == ERROR_FILE_NOT_FOUND);
-    std::wstring path;
-    GetStringRegKey(hKey, L"Path", path, L"");
-    std::string stdpath(path.begin(),path.end());
-
-    m_nodeConfToolPath = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
-#endif
-
+    m_nodeConfToolPath = NODE_CONFIG_PATH;
     m_statusInitConfTool = checkConftool();
     emit changeStatusConftoolInit(m_statusInitConfTool);
 }

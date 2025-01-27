@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QRegExp>
 #include <QRegularExpression>
+#include "DapPathDefines.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
@@ -15,35 +16,9 @@
 const QString DapRemoveWalletCommand::SUCCESS = "success";
 const QString DapRemoveWalletCommand::MESSAGE = "message";
 
-QString DapRemoveWalletCommand::getWalletsDir() {
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    return QString("/opt/%1-node/var/lib/wallet/").arg(DAP_BRAND_BASE_LO);
-#elif defined (Q_OS_MACOS)
-    char * l_username = NULL;
-    exec_with_ret(&l_username,"whoami|tr -d '\n'");
-    if (!l_username)
-    {
-        qWarning() << "Fatal Error: Can't obtain username";
-        return "";
-    }
-    else
-    {
-        QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/wallet/").arg(l_username));
-        QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/var/lib/wallet/");
-        QDir dirNewNew("/Library/Application\ Support/CellframeNode/var/lib/wallet/");
-
-        if(dirNewNew.exists())
-            return QString(dirNewNew.absolutePath() + QDir::separator());
-        else if(dirNew.exists())
-            return QString(dirNew.absolutePath() + QDir::separator());
-        else
-            return QString(dirOld.absolutePath() + QDir::separator());
-    }
-#elif defined (Q_OS_WIN)
-    return QString("%1\\cellframe-node\\var\\lib\\wallet\\").arg(regWGetUsrPath());
-#elif defined Q_OS_ANDROID
-    return QString("/sdcard/cellframe-node/var/lib/wallet/");
-#endif
+QString DapRemoveWalletCommand::getWalletsDir()
+{
+    return WALLETS_DIR;
 }
 
 /// Overloaded constructor.

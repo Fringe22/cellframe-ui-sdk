@@ -74,21 +74,5 @@ private: //const property
     const QString CMD_HELP = "help";
     QString test = QString(DAP_BRAND).toLower();
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    const QString FILE_NAME = QString("/opt/%1/data/HelpDictionary.bin").arg(QString(DAP_BRAND).toLower());
-#elif defined (Q_OS_MACOS)
-    const QString FILE_NAME = QString("/tmp/HelpDictionary.bin");
-#elif defined (Q_OS_WIN)
-    const QString FILE_NAME = QString("%1/%2/data/HelpDictionary.bin").arg(regWGetUsrPath()).arg(DAP_BRAND);
-#elif defined (Q_OS_ANDROID)
-    static QAndroidJniObject l_pathObj = QtAndroid::androidContext().callObjectMethod(
-                "getExternalFilesDir"
-                , "(Ljava/lang/String;)Ljava/io/File;"
-                , QAndroidJniObject::fromString(QString("")).object());
-    const QString FILE_NAME = QString("%1/data/HelpDictionary.bin").arg(l_pathObj.toString());
-#else
-    const QString FILE_NAME = "/tmp/HelpDictionary.bin";
-#endif
-
 };
 

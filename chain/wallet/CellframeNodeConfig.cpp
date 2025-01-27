@@ -7,6 +7,8 @@
 #include "dap_common.h"
 //#endif
 
+#include "DapPathDefines.h"
+
 #include <QDebug>
 
 CellframeNodeConfig::CellframeNodeConfig(QObject *parent) : QObject(parent)
@@ -28,87 +30,14 @@ QString CellframeNodeConfig::getDefaultCADir()
 {
     qDebug() << "CellframeNodeConfig::getDefaultCADir";
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    return QString("/opt/%1-node/var/lib/ca").arg(DAP_BRAND_BASE_LO);
-#elif defined (Q_OS_MACOS)
-    char * l_username = NULL;
-    exec_with_ret(&l_username,"whoami|tr -d '\n'");
-    if (!l_username)
-    {
-        qWarning() << "Fatal Error: Can't obtain username";
-        return "";
-    }
-
-    QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca").arg(l_username));
-    QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/var/lib/ca");
-    QDir dirNewNew("/Library/Application\ Support/CellframeNode/var/lib/ca/");
-
-
-    if(dirNewNew.exists())
-    {
-        return dirNewNew.absolutePath();
-    }
-    else if(dirNew.exists())
-    {
-        return dirNew.absolutePath();
-    }
-    else
-    {
-        return dirOld.absolutePath();
-    }
-
-
-    return QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/lib/ca").arg(l_username);
-#elif defined (Q_OS_WIN)
-    return QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());
-#elif defined Q_OS_ANDROID
-    return QString("/sdcard/cellframe-node/var/lib/ca");
-#else
-    return QString();
-#endif
+    return DEFAULT_CA_DIR;
 }
 
 QString CellframeNodeConfig::getShareCADir()
 {
     qDebug() << "CellframeNodeConfig::getShareCADir";
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    return QString("/opt/%1-node/share/ca").arg(DAP_BRAND_BASE_LO);
-#elif defined(Q_OS_MACOS)
-    char * l_username = NULL;
-    exec_with_ret(&l_username,"whoami|tr -d '\n'");
-    if (!l_username)
-    {
-        qWarning() << "Fatal Error: Can't obtain username";
-        return "";
-    }
-
-    QDir dirOld(QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/share/ca").arg(l_username));
-    QDir dirNew("/Applications/CellframeNode.app/Contents/Resources/share/ca");
-    QDir dirNewNew("/Library/Application\ Support/CellframeNode/share/ca/");
-
-
-    if(dirNewNew.exists())
-    {
-        return dirNewNew.absolutePath();
-    }
-    else if(dirNew.exists())
-    {
-        return dirNew.absolutePath();
-    }
-    else
-    {
-        return dirOld.absolutePath();
-    }
-
-    return QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/share/ca").arg(l_username);
-#elif defined (Q_OS_WIN)
-    return QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath());
-#elif defined Q_OS_ANDROID
-    return QString("/sdcard/cellframe-node/share/ca");
-#else
-    return QString();
-#endif
+    return SHARE_CA_DIR;
 }
 
 bool CellframeNodeConfig::parseConfig(const QString &cfgPath)

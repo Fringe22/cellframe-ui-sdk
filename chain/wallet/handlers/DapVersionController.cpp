@@ -1,4 +1,5 @@
 #include "DapVersionController.h"
+#include "DapPathDefines.h"
 
 const QString DapVersionController::LAST_VERSION = "lastVersion";
 const QString DapVersionController::HAS_UPDATE = "hasUpdate";
@@ -10,20 +11,14 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
 {
     QString os_name;
 #ifdef Q_OS_WIN
-#define DOWNLOAD_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
-#define SCRIPT_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
     os_name = "windows";
     s_suffix =  QString(".exe");
 
 #elif defined Q_OS_LINUX
-#define DOWNLOAD_PATH QString("/opt/")
-#define SCRIPT_PATH QString("/opt/")
     os_name = "linux";
     s_suffix =  QString(".deb");
 
 #elif defined Q_OS_MAC
-#define DOWNLOAD_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
-#define SCRIPT_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
     os_name = "macos";
     s_suffix =  QString(".pkg");
 
