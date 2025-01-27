@@ -183,6 +183,7 @@ bool DapVersionController::compareVersion()
 
     s_numberVersion = s_lastVersion.toString().split("_").at(1).split("_").at(0);
     QStringList ver = s_numberVersion.split(".");
+    s_numberVersion.replace(s_numberVersion.lastIndexOf('.'), 1, '-');
 
     //Test operator >
     //    return s_numberVersion > currVersion ? true : false;
