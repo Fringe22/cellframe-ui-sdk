@@ -119,7 +119,7 @@ QString DapWalletInterface::getWalletAddress(const QString& walletName, const QS
 QPair<bool, QString> DapWalletInterface::createWallet(const QString &walletName, const QString &walletPath, const QString &signature, const QString &hash, const QString &password)
 {
 //Example
-//    DapWalletInterface::createWallet("testWalletMan", "/opt/cellframe-dashboard/data/wallets/", "sig_dil", "0x489cd5dbc708c7e541de4d7cd91ce6d0f1613573b7fc5b40d3942ccb9555cf35");
+//    DapWalletInterface::createWallet("testWalletMan", "/opt/cellframe-dashboard/data/wallet", "sig_dil", "0x489cd5dbc708c7e541de4d7cd91ce6d0f1613573b7fc5b40d3942ccb9555cf35");
                                                                                                            ///hash - sha256
     std::string std_string_walletName = walletName.toStdString();
     std::string std_string_walletPath = walletPath.toStdString();
@@ -179,7 +179,6 @@ QPair<bool, QString> DapWalletInterface::createWallet(const QString &walletName,
     }
 
 
-
     if (l_sig_type.type == SIG_TYPE_MULTI_CHAINED)
     {
         // if (argc < 7) {
@@ -217,17 +216,14 @@ QPair<bool, QString> DapWalletInterface::createWallet(const QString &walletName,
             l_wallet = dap_chain_wallet_create_with_seed(s_wallet_name, s_wallet_path, l_sig_type, l_seed, l_seed_size, s_wallet_password);
     }
 
-
     if (l_wallet)
     {
-        qInfo()<< "Wallet " << s_wallet_name << " has been created.";
-        return qMakePair(true, s_wallet_name);
+        qInfo()<< "Wallet " << walletName << " has been created.";
+        return qMakePair(true, walletName);
     }
-    else
-    {
-        qWarning()<< "Failed to create a wallet. " << s_wallet_name;
-        return qMakePair(false, QString("Failed to create a wallet."));
-    }
+
+    qWarning()<< "Failed to create a wallet. " << walletName;
+    return qMakePair(false, QString("Failed to create a wallet."));
 }
 
 QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletPath, const QString &command, const QString &ttl, const QString &password)
