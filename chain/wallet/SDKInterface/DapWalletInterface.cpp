@@ -233,11 +233,16 @@ QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletPat
 
     const char *s_wallet_path     = std_string_walletPath.c_str();
     const char *s_wallet_password = NULL;
-    const uint16_t s_wallet_ttl   = ttl.toUInt();
+    uint16_t s_wallet_ttl   = 60;
 
     if(!password.isEmpty())
     {
         s_wallet_password = std_string_password.c_str();
+    }
+
+    if(!ttl.isEmpty())
+    {
+        s_wallet_ttl   = ttl.toUInt();
     }
 
     int res = 0;
@@ -288,7 +293,6 @@ QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletPat
     }
 
     return resStr;
-
 }
 
 QVariant DapWalletInterface::addPasswordWallet(const QString &walletName, const QString &password)
