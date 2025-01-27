@@ -30,7 +30,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         {
             result.remove("\r");
 
-            QRegularExpression rx(R"(^orderHash: (.+)\n ts_created:(.+)\n Status: (\S+), amount: (\S+) \((\S+)\) (\S+), filled: (\S+), rate \((\S+)\): (\S+), net: (\S+))", QRegularExpression::MultilineOption);
+            QRegularExpression rx(R"(^orderHash: (.+)\n ts_created:(.+)\n Status: (\S+), proposed: (\S+) (\S+), amount: (\S+) \((\S+)\) (\S+), filled: (\S+), rate \((\S+)\): (\S+), net: (\S+))", QRegularExpression::MultilineOption);
             QRegularExpressionMatchIterator itr = rx.globalMatch(result);
 
             while (itr.hasNext())
@@ -38,7 +38,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
                 QRegularExpressionMatch match = itr.next();
 
                 QJsonObject orderObject;
-                QStringList pair = match.captured(8).split("/");
+                QStringList pair = match.captured(10).split("/");
 
                 if(pair[0].isEmpty() || pair[1].isEmpty())
                     continue;
@@ -49,14 +49,14 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
                 orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss")); //D M dd hh:mm:ss YYYY
                 orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch())); //unix
                 orderObject.insert("status", match.captured(3));
-                orderObject.insert("amount", match.captured(4));
-                orderObject.insert("amount_datoshi", match.captured(5));
-                orderObject.insert("amount_token", match.captured(6));
-                orderObject.insert("sell_token", match.captured(6));
+                orderObject.insert("amount", match.captured(6));
+                orderObject.insert("amount_datoshi", match.captured(7));
+                orderObject.insert("amount_token", match.captured(8));
+                orderObject.insert("sell_token", match.captured(8));
                 orderObject.insert("buy_token", pair[0]);
-                orderObject.insert("filled", match.captured(7));
-                orderObject.insert("rate", match.captured(9));
-                orderObject.insert("network", match.captured(10));
+                orderObject.insert("filled", match.captured(9));
+                orderObject.insert("rate", match.captured(11));
+                orderObject.insert("network", match.captured(12));
 
                 arrOrders.append(orderObject);
             }
