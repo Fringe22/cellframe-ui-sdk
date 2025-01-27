@@ -92,8 +92,8 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
     }
     else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
-        setWalletsPath(regWGetUsrPath() + std::string(DAP_BRAND) + "data/wallet");
-        setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
+        setWalletsPath(QString(regWGetUsrPath() + std::string(DAP_BRAND) + "data/wallet").toStdString());
+        setNodeRpcAddress(QString("http://" + REMOTE_NODE_ADDR).toStdString());
         setIsRemoteNode(true);
     }
     else {throw std::runtime_error("Windows Node Implementation supports only local fs installation for now");}
