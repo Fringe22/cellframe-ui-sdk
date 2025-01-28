@@ -40,16 +40,15 @@ void DapRegularRequestsController::start()
         m_timerUpdateListWallets->start(WALLETLIST_COUNT);
         connect(m_timerUpdateListWallets, &QTimer::timeout, this, &DapRegularRequestsController::updateListWallets);
         updateListWallets();
+
+        m_timerUpdateFee->start(FEE_TIMER);
+        m_timerUpdateNetList->start(NETLIST_TIMER);
+
+        connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
+        connect(m_timerUpdateNetList, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
+        updateListNetworks();
     }
-
-    m_timerUpdateFee->start(FEE_TIMER);
-    m_timerUpdateNetList->start(NETLIST_TIMER);
-
-    connect(m_timerUpdateFee, &QTimer::timeout, this, &DapRegularRequestsController::updateFeeInfo);
-    connect(m_timerUpdateNetList, &QTimer::timeout, this, &DapRegularRequestsController::updateListNetworks);
-    updateListNetworks();
 }
-
 
 void DapRegularRequestsController::updateListNetworks()
 {

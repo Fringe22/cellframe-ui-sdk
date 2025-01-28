@@ -32,7 +32,7 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     if(mode == Dap::NodeMode::LOCAL_MODE)
         v_result = cmdList->walletActivateOrDeactivate(QStringList()<<name << target << pass << ttl);
     else
-        v_result = DapWalletInterface::activateOrDeactivateWallet(path, target, ttl, pass);
+        v_result = DapWalletInterface::activateOrDeactivateWallet(name, path, target, ttl, pass);
 
     if(v_result.type() == QMetaType::QJsonDocument)
     {

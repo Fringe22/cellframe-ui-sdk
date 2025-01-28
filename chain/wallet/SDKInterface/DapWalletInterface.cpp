@@ -226,11 +226,13 @@ QPair<bool, QString> DapWalletInterface::createWallet(const QString &walletName,
     return qMakePair(false, QString("Failed to create a wallet."));
 }
 
-QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletPath, const QString &command, const QString &ttl, const QString &password)
+QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletName, const QString &walletPath, const QString &command, const QString &ttl, const QString &password)
 {
+    std::string std_string_walletName = walletName.toStdString();
     std::string std_string_walletPath = walletPath.toStdString();
     std::string std_string_password   = password.toStdString();
 
+    const char *s_wallet_name     = std_string_walletName.c_str();
     const char *s_wallet_path     = std_string_walletPath.c_str();
     const char *s_wallet_password = NULL;
     uint16_t s_wallet_ttl   = 60;
@@ -250,11 +252,11 @@ QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletPat
 
     if(command == "activate")
     {
-        res = dap_chain_wallet_activate(s_wallet_path, strlen(s_wallet_path), s_wallet_password, strlen(s_wallet_password), s_wallet_ttl);
+        res = dap_chain_wallet_activate(s_wallet_name, strlen(s_wallet_name), s_wallet_path, s_wallet_password, strlen(s_wallet_password), s_wallet_ttl);
     }
     else
     {
-        res = dap_chain_wallet_deactivate(s_wallet_path, strlen(s_wallet_path));
+        res = dap_chain_wallet_deactivate(s_wallet_name, strlen(s_wallet_name));
     }
 
     switch (res) {
