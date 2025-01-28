@@ -14,6 +14,11 @@ QString getPathOnMACOS(const QString& suffixPath, const QString& fileName = "", 
 
 #ifdef Q_OS_WIN
 #include "registry.h"
+
+LONG GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue);
+LONG GetBoolRegKey(HKEY hKey, const std::wstring &strValueName, bool &bValue, bool bDefaultValue);
+LONG GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &strValue, const std::wstring &strDefaultValue);
+
 #define PRIV_CERT_PATH QString("%1/cellframe-node/var/lib/ca/").arg(regGetUsrPath())
 #define PUB_CERT_PATH QString("%1/cellframe-node/share/ca/").arg(regGetUsrPath())
 #define NETWORKS_PATH QString("%1/cellframe-node/etc/network/").arg(regGetUsrPath())
