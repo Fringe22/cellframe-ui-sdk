@@ -94,10 +94,9 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
             }
         }
     }
-        
     else
     {
-        v_result = DapWalletInterface::activateOrDeactivateWallet(path, target, ttl, pass);
+        v_result = DapWalletInterface::activateOrDeactivateWallet(name, path, target, ttl, pass);
                 QString result = v_result.toString();
         if(result.contains("deactivated")){
             resultObj.insert("success",QJsonValue(true));

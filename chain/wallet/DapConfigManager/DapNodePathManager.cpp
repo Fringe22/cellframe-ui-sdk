@@ -4,15 +4,17 @@ DapNodePathManager::DapNodePathManager( QObject *parent)
     : QObject(parent)
     , m_instMngr(new DapNodeInstallManager(true))
 {
-    m_target = "GUI";
-
-    connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
+    if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL)
     {
-        emit checkedUrlSignal(isReady);
-    });
+        m_target = "GUI";
 
+        connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
+        {
+            emit checkedUrlSignal(isReady);
+        });
 
-    init();
+        init();
+    }
 }
 
 DapNodePathManager &DapNodePathManager::getInstance()

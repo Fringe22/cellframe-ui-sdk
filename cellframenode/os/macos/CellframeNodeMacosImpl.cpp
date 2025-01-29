@@ -13,11 +13,11 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address)
                     fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-tool"),
                     fs::path("/Applications/CellframeNode.app/Contents/Resources/etc/")
                 );
-        setWalletsPath("/Applications/CellframeNode.app/Contents/Resources/var/lib/wallet");
+        setWalletsPath("/Library/Application Support/CellframeNode/var/lib/wallet");
     }
     else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
-        setWalletsPath("/Applications/" + std::string(DAP_BRAND) + ".app/Contents/Resources/var/lib/wallet");
+        setWalletsPath("/Applications/" + std::string(DAP_BRAND) + ".app/Resources/data/wallet");
         setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
         setIsRemoteNode(true);
     }
