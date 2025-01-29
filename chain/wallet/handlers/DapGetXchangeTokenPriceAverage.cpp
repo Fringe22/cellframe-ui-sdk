@@ -19,31 +19,6 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     QString token1 = paramsMap[Dap::KeysParam::TOKEN_1].toString();
     QString token2 = paramsMap[Dap::KeysParam::TOKEN_2].toString();
 
-//    auto getData = [&](const QVariant &args) ->QPair<QString, QString>
-//    {
-//        QVariant v_result = cmdList->getXchangeAverage(args);
-
-//        if(v_result.type() == QMetaType::QJsonDocument) {
-//            qWarning() << "NEED JSON PARSING";
-//            return {QString(), QString()};
-//        }
-
-//        QString result = v_result.toString();
-
-//        QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.+) \(([0-9]+)\))");
-//        QRegularExpressionMatch match = regex.match(result);
-
-//        if(!match.hasMatch())
-//        {
-//            qWarning() << "The data output from the node has been changed.";
-//            return {QString(), QString()};
-//        }
-//        auto list = match.capturedTexts();
-//        QString rate = match.captured(1);
-//        QString time = match.captured(3);
-//        return {time, rate};
-//    };
-
     auto firstData = cmdList->getXchangeAverage(QStringList() << network << token1 << token2 << nodeMode);
     auto secondData = cmdList->getXchangeAverage(QStringList() << network << token2 << token1 << nodeMode);
     if(firstData.second.isEmpty() ||
@@ -97,18 +72,4 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
-}
-
-void DapGetXchangeTokenPriceAverage::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
-    QJsonDocument resultDoc(resultObj);
-
-    emit serviceResponded(resultDoc.toJson());
 }
