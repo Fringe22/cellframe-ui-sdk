@@ -93,7 +93,7 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
     else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
         QString path = QString::fromWCharArray(regWGetUsrPath());
-        setWalletsPath(path.toStdString() + std::string(DAP_BRAND) + "data/wallet");
+        setWalletsPath(path.toStdString() + std::string(DAP_BRAND) + "/data/wallet");
         setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
         setIsRemoteNode(true);
     }
