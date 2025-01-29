@@ -706,7 +706,7 @@ QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
                        .arg(params[1]) // token to
                        .arg(params[2]); // token from
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 /// Print rate history for token pair
@@ -735,7 +735,7 @@ QVariant DapCommandList::getXchangeList(const QVariant &args)
         command += QString(" -addr %1 ")
                        .arg(address); // address
     QString nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 /// Proc mempool entrie with specified hash for selected chain network
