@@ -92,5 +92,5 @@ QVariant DapMoveWalletCommand::respondToClient(const QVariant &args)
 
 QString DapMoveWalletCommand::getWalletsDir() 
 {
-    return WALLETS_DIR;
+    return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
 }

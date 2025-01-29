@@ -30,14 +30,14 @@ QString CellframeNodeConfig::getDefaultCADir()
 {
     qDebug() << "CellframeNodeConfig::getDefaultCADir";
 
-    return DEFAULT_CA_DIR;
+    return Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
 }
 
 QString CellframeNodeConfig::getShareCADir()
 {
     qDebug() << "CellframeNodeConfig::getShareCADir";
 
-    return SHARE_CA_DIR;
+    return Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR;
 }
 
 bool CellframeNodeConfig::parseConfig(const QString &cfgPath)

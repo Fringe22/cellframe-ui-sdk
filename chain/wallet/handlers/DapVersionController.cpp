@@ -221,7 +221,7 @@ bool DapVersionController::installPack()
     system("/opt/installScript.sh &");
 #elif defined Q_OS_WIN
     QString name = s_lastVersion.toString();
-    QString path = DOWNLOAD_PATH;
+    QString path = Dap::UiSdkDefines::DataFolders::DOWNLOAD_PATH;
     path += name;
     s_downloadFilePath = path;
 
@@ -249,7 +249,7 @@ void DapVersionController::downloadPack()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
     QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
-    QString path = DOWNLOAD_PATH;
+    QString path = Dap::UiSdkDefines::DataFolders::DOWNLOAD_PATH;
     QString pathPack = path + s_lastVersion.toString();
 
     if (reply->error() == QNetworkReply::NoError ||
@@ -273,7 +273,7 @@ void DapVersionController::downloadPack()
 
 void DapVersionController::createInstallScript()
 {
-    QString path = SCRIPT_PATH + "installScript.sh";
+    QString path = Dap::UiSdkDefines::DataFolders::SCRIPT_PATH + "installScript.sh";
     s_installScript = new QFile(path);
 
     if(s_installScript->exists())

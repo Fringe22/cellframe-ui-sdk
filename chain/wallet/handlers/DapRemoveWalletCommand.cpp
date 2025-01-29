@@ -18,7 +18,7 @@ const QString DapRemoveWalletCommand::MESSAGE = "message";
 
 QString DapRemoveWalletCommand::getWalletsDir()
 {
-    return WALLETS_DIR;
+    return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
 }
 
 /// Overloaded constructor.

@@ -204,7 +204,7 @@ void DapTransactionQueueController::saveToFile()
     auto jsonDoc = getJsonQueue();
 
     QFile file;
-    QDir::setCurrent(USER_PATH);
+    QDir::setCurrent(Dap::UiSdkDefines::DataFolders::DATA_FOLDER_PATH);
     file.setFileName(FILE_NAME);
 
     if (!file.open(QIODevice::WriteOnly))
@@ -219,7 +219,7 @@ void DapTransactionQueueController::saveToFile()
 void DapTransactionQueueController::loadFromFile()
 {
     QFile file;
-    QDir::setCurrent(USER_PATH);
+    QDir::setCurrent(Dap::UiSdkDefines::DataFolders::DATA_FOLDER_PATH);
     file.setFileName(FILE_NAME);
 
     if (!file.open(QIODevice::ReadOnly))

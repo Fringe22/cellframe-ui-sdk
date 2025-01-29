@@ -64,7 +64,7 @@ void DapConfigToolController::swithServiceEnabled(bool flag)
 
 void DapConfigToolController::initPathConftool()
 {
-    m_nodeConfToolPath = NODE_CONFIG_PATH;
+    m_nodeConfToolPath = Dap::UiSdkDefines::CellframeNode::NODE_CONFIG_PATH;
     m_statusInitConfTool = checkConftool();
     emit changeStatusConftoolInit(m_statusInitConfTool);
 }

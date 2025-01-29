@@ -29,7 +29,7 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     {
         QJsonDocument jsonCommand = QJsonDocument::fromJson(match.captured(0).toStdString().data());
 
-        QString path = TX_JSON_PATH + "tx_json.json";
+        QString path = Dap::UiSdkDefines::DataFolders::TX_JSON_PATH + "tx_json.json";
         QFile file(path);
 
         if(file.open(QIODevice::WriteOnly))
