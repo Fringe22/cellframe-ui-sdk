@@ -700,7 +700,7 @@ QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
 {
     QStringList params = args.toStringList();
 
-    QString nodeMode = params.value(4);
+    QString nodeMode = params.value(3);
 
     auto command = QString("srv_xchange token_pair -net %1 rate average"
                            " -token_from %3 -token_to %2")
