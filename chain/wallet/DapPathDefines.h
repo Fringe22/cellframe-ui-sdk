@@ -7,8 +7,16 @@
 
 #include "dap_common.h"
 
+#ifdef Q_OS_WIN
+#include "registry.h"
+#endif
+
 namespace Dap
 {
+
+#if defined (Q_OS_MACOS)
+QString getPathOnMACOS(const QString& suffixPath, const QString& fileName = "", bool skipDirNewNew = false, bool skipDirNew = false);
+#endif
 
 namespace UiSdkDefines
 {
@@ -24,6 +32,8 @@ static const QString WALLETS_DIR;
 static const QString CONFIG_PATH;
 static const QString DEFAULT_CA_DIR;
 static const QString SHARE_CA_DIR;
+
+static const QString LOG_FILE;
 };
 
 struct DataFolders
@@ -35,15 +45,11 @@ static const QString TX_JSON_PATH;
 
 static const QString HELP_DICT;
 static const QString CMD_HISTORY_PATH;
-
+static const QString CMD_HISTORY_USER;
 };
 
 }
 
 }
-
-
-
-
 
 #endif // DAPPATHDEFINES_H
