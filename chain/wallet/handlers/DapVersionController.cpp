@@ -36,7 +36,9 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     else
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
 
+//    s_netManager = new QNetworkAccessManager(this);
     s_netManager = new QNetworkAccessManager(this);
+    connect(s_netManager, &QNetworkAccessManager::finished, this, &DapVersionController::rcvReplyManager, Qt::QueuedConnection);
     checkUpdate();
 }
 
@@ -123,57 +125,42 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapVersionController::replyFromService()
+void DapVersionController::rcvReplyManager(QNetworkReply *reply)
 {
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+    s_error = "";
+    qDebug() << "[Test_build] [DapVersionController] rcv";
+    if (reply->error() == QNetworkReply::NoError ||
+        reply->error() == QNetworkReply::ContentNotFoundError)
+    {
+        QByteArray content= reply->readAll();
+        QTextCodec *codec = QTextCodec::codecForName("utf8");
+        QString str = codec->toUnicode(content.data());
+        QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
+        QString fileName;
+        rw.indexIn(str);
+        fileName = rw.cap(0);
 
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
-    emit serviceResponded(resultObj);
+        if(fileName != ""){
+            s_lastVersion = fileName;
+            s_hasUpdate = compareVersion();
+            //            installPack(); FOR DEBUG WIN
+        }
+    }else{
+        qWarning()<<reply->errorString();
+        s_error = reply->errorString();
+    }
+    qDebug() << "[Test_build] [DapVersionController] rcv delete";
+    reply->deleteLater();
+    if(!s_flagWait)
+        s_flagWait = true;
 }
 
 void DapVersionController::checkUpdate()
 {
     s_flagWait = false;
-    QPointer<QNetworkAccessManager> manager = new QNetworkAccessManager(this);
     QNetworkRequest request((QUrl(s_urlPath)));
     qDebug() << "[Test_build] [DapVersionController] tryRequest";
-
-    connect(manager, &QNetworkAccessManager::finished, [this, manager](QNetworkReply *reply) {
-
-        s_error = "";
-        qDebug() << "[Test_build] [DapVersionController] rcv";
-        if (reply->error() == QNetworkReply::NoError ||
-            reply->error() == QNetworkReply::ContentNotFoundError)
-            {
-            QByteArray content= reply->readAll();
-            QTextCodec *codec = QTextCodec::codecForName("utf8");
-            QString str = codec->toUnicode(content.data());
-            QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
-            QString fileName;
-            rw.indexIn(str);
-            fileName = rw.cap(0);
-
-            if(fileName != ""){
-                s_lastVersion = fileName;
-                s_hasUpdate = compareVersion();
-                //            installPack(); FOR DEBUG WIN
-            }
-        }else{
-            qWarning()<<reply->errorString();
-            s_error = reply->errorString();
-        }
-        qDebug() << "[Test_build] [DapVersionController] rcv delete";
-        reply->deleteLater();
-        manager->deleteLater();
-        if(!s_flagWait)
-            s_flagWait = true;
-    });
-
-    QNetworkReply *rep = manager->get(request);
+    /*QNetworkReply *rep = */s_netManager->get(request);
 //    qDebug()<<rep->errorString();
 }
 

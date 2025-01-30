@@ -6,7 +6,7 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     : DapAbstractCommand{asServiceName, parent, asCliPath}
     , m_dictionary(new HelpDictionaryServiceController)
 {
-    updateVersionNode();
+
 }
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
@@ -20,6 +20,8 @@ void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 
 void DapDictionaryCommand::updateData()
 {
+    updateVersionNode();
+
     updateCerts();
     updateTokens();
     updateMempoolTokens();

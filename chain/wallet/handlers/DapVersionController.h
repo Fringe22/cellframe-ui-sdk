@@ -30,11 +30,6 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-    /// Reply from service.
-    /// @details Performed on the service side.
-    /// @return Service reply.
-    void replyFromService() override;
-
 
 private:
     bool s_flagWait;
@@ -45,7 +40,7 @@ private:
     QString s_downloadFilePath;
     QVariant s_lastVersion;
     QString s_numberVersion;
-    QNetworkAccessManager* s_netManager;
+    QPointer<QNetworkAccessManager> s_netManager;
     QFile* s_installScript;
     QFile* s_downloadfile;
 
@@ -57,6 +52,7 @@ private:
 
 private slots:
     void downloadPack();
+    void rcvReplyManager(QNetworkReply *reply);
 
 };
 
