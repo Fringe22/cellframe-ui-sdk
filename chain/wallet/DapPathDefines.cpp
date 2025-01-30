@@ -49,11 +49,6 @@ QString Dap::getPathOnMACOS(const QString& suffixPath, const QString& fileName, 
     return "";
 }
 #elif defined (Q_OS_WIN)
-HKEY hKey;
-LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\cellframe-node\\", 0, KEY_READ, &hKey);
-std::wstring path;
-LONG nErr = GetStringRegKey(hKey, L"Path", path, L"");
-std::string stdpath(path.begin(),path.end());
 
 LONG GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue)
 {
@@ -98,6 +93,13 @@ LONG GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &
     }
     return nError;
 }
+
+HKEY hKey;
+LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\cellframe-node\\", 0, KEY_READ, &hKey);
+std::wstring path;
+LONG nErr = GetStringRegKey(hKey, L"Path", path, L"");
+std::string stdpath(path.begin(),path.end());
+
 #endif
 
 #if defined(Q_OS_ANDROID)
@@ -157,7 +159,7 @@ const QString UiSdkDefines::DataFolders::SCRIPT_PATH = QString("/Users/%1/Applic
 const QString UiSdkDefines::DataFolders::TX_JSON_PATH = UiSdkDefines::DataFolders::DATA_FOLDER_PATH;
 
 const QString UiSdkDefines::DataFolders::HELP_DICT = QString("%1/HelpDictionary.bin").arg(DATA_FOLDER_PATH);
-const QString UiSdkDefines::DataFolders::CMD_HISTORY_PATH = QString("%1/cmd_history.txt")").arg(DATA_FOLDER_PATH);
+const QString UiSdkDefines::DataFolders::CMD_HISTORY_PATH = QString("%1/cmd_history.txt").arg(DATA_FOLDER_PATH);
 const QString UiSdkDefines::DataFolders::CMD_HISTORY_USER = QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/var/data/cmd_history.txt").arg(getenv("USER"));
 
 #elif defined (Q_OS_WIN)
@@ -169,8 +171,8 @@ const QString UiSdkDefines::CellframeNode::NODE_CONFIG_PATH = QString(QString::f
 
 const QString UiSdkDefines::CellframeNode::WALLETS_DIR = QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());
 const QString UiSdkDefines::CellframeNode::CONFIG_PATH = QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath());
-const QString UiSdkDefines::CellframeNode::DEFAULT_CA_DIR QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());
-const QString UiSdkDefines::CellframeNode::SHARE_CA_DIR QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath());
+const QString UiSdkDefines::CellframeNode::DEFAULT_CA_DIR = QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());
+const QString UiSdkDefines::CellframeNode::SHARE_CA_DIR = QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath());
 
 const QString UiSdkDefines::CellframeNode::LOG_FILE = QString("%1/cellframe-node/var/log/cellframe-node.log").arg(regGetUsrPath());
 
