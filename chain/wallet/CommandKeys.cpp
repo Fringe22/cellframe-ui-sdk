@@ -61,6 +61,9 @@ const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
 const QString KeysParam::TOKEN_1            = "token1";
 const QString KeysParam::TOKEN_2            = "token2";
 
+const QString KeysParam::HASH               = "hash";
+const QString KeysParam::SIGN               = "sign";
+
 const QString JsonKeys::WALLET_IDENT        = "walletIdent";
 const QString JsonKeys::WALLET_NAME         = "walletName";
 const QString JsonKeys::NETWORK_NAME        = "networkName";

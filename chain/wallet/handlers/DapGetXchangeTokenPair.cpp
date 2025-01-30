@@ -17,110 +17,59 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     QStringList netList = paramsMap[Dap::KeysParam::NETWORK_LIST].toStringList();
 
     QJsonArray arrPairs;
-    // get list of networks
-
-    QString tempResult;
-
-    QString fullInfo = "full_info";
 
     for (const QString &net : netList)
     {
-        QString result = cmdList->getXchangeTokenPairsList(net, nodeMode).toString();
-        tempResult.append(result);
+        auto resultJson = cmdList->getXchangeTokenPairsList(net, nodeMode);
+        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
-        int index = result.indexOf("\n");
-
-        QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
-        for(const auto &p : pairs)
+        auto result = resultStruct.result;
+        if(result.isNull())
         {
-            if (p.contains(":"))
-            {
-                QStringList pair = p.split(":");
+            qWarning() << "Result is null";
+            continue;
+        }
+        QJsonArray level1 = result.toArray();
 
-                QJsonObject orderObj;
-                orderObj.insert("token1", pair.first());
-                orderObj.insert("token2", pair.last());
-
-                if (fullInfo == "full_info")
-                {
-//                        QVariant cmdParams = QVariant::fromValue(QStringList{net, pair.first(), pair.last()});
-//                        QVariant cmdParams2 = QVariant::fromValue(QStringList{net, pair.last(), pair.first()});
-
-//                        auto getData = [&](const QVariant &args) ->QPair<QString, QString>
-//                        {
-//                            QVariant v_result = cmdList->getXchangeAverage(args);
-
-//                            if(v_result.type() == QMetaType::QJsonDocument) {
-//                                qWarning() << "NEED JSON PARSING";
-//                                return {QString(), QString()};
-//                            }
-
-//                            QString result = v_result.toString();
-
-//                            QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.+) \(([0-9]+)\))");
-//                            QRegularExpressionMatch match = regex.match(result);
-
-//                            if(!match.hasMatch())
-//                            {
-//                                qWarning() << "The data output from the node has been changed.";
-//                                return {QString(), QString()};
-//                            }
-//                            auto list = match.capturedTexts();
-//                            QString rate = match.captured(1);
-//                            QString time = match.captured(3);
-//                            return {time, rate};
-//                        };
-
-//                        auto firstData = cmdList->getXchangeAverage(cmdParams);
-//                        auto secondData = cmdList->getXchangeAverage(cmdParams2);
-//                        if(firstData.second.isEmpty() || secondData.second.isEmpty())
-//                        {
-//                            continue;
-//                        }
-
-//                        qint64 firstTime = firstData.first;
-//                        qint64 secondTime = secondData.first;
-
-//                        QString rate;
-//                        if(firstTime > secondTime)
-//                        {
-//                            rate = firstData.second;
-//                        }
-//                        else
-//                        {
-//                            if(secondData.second == "0.0")
-//                            {
-//                                rate = secondData.second;
-//                            }
-//                            else
-//                            {
-//                                QRegularExpression regex(R"((\d+\.\d+))");
-//                                QRegularExpressionMatch match = regex.match(secondData.second);
-
-//                                if(!match.hasMatch())
-//                                {
-//                                    qWarning() << "Problems with the number : " << secondData.second;
-//                                    rate = "1.0";
-//                                }
-//                                else
-//                                {
-//                                    Dap::Coin oneVal = QString("1.0");
-//                                    Dap::Coin priceVal = secondData.second;
-//                                    rate = (oneVal/priceVal).toCoinsString();
-//                                }
-//                            }
-//                        }
-                    orderObj.insert("rate", "-");
-
-                    orderObj.insert("network",  net);
-
-                    orderObj.insert("change", "0%");
-                }
-
-                arrPairs.append(orderObj);
-            }
+        if(level1.isEmpty())
+        {
+            continue;
         }
 
+        QJsonObject pairObject = level1[0].toObject();
+        if(pairObject.isEmpty())
+        {
+            continue;
+        }
+
+        if(!pairObject.contains("TICKERS PAIR"))
+        {
+            continue;
+        }
+
+        QJsonArray pairArray = pairObject["TICKERS PAIR"].toArray();
+
+        for(const auto& itemValue: pairArray)
+        {
+            QJsonObject item = itemValue.toObject();
+            if(item.count() != 2)
+            {
+                continue;
+            }
+            if(!item.contains("ticker_1") || !item.contains("ticker_2"))
+            {
+                qWarning() << "[DapGetXchangeTokenPair] The keys for the tokens have been changed.";
+                continue;
+            }
+            QJsonObject pair;
+
+            QString token_1 = item.value("ticker_1").toString();
+            QString token_2 = item.value("ticker_2").toString();
+            pair.insert(Dap::KeysParam::TOKEN_1, token_1);
+            pair.insert(Dap::KeysParam::TOKEN_2, token_2);
+            pair.insert(Dap::KeysParam::NETWORK_NAME,  net);
+            arrPairs.append(pair);
+        }
     }
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, arrPairs}}));

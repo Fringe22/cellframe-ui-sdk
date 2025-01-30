@@ -60,6 +60,9 @@ struct KeysParam
     static const QString TOKEN_NAME;
     static const QString TOKEN_NATIVE;
 
+    static const QString HASH;
+    static const QString SIGN;
+
     static const QString RESULT_ARRAY;
     static const QString WALLET_ADDRESSES;
     static const QString TOKEN_1;
