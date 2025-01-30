@@ -30,12 +30,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     QString message;
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
-        QStringList params = {walletName, sign, hash};
-        if(!password.isEmpty())
-        {
-            params.append(password);
-        }
-        QString resultStr = cmdList->addWallet(params).toString();
+        QString resultStr = cmdList->addWallet(paramsMap).toString();
         if(resultStr.contains("successfully created"))
         {
             isSuccess = true;

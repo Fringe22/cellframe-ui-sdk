@@ -22,16 +22,18 @@ QVariant DapCommandList::getListNetworks(const QString &nodeMode)
 QVariant DapCommandList::addWallet(const QVariant &args)
 {
     QStringList params = args.toStringList();
-
+    auto paramsMap = args.toMap();
     auto command = QString("wallet new -w %1 -sign %2")
-                       .arg(params[0]) // wallet name
-                       .arg(params[1]); // sign
+                       .arg(paramsMap.value(Dap::KeysParam::WALLET_NAME).toString()) // wallet name
+                       .arg(paramsMap.value(Dap::KeysParam::SIGN).toString()); // sign
 
-    if (!params[2].isEmpty())
-        command += " -restore "+params[2];
+    if (!paramsMap.contains(Dap::KeysParam::HASH)
+        && !paramsMap.value(Dap::KeysParam::HASH).toString().isEmpty())
+        command += " -restore " + paramsMap.value(Dap::KeysParam::HASH).toString();
 
-    if(!params[3].isEmpty())
-        command += " -password "+params[3];
+    if(!paramsMap.contains(Dap::KeysParam::WALLET_PASSWORD)
+        && !paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString().isEmpty())
+        command += " -password " + paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString();
 
     return requestToNode(command, Dap::RequestType::CLI);
 }
