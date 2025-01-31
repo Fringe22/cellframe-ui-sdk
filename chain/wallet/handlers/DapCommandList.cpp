@@ -39,13 +39,11 @@ QVariant DapCommandList::addWallet(const QVariant &args)
 }
 
 /// Create password for wallet
-QVariant DapCommandList::createPassForWallet(const QVariant &args)
+QVariant DapCommandList::createPassForWallet(const QString& walletName, const QString& pass)
 {
-    QStringList params = args.toStringList();
-
     auto command = QString("wallet convert -w %1 -password %2")
-                       .arg(params[0]) // wallet name
-                       .arg(params[1]); // password
+                       .arg(walletName) // wallet name
+                       .arg(pass); // password
 
 
     return requestToNode(command, Dap::RequestType::CLI);

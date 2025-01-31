@@ -297,19 +297,60 @@ QVariant DapWalletInterface::activateOrDeactivateWallet(const QString &walletNam
     return resStr;
 }
 
-QVariant DapWalletInterface::addPasswordWallet(const QString &walletName, const QString &password)
+bool DapWalletInterface::addPasswordWallet(const QString& walletPath, const QString &walletName, const QString &password)
 {
+    if(walletPath.isEmpty() || walletName.isEmpty() || password.isEmpty())
+    {
+        qWarning() << "[addPasswordWallet] there is not enough data to add a password.";
+        return false;
+    }
 
+    std::string stdWalletPath = getFullWalletPath(walletPath, walletName).toStdString();
+    const char *s_wallet_path = stdWalletPath.c_str();
+    std::string stdWalletPass = password.toStdString();
+    const char *s_wallet_password = stdWalletPass.c_str();
+
+    dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, NULL, NULL);
+    if(!s_wallet) {
+        qWarning()<<"[addPasswordWallet] Can't open wallet " << s_wallet_path;
+        return false;
+    }
+    bool resultStatus = false;
+    if(!dap_chain_wallet_save(s_wallet, s_wallet_password))
+    {
+        resultStatus = true;
+    }
+
+    dap_chain_wallet_close(s_wallet);
+    return resultStatus;
 }
 
-QVariant DapWalletInterface::removePasswordWallet(const QString &walletName, const QString &password)
+bool DapWalletInterface::removePasswordWallet(const QString& walletPath, const QString &walletName, const QString &password)
 {
+    if(walletPath.isEmpty() || walletName.isEmpty() || password.isEmpty())
+    {
+        qWarning() << "[removePasswordWallet] there is not enough data to add a password.";
+        return false;
+    }
 
-}
+    std::string stdWalletPath = getFullWalletPath(walletPath, walletName).toStdString();
+    const char *s_wallet_path = stdWalletPath.c_str();
+    std::string stdWalletPass = password.toStdString();
+    const char *s_wallet_password = stdWalletPass.c_str();
 
-QVariant DapWalletInterface::removeWallet(const QString &walletName, const QString &password)
-{
+    dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_password, NULL);
+    if(!s_wallet) {
+        qWarning()<<"[removePasswordWallet] Can't open wallet " << s_wallet_path;
+        return false;
+    }
+    bool resultStatus = false;
+    if(!dap_chain_wallet_save(s_wallet, NULL))
+    {
+        resultStatus = true;
+    }
 
+    dap_chain_wallet_close(s_wallet);
+    return resultStatus;
 }
 
 dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletPath, const QString &walletPassword)
@@ -330,4 +371,9 @@ dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletPath, const
     dap_chain_wallet_close(s_wallet);
 
     return s_key;
+}
+
+QString DapWalletInterface::getFullWalletPath(const QString& path, const QString& walletName)
+{
+    return QString("%1/%2.dwallet").arg(path, walletName);
 }
