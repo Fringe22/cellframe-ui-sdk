@@ -185,7 +185,7 @@ QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
     if(getParamForPairList(params, "price_min", tmpParam)) command += QString(" -price_min %1").arg(tmpParam);
     if(getParamForPairList(params, "price_max", tmpParam)) command += QString(" -price_max %1").arg(tmpParam);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command)).toString().remove("\r");
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getServiceLimits(const QVariant &args)
