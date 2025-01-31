@@ -59,7 +59,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
             orderObject.insert("amount_token", item.value("token_sell").toString());
             orderObject.insert("sell_token", item.value("token_sell").toString());
             orderObject.insert("buy_token", item.value("token_buy").toString());
-            orderObject.insert("filled", item.value("filled_percent").toString());
+            orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
             orderObject.insert("rate", item.value("rate").toString());
             orderObject.insert("network", item.value("net").toString());
 
