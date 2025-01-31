@@ -6,52 +6,33 @@ DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QOb
 
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
 {
     qDebug() << "[" << this->getName() << "] [respondToClient]";
+    auto paramsMap = args.toMap();
 
-    QStringList params = args.toStringList();
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
+    QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();
+    QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
 
-    if(params.first().isEmpty())
+    bool isCreated = false;
+    if(nodeMode != Dap::NodeMode::LOCAL_MODE)
     {
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error, password is not created")}}));
-        return resultDoc.toJson();
-    }
-
-    QVariant v_res = cmdList->createPassForWallet(args);
-
-    if(v_res.type() == QMetaType::QJsonDocument) {
-        // if json
-        qWarning() << "NEED JSON PARSING";
-        //TODO
+        isCreated = DapWalletInterface::addPasswordWallet(path, walletName, password);
     }
     else
     {
-        // if string
+        QVariant v_res = cmdList->createPassForWallet(walletName, password);
+
         QString result = v_res.toString();
         if(result.contains(SUCCESSFULL_MESSAGE))
         {
-            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Success")}}));
-            return resultDoc.toJson();
+            isCreated = true;
         }
     }
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("Error, password is not created")}}));
+    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, isCreated ? QString("Success") :  QString("Error, password is not created")}}));
     return resultDoc.toJson();
-}
-
-void DapCreatePassForWallet::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QString resultStr = replyObj[RESULT_KEY].toString();
-
-    emit serviceResponded(resultStr);
 }
