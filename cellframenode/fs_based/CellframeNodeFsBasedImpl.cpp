@@ -13,6 +13,8 @@
 #include "../httplib.h"
 
 const std::string cellframe_node::CellframeNodeFsBasedImpl::REMOTE_NODE_ADDR = "rpc.cellframe.net";
+//const std::string cellframe_node::CellframeNodeFsBasedImpl::REMOTE_NODE_ADDR = "127.0.0.1:12345";
+//const std::string cellframe_node::CellframeNodeFsBasedImpl::REMOTE_NODE_ADDR = "64.176.8.238:8081";
 
 template <typename InIt>
 QStringList fromStdStringContainer(InIt begin_it, InIt end_it){
