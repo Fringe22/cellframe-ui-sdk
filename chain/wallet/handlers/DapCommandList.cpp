@@ -27,11 +27,11 @@ QVariant DapCommandList::addWallet(const QVariant &args)
                        .arg(paramsMap.value(Dap::KeysParam::WALLET_NAME).toString()) // wallet name
                        .arg(paramsMap.value(Dap::KeysParam::SIGN).toString()); // sign
 
-    if (!paramsMap.contains(Dap::KeysParam::HASH)
+    if (paramsMap.contains(Dap::KeysParam::HASH)
         && !paramsMap.value(Dap::KeysParam::HASH).toString().isEmpty())
         command += " -restore " + paramsMap.value(Dap::KeysParam::HASH).toString();
 
-    if(!paramsMap.contains(Dap::KeysParam::WALLET_PASSWORD)
+    if(paramsMap.contains(Dap::KeysParam::WALLET_PASSWORD)
         && !paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString().isEmpty())
         command += " -password " + paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString();
 
