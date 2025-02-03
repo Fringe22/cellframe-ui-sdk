@@ -102,6 +102,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
         else if(params.first() == "version node")
         {
             QString nodeVersion = getVersion();
+
             if(nodeVersion.isEmpty())
                 errorMsg = "Error. Can't get version of node";
 
