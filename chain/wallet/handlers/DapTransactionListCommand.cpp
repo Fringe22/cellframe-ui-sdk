@@ -27,7 +27,7 @@ QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
     auto addr = params[1].toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(getFee()[net]);
+    auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
     QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory);
 

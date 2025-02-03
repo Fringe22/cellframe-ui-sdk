@@ -17,7 +17,7 @@
 #include "DapRpcSocket.h"
 #include "DapRpcLocalServer.h"
 #include "DapCommandList.h"
-#include "RequestController/DapRegularRequestsController.h"
+
 #include "CommandKeys.h"
 
 
@@ -26,9 +26,6 @@ typedef  DapRpcService DapCommand;
 class DapAbstractCommand : public DapCommand
 {
     Q_OBJECT
-
-public:
-    void setRegularController(DapRegularRequestsController *controller);
 
 signals:
     /// The signal is emitted in case of successful notification of the client by the service.
@@ -115,11 +112,6 @@ protected:
     void addWeb3Result(QJsonObject& result, const QVariant& args);
 
     virtual void initRegularRequestController() {}
-
-    const QString getVersion() const;
-    const QStringList& getListNetworks() const;
-    QMap<QString,QString> getListWallets() const;
-    QMap<QString, NetworkSpace::FeeInfoStruct> getFee() const;
     QString getParamsByKey(const QString& key, const  QStringList& params);
 protected:
     /// Parent.
@@ -136,7 +128,6 @@ protected:
     /// Ptr to commandList class
     DapCommandList* cmdList;
 
-    DapRegularRequestsController* m_regularController = nullptr;
 };
 
 #endif // DAPABSTRACTCOMMAND_H

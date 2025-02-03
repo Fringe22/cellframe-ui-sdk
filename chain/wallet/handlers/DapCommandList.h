@@ -147,11 +147,12 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QVariant getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QVariant getListNetworksRequest(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QStringList getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QString &walletName, const QString &pass);
     QVariant getFeeComand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    NetworkSpace::FeeInfoStruct getFee(const QString &net, const QString &nodeMode);
+    NetworkSpace::FeeInfoStruct getFee(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getListOrders(const QVariant &args, QString &error);
     QVariant getListTokensCommand(const QString &net);
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);

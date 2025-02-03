@@ -7,6 +7,7 @@
 //#include <dap_chain_common.h>
 #include "../DapTypes/DapCoin.h"
 #include "../DapTypes/DapExpConvert.h"
+#include <QElapsedTimer>
 
 DapTransactionQueueController* DapTransactionQueueController::s_instance = nullptr;
 
@@ -47,10 +48,10 @@ void DapTransactionQueueController::onInit()
     {
         tryStartTransactions();
 
+        m_requestTimer->start(TIMEOUT_REQUEST);
+        connect(m_requestTimer, &QTimer::timeout, this, &DapTransactionQueueController::updateInfoHash);
+        tryUpdateInfo();
     }
-    m_requestTimer->start(TIMEOUT_REQUEST);
-    connect(m_requestTimer, &QTimer::timeout, this, &DapTransactionQueueController::updateInfoHash);
-    tryUpdateInfo();
 }
 
 void DapTransactionQueueController::tryStartTransactions()
@@ -621,18 +622,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         valFee = DapExpConvert::datoshiToCoins(valFee);
     }
 
-    auto& feeConteiner = params.feeInfo();
-    bool isHasFee = false;
-    NetworkSpace::FeeInfoStruct feeInfo;
-    if(feeConteiner.contains(networkName))
-    {
-        feeInfo = feeConteiner[networkName];
-        isHasFee = true;
-    }
-    else
-    {
-        qWarning() << "[Queue] [DapTransactionQueueController] No commissions were found for network " << networkName;
-    }
+    NetworkSpace::FeeInfoStruct feeInfo = params.feeInfo(firstItem.paramCommand);
 
     QJsonArray tokensArray = resultObject["tokens"].toArray();
     //   tiker    coin
@@ -692,29 +682,27 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         }
     }
     QString netTicker, netCoin, valTicker, valCoin;
-    if(isHasFee)
+
+    netTicker = feeInfo.netTicker;
+    netCoin = feeInfo.netCoins;
+    if(!netTicker.isEmpty() && !feeInfo.netCoins.isEmpty())
     {
-        netTicker = feeInfo.netTicker;
-        netCoin = feeInfo.netCoins;
-        if(!netTicker.isEmpty() && !feeInfo.netCoins.isEmpty())
-        {
 
-            qDebug() << "[Queue] [DapTransactionQueueController] Check net fee.";
-            if(!checkBalance(netTicker, netCoin))
-            {
-                clearCurrentTransaction(networkName, walletName);
-                return;
-            }
+        qDebug() << "[Queue] [DapTransactionQueueController] Check net fee.";
+        if(!checkBalance(netTicker, netCoin))
+        {
+            clearCurrentTransaction(networkName, walletName);
+            return;
         }
+    }
 
-        valTicker = feeInfo.valTicker;
-        if(!feeInfo.validatorFeeList.isEmpty())
+    valTicker = feeInfo.valTicker;
+    if(!feeInfo.validatorFeeList.isEmpty())
+    {
+        auto& valList = feeInfo.validatorFeeList;
+        if(valList.contains("median"))
         {
-            auto& valList = feeInfo.validatorFeeList;
-            if(valList.contains("median"))
-            {
-                valCoin = valList["median"].coin;
-            }
+            valCoin = valList["median"].coin;
         }
     }
 

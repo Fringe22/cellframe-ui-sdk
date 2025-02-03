@@ -37,7 +37,12 @@ DapVoitingCreateCommandStack::DapVoitingCreateCommandStack(const QString &asServ
     };
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
     callbacks.testExpenses          = []() -> bool { return false;};
-    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
+    callbacks.feeInfo               = [&](const QStringList &list) -> const NetworkSpace::FeeInfoStruct
+        {
+        QString result;
+        cmdList->getParamForPairList(list, "net", result); 
+        return cmdList->getFee(result);
+        };
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 
@@ -49,7 +54,7 @@ QVariant DapVoitingCreateCommandStack::respondToClient(const QVariant &args)
         if(!params.contains("fee"))
         {
             QString fee = "50000000000000000";
-            auto docFee = getFee()[getParamsByKey("net", params)];
+            auto docFee = cmdList->getFee(getParamsByKey("net", params));
             if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
                 fee = docFee.validatorFeeList["median"].datoshi;
 

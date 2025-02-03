@@ -16,7 +16,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
     if(Dap::NodeMode::LOCAL_MODE == nodeMode)
     {
-        auto resources = getListWallets();
+        auto resources = cmdList->getListWallets();
 
         for(const auto &key: resources.keys())
         {

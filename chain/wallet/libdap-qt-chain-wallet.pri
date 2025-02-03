@@ -30,7 +30,6 @@ HEADERS += \
     $$PWD/DapWalletToken.h \
     $$PWD/SDKInterface/DapWalletInterface.h \
     $$PWD/VpnOrder.h \
-    $$PWD/RequestController/DapRegularRequestsController.h \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
     $$PWD/handlers/DapAddNodeCommand.h \
@@ -184,7 +183,6 @@ SOURCES += \
     $$PWD/DapWalletToken.cpp \
     $$PWD/SDKInterface/DapWalletInterface.cpp \
     $$PWD/VpnOrder.cpp \
-    $$PWD/RequestController/DapRegularRequestsController.cpp \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
     $$PWD/handlers/DapAddNodeCommand.cpp \

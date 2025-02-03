@@ -11,7 +11,7 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QString version = getVersion();
+    QString version = cmdList->getVersion();
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);
@@ -38,10 +38,6 @@ void DapDictionaryCommand::initRegularRequestController()
 
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        if(m_regularController)
-        {
-            connect(m_regularController, &DapRegularRequestsController::versionNodeUpadeted, this, &DapDictionaryCommand::slotUpdateVersionNode);
-        }
         slotUpdateVersionNode();
     }
 }
@@ -113,8 +109,13 @@ QJsonDocument DapDictionaryCommand::getData()
     };
 
     QJsonObject data;
-    data["wallets"] = stringListToJson(getListWallets().keys());
-    data["networks"] = stringListToJson(getListNetworks());
+    data["wallets"] = stringListToJson(cmdList->getListWallets().keys());
+    /// TODO: to refactor
+    /// LOCAL - default
+    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+    QStringList netlist = cmdList->getListNetworks(nodeMode);
+
+    data["networks"] = stringListToJson(netlist);
     data["pubCertName"] = stringListToJson(m_pubCertName);
     data["privCertName"] = stringListToJson(m_privCertName);
 
@@ -190,9 +191,12 @@ void DapDictionaryCommand::updateCerts()
 void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
-    QStringList walletList, netList;
-    walletList = getListWallets().keys();
-    netList = getListNetworks();
+    QStringList walletList;
+    walletList = cmdList->getListWallets().keys();
+    /// TODO: to refactor
+    /// LOCAL - default
+    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+    QStringList netList = cmdList->getListNetworks(nodeMode);
 
     for(const QString& wallet: qAsConst(walletList))
     {
@@ -220,7 +224,10 @@ void DapDictionaryCommand::updateTokens()
 void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
-    QStringList netList = getListNetworks();
+        /// TODO: to refactor
+    /// LOCAL - default
+    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+    QStringList netList = cmdList->getListNetworks(nodeMode);
 
     for(const QString& net: netList)
     {
@@ -270,9 +277,14 @@ void DapDictionaryCommand::updateChains()
         }
     };
 
+    /// TODO: to refactor
+    /// LOCAL - default
+    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+    QStringList netlist = cmdList->getListNetworks(nodeMode);
+
     for (int i = 0; i < list.length(); ++i)
     {
-        if(getListNetworks().contains(list[i]))
+        if(netlist.contains(list[i]))
         {
             addToResult();
             net = list[i];

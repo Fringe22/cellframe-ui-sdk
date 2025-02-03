@@ -33,7 +33,10 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        listNetworks = getListNetworks();
+        /// TODO: to refactor
+        /// LOCAL - default
+        QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+        listNetworks = cmdList->getListNetworks(nodeMode);
     }
 
     for(const QString &net : listNetworks)

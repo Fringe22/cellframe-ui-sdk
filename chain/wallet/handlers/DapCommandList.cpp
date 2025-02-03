@@ -11,11 +11,32 @@ DapCommandList::DapCommandList(QObject *parent)
 }
 
 /// List all networks or list all chains in selected network
-QVariant DapCommandList::getListNetworks(const QString &nodeMode)
+QVariant DapCommandList::getListNetworksRequest(const QString &nodeMode)
 {
     auto command = QString("net list");
 
     return requestToNode(command, Dap::RequestType::JSON, nodeMode);
+}
+
+QStringList DapCommandList::getListNetworks(const QString &nodeMode)
+{
+    auto respondVar = getListNetworksRequest(nodeMode);
+    auto respond = getJsonResult(respondVar,"net list");
+    QString errorMsg = getError(respond.error);
+    if(!errorMsg.isEmpty())
+    {
+        qWarning() << "Get net list. Error:" << errorMsg;
+        return QStringList();
+    }
+
+    auto networksObject = respond.result.toArray()[0].toObject();
+    auto networksArray = networksObject["networks"].toArray();
+    QStringList listNetworks;
+    for(const auto& item: qAsConst(networksArray))
+    {
+        listNetworks.append(item.toString());
+    }
+    return listNetworks;
 }
 
 /// Create new wallet

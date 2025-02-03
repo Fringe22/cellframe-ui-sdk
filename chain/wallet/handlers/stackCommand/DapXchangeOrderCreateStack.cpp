@@ -19,7 +19,7 @@ DapXchangeOrderCreateStack::DapXchangeOrderCreateStack(const QString &asServicen
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[3];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
     callbacks.testExpenses          = []() -> bool { return true;};
-    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
+    callbacks.feeInfo               = [&](const QStringList &list) -> const NetworkSpace::FeeInfoStruct { return cmdList->getFee(list[0]);};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 

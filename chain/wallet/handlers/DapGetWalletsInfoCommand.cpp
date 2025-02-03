@@ -28,10 +28,13 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
 
     // get list networks
-    QStringList netlist = getListNetworks();
+    /// TODO: to refactor
+    /// LOCAL - default 
+    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+    QStringList netlist = cmdList->getListNetworks(nodeMode);
 
     // get list wallets
-    auto res = getListWallets();
+    auto res = cmdList->getListWallets();
 
     for (const auto& key: res.keys())
     {
@@ -114,7 +117,7 @@ void DapGetWalletsInfoCommand::queueDataUpdate(const QVariant &data)
 bool DapGetWalletsInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
                                                    QString& availableDatoshi, QString& availableCoins)
 {
-    auto feeInfo = getFee()[networkName];
+    auto feeInfo = cmdList->getFee(networkName);
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
 
     bool isHasDatoshi = false;

@@ -60,7 +60,10 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        listNetworks = getListNetworks();
+        /// TODO: to refactor
+        /// LOCAL - default
+        QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+        listNetworks = cmdList->getListNetworks(nodeMode);
     }
 
     // Get state of each network
