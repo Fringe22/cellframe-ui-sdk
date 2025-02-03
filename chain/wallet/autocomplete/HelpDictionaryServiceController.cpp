@@ -438,7 +438,7 @@ QMap<QString, QString> HelpDictionaryServiceController::getRawData()
 
 QString HelpDictionaryServiceController::requestToNode(QString cmd)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeCommand(cmd.toStdString()));
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeCommand(cmd.toStdString(), false));
 }
 
 HelpDictionaryServiceController::TmpDataStruct::TmpDataStruct(const QString& name, TreeNode* node, const int layer, const int countOrList)

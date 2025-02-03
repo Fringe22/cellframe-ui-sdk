@@ -1225,9 +1225,11 @@ QVariant DapCommandList::runCmd(const QVariant &args)
         mode = Dap::NodeMode::LOCAL_MODE;
     }
 
+    bool isJson = mode == Dap::NodeMode::LOCAL_MODE ? false : true;
+
     if (params[2].toInt() > 0)
     {
-        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(mode.toStdString())->nodeCommand(command.toStdString()));
+        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(mode.toStdString())->nodeCommand(command.toStdString(), isJson));
     } //cli
     else
     {
