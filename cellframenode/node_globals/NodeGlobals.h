@@ -18,6 +18,10 @@ extern NodeMode getNodeMode();
 extern void setNodeMode(NodeMode mode);
 extern void resetNodeMode();
 
+extern std::string getRPCAddress();
+extern void setRPCAddress(std::string address);
+extern void resetRPCAddress();
+
 }
 
 #endif // NODEGLOBALS_H

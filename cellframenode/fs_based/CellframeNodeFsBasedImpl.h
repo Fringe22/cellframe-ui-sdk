@@ -13,6 +13,7 @@
 #include "../notify/NotificationChannelTcpSocketImpl.h"
 #include "../CellframeNode.h"
 #include "CommandKeys.h"
+#include "node_globals/NodeGlobals.h"
 
 namespace cellframe_node
 {

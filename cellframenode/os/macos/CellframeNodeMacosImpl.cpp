@@ -18,7 +18,7 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address)
     else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
         setWalletsPath("/Applications/" + std::string(DAP_BRAND) + ".app/Resources/data/wallet");
-        setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
+        setNodeRpcAddress(DapNodeMode::getRPCAddress());
         setIsRemoteNode(true);
     }
     else {throw std::runtime_error("Macos Node Implementation supports only local fs installation for now");}

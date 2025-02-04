@@ -19,7 +19,7 @@ CellframeNodeLinuxImpl::CellframeNodeLinuxImpl(std::string address)
     else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
     {
         setWalletsPath("/opt/" + std::string(DAP_BRAND_LO) + "/data/wallet");
-        setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
+        setNodeRpcAddress(DapNodeMode::getRPCAddress());
         setIsRemoteNode(true);
     }
     else {throw std::runtime_error("Linux Node Implementation supports only local fs installation for now");}

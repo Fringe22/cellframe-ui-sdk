@@ -94,7 +94,7 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
     {
         QString path = QString::fromWCharArray(regWGetUsrPath()) + "/";
         setWalletsPath(path.toStdString() + std::string(DAP_BRAND) + "/data/wallet");
-        setNodeRpcAddress("http://" + REMOTE_NODE_ADDR);
+        setNodeRpcAddress(DapNodeMode::getRPCAddress());
         setIsRemoteNode(true);
     }
     else {throw std::runtime_error("Windows Node Implementation supports only local fs installation for now");}

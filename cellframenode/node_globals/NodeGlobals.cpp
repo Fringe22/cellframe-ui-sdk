@@ -20,5 +20,20 @@ void resetNodeMode()
     setNodeMode(REMOTE);
 }
 
+std::string getRPCAddress()
+{
+    return g_remote_node_addr;
+}
+
+void setRPCAddress(std::string address)
+{
+    g_remote_node_addr = address;
+}
+
+void resetRPCAddress()
+{
+    g_remote_node_addr = "rpc.cellframe.net";
+}
+
 }
 
