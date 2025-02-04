@@ -101,7 +101,9 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
         }
         else if(params.first() == "version node")
         {
-            QString nodeVersion = cmdList->getVersion();
+            //TODO: remove node mode
+            QString mode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+            QString nodeVersion = cmdList->getVersion(mode);
 
             if(nodeVersion.isEmpty())
                 errorMsg = "Error. Can't get version of node";
