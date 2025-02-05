@@ -94,6 +94,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
                     path = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH + "/" + params[1] + ".dcert";
                 }
             }
+            path = QDir::toNativeSeparators(path);
             result = DapCertificateOperation::dumpCertificateFile(params[1], path, status, errorMessage);   //this cliPath to tools_path
         }
             break;

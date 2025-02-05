@@ -164,26 +164,26 @@ const QString UiSdkDefines::DataFolders::CMD_HISTORY_USER = QString("/Users/%1/A
 
 #elif defined (Q_OS_WIN)
 
-const QString UiSdkDefines::CellframeNode::PUB_CERT_PATH = QString("%1/cellframe-node/share/ca/").arg(regGetUsrPath());
-const QString UiSdkDefines::CellframeNode::PRIV_CERT_PATH = QString("%1/cellframe-node/var/lib/ca/").arg(regGetUsrPath());
-const QString UiSdkDefines::CellframeNode::NETWORKS_PATH = QString("%1/cellframe-node/etc/network/").arg(regGetUsrPath());
-const QString UiSdkDefines::CellframeNode::NODE_CONFIG_PATH = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
+const QString UiSdkDefines::CellframeNode::PUB_CERT_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/share/ca/").arg(regGetUsrPath()));
+const QString UiSdkDefines::CellframeNode::PRIV_CERT_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/var/lib/ca/").arg(regGetUsrPath()));
+const QString UiSdkDefines::CellframeNode::NETWORKS_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/etc/network/").arg(regGetUsrPath()));
+const QString UiSdkDefines::CellframeNode::NODE_CONFIG_PATH = QDir::toNativeSeparators(QString(QString::fromWCharArray(path.c_str()) + "\\cellframe-node-config.exe"));
 
-const QString UiSdkDefines::CellframeNode::WALLETS_DIR = QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());
+const QString UiSdkDefines::CellframeNode::WALLETS_DIR = QDir::toNativeSeparators(QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath()));
 const QString UiSdkDefines::CellframeNode::CONFIG_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath()));
-const QString UiSdkDefines::CellframeNode::DEFAULT_CA_DIR = QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath());
-const QString UiSdkDefines::CellframeNode::SHARE_CA_DIR = QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath());
+const QString UiSdkDefines::CellframeNode::DEFAULT_CA_DIR = UiSdkDefines::CellframeNode::WALLETS_DIR;
+const QString UiSdkDefines::CellframeNode::SHARE_CA_DIR = UiSdkDefines::CellframeNode::CONFIG_PATH;
 
-const QString UiSdkDefines::CellframeNode::LOG_FILE = QString("%1/cellframe-node/var/log/cellframe-node.log").arg(regGetUsrPath());
+const QString UiSdkDefines::CellframeNode::LOG_FILE = QDir::toNativeSeparators(QString("%1/cellframe-node/var/log/cellframe-node.log").arg(regGetUsrPath()));
 
-const QString UiSdkDefines::DataFolders::DATA_FOLDER_PATH = QString("%1/%2/data/").arg(regWGetUsrPath()).arg(DAP_BRAND);
+const QString UiSdkDefines::DataFolders::DATA_FOLDER_PATH = QDir::toNativeSeparators(QString("%1/%2/data/").arg(regWGetUsrPath()).arg(DAP_BRAND));
 const QString UiSdkDefines::DataFolders::DOWNLOAD_PATH = UiSdkDefines::DataFolders::DATA_FOLDER_PATH;
 const QString UiSdkDefines::DataFolders::SCRIPT_PATH = UiSdkDefines::DataFolders::DATA_FOLDER_PATH;
-const QString UiSdkDefines::DataFolders::TX_JSON_PATH = QString("%1/%2/data/").arg(regWGetUsrPath()).arg(DAP_BRAND);
+const QString UiSdkDefines::DataFolders::TX_JSON_PATH = UiSdkDefines::DataFolders::DATA_FOLDER_PATH;
 
-const QString UiSdkDefines::DataFolders::HELP_DICT = QString("%1/%2/data/HelpDictionary.bin").arg(regWGetUsrPath()).arg(DAP_BRAND);
-const QString UiSdkDefines::DataFolders::CMD_HISTORY_PATH = QString("%1/%2/data/cmd_history.txt").arg(regWGetUsrPath()).arg(DAP_BRAND);
-const QString UiSdkDefines::DataFolders::CMD_HISTORY_USER = QString("%1/%2/data/cmd_history.txt").arg(regGetUsrPath()).arg(DAP_BRAND);
+const QString UiSdkDefines::DataFolders::HELP_DICT = QDir::toNativeSeparators(QString("%1/%2/data/HelpDictionary.bin").arg(regWGetUsrPath()).arg(DAP_BRAND));
+const QString UiSdkDefines::DataFolders::CMD_HISTORY_PATH = QDir::toNativeSeparators(QString("%1/%2/data/cmd_history.txt").arg(regWGetUsrPath()).arg(DAP_BRAND));
+const QString UiSdkDefines::DataFolders::CMD_HISTORY_USER = QDir::toNativeSeparators(QString("%1/%2/data/cmd_history.txt").arg(regGetUsrPath()).arg(DAP_BRAND));
 
 #else
 

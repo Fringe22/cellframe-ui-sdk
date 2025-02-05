@@ -17,7 +17,7 @@ QVariant DapNodeConfigController::respondToClient(const QVariant &args)
     DapConfigReader reader;
     if (params[0] == "AddNewValue")
     {
-        QString config_path = reader.getConfigPath() + "/cellframe-node.cfg";
+        QString config_path = QDir::toNativeSeparators(reader.getConfigPath() + "/cellframe-node.cfg");
 
         QFile configFile(config_path);
         if (!configFile.open(QIODevice::ReadWrite | QIODevice::Text))
