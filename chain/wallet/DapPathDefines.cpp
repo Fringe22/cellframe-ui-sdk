@@ -170,7 +170,7 @@ const QString UiSdkDefines::CellframeNode::NETWORKS_PATH = QDir::toNativeSeparat
 const QString UiSdkDefines::CellframeNode::NODE_CONFIG_PATH = QDir::toNativeSeparators(QString(QString::fromWCharArray(path.c_str()) + "\\cellframe-node-config.exe"));
 
 const QString UiSdkDefines::CellframeNode::WALLETS_DIR = QDir::toNativeSeparators(QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath()));
-const QString UiSdkDefines::CellframeNode::CONFIG_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/share/ca").arg(regWGetUsrPath()));
+const QString UiSdkDefines::CellframeNode::CONFIG_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/etc").arg(regWGetUsrPath()));
 const QString UiSdkDefines::CellframeNode::DEFAULT_CA_DIR = UiSdkDefines::CellframeNode::WALLETS_DIR;
 const QString UiSdkDefines::CellframeNode::SHARE_CA_DIR = UiSdkDefines::CellframeNode::CONFIG_PATH;
 
