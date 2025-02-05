@@ -112,7 +112,16 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
                         continue;
                     }
                 }
-                resultItem.insert(key, item.value(key).toString());
+                QString value;
+                if(item.value(key).isString())
+                {
+                    value = item.value(key).toString();
+                }
+                else
+                {
+                    value = QString::number(item.value(key).toInt());
+                }
+                resultItem.insert(key, value);
             }
 
             arrOrders.append(resultItem);
