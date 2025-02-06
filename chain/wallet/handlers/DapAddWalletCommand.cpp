@@ -54,11 +54,14 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
         resultObj.insert(SUCCESS,QJsonValue(true));
         resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
         resultObj.insert(WALLET_NAME,QJsonValue(walletName));
+        qDebug() << "[DapAddWalletCommand] Wallet successfully created. wallet: " << walletName;
     }
     else
     {
         resultObj.insert(SUCCESS,QJsonValue(false));
         resultObj.insert(MESSAGE,QJsonValue(message));
+        qDebug() << QString("[DapAddWalletCommand] The wallet was not created. wallet: %1, messgae %2").arg(walletName,message);
+
     }
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
