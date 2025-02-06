@@ -25,44 +25,46 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     {
         QString walletAddress = cmdList->getWalletAddress(net, params[0]).toString();
 
-        QString result = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress).toString();
+        auto resultJson = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress);
+        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTxList get list");
 
-        auto list = result.split('\n');
-
-        QString hash, status, type;
-
-        for(QString& str: list)
+        auto result = resultStruct.result;
+        if(result.isNull())
         {
-            //str = str.trimmed();
-            if(str.contains("Hash:"))
-            {
-                auto tmpList = str.split(":");
+            qWarning() << "[DapGetXchangeTxList] The result block is empty, possibly an error.";
+            continue;
+        }
+        QJsonArray level1 = result.toArray();
 
-                hash = tmpList[1].trimmed();
-            }
-            else if(str.contains("Status:"))
-            {
-                if(hash.isEmpty())
-                {
-                    qWarning() << "The hash is empty, apparently there have been some changes in the output of the node.";
-                    continue;
-                }
-                auto tmpList = str.split(",");
-                auto statusList = tmpList[0].split(":");
-                QJsonObject orderObj;
-                orderObj.insert("hash", hash);
-                orderObj.insert("status", statusList[1].trimmed());
+        if(level1.isEmpty())
+        {
+            qWarning() << "[DapGetXchangeTxList] The data attachment level has probably been changed.";
+            continue;
+        }
 
-                auto typeList = tmpList[1].trimmed().split(" ");
+        QJsonObject resultObject = level1[0].toObject();
+        if(resultObject.isEmpty())
+        {
+            qWarning() << "[DapGetXchangeTxList] An empty object was received";
+            continue;
+        }
 
-                orderObj.insert("type", typeList[0].trimmed());
-                resultArray.append(orderObj);
-                hash.clear();
-            }
-            else if(str.trimmed().isEmpty())
+        if(!resultObject.contains("transactions"))
+        {
+            qWarning() << "[DapGetXchangeTxList] transactions notfound";
+            continue;
+        }
+        QJsonArray transactions = resultObject.value("transactions").toArray();
+
+        for(const auto& itemValue: transactions)
+        {
+            QJsonObject item = itemValue.toObject();
+            if(!item.contains("hash"))
             {
-                hash.clear();
+                continue;
             }
+            QJsonObject hashObject{{"hash", item.value("hash").toString()}};
+            resultArray.append(hashObject);
         }
     }
 

@@ -24,44 +24,50 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     {
         QJsonArray arrOrders;
 
-        // if string :
-        QString result = cmdList->getXchangeOrdersList(net).toString();
-        if(!result.contains("No orders found"))
+        auto resultJson = cmdList->getXchangeOrdersList(net);
+        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
+
+        auto result = resultStruct.result;
+        if(!result.isArray())
         {
-            result.remove("\r");
-
-            QRegularExpression rx(R"(^orderHash: (.+)\n ts_created:(.+)\n Status: (\S+), amount: (\S+) \((\S+)\) (\S+), filled: (\S+), rate \((\S+)\): (\S+), net: (\S+))", QRegularExpression::MultilineOption);
-            QRegularExpressionMatchIterator itr = rx.globalMatch(result);
-
-            while (itr.hasNext())
-            {
-                QRegularExpressionMatch match = itr.next();
-
-                QJsonObject orderObject;
-                QStringList pair = match.captured(8).split("/");
-
-                if(pair[0].isEmpty() || pair[1].isEmpty())
-                    continue;
-
-                orderObject.insert("order_hash", match.captured(1));
-                QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date).toLocalTime();
-                date.setTimeSpec(Qt::LocalTime);
-                orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss")); //D M dd hh:mm:ss YYYY
-                orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch())); //unix
-                orderObject.insert("status", match.captured(3));
-                orderObject.insert("amount", match.captured(4));
-                orderObject.insert("amount_datoshi", match.captured(5));
-                orderObject.insert("amount_token", match.captured(6));
-                orderObject.insert("sell_token", match.captured(6));
-                orderObject.insert("buy_token", pair[0]);
-                orderObject.insert("filled", match.captured(7));
-                orderObject.insert("rate", match.captured(9));
-                orderObject.insert("network", match.captured(10));
-
-                arrOrders.append(orderObject);
-            }
-            obj.insert(net, arrOrders);
+            qWarning() << "[DapGetXchangeTokenPriceHistory] Unknow problem";
+            continue;
         }
+
+        for(const auto& itemValue: result.toArray())
+        {
+            QJsonObject item = itemValue.toObject();
+            if(!item.contains("token_buy") || !item.contains("token_sell"))
+            {
+                continue;
+            }
+            if(!item.contains("amount_coins") || !item.contains("amount_datoshi") ||
+                !item.contains("filled_percent") || !item.contains("net") ||
+                !item.contains("order_hash") || !item.contains("rate") ||
+                !item.contains("status") || !item.contains("ts_created"))
+            {
+                qWarning() << "[DapGetXchangeOrdersList] Either the structure or the names of the keys have changed.";
+                continue;
+            }
+            QJsonObject orderObject;
+            orderObject.insert("order_hash", item.value("order_hash").toString());
+            QDateTime date = QDateTime::fromString(item.value("ts_created").toString(), Qt::RFC2822Date).toLocalTime();
+            date.setTimeSpec(Qt::LocalTime);
+            orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss")); //D M dd hh:mm:ss YYYY
+            orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch())); //unix
+            orderObject.insert("status", item.value("status").toString());
+            orderObject.insert("amount", item.value("amount_coins").toString());
+            orderObject.insert("amount_datoshi", item.value("amount_datoshi").toString());
+            orderObject.insert("amount_token", item.value("token_sell").toString());
+            orderObject.insert("sell_token", item.value("token_sell").toString());
+            orderObject.insert("buy_token", item.value("token_buy").toString());
+            orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
+            orderObject.insert("rate", item.value("rate").toString());
+            orderObject.insert("network", item.value("net").toString());
+
+            arrOrders.append(orderObject);
+        }
+        obj.insert(net, arrOrders);
     }
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, obj}}));

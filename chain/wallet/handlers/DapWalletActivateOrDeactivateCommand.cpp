@@ -1,19 +1,11 @@
 #include "DapWalletActivateOrDeactivateCommand.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &args)
 {
     qDebug() << "[" << this->getName() << "] [respondToClient]";
@@ -21,44 +13,65 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 
     QJsonObject resultObj;
 
-    QVariant v_result = cmdList->walletActivateOrDeactivate(args);
+    auto resultJson = cmdList->walletActivateOrDeactivate(args);
+    auto resultStruct = cmdList->getJsonResult(resultJson, "DapWalletActivateOrDeactivateCommand");
 
-    if(v_result.type() == QMetaType::QJsonDocument)
+    auto result = resultStruct.result;
+
+    auto defaultError = [&resultObj, &result, &params, this]() -> QVariant
     {
-        // if json
-        qWarning() << "NEED JSON PARSING";
-        //TODO
+        resultObj.insert("success",QJsonValue(false));
+        resultObj.insert("message",QJsonValue(result));
+        resultObj.insert("cmd",QJsonValue(params[1]));
+        QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+        return resultDoc.toJson();
+    };
+
+
+    if(result.isNull())
+    {
+        qWarning() << "[DapWalletActivateOrDeactivateCommand] The result block is empty, possibly an error.";
+        return defaultError();
+    }
+
+    QJsonArray level1 = result.toArray();
+
+    if(level1.isEmpty())
+    {
+        qWarning() << "[DapWalletActivateOrDeactivateCommand] The data attachment level has probably been changed.";
+        return defaultError();
+    }
+    QJsonArray level2 = level1[0].toArray();
+
+    if(level2.isEmpty())
+    {
+        qWarning() << "[DapWalletActivateOrDeactivateCommand] The data attachment level has probably been changed.";
+        return defaultError();
+    }
+    QJsonObject objectData = level2[0].toObject();
+    if(objectData.contains("errors"))
+    {
+        resultObj.insert("success",QJsonValue(false));
+        resultObj.insert("message",QJsonValue("Invalid password"));
+        resultObj.insert("cmd",QJsonValue(params[1]));
+    }
+    else if(!objectData.contains("protection"))
+    {
+        return defaultError();
     }
     else
     {
-        // if string
-        QString result = v_result.toString();
-        if(result.contains("deactivated")){
+        QString protection = objectData.value("protection").toString();
+        if(protection == "is deactivated")
+        {
             resultObj.insert("success",QJsonValue(true));
             resultObj.insert("message",QJsonValue("Wallet deactivated"));
             resultObj.insert("cmd",QJsonValue(params[1]));
         }
-        else if(result.contains("activated")){
-            resultObj.insert("success",QJsonValue(true));
-            resultObj.insert("message",QJsonValue("Wallet activated"));
-            resultObj.insert("cmd",QJsonValue(params[1]));
-        }
-        else if(result.contains("Invalid"))
-        {
-            resultObj.insert("success",QJsonValue(false));
-            resultObj.insert("message",QJsonValue("Invalid password"));
-            resultObj.insert("cmd",QJsonValue(params[1]));
-        }
-        else if(result.contains("not found"))
-        {
-            resultObj.insert("success",QJsonValue(false));
-            resultObj.insert("message",QJsonValue("Wallet not found"));
-            resultObj.insert("cmd",QJsonValue(params[1]));
-        }
         else
         {
-            resultObj.insert("success",QJsonValue(false));
-            resultObj.insert("message",QJsonValue(result));
+            resultObj.insert("success",QJsonValue(true));
+            resultObj.insert("message",QJsonValue("Wallet activated"));
             resultObj.insert("cmd",QJsonValue(params[1]));
         }
     }

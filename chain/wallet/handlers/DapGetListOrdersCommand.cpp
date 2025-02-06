@@ -38,84 +38,84 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     for(const QString &net : listNetworks)
     {
-        QString result;
+        QVariant resultJson;
         QJsonArray arrOrders;
 
         if(isWeb3)
         {
-            result = cmdList->getListOrders(args, errMsg).toString();
+            resultJson = cmdList->getListOrders(args, errMsg);
         }
         else
         {
-            result = cmdList->getListOrders(QStringList({"net", net}), errMsg).toString();
+            resultJson = cmdList->getListOrders(QStringList({"net", net}), errMsg);
         }
 
-        if(!errMsg.isEmpty()) break;
+        // auto resultJson = cmdList->getXchangeTokenPairsList(net);
+        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetListOrdersCommand");
 
-        QStringList resultSplit = result.split("== Order");
-
-        if(resultSplit.length() < 2)
+        auto result = resultStruct.result;
+        if(result.isNull())
         {
-            results.append(result);
+            qWarning() << "Result is null";
             continue;
         }
+        QJsonArray level1 = result.toArray();
 
-        resultSplit.removeAt(0);
-
-        for(const QString &data : qAsConst(resultSplit))
+        if(level1.isEmpty())
         {
-            QStringList dataList = data.split("\n");
+            continue;
+        }
+        QJsonObject ordersObject = level1[0].toObject();
+        if(!ordersObject.contains("orders"))
+        {
+            qWarning() << "[DapGetListOrdersCommand] orders not found.";
+            continue;
+        }
+        QJsonArray orders = ordersObject.value("orders").toArray();
 
-            QJsonObject obj;
-            obj.insert("hash",dataList[0].remove(" ==").simplified());
-            dataList.removeAt(0);
+        for(const auto& itemValue: orders)
+        {
+            QJsonObject resultItem;
+            QJsonObject item = itemValue.toObject();
 
-            for(QString str : qAsConst(dataList))
+            if(!item.contains("order") || !item.contains("node_addr"))
             {
-                str.remove("\r");
+                continue;
+            }
 
+            QString hash = item.value("order").toString();
+            resultItem.insert("hash", hash);
+            for(const auto& key: item.keys())
+            {
+                if(key == "hash")
+                {
+                    continue;
+                }
                 if(!isWeb3)
                 {
-                    if(str.contains("created:"))
+                    if(key == "created")
                     {
-                        QString date_str = str.remove("created:").simplified();
+                        QString date_str = item.value(key).toString();
 
                         QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date).toLocalTime();
                         date.setTimeSpec(Qt::LocalTime);
 
-                        obj.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
-
+                        resultItem.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
                         continue;
-                    };
-                };
-
-                str.remove(" ");
-
-                if(str.isEmpty())
-                    continue;
-
-                if(str.contains("node_addr"))
-                {
-                    str.remove("node_addr:");
-                    obj.insert("node_addr",str);
-                }
-                else
-                {
-
-                    QStringList data;
-
-                    data = str.split(":");
-
-                    if(!isWeb3)
-                    {
-                        if(data[0] == "srv_uid")
-                            data[1] = data[1] == uids.vpn   ? "VPN"   :
-                                          data[1] == uids.stake ? "Stake" : "Other";
                     }
-                    obj.insert(data[0],data[1]);
+                    else if(key == "srv_uid")
+                    {
+                        QString value = item.value(key).toString();
+                        value = value == uids.vpn   ? "VPN"   :
+                                    value == uids.stake ? "Stake" : "Other";
+                        resultItem.insert(key, value);
+                        continue;
+                    }
                 }
+                resultItem.insert(key, item.value(key).toString());
             }
-            arrOrders.append(obj);
+
+            arrOrders.append(resultItem);
         }
         objOrders.insert(net, arrOrders);
     }

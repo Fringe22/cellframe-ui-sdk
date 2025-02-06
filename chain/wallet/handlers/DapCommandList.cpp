@@ -185,7 +185,7 @@ QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
     if(getParamForPairList(params, "price_min", tmpParam)) command += QString(" -price_min %1").arg(tmpParam);
     if(getParamForPairList(params, "price_max", tmpParam)) command += QString(" -price_max %1").arg(tmpParam);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command)).toString().remove("\r");
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getServiceLimits(const QVariant &args)
@@ -608,7 +608,7 @@ QVariant DapCommandList::getXchangeOrdersList(const QString &net)
     }
     auto command = QString("srv_xchange orders -net %1").arg(net);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// List of all token pairs
@@ -622,7 +622,7 @@ QVariant DapCommandList::getXchangeTokenPairsList(const QString &net)
     auto command = QString("srv_xchange token_pair -net %1 list all")
                        .arg(net);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Get average rate for token pair
@@ -630,32 +630,43 @@ QPair<qint64, QString> DapCommandList::getXchangeAverage(const QVariant &args)
 {
     auto nodeAverage = getXchangeAverageCommand(args);
 
-    QString result = nodeAverage.toString().trimmed();
+    auto resultStruct = getJsonResult(nodeAverage, "getXchangeAverage current rate");
 
-    if(result == "Can't find orders for specified token pair")
+    QPair<qint64, QString> resultPair{0, "0.0"} ;
+    auto result = resultStruct.result;
+    if(result.isNull())
     {
-        qint64 dateToSecs = 0;
-        QString rate = "0.0";
-        return {dateToSecs, rate};
+        // qWarning() << "";
+        return resultPair;
+    }
+    QJsonArray level1 = result.toArray();
+
+    if(level1.isEmpty())
+    {
+        return resultPair;
     }
 
-    QRegularExpression regex(R"(Last rate: ([0-9\.]+) Last rate time: (.*)$)");
-    QRegularExpressionMatch match = regex.match(result);
-
-    QPair<qint64, QString> resultPair;
-
-    if(!match.hasMatch())
+    QJsonObject pairObject = level1[0].toObject();
+    if(pairObject.isEmpty())
     {
-        qWarning() << "The data output from the node has been changed.";
-        return {0, QString()};
+        return resultPair;
     }
 
-    QDateTime date = QDateTime::fromString(match.captured(2), Qt::RFC2822Date).toLocalTime();
+    if(pairObject.contains("errors"))
+    {
+        return resultPair;
+    }
+    if(!pairObject.contains("Last rate") || !pairObject.contains("Last rate time"))
+    {
+        qWarning() << "[getXchangeAverage] Either the structure or the names of the keys have changed.";
+        return resultPair;
+    }
+    QDateTime date = QDateTime::fromString(pairObject["Last rate time"].toString(), Qt::RFC2822Date).toLocalTime();
     date.setTimeSpec(Qt::LocalTime);
     qint64 dateToSecs = date.toSecsSinceEpoch();
-
-    QString rate = match.captured(1);
-    return {dateToSecs, rate};
+    resultPair.first = dateToSecs;
+    resultPair.second = pairObject["Last rate"].toString();
+    return resultPair;
 }
 
 QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
@@ -668,7 +679,7 @@ QVariant DapCommandList::getXchangeAverageCommand(const QVariant &args)
                        .arg(params[1]) // token to
                        .arg(params[2]); // token from
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Print rate history for token pair
@@ -690,7 +701,7 @@ QVariant DapCommandList::getXchangeHistory(const QVariant &args)
     }
 
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// List of exchange transactions
@@ -711,10 +722,9 @@ QVariant DapCommandList::getXchangeList(const QVariant &args)
                            .arg(params[3]) // time from
                            .arg(params[4]); // time to
     }
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
-// Не проверено
 /// Proc mempool entrie with specified hash for selected chain network
 QVariant DapCommandList::mempoolProcess(const QVariant &args)
 {
@@ -940,7 +950,7 @@ QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 
     if(activate) command += QString(" -ttl %1").arg(params[3]);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
@@ -958,7 +968,7 @@ QVariant DapCommandList::xchangeOrderCreate(const QVariant &args)
                        .arg(params[5]) // rate
                        .arg(params[6]);// fee
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::txCondCreate(const QVariant &args)
@@ -1031,7 +1041,7 @@ QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
                        .arg(params[3]) // coins
                        .arg(params[4]);// fee
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// Remove order with specified order hash in specified net name
@@ -1044,7 +1054,7 @@ QVariant DapCommandList::xchangeOrderRemove(const QVariant &args)
                        .arg(params[1]) // hash
                        .arg(params[2]) // wallet
                        .arg(params[3]); // fee
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
 /// List mempool (entries or transaction) for (selected chain network or wallet)

@@ -18,103 +18,84 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     QJsonArray arrHistory;
     QStringList params = args.toStringList();
 
-    auto updateHistoryList = [&arrHistory, this](const QString& result, bool isContrary = false)
+    auto updateHistoryList = [&arrHistory, this](const QStringList& list, bool isContrary = false)
     {
-        QStringList orderList = result.split("\n");
-        QString hash = "";
-        QString rate = "";
-        QString dateStr = "";
-        QDateTime date;
-        qint64 dateToSecs = date.toMSecsSinceEpoch();
-        QString time = QString::number(dateToSecs);
+                                                                ///   network    token1    token2     nodeMode
+        auto resultJson = cmdList->getXchangeHistory(QStringList() << list[0] << list[1] << list[2]);
+        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
-        for(QString& str: orderList)
+        auto result = resultStruct.result;
+        if(result.isNull())
         {
-            str = str.trimmed();
-            if(str.isEmpty())
+            qWarning() << "[DapGetXchangeTokenPriceHistory] Unknow problem";
+            return;
+        }
+        QJsonArray level1 = result.toArray();
+
+        if(level1.isEmpty())
+        {
+            return;
+        }
+        if(!level1[0].isArray())
+        {
+            qWarning() << "[DapGetXchangeTokenPriceHistory] first element is not array";
+            return;
+        }
+
+        QJsonArray orderArray = level1[0].toArray();
+
+        for(const auto& itemValue: orderArray)
+        {
+            QJsonObject itemObject = itemValue.toObject();
+
+            if(itemObject.contains("limit") || !itemObject.contains("changed_coins"))
             {
-                hash.clear();
+                continue;
+            }
+            if(!itemObject.contains("hash") || !itemObject.contains("rate")
+                || !itemObject.contains("ts_created") )
+            {
+                qWarning() << "[DapGetXchangeTokenPriceHistory] Either the structure or the names of the keys have changed.";
                 continue;
             }
 
-            if(str.contains("Hash"))
-            {
-                auto list = str.split(": ");
-                if(list.size() != 2)
-                {
-                    qWarning() << "The output of the node has changed";
-                    continue;
-                }
-                hash = list[1];
+            QString hash = itemObject["hash"].toString();
+            QString rate = "";
+            QString dateStr = "";
+            QDateTime date;
+            qint64 dateToSecs = date.toMSecsSinceEpoch();
+            QString time = QString::number(dateToSecs);
 
-                continue;
+            dateStr = itemObject["ts_created"].toString();
+            date = QDateTime::fromString(dateStr, Qt::RFC2822Date);
+            dateToSecs = date.toMSecsSinceEpoch();
+            time = QString::number(dateToSecs);
+
+            if(!isContrary)
+            {
+                rate = itemObject["rate"].toString();
+            }
+            else
+            {
+                Dap::Coin oneVal = QString("1.0");
+                Dap::Coin priceVal = itemObject["rate"].toString();
+                QString result = (oneVal/priceVal).toCoinsString();
+                rate = result;
             }
 
-            if(hash.isEmpty())
-            {
-                qWarning() << "Hash is not defined.";
-                continue;
-            }
-
-            auto matchTime = REG_TIME.match(str);
-            if(matchTime.hasMatch())
-            {
-                dateStr = matchTime.captured(1);
-                date = QDateTime::fromString(dateStr, Qt::RFC2822Date);
-                dateToSecs = date.toMSecsSinceEpoch();
-                time = QString::number(dateToSecs);
-            }
-
-            auto matchRate = REG_RATE.match(str);
-            if(matchRate.hasMatch())
-            {
-                if(!str.contains(TYPE_ORDERS))
-                {
-                    dateStr = "";
-                    dateToSecs = 0;
-                    time = QString::number(dateToSecs);
-                    rate = "";
-                    hash = "";
-                    continue;
-                }
-
-                if(!isContrary)
-                {
-                    rate = matchRate.captured(3);
-                }
-                else
-                {
-                    Dap::Coin oneVal = QString("1.0");
-                    Dap::Coin priceVal = matchRate.captured(3);
-                    QString result = (oneVal/priceVal).toCoinsString();
-                    rate = result;
-                }
-
-
-                QJsonObject rateObject;
-                rateObject.insert("rate",  rate);
-                rateObject.insert("time",  time);
-                rateObject.insert("date",  dateStr);
-                rateObject.insert("hash",  hash);
-                arrHistory.append(std::move(rateObject));
-            }
+            QJsonObject rateObject;
+            rateObject.insert("rate",  rate);
+            rateObject.insert("time",  time);
+            rateObject.insert("date",  dateStr);
+            rateObject.insert("hash",  hash);
+            arrHistory.append(std::move(rateObject));
         }
     };
 
     // get rate history
-    QString result = cmdList->getXchangeHistory(args).toString();
-    if(!result.isEmpty())
-    {
-        updateHistoryList(result);
-    }
-    QStringList pairCont = {params[0], params[2], params[1]};
-
-    result = cmdList->getXchangeHistory(QVariant(pairCont)).toString();
-    if(!result.isEmpty())
-    {
-        updateHistoryList(result, true);
-    }
-
+    updateHistoryList(QStringList() << params[0] << params[1] << params[2]);
+    updateHistoryList(QStringList() << params[0] << params[2] << params[1], true);
+    
     QJsonObject resultObject;
     resultObject.insert("history", arrHistory);
     resultObject.insert("token1", params[1]);
