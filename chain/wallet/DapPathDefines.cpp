@@ -146,7 +146,7 @@ const QString UiSdkDefines::CellframeNode::PRIV_CERT_PATH = QString("/Users/%1/A
 const QString UiSdkDefines::CellframeNode::NETWORKS_PATH = QString("/Users/%1/Applications/Cellframe.app/Contents/Resources/etc/network/").arg(getenv("USER"));
 const QString UiSdkDefines::CellframeNode::NODE_CONFIG_PATH = "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config";
 
-const QString UiSdkDefines::CellframeNode::WALLETS_DIR = getPathOnMACOS("var/lib/wallet", "", true);
+const QString UiSdkDefines::CellframeNode::WALLETS_DIR = getPathOnMACOS("var/lib/wallet/", "", true);
 const QString UiSdkDefines::CellframeNode::CONFIG_PATH = getPathOnMACOS("etc", "cellframe-node.cfg");
 const QString UiSdkDefines::CellframeNode::DEFAULT_CA_DIR = getPathOnMACOS("var/lib/ca");
 const QString UiSdkDefines::CellframeNode::SHARE_CA_DIR = getPathOnMACOS("share/ca");
@@ -169,7 +169,7 @@ const QString UiSdkDefines::CellframeNode::PRIV_CERT_PATH = QDir::toNativeSepara
 const QString UiSdkDefines::CellframeNode::NETWORKS_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/etc/network/").arg(regGetUsrPath()));
 const QString UiSdkDefines::CellframeNode::NODE_CONFIG_PATH = QDir::toNativeSeparators(QString(QString::fromWCharArray(path.c_str()) + "\\cellframe-node-config.exe"));
 
-const QString UiSdkDefines::CellframeNode::WALLETS_DIR = QDir::toNativeSeparators(QString("%1/cellframe-node/var/lib/ca").arg(regWGetUsrPath()));
+const QString UiSdkDefines::CellframeNode::WALLETS_DIR = QDir::toNativeSeparators(QString("%1/cellframe-node/var/lib/ca/").arg(regWGetUsrPath()));
 const QString UiSdkDefines::CellframeNode::CONFIG_PATH = QDir::toNativeSeparators(QString("%1/cellframe-node/etc").arg(regWGetUsrPath()));
 const QString UiSdkDefines::CellframeNode::DEFAULT_CA_DIR = UiSdkDefines::CellframeNode::WALLETS_DIR;
 const QString UiSdkDefines::CellframeNode::SHARE_CA_DIR = UiSdkDefines::CellframeNode::CONFIG_PATH;

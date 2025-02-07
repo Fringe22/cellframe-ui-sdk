@@ -28,7 +28,7 @@ QString DapRemoveWalletCommand::getWalletsDir()
 DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    WALLETS_PATH = getWalletsDir() + QDir::separator();
+    WALLETS_PATH = getWalletsDir();
 }
 
 /// Send a response to the client.
