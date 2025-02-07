@@ -1,7 +1,7 @@
 #include "DapNodeInstallManager.h"
 #include <QPointer>
 
-DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
+DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     : QObject(parent)
 {
     QString branch = "master";
@@ -49,6 +49,8 @@ DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
 
 DapNodeInstallManager::~DapNodeInstallManager()
 {
+    disconnect();
+    if(m_manager) m_manager->deleteLater();
 }
 
 QString DapNodeInstallManager::getUrlForDownload()
@@ -64,22 +66,25 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
     //todo: this func receive install-pack name and fill m_fileName
-    QPointer<QNetworkAccessManager> manager = new QNetworkAccessManager(this);
+    if(!m_manager)
+    {
+        m_manager = new QNetworkAccessManager(this);
+    }
     QNetworkRequest request((QUrl(url)));
 
     qDebug() << "[Test url] Try check url. URL: " << url;
 
     QTimer *timer = new QTimer(this);
     timer->setSingleShot(true);
-    connect(timer, &QTimer::timeout, [this, manager]() {
+    connect(timer, &QTimer::timeout, [this]() {
         qDebug() << "[Test url] [Timeout] Request timed out.";
         emit singnalReadyUpdateToNode(false);
-        manager->deleteLater();
+        m_manager->deleteLater();
     });
 
     timer->start(TIMEOUT_CHECK_URL);
 
-    connect(manager, &QNetworkAccessManager::finished, [this, timer, manager](QNetworkReply *reply) {
+    connect(m_manager, &QNetworkAccessManager::finished, [this, timer](QNetworkReply *reply) {
         timer->stop();
         qDebug() << "[DapNodeInstallManager] [onGetFileName] ";
         if(!reply)
@@ -112,8 +117,8 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
             emit singnalReadyUpdateToNode(false);
         }
         reply->deleteLater();
-        manager->deleteLater();
+        // m_manager->deleteLater();
     });
 
-    manager->get(request);
+    m_manager->get(request);
 }

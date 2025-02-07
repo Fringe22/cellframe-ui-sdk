@@ -12,6 +12,7 @@
 #include <QNetworkReply>
 
 #include "DapAbstractCommand.h"
+#include "node_globals/NodeGlobals.h"
 
 class DapVersionController : public DapAbstractCommand
 {

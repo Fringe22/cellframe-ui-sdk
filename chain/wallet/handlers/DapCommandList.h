@@ -18,7 +18,6 @@
 #include <QTcpSocket>
 #include "CommandKeys.h"
 #include <filesystem>
-#include "DapNodePathManager.h"
 
 namespace DapWalletSpace
 {

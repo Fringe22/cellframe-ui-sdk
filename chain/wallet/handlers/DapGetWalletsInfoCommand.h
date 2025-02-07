@@ -11,6 +11,7 @@
 
 #include "DapAbstractCommand.h"
 #include "CommandType.h"
+#include "node_globals/NodeGlobals.h"
 
 class DapGetWalletsInfoCommand : public DapAbstractCommand
 {
