@@ -13,18 +13,22 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QJsonObject resultObj;
-
     auto resultJson = cmdList->xchangeOrderPurchase(args);
     auto resultStruct = cmdList->getJsonResult(resultJson, "DapXchangeOrderPurchase");
 
     auto result = resultStruct.result;
-    auto failTransaction = [&result, this]() -> QVariant
+    auto failTransaction = [&args, &result, this]() -> QVariant
     {
+        QJsonObject obj;
+        obj.insert(SUCCESS,QJsonValue(false));
+        obj.insert(MESSAGE,QJsonValue(result));
+
         QJsonObject resultObj;
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(result));
-        QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+        resultObj.insert(RESULT_KEY, obj);
+        resultObj.insert(ERROR_KEY, result);
+        addWeb3Result(resultObj, args);
+
+        QJsonDocument resultDoc(resultObj);
         return resultDoc.toJson();
     };
 
@@ -57,12 +61,18 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
         qWarning() << "[DapXchangeOrderCreate] The hash string is empty.";
         return failTransaction();
     }
-    
-    resultObj.insert(SUCCESS,QJsonValue(true));
-    resultObj.insert(MESSAGE,QJsonValue("Exchange transaction has done"));
-    resultObj.insert(HASH, QJsonValue(hash));
 
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
+    QJsonObject obj;
+    obj.insert(SUCCESS,QJsonValue(true));
+    obj.insert(MESSAGE,QJsonValue("Exchange transaction has done"));
+    obj.insert(HASH, QJsonValue(hash));
+
+    QJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, obj);
+    addWeb3Result(resultObj, args);
+
+    QJsonDocument resultDoc(resultObj);
+
     return resultDoc.toJson();
 }
 
@@ -76,4 +86,5 @@ void DapXchangeOrderPurchase::replyFromService()
     QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
 
     emit serviceResponded(resultObj);
+
 }
