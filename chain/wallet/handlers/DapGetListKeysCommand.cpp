@@ -46,7 +46,21 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
         }
         else
         {
-            resultArray = request.value("result").toArray()[0].toArray();
+            auto resultObj = request.value("result").toArray()[0];
+            if (resultObj.isObject())
+            {
+                auto errArr = resultObj.toObject().value("errors").toArray();
+                if (!errArr.isEmpty())
+                {
+                    errorMsg = errArr[0].toObject().value("message").toString();
+                }
+                else
+                {
+                    errorMsg = "not found";
+                }
+            }
+            else
+                resultArray = resultObj.toArray();
         }
         QJsonArray keyArray;
         for(const auto& itemValue: resultArray)
