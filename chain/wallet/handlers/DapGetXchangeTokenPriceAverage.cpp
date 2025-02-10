@@ -84,14 +84,18 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
         time = QString::number(secondData.first);
     }
 
-    QJsonObject resultObj;
-    resultObj.insert("token1",params[1]);
-    resultObj.insert("token2",params[2]);
-    resultObj.insert("network",params[0]);
-    resultObj.insert("rate", rate);
-    resultObj.insert("time", time);
+    QJsonObject obj;
+    obj.insert("token1",params[1]);
+    obj.insert("token2",params[2]);
+    obj.insert("network",params[0]);
+    obj.insert("rate", rate);
+    obj.insert("time", time);
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
+    QJsonObject resultObj;
+    resultObj.insert(RESULT_KEY,obj);
+    addWeb3Result(resultObj, args);
+
+    QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
 

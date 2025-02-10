@@ -70,7 +70,12 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         obj.insert(net, arrOrders);
     }
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, obj}}));
+    QJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, obj);
+    addWeb3Result(resultObject, args);
+
+    QJsonDocument resultDoc(resultObject);
+
     return resultDoc.toJson();
 }
 

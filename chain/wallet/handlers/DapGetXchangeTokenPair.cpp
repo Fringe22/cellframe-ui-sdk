@@ -13,22 +13,11 @@ DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QOb
 QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    qDebug() << "args " << args;
-
-    QStringList params = args.toStringList();
 
     QJsonArray arrPairs;
     // get list of networks
 
     QStringList netlist = getListNetworks();
-
-    QString tempResult;
-
-    QString fullInfo = params[0];
-
-    bool update = false;
-    if (params[0] == "update" || params[1] == "update")
-        update = true;
 
     for (const QString &net : netlist)
     {
@@ -84,7 +73,11 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
         }
     }
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, arrPairs}}));
+    QJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, arrPairs);
+    addWeb3Result(resultObject, args);
+
+    QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
 
