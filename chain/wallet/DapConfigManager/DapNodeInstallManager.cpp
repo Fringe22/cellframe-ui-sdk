@@ -3,7 +3,9 @@
 
 DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     : QObject(parent)
+    , m_manager(new QNetworkAccessManager())
 {
+    m_manager->moveToThread(thread());
     QString branch = "master";
 
     QString procArch = QSysInfo::currentCpuArchitecture();
@@ -51,6 +53,7 @@ DapNodeInstallManager::~DapNodeInstallManager()
 {
     disconnect();
     if(m_requestTimer) delete m_requestTimer;
+    m_manager->deleteLater();
 }
 
 QString DapNodeInstallManager::getUrlForDownload()
@@ -65,15 +68,7 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
-    //todo: this func receive install-pack name and fill m_fileName
-    if(!m_manager)
-    {
-        m_manager = new QNetworkAccessManager(this);
-    }
-    QNetworkRequest request((QUrl(url)));
-
     qDebug() << "[Test url] Try check url. URL: " << url;
-
     m_requestTimer = new QTimer(this);
     m_requestTimer->setSingleShot(true);
     connect(m_requestTimer, &QTimer::timeout, this, &DapNodeInstallManager::timeoutSlot);
@@ -82,7 +77,7 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
 
     connect(m_manager, &QNetworkAccessManager::finished, this, &DapNodeInstallManager::replySlot);
 
-    m_manager->get(request);
+    m_manager->get(QNetworkRequest(QUrl(url)));
 }
 
 void DapNodeInstallManager::timeoutSlot()
@@ -90,17 +85,10 @@ void DapNodeInstallManager::timeoutSlot()
     qDebug() << "[Test url] [Timeout] Request timed out.";
     emit singnalReadyUpdateToNode(false);
     m_manager->disconnect();
-    m_manager->deleteLater();
-    m_requestTimer->stop();
-    delete m_requestTimer;
-    m_requestTimer = nullptr;
 }
 void DapNodeInstallManager::replySlot(QNetworkReply *reply)
 {
     m_requestTimer->stop();
-    m_requestTimer->stop();
-    delete m_requestTimer;
-    m_requestTimer = nullptr;
     qDebug() << "[Test url] [onGetFileName] ";
     if(!reply)
     {
@@ -132,5 +120,4 @@ void DapNodeInstallManager::replySlot(QNetworkReply *reply)
         emit singnalReadyUpdateToNode(false);
     }
     reply->deleteLater();
-    m_manager->deleteLater();
 }

@@ -36,17 +36,12 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     else
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
 
-//    s_netManager = new QNetworkAccessManager(this);
+    qDebug() << "[Test_build] [DapVersionController] manager init";
     s_netManager = new QNetworkAccessManager(this);
     connect(s_netManager, &QNetworkAccessManager::finished, this, &DapVersionController::rcvReplyManager, Qt::QueuedConnection);
     checkUpdate();
 }
 
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapVersionController::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
