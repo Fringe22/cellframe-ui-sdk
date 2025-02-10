@@ -14,6 +14,7 @@
 #include "../CellframeNode.h"
 #include "CommandKeys.h"
 #include "node_globals/NodeGlobals.h"
+#include "dap_common.h"
 
 namespace cellframe_node
 {

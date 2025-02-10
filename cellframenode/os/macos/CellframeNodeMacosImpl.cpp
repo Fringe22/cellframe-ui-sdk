@@ -26,7 +26,7 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address)
 
         QString walletsPath = QString("/Users/%1/Library/Application\ Support/%2/data/wallet").arg(l_username).arg(DAP_BRAND);
 
-        setWalletsPath(walletsPath);
+        setWalletsPath(walletsPath.toStdString());
         setNodeRpcAddress(DapNodeMode::getRPCAddress());
         setIsRemoteNode(true);
     }

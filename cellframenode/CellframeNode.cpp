@@ -30,7 +30,7 @@ std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_addre
     #endif
 
     #if (defined (Q_OS_MACOS))
-        std::cout << "Requested Windows Node interface to "<<node_address<<std::endl;
+        std::cout << "Requested MacOS Node interface to "<<node_address<<std::endl;
         return std::shared_ptr<ICellframeNode> (new CellframeNodeMacosImpl(node_address));
     #endif
 }
