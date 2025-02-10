@@ -43,6 +43,7 @@ HEADERS += \
     $$PWD/handlers/DapGetWalletHistoryCommand.h \
     $$PWD/handlers/DapGetWalletHistoryCommandBase.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
+    $$PWD/handlers/DapMigrateWalletsCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
     $$PWD/handlers/DapMoveWalletCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
@@ -196,6 +197,7 @@ SOURCES += \
     $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
+    $$PWD/handlers/DapMigrateWalletsCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
     $$PWD/handlers/DapMoveWalletCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
