@@ -24,15 +24,14 @@ public:
     static const QString URL;
 
     explicit DapVersionController(const QString &asServicename, QObject *parent = nullptr, const QString &cliPath = QString());
-
+    ~DapVersionController();
 public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
+
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 private:
+    QNetworkAccessManager *s_netManager = nullptr;
+
     bool s_flagWait;
     bool s_hasUpdate;
     QString s_error;
@@ -41,10 +40,9 @@ private:
     QString s_downloadFilePath;
     QVariant s_lastVersion;
     QString s_numberVersion;
-    QPointer<QNetworkAccessManager> s_netManager;
-    QFile* s_installScript;
-    QFile* s_downloadfile;
-
+#ifdef Q_OS_WIN
+    QFile* s_downloadfile = nullptr;
+#endif
 private:
     void checkUpdate();
     bool compareVersion();
@@ -52,7 +50,10 @@ private:
     bool installPack();
 
 private slots:
+#ifdef Q_OS_WIN
     void downloadPack();
+#endif
+
     void rcvReplyManager(QNetworkReply *reply);
 
 };

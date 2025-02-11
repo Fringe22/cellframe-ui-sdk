@@ -7,6 +7,7 @@ const QString DapVersionController::URL = "url";
 
 DapVersionController::DapVersionController(const QString &asServicename, QObject *parent, const QString &cliPath)
     : DapAbstractCommand(asServicename, parent, cliPath)
+    , s_netManager(new QNetworkAccessManager(this))
 {
     QString os_name;
 #ifdef Q_OS_WIN
@@ -37,9 +38,16 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
 
     qDebug() << "[Test_build] [DapVersionController] manager init";
-    s_netManager = new QNetworkAccessManager(this);
+
     connect(s_netManager, &QNetworkAccessManager::finished, this, &DapVersionController::rcvReplyManager, Qt::QueuedConnection);
     checkUpdate();
+}
+
+DapVersionController::~DapVersionController()
+{
+    disconnect();
+    s_netManager->disconnect();
+    s_netManager->deleteLater();
 }
 
 QVariant DapVersionController::respondToClient(const QVariant &args)
@@ -147,7 +155,7 @@ void DapVersionController::rcvReplyManager(QNetworkReply *reply)
         qWarning()<<reply->errorString();
         s_error = reply->errorString();
     }
-    qDebug() << "[Test_build] [DapVersionController] rcv delete";
+
     reply->deleteLater();
     if(!s_flagWait)
         s_flagWait = true;
@@ -158,8 +166,7 @@ void DapVersionController::checkUpdate()
     s_flagWait = false;
     QNetworkRequest request((QUrl(s_urlPath)));
     qDebug() << "[Test_build] [DapVersionController] tryRequest";
-    /*QNetworkReply *rep = */s_netManager->get(request);
-//    qDebug()<<rep->errorString();
+    s_netManager->get(request);
 }
 
 bool DapVersionController::compareVersion()
@@ -234,7 +241,7 @@ bool DapVersionController::installPack()
     return true;
 }
 
-
+#ifdef Q_OS_WIN
 void DapVersionController::downloadPack()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
@@ -260,21 +267,22 @@ void DapVersionController::downloadPack()
             << QProcess::startDetached("schtasks.exe",
                                        QStringList({"/run", "/TN", pathPack}));
 }
+#endif
 
 void DapVersionController::createInstallScript()
 {
     QString path = SCRIPT_PATH + "installScript.sh";
-    s_installScript = new QFile(path);
+    QFile* installScript = new QFile(path);
 
-    if(s_installScript->exists())
+    if(installScript->exists())
     {
-        s_installScript->remove();
-        s_installScript->deleteLater();
-        s_installScript = new QFile(path);
+        installScript->remove();
+        installScript->deleteLater();
+        installScript = new QFile(path);
     }
-    if(s_installScript->open(QIODevice::ReadWrite | QIODevice::Append))
+    if(installScript->open(QIODevice::ReadWrite | QIODevice::Append))
     {
-        QTextStream out(s_installScript);
+        QTextStream out(installScript);
         out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
         out <<"  I=$( wget -O cellframe-dashboard.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
         out <<" P='cellframe-dashboard.deb'" << endl;
@@ -293,6 +301,7 @@ void DapVersionController::createInstallScript()
         out <<"rm $P"<< endl;
         out <<"cd /opt/cellframe-dashboard/bin/"<<endl;
         out <<"nohup  ./Cellframe-Dashboard"<<endl;
-        s_installScript->close();
+        installScript->close();
     }
+    delete installScript;
 }
