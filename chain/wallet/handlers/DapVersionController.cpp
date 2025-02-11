@@ -165,6 +165,7 @@ void DapVersionController::checkUpdate()
 {
     s_flagWait = false;
     QNetworkRequest request((QUrl(s_urlPath)));
+//    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, true);
     qDebug() << "[Test_build] [DapVersionController] tryRequest";
     s_netManager->get(request);
 }

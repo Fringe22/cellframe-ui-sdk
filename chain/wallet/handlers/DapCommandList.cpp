@@ -214,7 +214,7 @@ QVariant DapCommandList::getListTokensCommand(const QString &net)
 {
     auto command = QString("ledger list coins -net %1").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::CLI);
 }
 
 QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QString &net)
