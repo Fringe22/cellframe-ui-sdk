@@ -3,7 +3,6 @@
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
 
-#include (../../../cellframe-node/cellframe-sdk/modules/common/common.pri)
 include (dapRPCProtocol/DapRPCProtocol.pri)
 include (DapConfigManager/DapConfigManager.pri)
 
@@ -13,7 +12,9 @@ win32{
 
 HEADERS += \
     $$PWD/CellframeNodeConfig.h \
+    $$PWD/CommandKeys.h \
     $$PWD/DapChainConvertor.h \
+    $$PWD/DapCommonMethods.h \
     $$PWD/DapFont.h \
     $$PWD/DapHistoryType.h \
     $$PWD/DapLogMessage.h \
@@ -27,17 +28,22 @@ HEADERS += \
     $$PWD/DapWallet.h \
     $$PWD/DapWalletHistoryEvent.h \
     $$PWD/DapWalletToken.h \
+    $$PWD/SDKInterface/DapWalletInterface.h \
     $$PWD/VpnOrder.h \
-    $$PWD/RequestController/DapRegularRequestsController.h \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
     $$PWD/handlers/DapAddNodeCommand.h \
+    $$PWD/handlers/DapCreateTxCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
     $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapGetServiceLimitsCommand.h \
+    $$PWD/handlers/DapGetWalletAddressCommand.h \
+    $$PWD/handlers/DapGetWalletHistoryCommand.h \
+    $$PWD/handlers/DapGetWalletHistoryCommandBase.h \
     $$PWD/handlers/DapLedgerTxHashCommand.h \
+    $$PWD/handlers/DapMigrateWalletsCommand.h \
     $$PWD/handlers/DapNetIdCommand.h \
     $$PWD/handlers/DapMoveWalletCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
@@ -49,6 +55,20 @@ HEADERS += \
     $$PWD/handlers/DapVoitingVoteCommand.h \
     $$PWD/handlers/DapVoitingListCommand.h \
     $$PWD/handlers/DapVoitingDumpCommand.h \
+    $$PWD/handlers/Transactions/Commands/DapTxCond.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDefault.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderCreate.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderRemove.h \
+    $$PWD/handlers/Transactions/Commands/DapTxDexPurchase.h \
+    $$PWD/handlers/Transactions/Commands/DapTxJson.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeDelegate.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeInvalidate.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeLock.h \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeTake.h \
+    $$PWD/handlers/Transactions/Commands/DapTxVote.h \
+    $$PWD/handlers/Transactions/Commands/DapTxVoting.h \
+    $$PWD/handlers/Transactions/DapTransactionController.h \
+    $$PWD/handlers/Transactions/base/DapAbstractTransactionCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.h \
@@ -77,13 +97,11 @@ HEADERS += \
     $$PWD/handlers/DapCertificateManagerCommands.h \
     $$PWD/handlers/DapCreateStakeOrder.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
-    $$PWD/handlers/DapGetAllWalletHistoryCommandBase.h \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapCreateVPNOrder.h \
     $$PWD/handlers/DapDictionaryCommand.h \
     $$PWD/handlers/DapServiceInitCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
-    $$PWD/handlers/DapGetAllWalletHistoryCommand.h \
     $$PWD/handlers/DapGetFeeCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
     $$PWD/handlers/DapGetListNetworksCommand.h \
@@ -92,7 +110,6 @@ HEADERS += \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
     $$PWD/handlers/DapGetNetworksStateCommand.h \
     $$PWD/handlers/DapGetWalletsInfoCommand.h \
-    $$PWD/handlers/DapGetWalletAddressesCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
@@ -150,7 +167,9 @@ HEADERS += \
 
 SOURCES += \
     $$PWD/CellframeNodeConfig.cpp \
+    $$PWD/CommandKeys.cpp \
     $$PWD/DapChainConvertor.cpp \
+    $$PWD/DapCommonMethods.cpp \
     $$PWD/DapFont.cpp \
     $$PWD/DapHistoryType.cpp \
     $$PWD/DapLogMessage.cpp \
@@ -163,17 +182,22 @@ SOURCES += \
     $$PWD/DapWallet.cpp \
     $$PWD/DapWalletHistoryEvent.cpp \
     $$PWD/DapWalletToken.cpp \
+    $$PWD/SDKInterface/DapWalletInterface.cpp \
     $$PWD/VpnOrder.cpp \
-    $$PWD/RequestController/DapRegularRequestsController.cpp \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
     $$PWD/handlers/DapAddNodeCommand.cpp \
+    $$PWD/handlers/DapCreateTxCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
     $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapGetServiceLimitsCommand.cpp \
+    $$PWD/handlers/DapGetWalletAddressCommand.cpp \
+    $$PWD/handlers/DapGetWalletHistoryCommand.cpp \
+    $$PWD/handlers/DapGetWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapLedgerTxHashCommand.cpp \
+    $$PWD/handlers/DapMigrateWalletsCommand.cpp \
     $$PWD/handlers/DapNetIdCommand.cpp \
     $$PWD/handlers/DapMoveWalletCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
@@ -185,6 +209,20 @@ SOURCES += \
     $$PWD/handlers/DapVoitingVoteCommand.cpp \
     $$PWD/handlers/DapVoitingListCommand.cpp \
     $$PWD/handlers/DapVoitingDumpCommand.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxCond.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDefault.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderCreate.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDexOrderRemove.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxDexPurchase.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxJson.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeDelegate.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeInvalidate.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeLock.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxStakeTake.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxVote.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxVoting.cpp \
+    $$PWD/handlers/Transactions/DapTransactionController.cpp \
+    $$PWD/handlers/Transactions/base/DapAbstractTransactionCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.cpp \
@@ -211,13 +249,11 @@ SOURCES += \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
     $$PWD/handlers/DapCreateStakeOrder.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
-    $$PWD/handlers/DapGetAllWalletHistoryCommandBase.cpp \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapCreateVPNOrder.cpp \
     $$PWD/handlers/DapDictionaryCommand.cpp \
     $$PWD/handlers/DapServiceInitCommand.cpp \    
     $$PWD/handlers/DapExportLogCommand.cpp \
-    $$PWD/handlers/DapGetAllWalletHistoryCommand.cpp \
     $$PWD/handlers/DapGetFeeCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
     $$PWD/handlers/DapGetListNetworksCommand.cpp \
@@ -226,7 +262,6 @@ SOURCES += \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
     $$PWD/handlers/DapGetNetworksStateCommand.cpp \
     $$PWD/handlers/DapGetWalletsInfoCommand.cpp \
-    $$PWD/handlers/DapGetWalletAddressesCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
     $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \

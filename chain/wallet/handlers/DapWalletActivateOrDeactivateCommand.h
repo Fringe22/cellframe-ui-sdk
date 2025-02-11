@@ -4,6 +4,7 @@
 #include <QProcess>
 
 #include "DapAbstractCommand.h"
+#include "wallet/SDKInterface/DapWalletInterface.h"
 
 class DapWalletActivateOrDeactivateCommand : public DapAbstractCommand
 {

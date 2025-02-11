@@ -10,6 +10,7 @@
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
 #include <QRegularExpressionMatchIterator>
+#include "node_globals/NodeGlobals.h"
 
 #ifdef Q_OS_ANDROID
 #include <QtAndroid>

@@ -33,7 +33,10 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        listNetworks = getListNetworks();
+        /// TODO: to refactor
+        /// LOCAL - default
+        QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+        listNetworks = cmdList->getListNetworks(nodeMode);
     }
 
     for(const QString &net : listNetworks)
@@ -140,7 +143,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         if(!errMsg.isEmpty())
             qWarning() << errMsg;
 
-        resultDoc.setObject(objOrders);
+        resultDoc.setObject({{RESULT_KEY, objOrders}});
     }
 
     return resultDoc.toJson();

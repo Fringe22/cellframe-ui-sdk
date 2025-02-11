@@ -1,3 +1,5 @@
+#pragma once
+
 #include "../../fs_based/CellframeNodeFsBasedImpl.h"
 
 namespace cellframe_node

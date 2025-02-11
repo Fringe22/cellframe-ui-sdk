@@ -1,6 +1,8 @@
 #include "CellframeNodeWindowsImpl.h"
 #include <windows.h>
 #include <QDebug>
+#include "registry.h"
+
 namespace cellframe_node {
 
 LONG GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue)
@@ -72,10 +74,11 @@ fs::path get_node_configs_path(){
     return (std::filesystem::path{stdpath}/"cellframe-node/");
 }
 
-CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address) : CellframeNodeFsBasedImpl()
+CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
+    : CellframeNodeFsBasedImpl()
 {
     qDebug() << "Requesting Windows node interface to " <<  QString::fromStdString(get_node_installation_path().generic_string());
-    if (address == "local")
+    if (address == Dap::NodeMode::LOCAL_MODE.toStdString())
     {
         auto node_install = get_node_installation_path();
 
@@ -85,6 +88,14 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address) : Cellfr
                     fs::path(node_install/"cellframe-node-tool.exe"),
                     fs::path(get_node_configs_path()/"etc")
                 );
+        setWalletsPath(get_node_configs_path()/"var/lib/wallet");
+    }
+    else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
+    {
+        QString path = QString::fromWCharArray(regWGetUsrPath()) + "/";
+        setWalletsPath(path.toStdString() + std::string(DAP_BRAND) + "/data/wallet");
+        setNodeRpcAddress(DapNodeMode::getRPCAddress());
+        setIsRemoteNode(true);
     }
     else {throw std::runtime_error("Windows Node Implementation supports only local fs installation for now");}
 }

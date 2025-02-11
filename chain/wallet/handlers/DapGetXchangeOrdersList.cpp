@@ -6,25 +6,23 @@ DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, Q
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    auto paramsMap = args.toMap();
+
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QStringList netList = paramsMap[Dap::KeysParam::NETWORK_LIST].toStringList();
+
     QJsonObject obj;
 
-    // get list networks
-
-    QStringList netlist = getListNetworks();
-
-    for (const QString &net : qAsConst(netlist))
+    for (const QString &net : qAsConst(netList))
     {
         QJsonArray arrOrders;
 
-        auto resultJson = cmdList->getXchangeOrdersList(net);
+        auto resultJson = cmdList->getXchangeOrdersList(net, nodeMode);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 
         auto result = resultStruct.result;

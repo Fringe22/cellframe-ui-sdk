@@ -12,6 +12,7 @@
 #include <QDebug>
 #include <QProcess>
 #include "CellframeNode.h"
+#include "node_globals/NodeGlobals.h"
 
 #include "dap_cert_file.h"
 #include "dap_binary_tree.h"
@@ -573,5 +574,5 @@ QJsonObject DapCertificateOperation::getSimpleCertificateInfo(const QFileInfo &i
 
 QString DapCertificateOperation::requestToNode(const QString& path, const QString& command)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->toolCommand(command.toStdString()));
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->toolCommand(command.toStdString()));
 }

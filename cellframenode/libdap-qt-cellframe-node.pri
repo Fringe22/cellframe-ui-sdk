@@ -1,5 +1,6 @@
 HEADERS += \
         $$PWD/CellframeNode.h  \
+        $$PWD/node_globals/NodeGlobals.h \
         $$PWD/notify/NotificationChannelLocalSocketImpl.h  \
         $$PWD/notify/NotificationChannelTcpSocketImpl.h \
         $$PWD/CellframeNodeQmlWrapper.h
@@ -7,8 +8,9 @@ HEADERS += \
 SOURCES += \
         $$PWD/CellframeNode.cpp          \
         $$PWD/CellframeNodeQmlWrapper.cpp \
+        $$PWD/node_globals/NodeGlobals.cpp \
         $$PWD/notify/NotificationChannelLocalSocketImpl.cpp  \
-        $$PWD/notify/NotificationChannelTcpSocketImpl.cpp \
+        $$PWD/notify/NotificationChannelTcpSocketImpl.cpp
 
 linux: {
     HEADERS += $$PWD/os/linux/CellframeNodeLinuxImpl.h \

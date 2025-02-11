@@ -14,7 +14,7 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     if(!params.contains("fee"))
     {
         QString fee = "50000000000000000";
-        auto docFee = getFee()[getParamsByKey("net", params)];
+        auto docFee = cmdList->getFee(getParamsByKey("net", params));
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 
@@ -28,8 +28,8 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     cmdList->getParamForPairList(params, "walletName", tmpParam);
     if(!tmpParam.isEmpty())
     {
-        auto wallets = getListWallets();
-        if(wallets.contains(tmpParam) && wallets[tmpParam] == WALLET_NON_ACTIVE_KEY)
+        auto wallets = cmdList->getListWallets();
+        if(wallets.contains(tmpParam) && wallets[tmpParam] == Dap::WalletStatus::NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");
             isWalletBlocked = true;

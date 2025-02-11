@@ -21,7 +21,11 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     QStringList params = args.toStringList();
 
     QJsonArray array;
-    QStringList netlist = getListNetworks();
+
+    /// TODO: to refactor
+    /// LOCAL - default
+    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+    QStringList netlist = cmdList->getListNetworks(nodeMode);
     QString tempResult;
 
     bool update = params[0] == "update";

@@ -7,6 +7,7 @@ const QString DapVersionController::URL = "url";
 
 DapVersionController::DapVersionController(const QString &asServicename, QObject *parent, const QString &cliPath)
     : DapAbstractCommand(asServicename, parent, cliPath)
+    , s_netManager(new QNetworkAccessManager(this))
 {
     QString os_name;
 #ifdef Q_OS_WIN
@@ -36,15 +37,19 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     else
         s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
 
-    s_netManager = new QNetworkAccessManager(this);
+    qDebug() << "[Test_build] [DapVersionController] manager init";
+
+    connect(s_netManager, &QNetworkAccessManager::finished, this, &DapVersionController::rcvReplyManager, Qt::QueuedConnection);
     checkUpdate();
 }
 
+DapVersionController::~DapVersionController()
+{
+    disconnect();
+    s_netManager->disconnect();
+    s_netManager->deleteLater();
+}
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapVersionController::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -56,7 +61,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 
     if(isWeb3)
     {
-        QString nodeVersion = getVersion();
+        QString nodeVersion = cmdList->getVersion();
         if(nodeVersion.isEmpty())
             resultObj.insert(ERROR_KEY, "Error. Can't get version of node");
 
@@ -99,7 +104,10 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
         }
         else if(params.first() == "version node")
         {
-            QString nodeVersion = getVersion();
+            //TODO: remove node mode
+            QString mode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+            QString nodeVersion = cmdList->getVersion(mode);
+
             if(nodeVersion.isEmpty())
                 errorMsg = "Error. Can't get version of node";
 
@@ -123,58 +131,43 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapVersionController::replyFromService()
+void DapVersionController::rcvReplyManager(QNetworkReply *reply)
 {
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
+    s_error = "";
+    qDebug() << "[Test_build] [DapVersionController] rcv";
+    if (reply->error() == QNetworkReply::NoError ||
+        reply->error() == QNetworkReply::ContentNotFoundError)
+    {
+        QByteArray content= reply->readAll();
+        QTextCodec *codec = QTextCodec::codecForName("utf8");
+        QString str = codec->toUnicode(content.data());
+        QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
+        QString fileName;
+        rw.indexIn(str);
+        fileName = rw.cap(0);
 
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
+        if(fileName != ""){
+            s_lastVersion = fileName;
+            s_hasUpdate = compareVersion();
+            //            installPack(); FOR DEBUG WIN
+        }
+    }else{
+        qWarning()<<reply->errorString();
+        s_error = reply->errorString();
+    }
 
-    emit serviceResponded(resultObj);
+    reply->deleteLater();
+    if(!s_flagWait)
+        s_flagWait = true;
 }
 
 void DapVersionController::checkUpdate()
 {
     s_flagWait = false;
-    QPointer<QNetworkAccessManager> manager = new QNetworkAccessManager(this);
     QNetworkRequest request((QUrl(s_urlPath)));
+//    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, true);
     qDebug() << "[Test_build] [DapVersionController] tryRequest";
-
-    connect(manager, &QNetworkAccessManager::finished, [this, manager](QNetworkReply *reply) {
-
-        s_error = "";
-        qDebug() << "[Test_build] [DapVersionController] rcv";
-        if (reply->error() == QNetworkReply::NoError ||
-            reply->error() == QNetworkReply::ContentNotFoundError)
-            {
-            QByteArray content= reply->readAll();
-            QTextCodec *codec = QTextCodec::codecForName("utf8");
-            QString str = codec->toUnicode(content.data());
-            QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
-            QString fileName;
-            rw.indexIn(str);
-            fileName = rw.cap(0);
-
-            if(fileName != ""){
-                s_lastVersion = fileName;
-                s_hasUpdate = compareVersion();
-                //            installPack(); FOR DEBUG WIN
-            }
-        }else{
-            qWarning()<<reply->errorString();
-            s_error = reply->errorString();
-        }
-        qDebug() << "[Test_build] [DapVersionController] rcv delete";
-        reply->deleteLater();
-        manager->deleteLater();
-        if(!s_flagWait)
-            s_flagWait = true;
-    });
-
-    QNetworkReply *rep = manager->get(request);
-//    qDebug()<<rep->errorString();
+    s_netManager->get(request);
 }
 
 bool DapVersionController::compareVersion()
@@ -250,7 +243,7 @@ bool DapVersionController::installPack()
     return true;
 }
 
-
+#ifdef Q_OS_WIN
 void DapVersionController::downloadPack()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
@@ -276,21 +269,22 @@ void DapVersionController::downloadPack()
             << QProcess::startDetached("schtasks.exe",
                                        QStringList({"/run", "/TN", pathPack}));
 }
+#endif
 
 void DapVersionController::createInstallScript()
 {
     QString path = SCRIPT_PATH + "installScript.sh";
-    s_installScript = new QFile(path);
+    QFile* installScript = new QFile(path);
 
-    if(s_installScript->exists())
+    if(installScript->exists())
     {
-        s_installScript->remove();
-        s_installScript->deleteLater();
-        s_installScript = new QFile(path);
+        installScript->remove();
+        installScript->deleteLater();
+        installScript = new QFile(path);
     }
-    if(s_installScript->open(QIODevice::ReadWrite | QIODevice::Append))
+    if(installScript->open(QIODevice::ReadWrite | QIODevice::Append))
     {
-        QTextStream out(s_installScript);
+        QTextStream out(installScript);
         out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
         out <<"  I=$( wget -O cellframe-dashboard.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
         out <<" P='cellframe-dashboard.deb'" << endl;
@@ -309,6 +303,7 @@ void DapVersionController::createInstallScript()
         out <<"rm $P"<< endl;
         out <<"cd /opt/cellframe-dashboard/bin/"<<endl;
         out <<"nohup  ./Cellframe-Dashboard"<<endl;
-        s_installScript->close();
+        installScript->close();
     }
+    delete installScript;
 }

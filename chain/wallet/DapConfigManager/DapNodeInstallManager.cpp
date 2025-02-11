@@ -1,9 +1,11 @@
 #include "DapNodeInstallManager.h"
 #include <QPointer>
 
-DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
+DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     : QObject(parent)
+    , m_manager(new QNetworkAccessManager())
 {
+    m_manager->moveToThread(thread());
     QString branch = "master";
 
     QString procArch = QSysInfo::currentCpuArchitecture();
@@ -49,6 +51,9 @@ DapNodeInstallManager::DapNodeInstallManager(bool flag_RK, QObject *parent)
 
 DapNodeInstallManager::~DapNodeInstallManager()
 {
+    disconnect();
+    if(m_requestTimer) delete m_requestTimer;
+    m_manager->deleteLater();
 }
 
 QString DapNodeInstallManager::getUrlForDownload()
@@ -63,57 +68,56 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
-    //todo: this func receive install-pack name and fill m_fileName
-    QPointer<QNetworkAccessManager> manager = new QNetworkAccessManager(this);
-    QNetworkRequest request((QUrl(url)));
-
     qDebug() << "[Test url] Try check url. URL: " << url;
+    m_requestTimer = new QTimer(this);
+    m_requestTimer->setSingleShot(true);
+    connect(m_requestTimer, &QTimer::timeout, this, &DapNodeInstallManager::timeoutSlot);
 
-    QTimer *timer = new QTimer(this);
-    timer->setSingleShot(true);
-    connect(timer, &QTimer::timeout, [this, manager]() {
-        qDebug() << "[Test url] [Timeout] Request timed out.";
+    m_requestTimer->start(TIMEOUT_CHECK_URL);
+
+    connect(m_manager, &QNetworkAccessManager::finished, this, &DapNodeInstallManager::replySlot);
+
+    m_manager->get(QNetworkRequest(QUrl(url)));
+}
+
+void DapNodeInstallManager::timeoutSlot()
+{
+    qDebug() << "[Test url] [Timeout] Request timed out.";
+    emit singnalReadyUpdateToNode(false);
+    m_manager->disconnect();
+}
+void DapNodeInstallManager::replySlot(QNetworkReply *reply)
+{
+    m_requestTimer->stop();
+    qDebug() << "[Test url] [onGetFileName] ";
+    if(!reply)
+    {
         emit singnalReadyUpdateToNode(false);
-        manager->deleteLater();
-    });
+        return;
+    }
+    auto url = reply->url();
+    auto state = reply->error();
+    if (state == QNetworkReply::NoError
+        || state == QNetworkReply::ContentNotFoundError)
+    {
+        qDebug() << "[Test url] Check url, no errors. URL: " << url;
+        QByteArray content = reply->readAll();
+        QTextCodec *codec = QTextCodec::codecForName("utf8");
+        QString str = codec->toUnicode(content.data());
+        QRegExp rw("[\\w+\\s+-\\.]+" + m_suffix);
 
-    timer->start(TIMEOUT_CHECK_URL);
+        rw.indexIn(str);
+        m_fileName = rw.cap(0);
 
-    connect(manager, &QNetworkAccessManager::finished, [this, timer, manager](QNetworkReply *reply) {
-        timer->stop();
-        qDebug() << "[DapNodeInstallManager] [onGetFileName] ";
-        if(!reply)
-        {
-            emit singnalReadyUpdateToNode(false);
-            return;
-        }
-        auto url = reply->url();
-        auto state = reply->error();
-        if (state == QNetworkReply::NoError
-            || state == QNetworkReply::ContentNotFoundError)
-        {
-            qDebug() << "[Test url] Check url, no errors. URL: " << url;
-            QByteArray content = reply->readAll();
-            QTextCodec *codec = QTextCodec::codecForName("utf8");
-            QString str = codec->toUnicode(content.data());
-            QRegExp rw("[\\w+\\s+-\\.]+" + m_suffix);
+        emit singnalReadyUpdateToNode(true);
+    }
+    else
+    {
+        qDebug() << "[Test url] Check url, Have a error. URL: " << url;
+        qWarning()<<reply->errorString();
+        m_fileName = "";
 
-            rw.indexIn(str);
-            m_fileName = rw.cap(0);
-
-            emit singnalReadyUpdateToNode(true);
-        }
-        else
-        {
-            qDebug() << "[Test url] Check url, Have a error. URL: " << url;
-            qWarning()<<reply->errorString();
-            m_fileName = "";
-
-            emit singnalReadyUpdateToNode(false);
-        }
-        reply->deleteLater();
-        manager->deleteLater();
-    });
-
-    manager->get(request);
+        emit singnalReadyUpdateToNode(false);
+    }
+    reply->deleteLater();
 }

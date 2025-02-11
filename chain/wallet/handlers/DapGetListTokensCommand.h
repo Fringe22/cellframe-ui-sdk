@@ -13,6 +13,7 @@
 #include <QJsonDocument>
 
 #include "DapAbstractCommand.h"
+#include "node_globals/NodeGlobals.h"
 
 class DapGetListTokensCommand : public DapAbstractCommand
 {

@@ -6,7 +6,7 @@
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapMempoolListCommand::DapMempoolListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapGetAllWalletHistoryCommandBase(asServicename, parent, asCliPath)
+    : DapGetWalletHistoryCommandBase(asServicename, parent, asCliPath)
 {
 }
 
@@ -28,7 +28,7 @@ QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
     auto chain = params[2].toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(getFee()[net]);
+    auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
 
     QString mempoolResult = getMempool(net, "", addr, chain, netInfo, hashSet, txHistory);
 

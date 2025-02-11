@@ -5,45 +5,26 @@ DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
     QStringList params = args.toStringList();
-    QString netParam = params.first();
+    QString network = params.first();
     bool isWeb3 = params.contains(WEB3_KEY);
     QString errorMsg = "";
 
-    QStringList netList;
-
-    if(!netParam.isEmpty())
-    {
-        if(netParam == "all")
-        {
-            netList = getListNetworks();
-        }
-        else
-            netList.append(netParam);
-    }
-    else
-    {
-        errorMsg = "Error. No have argument Network";
-    }
-
+    QString modeNode = DapCommandList::getNodeMode(args.toStringList());
     QJsonObject feeNetworks;
 
-    for(const QString &net : qAsConst(netList))
+    if(!network.isEmpty())
     {
-        auto result = getFee()[net];
+        auto result = cmdList->getFee(network, modeNode);
 
         QJsonObject objRes;
         QJsonObject objNet;
 
-        if(isWeb3) objRes.insert("network", net);
+        if(isWeb3) objRes.insert("network", network);
 
         objNet.insert("fee_coins", result.netCoins);
         objNet.insert("fee_datoshi", result.netDatoshi);
@@ -58,27 +39,32 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
             || !result.validatorFeeList.contains("average") || !result.validatorFeeList.contains("median"))
         {
             errorMsg = "Error";
-            continue;
         }
-        const auto& valList = result.validatorFeeList;
-        objValidator.insert("min_fee_coins", valList["min"].coin);
-        objValidator.insert("min_fee_datoshi", valList["min"].datoshi);
-        objValidator.insert("max_fee_coins", valList["max"].coin);
-        objValidator.insert("max_fee_datoshi", valList["max"].datoshi);
+        else
+        {
+            const auto& valList = result.validatorFeeList;
+            objValidator.insert("min_fee_coins", valList["min"].coin);
+            objValidator.insert("min_fee_datoshi", valList["min"].datoshi);
+            objValidator.insert("max_fee_coins", valList["max"].coin);
+            objValidator.insert("max_fee_datoshi", valList["max"].datoshi);
 
-        QString average_fee_coins = valList["average"].coin;
-        objValidator.insert("average_fee_coins", average_fee_coins == "0.0" ? "0.05" : average_fee_coins);
-        objValidator.insert("average_fee_datoshi", average_fee_coins == "0.0" ? "50000000000000000" : valList["average"].datoshi);
+            QString average_fee_coins = valList["average"].coin;
+            objValidator.insert("average_fee_coins", average_fee_coins == "0.0" ? "0.05" : average_fee_coins);
+            objValidator.insert("average_fee_datoshi", average_fee_coins == "0.0" ? "50000000000000000" : valList["average"].datoshi);
 
-        QString median_fee_coins = valList["median"].coin;
-        objValidator.insert("median_fee_coins", median_fee_coins == "0.0" ? "0.05" : median_fee_coins);
-        objValidator.insert("median_fee_datoshi", median_fee_coins == "0.0" ? "50000000000000000" : valList["median"].datoshi);
+            QString median_fee_coins = valList["median"].coin;
+            objValidator.insert("median_fee_coins", median_fee_coins == "0.0" ? "0.05" : median_fee_coins);
+            objValidator.insert("median_fee_datoshi", median_fee_coins == "0.0" ? "50000000000000000" : valList["median"].datoshi);
 
-        objValidator.insert("fee_ticker", result.valTicker);
-        objRes.insert("validator_fee", objValidator);
+            objValidator.insert("fee_ticker", result.valTicker);
+            objRes.insert("validator_fee", objValidator);
 
-        feeNetworks.insert(net, objRes);
-
+            feeNetworks.insert(network, objRes);
+        }
+    }
+    else
+    {
+        errorMsg = "Error. No have argument Network";
     }
 
     QJsonObject resultObject;

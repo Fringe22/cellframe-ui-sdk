@@ -16,12 +16,17 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QJsonArray arrHistory;
-    QStringList params = args.toStringList();
+    auto paramsMap = args.toMap();
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QString network = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
+    QString token1 = paramsMap[Dap::KeysParam::TOKEN_1].toString();
+    QString token2 = paramsMap[Dap::KeysParam::TOKEN_2].toString();
 
     auto updateHistoryList = [&arrHistory, this](const QStringList& list, bool isContrary = false)
     {
                                                                 ///   network    token1    token2     nodeMode
-        auto resultJson = cmdList->getXchangeHistory(QStringList() << list[0] << list[1] << list[2]);
+        auto resultJson = cmdList->getXchangeHistory(QStringList() << list[0] << list[1] << list[2] << list[3]);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;
@@ -93,14 +98,15 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     };
 
     // get rate history
-    updateHistoryList(QStringList() << params[0] << params[1] << params[2]);
-    updateHistoryList(QStringList() << params[0] << params[2] << params[1], true);
-    
+    updateHistoryList(QStringList() << network << token1 << token2 << nodeMode);
+    updateHistoryList(QStringList() << network << token2 << token1 << nodeMode, true);
+    QString result = cmdList->getXchangeHistory(QStringList() << network << token1 << token2 << nodeMode).toString();
+
     QJsonObject resultObject;
     resultObject.insert("history", arrHistory);
-    resultObject.insert("token1", params[1]);
-    resultObject.insert("token2", params[2]);
-    resultObject.insert("network", params[0]);
+    resultObject.insert("token1", token1);
+    resultObject.insert("token2", token2);
+    resultObject.insert("network", network);
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();

@@ -37,7 +37,7 @@ class DapTransactionQueueController: public QObject
 public:
     using InfoCallback = std::function<QString(const QStringList&)>;
     using TestExpensesCallback = std::function<bool()>;
-    using FeeInfoCallback = std::function<const QMap<QString, NetworkSpace::FeeInfoStruct>()>;
+    using FeeInfoCallback = std::function<const NetworkSpace::FeeInfoStruct(const QStringList &list)>;
 
                         //   network       walletName     command and etc.
     using QueueStack = QMap<QString, QMap<QString, QVector<DataTransaction>>>;

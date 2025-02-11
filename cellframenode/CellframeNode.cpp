@@ -20,17 +20,17 @@ namespace cellframe_node {
 std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_address)
 {
     #if (defined (LINUX) || defined (__linux__))
-        std::cout << "Requested Linux Node interface to "<<node_address<<std::endl;
+//        std::cout << "Requested Linux Node interface to "<<node_address<<std::endl;
         return std::shared_ptr<ICellframeNode> (new CellframeNodeLinuxImpl(node_address));
     #endif
 
     #if (defined (_WIN32))
-        std::cout << "Requested Windows Node interface to "<<node_address<<std::endl;
+//        std::cout << "Requested Windows Node interface to "<<node_address<<std::endl;
         return std::shared_ptr<ICellframeNode> (new CellframeNodeWindowsImpl(node_address));
     #endif
 
     #if (defined (Q_OS_MACOS))
-        std::cout << "Requested Windows Node interface to "<<node_address<<std::endl;
+//        std::cout << "Requested MacOS Node interface to "<<node_address<<std::endl;
         return std::shared_ptr<ICellframeNode> (new CellframeNodeMacosImpl(node_address));
     #endif
 }

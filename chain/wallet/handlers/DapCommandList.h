@@ -16,8 +16,8 @@
 #include <QIODevice>
 #include <QLocalSocket>
 #include <QTcpSocket>
-
-#include "DapNodePathManager.h"
+#include "CommandKeys.h"
+#include <filesystem>
 
 namespace DapWalletSpace
 {
@@ -146,26 +146,28 @@ class DapCommandList:public QObject
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QVariant getListNetworks();
+    QVariant getListNetworksRequest(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QStringList getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant addWallet(const QVariant &args);
-    QVariant createPassForWallet(const QVariant &args);
-    QVariant getFeeComand(const QString &net);
-    NetworkSpace::FeeInfoStruct getFee(const QString &net);
+    QVariant createPassForWallet(const QString &walletName, const QString &pass);
+    QVariant getFeeComand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    NetworkSpace::FeeInfoStruct getFee(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getListOrders(const QVariant &args, QString &error);
     QVariant getListTokensCommand(const QString &net);
     QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
     QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
     QVariant getRequestListWallets();
-    QVariant getNetworkStateCommand(const QString &net);
+    QMap<QString,QString> getListWallets();
+    QVariant getNetworkStateCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getNetworkIdCommand(const QString &net);
-    NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error);
-    QVariant getWalletInfoCommand(const QString &net, const QString &wallet, QString &error);
-    DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &wallet, QString *error = nullptr);
-    QVariant getTXHistory(const QString &net, const QString &walletName, const QString &walletAddr);
+    NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QVariant getWalletInfoCommand(const QString &net, const QString &walletIdent, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &walletIdent, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QVariant getTXHistory(const QString &net, const QString &walletAddr, const QString &nodeMode);
     QVariant createTransaction(const QVariant &args);
     QVariant createJsonTransaction(const QVariant &args);
-    QVariant getXchangeOrdersList(const QString &net);
-    QVariant getXchangeTokenPairsList(const QString &net);
+    QVariant getXchangeOrdersList(const QString &net, const QString &nodeMode);
+    QVariant getXchangeTokenPairsList(const QString &net, const QString &nodeMode);
     QVariant getXchangeAverageCommand(const QVariant &args);
     QPair<qint64, QString> getXchangeAverage(const QVariant &args);
     QVariant getXchangeHistory(const QVariant &args);
@@ -177,7 +179,7 @@ public:
     QVariant runCmd(const QVariant &args);
     QVariant tokenDecl(const QVariant &args);
     QVariant tokenEmission(const QVariant &args);
-    QString getVersion();
+    QString getVersion(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant nodeDumpCommand(const QString &net);
     QVariant nodeListCommand(const QString &net);
     QVariant walletActivateOrDeactivate(const QVariant &args);
@@ -188,7 +190,7 @@ public:
     QVariant historyInfoByHash(const QVariant &args);
     QVariant xchangeOrderPurchase(const QVariant &args);
     QVariant xchangeOrderRemove(const QVariant &args);
-    QVariant getListMempool(const QString &net, const QString &addr, const QString &chain);
+    QVariant getListMempool(const QString &net, const QString &addr, const QString &chain, const QString &nodeMode);
     QVariant getMempoolHashInfo(const QVariant &args);
     QVariant getWalletAddress(const QString &net, const QString &wallet);
     QVariant createVPNOrder(const QVariant &args);
@@ -206,18 +208,21 @@ public:
     QVariant votingList(const QVariant &args);
     QVariant votingDump(const QVariant &args);
 
+    const std::string getWalletPath(const QString &nodeMode);
+
     Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 
     QString getError(const QJsonValue &json);
 
-    void restartNode();
-
-    bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
+    void restartNode();   
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
+
+    static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
+    static QString getNodeMode(const QStringList &list);
 private:
-    QVariant requestToNodeJSON(QString cmd);
-    QVariant requestToNodeCLI(QString cmd);
-    QVariant requestToNode(QString, Dap::RequestType type = Dap::RequestType::CLI);
+    QVariant requestToNodeJSON(QString cmd, const QString &nodeMode);
+    QVariant requestToNodeCLI(QString cmd, const QString &nodeMode);
+    QVariant requestToNode(const QString &, Dap::RequestType type, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
 };
 
 #endif // DAPCOMMANDLIST_H

@@ -21,7 +21,7 @@ DapSrvStakeInvalidateStack::DapSrvStakeInvalidateStack(const QString &asServicen
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "from";};
     callbacks.testExpenses          = []() -> bool { return true;};
-    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
+    callbacks.feeInfo               = [&](const QStringList &list) -> const NetworkSpace::FeeInfoStruct { return cmdList->getFee(list[0]);};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 

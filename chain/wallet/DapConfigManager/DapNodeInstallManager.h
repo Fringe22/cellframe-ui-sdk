@@ -3,21 +3,18 @@
 
 #include <QObject>
 #include <QDebug>
-#include <QTextCodec>
-#include <QFile>
 #include <QRegularExpression>
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QTimer>
-#include <QFileInfo>
-#include <QSysInfo>
+#include <QTextCodec>
 
 class DapNodeInstallManager: public QObject
 {
     Q_OBJECT
 public:
-    explicit DapNodeInstallManager(bool flag_RK, QObject *parent = nullptr);
+    explicit DapNodeInstallManager(QObject *parent = nullptr);
     ~DapNodeInstallManager();
 
     void checkUpdateNode(const QString &link);
@@ -26,7 +23,12 @@ public:
 
 signals:
     void singnalReadyUpdateToNode(bool ready);
+private slots:
+    void timeoutSlot();
+    void replySlot(QNetworkReply *reply);
 private:
+    QTimer *m_requestTimer = nullptr;
+    QNetworkAccessManager *m_manager = nullptr;
     QUrl m_url;
     QString m_baseUrl;
     QString m_labelUrlFile;

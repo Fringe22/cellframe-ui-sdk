@@ -1,9 +1,9 @@
 #ifndef DAPMEMPOOLLISTCOMMAND_H
 #define DAPMEMPOOLLISTCOMMAND_H
 
-#include "DapGetAllWalletHistoryCommandBase.h"
+#include "DapGetWalletHistoryCommandBase.h"
 
-class DapMempoolListCommand : public DapGetAllWalletHistoryCommandBase
+class DapMempoolListCommand : public DapGetWalletHistoryCommandBase
 {
 public:
     /// Overloaded constructor.

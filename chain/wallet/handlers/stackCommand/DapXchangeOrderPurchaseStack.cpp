@@ -20,7 +20,7 @@ DapXchangeOrderPurchaseStack::DapXchangeOrderPurchaseStack(const QString &asServ
     callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[2];};
     callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
     callbacks.testExpenses          = []() -> bool { return false;};
-    callbacks.feeInfo               = [&]() -> const QMap<QString, NetworkSpace::FeeInfoStruct> { return getFee();};
+    callbacks.feeInfo               = [&](const QStringList &list) -> const NetworkSpace::FeeInfoStruct { return cmdList->getFee(list[1]);};
     controller->addCommandWithoutInfoWallet(this->getName());
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }

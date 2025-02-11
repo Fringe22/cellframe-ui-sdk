@@ -5,27 +5,27 @@ DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    // params[0] = walletName
-    // params[1] = timeFrom default empty
-    // params[2] = timeTo default empty
+    auto paramsMap = args.toMap();
 
-    auto params = args.toStringList();
-    QStringList netList = getListNetworks();
-    
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QVariantMap walletAddresses = paramsMap[Dap::KeysParam::WALLET_ADDRESSES].toMap();
+    QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
+    // auto params = args.toStringList();
+    QStringList netList = walletAddresses.keys();
+
     QJsonArray resultArray;
     for(const auto& net: netList)
     {
-        QString walletAddress = cmdList->getWalletAddress(net, params[0]).toString();
+        QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS, walletAddresses[net].toString()}
+                                ,{Dap::KeysParam::NETWORK_NAME, net}
+                               ,{Dap::CommandParamKeys::NODE_MODE_KEY, nodeMode}};
 
-        auto resultJson = cmdList->getXchangeList(QStringList() << "GetOrdersPrivate" << net << walletAddress);
+        auto resultJson = cmdList->getXchangeList(request);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTxList get list");
 
         auto result = resultStruct.result;
@@ -69,23 +69,10 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     }
 
     QJsonObject resultObject;
-    resultObject.insert("walletName", params[0]);
+    resultObject.insert("walletName", walletName);
     resultObject.insert("orderList", std::move(resultArray));
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();
 }
 
-void DapGetXchangeTxList::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
-    QJsonDocument resultDoc(resultObj);
-
-    emit serviceResponded(resultDoc.toJson());
-}

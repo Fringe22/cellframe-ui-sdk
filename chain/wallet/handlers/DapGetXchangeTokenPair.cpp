@@ -6,22 +6,21 @@ DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QOb
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    auto paramsMap = args.toMap();
+
+    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    QStringList netList = paramsMap[Dap::KeysParam::NETWORK_LIST].toStringList();
+
     QJsonArray arrPairs;
-    // get list of networks
 
-    QStringList netlist = getListNetworks();
-
-    for (const QString &net : netlist)
+    for (const QString &net : netList)
     {
-        auto resultJson = cmdList->getXchangeTokenPairsList(net);
+        auto resultJson = cmdList->getXchangeTokenPairsList(net, nodeMode);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;
@@ -66,9 +65,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
             QString token_1 = item.value("ticker_1").toString();
             QString token_2 = item.value("ticker_2").toString();
-            pair.insert("token1", token_1);
-            pair.insert("token2", token_2);
-            pair.insert("network",  net);
+            pair.insert(Dap::KeysParam::TOKEN_1, token_1);
+            pair.insert(Dap::KeysParam::TOKEN_2, token_2);
+            pair.insert(Dap::KeysParam::NETWORK_NAME,  net);
             arrPairs.append(pair);
         }
     }

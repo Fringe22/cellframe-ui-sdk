@@ -28,10 +28,13 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
 
     // get list networks
-    QStringList netlist = getListNetworks();
+    /// TODO: to refactor
+    /// LOCAL - default 
+    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+    QStringList netlist = cmdList->getListNetworks(nodeMode);
 
     // get list wallets
-    auto res = getListWallets();
+    auto res = cmdList->getListWallets();
 
     for (const auto& key: res.keys())
     {
@@ -42,8 +45,8 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
 
         if(BACKUP == status) continue;
 
-        walletObj.insert("name", walletName);
-        walletObj.insert("status", status);
+        walletObj.insert(Dap::JsonKeys::NAME, walletName);
+        walletObj.insert(Dap::JsonKeys::STATUS, status);
 
         if(status == "Active" || status.isEmpty())
         {
@@ -60,27 +63,27 @@ QVariant DapGetWalletsInfoCommand::respondToClient(const QVariant &args)
                 {
                     QJsonObject tokenObj;
 
-                    tokenObj.insert("name", token.token );
+                    tokenObj.insert(Dap::JsonKeys::NAME, token.token );
                     tokenObj.insert("coins", token.coins);
 
-                    tokenObj.insert("datoshi", token.datoshi);
-                    tokenObj.insert("availableCoins", "");
-                    tokenObj.insert("availableDatoshi", "");
+                    tokenObj.insert(Dap::JsonKeys::DATOSHI, token.datoshi);
+                    tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, "");
+                    tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
                     QString availableDatoshi, availableCoins;
 
                     if(getAvailableBalance(walletName, token.datoshi, net,
                                             token.token, availableDatoshi, availableCoins))
                     {
-                        tokenObj.insert("availableCoins", availableCoins);
-                        tokenObj.insert("availableDatoshi", availableDatoshi);
+                        tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, availableCoins);
+                        tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, availableDatoshi);
                     }
 
                     tokenArray.append(tokenObj);
                 }
                 QJsonObject networkObj;
-                networkObj.insert("tokens", tokenArray);
-                networkObj.insert("address", result.address);
-                networkObj.insert("name", net);
+                networkObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
+                networkObj.insert(Dap::JsonKeys::ADDRESS, result.address);
+                networkObj.insert(Dap::JsonKeys::NAME, net);
 
                 networkArray.append(networkObj);
             }
@@ -114,7 +117,7 @@ void DapGetWalletsInfoCommand::queueDataUpdate(const QVariant &data)
 bool DapGetWalletsInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
                                                    QString& availableDatoshi, QString& availableCoins)
 {
-    auto feeInfo = getFee()[networkName];
+    auto feeInfo = cmdList->getFee(networkName);
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
 
     bool isHasDatoshi = false;
