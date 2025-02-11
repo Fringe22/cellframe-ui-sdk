@@ -9,6 +9,7 @@ DapXchangeOrderPurchaseStack::DapXchangeOrderPurchaseStack(const QString &asServ
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapXchangeOrderPurchase::respondToClient(args); });
     m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[2]; });
     m_commandManager->setNetworkNameCalback([&](const QStringList &list) -> QString { return list[1];});
+    m_commandManager->setWeb3UpdateCalback([&](QJsonObject& result, const QVariant& args){ addWeb3Result(result, args); });
 
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     DapTransactionQueueController::ParamsFromCommand callbacks;
@@ -26,6 +27,17 @@ DapXchangeOrderPurchaseStack::DapXchangeOrderPurchaseStack(const QString &asServ
 
 QVariant DapXchangeOrderPurchaseStack::respondToClient(const QVariant &args)
 {
+    QStringList params = args.toStringList();
+    if(!params.contains("self") && params.contains(WEB3_KEY))
+    {
+        QString fee = "50000000000000000";
+        auto docFee = getFee()[params[1]];
+        if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
+            fee = docFee.validatorFeeList["median"].datoshi;
+
+        params.insert(4, fee);
+        return m_commandManager->respondToClient(params);
+    }
     return m_commandManager->respondToClient(args);
 }
 
