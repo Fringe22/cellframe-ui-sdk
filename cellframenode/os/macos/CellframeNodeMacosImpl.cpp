@@ -11,7 +11,7 @@ CellframeNodeMacosImpl::CellframeNodeMacosImpl(std::string address)
                     fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-cli"),
                     fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config"),
                     fs::path("/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-tool"),
-                    fs::path("/Applications/CellframeNode.app/Contents/Resources/etc/")
+                    fs::path("/Library/Application\ Support/CellframeNode/etc/")
                 );
         setWalletsPath("/Library/Application\ Support/CellframeNode/var/lib/wallet");
     }

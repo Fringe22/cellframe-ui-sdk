@@ -84,5 +84,6 @@ const QString JsonKeys::STATUS              = "status";
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";
 const QString WalletStatus::INVALID_KEY     = "Invalid";
+const QString WalletStatus::NON_PROTECT_KEY = "";
 
 }
