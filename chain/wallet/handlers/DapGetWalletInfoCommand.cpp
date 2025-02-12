@@ -141,21 +141,25 @@ bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletName, con
 
     for(const auto& item: m_queueData)
     {
-        if(item.walletName == walletName && item.networkName == networkName && ticker == feeInfo.valTicker)
+        if(walletName != item.walletName || item.networkName != networkName)
+        {
+            continue;
+        }
+        if(ticker == feeInfo.valTicker)
         {
             Dap::Coin value = dap_uint256_scan_uninteger(item.fee.toStdString().data());
             res = res - value;
             isHasDatoshi = true;
         }
-        if(item.walletName == walletName && item.networkName == networkName && ticker == feeInfo.netTicker)
+        if(ticker == feeInfo.netTicker)
         {
             Dap::Coin value = feeInfo.netCoins;
             res = res - value;
             isHasDatoshi = true;
         }
-        if(walletName == item.walletName && networkName == item.networkName && ticker == item.ticker)
+        if(ticker == item.ticker)
         {
-            Dap::Coin value = dap_uint256_scan_uninteger(item.value.toStdString().data());
+            Dap::Coin value = item.value;
             res = res - value;
             isHasDatoshi = true;
         }
