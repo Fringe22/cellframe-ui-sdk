@@ -50,7 +50,7 @@ public:
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
 
 signals:
-    void queuedUpdated(const QVariant& doc);
+    void queuedUpdated();
 
 public slots:
 

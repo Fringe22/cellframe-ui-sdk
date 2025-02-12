@@ -381,12 +381,13 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &netwo
                 {
                     m_queue.remove(networkName);
                 }
-                saveToFile();
             }
             else
             {
                 createTransaction(networkName, walletName);
             }
+            saveToFile();
+
 //            if(m_queue.isEmpty())
 //            {
 //                m_requestTimer->stop();
@@ -559,31 +560,31 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         return;
     }
 
-    if(!resultObject.contains("walletName"))
+    if(!resultObject.contains(Dap::JsonKeys::WALLET_NAME))
     {
         qWarning() << "[Queue] [DapTransactionQueueController] Error there is no -- walletName -- block in the data.";
         return;
     }
 
-    if(!resultObject.contains("tokens"))
+    if(!resultObject.contains(Dap::JsonKeys::TOKENS))
     {
         qWarning() << "[Queue] [DapTransactionQueueController] Error there is no -- tokens -- block in the data.";
         return;
     }
 
-    if(!resultObject.contains("networkName"))
+    if(!resultObject.contains(Dap::JsonKeys::NETWORK_NAME))
     {
         qWarning() << "[Queue] [DapTransactionQueueController] Error there is no -- networkName -- block in the data.";
         return;
     }
 
-    QString networkName = resultObject["networkName"].toString();
+    QString networkName = resultObject[Dap::JsonKeys::NETWORK_NAME].toString();
     if(!m_queue.contains(networkName))
     {
         qDebug() << "[Queue] [DapTransactionQueueController] There is no queue for the network: " << networkName;
         return;
     }
-    QString walletName = resultObject["walletName"].toString();
+    QString walletName = resultObject[Dap::JsonKeys::WALLET_NAME].toString();
     if(!m_queue.contains(networkName))
     {
         return;
