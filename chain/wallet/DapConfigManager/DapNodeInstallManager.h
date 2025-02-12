@@ -4,11 +4,9 @@
 #include <QObject>
 #include <QDebug>
 #include <QRegularExpression>
-#include <QNetworkAccessManager>
-#include <QNetworkRequest>
-#include <QNetworkReply>
 #include <QTimer>
 #include <QTextCodec>
+#include <QtConcurrent/QtConcurrent>
 
 class DapNodeInstallManager: public QObject
 {
@@ -25,13 +23,17 @@ signals:
     void singnalReadyUpdateToNode(bool ready);
 private slots:
     void timeoutSlot();
-    void replySlot(QNetworkReply *reply);
+    void replySlot(QString location);
 private:
+    const QString PUB_URL = "https://pub.cellframe.net";
+    const QString PRODUCT = "/cellframe-node";
+
     QTimer *m_requestTimer = nullptr;
-    QNetworkAccessManager *m_manager = nullptr;
     QUrl m_url;
     QString m_baseUrl;
     QString m_labelUrlFile;
+    QString m_os;
+    QString m_build;
 
     //#ifdef __x86_64__
     //    QString m_latest{"latest-amd64"};

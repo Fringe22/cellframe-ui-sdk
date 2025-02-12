@@ -1,5 +1,8 @@
 #include "DapVersionController.h"
 
+#include "httplib.h"
+using namespace httplib;
+
 const QString DapVersionController::LAST_VERSION = "lastVersion";
 const QString DapVersionController::HAS_UPDATE = "hasUpdate";
 const QString DapVersionController::MESSAGE = "message";
@@ -7,7 +10,6 @@ const QString DapVersionController::URL = "url";
 
 DapVersionController::DapVersionController(const QString &asServicename, QObject *parent, const QString &cliPath)
     : DapAbstractCommand(asServicename, parent, cliPath)
-    , s_netManager(new QNetworkAccessManager(this))
 {
     QString os_name;
 #ifdef Q_OS_WIN
@@ -33,21 +35,18 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     s_suffix =  QString(".apk");
 #endif
     if(DAP_BRAND_LO == "cellframe-wallet")
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest/").arg(os_name).arg(DAP_BRAND_LO);
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest").arg(os_name).arg(DAP_BRAND_LO);
     else
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name).arg(DAP_BRAND_LO);
 
-    qDebug() << "[Test_build] [DapVersionController] manager init";
+//    qDebug() << "[Test_build] [DapVersionController] manager init";
 
-    connect(s_netManager, &QNetworkAccessManager::finished, this, &DapVersionController::rcvReplyManager, Qt::QueuedConnection);
     checkUpdate();
 }
 
 DapVersionController::~DapVersionController()
 {
-    disconnect();
-    s_netManager->disconnect();
-    s_netManager->deleteLater();
+
 }
 
 QVariant DapVersionController::respondToClient(const QVariant &args)
@@ -75,21 +74,9 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     {
         if(params.first() == "version")
         {
-            checkUpdate();
-            quint64 savedTime = QDateTime::currentSecsSinceEpoch();
+            QString error = checkUpdate();
 
-            while(!s_flagWait){
-
-                if(QDateTime::currentSecsSinceEpoch() - savedTime >= 10)
-                {
-                    qWarning()<<"Excessive waiting time for a response from the site";
-                    s_error = "Excessive waiting time for a response from the site";
-                    s_flagWait = true;
-                }
-
-                QCoreApplication::processEvents(QEventLoop::AllEvents);
-            }
-            if(s_error == "")
+            if(error == "")
             {
                 data.insert(LAST_VERSION,QJsonValue(s_numberVersion));
                 data.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
@@ -98,7 +85,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
             }
             else
             {
-                errorMsg = "Error. " + s_error;
+                errorMsg = "Error. " + error;
                 data.insert(MESSAGE,QJsonValue(errorMsg));
             }
         }
@@ -131,43 +118,49 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapVersionController::rcvReplyManager(QNetworkReply *reply)
+QString DapVersionController::checkUpdate()
 {
-    s_error = "";
-    qDebug() << "[Test_build] [DapVersionController] rcv";
-    if (reply->error() == QNetworkReply::NoError ||
-        reply->error() == QNetworkReply::ContentNotFoundError)
-    {
-        QByteArray content= reply->readAll();
-        QTextCodec *codec = QTextCodec::codecForName("utf8");
-        QString str = codec->toUnicode(content.data());
-        QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
-        QString fileName;
-        rw.indexIn(str);
-        fileName = rw.cap(0);
+    httplib::Client cli("https://pub.cellframe.net");
 
-        if(fileName != ""){
-            s_lastVersion = fileName;
-            s_hasUpdate = compareVersion();
-            //            installPack(); FOR DEBUG WIN
+    if (auto res = cli.Get("/linux/cellframe-dashboard/master/latest-amd64"))
+    {
+//        std::cout << res->body << std::endl; //for debug
+        if (res->status == httplib::StatusCode::OK_200 ||
+            res->status == httplib::StatusCode::MovedPermanently_301)
+        {
+            if(res->has_header("Location"))
+            {
+                QString location = QString::fromStdString(res->get_header_value("Location"));
+                QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
+                QString fileName;
+                rw.indexIn(location);
+                fileName = rw.cap(0);
+
+                if(fileName != ""){
+                    s_lastVersion = fileName;
+                    s_hasUpdate = compareVersion();
+                    //            installPack(); FOR DEBUG WIN
+                    return "";
+                }
+            }
+            else
+            {
+                return "Header does't contains 'Location'";
+            }
         }
-    }else{
-        qWarning()<<reply->errorString();
-        s_error = reply->errorString();
+        else
+        {
+            return QString("Bad status code: " + QString::number(res->status));
+        }
+    }
+    else
+    {
+        auto err = res.error();
+        std::cout << "HTTP error: " << httplib::to_string(err) << std::endl;
+        return QString::fromStdString(httplib::to_string(err));
     }
 
-    reply->deleteLater();
-    if(!s_flagWait)
-        s_flagWait = true;
-}
-
-void DapVersionController::checkUpdate()
-{
-    s_flagWait = false;
-    QNetworkRequest request((QUrl(s_urlPath)));
-//    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, true);
-    qDebug() << "[Test_build] [DapVersionController] tryRequest";
-    s_netManager->get(request);
+    return "";
 }
 
 bool DapVersionController::compareVersion()
@@ -219,24 +212,24 @@ bool DapVersionController::installPack()
     system("chmod 777 /opt/installScript.sh");
     system("/opt/installScript.sh &");
 #elif defined Q_OS_WIN
-    QString name = s_lastVersion.toString();
-    QString path = DOWNLOAD_PATH;
-    path += name;
-    s_downloadFilePath = path;
+//    QString name = s_lastVersion.toString();
+//    QString path = DOWNLOAD_PATH;
+//    path += name;
+//    s_downloadFilePath = path;
 
-    QNetworkRequest request;
-    request.setUrl(QUrl(s_urlPath + "../" + name));
+//    QNetworkRequest request;
+//    request.setUrl(QUrl(s_urlPath + "../" + name));
 
-    s_downloadfile = new QFile(s_downloadFilePath);
-    if(s_downloadfile->exists())
-    {
-        s_downloadfile->remove();
-        s_downloadfile->deleteLater();
-        s_downloadfile = new QFile(s_downloadFilePath);
-    }
-    s_downloadfile->open(QIODevice::ReadWrite | QIODevice::Append);
-    QNetworkReply *reply = s_netManager->get(request);
-    connect(reply, &QNetworkReply::finished,this, &DapVersionController::downloadPack);
+//    s_downloadfile = new QFile(s_downloadFilePath);
+//    if(s_downloadfile->exists())
+//    {
+//        s_downloadfile->remove();
+//        s_downloadfile->deleteLater();
+//        s_downloadfile = new QFile(s_downloadFilePath);
+//    }
+//    s_downloadfile->open(QIODevice::ReadWrite | QIODevice::Append);
+//    QNetworkReply *reply = s_netManager->get(request);
+//    connect(reply, &QNetworkReply::finished,this, &DapVersionController::downloadPack);
 
 #endif
 
@@ -246,28 +239,28 @@ bool DapVersionController::installPack()
 #ifdef Q_OS_WIN
 void DapVersionController::downloadPack()
 {
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
-    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
-    QString path = DOWNLOAD_PATH;
-    QString pathPack = path + s_lastVersion.toString();
+//    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
+//    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
+//    QString path = DOWNLOAD_PATH;
+//    QString pathPack = path + s_lastVersion.toString();
 
-    if (reply->error() == QNetworkReply::NoError ||
-        reply->error() == QNetworkReply::ContentNotFoundError)
-    {
-        s_downloadfile->write(reply->readAll());
-        s_downloadfile->close();
-    }
-    else
-        qWarning()<<"Download error";
+//    if (reply->error() == QNetworkReply::NoError ||
+//        reply->error() == QNetworkReply::ContentNotFoundError)
+//    {
+//        s_downloadfile->write(reply->readAll());
+//        s_downloadfile->close();
+//    }
+//    else
+//        qWarning()<<"Download error";
 
-    qInfo()<<"Reply finished. Status code: " << statusCode.toInt();
+//    qInfo()<<"Reply finished. Status code: " << statusCode.toInt();
 
-    reply->deleteLater();
-    s_downloadfile->deleteLater();
+//    reply->deleteLater();
+//    s_downloadfile->deleteLater();
 
-    qInfo() << "Udpating dashboard: "
-            << QProcess::startDetached("schtasks.exe",
-                                       QStringList({"/run", "/TN", pathPack}));
+//    qInfo() << "Udpating dashboard: "
+//            << QProcess::startDetached("schtasks.exe",
+//                                       QStringList({"/run", "/TN", pathPack}));
 }
 #endif
 

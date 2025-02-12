@@ -1,11 +1,10 @@
 #include "DapNodeInstallManager.h"
 #include <QPointer>
+#include "httplib.h"
 
 DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     : QObject(parent)
-    , m_manager(new QNetworkAccessManager())
 {
-    m_manager->moveToThread(thread());
     QString branch = "master";
 
     QString procArch = QSysInfo::currentCpuArchitecture();
@@ -16,44 +15,46 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
-    m_url = QUrl(QString("https://pub.cellframe.net/linux/cellframe-node/%1/%2").arg(branch).arg(latest));
+    m_os = "/linux";
     m_suffix =  QString(".deb");
     m_labelUrlFile = "-amd64";
-    m_baseUrl = QString("https://pub.cellframe.net/linux/cellframe-node/%1").arg(branch);
+    m_baseUrl = QString(PUB_URL + "/linux/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_MACOS)
-
-    m_url = QUrl(QString("https://pub.cellframe.net/macos/cellframe-node/%1/%2").arg(branch).arg(latest));//todo: need branch
+    m_os = "/macos";
     m_suffix =  QString(".pkg");
     m_labelUrlFile = "-amd64-signed";
     m_baseUrl = QString("https://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_WIN)
-
-    m_url = QUrl(QString("https://pub.cellframe.net/windows/cellframe-node/%1/%2").arg(branch).arg(latest)); //todo: need branch
+    m_os = "/windows";
     m_suffix =  QString(".exe");
     m_labelUrlFile = "-installer";
     m_baseUrl = QString("https://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
 
 #elif defined Q_OS_ANDROID
     m_url = QUrl("");
+    m_os = "/android"
     m_suffix =  QString(".apk");
     m_labelUrlFile = "";
     m_baseUrl = QString("");
     qDebug()<<"No pack for platform";
 #else
     m_url = QUrl("");
+    m_os = "";
     m_baseUrl = QString("");
     m_labelUrlFile = "";
     qDebug()<<"No pack for platform";
 #endif
+
+    m_build = QString("/%1/%2").arg(branch).arg(latest);
+    m_url = QUrl(QString(PUB_URL + m_os + PRODUCT + m_build));
 }
 
 DapNodeInstallManager::~DapNodeInstallManager()
 {
     disconnect();
     if(m_requestTimer) delete m_requestTimer;
-    m_manager->deleteLater();
 }
 
 QString DapNodeInstallManager::getUrlForDownload()
@@ -75,49 +76,56 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
 
     m_requestTimer->start(TIMEOUT_CHECK_URL);
 
-    connect(m_manager, &QNetworkAccessManager::finished, this, &DapNodeInstallManager::replySlot);
+    QtConcurrent::run([this, url]
+    {
+        httplib::Client cli(PUB_URL.toStdString());
 
-    m_manager->get(QNetworkRequest(QUrl(url)));
+        if (auto res = cli.Get(QString(m_os + PRODUCT + m_build).toStdString()))
+        {
+            if (res->status == httplib::StatusCode::OK_200 || res->status == httplib::StatusCode::MovedPermanently_301)
+            {
+                if(res->has_header("Location"))
+                {
+                    QString location = QString::fromStdString(res->get_header_value("Location"));
+                    if(!location.isEmpty())
+                    {
+                        qDebug() << "[Test url] Check url, no errors. URL: " << url;
+                        replySlot(location);
+                    }
+                    else
+                    {
+                        qDebug() << "[Test url] Check url, Have a error. URL: " << url;
+                        qWarning()<<"Location is empty";
+                        emit singnalReadyUpdateToNode(false);
+                        m_fileName = "";
+                    }
+                }
+            }
+        }
+        else
+        {
+            auto err = res.error();
+            qDebug() << "[Test url] Check url, Have a error. URL: " << url;
+            qWarning()<<QString::fromStdString(httplib::to_string(err));
+            m_fileName = "";
+            emit singnalReadyUpdateToNode(false);
+        }
+    });
 }
 
 void DapNodeInstallManager::timeoutSlot()
 {
     qDebug() << "[Test url] [Timeout] Request timed out.";
     emit singnalReadyUpdateToNode(false);
-    m_manager->disconnect();
 }
-void DapNodeInstallManager::replySlot(QNetworkReply *reply)
+void DapNodeInstallManager::replySlot(QString location)
 {
     m_requestTimer->stop();
-    qDebug() << "[Test url] [onGetFileName] ";
-    if(!reply)
-    {
-        emit singnalReadyUpdateToNode(false);
-        return;
-    }
-    auto url = reply->url();
-    auto state = reply->error();
-    if (state == QNetworkReply::NoError
-        || state == QNetworkReply::ContentNotFoundError)
-    {
-        qDebug() << "[Test url] Check url, no errors. URL: " << url;
-        QByteArray content = reply->readAll();
-        QTextCodec *codec = QTextCodec::codecForName("utf8");
-        QString str = codec->toUnicode(content.data());
-        QRegExp rw("[\\w+\\s+-\\.]+" + m_suffix);
 
-        rw.indexIn(str);
-        m_fileName = rw.cap(0);
+    QRegExp rw("[\\w+\\s+-\\.]+" + m_suffix);
 
-        emit singnalReadyUpdateToNode(true);
-    }
-    else
-    {
-        qDebug() << "[Test url] Check url, Have a error. URL: " << url;
-        qWarning()<<reply->errorString();
-        m_fileName = "";
+    rw.indexIn(location);
+    m_fileName = rw.cap(0);
 
-        emit singnalReadyUpdateToNode(false);
-    }
-    reply->deleteLater();
+    emit singnalReadyUpdateToNode(true);
 }
