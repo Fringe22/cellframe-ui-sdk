@@ -58,11 +58,12 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        QString failureMessage;
-        if(resultStr.contains("message:"))
-            failureMessage = resultStr.split("message:").at(1).split("\n").at(0);
-        else
-            failureMessage = resultStr;
+        ///TODO It is necessary to correct the error output.
+        // QString failureMessage;
+        // if(resultStr.contains("message:"))
+        //     failureMessage = resultStr.split("message:").at(1).split("\n").at(0);
+        // else
+        //     failureMessage = resultStr;
 
         resultObj.insert(SUCCESS,QJsonValue(false));
         resultObj.insert(MESSAGE,QJsonValue(message));

@@ -31,7 +31,7 @@ QVariant DapXchangeOrderPurchaseStack::respondToClient(const QVariant &args)
     if(!params.contains("self") && params.contains(WEB3_KEY))
     {
         QString fee = "50000000000000000";
-        auto docFee = getFee()[params[1]];
+        auto docFee = cmdList->getFee(params[1]);
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
 
