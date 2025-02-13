@@ -3,8 +3,7 @@
 #include <QFile>
 #include <QDateTime>
 #include <QJsonObject>
-//#include <QStringList>
-//#include <dap_chain_common.h>
+#include <QDir>
 #include "../DapTypes/DapCoin.h"
 #include "../DapTypes/DapExpConvert.h"
 #include "DapPathDefines.h"

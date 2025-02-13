@@ -46,6 +46,9 @@ static const QString TX_JSON_PATH;
 static const QString HELP_DICT;
 static const QString CMD_HISTORY_PATH;
 static const QString CMD_HISTORY_USER;
+
+static const QString WALLETS_DIR;
+static const QString WALLETS_MIGRATE_DIR;
 };
 
 }

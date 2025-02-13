@@ -66,7 +66,7 @@ const QString KeysParam::SIGN               = "sign";
 const QString KeysParam::WEB3               = "web3";
 const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
 const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
-
+const QString KeysParam::PATH_LIST          = "pathList";
 
 const QString JsonKeys::WALLET_IDENT        = "walletIdent";
 const QString JsonKeys::WALLET_NAME         = "walletName";

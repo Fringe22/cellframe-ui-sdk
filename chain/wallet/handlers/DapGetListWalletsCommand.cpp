@@ -10,11 +10,10 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QString nodeMode = DapCommandList::getNodeMode(args.toStringList());
-
-    QJsonDocument walletsDoc;
     QJsonArray walletsArray;
-    if(Dap::NodeMode::LOCAL_MODE == nodeMode)
+
+    //TODO: We will not transfer the temporary version to the web3 map yet.
+    if(args.type() == QVariant::StringList)
     {
         auto resources = cmdList->getListWallets();
 
@@ -28,9 +27,11 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        walletsArray = DapWalletInterface::getWalletList();
+        QVariantMap params = args.toMap();
+        QStringList pathList = params[Dap::KeysParam::PATH_LIST].toStringList();
+        walletsArray = DapWalletInterface::getWalletList(pathList);
     }
-
+    QJsonDocument walletsDoc;
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, walletsArray);
     addWeb3Result(resultObject, args);

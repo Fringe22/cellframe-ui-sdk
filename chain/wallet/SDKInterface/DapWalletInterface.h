@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <QDebug>
 #include <QMap>
+#include <QMultiMap>
 #include <QJsonObject>
 
 #include "CellframeNode.h"
@@ -19,7 +20,7 @@ class DapWalletInterface
 public:
     DapWalletInterface() = default;
 
-    static QJsonArray getWalletList();
+    static QJsonArray getWalletList(const QStringList &pathList);
     static QString getWalletStatus(const fs::path &file);
     static QString getWalletAddress(const QString& walletName, const QString& walletPath, const QString& networkName);
 

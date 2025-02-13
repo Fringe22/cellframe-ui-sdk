@@ -262,7 +262,7 @@ void DapVersionController::downloadPack()
 void DapVersionController::createInstallScript()
 {
     QString path = Dap::UiSdkDefines::DataFolders::SCRIPT_PATH + "installScript.sh";
-    s_installScript = new QFile(path);
+    QFile* installScript = new QFile(path);
 
     if(installScript->exists())
     {

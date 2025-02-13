@@ -19,14 +19,32 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
-    bool isWeb3 = params.contains(WEB3_KEY);
-    QString nodeMode = DapCommandList::getNodeMode(args.toStringList());
+    bool isWeb3 = false;
+    QString nodeMode;
+    QString network;
+    QString walletName;
+    QString walletAddr;
+    if(args.type() == QVariant::StringList)
+    {
+        QStringList params = args.toStringList();
+        isWeb3 = params.contains(WEB3_KEY);
+        nodeMode = DapCommandList::getNodeMode(args.toStringList());
+        network = params[1];
+        walletName = params[0];
+    }
+    else
+    {
+        QVariantMap params = args.toMap();
+        nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+        network = params[Dap::KeysParam::NETWORK_NAME].toString();
+        walletAddr = params[Dap::KeysParam::WALLET_ADDRESS].toString();
+        walletName = params[Dap::KeysParam::WALLET_NAME].toString();
+    }
 
-    auto getNetworkObject = [this, &nodeMode](const QString& wallet,const QString& network) -> QJsonObject
+    auto getNetworkObject = [this, &nodeMode](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
     {
 
-        auto result = cmdList->getWalletInfo(network, wallet, nodeMode);
+        auto result = cmdList->getWalletInfo(network, walletName, walletAddress, nodeMode);
 
         QJsonArray tokenArray;
         for(const auto& token: result.tokenList)
@@ -42,7 +60,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
             QString availableDatoshi, availableCoins;
 
-            if(getAvailableBalance(wallet, token.datoshi, network,
+            if(getAvailableBalance(walletName, token.datoshi, network,
                                     token.token, availableDatoshi, availableCoins))
             {
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, availableCoins);
@@ -60,7 +78,6 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
     QJsonArray networkArray;
     QJsonObject walletObj;
-    QString walletIdent = params[0];
     if(isWeb3)
     {
         // get list networks
@@ -75,19 +92,19 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         // check status wallet
         QString status;
 
-        if(res.contains(walletIdent))
+        if(res.contains(walletName))
         {
-            status = res[walletIdent];
+            status = res[walletName];
             walletObj.insert(Dap::JsonKeys::STATUS, status);
         }
         else
         {
-            qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletIdent;
+            qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
             QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
             return resultDoc.toJson();
         }
 
-        walletObj.insert(Dap::JsonKeys::NAME, walletIdent);
+        walletObj.insert(Dap::JsonKeys::NAME, walletName);
 
         //------//
 
@@ -95,7 +112,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         {       
             for (const QString &net: netlist)
             {
-                auto networkObj = getNetworkObject(walletIdent, net);
+                auto networkObj = getNetworkObject(walletName,"", net);
                 networkArray.append(networkObj);
 
             }
@@ -104,10 +121,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        QString network = params[1];
-        walletObj.insert(Dap::JsonKeys::WALLET_IDENT, walletIdent);
+        walletObj.insert(Dap::JsonKeys::WALLET_IDENT, walletAddr);
         walletObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
-        auto networkObj = getNetworkObject(walletIdent, network);
+        auto networkObj = getNetworkObject(walletName, walletAddr, network);
         walletObj.insert(Dap::JsonKeys::NETWORK, networkObj);
     }
 

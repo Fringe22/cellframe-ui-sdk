@@ -25,7 +25,7 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
 
     if(status == "Active" || status.isEmpty())
     {
-        auto result = cmdList->getWalletInfo(networkName, walletName);
+        auto result = cmdList->getWalletInfo(networkName, walletName, "");
         QJsonArray tokenArray;
 
         for(const auto& token: result.tokenList)

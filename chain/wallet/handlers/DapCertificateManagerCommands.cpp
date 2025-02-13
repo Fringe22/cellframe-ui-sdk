@@ -58,7 +58,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
         case DapCertificateCommands::CreateCertificate: {
                 QVariantMap metaData = QJsonDocument::fromJson(params[3].toUtf8()).toVariant().value<QVariantMap>();
                 result = DapCertificateOperation::createCertificate(params[1], params[2], metaData
-                                                                    , status, errorMessage, *m_sToolPath);
+                                                                    , status, errorMessage, "");
             }
             break;
         case DapCertificateCommands::MoveCertificate:
@@ -102,10 +102,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             //TODO
             break;
         case DapCertificateCommands::ExportPublicCertificateToFile:
-            result = DapCertificateOperation::exportPublicCertificateToFile(params[1], params[2], status, errorMessage, *m_sToolPath);
-            break;
-        case DapCertificateCommands::ExportPublicCertificateToMempool:
-            result = DapCertificateOperation::exportPublicCertificateToMempool(params[1], params[2], status, errorMessage, *m_sCliPath);
+            result = DapCertificateOperation::exportPublicCertificateToFile(params[1], params[2], status, errorMessage, "");
             break;
         case DapCertificateCommands::AddSignatureToCertificate:
             //TODO
@@ -118,7 +115,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             result = DapCertificateOperation::getCertificateList(status, errorMessage);
             break;
         case DapCertificateCommands::PkeyShow:
-            result = DapCertificateOperation::pkeyShow(params[1], status, errorMessage, *m_sToolPath);
+            result = DapCertificateOperation::pkeyShow(params[1], status, errorMessage, "");
             break;
         default:
             command = command < DapCertificateCommands::UnknownCommand && command > DapCertificateCommands::UpdateCertificateList
@@ -136,7 +133,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             if(errorMessage.isEmpty() && params[3] == "public")
             {
                 newCertName = params[1] + "_public";
-                result = DapCertificateOperation::exportPublicCertificateToFile(params[1], newCertName, status, errorMessage, *m_sToolPath);
+                result = DapCertificateOperation::exportPublicCertificateToFile(params[1], newCertName, status, errorMessage, "");
             }
 
             if(errorMessage.isEmpty())

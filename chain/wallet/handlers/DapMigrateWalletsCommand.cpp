@@ -3,6 +3,7 @@
 #include <QDir>
 
 #define DEBUG qDebug() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
+#define DEBUG_L qDebug() << "[DapMigrateWalletsCommand] "
 #define WARNING qWarning() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
 
 DapMigrateWalletsCommand::DapMigrateWalletsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -27,7 +28,7 @@ QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
         fromPath = fromPathValue;
     }
 
-    toPath = cellframe_node::getCellframeNodeInterface(Dap::NodeMode::LOCAL_MODE.toStdString())->getWalletPath().c_str();
+    toPath = toPathValue;
 
     auto returnError = [](const QString& error) -> QVariant
     {
@@ -75,12 +76,12 @@ QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
 
             if (!QFile::exists(destinationFilePath)) {
                 if (QFile::copy(sourceFilePath, destinationFilePath)) {
-                    DEBUG << "Copying is successful:" << fileName;
+                    DEBUG_L << "Copying is successful:" << fileName;
                 } else {
                     WARNING << "Couldn't copy the file:" << fileName;
                 }
             } else {
-                DEBUG << "The file already exists in the destination directory:" << fileName;
+                DEBUG_L << "The file already exists in the destination directory:" << fileName;
             }
         }
     };

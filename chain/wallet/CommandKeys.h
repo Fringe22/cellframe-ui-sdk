@@ -70,6 +70,7 @@ struct KeysParam
 
     static const QString PATH_WALLETS_FROM;
     static const QString PATH_WALLETS_TO;
+    static const QString PATH_LIST;
 };
 
 struct JsonKeys

@@ -7,11 +7,11 @@ const QMap<QString, uint64_t> DapWalletInterface::NETWORKS_ID = {{QString("Backb
                                                                 ,{QString("riemann"), 0x000000000000dddd}
                                                                 ,{QString("subzero"), 0x000000000000acca}};
 
-QJsonArray DapWalletInterface::getWalletList()
+QJsonArray DapWalletInterface::getWalletList(const QStringList& pathList)
 {
     auto getWalletList = [](const std::string& path) -> QMap<QString, fs::path>
     {
-        QMap<QString, fs::path> result;
+        QMultiMap<QString, fs::path> result;
         if (!fs::exists(path))
         {
             return result;
@@ -36,31 +36,26 @@ QJsonArray DapWalletInterface::getWalletList()
         return result;
     };
 
-    auto localMap = getWalletList(cellframe_node::getCellframeNodeInterface(Dap::NodeMode::LOCAL_MODE.toStdString())->getWalletPath());
-    auto remoteMap = getWalletList(cellframe_node::getCellframeNodeInterface(Dap::NodeMode::REMOTE_MODE.toStdString())->getWalletPath());
-
-    QMap<QString,fs::path> resultMap;
-    resultMap.insert(localMap);
-    resultMap.insert(remoteMap);
-
     QJsonArray walletsArray;
-
-    for(const auto &key: resultMap.keys())
+    for(const QString& path: pathList)
     {
-        QJsonObject walletObj;
-        walletObj.insert(Dap::JsonKeys::NAME, key);
-        std::string parentPath = resultMap[key].parent_path().string();
-        walletObj.insert(Dap::JsonKeys::PATH, QString::fromStdString(parentPath));
-        QString status = getWalletStatus(resultMap[key]);
-        if(status == Dap::WalletStatus::INVALID_KEY)
+        QMap<QString,fs::path> pathMap = getWalletList(path.toStdString());
+        for(const auto &key: pathMap.keys())
         {
-            qWarning() << QString("Wallet %1 has a problem. Status: %2").arg(key).arg(status);
-            continue;
+            QJsonObject walletObj;
+            walletObj.insert(Dap::JsonKeys::NAME, key);
+            std::string parentPath = pathMap[key].parent_path().string();
+            walletObj.insert(Dap::JsonKeys::PATH, QString::fromStdString(parentPath));
+            QString status = getWalletStatus(pathMap[key]);
+            if(status == Dap::WalletStatus::INVALID_KEY)
+            {
+                qWarning() << QString("Wallet %1 has a problem. Status: %2").arg(key).arg(status);
+                continue;
+            }
+            walletObj.insert("status", status);
+            walletsArray.append(walletObj);
         }
-        walletObj.insert("status", status);
-        walletsArray.append(walletObj);
     }
-
     return walletsArray;
 }
 

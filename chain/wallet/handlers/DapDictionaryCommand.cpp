@@ -202,7 +202,7 @@ void DapDictionaryCommand::updateTokens()
     {
         for(const QString& net: qAsConst(netList))
         {
-            auto resultRequest = cmdList->getWalletInfo(net,wallet);
+            auto resultRequest = cmdList->getWalletInfo(net,wallet, "");
             QStringList listTicker;
             for(const auto& token: qAsConst(resultRequest.tokenList))
             {

@@ -566,16 +566,16 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
 }
 
 /// Display information of wallet
-QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString &walletIdent, const QString &nodeMode)
+QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &walletName, const QString &walletAddr, const QString &nodeMode)
 {
     QString command;
-    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    if(walletAddr.isEmpty())
     {
-        command = QString("wallet info -w %1 -net %2").arg(walletIdent).arg(net);
+        command = QString("wallet info -w %1 -net %2").arg(walletName).arg(net);
     }
     else
     {
-        command = QString("wallet info -addr %1 -net %2").arg(walletIdent).arg(net);
+        command = QString("wallet info -addr %1 -net %2").arg(walletAddr).arg(net);
     }
 
     auto resultJson = getJsonResult(requestToNode(command, Dap::RequestType::JSON, nodeMode), "wallet info");
@@ -586,12 +586,12 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net, const QString 
     return resultDoc.toVariant();
 }
 
-DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &walletIdent, const QString& nodeMode)
+DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &walletName, const QString &walletAddr, const QString& nodeMode)
 {
     DapWalletSpace::WalletInfoType result;
     DapWalletSpace::BalanceType token;
 
-    auto request = getWalletInfoCommand(net, walletIdent, nodeMode).toJsonObject();
+    auto request = getWalletInfoCommand(net, walletName, walletAddr, nodeMode).toJsonObject();
 
     result.walletName = request["nwallet"].toString();
     result.address = request["addr"].toString();
@@ -1075,13 +1075,6 @@ QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
                        .arg(params[1]);
 
     return requestToNode(command, Dap::RequestType::JSON);
-}
-
-QVariant DapCommandList::getWalletAddress(const QString &net, const QString &wallet)
-{
-    auto result = getWalletInfo(net, wallet);
-
-    return result.address;
 }
 
 QVariant DapCommandList::createVPNOrder(const QVariant &args)
