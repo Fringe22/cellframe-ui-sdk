@@ -1,4 +1,5 @@
 #include "DapVersionController.h"
+#include "DapPathDefines.h"
 
 #include "httplib.h"
 using namespace httplib;
@@ -13,20 +14,14 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
 {
     QString os_name;
 #ifdef Q_OS_WIN
-#define DOWNLOAD_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
-#define SCRIPT_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
     os_name = "windows";
     s_suffix =  QString(".exe");
 
 #elif defined Q_OS_LINUX
-#define DOWNLOAD_PATH QString("/opt/")
-#define SCRIPT_PATH QString("/opt/")
     os_name = "linux";
     s_suffix =  QString(".deb");
 
 #elif defined Q_OS_MAC
-#define DOWNLOAD_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
-#define SCRIPT_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
     os_name = "macos";
     s_suffix =  QString(".pkg");
 
@@ -212,10 +207,10 @@ bool DapVersionController::installPack()
     system("chmod 777 /opt/installScript.sh");
     system("/opt/installScript.sh &");
 #elif defined Q_OS_WIN
-//    QString name = s_lastVersion.toString();
-//    QString path = DOWNLOAD_PATH;
-//    path += name;
-//    s_downloadFilePath = path;
+    QString name = s_lastVersion.toString();
+    QString path = Dap::UiSdkDefines::DataFolders::DOWNLOAD_PATH;
+    path += name;
+    s_downloadFilePath = path;
 
 //    QNetworkRequest request;
 //    request.setUrl(QUrl(s_urlPath + "../" + name));
@@ -239,10 +234,10 @@ bool DapVersionController::installPack()
 #ifdef Q_OS_WIN
 void DapVersionController::downloadPack()
 {
-//    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
-//    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
-//    QString path = DOWNLOAD_PATH;
-//    QString pathPack = path + s_lastVersion.toString();
+    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
+    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
+    QString path = Dap::UiSdkDefines::DataFolders::DOWNLOAD_PATH;
+    QString pathPack = path + s_lastVersion.toString();
 
 //    if (reply->error() == QNetworkReply::NoError ||
 //        reply->error() == QNetworkReply::ContentNotFoundError)
@@ -266,8 +261,8 @@ void DapVersionController::downloadPack()
 
 void DapVersionController::createInstallScript()
 {
-    QString path = SCRIPT_PATH + "installScript.sh";
-    QFile* installScript = new QFile(path);
+    QString path = Dap::UiSdkDefines::DataFolders::SCRIPT_PATH + "installScript.sh";
+    s_installScript = new QFile(path);
 
     if(installScript->exists())
     {

@@ -69,12 +69,6 @@ public:
     bool checkConftool();
     void initPathConftool();
 
-#ifdef WIN32
-    LONG GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue);
-    LONG GetBoolRegKey(HKEY hKey, const std::wstring &strValueName, bool &bValue, bool bDefaultValue);
-    LONG GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &strValue, const std::wstring &strDefaultValue);
-#endif
-
 private:
     bool initConfTool();
     QString getResult(QString find, QStringList list);

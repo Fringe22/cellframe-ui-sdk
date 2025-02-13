@@ -7,7 +7,7 @@
 //#include <dap_chain_common.h>
 #include "../DapTypes/DapCoin.h"
 #include "../DapTypes/DapExpConvert.h"
-#include <QElapsedTimer>
+#include "DapPathDefines.h"
 
 DapTransactionQueueController* DapTransactionQueueController::s_instance = nullptr;
 
@@ -203,7 +203,10 @@ void DapTransactionQueueController::saveToFile()
 {
     auto jsonDoc = getJsonQueue();
 
-    QFile file(FILE_NAME);
+    QFile file;
+    QDir::setCurrent(Dap::UiSdkDefines::DataFolders::DATA_FOLDER_PATH);
+    file.setFileName(FILE_NAME);
+
     if (!file.open(QIODevice::WriteOnly))
     {
         qDebug() << "[Queue] [DapTransactionQueueController] File is not created";
@@ -215,7 +218,10 @@ void DapTransactionQueueController::saveToFile()
 
 void DapTransactionQueueController::loadFromFile()
 {
-    QFile file(FILE_NAME);
+    QFile file;
+    QDir::setCurrent(Dap::UiSdkDefines::DataFolders::DATA_FOLDER_PATH);
+    file.setFileName(FILE_NAME);
+
     if (!file.open(QIODevice::ReadOnly))
     {
         qDebug() << "File not opened";

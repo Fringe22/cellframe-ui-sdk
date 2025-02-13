@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include "../handlers/DapCommandList.h"
 #include "CellframeNode.h"
+#include "DapPathDefines.h"
 
 HelpDictionaryServiceController::HelpDictionaryServiceController(QObject *parent)
     : QObject{parent}
@@ -107,7 +108,7 @@ bool HelpDictionaryServiceController::saveDictionary()
     resultObject["data"] = std::move(treeJson);
     resultObject["version"] = m_nodeVersion;
     QJsonDocument jsonDocument(resultObject);
-    QFile file(FILE_NAME);
+    QFile file(Dap::UiSdkDefines::DataFolders::HELP_DICT);
     if (!file.open(QIODevice::WriteOnly))
     {
         qDebug() << "File is not created";
@@ -120,7 +121,7 @@ bool HelpDictionaryServiceController::saveDictionary()
 
 bool HelpDictionaryServiceController::loadDictionary()
 {
-    QFile file(FILE_NAME);
+    QFile file(Dap::UiSdkDefines::DataFolders::HELP_DICT);
     if (!file.open(QIODevice::ReadOnly))
     {
         qDebug() << "File not opened";

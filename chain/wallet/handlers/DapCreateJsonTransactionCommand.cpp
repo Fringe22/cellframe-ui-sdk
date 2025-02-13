@@ -1,5 +1,6 @@
 #include "DapCreateJsonTransactionCommand.h"
 #include <QFile>
+#include "DapPathDefines.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"
@@ -30,18 +31,8 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     else
     {
         QJsonDocument jsonCommand = QJsonDocument::fromJson(match.captured(0).toStdString().data());
-        
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-        QString pathJsonCmd =  QString("/opt/%1/data/").arg(DAP_BRAND_LO);
-#elif defined(Q_OS_MACOS)
-        QString pathJsonCmd =  QString("/tmp/");
-#elif defined (Q_OS_WIN)
-        QString pathJsonCmd =  QString("%1/%2/data/").arg(regWGetUsrPath()).arg(DAP_BRAND);
-#elif defined (Q_OS_ANDROID)
-        QString pathJsonCmd = "";
-#endif
 
-        QString path = pathJsonCmd + "tx_json.json";
+        QString path = Dap::UiSdkDefines::DataFolders::TX_JSON_PATH + "tx_json.json";
         QFile file(path);
 
         if(file.open(QIODevice::WriteOnly))

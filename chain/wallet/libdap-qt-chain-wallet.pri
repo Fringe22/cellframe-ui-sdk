@@ -21,6 +21,7 @@ HEADERS += \
     $$PWD/DapNetwork.h \
     $$PWD/DapNetworkStr.h \
     $$PWD/DapNodeType.h \
+    $$PWD/DapPathDefines.h \
     $$PWD/DapToken.h \
     $$PWD/DapTransaction.h \
     $$PWD/DapTokenValue.h \
@@ -175,6 +176,7 @@ SOURCES += \
     $$PWD/DapLogMessage.cpp \
     $$PWD/DapNetwork.cpp \
     $$PWD/DapNetworkStr.cpp \
+    $$PWD/DapPathDefines.cpp \
     $$PWD/DapToken.cpp \
     $$PWD/DapTransaction.cpp \
     $$PWD/DapTokenValue.cpp \
