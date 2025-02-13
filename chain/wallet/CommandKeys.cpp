@@ -63,6 +63,10 @@ const QString KeysParam::TOKEN_2            = "token2";
 
 const QString KeysParam::HASH               = "hash";
 const QString KeysParam::SIGN               = "sign";
+const QString KeysParam::WEB3               = "web3";
+const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
+const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
+
 
 const QString JsonKeys::WALLET_IDENT        = "walletIdent";
 const QString JsonKeys::WALLET_NAME         = "walletName";
@@ -81,9 +85,14 @@ const QString JsonKeys::AVAILABLE_DATOSHI   = "availableDatoshi";
 const QString JsonKeys::PATH                = "path";
 const QString JsonKeys::STATUS              = "status";
 
+const QString JsonKeys::RESULT              = "result";
+const QString JsonKeys::ERROR               = "error";
+
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";
 const QString WalletStatus::INVALID_KEY     = "Invalid";
 const QString WalletStatus::NON_PROTECT_KEY = "";
 
+
+const QString CommonKeys::DEFAULT           = "default";
 }

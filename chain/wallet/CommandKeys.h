@@ -62,11 +62,14 @@ struct KeysParam
 
     static const QString HASH;
     static const QString SIGN;
-
+    static const QString WEB3;
     static const QString RESULT_ARRAY;
     static const QString WALLET_ADDRESSES;
     static const QString TOKEN_1;
     static const QString TOKEN_2;
+
+    static const QString PATH_WALLETS_FROM;
+    static const QString PATH_WALLETS_TO;
 };
 
 struct JsonKeys
@@ -88,6 +91,8 @@ struct JsonKeys
     static const QString PATH;
     static const QString STATUS;
 
+    static const QString RESULT;
+    static const QString ERROR;
 };
 
 struct WalletStatus
@@ -96,6 +101,11 @@ struct WalletStatus
     static const QString ACTIVE_KEY;
     static const QString INVALID_KEY;
     static const QString NON_PROTECT_KEY;
+};
+
+struct CommonKeys
+{
+    static const QString DEFAULT;
 };
 
 }
