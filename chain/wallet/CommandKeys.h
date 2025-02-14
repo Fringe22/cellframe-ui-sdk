@@ -92,8 +92,8 @@ struct JsonKeys
     static const QString PATH;
     static const QString STATUS;
 
-    static const QString RESULT;
-    static const QString ERROR;
+    static const QString RESULT_KEY;
+    static const QString ERROR_KEY;
 };
 
 struct WalletStatus

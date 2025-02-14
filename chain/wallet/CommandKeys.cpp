@@ -85,8 +85,8 @@ const QString JsonKeys::AVAILABLE_DATOSHI   = "availableDatoshi";
 const QString JsonKeys::PATH                = "path";
 const QString JsonKeys::STATUS              = "status";
 
-const QString JsonKeys::RESULT              = "result";
-const QString JsonKeys::ERROR               = "error";
+const QString JsonKeys::RESULT_KEY          = "result";
+const QString JsonKeys::ERROR_KEY           = "error";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";

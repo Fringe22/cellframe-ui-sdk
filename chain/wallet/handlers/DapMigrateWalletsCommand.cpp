@@ -32,7 +32,7 @@ QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
 
     auto returnError = [](const QString& error) -> QVariant
     {
-        return QJsonDocument({Dap::JsonKeys::ERROR, error}).toJson();
+        return QJsonDocument({Dap::JsonKeys::ERROR_KEY, error}).toJson();
     };
 
     if(fromPath.isEmpty())
@@ -88,5 +88,5 @@ QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
 
     copyFiles(sourceDir.entryList(QStringList() << "*.dwallet", QDir::Files));
     copyFiles(sourceDir.entryList(QStringList() << "*.backup", QDir::Files));
-    return QJsonDocument({Dap::JsonKeys::RESULT, "Success"}).toJson();
+    return QJsonDocument({Dap::JsonKeys::RESULT_KEY, "Success"}).toJson();
 }
