@@ -121,7 +121,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        walletObj.insert(Dap::JsonKeys::WALLET_IDENT, walletAddr);
+        walletObj.insert(Dap::JsonKeys::WALLET_NAME, walletName);
+        walletObj.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
         walletObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
         auto networkObj = getNetworkObject(walletName, walletAddr, network);
         walletObj.insert(Dap::JsonKeys::NETWORK, networkObj);

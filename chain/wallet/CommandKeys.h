@@ -75,8 +75,8 @@ struct KeysParam
 
 struct JsonKeys
 {
-    static const QString WALLET_IDENT;
     static const QString WALLET_NAME;
+    static const QString WALLET_ADDRESS;
     static const QString NETWORK_NAME;
     static const QString PASSWORD;
     static const QString TTL;

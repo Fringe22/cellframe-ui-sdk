@@ -68,8 +68,8 @@ const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
 const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
 const QString KeysParam::PATH_LIST          = "pathList";
 
-const QString JsonKeys::WALLET_IDENT        = "walletIdent";
 const QString JsonKeys::WALLET_NAME         = "walletName";
+const QString JsonKeys::WALLET_ADDRESS      = "walletAddress";
 const QString JsonKeys::NETWORK_NAME        = "networkName";
 const QString JsonKeys::PASSWORD            = "password";
 const QString JsonKeys::TTL                 = "ttl";
