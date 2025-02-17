@@ -20,6 +20,7 @@ const QString CommandParamKeys::OFFSET_KEY = "offset";
 const QString CommandParamKeys::NET_FEE_INFO_KEY = "netFeeInfo";
 
 const QString KeysParam::TYPE_TX          = "type";
+const QString KeysParam::TYPE             = "type";
 const QString KeysParam::SUBTYPE          = "subtype";
 
 const QString KeysParam::PREV_HASH        = "prev_hash";
@@ -61,12 +62,45 @@ const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
 const QString KeysParam::TOKEN_1            = "token1";
 const QString KeysParam::TOKEN_2            = "token2";
 
+const QString KeysParam::TX_HASH            = "tx_hash";
+const QString KeysParam::PR_HASH            = "pr_hash";
+const QString KeysParam::CL_HASH            = "cl_hash";
 const QString KeysParam::HASH               = "hash";
 const QString KeysParam::SIGN               = "sign";
 const QString KeysParam::WEB3               = "web3";
 const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
 const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
 const QString KeysParam::PATH_LIST          = "pathList";
+const QString KeysParam::CERT_TYPE          = "certType";
+const QString KeysParam::CERT_NAME          = "certName";
+const QString KeysParam::TIME_STAKING       = "timeStaking";
+const QString KeysParam::REINVEST           = "reinvest";
+const QString KeysParam::STAKE_NO_BASE_FLAG = "stakeNoBaseFlag";
+const QString KeysParam::SRV_UID            = "srv_uid";
+const QString KeysParam::UNIT               = "unit";
+const QString KeysParam::UNITS              = "units";
+const QString KeysParam::CATEGORY_CERT      = "categoryCert";
+const QString KeysParam::DIRECTION          = "direction";
+const QString KeysParam::PRICE_MAX          = "price_max";
+const QString KeysParam::PRICE_MIN          = "price_min";
+const QString KeysParam::EXPIRE             = "expire";
+const QString KeysParam::EXPIRES            = "expires";
+const QString KeysParam::EXT                = "ext";
+const QString KeysParam::REGION             = "region";
+const QString KeysParam::CONTINENT          = "continent";
+const QString KeysParam::IP                 = "ip";
+const QString KeysParam::JSON_ARRAY         = "jsonArray";
+const QString KeysParam::PORT               = "port";
+
+const QString KeysParam::QUESTION           = "question";
+const QString KeysParam::VOTE_OPTIONS       = "voteOptions";
+const QString KeysParam::MAX_VOTES_COUNT    = "maxVotesCount";
+const QString KeysParam::DELEGATED_KEY_REQUIRED    = "delegatedKeyRequired";
+const QString KeysParam::VOTE_CHANGING_ALLOWED    = "voteChangingAllowed";
+const QString KeysParam::OPTION_IDX         = "optionIdx";
+const QString KeysParam::ID_QUEUE           = "idQueue";
+const QString KeysParam::ADD_PARAM          = "addParam";
+const QString KeysParam::METHOD             = "method";
 
 const QString JsonKeys::WALLET_NAME         = "walletName";
 const QString JsonKeys::WALLET_ADDRESS      = "walletAddress";
