@@ -1228,7 +1228,7 @@ QVariant DapCommandList::votingList(const QVariant &args)
     }
     auto command = QString("voting list -net %1").arg(params[0]);
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command));
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command),Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingDump(const QVariant &args)

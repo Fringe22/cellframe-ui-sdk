@@ -9,36 +9,53 @@ DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObje
 QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto result = cmdList->votingList(args).toString();
+    auto result = cmdList->votingList(args);
+    QJsonObject reply = result.toJsonObject();
+
     QJsonObject resultObject;
-    if(result.isEmpty())
+    if(reply.isEmpty())
     {
-        resultObject.insert(ERROR_KEY, "Error. Noda gave an empty answer.");
+        resultObject.insert(ERROR_KEY, "Error. Node gave an empty answer.");
+        addWeb3Result(resultObject, args);
+
+        QJsonDocument resultDoc;
+        resultDoc.setObject(resultObject);
+        return resultDoc.toJson();
+    }
+    if(reply.contains("errors"))
+    {
+        resultObject.insert(ERROR_KEY, reply["errors"].toString());
+        addWeb3Result(resultObject, args);
+
+        QJsonDocument resultDoc;
+        resultDoc.setObject(resultObject);
+        return resultDoc.toJson();
+    }
+    if(!reply["result"].isArray() || !reply["result"].toArray().first().isArray())
+    {
+        resultObject.insert(ERROR_KEY, "Error. Answer is does't array.");
+        addWeb3Result(resultObject, args);
+
+        QJsonDocument resultDoc;
+        resultDoc.setObject(resultObject);
+        return resultDoc.toJson();
     }
 
-    QRegularExpression regular(
-        R"(\n*voting_tx: (.+)\n+\s+question: \"(.+)\"\n+\s*\n*)", QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
+    QJsonArray voteArray = reply["result"].toArray().first().toArray();
 
-    if(matchItr.hasNext())
-    {
-        QJsonArray resultArray;
-        while (matchItr.hasNext())
-        {
-            QRegularExpressionMatch match = matchItr.next();
+    QJsonArray resultArray;
 
-            QJsonObject object;
-            object.insert("hash",     match.captured(1).simplified());
-            object.insert("question", match.captured(2).simplified());
-            resultArray.append(std::move(object));
-        }
-        resultObject.insert(RESULT_KEY, std::move(resultArray));
-    }
-    else
+    for(auto item: voteArray)
     {
-        resultObject.insert(ERROR_KEY, result);
+        QJsonObject vote = item.toObject();
+
+        QJsonObject object;
+        object.insert("hash",     vote["voting_tx"].toString());
+        object.insert("question", vote["question"].toString());
+        resultArray.append(std::move(object));
     }
 
+    resultObject.insert(RESULT_KEY, std::move(resultArray));
     addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc;
