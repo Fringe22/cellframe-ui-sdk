@@ -11,7 +11,7 @@ class DapWebControllerForService : public DapWebControll
 public:
     explicit DapWebControllerForService(QObject *parent = nullptr);
     void setCommandList(QMap<QString, DapAbstractCommand *> *commanList);
-
+    void setPathWallets(const QStringList& list);
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
@@ -107,7 +107,9 @@ private:
                                     , "DapGetXchangeTokenPriceAverage"
                                     };
 
+    QStringList m_pathWalets;
+
     const QString RESULT_KEY = "result";
-    const QString WEB3_KEY = "web3";
+
     const QString ERROR_KEY = "error";
 };

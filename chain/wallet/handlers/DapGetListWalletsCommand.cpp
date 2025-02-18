@@ -11,9 +11,21 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QJsonArray walletsArray;
+    QVariantMap params = args.toMap();
 
-    //TODO: We will not transfer the temporary version to the web3 map yet.
-    if(args.type() == QVariant::StringList)
+    QString nodeMode = DapCommandList::getNodeMode(args);
+
+    if(nodeMode != Dap::NodeMode::LOCAL_MODE)
+    {
+        QStringList pathList = params.value(Dap::KeysParam::PATH_LIST).toStringList();
+        QString pathWallet = params.value(Dap::KeysParam::PATH_WALLET).toString();
+        if(!pathWallet.isEmpty())
+        {
+            pathList.append(pathWallet);
+        }
+        walletsArray = DapWalletInterface::getWalletList(pathList);
+    }
+    else
     {
         auto resources = cmdList->getListWallets();
 
@@ -25,12 +37,7 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
             walletsArray.append(walletObj);
         }
     }
-    else
-    {
-        QVariantMap params = args.toMap();
-        QStringList pathList = params[Dap::KeysParam::PATH_LIST].toStringList();
-        walletsArray = DapWalletInterface::getWalletList(pathList);
-    }
+
     QJsonDocument walletsDoc;
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, walletsArray);

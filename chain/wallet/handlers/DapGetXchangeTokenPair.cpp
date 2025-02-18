@@ -12,7 +12,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
     QStringList netList = paramsMap[Dap::KeysParam::NETWORK_LIST].toStringList();
 

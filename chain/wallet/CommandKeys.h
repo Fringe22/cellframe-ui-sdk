@@ -12,7 +12,6 @@ struct NodeMode
 
 struct CommandParamKeys
 {
-    static const QString NODE_MODE_KEY;
     static const QString RESULT_KEY;
 
     static const QString COMMAND_KEY;
@@ -27,6 +26,8 @@ struct CommandParamKeys
 
 struct KeysParam
 {
+    static const QString NODE_MODE_KEY;
+
     //Network
     static const QString NETWORK_NAME;
     static const QString NET;
@@ -74,6 +75,7 @@ struct KeysParam
 
     static const QString PATH_WALLETS_FROM;
     static const QString PATH_WALLETS_TO;
+    static const QString PATH_WALLET;
     static const QString PATH_LIST;
     static const QString CERT_TYPE;
     static const QString CERT_NAME;
@@ -105,6 +107,15 @@ struct KeysParam
     static const QString ID_QUEUE;
     static const QString ADD_PARAM;
     static const QString METHOD;
+
+
+};
+
+struct TypeVersionKeys
+{
+
+    static const QString GUI_VERSION;
+    static const QString NODE_VERSION;
 };
 
 struct JsonKeys

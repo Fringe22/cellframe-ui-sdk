@@ -6,8 +6,6 @@ namespace Dap
 const QString NodeMode::LOCAL_MODE  = "local";
 const QString NodeMode::REMOTE_MODE = "remote";
 
-const QString CommandParamKeys::NODE_MODE_KEY = "nodeMode";
-
 const QString CommandParamKeys::RESULT_KEY    = "result";
 const QString CommandParamKeys::COMMAND_KEY   = "command";
 const QString CommandParamKeys::DATA_KEY      = "data";
@@ -19,6 +17,7 @@ const QString CommandParamKeys::LIMIT_KEY = "limit";
 const QString CommandParamKeys::OFFSET_KEY = "offset";
 const QString CommandParamKeys::NET_FEE_INFO_KEY = "netFeeInfo";
 
+const QString KeysParam::NODE_MODE_KEY = "nodeMode";
 const QString KeysParam::TYPE_TX          = "type";
 const QString KeysParam::TYPE             = "type";
 const QString KeysParam::SUBTYPE          = "subtype";
@@ -70,6 +69,7 @@ const QString KeysParam::SIGN               = "sign";
 const QString KeysParam::WEB3               = "web3";
 const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
 const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
+const QString KeysParam::PATH_WALLET        = "pathWallet";
 const QString KeysParam::PATH_LIST          = "pathList";
 const QString KeysParam::CERT_TYPE          = "certType";
 const QString KeysParam::CERT_NAME          = "certName";
@@ -101,6 +101,9 @@ const QString KeysParam::OPTION_IDX         = "optionIdx";
 const QString KeysParam::ID_QUEUE           = "idQueue";
 const QString KeysParam::ADD_PARAM          = "addParam";
 const QString KeysParam::METHOD             = "method";
+
+const QString TypeVersionKeys::GUI_VERSION  = "version";
+const QString TypeVersionKeys::NODE_VERSION = "version node";
 
 const QString JsonKeys::WALLET_NAME         = "walletName";
 const QString JsonKeys::WALLET_ADDRESS      = "walletAddress";

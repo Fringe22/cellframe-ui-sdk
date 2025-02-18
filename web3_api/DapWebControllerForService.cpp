@@ -1,6 +1,10 @@
 #include "DapWebControllerForService.h"
 #include "handlers/DapAbstractCommand.h"
+#include "node_globals/NodeGlobals.h"
 #include <QMetaEnum>
+
+#define DEBUG qDebug() << "[Web3] [" << __func__ << "] "
+#define WARNING qWarning() << "[Web3] [" << __func__ << "] "
 
 DapWebControllerForService::DapWebControllerForService(QObject *parent)
     : DapWebControll{parent}
@@ -12,32 +16,32 @@ void DapWebControllerForService::respondFromServise(const QVariant& result)
 {
     QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
     QJsonObject replyObj = replyDoc.object();
-    if(!replyObj.contains(WEB3_KEY))
+    if(!replyObj.contains(Dap::KeysParam::WEB3))
     {
         return;
     }
-    QString strId = replyObj[WEB3_KEY].toString();
+    QString strId = replyObj[Dap::KeysParam::WEB3].toString();
     int id = strId.toInt();
     QJsonDocument doc;
     if(replyObj.contains(ERROR_KEY))
     {
         QString message = replyObj[ERROR_KEY].toString();
-        qDebug() << "[Web3] The response came with an error id: " << strId << " message: " << message;
+        DEBUG << " The response came with an error id: " << strId << " message: " << message;
         doc = _cmdController->processingResult("bad", message);
     }
     else if(replyObj[RESULT_KEY].isArray())
     {
-        qDebug() << "[Web3] Status OK id: " << strId;
+        DEBUG << " Status OK id: " << strId;
         doc = _cmdController->processingResult("ok", "", replyObj[RESULT_KEY].toArray());
     }
     else if(replyObj[RESULT_KEY].isObject())
     {
-        qDebug() << "[Web3] Status OK id: " << strId;
+        DEBUG << " Status OK id: " << strId;
         doc = _cmdController->processingResult("ok", "", replyObj[RESULT_KEY].toObject());
     }
     else if(replyObj[RESULT_KEY].isString())
     {
-        qDebug() << "[Web3] Status OK id: " << strId;
+        DEBUG << " Status OK id: " << strId;
         doc = _cmdController->processingResult("ok", "", replyObj[RESULT_KEY].toString());
     }
 
@@ -48,7 +52,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
 {
     if(!m_servicePool)
     {
-        qWarning() << "[Web3] An error occurred while initializing the service";
+        WARNING << " An error occurred while initializing the service";
         return;
     }
     if(!m_serviceSignals.contains(commandName))
@@ -71,7 +75,7 @@ void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand
 
     if(m_servicePool->isEmpty())
     {
-        qWarning() << "[Web3] An error occurred while initializing the service";
+        WARNING << " An error occurred while initializing the service";
     }
 
     for(auto& service: m_listCommand)
@@ -80,6 +84,11 @@ void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand
         DapAbstractCommand* command = (*m_servicePool)[service];
         connect(command, &DapAbstractCommand::dataGetedSignal, this, &DapWebControllerForService::respondFromServise);
     }
+}
+
+void DapWebControllerForService::setPathWallets(const QStringList& list)
+{
+    m_pathWalets = list;
 }
 
 void DapWebControllerForService::clientRequest(QString req, int idUser)
@@ -112,13 +121,13 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 queryLog += QString(" " + str);
             }
         }
-        qDebug() << queryLog;
+        DEBUG << queryLog;
 
         for(auto& str: listForLog)
         {
             if(str.contains("Host") || str.contains("User-Agent"))
             {
-                qDebug() << "[Web3] Call Details " << str;
+                DEBUG << " Call Details " << str;
             }
         }
     }
@@ -131,13 +140,13 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
 
     if(query.isEmpty())
     {
-        qWarning() << "[Web3] Empty request" << list.at(0);
+        WARNING << " Empty request" << list.at(0);
         doc = _cmdController->processingResult("ok", "","Empty request. That is all right. I am here.");
         _tcpServer->sendResponce(doc.toJson(), idUser);
     }
     else if (method.isEmpty())
     {
-        qWarning() << "[Web3] Method not specified" << list.at(0);
+        WARNING << " Method not specified" << list.at(0);
         doc = _cmdController->processingResult("bad", "","You must specify the method");
         _tcpServer->sendResponce(doc.toJson(), idUser);
     }
@@ -153,14 +162,14 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 site = "localhost";
             else {
                 site = "undefined";
-                qDebug() << "[Web3] Request with unknown site name: " << req;
+                DEBUG << " Request with unknown site name: " << req;
             }
         }
 
         // check site in the blocklist
         bool blocked = isBlocked(site);
         if(blocked == true) {
-            qDebug() << "request from " << site << " was blocked";
+            DEBUG << "request from " << site << " was blocked";
             _tcpServer->ignoreIt(idUser);
             return;
         }
@@ -168,7 +177,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
         if(method == "Connect"){
             if(s_connectFrontendStatus)
             {
-                qDebug() << "[Web3] Sending a signal to gui.";
+                DEBUG << " Sending a signal to gui.";
                 emit signalConnectRequest(site, idUser);
                 return;
             }
@@ -185,32 +194,48 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
 
             if((!s_id.isEmpty() && (s_id.indexOf(id) != -1)) || m_commandListWithoutId.contains(method))
             {
+                QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+                paramsRequest.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMade);
                 paramsRequest.insert(Dap::KeysParam::WEB3, QString::number(idUser));
 
-                qDebug() << "[Web3] Responce method: " + method + " id: " + QString::number(idUser);
+                if(nodeMade != DapNodeMode::NodeMode::LOCAL)
+                {
+                    if(paramsRequest.contains(Dap::KeysParam::WALLET_NAME) || method == "GetWallets")
+                    {
+                        if(m_pathWalets.isEmpty())
+                        {
+                            WARNING << " The paths to the wallets are not set.";
+                            doc = _cmdController->processingResult("bad", "The paths to the wallets are not set.");
+                            _tcpServer->sendResponce(doc.toJson(), idUser);
+                            return;
+                        }
+                        paramsRequest.insert(Dap::KeysParam::PATH_LIST,m_pathWalets);
+                    }
+                }
+                DEBUG << " Responce method: " + method + " id: " + QString::number(idUser);
 
                 sendSignalToService(method, paramsRequest);
                 return;
             }
             else
             {
-                qWarning()<<"[Web3] Incorrect id";
+                WARNING << " Incorrect id";
                 doc = _cmdController->processingResult("bad", "Incorrect id");
                 _tcpServer->sendResponce(doc.toJson(), idUser);
             }
         }
     }
-    qDebug() << "[Web3] There's been some kind of mistake.";
+    DEBUG << " There's been some kind of mistake.";
     {
         QJsonObject object = doc.object();
         if(object.contains("status"))
         {
-            qDebug() << "[Web3] Responce method: " + method + " status: " + object["status"].toString();
+            DEBUG << " Responce method: " + method + " status: " + object["status"].toString();
         }
 
         if(object.contains("errorMsg"))
         {
-            qDebug() << "[Web3] Responce method: " + method + " errorMsg: " + object["errorMsg"].toString();
+            DEBUG << " Responce method: " + method + " errorMsg: " + object["errorMsg"].toString();
         }
     }
 }
@@ -267,6 +292,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("idQueue", Dap::KeysParam::ID_QUEUE);
     addQueryValue("addParam", Dap::KeysParam::ADD_PARAM);
     addQueryValue("type", Dap::KeysParam::TYPE);
+    addQueryValue("pathWallet", Dap::KeysParam::TYPE);
     return result;
 }
 

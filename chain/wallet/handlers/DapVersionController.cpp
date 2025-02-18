@@ -47,8 +47,11 @@ DapVersionController::~DapVersionController()
 QVariant DapVersionController::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QStringList params = args.toStringList();
-    bool isWeb3 = params.contains(WEB3_KEY);
+    QVariantMap paramsMap = args.toMap();
+
+    QString nodeMode = DapCommandList::getNodeMode(args);
+
+    bool isWeb3 = paramsMap.contains(WEB3_KEY);
     QJsonObject data;
     QJsonObject resultObj;
     QString errorMsg = "";
@@ -67,7 +70,13 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     }
     else
     {
-        if(params.first() == "version")
+        QString typVersion = paramsMap.value(Dap::KeysParam::TYPE).toString();
+        if(typVersion.isEmpty())
+        {
+            typVersion = Dap::TypeVersionKeys::NODE_VERSION;
+        }
+
+        if(typVersion == Dap::TypeVersionKeys::GUI_VERSION)
         {
             QString error = checkUpdate();
 
@@ -84,11 +93,9 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
                 data.insert(MESSAGE,QJsonValue(errorMsg));
             }
         }
-        else if(params.first() == "version node")
+        else if(typVersion == Dap::TypeVersionKeys::NODE_VERSION)
         {
-            //TODO: remove node mode
-            QString mode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-            QString nodeVersion = cmdList->getVersion(mode);
+            QString nodeVersion = cmdList->getVersion(nodeMode);
 
             if(nodeVersion.isEmpty())
                 errorMsg = "Error. Can't get version of node";

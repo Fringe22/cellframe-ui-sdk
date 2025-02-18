@@ -16,20 +16,22 @@ DapTransactionListCommand::DapTransactionListCommand(const QString &asServicenam
 /// @return Reply to client.
 QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
 {
-    QVariantList params = args.toList();
+    QVariantMap params = args.toMap();
+
+    QString nodeMode = DapCommandList::getNodeMode(args);
     qInfo() << "Get transaction list" << params;
 
     QJsonDocument resultDoc;
     QJsonObject resultObject;
     QJsonArray txHistory;
 
-    auto net = params[0].toString();
-    auto addr = params[1].toString();
+    QString net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString addr = params.value(Dap::KeysParam::ADDR).toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(cmdList->getFee(net));
+    auto netInfo = parseNetCommissionInfo(cmdList->getFee(net, nodeMode));
 
-    QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory);
+    QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory, params);
 
     if(!transactionsResult.isEmpty())
     {

@@ -217,7 +217,7 @@ public:
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
 
     static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
-    static QString getNodeMode(const QStringList &list);
+    static QString getNodeMode(const QVariant &params);
 private:
     QVariant requestToNodeJSON(QString cmd, const QString &nodeMode);
     QVariant requestToNodeCLI(QString cmd, const QString &nodeMode);

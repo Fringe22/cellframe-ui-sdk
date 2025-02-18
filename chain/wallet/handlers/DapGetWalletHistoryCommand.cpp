@@ -20,7 +20,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
     QString walletName = paramsMap[Dap::CommandParamKeys::WALLET_NAME_KEY].toString();
     QString networkName = paramsMap[Dap::CommandParamKeys::NETWORK_KEY].toString();

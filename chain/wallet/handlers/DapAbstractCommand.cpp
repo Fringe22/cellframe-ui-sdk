@@ -172,13 +172,11 @@ void DapAbstractCommand::replyToClient(const QVariant &args)
 
 void DapAbstractCommand::addWeb3Result(QJsonObject& result, const QVariant &args)
 {
-    QStringList list = args.toStringList();
-    if(!list.contains(WEB3_KEY))
+    QVariantMap paramsMap = args.toMap();
+    if(paramsMap.contains(Dap::KeysParam::WEB3))
     {
-        return;
+        result.insert(WEB3_KEY, paramsMap[Dap::KeysParam::WEB3].toString());
     }
-    int index = list.indexOf(WEB3_KEY);
-    result.insert(WEB3_KEY, list[index + 1]);
 }
 
 QString DapAbstractCommand::getParamsByKey(const QString& key, const  QStringList& params)

@@ -755,7 +755,7 @@ QVariant DapCommandList::getXchangeList(const QVariant &args)
     if(QString address = params.value(Dap::KeysParam::WALLET_ADDRESS).toString(); !address.isEmpty())
         command += QString(" -addr %1 ")
                        .arg(address); // address
-    QString nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString nodeMode = params[Dap::KeysParam::NODE_MODE_KEY].toString();
     return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
@@ -1371,14 +1371,17 @@ bool DapCommandList::getParamForPairList(const QStringList& list, const QString&
     return false;
 }
 
-QString DapCommandList::getNodeMode(const QStringList &list)
+QString DapCommandList::getNodeMode(const QVariant &params)
 {
-    QString result;
-    getParamForPairList(list, Dap::CommandParamKeys::NODE_MODE_KEY, result);
-
-    if(result.isEmpty())
+    QString result = Dap::NodeMode::LOCAL_MODE;
+    if(params.isNull())
     {
-        result = Dap::NodeMode::LOCAL_MODE;
+        return result;
+    }
+    QVariantMap paramsMap = params.toMap();
+    if(paramsMap.contains(Dap::KeysParam::NODE_MODE_KEY))
+    {
+        return paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
     }
     return result;
 }
