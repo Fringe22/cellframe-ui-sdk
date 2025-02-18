@@ -14,12 +14,12 @@
 namespace Dap
 {
 
+namespace UiSdkDefines
+{
+
 #if defined (Q_OS_MACOS)
 QString getPathOnMACOS(const QString& suffixPath, const QString& fileName = "", bool skipDirNewNew = false, bool skipDirNew = false);
 #endif
-
-namespace UiSdkDefines
-{
 
 struct CellframeNode
 {
