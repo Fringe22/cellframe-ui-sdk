@@ -68,7 +68,7 @@ namespace NetworkSpace
     };
 }
 Q_DECLARE_METATYPE(NetworkSpace::FeeInfoStruct);
-namespace LadgerSpace
+namespace LedgerSpace
 {
     struct StatusToken
     {
@@ -76,8 +76,8 @@ namespace LadgerSpace
         QString signType = "";
         QString bytes = "";
         QMap<QString, QString*> respontStruct = {{"hash", &hash}
-                                                  ,{"pkey_type", &signType}
-                                                  ,{"bytes", &bytes}};
+                                                ,{"pkey_type", &signType}
+                                                ,{"bytes", &bytes}};
     };
 
     struct TokensData{
@@ -92,6 +92,8 @@ namespace LadgerSpace
         QString emissionRate = "";
         QString totalEmission = "";
         QString authValid = "";
+        QString authTotal = "";
+        QString descriprion = "";
         QList<StatusToken> statusList;
 
         QMap<QString, QString*> respontStruct = {{"Token name", &tokenName}
@@ -103,6 +105,8 @@ namespace LadgerSpace
                                                 ,{"ticker_token_from", &tickerTokenFrom}
                                                 ,{"emission_rate", &emissionRate}
                                                 ,{"Total emissions", &totalEmission}
+                                                ,{"description", &descriprion}
+                                                ,{"Auth signs total", &authTotal}
                                                 ,{"Auth signs valid", &authValid}};
     };
 }
@@ -153,8 +157,8 @@ public:
     QVariant getFeeComand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     NetworkSpace::FeeInfoStruct getFee(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getListOrders(const QVariant &args, QString &error);
-    QVariant getListTokensCommand(const QString &net);
-    QMap<QString, LadgerSpace::TokensData> getListTokens(const QString &net);
+    QVariant getListTokensCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QMap<QString, LedgerSpace::TokensData> getListTokens(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
     QVariant getRequestListWallets();
     QMap<QString,QString> getListWallets();
