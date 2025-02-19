@@ -6,7 +6,7 @@ namespace Dap
 namespace UiSdkDefines {
 
 #if defined (Q_OS_MACOS)
-QString Dap::getPathOnMACOS(const QString& suffixPath, const QString& fileName, bool skipDirNewNew, bool skipDirNew)
+QString getPathOnMACOS(const QString& suffixPath, const QString& fileName, bool skipDirNewNew, bool skipDirNew)
 {
 #if !defined(Q_OS_MACOS)
     qWarning() << "Fatal Error: not MACOS";
