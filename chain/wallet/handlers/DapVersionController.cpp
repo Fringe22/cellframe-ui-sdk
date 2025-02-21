@@ -151,7 +151,7 @@ QString DapVersionController::checkUpdate()
     else
     {
         auto err = res.error();
-        std::cout << "HTTP error: " << httplib::to_string(err) << std::endl;
+        std::cout << "HTTPS error: " << httplib::to_string(err) << std::endl;
         return QString::fromStdString(httplib::to_string(err));
     }
 
