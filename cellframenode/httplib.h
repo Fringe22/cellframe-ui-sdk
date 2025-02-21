@@ -7372,15 +7372,9 @@ inline bool ClientImpl::send_(Request &req, Response &res, Error &error) {
         // cannot be any requests in flight from other threads since we locked
         // request_mutex_, so safe to close everything immediately
         const bool shutdown_gracefully = false;
-        if (socket_.is_open()) {
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-          if (is_ssl()) {
-            shutdown_ssl(socket_, shutdown_gracefully);
-          }
-#endif
-          shutdown_socket(socket_);
-          close_socket(socket_);
-        }
+        shutdown_ssl(socket_, shutdown_gracefully);
+        shutdown_socket(socket_);
+        close_socket(socket_);
       }
     }
 
@@ -7423,24 +7417,20 @@ inline bool ClientImpl::send_(Request &req, Response &res, Error &error) {
   auto close_connection = !keep_alive_;
 
   auto se = detail::scope_exit([&]() {
-      std::lock_guard<std::mutex> guard(socket_mutex_);
-      socket_requests_in_flight_ -= 1;
-      if (socket_requests_in_flight_ <= 0) {
-          assert(socket_requests_in_flight_ == 0);
-          socket_requests_are_from_thread_ = std::thread::id();
-      }
+    // Briefly lock mutex in order to mark that a request is no longer ongoing
+    std::lock_guard<std::mutex> guard(socket_mutex_);
+    socket_requests_in_flight_ -= 1;
+    if (socket_requests_in_flight_ <= 0) {
+      assert(socket_requests_in_flight_ == 0);
+      socket_requests_are_from_thread_ = std::thread::id();
+    }
 
-      if (socket_should_be_closed_when_request_is_done_ || close_connection || !ret) {
-          if (socket_.is_open()) {
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-              if (is_ssl()) {
-                  shutdown_ssl(socket_, true);
-              }
-#endif
-              shutdown_socket(socket_);
-              close_socket(socket_);
-          }
-      }
+    if (socket_should_be_closed_when_request_is_done_ || close_connection ||
+        !ret) {
+      shutdown_ssl(socket_, true);
+      shutdown_socket(socket_);
+      close_socket(socket_);
+    }
   });
 
   ret = process_socket(socket_, [&](Stream &strm) {
@@ -7500,15 +7490,9 @@ inline bool ClientImpl::handle_request(Stream &strm, Request &req,
     // to call it from a different thread since it's a thread-safety issue
     // to do these things to the socket if another thread is using the socket.
     std::lock_guard<std::mutex> guard(socket_mutex_);
-    if (socket_.is_open()) {
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-      if (is_ssl()) {
-        shutdown_ssl(socket_, true);
-      }
-#endif
-      shutdown_socket(socket_);
-      close_socket(socket_);
-    }
+    shutdown_ssl(socket_, true);
+    shutdown_socket(socket_);
+    close_socket(socket_);
   }
 
   if (300 < res.status && res.status < 400 && follow_location_) {
@@ -8611,15 +8595,9 @@ inline void ClientImpl::stop() {
   }
 
   // Otherwise, still holding the mutex, we can shut everything down ourselves
-  if (socket_.is_open()) {
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-    if (is_ssl()) {
-      shutdown_ssl(socket_, true);
-    }
-#endif
-    shutdown_socket(socket_);
-    close_socket(socket_);
-  }
+  shutdown_ssl(socket_, true);
+  shutdown_socket(socket_);
+  close_socket(socket_);
 }
 
 inline std::string ClientImpl::host() const { return host_; }
@@ -8792,55 +8770,29 @@ template <typename U, typename V>
 inline SSL *ssl_new(socket_t sock, SSL_CTX *ctx, std::mutex &ctx_mutex,
                     U SSL_connect_or_accept, V setup) {
   SSL *ssl = nullptr;
-
-  if (!ctx) {
-    std::cerr << "Error: SSL_CTX not initialized." << std::endl;
-    return nullptr;
-  }
-
   {
     std::lock_guard<std::mutex> guard(ctx_mutex);
     ssl = SSL_new(ctx);
   }
 
-  if (!ssl) {
-    std::cerr << "Error: Failed to create SSL object." << std::endl;
-    return nullptr;
-  }
+  if (ssl) {
+    set_nonblocking(sock, true);
+    auto bio = BIO_new_socket(static_cast<int>(sock), BIO_NOCLOSE);
+    BIO_set_nbio(bio, 1);
+    SSL_set_bio(ssl, bio, bio);
 
-  signal(SIGPIPE, SIG_IGN);
-
-  set_nonblocking(sock, true);
-
-  auto bio = BIO_new_socket(static_cast<int>(sock), BIO_NOCLOSE);
-  if (!bio) {
-    std::cerr << "Error: Failed to create BIO." << std::endl;
-    SSL_free(ssl);
+    if (!setup(ssl) || SSL_connect_or_accept(ssl) != 1) {
+      SSL_shutdown(ssl);
+      {
+        std::lock_guard<std::mutex> guard(ctx_mutex);
+        SSL_free(ssl);
+      }
+      set_nonblocking(sock, false);
+      return nullptr;
+    }
+    BIO_set_nbio(bio, 0);
     set_nonblocking(sock, false);
-    return nullptr;
   }
-
-  BIO_set_nbio(bio, 1);
-  SSL_set_bio(ssl, bio, bio);
-
-  if (!setup(ssl)) {
-    std::cerr << "Error: SSL setup failed." << std::endl;
-    SSL_shutdown(ssl);
-    SSL_free(ssl);
-    set_nonblocking(sock, false);
-    return nullptr;
-  }
-
-  if (SSL_connect_or_accept(ssl) != 1) {
-    std::cerr << "Error: Failed to reestablish SSL handshake." << std::endl;
-    SSL_shutdown(ssl);
-    SSL_free(ssl);
-    set_nonblocking(sock, false);
-    return nullptr;
-  }
-
-  BIO_set_nbio(bio, 0);
-  set_nonblocking(sock, false);
 
   return ssl;
 }
@@ -8852,30 +8804,21 @@ inline void ssl_delete(std::mutex &ctx_mutex, SSL *ssl, socket_t sock,
   // Note that it is not always possible to avoid SIGPIPE, this is merely a
   // best-efforts.
   if (shutdown_gracefully) {
-    std::lock_guard<std::mutex> guard(ctx_mutex);
+#ifdef _WIN32
+    SSL_shutdown(ssl);
+#else
+    timeval tv;
+    tv.tv_sec = 1;
+    tv.tv_usec = 0;
+    setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO,
+               reinterpret_cast<const void *>(&tv), sizeof(tv));
 
-    if (!(SSL_get_shutdown(ssl) & SSL_SENT_SHUTDOWN)) {
-
-      std::cerr << "Attempting to shut down SSL connection..." << std::endl;
-      int ret = SSL_shutdown(ssl);
-      if (ret < 0) {
-        int err = SSL_get_error(ssl, ret);
-        std::cerr << "SSL_shutdown failed with error: " << err << std::endl;
-        if (err == SSL_ERROR_SYSCALL) {
-          std::cerr << "SSL_SYSCALL error, likely socket closure or IO error" << std::endl;
-        }
-      }
-
-//      if (ret < 0) {
-//        int err = SSL_get_error(ssl, ret);
-//        if (err == SSL_ERROR_SYSCALL || err == SSL_ERROR_SSL) {
-//          std::cerr << "SSL_shutdown error: " << err << std::endl;
-//        } else {
-//          std::this_thread::sleep_for(std::chrono::milliseconds{100});
-//          SSL_shutdown(ssl);
-//        }
-//      }
+    auto ret = SSL_shutdown(ssl);
+    while (ret == 0) {
+      std::this_thread::sleep_for(std::chrono::milliseconds{100});
+      ret = SSL_shutdown(ssl);
     }
+#endif
   }
 
   std::lock_guard<std::mutex> guard(ctx_mutex);
@@ -8994,37 +8937,34 @@ inline ssize_t SSLSocketStream::read(char *ptr, size_t size) {
 }
 
 inline ssize_t SSLSocketStream::write(const char *ptr, size_t size) {
-  if (!is_writable() || !detail::is_socket_alive(sock_)) {
-    return -1;
-  }
+  if (is_writable()) {
+    auto handle_size = static_cast<int>(
+        std::min<size_t>(size, (std::numeric_limits<int>::max)()));
 
-  auto handle_size = static_cast<int>(
-      std::min<size_t>(size, (std::numeric_limits<int>::max)()));
-
-  auto ret = SSL_write(ssl_, ptr, static_cast<int>(handle_size));
-  if (ret < 0) {
-    auto err = SSL_get_error(ssl_, ret);
-    auto n = 1000;
+    auto ret = SSL_write(ssl_, ptr, static_cast<int>(handle_size));
+    if (ret < 0) {
+      auto err = SSL_get_error(ssl_, ret);
+      auto n = 1000;
 #ifdef _WIN32
-    while (--n >= 0 && (err == SSL_ERROR_WANT_WRITE ||
-                        (err == SSL_ERROR_SYSCALL &&
-                         WSAGetLastError() == WSAETIMEDOUT))) {
+      while (--n >= 0 && (err == SSL_ERROR_WANT_WRITE ||
+                          (err == SSL_ERROR_SYSCALL &&
+                           WSAGetLastError() == WSAETIMEDOUT))) {
 #else
-    while (--n >= 0 && (err == SSL_ERROR_WANT_WRITE ||
-                        (err == SSL_ERROR_SYSCALL && errno == EPIPE))) {
+      while (--n >= 0 && err == SSL_ERROR_WANT_WRITE) {
 #endif
-      if (is_writable() && detail::is_socket_alive(sock_)) {
-        std::this_thread::sleep_for(std::chrono::microseconds{10});
-        ret = SSL_write(ssl_, ptr, static_cast<int>(handle_size));
-        if (ret >= 0) { return ret; }
-        err = SSL_get_error(ssl_, ret);
-      } else {
-        return -1;
+        if (is_writable()) {
+          std::this_thread::sleep_for(std::chrono::microseconds{10});
+          ret = SSL_write(ssl_, ptr, static_cast<int>(handle_size));
+          if (ret >= 0) { return ret; }
+          err = SSL_get_error(ssl_, ret);
+        } else {
+          return -1;
+        }
       }
     }
+    return ret;
   }
-
-  return ret;
+  return -1;
 }
 
 inline void SSLSocketStream::get_remote_ip_and_port(std::string &ip,
@@ -9293,15 +9233,9 @@ inline bool SSLClient::connect_with_proxy(Socket &socket, Response &res,
           })) {
     // Thread-safe to close everything because we are assuming there are no
     // requests in flight
-    if (socket_.is_open()) {
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-      if (is_ssl()) {
-        shutdown_ssl(socket_, true);
-      }
-#endif
-      shutdown_socket(socket_);
-      close_socket(socket_);
-    }
+    shutdown_ssl(socket, true);
+    shutdown_socket(socket);
+    close_socket(socket);
     success = false;
     return false;
   }
@@ -9326,15 +9260,9 @@ inline bool SSLClient::connect_with_proxy(Socket &socket, Response &res,
                 })) {
           // Thread-safe to close everything because we are assuming there are
           // no requests in flight
-          if (socket_.is_open()) {
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-            if (is_ssl()) {
-              shutdown_ssl(socket_, true);
-            }
-#endif
-            shutdown_socket(socket_);
-            close_socket(socket_);
-          }
+          shutdown_ssl(socket, true);
+          shutdown_socket(socket);
+          close_socket(socket);
           success = false;
           return false;
         }
@@ -9350,15 +9278,9 @@ inline bool SSLClient::connect_with_proxy(Socket &socket, Response &res,
     res = std::move(proxy_res);
     // Thread-safe to close everything because we are assuming there are
     // no requests in flight
-    if (socket_.is_open()) {
-#ifdef CPPHTTPLIB_OPENSSL_SUPPORT
-      if (is_ssl()) {
-        shutdown_ssl(socket_, true);
-      }
-#endif
-      shutdown_socket(socket_);
-      close_socket(socket_);
-    }
+    shutdown_ssl(socket, true);
+    shutdown_socket(socket);
+    close_socket(socket);
     return false;
   }
 
