@@ -194,7 +194,7 @@ public:
     QVariant getMempoolHashInfo(const QVariant &args);
     QVariant createVPNOrder(const QVariant &args);
     QVariant createStakeOrder(const QVariant &args);
-    QVariant getListKeysCommand(const QString &net);
+    QVariant getListKeysCommand(const QString &net, const QString &nodeMode);
     QVariant getListChains();
     QVariant addNode(const QVariant &args);
     QVariant addNodeCommand(const QVariant &args);

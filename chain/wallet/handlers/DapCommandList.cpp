@@ -1147,11 +1147,11 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
     return requestToNode(command, Dap::RequestType::CLI);
 }
 
-QVariant DapCommandList::getListKeysCommand(const QString &net)
+QVariant DapCommandList::getListKeysCommand(const QString &net, const QString &nodeMode)
 {
     QString command = QString("srv_stake list keys -net %1").arg(net);
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::CLI, nodeMode);
 }
 
 QVariant DapCommandList::getListChains()
