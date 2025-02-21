@@ -92,7 +92,11 @@ void DapTransactionQueueController::updateInfoHash()
                 }
                 else
                 {
-                    emit toGetTransactionData(QStringList()<< network << hash);
+                    QString nodeMade = Dap::NodeMode::LOCAL_MODE;
+                    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
+                                        ,{Dap::KeysParam::NETWORK_NAME, network}
+                                        ,{Dap::KeysParam::TX_HASH, hash}};
+                    emit toGetTransactionData(request);
                 }
             }
         }

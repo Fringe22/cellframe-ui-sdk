@@ -371,7 +371,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 {
     QVariant mempoolVariant;
 
-    QString nodeMode = params[Dap::KeysParam::NODE_MODE_KEY].toString();
+    QString nodeMode = DapCommandList::getNodeMode(params);
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
 
     if(!walletAddr.isEmpty())

@@ -77,8 +77,15 @@ struct KeysParam
     static const QString PATH_WALLETS_TO;
     static const QString PATH_WALLET;
     static const QString PATH_LIST;
+
     static const QString CERT_TYPE;
     static const QString CERT_NAME;
+    static const QString CERT_NAME_NEW;
+    static const QString CERT_COMAND_NAMBER;
+    static const QString PATH_CERT;
+    static const QString SIGN_CERT;
+
+
     static const QString TIME_STAKING;
     static const QString REINVEST;
     static const QString STAKE_NO_BASE_FLAG;
@@ -106,14 +113,19 @@ struct KeysParam
     static const QString OPTION_IDX;
     static const QString ID_QUEUE;
     static const QString ADD_PARAM;
-    static const QString METHOD;
+    static const QString WEB3_METHOD;
 
+};
 
+struct CategoryCert
+{
+    static const QString PRIVATE;
+    static const QString PUBLIC;
+    static const QString USER_CERT;
 };
 
 struct TypeVersionKeys
 {
-
     static const QString GUI_VERSION;
     static const QString NODE_VERSION;
 };

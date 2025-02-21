@@ -251,7 +251,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
             result.insert(globalId, value);
         }
     };
-    addQueryValue("method", Dap::KeysParam::METHOD);
+    addQueryValue("method", Dap::KeysParam::WEB3_METHOD);
     addQueryValue("walletName", Dap::KeysParam::WALLET_NAME);
     addQueryValue("nameWallet", Dap::KeysParam::WALLET_NAME);
     addQueryValue("toAddr", Dap::KeysParam::ADDR);
@@ -260,7 +260,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("value", Dap::KeysParam::VALUE);
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_NAME);
     addQueryValue("hashTx", Dap::KeysParam::TX_HASH);
-    addQueryValue("certType", Dap::KeysParam::CERT_TYPE);
+    addQueryValue("certType", Dap::KeysParam::SIGN_CERT);
     addQueryValue("certName", Dap::KeysParam::CERT_NAME);
     addQueryValue("timeStaking", Dap::KeysParam::TIME_STAKING);
     addQueryValue("reinvest", Dap::KeysParam::REINVEST);

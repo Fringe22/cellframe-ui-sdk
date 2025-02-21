@@ -73,6 +73,7 @@ const QString KeysParam::PATH_WALLET        = "pathWallet";
 const QString KeysParam::PATH_LIST          = "pathList";
 const QString KeysParam::CERT_TYPE          = "certType";
 const QString KeysParam::CERT_NAME          = "certName";
+const QString KeysParam::CERT_NAME_NEW      = "newCertName";
 const QString KeysParam::TIME_STAKING       = "timeStaking";
 const QString KeysParam::REINVEST           = "reinvest";
 const QString KeysParam::STAKE_NO_BASE_FLAG = "stakeNoBaseFlag";
@@ -100,7 +101,14 @@ const QString KeysParam::VOTE_CHANGING_ALLOWED    = "voteChangingAllowed";
 const QString KeysParam::OPTION_IDX         = "optionIdx";
 const QString KeysParam::ID_QUEUE           = "idQueue";
 const QString KeysParam::ADD_PARAM          = "addParam";
-const QString KeysParam::METHOD             = "method";
+const QString KeysParam::WEB3_METHOD        = "method";
+const QString KeysParam::CERT_COMAND_NAMBER = "certCommandNumber";
+const QString KeysParam::PATH_CERT          = "pathCert";
+const QString KeysParam::SIGN_CERT          = "signCert";
+
+const QString CategoryCert::PRIVATE         = "private";
+const QString CategoryCert::PUBLIC          = "public";
+const QString CategoryCert::USER_CERT       = "user";
 
 const QString TypeVersionKeys::GUI_VERSION  = "version";
 const QString TypeVersionKeys::NODE_VERSION = "version node";

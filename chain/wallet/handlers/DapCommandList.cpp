@@ -172,13 +172,24 @@ NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net, const QSt
 /// Orders list
 QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
 {
-    QStringList params = args.toStringList();
-    QString tmpParam;
+    QVariantMap paramsMap = args.toMap();
+    QString nodeMode = DapCommandList::getNodeMode(args);
     QString command;
 
-    if(getParamForPairList(params, "net", tmpParam))
+    QString value;
+    auto getValue = [&paramsMap, &value](const QString& key) -> bool
     {
-        command = QString("net_srv -net %1 order find").arg(tmpParam);
+        value.clear();
+        if(paramsMap.contains(key))
+        {
+            value = paramsMap.value(key).toString();
+            return true;
+        }
+        return false;
+    };
+    if(getValue(Dap::KeysParam::NETWORK_LIST))
+    {
+        command = QString("net_srv -net %1 order find").arg(value);
     }
     else
     {
@@ -186,14 +197,14 @@ QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
         return QString();
     }
 
-    if(getParamForPairList(params, "direction", tmpParam)) command += QString(" -direction %1").arg(tmpParam);
-    if(getParamForPairList(params, "srv_uid",   tmpParam)) command += QString(" -srv_uid %1").arg(tmpParam);
-    if(getParamForPairList(params, "unit",      tmpParam)) command += QString(" -price_unit %1").arg(tmpParam);
-    if(getParamForPairList(params, "tokenName", tmpParam)) command += QString(" -price_token %1").arg(tmpParam);
-    if(getParamForPairList(params, "price_min", tmpParam)) command += QString(" -price_min %1").arg(tmpParam);
-    if(getParamForPairList(params, "price_max", tmpParam)) command += QString(" -price_max %1").arg(tmpParam);
+    if(getValue(Dap::KeysParam::DIRECTION)) command += QString(" -direction %1").arg(value);
+    if(getValue(Dap::KeysParam::SRV_UID)) command += QString(" -srv_uid %1").arg(value);
+    if(getValue(Dap::KeysParam::UNIT)) command += QString(" -price_unit %1").arg(value);
+    if(getValue(Dap::KeysParam::TOKEN_NAME)) command += QString(" -price_token %1").arg(value);
+    if(getValue(Dap::KeysParam::PRICE_MIN)) command += QString(" -price_min %1").arg(value);
+    if(getValue(Dap::KeysParam::PRICE_MAX)) command += QString(" -price_max %1").arg(value);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 QVariant DapCommandList::getServiceLimits(const QVariant &args)
@@ -259,12 +270,12 @@ QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QStri
 }
 
 /// Ledger tx hash
-QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error)
+QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error, const QString& nodeMode)
 {
     auto command = QString("ledger info -hash %1 -net %2")
                        .arg(hash).arg(net);
 
-    auto request = getJsonResult(requestToNode(command, Dap::RequestType::JSON), "ledger info");
+    auto request = getJsonResult(requestToNode(command, Dap::RequestType::JSON, nodeMode), "ledger info");
 
     QJsonObject resultObj;
 
@@ -1064,17 +1075,20 @@ QVariant DapCommandList::getListMempool(const QString &net, const QString &addr,
 
 QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
 {
-    QStringList params = args.toStringList();
-    if(params.isEmpty())
+    QVariantMap paramsMap = args.toMap();
+
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    auto hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString nodeMode = DapCommandList::getNodeMode(args);
+    if(net.isEmpty() || hash.isEmpty())
     {
         qWarning() << "Not arguments";
         return {};
     }
     auto command = QString("mempool check -net %1 -datum %2")
-                       .arg(params[0])
-                       .arg(params[1]);
+                       .arg(net, hash);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 QVariant DapCommandList::createVPNOrder(const QVariant &args)

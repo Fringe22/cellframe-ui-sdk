@@ -20,19 +20,54 @@ DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asSe
 //                  errorMessage: "",            //optional when error
 //                  data: ...                    //empty or object or array
 //             }
-//arg1 DapCertificateCommands, arg2...arg10  - аргументы для конкретной команды
+
 QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
+    QString nodeMode = DapCommandList::getNodeMode(args);
 
+    int command(0);
+
+    if(isWeb3)
+    {
+        if(!paramsMap.contains(Dap::KeysParam::WEB3_METHOD))
+        {
+            qWarning() << "[DapCertificateManagerCommands] the instruction id is not specified";
+        }
+        else
+        {
+            QString method = paramsMap.value(Dap::KeysParam::WEB3_METHOD).toString();
+            command = method == "CreateCertificate" ? 2 : 9;
+        }
+    }
+    else
+    {
+        if(!paramsMap.contains(Dap::KeysParam::CERT_COMAND_NAMBER))
+        {
+            qWarning() << "[DapCertificateManagerCommands] the instruction id is not specified";
+        }
+        else
+        {
+            command = paramsMap.value(Dap::KeysParam::CERT_COMAND_NAMBER).toInt();
+        }
+    }
     qDebug() << "respondToClient, " << DapCertificateCommands::instance()->commandToString(
-                    DapCertificateCommands::Commands(params[0].toInt()));
+                    DapCertificateCommands::Commands(command));
 
-    bool arg1ConvertSuccess = true;
-    int command = params[0].toInt(&arg1ConvertSuccess);
+    if(nodeMode != Dap::NodeMode::LOCAL_MODE)
+    {
+        QJsonObject failObj {
+            { "command", DapCertificateCommands::UnknownCommand }
+            , { "status", "FAIL" }
+            , { "errorMessage", "There is no way to work with certificates in remote node mode." }
+        };
 
-    if (!arg1ConvertSuccess) {
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
+        return resultDoc.toJson();
+    }
+    if (!command) {
         qCritical() << "command not responsed";
 
         QJsonObject failObj {
@@ -50,72 +85,76 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
     QString errorMessage;
     QVariant result;
 
+    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
+    QString newCertName = paramsMap.value(Dap::KeysParam::CERT_NAME_NEW).toString();
+    QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
+    QString certSign = paramsMap.value(Dap::KeysParam::SIGN_CERT).toString();
+    QString categorCert = paramsMap.value(Dap::KeysParam::CATEGORY_CERT).toString();
 
     switch (command) {
         case DapCertificateCommands::GetSertificateList:
             result = DapCertificateOperation::getCertificateList(status, errorMessage);
             break;
         case DapCertificateCommands::CreateCertificate: {
-                QVariantMap metaData = QJsonDocument::fromJson(params[3].toUtf8()).toVariant().value<QVariantMap>();
-                result = DapCertificateOperation::createCertificate(params[1], params[2], metaData
+                QVariantMap createMap = paramsMap;
+                auto toRemoveValue = [&createMap](const QString& key){if(createMap.contains(key)) createMap.remove(key);};
+                toRemoveValue(Dap::KeysParam::WEB3);
+                toRemoveValue(Dap::KeysParam::CERT_NAME);
+                toRemoveValue(Dap::KeysParam::PATH_CERT);
+                toRemoveValue(Dap::KeysParam::SIGN_CERT);
+                toRemoveValue(Dap::KeysParam::CATEGORY_CERT);
+                result = DapCertificateOperation::createCertificate(certName, certSign, createMap
                                                                     , status, errorMessage, "");
             }
             break;
         case DapCertificateCommands::MoveCertificate:
-            result = DapCertificateOperation::moveCertificate(params, Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH, status, errorMessage);
+            result = DapCertificateOperation::moveCertificate(certName, certPath, Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH, status, errorMessage);
             break;
         case DapCertificateCommands::DumpCertifiacate:
         {
             QString path;
-            if(!params.contains("from"))
+            if(!categorCert.isEmpty())
             {
-                path = params[2];
-            }
-            else
-            {
-                if(params.contains("type"))
+                if(categorCert == Dap::CategoryCert::PRIVATE)
                 {
-                    int index = params.indexOf("type");
-                    if(index + 1 >= params.size())
-                    {
-                        path = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH + "/" + params[1] + ".dcert";
-                    }
-                    else if(params[index + 1] == "private")
-                    {
-                        path = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH + "/" + params[1] + ".dcert";
-                    }
-                    else
-                    {
-                        path = params[2];
-                    }
+                    path = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH + "/" + certName + ".dcert";
+                }
+                else if(categorCert == Dap::CategoryCert::USER_CERT)
+                {
+                    path = certPath;
                 }
                 else
                 {
-                    path = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH + "/" + params[1] + ".dcert";
+                    path = Dap::UiSdkDefines::CellframeNode::PUB_CERT_PATH + "/" + certName + ".dcert";
                 }
             }
+            else
+            {
+                path = certPath;
+            }
+
             path = QDir::toNativeSeparators(path);
-            result = DapCertificateOperation::dumpCertificateFile(params[1], path, status, errorMessage);   //this cliPath to tools_path
+            result = DapCertificateOperation::dumpCertificateFile(certName, path, status, errorMessage);   //this cliPath to tools_path
         }
             break;
         case DapCertificateCommands::ImportCertificate:
             //TODO
             break;
         case DapCertificateCommands::ExportPublicCertificateToFile:
-            result = DapCertificateOperation::exportPublicCertificateToFile(params[1], params[2], status, errorMessage, "");
+            result = DapCertificateOperation::exportPublicCertificateToFile(certName, newCertName, status, errorMessage, "");
             break;
         case DapCertificateCommands::AddSignatureToCertificate:
             //TODO
             break;
         case DapCertificateCommands::DeleteCertificate:
-            result = DapCertificateOperation::deleteCertificate(params[1], status, errorMessage);
+            result = DapCertificateOperation::deleteCertificate(certPath, status, errorMessage);
             break;
         case DapCertificateCommands::UpdateCertificateList:
             //вообще команда только для клиента, если произошел запрос к сервисы то выполняем тоже что и при получении списка
             result = DapCertificateOperation::getCertificateList(status, errorMessage);
             break;
         case DapCertificateCommands::PkeyShow:
-            result = DapCertificateOperation::pkeyShow(params[1], status, errorMessage, "");
+            result = DapCertificateOperation::pkeyShow(certName, status, errorMessage, "");
             break;
         default:
             command = command < DapCertificateCommands::UnknownCommand && command > DapCertificateCommands::UpdateCertificateList
@@ -124,24 +163,24 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
     }
 
     QJsonObject resultObj;
-    if(params.contains(WEB3_KEY))
+    if(isWeb3)
     {
         if(command == DapCertificateCommands::CreateCertificate)
         {
             // categoryCert
             QString newCertName;
-            if(errorMessage.isEmpty() && params[3] == "public")
+            if(errorMessage.isEmpty() && categorCert == Dap::CategoryCert::PUBLIC)
             {
-                newCertName = params[1] + "_public";
-                result = DapCertificateOperation::exportPublicCertificateToFile(params[1], newCertName, status, errorMessage, "");
+                newCertName = certName + "_public";
+                result = DapCertificateOperation::exportPublicCertificateToFile(certName, newCertName, status, errorMessage, "");
             }
 
             if(errorMessage.isEmpty())
             {
                 QJsonObject data;
-                data.insert("name", params[1]);
-                data.insert("type", params[2]);
-                if(params[3] == "public")
+                data.insert("name", certName);
+                data.insert("type", certSign);
+                if(categorCert == Dap::CategoryCert::PUBLIC)
                     data.insert("public_name", newCertName);
                 resultObj.insert(RESULT_KEY, data);
             }
@@ -152,9 +191,9 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             {
                 // categoryCert
                 int accessKeyType = -1;
-                if(params[1] == "public")
+                if(categorCert == "public")
                     accessKeyType = 0;
-                else if(params[1] == "private")
+                else if(categorCert == "private")
                     accessKeyType = 1;
 
                 QJsonArray resultArr = result.toJsonArray();
@@ -192,59 +231,4 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
-}
-
-void DapCertificateManagerCommands::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
-    emit serviceResponded(resultObj);
-}
-
-void DapCertificateManagerCommands::notifedFromService(const QVariant &args)
-{
-    QStringList params = args.toStringList();
-
-    qInfo() << "DapCertificateManagerCommands::notifedFromService" << params[0] << params[1] << params[2] << params[3];
-
-
-    bool arg1ConvertSuccess = true;
-    int command = params[0].toInt(&arg1ConvertSuccess);
-
-    if (!arg1ConvertSuccess) {
-        qCritical() << "command not responsed";
-        return ;
-    }
-
-
-    QString status = params[1];
-    if (!(status == DapCertificateCommands::statusOK()
-          || status == DapCertificateCommands::statusFAIL()))  //правильней будет валидировать статус
-    {
-        status = DapCertificateCommands::statusFAIL();
-    }
-
-    QString errorMessage = params[2];
-    const QVariant& response = params[3];
-    QVariant result;
-
-    switch (command) {
-        case DapCertificateCommands::UpdateCertificateList:
-            result = response;
-            break;
-    }
-
-
-    emit clientNotifed(QVariant(QJsonObject({
-                                                { "command", command }
-                                              , { "status", status }
-                                              , { "errorMessage", errorMessage }
-                                              , { "data", QJsonValue::fromVariant(result) }
-                                            })
-                                ));
 }

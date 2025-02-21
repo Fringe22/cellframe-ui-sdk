@@ -21,6 +21,9 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     QJsonObject mempoolAnswer;
     QString errorMsg;
 
+    QVariantMap paramsMap = args.toMap();
+    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
+
     auto requestDoc = cmdList->getMempoolHashInfo(args);
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
@@ -44,7 +47,7 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
         }
     }
 
-    if(args.toStringList().contains(WEB3_KEY))
+    if(isWeb3)
     {
         if(!errorMsg.isEmpty())
         {
