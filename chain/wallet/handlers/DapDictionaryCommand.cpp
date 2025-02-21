@@ -167,7 +167,7 @@ void DapDictionaryCommand::updateCerts()
 {
     m_pubCertName.clear();
     m_privCertName.clear();
-    QDir pubDir(Dap::UiSdkDefines::CellframeNode::PUB_CERT_PATH);
+    QDir pubDir(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
     pubDir.setFilter(QDir::Files | QDir::Hidden);
     QStringList files = pubDir.entryList();
     for (int i = 0; i < files.length(); ++i)
@@ -177,7 +177,7 @@ void DapDictionaryCommand::updateCerts()
             m_pubCertName.append(s);
     }
 
-    QDir privDir(Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH);
+    QDir privDir(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
     privDir.setFilter(QDir::Files | QDir::Hidden);
     files = privDir.entryList();
     for (int i = 0; i < files.length(); ++i)

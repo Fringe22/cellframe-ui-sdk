@@ -18,7 +18,7 @@ class DapSaveHistoryExecutedCmdCommand : public DapAbstractCommand
 
 private:
 
-    const QString cmdHistory = Dap::UiSdkDefines::DataFolders::CMD_HISTORY_PATH;
+    const QString cmdHistory = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/cmd_history.ini";
 
 public:
     /// Overloaded constructor.

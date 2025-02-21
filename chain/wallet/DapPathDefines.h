@@ -34,23 +34,11 @@ static const QString DEFAULT_CA_DIR;
 static const QString SHARE_CA_DIR;
 
 static const QString LOG_FILE;
+static const QString LOG_PATH;
+
 };
 
-struct DataFolders
-{
-static const QString DATA_FOLDER_PATH;
-static const QString DOWNLOAD_PATH;
-static const QString SCRIPT_PATH;
-static const QString TX_JSON_PATH;
-
-static const QString HELP_DICT;
-static const QString CMD_HISTORY_PATH;
-static const QString CMD_HISTORY_USER;
-
-static const QString WALLETS_DIR;
-static const QString WALLETS_MIGRATE_DIR;
-};
-
+extern const QString DEFAULT_DATA_PATH;
 }
 
 }
