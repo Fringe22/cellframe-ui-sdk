@@ -196,7 +196,6 @@ public:
     QVariant createStakeOrder(const QVariant &args);
     QVariant getListKeysCommand(const QString &net, const QString &nodeMode);
     QVariant getListChains();
-    QVariant addNode(const QVariant &args);
     QVariant addNodeCommand(const QVariant &args);
     QVariant delNode(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);

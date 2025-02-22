@@ -812,20 +812,6 @@ void DapCommandList::restartNode()
     requestToNode(command, Dap::RequestType::CLI);
 }
 
-QVariant DapCommandList::addNode(const QVariant &args)
-{
-    QStringList params = args.toStringList();
-
-    auto command = QString("node add -net %1 -addr %2 -cell %3 -ipv4 %4 -port %5")
-                       .arg(params[0])              // net
-                       .arg(params[1])              // nodeAddr
-                       .arg("0x0000000000000001")   // cell
-                       .arg(params[2])              // ip
-                       .arg(params[3]);             // port
-
-    return requestToNode(command, Dap::RequestType::CLI);
-}
-
 QVariant DapCommandList::delNode(const QVariant &args)
 {
     QStringList params = args.toStringList();
@@ -840,14 +826,16 @@ QVariant DapCommandList::delNode(const QVariant &args)
 
 QVariant DapCommandList::addNodeCommand(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
     auto command = QString("node add -net %1")
-                       .arg(params[0]);              // net
+                       .arg(net);              // net
 
-    if(params.size() > 1)
+    if(paramsMap.contains(Dap::KeysParam::PORT))
     {
-        command += QString(" -port %1").arg(params[1]);// port
+        command += QString(" -port %1").arg(paramsMap.value(Dap::KeysParam::PORT).toString());// port
     }
 
     return requestToNode(command, Dap::RequestType::CLI);
