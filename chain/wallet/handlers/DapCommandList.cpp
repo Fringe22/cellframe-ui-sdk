@@ -221,48 +221,56 @@ QVariant DapCommandList::getServiceLimits(const QVariant &args)
 }
 
 /// Ledger information
-QVariant DapCommandList::getListTokensCommand(const QString &net)
+QVariant DapCommandList::getListTokensCommand(const QString &net, const QString &nodeMode)
 {
     auto command = QString("ledger list coins -net %1").arg(net);
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
-QMap<QString, LadgerSpace::TokensData> DapCommandList::getListTokens(const QString &net)
+QMap<QString, LedgerSpace::TokensData> DapCommandList::getListTokens(const QString &net, const QString &nodeMode)
 {
-    QString respond = getListTokensCommand(net).toString();
+    auto respondCommand = getListTokensCommand(net, nodeMode);
+    auto respondConvert = getJsonResult(respondCommand, "ledger list coins");
 
-    QMap<QString, LadgerSpace::TokensData> result;
+    QMap<QString, LedgerSpace::TokensData> result;
 
-    auto tokensInfo = respond.split("-->");
-
-    for(auto& tokenStr: tokensInfo)
+    if(!respondConvert.error.toString().isEmpty())
     {
-        auto tokenDetailInfoList = tokenStr.split('\n');
-        LadgerSpace::TokensData tokenData;
-        for( int i = 0; i < tokenDetailInfoList.size(); i++)
+        qWarning()<<respondConvert.error.toString();
+    }
+    else
+    {
+        for(auto token : respondConvert.result.toArray().first().toArray())
         {
-            if(tokenDetailInfoList[i].contains("line"))
+            QJsonObject tokenObj = token.toObject();
+            LedgerSpace::TokensData tokenData;
+
+            for(auto sign : tokenObj["Signatures public keys"].toArray())
             {
-                LadgerSpace::StatusToken status;
-                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
-//                i++;
-//                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
-//                i++;
-//                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
-//                i++;
-//                Dap::getValue<LadgerSpace::StatusToken>(status, tokenDetailInfoList[i]);
-                if(status.hash.isEmpty() || status.signType.isEmpty() || status.bytes.isEmpty())
-                {
-                    qWarning() << "there are problems with status parsing";
-                }
+                QJsonObject signObj = sign.toObject();
+                LedgerSpace::StatusToken status;
+                status.bytes    = QString::number(signObj["bytes"].toInt());
+                status.hash     = signObj["hash"].toString();
+                status.signType = signObj["pkey_type"].toString();
+
                 tokenData.statusList.append(std::move(status));
             }
-            Dap::getValue<LadgerSpace::TokensData>(tokenData, tokenDetailInfoList[i]);
-        }
-        if(!tokenData.tokenName.isEmpty())
-        {
-            result.insert(tokenData.tokenName,tokenData);
+
+            tokenData.tokenName       = tokenObj["-->Token name"].toString();
+            tokenData.type            = tokenObj["type"].toString();
+            tokenData.flags           = tokenObj["flags"].toString();
+            tokenData.supplyCurrent   = tokenObj["Supply current"].toString();
+            tokenData.supplyTotal     = tokenObj["Supply total"].toString();
+            tokenData.decimals        = tokenObj["Decimals"].toString();
+            tokenData.tickerTokenFrom = tokenObj["ticker_token_from"].toString(); // does's contains in reply
+            tokenData.emissionRate    = tokenObj["emission_rate"].toString();     // does's contains in reply
+            tokenData.totalEmission   = QString::number(tokenObj["Total emissions"].toInt());
+            tokenData.authValid       = QString::number(tokenObj["Auth signs valid"].toInt());
+            tokenData.authTotal       = QString::number(tokenObj["Auth signs total"].toInt());
+            tokenData.descriprion     = tokenObj["description"].toString();
+
+            result.insert(tokenData.tokenName, tokenData);
         }
     }
 

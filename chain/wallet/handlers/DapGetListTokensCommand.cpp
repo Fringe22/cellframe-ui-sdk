@@ -37,7 +37,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 //        qDebug()<<net;
         QJsonArray arrTokens;
 
-        auto result = cmdList->getListTokens(net);
+        auto result = cmdList->getListTokens(net, nodeMode);
 
         /*
              * 1 - token name
@@ -87,16 +87,8 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     }
 
     QJsonDocument resultDoc;
-    if (tempResult != lastResult || !update)
-    {
-        lastResult = tempResult;
-        resultDoc.setObject(QJsonObject({{RESULT_KEY, array}}));
-    }
-    else
-    {
-        resultDoc.setObject(QJsonObject({{RESULT_KEY, QString("isEqual")}}));
-    }
 
+    resultDoc.setObject(QJsonObject({{RESULT_KEY, array}}));
     return resultDoc.toJson();
 }
 

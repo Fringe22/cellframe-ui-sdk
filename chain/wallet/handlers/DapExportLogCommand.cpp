@@ -26,8 +26,9 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 
     bool result = QFile::copy(params[0], params[1]);
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, result}}));
-    return resultDoc.toJson();
+    return result;
+//    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, result}}));
+//    return resultDoc.toJson();
 }
 
 void DapExportLogCommand::replyFromService()

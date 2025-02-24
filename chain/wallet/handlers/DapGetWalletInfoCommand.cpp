@@ -38,7 +38,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             QString availableDatoshi, availableCoins;
 
             if(getAvailableBalance(walletName, token.datoshi, network,
-                                    token.token, availableDatoshi, availableCoins))
+                                    token.token, availableDatoshi, availableCoins, nodeMode))
             {
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, availableCoins);
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, availableDatoshi);
@@ -171,9 +171,9 @@ void DapGetWalletInfoCommand::queueDataUpdate(const QVariant &data)
 }
 
 bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
-                                                   QString& availableDatoshi, QString& availableCoins)
+                                                   QString& availableDatoshi, QString& availableCoins, const QString& nodeMode)
 {
-    auto feeInfo = cmdList->getFee(networkName);
+    auto feeInfo = cmdList->getFee(networkName, nodeMode);
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
 
     bool isHasDatoshi = false;

@@ -158,7 +158,7 @@ QString DapVersionController::checkUpdate()
     else
     {
         auto err = res.error();
-        std::cout << "HTTP error: " << httplib::to_string(err) << std::endl;
+        std::cout << "HTTPS error: " << httplib::to_string(err) << std::endl;
         return QString::fromStdString(httplib::to_string(err));
     }
 
@@ -215,7 +215,7 @@ bool DapVersionController::installPack()
     system("/opt/installScript.sh &");
 #elif defined Q_OS_WIN
     QString name = s_lastVersion.toString();
-    QString path = Dap::UiSdkDefines::DataFolders::DOWNLOAD_PATH;
+    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH;
     path += name;
     s_downloadFilePath = path;
 
@@ -243,7 +243,7 @@ void DapVersionController::downloadPack()
 {
     QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
     QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
-    QString path = Dap::UiSdkDefines::DataFolders::DOWNLOAD_PATH;
+    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH;
     QString pathPack = path + s_lastVersion.toString();
 
 //    if (reply->error() == QNetworkReply::NoError ||
@@ -268,7 +268,7 @@ void DapVersionController::downloadPack()
 
 void DapVersionController::createInstallScript()
 {
-    QString path = Dap::UiSdkDefines::DataFolders::SCRIPT_PATH + "installScript.sh";
+    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "installScript.sh";
     QFile* installScript = new QFile(path);
 
     if(installScript->exists())
