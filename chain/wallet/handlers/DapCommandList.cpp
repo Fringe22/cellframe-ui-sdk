@@ -1284,9 +1284,11 @@ const std::string DapCommandList::getWalletPath(const QString& nodeMode)
 
 QVariant DapCommandList::requestToNodeJSON(QString cmd, const QString& nodeMode)
 {
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())
-                                                    ->nodeCommand(cmd.toStdString(), 
-                                                    true).c_str());
+    QJsonParseError jsonError;
+    QByteArray byteArray = cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(cmd.toStdString(), true).c_str();
+    QString jsonString = QString::fromUtf8(byteArray);
+
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonString.toUtf8(), &jsonError);
     return QVariant(jsonDoc);
 }
 
