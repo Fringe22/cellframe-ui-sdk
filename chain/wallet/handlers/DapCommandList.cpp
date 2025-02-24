@@ -1215,26 +1215,31 @@ QVariant DapCommandList::votingVote(const QVariant &args)
 
 QVariant DapCommandList::votingList(const QVariant &args)
 {
-    QStringList params = args.toStringList();
-    if(params.isEmpty())
+    QVariantMap paramsMap = args.toMap();
+    QString nodeMode = DapCommandList::getNodeMode(args);
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    if(net.isEmpty())
     {
         return {};
     }
-    auto command = QString("voting list -net %1").arg(params[0]);
+    auto command = QString("voting list -net %1").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 QVariant DapCommandList::votingDump(const QVariant &args)
 {
-    QStringList params = args.toStringList();
-    if(params.isEmpty() || params.size() < 2)
+    QVariantMap paramsMap = args.toMap();
+    QString nodeMode = DapCommandList::getNodeMode(args);
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    if(hash.isEmpty() || net.isEmpty())
     {
         return {};
     }
-    auto command = QString("voting dump -net %1 -hash %2").arg(params[0]).arg(params[1]);
+    auto command = QString("voting dump -net %1 -hash %2").arg(net, hash);
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 /// Send a response to the client
