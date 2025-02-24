@@ -159,7 +159,7 @@ public:
     QVariant getListOrders(const QVariant &args, QString &error);
     QVariant getListTokensCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QMap<QString, LedgerSpace::TokensData> getListTokens(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
+    QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error, const QString &nodeMode);
     QVariant getRequestListWallets();
     QMap<QString,QString> getListWallets();
     QVariant getNetworkStateCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);

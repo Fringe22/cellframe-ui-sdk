@@ -108,7 +108,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             }
             break;
         case DapCertificateCommands::MoveCertificate:
-            result = DapCertificateOperation::moveCertificate(certName, certPath, Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH, status, errorMessage);
+            result = DapCertificateOperation::moveCertificate(certName, certPath, Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR, status, errorMessage);
             break;
         case DapCertificateCommands::DumpCertifiacate:
         {
@@ -117,7 +117,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
             {
                 if(categorCert == Dap::CategoryCert::PRIVATE)
                 {
-                    path = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH + "/" + certName + ".dcert";
+                    path = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR + "/" + certName + ".dcert";
                 }
                 else if(categorCert == Dap::CategoryCert::USER_CERT)
                 {
@@ -125,7 +125,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
                 }
                 else
                 {
-                    path = Dap::UiSdkDefines::CellframeNode::PUB_CERT_PATH + "/" + certName + ".dcert";
+                    path = Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR + "/" + certName + ".dcert";
                 }
             }
             else
