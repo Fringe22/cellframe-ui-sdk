@@ -8,14 +8,17 @@ DapTransactionController::DapTransactionController(QObject *parent)
 
 DapTransactionController::~DapTransactionController()
 {
-
+    for(auto* command: m_transactionList)
+    {
+        delete command;
+    }
 }
 
-DapTransactionController &DapTransactionController::getInstance()
-{
-    static DapTransactionController instance;
-    return instance;
-}
+// DapTransactionController &DapTransactionController::getInstance()
+// {
+//     static DapTransactionController instance;
+//     return instance;
+// }
 
 void DapTransactionController::init()
 {
@@ -35,7 +38,7 @@ void DapTransactionController::init()
 
 void DapTransactionController::addTransaction(TxType type, DapAbstractTransactionCommand *transaction)
 {
-    p_transactionList.insert(type, transaction);
+    m_transactionList.insert(type, transaction);
     transaction->setTypeTx(type);
 }
 
@@ -53,5 +56,5 @@ QByteArray DapTransactionController::createTx(QVariant typeTX, QString nodeMode,
         return QByteArray();
     }
 
-    return p_transactionList.value(type)->createTx(data, nodeMode);
+    return m_transactionList.value(type)->createTx(data, nodeMode);
 }

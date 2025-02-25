@@ -6,14 +6,14 @@ DapTxStakeTake::DapTxStakeTake(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxStakeTake::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxStakeTake::createTx(const QVariant &data, const QString &nodeMode)
 {
     QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
 
     return result;
 }
 
-QByteArray DapTxStakeTake::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxStakeTake::preparationJson(const QVariant &data, const QVariant &change)
 {
     //
     QJsonObject txJson;

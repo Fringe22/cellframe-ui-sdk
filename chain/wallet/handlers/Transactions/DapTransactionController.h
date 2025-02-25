@@ -22,7 +22,7 @@ class DapTransactionController : public QObject
 {
     Q_OBJECT
 
-    explicit DapTransactionController(QObject *parent = nullptr);
+
 
 public:
     enum TxType{
@@ -40,9 +40,9 @@ public:
         VOTING,
         JSON
     };
-
+    explicit DapTransactionController(QObject *parent = nullptr);
     ~DapTransactionController();
-    static DapTransactionController &getInstance();
+    // static DapTransactionController &getInstance();
 
     QByteArray createTx(QVariant typeTX, QString nodeMode, QVariant data);
 
@@ -70,7 +70,7 @@ private:
         {JSON,              "Json"}
     };
 
-    QMap<TxType, DapAbstractTransactionCommand*> p_transactionList;
+    QMap<TxType, DapAbstractTransactionCommand*> m_transactionList;
 };
 
 #endif // DAPTRANSACTIONCONTROLLER_H

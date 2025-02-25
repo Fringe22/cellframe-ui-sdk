@@ -28,14 +28,14 @@ public:
     int getTypeTx();
     void setTypeTx(int type);
 
-    virtual QByteArray preparationJson(QVariant data, QVariant change) = 0;
-    virtual QByteArray createTx(QVariant data, QString nodeMode) = 0;
+    virtual QByteArray preparationJson(const QVariant& data, const QVariant& change) = 0;
+    virtual QByteArray createTx(const QVariant& data, const QString& nodeMode) = 0;
 
-    QByteArray signTx(QByteArray txJson, WalletData walletData, QString nodeMode);
-    QByteArray calculateChange(QVariant data, QString nodeMode); //outputs proc
-    QByteArray sendTx(QByteArray json, QString nodeMode);
+    QByteArray signTx(const QByteArray& txJson, const WalletData& walletData, const QString& nodeMode);
+    QByteArray calculateChange(const QVariant& data, const QString& nodeMode); //outputs proc
+    QByteArray sendTx(const QByteArray& json, const QString& nodeMode);
 
-    bool checkStandartData(QVariant data);
+    bool checkStandartData(const QVariant& data);
 
 private:
     QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token, bool isNative = true);

@@ -6,14 +6,14 @@ DapTxVote::DapTxVote(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxVote::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxVote::createTx(const QVariant &data, const QString &nodeMode)
 {
     QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
 
     return result;
 }
 
-QByteArray DapTxVote::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxVote::preparationJson(const QVariant &data, const QVariant &change)
 {
     //
     QJsonObject txJson;

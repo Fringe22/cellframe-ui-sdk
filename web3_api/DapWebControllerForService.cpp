@@ -258,6 +258,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("addr", Dap::KeysParam::ADDR);
     addQueryValue("net", Dap::KeysParam::NETWORK_NAME);
     addQueryValue("value", Dap::KeysParam::VALUE);
+    addQueryValue("fee", Dap::KeysParam::FEE);
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_NAME);
     addQueryValue("hashTx", Dap::KeysParam::TX_HASH);
     addQueryValue("certType", Dap::KeysParam::SIGN_CERT);

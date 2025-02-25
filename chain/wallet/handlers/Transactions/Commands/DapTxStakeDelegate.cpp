@@ -6,14 +6,14 @@ DapTxStakeInvalidate::DapTxStakeInvalidate(DapAbstractTransactionCommand *parent
 
 }
 
-QByteArray DapTxStakeInvalidate::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxStakeInvalidate::createTx(const QVariant &data, const QString &nodeMode)
 {
     QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
 
     return result;
 }
 
-QByteArray DapTxStakeInvalidate::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxStakeInvalidate::preparationJson(const QVariant &data, const QVariant &change)
 {
     //
     QJsonObject txJson;

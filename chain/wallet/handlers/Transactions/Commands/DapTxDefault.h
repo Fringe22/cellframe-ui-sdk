@@ -14,8 +14,8 @@ public:
 
 private:
 
-    QByteArray preparationJson(QVariant data, QVariant change) override;
-    QByteArray createTx(QVariant data, QString nodeMode) override;
+    QByteArray preparationJson(const QVariant &data, const QVariant &change) override;
+    QByteArray createTx(const QVariant& data, const QString& nodeMode) override;
 
 };
 

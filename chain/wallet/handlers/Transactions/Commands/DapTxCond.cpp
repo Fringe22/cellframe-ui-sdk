@@ -6,14 +6,14 @@ DapTxCond::DapTxCond(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxCond::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxCond::createTx(const QVariant &data, const QString &nodeMode)
 {
     QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
 
     return result;
 }
 
-QByteArray DapTxCond::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxCond::preparationJson(const QVariant &data, const QVariant &change)
 {
     //
     QJsonObject txJson;
