@@ -936,18 +936,21 @@ QVariant DapCommandList::nodeListCommand(const QString &net)
 /// Activate or deactivate wallet
 QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap mapArgs = args.toMap();
+    QString target = mapArgs[Dap::CommandParamKeys::COMMAND_KEY].toString();
+    QString name   = mapArgs[Dap::KeysParam::WALLET_NAME].toString();
+    QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();
+    QString ttl    = mapArgs[Dap::JsonKeys::TTL].toString();
 
-    bool activate = params[1] == "activate";
-    QString target = activate == true ? "activate" : "deactivate";
-    QString password = activate == true ? QString(" -password %1").arg(params[2]) : "";
+    bool activate = target == "activate";
+    QString password = activate == true ? QString(" -password %1").arg(pass) : "";
 
     auto command = QString("wallet %1 -w %2%3")
                        .arg(target) // "activate" or "deactivate"
-                       .arg(params[0]) // name wallet
+                       .arg(name) // name wallet
                        .arg(password); // password
 
-    if(activate) command += QString(" -ttl %1").arg(params[3]);
+    if(activate) command += QString(" -ttl %1").arg(ttl);
 
     return requestToNode(command, Dap::RequestType::JSON);
 }
