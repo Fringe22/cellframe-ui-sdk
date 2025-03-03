@@ -247,6 +247,10 @@ CellframeNodeVersion CellframeNodeFsBasedImpl::nodeVersion() const {
     //node version output is "Name, Ver, Build ts, git hash"
     //split by ", "
     std::vector <std::string> version_params = tokenize_by(version_stdout, SYM_COMMA_SPACES);
+    if(version_params.size() < 4)
+    {
+        return {"","","",""};
+    }
     return {version_params[0], version_params[1], version_params[2], version_params[3] };
 }
 
