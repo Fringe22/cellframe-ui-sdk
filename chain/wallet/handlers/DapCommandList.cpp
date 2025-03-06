@@ -1174,7 +1174,7 @@ QVariant DapCommandList::createOrderStaker(const QVariant &args)
                        .arg(params[4])   // value fee validator
                        .arg(params[3]);  // tax
 
-    if(params.size() == 6)
+    if(params.size() > 5 && (params[5] != "web3" &&  params[5] != "feeAdded" && params[5] != "queueHash"))
     {
         command.append(QString(" -addr %1").arg(params[5]));
     }

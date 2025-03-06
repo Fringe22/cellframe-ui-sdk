@@ -22,12 +22,11 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     QJsonObject transactionObj, resultObject;
 
     bool isWalletBlocked = false;
-    QString tmpParam;
-    cmdList->getParamForPairList(params, "walletName", tmpParam);
-    if(!tmpParam.isEmpty())
+    QString walletName = params[1];
+    if(!walletName.isEmpty())
     {
         auto wallets = getListWallets();
-        if(wallets.contains(tmpParam) && wallets[tmpParam] == WALLET_NON_ACTIVE_KEY)
+        if(wallets.contains(walletName) && wallets[walletName] == WALLET_NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");
             transactionObj.insert(SUCCESS,QJsonValue(false));
