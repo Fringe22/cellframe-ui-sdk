@@ -105,11 +105,14 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
             }
 
             transactionObj.insert(SUCCESS,QJsonValue(isSuccess));
-            transactionObj.insert(MESSAGE,QJsonValue(result));
             if(isSuccess)
             {
                 transactionObj.insert(HASH, QJsonValue(hash));
                 transactionObj.insert(HASH_ORDER, QJsonValue(orderHash));
+            }
+            else
+            {
+                transactionObj.insert(MESSAGE,QJsonValue(result));
             }
         }
     }
