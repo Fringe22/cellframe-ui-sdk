@@ -22,7 +22,7 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
 
     QRegularExpression regular(
-        R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)    (.+) )", QRegularExpression::MultilineOption);
+        R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(.+) )", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
     if(matchItr.hasNext())
@@ -38,7 +38,7 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
             obj.insert("node address", match.captured(1));
             obj.insert("ipv4", match.captured(3));
             obj.insert("port", match.captured(5));
-            obj.insert("date", match.captured(6));
+            obj.insert("date", match.captured(7));
 
             arr.append(obj);
         }
