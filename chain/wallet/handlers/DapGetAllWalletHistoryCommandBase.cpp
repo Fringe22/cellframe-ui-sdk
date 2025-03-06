@@ -166,12 +166,14 @@ QString DapGetAllWalletHistoryCommandBase::getHistory(const QString& net, const 
                         txHeader.insert(DIRECTION_KEY, dataTransaction[typeHistoryData::NULL_ADDR].direction);
                         txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::NULL_ADDR].token);
                         txHeader.insert(STATUS_KEY, getStatus(dataTransaction[typeHistoryData::NULL_ADDR].status));
+                        txHeader.insert(ADDRESS_KEY, "null");
                     }
                     if(!isBase && !isEmission && isStateLock && isNullAddr)
                     {
                         txHeader.insert(M_VALUE_KEY, dataTransaction[typeHistoryData::NULL_ADDR].value);
                         txHeader.insert(M_DIRECTION_KEY, dataTransaction[typeHistoryData::NULL_ADDR].direction);
                         txHeader.insert(M_TOKEN, dataTransaction[typeHistoryData::NULL_ADDR].token);
+                        txHeader.insert(ADDRESS_KEY, "null");
                     }
 
                     if(isBase)
