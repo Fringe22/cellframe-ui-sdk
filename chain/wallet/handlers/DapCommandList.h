@@ -193,6 +193,8 @@ public:
     QVariant getWalletAddress(const QString &net, const QString &wallet);
     QVariant createVPNOrder(const QVariant &args);
     QVariant createStakeOrder(const QVariant &args);
+    QVariant createOrderStaker(const QVariant &args);
+    QVariant createOrderValidator(const QVariant &args);
     QVariant getListKeysCommand(const QString &net);
     QVariant getListChains();
     QVariant addNode(const QVariant &args);
