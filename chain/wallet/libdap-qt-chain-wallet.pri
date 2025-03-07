@@ -32,6 +32,7 @@ HEADERS += \
     $$PWD/autocomplete/HelpDictionaryServiceController.h \
     $$PWD/autocomplete/HelpDictionaryController.h \
     $$PWD/handlers/DapAddNodeCommand.h \
+    $$PWD/handlers/DapCreateOrderValidatorCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
     $$PWD/handlers/DapGetNodeStatus.h \
@@ -42,6 +43,7 @@ HEADERS += \
     $$PWD/handlers/DapMoveWalletCommand.h \
     $$PWD/handlers/DapNodeDumpCommand.h \
     $$PWD/handlers/DapNodeListCommand.h \
+    $$PWD/handlers/DapOrderCreateStakerCommand.h \
     $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapSrvStakeDelegateCommand.h \
     $$PWD/handlers/DapTransactionsInfoQueueCommand.h \
@@ -51,6 +53,7 @@ HEADERS += \
     $$PWD/handlers/DapVoitingDumpCommand.h \
     $$PWD/handlers/stackCommand/DapCommandStackManager.h \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.h \
+    $$PWD/handlers/stackCommand/DapOrderCreateStakerCommandStack.h \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.h \
     $$PWD/handlers/stackCommand/DapSrvStakeInvalidateStack.h \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.h \
@@ -168,6 +171,7 @@ SOURCES += \
     $$PWD/autocomplete/HelpDictionaryServiceController.cpp \
     $$PWD/autocomplete/HelpDictionaryController.cpp \
     $$PWD/handlers/DapAddNodeCommand.cpp \
+    $$PWD/handlers/DapCreateOrderValidatorCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
     $$PWD/handlers/DapGetNodeStatus.cpp \
@@ -178,6 +182,7 @@ SOURCES += \
     $$PWD/handlers/DapMoveWalletCommand.cpp \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
     $$PWD/handlers/DapNodeListCommand.cpp \
+    $$PWD/handlers/DapOrderCreateStakerCommand.cpp \
     $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
     $$PWD/handlers/DapTransactionsInfoQueueCommand.cpp \
@@ -187,6 +192,7 @@ SOURCES += \
     $$PWD/handlers/DapVoitingDumpCommand.cpp \
     $$PWD/handlers/stackCommand/DapCommandStackManager.cpp \
     $$PWD/handlers/stackCommand/DapCreateTransactionCommandStack.cpp \
+    $$PWD/handlers/stackCommand/DapOrderCreateStakerCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapSrvStakeDelegateCommandStack.cpp \
     $$PWD/handlers/stackCommand/DapSrvStakeInvalidateStack.cpp \
     $$PWD/handlers/stackCommand/DapXchangeOrderCreateStack.cpp \

@@ -1149,6 +1149,39 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
     return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
 }
 
+QVariant DapCommandList::createOrderValidator(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("srv_stake order create validator -net %1 -value_min %2 -value_max %3 -tax %4 -cert %5")
+                       .arg(params[0])   // network
+                       .arg(params[1])   // minimum_stake_value
+                       .arg(params[2])   // maximum_stake_value
+                       .arg(params[3])   // percent
+                       .arg(params[4]);  // cert
+
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+}
+
+QVariant DapCommandList::createOrderStaker(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("srv_stake order create staker -net %1 -w %2 -value %3 -fee %4 -tax %5")
+                       .arg(params[0])   // network
+                       .arg(params[1])   // wallet name
+                       .arg(params[2])   // value
+                       .arg(params[4])   // value fee validator
+                       .arg(params[3]);  // tax
+
+    if(params.size() > 5 && (params[5] != "web3" &&  params[5] != "feeAdded" && params[5] != "queueHash"))
+    {
+        command.append(QString(" -addr %1").arg(params[5]));
+    }
+
+    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+}
+
 QVariant DapCommandList::getListKeysCommand(const QString &net)
 {
     QString command = QString("srv_stake list keys -net %1").arg(net);
