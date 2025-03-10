@@ -25,9 +25,20 @@ void DapWebControllerForService::respondFromServise(const QVariant& result)
     QJsonDocument doc;
     if(replyObj.contains(ERROR_KEY))
     {
-        QString message = replyObj[ERROR_KEY].toString();
-        DEBUG << " The response came with an error id: " << strId << " message: " << message;
-        doc = _cmdController->processingResult("bad", message);
+        auto error = replyObj[ERROR_KEY];
+        DEBUG << " The response came with an error id: " << strId;
+        if(error.isString())
+        {
+            QString message = error.toString();
+            DEBUG << " message: " << message;
+            doc = _cmdController->processingResult("bad", message);
+        }
+        else
+        {
+            auto errorObject = error.toObject();
+            DEBUG << " message: " << errorObject;
+            doc = _cmdController->processingResult("bad", "", errorObject);
+        }
     }
     else if(replyObj[RESULT_KEY].isArray())
     {
