@@ -375,43 +375,61 @@ QMap<QString,QString> DapCommandList::getListWallets()
 /// Make transaction
 QVariant DapCommandList::createTransaction(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString wallet_name = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString address = paramsMap.value(Dap::KeysParam::ADDR).toString();
+    QString token = paramsMap.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString value = paramsMap.value(Dap::KeysParam::VALUE).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
     auto command = QString("tx_create -net %1 -from_wallet %2 -to_addr %3 -token %4 -value %5 -fee %6 ")
-                       .arg(params[0]) // net
-                       .arg(params[1]) // wallet name
-                       .arg(params[2]) // address
-                       .arg(params[3]) // token
-                       .arg(params[4]) // value
-                       .arg(params[5]); // commission
+                       .arg(net) // net
+                       .arg(wallet_name) // wallet name
+                       .arg(address) // address
+                       .arg(token) // token
+                       .arg(value) // value
+                       .arg(fee); // commission
     return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString wallet_name = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString cert_name = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
+    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
     auto command = QString("srv_stake delegate -cert %1 -net %2 -w %3 -value %4 -fee %5")
-                       .arg(params[0]) // cert name
-                       .arg(params[1]) // network
-                       .arg(params[2]) // wallet_name
-                       .arg(params[3]) // value
-                       .arg(params[4]); // fee
+                       .arg(cert_name) // cert name
+                       .arg(net) // network
+                       .arg(wallet_name) // wallet_name
+                       .arg(value) // value
+                       .arg(fee); // fee
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::srvStakeInvalidate(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
 
     auto command = QString("srv_stake invalidate -net %1 -tx %2 -w %3 -fee %4")
-                       .arg(params[0]) // network
-                       .arg(params[1]) // hash
-                       .arg(params[2]) // wallet_name
-                       .arg(params[3]); // fee
+                       .arg(net) // network
+                       .arg(hash) // hash
+                       .arg(waletName) // wallet_name
+                       .arg(fee); // fee
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::createJsonTransaction(const QVariant &args)
@@ -955,62 +973,92 @@ QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 /// srv_xchange order create -net <net_name> -token_sell <token_ticker> -token_buy <token_ticker> -w <wallet_name> -value <value> -rate <value> -fee <value>
 QVariant DapCommandList::xchangeOrderCreate(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString token_sell = paramsMap.value(Dap::KeysParam::TOKEN_SELL).toString();
+    QString token_buy = paramsMap.value(Dap::KeysParam::TOKEN_BUY).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString amount = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString rate = paramsMap.value(Dap::KeysParam::RATE).toString();
 
     auto command = QString("srv_xchange order create -net %1 -token_sell %2 -token_buy %3 -w %4 -value %5 -rate %6 -fee %7")
-                       .arg(params[0]) // net
-                       .arg(params[1]) // token sell
-                       .arg(params[2]) // token buy
-                       .arg(params[3]) // wallet name
-                       .arg(params[4]) // amount
-                       .arg(params[5]) // rate
-                       .arg(params[6]);// fee
+                       .arg(net) // net
+                       .arg(token_sell) // token sell
+                       .arg(token_buy) // token buy
+                       .arg(waletName) // wallet name
+                       .arg(amount) // amount
+                       .arg(rate) // rate
+                       .arg(fee);// fee
 
     return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::txCondCreate(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString token = paramsMap.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
+    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
+    QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
 
     auto command = QString("tx_cond_create -net %1 -token %2 -w %3 -cert %4 -value %5 -fee %6 -unit %7 -srv_uid %8")
-                       .arg(params[0]) // net
-                       .arg(params[1]) // token
-                       .arg(params[2]) // wallet name
-                       .arg(params[3]) // cert
-                       .arg(params[4]) // value
-                       .arg(params[5]) // fee
-                       .arg(params[6]) // unit
-                       .arg(params[7]);// srv uid
+                       .arg(net) // net
+                       .arg(token) // token
+                       .arg(waletName) // wallet name
+                       .arg(cert) // cert
+                       .arg(value) // value
+                       .arg(fee) // fee
+                       .arg(unit) // unit
+                       .arg(srv_uid);// srv uid
 
     return requestToNode(command,Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::stakeLockHold(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString token = paramsMap.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString timeStaking = paramsMap.value(Dap::KeysParam::TIME_STAKING).toString();
+    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString reinvest = paramsMap.value(Dap::KeysParam::REINVEST).toString();
 
     QString command = QString("stake_lock hold -net %1 -w %2 -time_staking %3 -token %4 -value %5 -reinvest %6 -fee %7")
-                        .arg(params[0]) // net
-                        .arg(params[1]) // wallet
-                        .arg(params[2]) // time
-                        .arg(params[3]) // token
-                        .arg(params[4]) // value
-                        .arg(params[5]) // reinvest
-                        .arg(params[6]); // fee
+                        .arg(net) // net
+                        .arg(waletName) // wallet
+                        .arg(timeStaking) // time
+                        .arg(token) // token
+                        .arg(value) // value
+                        .arg(reinvest) // reinvest
+                        .arg(fee); // fee
 
     return requestToNode(command, Dap::RequestType::CLI);
 }
 
 QVariant DapCommandList::stakeLockTake(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
 
     QString command = QString("stake_lock take -net %1 -w %2 -tx %3 -fee %4")
-                        .arg(params[0]) // net
-                        .arg(params[1]) // wallet
-                        .arg(params[2]) // hash
-                        .arg(params[3]); // fee
+                        .arg(net) // net
+                        .arg(waletName) // wallet
+                        .arg(hash) // hash
+                        .arg(fee); // fee
 
     return requestToNode(command, Dap::RequestType::CLI);
 }
@@ -1030,14 +1078,20 @@ QVariant DapCommandList::historyInfoByHash(const QVariant &args)
 ///srv_xchange purchase -order <order hash> -net <net_name> -w <wallet_name> -value <value> -fee <value>
 QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString amount = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
 
     auto command = QString("srv_xchange purchase -order %1 -net %2 -w %3 -value %4 -fee %5")
-                       .arg(params[0]) // order hash
-                       .arg(params[1]) // net
-                       .arg(params[2]) // wallet name
-                       .arg(params[3]) // coins
-                       .arg(params[4]);// fee
+                       .arg(hash) // order hash
+                       .arg(net) // net
+                       .arg(waletName) // wallet name
+                       .arg(amount) // value
+                       .arg(fee);// fee
 
     return requestToNode(command, Dap::RequestType::JSON);
 }
@@ -1045,13 +1099,18 @@ QVariant DapCommandList::xchangeOrderPurchase(const QVariant &args)
 /// Remove order with specified order hash in specified net name
 QVariant DapCommandList::xchangeOrderRemove(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
 
     auto command = QString("srv_xchange order remove -net %1 -order %2 -w %3 -fee %4")
-                       .arg(params[0]) // net
-                       .arg(params[1]) // hash
-                       .arg(params[2]) // wallet
-                       .arg(params[3]); // fee
+                       .arg(net) // net
+                       .arg(hash) // hash
+                       .arg(waletName) // wallet
+                       .arg(fee); // fee
     return requestToNode(command, Dap::RequestType::JSON);
 }
 
@@ -1133,14 +1192,18 @@ QVariant DapCommandList::createVPNOrder(const QVariant &args)
 
 QVariant DapCommandList::createStakeOrder(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    auto fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    auto cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
 
     auto command = QString("srv_stake order create -net %1 -value %2 -cert %3")
-                       .arg(params[0])   // network
-                       .arg(params[1])   // value
-                       .arg(params[2]);  // cert
+                       .arg(net)   // network
+                       .arg(fee)   // value
+                       .arg(cert);  // cert
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListKeysCommand(const QString &net, const QString &nodeMode)
@@ -1159,58 +1222,55 @@ QVariant DapCommandList::getListChains()
 
 QVariant DapCommandList::votingCreate(const QVariant &args)
 {
-    QStringList params = args.toStringList();
-    auto command = QString("voting create ");
-    QString tmpParam;
-    if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
-    else return QString("The network parameter was not found.");
+    QVariantMap paramsMap = args.toMap();
 
-    if(getParamForPairList(params, "walletName", tmpParam)) command += QString(" -w %1").arg(tmpParam);
-    else return QString("The walletName parameter was not found.");
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString question = paramsMap.value(Dap::KeysParam::QUESTION).toString();
+    QString voteOption = paramsMap.value(Dap::KeysParam::VOTE_OPTIONS).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    auto command = QString("voting create -net %1 -w %2 -question %3 -options %4 -fee %5")
+                       .arg(net, waletName, question, voteOption, fee);
 
-    if(getParamForPairList(params, "question", tmpParam)) command += QString(" -question %1").arg(tmpParam);
-    else return QString("The question parameter was not found.");
+    if(paramsMap.contains(Dap::KeysParam::EXPIRE))
+    {
+        QString val = paramsMap.value(Dap::KeysParam::EXPIRE).toString();
+        command += QString(" -expire %1").arg(val);
+    }
+    if(paramsMap.contains(Dap::KeysParam::MAX_VOTES_COUNT))
+    {
+        QString val = paramsMap.value(Dap::KeysParam::MAX_VOTES_COUNT).toString();
+        command += QString(" -max_votes_count %1").arg(val);
+    }
+    if(paramsMap.contains(Dap::KeysParam::DELEGATED_KEY_REQUIRED))
+    {
+        command += QString(" -delegated_key_required ");
+    }
+    if(paramsMap.contains(Dap::KeysParam::VOTE_CHANGING_ALLOWED))
+    {
+        command += QString(" -vote_changing_allowed");
+    }
 
-    if(getParamForPairList(params, "voteOptions", tmpParam)) command += QString(" -options %1").arg(tmpParam);
-    else return QString("The voteOptions parameter was not found.");
-
-    if(getParamForPairList(params, "fee", tmpParam)) command += QString(" -fee %1").arg(tmpParam);
-    else return QString("The fee parameter was not found.");
-
-    if(getParamForPairList(params, "expire", tmpParam)) command += QString(" -expire %1").arg(tmpParam);
-
-    if(getParamForPairList(params, "maxVotesCount", tmpParam)) command += QString(" -max_votes_count %1").arg(tmpParam);
-
-    if(getParamForPairList(params, "delegatedKeyRequired", tmpParam)) command += QString(" -delegated_key_required ");
-
-    if(getParamForPairList(params, "voteChangingAllowed", tmpParam)) command += QString(" -vote_changing_allowed ");
-
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingVote(const QVariant &args)
 {
-    QStringList params = args.toStringList();
-    auto command = QString("voting vote ");
-    QString tmpParam;
-    if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
-    else return QString("The network parameter was not found.");
+    QVariantMap paramsMap = args.toMap();
 
-    if(getParamForPairList(params, "walletName", tmpParam)) command += QString(" -w %1").arg(tmpParam);
-    else return QString("The walletName parameter was not found.");
-
-    if(getParamForPairList(params, "hash", tmpParam)) command += QString(" -hash %1").arg(tmpParam);
-    else return QString("The question parameter was not found.");
-
-    if(getParamForPairList(params, "optionIdx", tmpParam)) command += QString(" -option_idx %1").arg(tmpParam);
-    else return QString("The voteOptions parameter was not found.");
-
-    if(getParamForPairList(params, "fee", tmpParam)) command += QString(" -fee %1").arg(tmpParam);
-    else return QString("The fee parameter was not found.");
-
-    if(getParamForPairList(params, "cert", tmpParam)) command += QString(" -cert %1").arg(tmpParam);
-
-    return requestToNode(command, Dap::RequestType::CLI);
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString optionIdx = paramsMap.value(Dap::KeysParam::OPTION_IDX).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    auto command = QString("voting vote -net %1 -w %2 -hash %3 -option_idx %4 -fee %5")
+                       .arg(net, waletName, hash, optionIdx, fee);
+    if(paramsMap.contains(Dap::KeysParam::CERT_NAME))
+    {
+        QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
+        command += QString(" -cert %1").arg(cert);
+    }
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::votingList(const QVariant &args)

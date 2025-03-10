@@ -9,7 +9,6 @@ QVariant DapSrvStakeInvalidate::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QJsonObject resultObj;
     auto request = cmdList->getJsonResult(cmdList->srvStakeInvalidate(args), "DapSrvStakeInvalidate");
     QString error = QString();
 

@@ -121,22 +121,7 @@ void DapAbstractCommand::requestToService(const QVariant &args)
 /// @return Reply to client.
 QVariant DapAbstractCommand::respondToClient(const QVariant &args)
 {
-    QStringList listArgs;
-    for(const QString &str: args.toStringList())
-    {
-        if(!str.trimmed().isEmpty())
-            listArgs.append(str);
-    }
-
-    //Q_UNUSED(args)
-//    if(listArgs.count() >= 3)
-    if(this->getName() == "DapAddWalletCommand")
-    {
-        if(listArgs.count() > 3)
-            listArgs[3] = "****"; //hide pass in logs
-    }
-
-    qDebug() << "[" << this->getName() << "] [respondToClient] " << listArgs;
+    qDebug() << "[" << this->getName() << "] [respondToClient] " << args;
     return QVariant();
 }
 

@@ -14,7 +14,6 @@ public:
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
-    void replyFromService() override;
 private:
     const QString ERRORS_KEY = "errors";
     const QString STUTUS_KEY = "status";

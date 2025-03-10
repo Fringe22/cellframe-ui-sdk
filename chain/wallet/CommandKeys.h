@@ -61,6 +61,8 @@ struct KeysParam
     static const QString TOKEN_TICKER;
     static const QString TOKEN_NAME;
     static const QString TOKEN_NATIVE;
+    static const QString TOKEN_SELL;
+    static const QString TOKEN_BUY;
 
     static const QString TX_HASH;
     static const QString PR_HASH;
@@ -114,7 +116,8 @@ struct KeysParam
     static const QString ID_QUEUE;
     static const QString ADD_PARAM;
     static const QString WEB3_METHOD;
-
+    static const QString RATE;
+    static const QString FROM;
 };
 
 struct CategoryCert

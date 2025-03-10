@@ -228,10 +228,10 @@ QJsonObject DapCreateTxCommand::createJsonObject(const QVariantMap& params)
     {
         result.insert(Dap::KeysParam::TOKEN_TICKER, params.value(Dap::KeysParam::TOKEN_NAME).toString());
     }
-    if(params.contains(Dap::KeysParam::VALUE))
-    {
-        result.insert(Dap::KeysParam::AMOUNT, params.value(Dap::KeysParam::VALUE).toString());
-    }
+    // if(params.contains(Dap::KeysParam::VALUE))
+    // {
+    //     result.insert(Dap::KeysParam::AMOUNT, params.value(Dap::KeysParam::VALUE).toString());
+    // }
     if(params.contains(Dap::KeysParam::ADDR))
     {
         result.insert(Dap::KeysParam::ADDR_TO, params.value(Dap::KeysParam::ADDR).toString());

@@ -28,6 +28,8 @@ const QString KeysParam::OUT_PREV_IDX     = "out_prev_idx";
 const QString KeysParam::TOKEN_NAME       = "token_name";
 const QString KeysParam::TOKEN_TICKER     = "token";
 const QString KeysParam::TOKEN_NATIVE     = "token_native";
+const QString KeysParam::TOKEN_SELL       = "token_sell";
+const QString KeysParam::TOKEN_BUY        = "token_buy";
 
 const QString KeysParam::FEE_DATOSHI      = "fee_datoshi";
 const QString KeysParam::FEE              = "fee";
@@ -105,6 +107,8 @@ const QString KeysParam::WEB3_METHOD        = "method";
 const QString KeysParam::CERT_COMAND_NAMBER = "certCommandNumber";
 const QString KeysParam::PATH_CERT          = "pathCert";
 const QString KeysParam::SIGN_CERT          = "signCert";
+const QString KeysParam::RATE               = "rate";
+const QString KeysParam::FROM               = "from";
 
 const QString CategoryCert::PRIVATE         = "private";
 const QString CategoryCert::PUBLIC          = "public";

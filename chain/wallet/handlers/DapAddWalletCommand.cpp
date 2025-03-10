@@ -17,7 +17,15 @@ DapAddWalletCommand::DapAddWalletCommand(const QString &asServicename, QObject *
 
 QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
 {
-    DapAbstractCommand::respondToClient(args);
+    {
+        QVariantMap logMap = args.toMap();
+        if(logMap.contains(Dap::KeysParam::WALLET_PASSWORD))
+        {
+            logMap[Dap::KeysParam::WALLET_PASSWORD] = "****";
+        }
+
+        qDebug() << "[" << this->getName() << "] [respondToClient] " << logMap;
+    }
     auto paramsMap = args.toMap();
     QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;

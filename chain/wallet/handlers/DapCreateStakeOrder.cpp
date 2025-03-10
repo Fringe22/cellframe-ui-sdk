@@ -9,15 +9,13 @@ DapCreateStakeOrder::DapCreateStakeOrder(const QString &asServicename, QObject *
 QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();;
     QJsonObject stakeOrderObject;
 
-    int index_from = params.indexOf("from");
-    if(index_from >= 0 && params.size() > index_from + 1)
+    if(paramsMap.contains(Dap::KeysParam::FROM))
     {
-        stakeOrderObject.insert("from", params[index_from + 1]);
+        stakeOrderObject.insert(Dap::KeysParam::FROM, paramsMap.value(Dap::KeysParam::FROM).toString());
     }
-
     QString errorMsg;
 
     QString status = "";
@@ -84,16 +82,4 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
-}
-
-void DapCreateStakeOrder::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
-    emit serviceResponded(resultObj);
 }
