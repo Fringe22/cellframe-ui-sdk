@@ -1155,7 +1155,7 @@ QVariant DapCommandList::createOrderValidator(const QVariant &args)
                        .arg(params[3])   // percent
                        .arg(params[4]);  // cert
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::createOrderStaker(const QVariant &args)
@@ -1174,7 +1174,7 @@ QVariant DapCommandList::createOrderStaker(const QVariant &args)
         command.append(QString(" -addr %1").arg(params[5]));
     }
 
-    return requestToNode(QPair<QString*, QString>(m_cliPath,command), Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListKeysCommand(const QString &net)

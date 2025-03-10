@@ -25,7 +25,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     QString walletName = params[1];
     if(!walletName.isEmpty())
     {
-        auto wallets = getListWallets();
+        auto wallets = cmdList->getListWallets();
         if(wallets.contains(walletName) && wallets[walletName] == WALLET_NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");
