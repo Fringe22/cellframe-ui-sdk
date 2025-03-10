@@ -118,14 +118,9 @@ struct KeysParam
     static const QString WEB3_METHOD;
     static const QString RATE;
     static const QString FROM;
-};
-
-struct CategoryCert
-{
-    static const QString PRIVATE;
-    static const QString PUBLIC;
-    static const QString USER_CERT;
-};
+    static const QString VALUE_MIN;
+    static const QString VALUE_MAX;
+    static const QString TAX;
 
 struct TypeVersionKeys
 {

@@ -110,6 +110,10 @@ const QString KeysParam::SIGN_CERT          = "signCert";
 const QString KeysParam::RATE               = "rate";
 const QString KeysParam::FROM               = "from";
 
+const QString KeysParam::VALUE_MIN          = "valueMin";
+const QString KeysParam::VALUE_MAX          = "valueMax";
+const QString KeysParam::TAX                = "tax";
+
 const QString CategoryCert::PRIVATE         = "private";
 const QString CategoryCert::PUBLIC          = "public";
 const QString CategoryCert::USER_CERT       = "user";
