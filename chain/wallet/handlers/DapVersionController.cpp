@@ -15,24 +15,18 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     QString os_name;
 #ifdef Q_OS_WIN
     os_name = "windows";
-    s_suffix =  QString(".exe");
-
 #elif defined Q_OS_LINUX
     os_name = "linux";
-    s_suffix =  QString(".deb");
-
 #elif defined Q_OS_MAC
     os_name = "macos";
-    s_suffix =  QString(".pkg");
-
 #elif defined Q_OS_ANDROID
     os_name = "android";
-    s_suffix =  QString(".apk");
 #endif
+
     if(DAP_BRAND_LO == "cellframe-wallet")
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest").arg(os_name).arg(DAP_BRAND_LO);
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest").arg(os_name, DAP_BRAND_LO);
     else
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name).arg(DAP_BRAND_LO);
+        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name, DAP_BRAND_LO);
 
 //    qDebug() << "[Test_build] [DapVersionController] manager init";
 
@@ -49,9 +43,8 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
     bool isWeb3 = params.contains(WEB3_KEY);
-    QJsonObject data;
-    QJsonObject resultObj;
-    QString errorMsg = "";
+    QJsonObject resultObj, data;
+    QString errorMsg;
 
     if(isWeb3)
     {
@@ -69,9 +62,16 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     {
         if(params.first() == "version")
         {
-            QString error = checkUpdate();
+            QEventLoop loop;
+            QString error;
 
-            if(error == "")
+            checkUpdateAsync([&](const QString &result) {
+                error = result;
+                loop.quit();
+            });
+            loop.exec();
+
+            if(error.isEmpty())
             {
                 data.insert(LAST_VERSION,QJsonValue(s_numberVersion));
                 data.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
@@ -113,49 +113,53 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+void DapVersionController::checkUpdateAsync(Callback callback)
+{
+    QtConcurrent::run([this, callback]() {
+        QString result = checkUpdate();
+        if (callback) {
+            callback(result);
+        }
+    });
+}
+
 QString DapVersionController::checkUpdate()
 {
     httplib::Client cli("https://pub.cellframe.net");
+    cli.enable_server_certificate_verification(false); //Disable ssl verify
 
-    if (auto res = cli.Get("/linux/cellframe-dashboard/master/latest-amd64"))
+    auto res = cli.Get("/linux/cellframe-dashboard/master/latest-amd64");
+
+    if (!res)
     {
-//        std::cout << res->body << std::endl; //for debug
-        if (res->status == httplib::StatusCode::OK_200 ||
-            res->status == httplib::StatusCode::MovedPermanently_301)
-        {
-            if(res->has_header("Location"))
-            {
-                QString location = QString::fromStdString(res->get_header_value("Location"));
-                QRegExp rw("[\\w+\\s+-\\.]+" + s_suffix);
-                QString fileName;
-                rw.indexIn(location);
-                fileName = rw.cap(0);
-
-                if(fileName != ""){
-                    s_lastVersion = fileName;
-                    s_hasUpdate = compareVersion();
-                    //            installPack(); FOR DEBUG WIN
-                    return "";
-                }
-            }
-            else
-            {
-                return "Header does't contains 'Location'";
-            }
-        }
-        else
-        {
-            return QString("Bad status code: " + QString::number(res->status));
-        }
+        return "Error: " + QString::fromStdString(httplib::to_string(res.error()));
+    }
+    else if (res->status != httplib::StatusCode::OK_200 &&
+             res->status != httplib::StatusCode::MovedPermanently_301)
+    {
+        return QString("Bad status code: %1").arg(res->status);
+    }
+    else if (!res->has_header("Location"))
+    {
+        return "Error: 'Location' header is missing";
     }
     else
     {
-        auto err = res.error();
-        std::cout << "HTTPS error: " << httplib::to_string(err) << std::endl;
-        return QString::fromStdString(httplib::to_string(err));
+        QString location = QString::fromStdString(res->get_header_value("Location"));
+        QRegExp rw(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
+
+        if (rw.indexIn(location) != -1)
+        {
+            s_lastVersion = rw.cap(0);
+            s_hasUpdate = compareVersion();
+            return "";
+        }
+        else
+        {
+            return "Invalid version format";
+        }
     }
 
-    return "";
 }
 
 bool DapVersionController::compareVersion()
