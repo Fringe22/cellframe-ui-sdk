@@ -96,6 +96,7 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
         }
         data.insert("keys", keyArray);
     }
+    data.insert("networkName", net);
     resultObject.insert(RESULT_KEY, data);
     if(!errorMsg.isEmpty())
     {

@@ -953,18 +953,21 @@ QVariant DapCommandList::nodeListCommand(const QString &net)
 /// Activate or deactivate wallet
 QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap mapArgs = args.toMap();
+    QString target = mapArgs[Dap::CommandParamKeys::COMMAND_KEY].toString();
+    QString name   = mapArgs[Dap::KeysParam::WALLET_NAME].toString();
+    QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();
+    QString ttl    = mapArgs[Dap::JsonKeys::TTL].toString();
 
-    bool activate = params[1] == "activate";
-    QString target = activate == true ? "activate" : "deactivate";
-    QString password = activate == true ? QString(" -password %1").arg(params[2]) : "";
+    bool activate = target == "activate";
+    QString password = activate == true ? QString(" -password %1").arg(pass) : "";
 
     auto command = QString("wallet %1 -w %2%3")
                        .arg(target) // "activate" or "deactivate"
-                       .arg(params[0]) // name wallet
+                       .arg(name) // name wallet
                        .arg(password); // password
 
-    if(activate) command += QString(" -ttl %1").arg(params[3]);
+    if(activate) command += QString(" -ttl %1").arg(ttl);
 
     return requestToNode(command, Dap::RequestType::JSON);
 }
@@ -1206,11 +1209,44 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
     return requestToNode(command, Dap::RequestType::JSON);
 }
 
+QVariant DapCommandList::createOrderValidator(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("srv_stake order create validator -net %1 -value_min %2 -value_max %3 -tax %4 -cert %5")
+                       .arg(params[0])   // network
+                       .arg(params[1])   // minimum_stake_value
+                       .arg(params[2])   // maximum_stake_value
+                       .arg(params[3])   // percent
+                       .arg(params[4]);  // cert
+
+    return requestToNode(command, Dap::RequestType::JSON);
+}
+
+QVariant DapCommandList::createOrderStaker(const QVariant &args)
+{
+    QStringList params = args.toStringList();
+
+    auto command = QString("srv_stake order create staker -net %1 -w %2 -value %3 -fee %4 -tax %5")
+                       .arg(params[0])   // network
+                       .arg(params[1])   // wallet name
+                       .arg(params[2])   // value
+                       .arg(params[4])   // value fee validator
+                       .arg(params[3]);  // tax
+
+    if(params.size() > 5 && (params[5] != "web3" &&  params[5] != "feeAdded" && params[5] != "queueHash"))
+    {
+        command.append(QString(" -addr %1").arg(params[5]));
+    }
+
+    return requestToNode(command, Dap::RequestType::JSON);
+}
+
 QVariant DapCommandList::getListKeysCommand(const QString &net, const QString &nodeMode)
 {
     QString command = QString("srv_stake list keys -net %1").arg(net);
 
-    return requestToNode(command, Dap::RequestType::CLI, nodeMode);
+    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 QVariant DapCommandList::getListChains()

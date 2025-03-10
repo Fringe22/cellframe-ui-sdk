@@ -43,7 +43,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
         auto result = cmdList->nodeListCommand(net).toString();
         QMap<QString,QString> dumpInfo;
         QRegularExpression regular(
-            R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(\S*)(\s*)(.+)   )", QRegularExpression::MultilineOption);
+            R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(.+) )", QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
         if(matchItr.hasNext())

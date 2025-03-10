@@ -25,8 +25,8 @@ DapCommandStackManager::DapCommandStackManager(const DapAbstractCommand *command
 
 QVariant DapCommandStackManager::respondToClient(const QVariant &args)
 {
-    QString error;
-    QJsonObject resultObj, mainObject;
+    QJsonObject error;
+    QJsonObject resultObj;
     bool isQueue = false;
     QString hash, queueHash;
     QJsonValue successValue;
@@ -76,7 +76,14 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
 
             if(replyObj.contains("error"))
             {
-                error = replyObj["error"].toString();
+                if(replyObj.value("error").isString())
+                {
+                    error.insert("message", replyObj.value("error").toString());
+                }
+                else
+                {
+                    error = replyObj.value("error").toObject();
+                }
             }
 
             QJsonObject object = replyObj["result"].toObject();
@@ -84,7 +91,11 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
             if(object.contains("tx_hash"))
             {
                 hash = object["tx_hash"].toString();
-                resultObj.insert("tx_hash", hash);
+                for(const QString& key: object.keys())
+                {
+                    resultObj.insert(key, object.value(key));
+                }
+                // resultObj.insert("tx_hash", hash);
 
                 qInfo() << QString("[Queue] The transaction got into the mempool and received a hash of %1").arg(hash);
 
@@ -109,7 +120,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 }
                 if(error.isEmpty())
                 {
-                    error = object["message"].toString();
+                    error.insert("message", object["message"].toString());
                 }
             }
         }
@@ -126,7 +137,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     {
         if(!resultObj["tx_hash"].toString().contains(QRegularExpression(R"(0x[a-fA-F0-9])")))
         {
-            error = "An invalid hash value was received. Perhaps the answer has changed in the node.";
+            error.insert("message", "An invalid hash value was received. Perhaps the answer has changed in the node.");
         }
     }
 
@@ -135,13 +146,11 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     resultObj.insert("success", isQueue ? true : successValue);
 
     QJsonDocument resultDoc;
+    QJsonObject mainObject;
     if(!error.isEmpty())
     {
         mainObject.insert("error", error);
-        resultObj.insert("error", error);
     }
-
-    mainObject.insert("result", resultObj);
 
     mainObject.insert("result", resultObj);
     if(m_addWeb3InfoCallBack)
