@@ -121,6 +121,14 @@ struct KeysParam
     static const QString VALUE_MIN;
     static const QString VALUE_MAX;
     static const QString TAX;
+};
+
+struct CategoryCert
+{
+    static const QString PRIVATE;
+    static const QString PUBLIC;
+    static const QString USER_CERT;
+};
 
 struct TypeVersionKeys
 {

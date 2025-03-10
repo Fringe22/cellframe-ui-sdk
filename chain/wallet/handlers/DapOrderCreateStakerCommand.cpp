@@ -50,7 +50,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
             resultDoc.setObject(errorObject);
             return resultDoc.toJson();
         };
-        auto requestDoc = cmdList->createOrderStaker(params);
+        auto requestDoc = cmdList->createOrderStaker(paramsMap);
         auto request = requestDoc.toJsonObject();
         if(!request["errors"].isNull())
         {
