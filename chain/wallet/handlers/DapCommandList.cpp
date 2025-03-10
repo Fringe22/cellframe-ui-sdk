@@ -387,7 +387,7 @@ QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
                        .arg(params[3]) // value
                        .arg(params[4]); // fee
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::srvStakeInvalidate(const QVariant &args)
@@ -1141,7 +1141,7 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
                        .arg(params[1])   // value
                        .arg(params[2]);  // cert
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::createOrderValidator(const QVariant &args)
@@ -1181,7 +1181,7 @@ QVariant DapCommandList::getListKeysCommand(const QString &net)
 {
     QString command = QString("srv_stake list keys -net %1").arg(net);
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::getListChains()
