@@ -1211,32 +1211,45 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
 
 QVariant DapCommandList::createOrderValidator(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    auto valMin = paramsMap.value(Dap::KeysParam::VALUE_MIN).toString();
+    auto valMax = paramsMap.value(Dap::KeysParam::VALUE_MIN).toString();
+    auto tax = paramsMap.value(Dap::KeysParam::TAX).toString();
+    auto certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
 
     auto command = QString("srv_stake order create validator -net %1 -value_min %2 -value_max %3 -tax %4 -cert %5")
-                       .arg(params[0])   // network
-                       .arg(params[1])   // minimum_stake_value
-                       .arg(params[2])   // maximum_stake_value
-                       .arg(params[3])   // percent
-                       .arg(params[4]);  // cert
+                       .arg(net)   // network
+                       .arg(valMin)   // minimum_stake_value
+                       .arg(valMax)   // maximum_stake_value
+                       .arg(tax)   // percent
+                       .arg(certName);  // cert
 
     return requestToNode(command, Dap::RequestType::JSON);
 }
 
 QVariant DapCommandList::createOrderStaker(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
+
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    auto fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    auto walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    auto value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    auto tax = paramsMap.value(Dap::KeysParam::TAX).toString();
+
 
     auto command = QString("srv_stake order create staker -net %1 -w %2 -value %3 -fee %4 -tax %5")
-                       .arg(params[0])   // network
-                       .arg(params[1])   // wallet name
-                       .arg(params[2])   // value
-                       .arg(params[4])   // value fee validator
-                       .arg(params[3]);  // tax
+                       .arg(net)   // network
+                       .arg(walletName)   // wallet name
+                       .arg(value)   // value
+                       .arg(fee)   // value fee validator
+                       .arg(tax);  // tax
 
-    if(params.size() > 5 && (params[5] != "web3" &&  params[5] != "feeAdded" && params[5] != "queueHash"))
+    if(paramsMap.contains(Dap::KeysParam::ADDR))
     {
-        command.append(QString(" -addr %1").arg(params[5]));
+        command.append(QString(" -addr %1").arg(paramsMap.value(Dap::KeysParam::ADDR).toString()));
     }
 
     return requestToNode(command, Dap::RequestType::JSON);
