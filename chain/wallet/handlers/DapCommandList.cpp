@@ -932,8 +932,39 @@ QVariant DapCommandList::tokenEmission(const QVariant &args)
 /// Return software version
 QString DapCommandList::getVersion(const QString &nodeMode)
 {
-    QString version = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeVersion().version);
-    return version;
+    auto command = QString("version");
+
+    auto resultJson = requestToNode(command, Dap::RequestType::JSON, nodeMode);
+    auto resultStruct = getJsonResult(resultJson, "getVersion get list");
+
+    auto result = resultStruct.result;
+    if(result.isNull())
+    {
+        qWarning() << "[getVersion] The result block is empty, possibly an error.";
+        return "";
+    }
+    if(!result.isArray())
+    {
+        qWarning() << "[getVersion] the output is not a list.";
+        return "";
+    }
+    auto arrayRespond = result.toArray();
+    if(arrayRespond.isEmpty())
+    {
+        qWarning() << "[getVersion] array is empty.";
+        return "";
+    }
+    auto object = arrayRespond[0].toObject();
+    if(object.contains("status"))
+    {
+        QString status = object.value("status").toString().trimmed();
+        QStringList list = status.split(" ");
+        if(!list.isEmpty())
+        {
+            return list.back();
+        }
+    }
+    return "";
 }
 
 QVariant DapCommandList::nodeDumpCommand(const QString &net)

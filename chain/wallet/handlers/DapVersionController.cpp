@@ -58,7 +58,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 
     if(isWeb3)
     {
-        QString nodeVersion = cmdList->getVersion();
+        QString nodeVersion = cmdList->getVersion(nodeMode);
         if(nodeVersion.isEmpty())
             resultObj.insert(ERROR_KEY, "Error. Can't get version of node");
 
