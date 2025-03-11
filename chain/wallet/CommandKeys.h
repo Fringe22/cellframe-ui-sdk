@@ -121,6 +121,9 @@ struct KeysParam
     static const QString VALUE_MIN;
     static const QString VALUE_MAX;
     static const QString TAX;
+
+    static const QString HASH_QUEUE_KEY;
+    static const QString SELF_KEY;
 };
 
 struct CategoryCert

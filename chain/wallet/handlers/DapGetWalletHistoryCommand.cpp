@@ -1,19 +1,10 @@
 #include "DapGetWalletHistoryCommand.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapGetWalletHistoryCommandBase(asServicename, parent, asCliPath)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1 Network array. Format "<network name 1>:<chain 1>:<address 1>/<network name 2>:<chain 2>:<address 2>/..."
-/// @return Reply to client.
 QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -43,7 +34,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
             for(const QJsonValue &item: qAsConst(arrayQueue))
             {
                 QJsonObject itemObject = item.toObject();
-                QString net = itemObject[NETWORK_KEY].toString();
+                QString net = itemObject[Dap::KeysParam::NETWORK_NAME].toString();
                 if(networkName != net)
                 {
                     continue;

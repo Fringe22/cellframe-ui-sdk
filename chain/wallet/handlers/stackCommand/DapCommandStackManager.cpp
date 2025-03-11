@@ -9,15 +9,15 @@ DapCommandStackManager::DapCommandStackManager(const DapAbstractCommand *command
 {
     m_nameCommand = command->getName();
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-    connect(controller, &DapTransactionQueueController::toCreateTransaction, [this](const QString& nameCommand, const QStringList& paramCommand)
+    connect(controller, &DapTransactionQueueController::toCreateTransaction, [this](const QString& nameCommand, const QVariantMap& paramCommand)
             {
                 if(this->m_nameCommand == nameCommand)
                 {
                     QString problem = "There are problems with " + m_nameCommand;
                     Q_ASSERT_X(m_commandCallback, "DapCommandStackManager", problem.toStdString().c_str());
-                    QStringList withNewParam = paramCommand;
+                    QVariantMap withNewParam = paramCommand;
                     qDebug() << "[Queue] [DapCommandStackManager] Trying to create a transaction. Command: " << nameCommand << ", param list: " << paramCommand;
-                    withNewParam.append("self");
+                    withNewParam.insert(Dap::KeysParam::SELF_KEY, QString());
                     m_commandCallback(std::move(withNewParam));
                 }
             });
@@ -40,29 +40,20 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     }
     else
     {
-        QStringList listArgument = args.toStringList();
-        if(!listArgument.contains(HASH_QUEUE_KEY))
-        {
-            listArgument.append(HASH_QUEUE_KEY);
-            queueHash = getNewId();
-            listArgument.append(queueHash);
-        }
+        QVariantMap listArgument = args.toMap();
         if(listArgument.isEmpty())
         {
             qWarning() << "[Queue] No arguments";
         }
+        if(!listArgument.contains(Dap::KeysParam::HASH_QUEUE_KEY))
+        {
+            queueHash = getNewId();
+            listArgument.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
+        }
 
-        bool isSelf = listArgument.back() == "self";
-
-        QString problem = "There are problems with networkNameCallback " + m_nameCommand;
-        Q_ASSERT_X(m_networkNameCallback, "DapCommandStackManager", problem.toStdString().c_str());
-        QString networkName = m_networkNameCallback(listArgument);//[0];
-
-        problem = "There are problems with walletNameCallback " + m_nameCommand;
-        Q_ASSERT_X(m_walletNameCallback, "DapCommandStackManager", problem.toStdString().c_str());
-        QString walletName = m_walletNameCallback(listArgument);//[1];
-
-//        QStringList argsList = args.toStringList();
+        bool isSelf = listArgument.contains(Dap::KeysParam::SELF_KEY);
+        QString networkName = listArgument.value(Dap::KeysParam::NETWORK_NAME).toString();//[0];
+        QString walletName = listArgument.value(Dap::KeysParam::WALLET_NAME).toString();//[1];
 
         if(controller->isReady(networkName, walletName))
         {

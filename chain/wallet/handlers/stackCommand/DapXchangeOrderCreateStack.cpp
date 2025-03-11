@@ -7,19 +7,11 @@ DapXchangeOrderCreateStack::DapXchangeOrderCreateStack(const QString &asServicen
 {
     m_commandManager->setCommandCalback([&](const QVariant &args) -> QVariant { return this->respondToClient(args);});
     m_commandManager->setParentCalback([&](const QVariant &args) -> QVariant { return DapXchangeOrderCreate::respondToClient(args); });
-    m_commandManager->setWalletNameCalback([&](const QStringList &list) -> QString { return list[3]; });
-    m_commandManager->setNetworkNameCalback([&](const QStringList &list) -> QString { return list[0];});
 
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     DapTransactionQueueController::ParamsFromCommand callbacks;
-    callbacks.addressCallback       = [](const QStringList &list) -> QString { return QString();};
-    callbacks.feeCallback           = [](const QStringList &list) -> QString { return list[6];};
-    callbacks.tokenCallback         = [](const QStringList &list) -> QString { return list[1];};
-    callbacks.valueCallback         = [](const QStringList &list) -> QString { return list[4];};
-    callbacks.walletNameCallback    = [](const QStringList &list) -> QString { return list[3];};
-    callbacks.directionCallback     = [](const QStringList &list) -> QString { return "to";};
     callbacks.testExpenses          = []() -> bool { return true;};
-    callbacks.feeInfo               = [&](const QStringList &list) -> const NetworkSpace::FeeInfoStruct { return cmdList->getFee(list[0]);};
+    callbacks.feeInfo               = [&](const QString &network) -> const NetworkSpace::FeeInfoStruct { return cmdList->getFee(network);};
     controller->setParamsCommandCallback(this->getName(), callbacks);
 }
 

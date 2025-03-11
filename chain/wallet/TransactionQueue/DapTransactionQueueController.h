@@ -17,8 +17,6 @@ class DapTransactionQueueController: public QObject
 {
     Q_OBJECT
 
-
-
     struct DataTransaction
     {
         QString nameCommand = "";
@@ -26,10 +24,8 @@ class DapTransactionQueueController: public QObject
         QString queueHash = "";
         qint64 time = 0;
         bool isRequest = false;
-        QStringList paramCommand = {};
+        QVariantMap paramCommand = {};
     };
-
-
 
     DapTransactionQueueController(QObject *parent = nullptr);
     ~DapTransactionQueueController();
@@ -37,19 +33,13 @@ class DapTransactionQueueController: public QObject
 public:
     using InfoCallback = std::function<QString(const QStringList&)>;
     using TestExpensesCallback = std::function<bool()>;
-    using FeeInfoCallback = std::function<const NetworkSpace::FeeInfoStruct(const QStringList &list)>;
+    using FeeInfoCallback = std::function<const NetworkSpace::FeeInfoStruct(const QString &network)>;
 
                         //   network       walletName     command and etc.
     using QueueStack = QMap<QString, QMap<QString, QVector<DataTransaction>>>;
 
     struct ParamsFromCommand
     {
-        InfoCallback walletNameCallback = nullptr;
-        InfoCallback addressCallback = nullptr;
-        InfoCallback tokenCallback = nullptr;
-        InfoCallback valueCallback = nullptr;
-        InfoCallback feeCallback = nullptr;
-        InfoCallback directionCallback = nullptr;
         TestExpensesCallback testExpenses = nullptr;
         FeeInfoCallback feeInfo = nullptr;
     };
@@ -58,8 +48,8 @@ public:
 
     bool isReady(const QString& networkName, const QString &walletName);
     void addTransactionHash(const QString& networkName, const QString &walletName, const QString& hash);
-    void addNewTransaction(const QString& nameCommand, const QStringList& paramCommand, const QString& networkName, const QString& walletName
-                                    , const QString &hash ="", const QString &queueHash = "");
+    void addNewTransaction(const QString& nameCommand, const QVariantMap &paramCommand, const QString& networkName, const QString& walletName
+                           , const QString &hash ="", const QString &queueHash = "");
 
     void clearCurrentTransaction(const QString& networkName, const QString &walletName);
 
@@ -74,7 +64,7 @@ public:
 
     const QueueStack& getQueue() const {return m_queue;}
 signals:
-    void toCreateTransaction(const QString& nameCommand, const QStringList& paramCommand);
+    void toCreateTransaction(const QString& nameCommand, const QVariantMap& paramCommand);
     ///                         networkName, hash
     void toGetTransactionData(const QVariant& args);
     ///                     walletName, networkName

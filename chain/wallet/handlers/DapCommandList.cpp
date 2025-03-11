@@ -380,7 +380,7 @@ QVariant DapCommandList::createTransaction(const QVariant &args)
     QString wallet_name = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString address = paramsMap.value(Dap::KeysParam::ADDR).toString();
     QString token = paramsMap.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString value = paramsMap.value(Dap::KeysParam::VALUE).toString();
+    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 

@@ -114,6 +114,9 @@ const QString KeysParam::VALUE_MIN          = "valueMin";
 const QString KeysParam::VALUE_MAX          = "valueMax";
 const QString KeysParam::TAX                = "tax";
 
+const QString KeysParam::HASH_QUEUE_KEY     = "queueHash";
+const QString KeysParam::SELF_KEY           = "self";
+
 const QString CategoryCert::PRIVATE         = "private";
 const QString CategoryCert::PUBLIC          = "public";
 const QString CategoryCert::USER_CERT       = "user";

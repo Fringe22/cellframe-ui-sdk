@@ -16,9 +16,6 @@ public:
     void setParentCalback(RespondCallback handler) {m_parentCallback = handler;}
     void setCommandCalback(RespondCallback handler) {m_commandCallback = handler;}
 
-    void setWalletNameCalback(InfoCallback handler) {m_walletNameCallback = handler;}
-    void setNetworkNameCalback(InfoCallback handler) {m_networkNameCallback = handler;}
-
     void setWeb3UpdateCalback(Web3Update handler) {m_addWeb3InfoCallBack = handler;}
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant());
@@ -34,11 +31,6 @@ private:
     RespondCallback m_parentCallback = nullptr;
     RespondCallback m_commandCallback = nullptr;
 
-    InfoCallback m_walletNameCallback = nullptr;
-    InfoCallback m_networkNameCallback = nullptr;
-
     Web3Update m_addWeb3InfoCallBack = nullptr;
-
-    const QString HASH_QUEUE_KEY = "queueHash";
 };
 
