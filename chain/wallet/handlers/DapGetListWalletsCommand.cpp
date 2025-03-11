@@ -15,15 +15,8 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     //TODO: We will not transfer the temporary version to the web3 map yet.
     if(args.type() == QVariant::StringList)
     {
-        auto resources = cmdList->getListWallets();
-
-        for(const auto &key: resources.keys())
-        {
-            QJsonObject walletObj;
-            walletObj.insert("name", key);
-            walletObj.insert("status", resources[key]);
-            walletsArray.append(walletObj);
-        }
+        QStringList pathList = args.toStringList();
+        walletsArray = DapWalletInterface::getWalletList(pathList);
     }
     else
     {

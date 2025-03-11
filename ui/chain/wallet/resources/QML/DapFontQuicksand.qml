@@ -68,6 +68,13 @@ Item
                                                                         pixelSize: 10 * dapFactor
                                                                     })
 
+        property font light11:                 Qt.font({
+                                                                        family: dapFonts.dapProjectFonts[1].name,
+                                                                        bold: false,
+                                                                        italic: false,
+                                                                        pixelSize: 11 * dapFactor
+                                                                    })
+
 
         ///@details light12 Font of Quicksand font family (light, 12pt)
         property font light12:                 Qt.font({
