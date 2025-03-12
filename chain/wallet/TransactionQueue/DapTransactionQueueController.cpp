@@ -379,6 +379,7 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &netwo
         if(m_queue[networkName].contains(walletName))
         {
             m_queue[networkName][walletName].removeFirst();
+            tryUpdateInfo();
             if(m_queue[networkName][walletName].isEmpty())
             {
                 m_queue[networkName].remove(walletName);
