@@ -7,10 +7,16 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
 {
     QString branch = "master";
 
+    QString latest;
+#if defined (Q_OS_MACOS)
+    latest = "latest-amd64";
+#else
     QString procArch = QSysInfo::currentCpuArchitecture();
-    QString latest = "latest-"+procArch;
+    latest = "latest-"+procArch;
     if(procArch == "x86_64")
         latest = "latest-amd64";
+#endif
+
 
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
