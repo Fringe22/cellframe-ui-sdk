@@ -79,6 +79,7 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
     QtConcurrent::run([this, url]
     {
         httplib::Client cli(PUB_URL.toStdString());
+        cli.enable_server_certificate_verification(false); //Disable ssl verify
 
         if (auto res = cli.Get(QString(m_os + PRODUCT + m_build).toStdString()))
         {
@@ -122,7 +123,7 @@ void DapNodeInstallManager::replySlot(QString location)
 {
     m_requestTimer->stop();
 
-    QRegExp rw("[\\w+\\s+-\\.]+" + m_suffix);
+    QRegExp rw(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
 
     rw.indexIn(location);
     m_fileName = rw.cap(0);

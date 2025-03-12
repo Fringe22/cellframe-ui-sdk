@@ -9,6 +9,8 @@
 #include <QFile>
 #include <QProcess>
 #include <QTimer>
+#include <QtConcurrent/QtConcurrent>
+#include <QEventLoop>
 
 #include "DapAbstractCommand.h"
 #include "node_globals/NodeGlobals.h"
@@ -22,6 +24,9 @@ public:
     static const QString MESSAGE;
     static const QString URL;
 
+    using Callback = std::function<void(const QString &)>;
+    void checkUpdateAsync(Callback callback);
+
     explicit DapVersionController(const QString &asServicename, QObject *parent = nullptr, const QString &cliPath = QString());
     ~DapVersionController();
 public slots:
@@ -31,7 +36,6 @@ public slots:
 private:
     bool s_hasUpdate;
     QString s_urlPath;
-    QString s_suffix;
     QString s_downloadFilePath;
     QVariant s_lastVersion;
     QString s_numberVersion;

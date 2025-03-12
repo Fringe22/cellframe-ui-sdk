@@ -27,15 +27,8 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        auto resources = cmdList->getListWallets();
-
-        for(const auto &key: resources.keys())
-        {
-            QJsonObject walletObj;
-            walletObj.insert("name", key);
-            walletObj.insert("status", resources[key]);
-            walletsArray.append(walletObj);
-        }
+        QStringList pathList = args.toStringList();
+        walletsArray = DapWalletInterface::getWalletList(pathList);
     }
 
     QJsonDocument walletsDoc;
