@@ -19,34 +19,17 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     auto paramsMap = args.toMap();
-    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
     QString sign = paramsMap[Dap::KeysParam::SIGN].toString();
     QString hash = paramsMap[Dap::KeysParam::HASH].toString();
     QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
+    QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();
 
-    bool isSuccess = false;
-    QString message;
-    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
-    {
-        QString resultStr = cmdList->addWallet(paramsMap).toString();
-        if(resultStr.contains("successfully created"))
-        {
-            isSuccess = true;
-        }
-        else
-        {
-            message = resultStr;
-        }
-    }
-    else
-    {
-        QString path = QString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->getWalletPath().c_str());
-        auto result = DapWalletInterface::createWallet(walletName, path, sign, hash, password);
-        isSuccess = result.first;
-        message = result.second;
-    }
+    auto result = DapWalletInterface::createWallet(walletName, path, sign, hash, password);
+    bool isSuccess = result.first;
+    QString message = result.second;
+
     QJsonObject resultObj;
 
     if(isSuccess)
