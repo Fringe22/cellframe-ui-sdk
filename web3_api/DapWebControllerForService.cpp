@@ -200,8 +200,24 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
         }
         else
         {
+            QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
             {
                 int methodInt = MetaEnum.keyToValue(method.toUtf8());
+
+                if(methodInt == GetNodeStatus)
+                {
+                    if(DapNodeMode::getNodeMode() != DapNodeMode::NodeMode::LOCAL)
+                    {
+                        doc = _cmdController->processingResult("ok", "Online");
+                    }
+                    else
+                    {
+                        doc = _cmdController->processingResult(s_nodeStatus != "Offline" ? "ok" : "bad", s_nodeStatus);
+                    }
+
+                    _tcpServer->sendResponce(doc.toJson(), idUser);
+                    return;
+                }
                 switch (methodInt)
                 {
                 case CondTxCreate:
@@ -234,7 +250,6 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
 
             if((!s_id.isEmpty() && (s_id.indexOf(id) != -1)) || m_commandListWithoutId.contains(method))
             {
-                QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
                 paramsRequest.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMade);
                 paramsRequest.insert(Dap::KeysParam::WEB3, QString::number(idUser));
 

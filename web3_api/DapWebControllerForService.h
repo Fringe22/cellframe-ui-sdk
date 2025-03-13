@@ -51,7 +51,6 @@ private:
                                                , {"NodeDump", "DapNodeDumpCommand"}
                                                , {"NodeList", "DapNodeListCommand"}
                                                , {"GetNodeIP", "DapGetNodeIPCommand"}
-                                               , {"GetNodeStatus", "DapGetNodeStatus"}
                                                , {"StakeLockTake", "DapStakeLockTakeCommand"}
                                                , {"TxCreateJson", "DapCreateJsonTransactionCommand"}
                                                , {"GetNodeNetState", "DapGetNetworksStateCommand"}
@@ -91,7 +90,6 @@ private:
                                     , "DapNodeDumpCommand"
                                     , "DapNodeListCommand"
                                     , "DapGetNodeIPCommand"
-                                    , "DapGetNodeStatus"
                                     , "DapStakeLockTakeCommand"
                                     , "DapCreateJsonTransactionCommand"
                                     , "DapGetNetworksStateCommand"

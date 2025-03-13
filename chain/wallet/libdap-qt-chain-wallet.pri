@@ -38,7 +38,6 @@ HEADERS += \
     $$PWD/handlers/DapCreateOrderValidatorCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
-    $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapGetServiceLimitsCommand.h \
     $$PWD/handlers/DapGetWalletAddressCommand.h \
@@ -194,7 +193,6 @@ SOURCES += \
     $$PWD/handlers/DapCreateOrderValidatorCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
-    $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapGetServiceLimitsCommand.cpp \
     $$PWD/handlers/DapGetWalletAddressCommand.cpp \
