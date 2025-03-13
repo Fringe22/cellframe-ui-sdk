@@ -2,6 +2,7 @@
 #include "handlers/DapAbstractCommand.h"
 #include "node_globals/NodeGlobals.h"
 #include <QMetaEnum>
+#include <QtConcurrent/QtConcurrent>
 
 #define DEBUG qDebug() << "[Web3] [" << __func__ << "] "
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "
@@ -70,14 +71,18 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
     {
         return;
     }
-    for(auto& service: *m_servicePool)
-    {
-        if(m_serviceSignals[commandName] != service->getName())
+    QtConcurrent::run([this, commandName, args]{
+
+        for(auto& service: *m_servicePool)
         {
-            continue;
+            if(m_serviceSignals[commandName] != service->getName())
+            {
+                continue;
+            }
+
+            service->replyToClient(args);
         }
-        emit service->toDataSignal(args);
-    }
+    });
 }
 
 void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand*>* commanList)
