@@ -16,7 +16,7 @@ protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
 private slots:
-    void respondFromServise(const QVariant& result);
+    void respondFromService(const QVariant& result);
 
 private:
     void sendSignalToService(const QString &commandName, const QVariant& args);

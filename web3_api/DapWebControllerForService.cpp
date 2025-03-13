@@ -12,7 +12,7 @@ DapWebControllerForService::DapWebControllerForService(QObject *parent)
 
 }
 
-void DapWebControllerForService::respondFromServise(const QVariant& result)
+void DapWebControllerForService::respondFromService(const QVariant& result)
 {
     QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
     QJsonObject replyObj = replyDoc.object();
@@ -93,7 +93,7 @@ void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand
     {
         Q_ASSERT_X(m_servicePool->contains(service),QString("[Web3] Service %1 not found").arg(service).toStdString().c_str(),"");
         DapAbstractCommand* command = (*m_servicePool)[service];
-        connect(command, &DapAbstractCommand::dataGetedSignal, this, &DapWebControllerForService::respondFromServise);
+        connect(command, &DapAbstractCommand::dataGetedSignal, this, &DapWebControllerForService::respondFromService);
     }
 }
 
@@ -200,6 +200,35 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
         }
         else
         {
+            {
+                int methodInt = MetaEnum.keyToValue(method.toUtf8());
+                switch (methodInt)
+                {
+                case CondTxCreate:
+                case SendTransaction:
+                case CreateCertificate:
+                case CreateOrder:
+                case GetCertificates:
+                case StakeLockHold:
+                case StakeLockTake:
+                case TxCreateJson:
+                case NodeAdd:
+                case GetServiceLimits:
+                case VotingCreate:
+                case VotingVote:
+                case RemoveItemQueue:
+                case DexOrderPurchase:
+                case CreateOrderValidator:
+                case CreateOrderStaker:
+                {
+                    QString message = QString("Command: '" + method + "' is not supported. ");
+                    doc = _cmdController->processingResult("bad", message);
+                    _tcpServer->sendResponce(doc.toJson(), idUser);
+                }
+                break;
+                }
+            }
+
             auto paramsRequest = getParameterMap(query);
             QString id = query.queryItemValue("id");
 
