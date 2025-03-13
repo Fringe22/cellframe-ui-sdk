@@ -15,49 +15,38 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QJsonObject resultObj;
-    auto params = args.toStringList();
-    if(params.contains(WEB3_KEY))
-    {
-        auto result = cmdList->addNode(args).toString();
+    QVariantMap paramsMap = args.toMap();
 
-        if(!result.isEmpty())
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
+    QString nodeMode = DapCommandList::getNodeMode(args);
+
+    auto result = cmdList->addNodeCommand(args).toString();
+    qDebug() << "[DapAddNodeCommand] result: " << result;
+    if(!result.isEmpty())
+    {
+        if(result.contains("Successfully added"))
         {
-            if(result.simplified() == "Successfully added")
+            if(isWeb3)
             {
                 resultObj.insert(RESULT_KEY, QString("node added"));
             }
             else
             {
-                resultObj.insert(ERROR_KEY, result);
+                resultObj.insert(RESULT_KEY, QString("successfully"));
             }
         }
         else
         {
-            resultObj.insert(ERROR_KEY, QString("Node is offline"));
+            resultObj.insert(ERROR_KEY, result);
         }
-
-        addWeb3Result(resultObj, args);
     }
     else
     {
-        auto result = cmdList->addNodeCommand(args).toString();
-        qDebug() << "[DapAddNodeCommand] result: " << result;
-        if(!result.isEmpty())
-        {
-            if(result.contains("Successfully added"))
-            {
-                resultObj.insert(RESULT_KEY, QString("successfully"));
-            }
-            else
-            {
-                resultObj.insert(ERROR_KEY, result);
-            }
-        }
-        else
-        {
-            resultObj.insert(ERROR_KEY, QString("Node is offline"));
-        }
+        resultObj.insert(ERROR_KEY, QString("Node is offline"));
     }
+    addWeb3Result(resultObj, args);
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();

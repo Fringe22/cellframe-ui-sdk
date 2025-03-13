@@ -6,14 +6,14 @@ DapTxDexOrderRemove::DapTxDexOrderRemove(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxDexOrderRemove::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxDexOrderRemove::createTx(const QVariant &data, const QString &nodeMode)
 {
     QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
 
     return result;
 }
 
-QByteArray DapTxDexOrderRemove::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxDexOrderRemove::preparationJson(const QVariant &data, const QVariant &change)
 {
     //
     QJsonObject txJson;

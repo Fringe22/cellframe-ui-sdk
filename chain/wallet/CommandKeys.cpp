@@ -6,8 +6,6 @@ namespace Dap
 const QString NodeMode::LOCAL_MODE  = "local";
 const QString NodeMode::REMOTE_MODE = "remote";
 
-const QString CommandParamKeys::NODE_MODE_KEY = "nodeMode";
-
 const QString CommandParamKeys::RESULT_KEY    = "result";
 const QString CommandParamKeys::COMMAND_KEY   = "command";
 const QString CommandParamKeys::DATA_KEY      = "data";
@@ -19,7 +17,9 @@ const QString CommandParamKeys::LIMIT_KEY = "limit";
 const QString CommandParamKeys::OFFSET_KEY = "offset";
 const QString CommandParamKeys::NET_FEE_INFO_KEY = "netFeeInfo";
 
+const QString KeysParam::NODE_MODE_KEY = "nodeMode";
 const QString KeysParam::TYPE_TX          = "type";
+const QString KeysParam::TYPE             = "type";
 const QString KeysParam::SUBTYPE          = "subtype";
 
 const QString KeysParam::PREV_HASH        = "prev_hash";
@@ -28,6 +28,8 @@ const QString KeysParam::OUT_PREV_IDX     = "out_prev_idx";
 const QString KeysParam::TOKEN_NAME       = "token_name";
 const QString KeysParam::TOKEN_TICKER     = "token";
 const QString KeysParam::TOKEN_NATIVE     = "token_native";
+const QString KeysParam::TOKEN_SELL       = "token_sell";
+const QString KeysParam::TOKEN_BUY        = "token_buy";
 
 const QString KeysParam::FEE_DATOSHI      = "fee_datoshi";
 const QString KeysParam::FEE              = "fee";
@@ -61,12 +63,66 @@ const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
 const QString KeysParam::TOKEN_1            = "token1";
 const QString KeysParam::TOKEN_2            = "token2";
 
+const QString KeysParam::TX_HASH            = "tx_hash";
+const QString KeysParam::PR_HASH            = "pr_hash";
+const QString KeysParam::CL_HASH            = "cl_hash";
 const QString KeysParam::HASH               = "hash";
 const QString KeysParam::SIGN               = "sign";
 const QString KeysParam::WEB3               = "web3";
 const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
 const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
+const QString KeysParam::PATH_WALLET        = "pathWallet";
 const QString KeysParam::PATH_LIST          = "pathList";
+const QString KeysParam::CERT_TYPE          = "certType";
+const QString KeysParam::CERT_NAME          = "certName";
+const QString KeysParam::CERT_NAME_NEW      = "newCertName";
+const QString KeysParam::TIME_STAKING       = "timeStaking";
+const QString KeysParam::REINVEST           = "reinvest";
+const QString KeysParam::STAKE_NO_BASE_FLAG = "stakeNoBaseFlag";
+const QString KeysParam::SRV_UID            = "srv_uid";
+const QString KeysParam::UNIT               = "unit";
+const QString KeysParam::UNITS              = "units";
+const QString KeysParam::CATEGORY_CERT      = "categoryCert";
+const QString KeysParam::DIRECTION          = "direction";
+const QString KeysParam::PRICE_MAX          = "price_max";
+const QString KeysParam::PRICE_MIN          = "price_min";
+const QString KeysParam::EXPIRE             = "expire";
+const QString KeysParam::EXPIRES            = "expires";
+const QString KeysParam::EXT                = "ext";
+const QString KeysParam::REGION             = "region";
+const QString KeysParam::CONTINENT          = "continent";
+const QString KeysParam::IP                 = "ip";
+const QString KeysParam::JSON_ARRAY         = "jsonArray";
+const QString KeysParam::PORT               = "port";
+
+const QString KeysParam::QUESTION           = "question";
+const QString KeysParam::VOTE_OPTIONS       = "voteOptions";
+const QString KeysParam::MAX_VOTES_COUNT    = "maxVotesCount";
+const QString KeysParam::DELEGATED_KEY_REQUIRED    = "delegatedKeyRequired";
+const QString KeysParam::VOTE_CHANGING_ALLOWED    = "voteChangingAllowed";
+const QString KeysParam::OPTION_IDX         = "optionIdx";
+const QString KeysParam::ID_QUEUE           = "idQueue";
+const QString KeysParam::ADD_PARAM          = "addParam";
+const QString KeysParam::WEB3_METHOD        = "method";
+const QString KeysParam::CERT_COMAND_NAMBER = "certCommandNumber";
+const QString KeysParam::PATH_CERT          = "pathCert";
+const QString KeysParam::SIGN_CERT          = "signCert";
+const QString KeysParam::RATE               = "rate";
+const QString KeysParam::FROM               = "from";
+
+const QString KeysParam::VALUE_MIN          = "valueMin";
+const QString KeysParam::VALUE_MAX          = "valueMax";
+const QString KeysParam::TAX                = "tax";
+
+const QString KeysParam::HASH_QUEUE_KEY     = "queueHash";
+const QString KeysParam::SELF_KEY           = "self";
+
+const QString CategoryCert::PRIVATE         = "private";
+const QString CategoryCert::PUBLIC          = "public";
+const QString CategoryCert::USER_CERT       = "user";
+
+const QString TypeVersionKeys::GUI_VERSION  = "version";
+const QString TypeVersionKeys::NODE_VERSION = "version node";
 
 const QString JsonKeys::WALLET_NAME         = "walletName";
 const QString JsonKeys::WALLET_ADDRESS      = "walletAddress";

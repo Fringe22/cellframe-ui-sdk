@@ -11,7 +11,7 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     qDebug() << "[" << this->getName() << "] [respondToClient]";
     auto paramsMap = args.toMap();
 
-    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
     QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();

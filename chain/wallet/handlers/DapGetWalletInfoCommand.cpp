@@ -1,51 +1,22 @@
 #include "DapGetWalletInfoCommand.h"
-#include "../DapTypes/DapCoin.h"
+#include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    bool isWeb3 = false;
-    QString nodeMode;
-    QString network;
-    QString walletName;
-    QString walletAddr;
-    QStringList pathList;
-    if(args.type() == QVariant::StringList)
-    {
-        QStringList params = args.toStringList();
-        isWeb3 = params.contains(WEB3_KEY);
-        nodeMode = DapCommandList::getNodeMode(args.toStringList());
-        walletName = params[0];
-        network = params[1];
-        if(isWeb3)
-        {
-            pathList << params[1] << params[2];
-        }
-    }
-    else
-    {
-        QVariantMap params = args.toMap();
-        nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
-        network = params[Dap::KeysParam::NETWORK_NAME].toString();
-        walletAddr = params[Dap::KeysParam::WALLET_ADDRESS].toString();
-        walletName = params[Dap::KeysParam::WALLET_NAME].toString();
-    }
+    QVariantMap params = args.toMap();
+    bool isWeb3 = params.contains(Dap::KeysParam::WEB3);
+    QString nodeMode = params.value(Dap::KeysParam::NODE_MODE_KEY).toString();
+    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
     auto getNetworkObject = [this, &nodeMode](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
     {
@@ -84,24 +55,35 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
     QJsonArray networkArray;
     QJsonObject walletObj;
+    QString errorMessage;
     if(isWeb3)
     {
-        // get list networks
-        /// TODO: to refactor
-        /// LOCAL - default
-        QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
+        // QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
         QStringList netlist = cmdList->getListNetworks(nodeMode);
 
-        QJsonArray walletsArray = DapWalletInterface::getWalletList(pathList);
-        QString status;
-        QString path;
-        for(const auto& walletValue: walletsArray)
+        if(walletName.isEmpty())
         {
-            QJsonObject wallet = walletValue.toObject();
-            if(wallet.value(Dap::JsonKeys::NAME).toString() == walletName)
+            errorMessage = QString("The wallet name is not specified.");
+        }
+
+        QJsonArray walletsArray;
+        QStringList pathList = params.value(Dap::KeysParam::PATH_LIST).toStringList();
+        QString pathWallet = params.value(Dap::KeysParam::PATH_WALLET).toString();
+        if(!pathWallet.isEmpty())
+        {
+            pathList.append(pathWallet);
+        }
+        walletsArray = DapWalletInterface::getWalletList(pathList);
+
+        QString path;
+        QString status;
+        for(const auto& itemValue: qAsConst(walletsArray))
+        {
+            QJsonObject item = itemValue.toObject();
+            if(item.value(Dap::JsonKeys::NAME).toString() == walletName)
             {
-                status = wallet.value(Dap::JsonKeys::STATUS).toString();
-                path = wallet.value(Dap::JsonKeys::PATH).toString();
+                path = item.value(Dap::JsonKeys::PATH).toString();
+                status = item.value(Dap::JsonKeys::STATUS).toString();
                 break;
             }
         }
@@ -109,16 +91,17 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert(Dap::JsonKeys::NAME, walletName);
         walletObj.insert(Dap::JsonKeys::PATH, path);
         walletObj.insert(Dap::JsonKeys::STATUS, status);
-        //------//
-
-        if(status == "Active" || status.isEmpty())
-        {       
-            for (const QString &net: netlist)
+        if(status != Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            for(const auto &net: netlist)
             {
-                QString addr = DapWalletInterface::getWalletAddress(walletName, path, net);
-                auto networkObj = getNetworkObject(walletName, addr, net);
+                QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
+                if(address.isEmpty())
+                {
+                    continue;
+                }
+                auto networkObj = getNetworkObject(walletName, address, net);
                 networkArray.append(networkObj);
-
             }
             walletObj.insert("networks", networkArray);
         }
@@ -140,6 +123,10 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     if(isWeb3)
     {
         QJsonObject resultObject;
+        if(!errorMessage.isEmpty())
+        {
+            resultObject.insert(Dap::JsonKeys::ERROR_KEY, errorMessage);
+        }
         resultObject.insert(RESULT_KEY, networkArray);
         addWeb3Result(resultObject, args);
         resultDoc.setObject(resultObject);

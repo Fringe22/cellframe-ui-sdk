@@ -159,7 +159,7 @@ public:
     QVariant getListOrders(const QVariant &args, QString &error);
     QVariant getListTokensCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QMap<QString, LedgerSpace::TokensData> getListTokens(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error);
+    QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error, const QString &nodeMode);
     QVariant getRequestListWallets();
     QMap<QString,QString> getListWallets();
     QVariant getNetworkStateCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
@@ -200,9 +200,8 @@ public:
     QVariant createStakeOrder(const QVariant &args);
     QVariant createOrderStaker(const QVariant &args);
     QVariant createOrderValidator(const QVariant &args);
-    QVariant getListKeysCommand(const QString &net);
+    QVariant getListKeysCommand(const QString &net, const QString &nodeMode);
     QVariant getListChains();
-    QVariant addNode(const QVariant &args);
     QVariant addNodeCommand(const QVariant &args);
     QVariant delNode(const QVariant &args);
     QVariant getServiceLimits(const QVariant &args);
@@ -223,7 +222,7 @@ public:
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
 
     static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
-    static QString getNodeMode(const QStringList &list);
+    static QString getNodeMode(const QVariant &params);
 private:
     QVariant requestToNodeJSON(QString cmd, const QString &nodeMode);
     QVariant requestToNodeCLI(QString cmd, const QString &nodeMode);

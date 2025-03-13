@@ -9,12 +9,12 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
-    QString network = params.first();
+    QVariantMap params = args.toMap();
+    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     bool isWeb3 = params.contains(WEB3_KEY);
     QString errorMsg = "";
 
-    QString modeNode = DapCommandList::getNodeMode(args.toStringList());
+    QString modeNode = DapCommandList::getNodeMode(args);
     QJsonObject feeNetworks;
 
     if(!network.isEmpty())

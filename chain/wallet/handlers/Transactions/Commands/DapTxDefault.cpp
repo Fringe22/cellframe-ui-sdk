@@ -6,7 +6,7 @@ DapTxDefault::DapTxDefault(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxDefault::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxDefault::createTx(const QVariant &data, const QString &nodeMode)
 {
     if(!checkStandartData(data))
     {
@@ -62,7 +62,7 @@ QByteArray DapTxDefault::createTx(QVariant data, QString nodeMode)
     return result;
 }
 
-QByteArray DapTxDefault::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxDefault::preparationJson(const QVariant& data, const QVariant& change)
 {
     QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
 

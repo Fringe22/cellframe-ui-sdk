@@ -12,9 +12,21 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
-    QStringList netList = paramsMap[Dap::KeysParam::NETWORK_LIST].toStringList();
+    QString nodeMode = DapCommandList::getNodeMode(args);
+    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QStringList netList;
+    if(!net.isEmpty())
+    {
+        netList.append(net);
+    }
+    else if(netList.isEmpty())
+    {
+        netList = cmdList->getListNetworks(nodeMode);
+    }
+    else
+    {
+        netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
+    }
 
     QJsonObject obj;
 

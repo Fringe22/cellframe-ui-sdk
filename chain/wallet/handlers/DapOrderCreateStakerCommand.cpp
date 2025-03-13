@@ -9,28 +9,27 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QString errorMsg;
-    QStringList params = args.toStringList();
-    if(!params.contains("feeAdded"))
+    QVariantMap paramsMap = args.toMap();
+    if(!paramsMap.contains(Dap::KeysParam::FEE))
     {
         QString fee = "50000000000000000";
-        auto docFee = cmdList->getFee(params[0]);
+        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+        auto docFee = cmdList->getFee(net);
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
-        params.insert(4, fee);
+        paramsMap.insert(Dap::KeysParam::FEE, fee);
     }
 
     QJsonObject transactionObj, resultObject;
 
     bool isWalletBlocked = false;
-    QString walletName = params[1];
+    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     if(!walletName.isEmpty())
     {
         auto wallets = cmdList->getListWallets();
-        if(wallets.contains(walletName) && wallets[walletName] == WALLET_NON_ACTIVE_KEY)
+        if(wallets.contains(walletName) && wallets[walletName] == Dap::WalletStatus::NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");
-            transactionObj.insert(SUCCESS,QJsonValue(false));
-            transactionObj.insert(MESSAGE,QJsonValue(""));
             isWalletBlocked = true;
         }
     }
@@ -51,7 +50,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
             resultDoc.setObject(errorObject);
             return resultDoc.toJson();
         };
-        auto requestDoc = cmdList->createOrderStaker(params);
+        auto requestDoc = cmdList->createOrderStaker(paramsMap);
         auto request = requestDoc.toJsonObject();
         if(!request["errors"].isNull())
         {

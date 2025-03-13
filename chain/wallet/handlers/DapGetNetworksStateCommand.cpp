@@ -12,57 +12,38 @@ const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
     { "UNDEFINED", "ERROR"}
 };
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
 
-    bool isWeb3 = params.contains(WEB3_KEY);
-    bool haveNetList = params.contains(Dap::KeysParam::NETWORK_LIST);
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
+    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
+    QString nodeMode = DapCommandList::getNodeMode(args);
+
     NetworkSpace::NetworkStatus w3Result;
 
     QStringList listNetworks;
     QString errorMsg;
     QJsonArray netArr;
 
-    QString mode = cmdList->getNodeMode(params);
-
-    mode = mode.isEmpty()? Dap::NodeMode::LOCAL_MODE : mode;
-
     if(isWeb3)
     {
-        listNetworks.append(params.first());
+        listNetworks.append(net);
     }
-    else if(haveNetList)
+    else if(!netList.isEmpty())
     {
-        QList<QString>::iterator result = qFind(params.begin(), params.end(), Dap::KeysParam::NETWORK_LIST);
-        int index = result - params.begin() + 1;
-
-        for(;index<params.count();index++)
-        {
-            listNetworks.append(params[index]);
-        }
+        listNetworks.append(netList);
     }
     else
     {
-        /// TODO: to refactor
-        /// LOCAL - default
-        QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
         listNetworks = cmdList->getListNetworks(nodeMode);
     }
 
@@ -70,7 +51,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     for(const QString &net : qAsConst(listNetworks))
     {
         QJsonObject netOjb;
-        auto result = cmdList->getNetworkState(net, errorMsg, mode);
+        auto result = cmdList->getNetworkState(net, errorMsg, nodeMode);
 
         if(!errorMsg.isEmpty())
             qWarning() << "Error. There are problems in the output." << errorMsg;

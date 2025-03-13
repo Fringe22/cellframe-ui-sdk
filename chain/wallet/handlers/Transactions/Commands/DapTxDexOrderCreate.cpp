@@ -6,14 +6,14 @@ DapTxDexOrderCreate::DapTxDexOrderCreate(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxDexOrderCreate::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxDexOrderCreate::createTx(const QVariant &data, const QString &nodeMode)
 {
     QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
 
     return result;
 }
 
-QByteArray DapTxDexOrderCreate::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data, const QVariant& change)
 {
     //
     QJsonObject txJson;

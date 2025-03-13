@@ -6,17 +6,11 @@ DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent, 
 {
 }
 
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapNetIdCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QStringList params = args.toStringList();
-
-    QString net = params[0];
+    QVariantMap params = args.toMap();
+    QString net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
 
     auto result = cmdList->getNetworkIdCommand(net).toString();
 
@@ -61,16 +55,4 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
     addWeb3Result(resultObj, args);
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
-}
-
-void DapNetIdCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
-    emit serviceResponded(resultObj);
 }

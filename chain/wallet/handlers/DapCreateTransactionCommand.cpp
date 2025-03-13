@@ -17,43 +17,30 @@ const QString DapCreateTransactionCommand::HASH = "hash";
 const QString DapCreateTransactionCommand::STATE = "state";
 const QString DapCreateTransactionCommand::INCOME_TYPE = "income";
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapCreateTransactionCommand::DapCreateTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1 Network.
-/// @param arg2 Chain.
-/// @param arg3 Wallet sender.
-/// @param arg4 Recipient's wallet address.
-/// @param arg5 Token.
-/// @param arg6 Transfer amount.
-/// @return Reply to client.
 QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
 
+    QString wallet_name = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString reciever_address = paramsMap.value(Dap::KeysParam::ADDR).toString();
+    QString token = paramsMap.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     qInfo() << QString("Creat transaction. network: %1 wallet: %2 toAdress: %3 ticker: %4 datosi_value: %5 datoshi_fee: %6")
-        .arg(params[0])
-        .arg(params[1])
-        .arg(params[2])
-        .arg(params[3])
-        .arg(params[4])
-        .arg(params[5]);
-
-    QString wallet_name = params[1];
-    QString reciever_address = params[2];
-    QString token = params[3];
-    QString value = params[4];
+        .arg(net)
+        .arg(wallet_name)
+        .arg(reciever_address)
+        .arg(token)
+        .arg(value)
+        .arg(fee);
 
     QJsonObject resultObject, infoObject;
 

@@ -12,7 +12,6 @@ struct NodeMode
 
 struct CommandParamKeys
 {
-    static const QString NODE_MODE_KEY;
     static const QString RESULT_KEY;
 
     static const QString COMMAND_KEY;
@@ -27,6 +26,8 @@ struct CommandParamKeys
 
 struct KeysParam
 {
+    static const QString NODE_MODE_KEY;
+
     //Network
     static const QString NETWORK_NAME;
     static const QString NET;
@@ -43,6 +44,7 @@ struct KeysParam
     //TX
     static const QString SUBTYPE;
     static const QString TYPE_TX;
+    static const QString TYPE;
     static const QString PREV_HASH;
     static const QString OUT_PREV_IDX;
     static const QString ADDR_FROM;
@@ -59,7 +61,12 @@ struct KeysParam
     static const QString TOKEN_TICKER;
     static const QString TOKEN_NAME;
     static const QString TOKEN_NATIVE;
+    static const QString TOKEN_SELL;
+    static const QString TOKEN_BUY;
 
+    static const QString TX_HASH;
+    static const QString PR_HASH;
+    static const QString CL_HASH;
     static const QString HASH;
     static const QString SIGN;
     static const QString WEB3;
@@ -70,7 +77,66 @@ struct KeysParam
 
     static const QString PATH_WALLETS_FROM;
     static const QString PATH_WALLETS_TO;
+    static const QString PATH_WALLET;
     static const QString PATH_LIST;
+
+    static const QString CERT_TYPE;
+    static const QString CERT_NAME;
+    static const QString CERT_NAME_NEW;
+    static const QString CERT_COMAND_NAMBER;
+    static const QString PATH_CERT;
+    static const QString SIGN_CERT;
+
+
+    static const QString TIME_STAKING;
+    static const QString REINVEST;
+    static const QString STAKE_NO_BASE_FLAG;
+    static const QString SRV_UID;
+    static const QString UNIT;
+    static const QString UNITS;
+    static const QString CATEGORY_CERT;
+    static const QString DIRECTION;
+    static const QString PRICE_MAX;
+    static const QString PRICE_MIN;
+    static const QString EXPIRE;
+    static const QString EXPIRES;
+    static const QString EXT;
+    static const QString REGION;
+    static const QString CONTINENT;
+    static const QString IP;
+    static const QString JSON_ARRAY;
+    static const QString PORT;
+
+    static const QString QUESTION;
+    static const QString VOTE_OPTIONS;
+    static const QString MAX_VOTES_COUNT;
+    static const QString DELEGATED_KEY_REQUIRED;
+    static const QString VOTE_CHANGING_ALLOWED;
+    static const QString OPTION_IDX;
+    static const QString ID_QUEUE;
+    static const QString ADD_PARAM;
+    static const QString WEB3_METHOD;
+    static const QString RATE;
+    static const QString FROM;
+    static const QString VALUE_MIN;
+    static const QString VALUE_MAX;
+    static const QString TAX;
+
+    static const QString HASH_QUEUE_KEY;
+    static const QString SELF_KEY;
+};
+
+struct CategoryCert
+{
+    static const QString PRIVATE;
+    static const QString PUBLIC;
+    static const QString USER_CERT;
+};
+
+struct TypeVersionKeys
+{
+    static const QString GUI_VERSION;
+    static const QString NODE_VERSION;
 };
 
 struct JsonKeys

@@ -14,15 +14,17 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
 
-    auto net = params[0];
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString nodeMode = DapCommandList::getNodeMode(args);
+
     QString errorMsg;
     QJsonObject resultObject;
 
     QJsonObject data;
 
-    auto requestDoc = cmdList->getListKeysCommand(net);
+    auto requestDoc = cmdList->getListKeysCommand(net, nodeMode);
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {

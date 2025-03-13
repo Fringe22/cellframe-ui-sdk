@@ -6,7 +6,7 @@ DapTxStakeLock::DapTxStakeLock(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxStakeLock::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxStakeLock::createTx(const QVariant &data, const QString &nodeMode)
 {
     if(!checkStandartData(data))
     {
@@ -62,7 +62,7 @@ QByteArray DapTxStakeLock::createTx(QVariant data, QString nodeMode)
     return result;
 }
 
-QByteArray DapTxStakeLock::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxStakeLock::preparationJson(const QVariant &data, const QVariant &change)
 {
     QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
 

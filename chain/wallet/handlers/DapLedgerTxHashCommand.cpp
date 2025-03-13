@@ -14,14 +14,15 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
 
-    auto net = params[0];
-    auto hash = params[1];
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    auto hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString nodeMode = DapCommandList::getNodeMode(args);
 
     QString errorMsg;
 
-    auto result = cmdList->getLedgerTxHashCommand(net, hash, errorMsg).toJsonObject();
+    auto result = cmdList->getLedgerTxHashCommand(net, hash, errorMsg, nodeMode).toJsonObject();
 
     QJsonObject resultObj;
     QJsonDocument resultDoc;

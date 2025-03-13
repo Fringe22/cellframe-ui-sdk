@@ -19,7 +19,7 @@ void DapAbstractTransactionCommand::setTypeTx(int type)
     p_typeTx = type;
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, WalletData walletData, QString nodeMode)
+QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const WalletData &walletData, const QString &nodeMode)
 {
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
@@ -82,7 +82,7 @@ QByteArray DapAbstractTransactionCommand::signTx(QByteArray txJson, WalletData w
     }
 }
 
-QByteArray DapAbstractTransactionCommand::calculateChange(QVariant data, QString nodeMode)
+QByteArray DapAbstractTransactionCommand::calculateChange(const QVariant &data, const QString &nodeMode)
 {
     auto outputsReqeust = [nodeMode](QString addr, QString net, QString token, QString amount) -> QByteArray
     {
@@ -232,7 +232,7 @@ QByteArray DapAbstractTransactionCommand::walletOutputsProcessing(QByteArray res
     return docResult.toJson();
 }
 
-bool DapAbstractTransactionCommand::checkStandartData(QVariant data)
+bool DapAbstractTransactionCommand::checkStandartData(const QVariant &data)
 {
     QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
 
@@ -255,7 +255,7 @@ bool DapAbstractTransactionCommand::checkStandartData(QVariant data)
     return true;
 }
 
-QByteArray DapAbstractTransactionCommand::sendTx(QByteArray json, QString nodeMode)
+QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeMode)
 {
     QVariantMap mapReq;
     mapReq.insert("method", "tx_create_json");

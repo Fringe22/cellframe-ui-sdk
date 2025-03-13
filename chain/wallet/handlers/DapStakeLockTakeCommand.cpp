@@ -11,7 +11,19 @@ QVariant DapStakeLockTakeCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
 
-    QVariant v_result = cmdList->stakeLockTake(args);
+    QVariantMap paramsMap = args.toMap();
+
+    if(!paramsMap.contains(Dap::KeysParam::FEE))
+    {
+        QString fee = "50000000000000000";
+        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+        auto docFee = cmdList->getFee(net);
+        if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
+            fee = docFee.validatorFeeList["median"].datoshi;
+        paramsMap.insert(Dap::KeysParam::FEE, fee);
+    }
+
+    QVariant v_result = cmdList->stakeLockTake(paramsMap);
     QJsonObject mainResult;
     QString result = v_result.toString();
 

@@ -38,7 +38,6 @@ HEADERS += \
     $$PWD/handlers/DapCreateOrderValidatorCommand.h \
     $$PWD/handlers/DapGetListKeysCommand.h \
     $$PWD/handlers/DapGetNodeIPCommand.h \
-    $$PWD/handlers/DapGetNodeStatus.h \
     $$PWD/handlers/DapGetListOrdersCommand.h \
     $$PWD/handlers/DapGetServiceLimitsCommand.h \
     $$PWD/handlers/DapGetWalletAddressCommand.h \
@@ -114,7 +113,6 @@ HEADERS += \
     $$PWD/handlers/DapGetNetworkStatusCommand.h \
     $$PWD/handlers/DapGetNetworksStateCommand.h \
     $$PWD/handlers/DapGetWalletInfoCommand.h \
-    $$PWD/handlers/DapGetWalletTokenInfoCommand.h \
     $$PWD/handlers/DapGetXchangeOrdersList.h \
     $$PWD/handlers/DapGetXchangeTokenPair.h \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.h \
@@ -195,7 +193,6 @@ SOURCES += \
     $$PWD/handlers/DapCreateOrderValidatorCommand.cpp \
     $$PWD/handlers/DapGetListKeysCommand.cpp \
     $$PWD/handlers/DapGetNodeIPCommand.cpp \
-    $$PWD/handlers/DapGetNodeStatus.cpp \
     $$PWD/handlers/DapGetListOrdersCommand.cpp \
     $$PWD/handlers/DapGetServiceLimitsCommand.cpp \
     $$PWD/handlers/DapGetWalletAddressCommand.cpp \
@@ -269,7 +266,6 @@ SOURCES += \
     $$PWD/handlers/DapGetNetworkStatusCommand.cpp \
     $$PWD/handlers/DapGetNetworksStateCommand.cpp \
     $$PWD/handlers/DapGetWalletInfoCommand.cpp \
-    $$PWD/handlers/DapGetWalletTokenInfoCommand.cpp \
     $$PWD/handlers/DapGetXchangeOrdersList.cpp \
     $$PWD/handlers/DapGetXchangeTokenPair.cpp \
     $$PWD/handlers/DapGetXchangeTokenPriceAverage.cpp \

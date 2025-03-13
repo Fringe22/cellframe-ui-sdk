@@ -6,14 +6,14 @@ DapTxDexPurchase::DapTxDexPurchase(DapAbstractTransactionCommand *parent)
 
 }
 
-QByteArray DapTxDexPurchase::createTx(QVariant data, QString nodeMode)
+QByteArray DapTxDexPurchase::createTx(const QVariant &data, const QString &nodeMode)
 {
     QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
 
     return result;
 }
 
-QByteArray DapTxDexPurchase::preparationJson(QVariant data, QVariant change)
+QByteArray DapTxDexPurchase::preparationJson(const QVariant &data, const QVariant &change)
 {
     //
     QJsonObject txJson;

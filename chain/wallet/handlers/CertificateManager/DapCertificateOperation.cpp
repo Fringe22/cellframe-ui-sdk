@@ -181,7 +181,7 @@ QJsonObject DapCertificateOperation::pkeyShow(const QString& certName, QString &
     return QJsonObject({{"fileName", certName } });
 }
 
-QJsonObject DapCertificateOperation::moveCertificate(const QStringList& params, const QString& certPath, QString &status, QString &errorMessage)
+QJsonObject DapCertificateOperation::moveCertificate(const QString& certName, const QString& path, const QString& certPath, QString &status, QString &errorMessage)
 {
     QString error;
     auto moveFile = [&](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
@@ -199,9 +199,6 @@ QJsonObject DapCertificateOperation::moveCertificate(const QStringList& params, 
         QFile sourceFile(sourceFilePath);
         if (sourceFile.exists())
         {
-            QDir destinationDir(destinationDirPath);
-
-            auto tmp = sourceFile.fileName();
             if (QFile::copy(sourceFilePath, destPath)) {
                 qDebug() << "[DapCertificateOperation] [moveCertificate]Certificate copyed.";
                 return true;
@@ -220,7 +217,7 @@ QJsonObject DapCertificateOperation::moveCertificate(const QStringList& params, 
         return false;
     };
 
-    if(moveFile(params[2], certPath))
+    if(moveFile(path, certPath))
     {
         status = DapCertificateCommands::statusOK();
     }
@@ -238,7 +235,7 @@ QJsonObject DapCertificateOperation::moveCertificate(const QStringList& params, 
         }
     }
 
-    return QJsonObject({{"fileName", params[1] } });
+    return QJsonObject({{"fileName", certName } });
 }
 
 QJsonObject DapCertificateOperation::dumpCertificate(const QString &certName, QString &status, QString &errorMessage

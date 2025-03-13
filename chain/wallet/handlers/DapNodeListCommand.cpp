@@ -14,8 +14,10 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
-    auto net = params[0];
+    QVariantMap paramsMap = args.toMap();
+
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString nodeMode = DapCommandList::getNodeMode(args);
 
     auto result = cmdList->nodeListCommand(net).toString();
 

@@ -3,7 +3,6 @@
 DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
 }
 
 QVariant DapCreateOrderValidatorCommand::respondToClient(const QVariant &args)

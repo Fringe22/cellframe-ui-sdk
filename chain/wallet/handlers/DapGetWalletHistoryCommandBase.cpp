@@ -19,7 +19,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
     QElapsedTimer timer;
     timer.start();
 
-    QString nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString nodeMode = params[Dap::KeysParam::NODE_MODE_KEY].toString();
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
 
     QVariant resultDoc;
@@ -373,7 +373,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 {
     QVariant mempoolVariant;
 
-    QString nodeMode = params[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString nodeMode = DapCommandList::getNodeMode(params);
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
 
     if(!walletAddr.isEmpty())

@@ -63,7 +63,7 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject, infoObject;
     infoObject.insert("state", state);
     infoObject.insert("txHash", txHash);
-    infoObject.insert("queueHash", queueHash);
+    infoObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
     infoObject.insert("walletName", walletName);
     infoObject.insert("networkName", networkName);
 

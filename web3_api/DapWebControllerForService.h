@@ -1,0 +1,117 @@
+#pragma once
+
+#include "DapWebControll.h"
+#include "handlers/DapAbstractCommand.h"
+
+
+class DapWebControllerForService : public DapWebControll
+{
+    Q_OBJECT
+
+public:
+    explicit DapWebControllerForService(QObject *parent = nullptr);
+    void setCommandList(QMap<QString, DapAbstractCommand *> *commanList);
+    void setPathWallets(const QStringList& list);
+protected slots:
+    void clientRequest(QString req, int clientIndex) override;
+
+private slots:
+    void respondFromService(const QVariant& result);
+
+private:
+    void sendSignalToService(const QString &commandName, const QVariant& args);
+
+    bool isValidValue(const QString& value, const int idUser);
+    
+    QVariantMap getParameterMap(const QUrlQuery& query);
+
+private:
+    QMap<QString, DapAbstractCommand*>* m_servicePool = nullptr;
+
+    QVector<QString> m_commandListWithoutId = {"GetVersions"};
+
+    QMap<QString, QString> m_serviceSignals = {{"GetNetworks", "DapGetListNetworksCommand"}
+                                               , {"GetWallets", "DapGetListWalletsCommand"}
+                                               , {"GetVersions", "DapVersionController"}
+                                               , {"GetDataWallet", "DapGetWalletInfoCommand"}
+                                               , {"GetTransactions", "DapTransactionListCommand"}
+                                               , {"GetMempoolList", "DapMempoolListCommand"}
+                                               , {"GetFee", "DapGetFeeCommand"}
+                                               , {"GetNetId", "DapNetIdCommand"}
+                                               , {"CondTxCreate", "DapTXCondCreateCommand"}
+                                               , {"SendTransaction", "DapCreateTransactionCommand"}
+                                               , {"GetLedgerTxHash", "DapLedgerTxHashCommand"}
+                                               , {"CreateCertificate", "DapCertificateManagerCommands"}
+                                               , {"CreateOrder", "DapCreateVPNOrder"}
+                                               , {"GetMempoolTxHash", "MempoolCheckCommand"}
+                                               , {"GetOrdersList", "DapGetListOrdersCommand"}
+                                               , {"GetCertificates", "DapCertificateManagerCommands"}
+                                               , {"StakeLockHold", "DapStakeLockHoldCommand"}
+                                               , {"GetListKeys", "DapGetListKeysCommand"}
+                                               , {"NodeDump", "DapNodeDumpCommand"}
+                                               , {"NodeList", "DapNodeListCommand"}
+                                               , {"GetNodeIP", "DapGetNodeIPCommand"}
+                                               , {"StakeLockTake", "DapStakeLockTakeCommand"}
+                                               , {"TxCreateJson", "DapCreateJsonTransactionCommand"}
+                                               , {"GetNodeNetState", "DapGetNetworksStateCommand"}
+                                               , {"NodeAdd", "DapAddNodeCommand"}
+                                               , {"GetServiceLimits", "DapGetServiceLimitsCommand"}
+                                               , {"VotingCreate", "DapVoitingCreateCommand"}
+                                               , {"VotingVote", "DapVoitingVoteCommand"}
+                                               , {"VotingList", "DapVoitingListCommand"}
+                                               , {"VotingDump", "DapVoitingDumpCommand"}
+                                               , {"RemoveItemQueue", "DapRemoveTransactionsQueueCommand"}
+                                               , {"GetQueueHash", "DapTransactionsInfoQueueCommand"}
+                                               , {"DexOrderPurchase", "DapXchangeOrderPurchase"}
+                                               , {"GetDexOrderList", "DapGetXchangeOrdersList"}
+                                               , {"GetDexPairs", "DapGetXchangeTokenPair"}
+                                               , {"GetDexPairRate", "DapGetXchangeTokenPriceAverage"}
+                                               , {"CreateOrderStaker", "DapOrderCreateStakerCommand"}
+                                               , {"CreateOrderValidator", "DapCreateOrderValidatorCommand"}
+                                               };
+
+    QSet<QString> m_listCommand = {"DapGetListNetworksCommand"
+                                    , "DapGetListWalletsCommand"
+                                    , "DapVersionController"
+                                    , "DapGetWalletInfoCommand"
+                                    , "DapTransactionListCommand"
+                                    , "DapMempoolListCommand"
+                                    , "DapTXCondCreateCommand"
+                                    , "DapLedgerTxHashCommand"
+                                    , "DapCertificateManagerCommands"
+                                    , "DapGetFeeCommand"
+                                    , "DapNetIdCommand"
+                                    , "DapCreateTransactionCommand"
+                                    , "DapCreateVPNOrder"
+                                    , "MempoolCheckCommand"
+                                    , "DapGetListOrdersCommand"
+                                    , "DapStakeLockHoldCommand"
+                                    , "DapGetListKeysCommand"
+                                    , "DapNodeDumpCommand"
+                                    , "DapNodeListCommand"
+                                    , "DapGetNodeIPCommand"
+                                    , "DapStakeLockTakeCommand"
+                                    , "DapCreateJsonTransactionCommand"
+                                    , "DapGetNetworksStateCommand"
+                                    , "DapAddNodeCommand"
+                                    , "DapGetServiceLimitsCommand"
+                                    , "DapVoitingCreateCommand"
+                                    , "DapVoitingVoteCommand"
+                                    , "DapVoitingListCommand"
+                                    , "DapVoitingDumpCommand"
+                                    , "DapRemoveTransactionsQueueCommand"
+                                    , "DapTransactionsInfoQueueCommand"
+                                    , "DapXchangeOrderPurchase"
+                                    , "DapGetXchangeOrdersList"
+                                    , "DapGetXchangeTokenPair"
+                                    , "DapGetXchangeTokenPriceAverage"
+                                    , "DapOrderCreateStakerCommand"
+                                    , "DapCreateOrderValidatorCommand"
+                                    };
+
+    QStringList m_pathWalets;
+
+    const QString RESULT_KEY = "result";
+
+    const QString ERROR_KEY = "error";
+};

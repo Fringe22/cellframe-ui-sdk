@@ -11,7 +11,7 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeMode = paramsMap[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
     QVariantMap walletAddresses = paramsMap[Dap::KeysParam::WALLET_ADDRESSES].toMap();
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
@@ -23,7 +23,7 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     {
         QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS, walletAddresses[net].toString()}
                                 ,{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::CommandParamKeys::NODE_MODE_KEY, nodeMode}};
+                               ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
         auto resultJson = cmdList->getXchangeList(request);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTxList get list");

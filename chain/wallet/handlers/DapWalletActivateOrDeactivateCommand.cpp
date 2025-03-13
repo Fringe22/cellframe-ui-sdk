@@ -10,7 +10,7 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 {
     qDebug() << "[" << this->getName() << "] [respondToClient]";
     QVariantMap mapArgs = args.toMap();
-    QString mode   = mapArgs[Dap::CommandParamKeys::NODE_MODE_KEY].toString();
+    QString mode   = mapArgs[Dap::KeysParam::NODE_MODE_KEY].toString();
     QString target = mapArgs[Dap::CommandParamKeys::COMMAND_KEY].toString();
     QString name   = mapArgs[Dap::KeysParam::WALLET_NAME].toString();
     QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();

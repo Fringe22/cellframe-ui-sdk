@@ -14,10 +14,12 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
 
-    auto net = params[0];
-    auto nodeAddr = params[1];
+    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString nodeMode = DapCommandList::getNodeMode(args);
+
+    auto nodeAddr = paramsMap.value(Dap::KeysParam::ADDR).toString();
 
     QJsonObject resultObj;
 
@@ -28,7 +30,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        QJsonDocument doc = QJsonDocument::fromJson(params[2].toLatin1());
+        QJsonDocument doc = QJsonDocument::fromJson(paramsMap.value(Dap::KeysParam::JSON_ARRAY).toByteArray());
         if(doc.isArray())
         {
             nodeArray = doc.array();
