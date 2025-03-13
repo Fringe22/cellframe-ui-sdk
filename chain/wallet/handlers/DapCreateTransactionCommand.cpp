@@ -76,16 +76,6 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     }
     if(transfer == "Ok")
     {
-        QSettings settings(DAP_BRAND + QString(".ini"), QSettings::IniFormat);
-        settings.beginGroup(wallet_name);
-        settings.beginGroup(hash);
-        settings.setValue(DapCreateTransactionCommand::TIME,       "");
-        settings.setValue(DapCreateTransactionCommand::AMOUNT,     "-" + value);
-        settings.setValue(DapCreateTransactionCommand::TOKEN,      token);
-        settings.setValue(DapCreateTransactionCommand::ADDRESS,    reciever_address);
-        settings.endGroup();
-        settings.endGroup();
-
         infoObject.insert(SUCCESS,true);
         infoObject.insert("message", "Transaction created.");
     }
@@ -104,10 +94,6 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     {
         resultObject.insert(ERROR_KEY, error);
         infoObject.insert(ERROR_MESSAGE, error);
-    }
-    else
-    {
-        infoObject.insert(ERROR_MESSAGE,DapErrors::Error::NOT_ENOUGH_FUNDS_FOR_TRANSFER);
     }
 
     addWeb3Result(resultObject, args);

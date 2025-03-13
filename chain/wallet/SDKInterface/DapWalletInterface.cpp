@@ -77,7 +77,7 @@ QString DapWalletInterface::getWalletStatus(const fs::path &file)
     }
     else
     {
-        if(res == 4)
+        if(res == 4 || res == 11)
         {
             result = Dap::WalletStatus::NON_ACTIVE_KEY;
         }

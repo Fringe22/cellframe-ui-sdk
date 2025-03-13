@@ -66,75 +66,48 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             errorMessage = QString("The wallet name is not specified.");
         }
 
-        if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+        QJsonArray walletsArray;
+        QStringList pathList = params.value(Dap::KeysParam::PATH_LIST).toStringList();
+        QString pathWallet = params.value(Dap::KeysParam::PATH_WALLET).toString();
+        if(!pathWallet.isEmpty())
         {
-            // get list wallets
-            auto res = cmdList->getListWallets();
-            // check status wallet
-            QString status;
+            pathList.append(pathWallet);
+        }
+        walletsArray = DapWalletInterface::getWalletList(pathList);
 
-            if(res.contains(walletName))
+        QString path;
+        QString status;
+        for(const auto& itemValue: qAsConst(walletsArray))
+        {
+            QJsonObject item = itemValue.toObject();
+            if(item.value(Dap::JsonKeys::NAME).toString() == walletName)
             {
-                status = res[walletName];
-                walletObj.insert(Dap::JsonKeys::STATUS, status);
+                path = item.value(Dap::JsonKeys::PATH).toString();
+                status = item.value(Dap::JsonKeys::STATUS).toString();
+                break;
             }
-            else
-            {
-                qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
-                QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
-                return resultDoc.toJson();
-            }
+        }
 
-            walletObj.insert(Dap::JsonKeys::NAME, walletName);
-
-            if(status == "Active" || status.isEmpty())
+        walletObj.insert(Dap::JsonKeys::NAME, walletName);
+        walletObj.insert(Dap::JsonKeys::PATH, path);
+        walletObj.insert(Dap::JsonKeys::STATUS, status);
+        if(status != Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            for(const auto &net: netlist)
             {
-                for (const QString &net: netlist)
+                QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
+                if(address.isEmpty())
                 {
-                    auto networkObj = getNetworkObject(walletName,"", net);
-                    networkArray.append(networkObj);
-
+                    continue;
                 }
-                walletObj.insert("networks", networkArray);
+                auto networkObj = getNetworkObject(walletName, address, net);
+                networkArray.append(networkObj);
             }
+            walletObj.insert("networks", networkArray);
         }
         else
         {
-            QJsonArray walletsArray;
-            QStringList pathList = params.value(Dap::KeysParam::PATH_LIST).toStringList();
-            QString pathWallet = params.value(Dap::KeysParam::PATH_WALLET).toString();
-            if(!pathWallet.isEmpty())
-            {
-                pathList.append(pathWallet);
-            }
-            walletsArray = DapWalletInterface::getWalletList(pathList);
-
-            QString path;
-            QString status;
-            for(const auto& itemValue: qAsConst(walletsArray))
-            {
-                QJsonObject item = itemValue.toObject();
-                if(item.value(Dap::JsonKeys::NAME).toString() == walletName)
-                {
-                    path = item.value(Dap::JsonKeys::PATH).toString();
-                    status = item.value(Dap::JsonKeys::STATUS).toString();
-                    break;
-                }
-            }
-            if(status != Dap::WalletStatus::NON_ACTIVE_KEY)
-            {
-                for(const auto &net: netlist)
-                {
-                    QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
-                    if(address.isEmpty())
-                    {
-                        continue;
-                    }
-                    auto networkObj = getNetworkObject(walletName, address, net);
-                    networkArray.append(networkObj);
-                }
-                walletObj.insert("networks", networkArray);
-            }
+            networkArray.append(walletObj);
         }
     }
     else
