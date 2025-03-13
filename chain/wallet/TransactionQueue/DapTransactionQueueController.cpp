@@ -47,10 +47,10 @@ void DapTransactionQueueController::onInit()
     {
         tryStartTransactions();
 
-        m_requestTimer->start(TIMEOUT_REQUEST);
-        connect(m_requestTimer, &QTimer::timeout, this, &DapTransactionQueueController::updateInfoHash);
         tryUpdateInfo();
     }
+    m_requestTimer->start(TIMEOUT_REQUEST);
+    connect(m_requestTimer, &QTimer::timeout, this, &DapTransactionQueueController::updateInfoHash);
 }
 
 void DapTransactionQueueController::tryStartTransactions()
@@ -272,10 +272,6 @@ void DapTransactionQueueController::addTransactionHash(const QString& networkNam
         tryUpdateInfo();
         saveToFile();
     }
-//    if(!m_requestTimer->isActive())
-//    {
-//        m_requestTimer->start(TIMEOUT_REQUEST);
-//    }
     m_mutex.unlock();
 }
 
@@ -338,10 +334,6 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
             QMap<QString, QVector<DataTransaction>> tmpMap = {{walletName, std::move(tmpVector)}};
             m_queue.insert(networkName, std::move(tmpMap));
         }
-        //    if(!m_requestTimer->isActive())
-        //    {
-        //        m_requestTimer->start(TIMEOUT_REQUEST);
-        //    }
         tryUpdateInfo();
         saveToFile();
     }
