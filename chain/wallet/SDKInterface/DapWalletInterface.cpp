@@ -52,7 +52,7 @@ QJsonArray DapWalletInterface::getWalletList(const QStringList& pathList)
                 qWarning() << QString("Wallet %1 has a problem. Status: %2").arg(key).arg(status);
                 continue;
             }
-            walletObj.insert("status", status);
+            walletObj.insert(Dap::JsonKeys::STATUS, status);
             walletsArray.append(walletObj);
         }
     }

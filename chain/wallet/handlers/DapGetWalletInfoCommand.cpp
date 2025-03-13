@@ -1,5 +1,6 @@
 #include "DapGetWalletInfoCommand.h"
 #include "../DapTypes/DapCoin.h"
+#include "SDKInterface/DapWalletInterface.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -24,13 +25,18 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString network;
     QString walletName;
     QString walletAddr;
+    QStringList pathList;
     if(args.type() == QVariant::StringList)
     {
         QStringList params = args.toStringList();
         isWeb3 = params.contains(WEB3_KEY);
         nodeMode = DapCommandList::getNodeMode(args.toStringList());
-        network = params[1];
         walletName = params[0];
+        network = params[1];
+        if(isWeb3)
+        {
+            pathList << params[1] << params[2];
+        }
     }
     else
     {
@@ -86,37 +92,39 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
         QStringList netlist = cmdList->getListNetworks(nodeMode);
 
-        // get list wallets
-        auto res = cmdList->getListWallets();
-
-        // check status wallet
+        QJsonArray walletsArray = DapWalletInterface::getWalletList(pathList);
         QString status;
-
-        if(res.contains(walletName))
+        QString path;
+        for(const auto& walletValue: walletsArray)
         {
-            status = res[walletName];
-            walletObj.insert(Dap::JsonKeys::STATUS, status);
-        }
-        else
-        {
-            qWarning() << "Unexpected behavior. In the list of wallets not searched for. walletName = " << walletName;
-            QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
-            return resultDoc.toJson();
+            QJsonObject wallet = walletValue.toObject();
+            if(wallet.value(Dap::JsonKeys::NAME).toString() == walletName)
+            {
+                status = wallet.value(Dap::JsonKeys::STATUS).toString();
+                path = wallet.value(Dap::JsonKeys::PATH).toString();
+                break;
+            }
         }
 
         walletObj.insert(Dap::JsonKeys::NAME, walletName);
-
+        walletObj.insert(Dap::JsonKeys::PATH, path);
+        walletObj.insert(Dap::JsonKeys::STATUS, status);
         //------//
 
         if(status == "Active" || status.isEmpty())
         {       
             for (const QString &net: netlist)
             {
-                auto networkObj = getNetworkObject(walletName,"", net);
+                QString addr = DapWalletInterface::getWalletAddress(walletName, path, net);
+                auto networkObj = getNetworkObject(walletName, addr, net);
                 networkArray.append(networkObj);
 
             }
             walletObj.insert("networks", networkArray);
+        }
+        else
+        {
+            networkArray.append(walletObj);
         }
     }
     else
