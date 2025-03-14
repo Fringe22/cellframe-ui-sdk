@@ -20,7 +20,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     QStringList results;
 
-    if(isWeb3)
+    if(paramsMap.contains(Dap::KeysParam::NETWORK_NAME))
     {
         QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
         listNetworks.append(net);  // net
@@ -42,7 +42,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         else
         {
             QVariantMap request = paramsMap;
-            request.insert(Dap::KeysParam::NETWORK_LIST, net);
+            request.insert(Dap::KeysParam::NETWORK_NAME, net);
             resultJson = cmdList->getListOrders(request, errMsg);
         }
 
@@ -127,7 +127,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         if(objOrders.isEmpty())
             resultObj.insert(ERROR_KEY, results.first());
 
-        resultObj.insert(RESULT_KEY, objOrders[paramsMap.value(Dap::KeysParam::DIRECTION).toString()].toArray());
+        resultObj.insert(RESULT_KEY, objOrders.value(paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString()).toArray());
         addWeb3Result(resultObj, args);
         resultDoc.setObject(resultObj);
     }

@@ -3,6 +3,48 @@
 #include "DapWebControll.h"
 #include "handlers/DapAbstractCommand.h"
 
+/*
+GetWallets: (walletPath)
+GetNetworks: (no param)
+GetVersions: (no param)
+GetMempoolList: (net, addr, chain)
+GetTransactions: (net, addr)
+GetDataWallet: (walletName,  walletPath)
+GetFee: (net)
+GetNetId:(net)
+GetListKeys:(net)
+NodeDump:(net)
+NodeList:(net)
+GetNodeNetState:(net)
+CondTxCreate: (net, tokenName, walletName, certName, value, unit, srv_uid)
+SendTransaction: (net, walletName, addr, tokenName, value)
+GetLedgerTxHash: (net, hashTx)
+CreateCertificate: ( "2", certName, certType, categoryCert)
+CreateOrder: (net, direction, srv_uid, value, unit, tokenName, units, addr, certName, region, continent, ext, expires, hashTx)
+GetMempoolTxHash:(net, hashTx)
+GetOrdersList: (net, direction, srv_uid, unit, tokenName, price_min, price_max)
+GetCertificates: ("9" , categoryCert)
+StakeLockHold: (net, walletName, timeStaking, tokenName, value, reinvest)
+GetNodeIP: (net, addr, jsonArray)
+GetNodeStatus: ()
+StakeLockTake: (net, walletName, hashTx)
+NodeAdd: (net, addr, ip, port)
+GetServiceLimits: (net, srv_uid, pr_hash, cl_hash)
+VotingCreate: (net, walletName, question, voteOptions, expire, maxVotesCount, delegatedKeyRequired, voteChangingAllowed
+VotingVote: (net, walletName, hashTx, optionIdx, certName)
+VotingList: (net)
+VotingDump: (net, hashTx)
+RemoveItemQueue: (net, walletName, idQueue, addParam, type)
+GetQueueHash: (net, walletName, idQueue)
+DexOrderPurchase: (hashTx, net, walletName, value)
+GetDexOrderList: (net)
+GetDexPairs: (net)
+GetDexPairRate: (net, tokenFrom, tokenTo)
+CreateOrderValidator: (net, valueMin, valueMax, tax, certName)
+CreateOrderStaker: (net, walletName, value, tax)
+
+ */
+
 
 class DapWebControllerForService : public DapWebControll
 {

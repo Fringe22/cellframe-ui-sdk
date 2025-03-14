@@ -187,7 +187,7 @@ QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
         }
         return false;
     };
-    if(getValue(Dap::KeysParam::NETWORK_LIST))
+    if(getValue(Dap::KeysParam::NETWORK_NAME))
     {
         command = QString("net_srv -net %1 order find").arg(value);
     }
