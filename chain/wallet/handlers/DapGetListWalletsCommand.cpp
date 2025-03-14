@@ -11,29 +11,29 @@ QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QJsonArray walletsArray;
-    QVariantMap params = args.toMap();
-
+    QVariantMap paramsMap = args.toMap();
+    QJsonObject resultObject;
     QString nodeMode = DapCommandList::getNodeMode(args);
-
-    if(nodeMode != Dap::NodeMode::LOCAL_MODE)
+    QStringList pathList;
+    if(paramsMap.contains(Dap::KeysParam::PATH_LIST))
     {
-        QStringList pathList = params.value(Dap::KeysParam::PATH_LIST).toStringList();
-        QString pathWallet = params.value(Dap::KeysParam::PATH_WALLET).toString();
-        if(!pathWallet.isEmpty())
-        {
-            pathList.append(pathWallet);
-        }
-        walletsArray = DapWalletInterface::getWalletList(pathList);
+        pathList = paramsMap.value(Dap::KeysParam::PATH_LIST).toStringList();
+    }
+    else if(paramsMap.contains(Dap::KeysParam::PATH_WALLET))
+    {
+        pathList.append(paramsMap.value(Dap::KeysParam::PATH_WALLET).toString());
     }
     else
     {
-        QStringList pathList = args.toStringList();
-        walletsArray = DapWalletInterface::getWalletList(pathList);
+        QJsonObject errorObject({{"message", "there are no ways to find wallets."}});
+        resultObject.insert(Dap::JsonKeys::ERROR_KEY, errorObject);
     }
 
+    walletsArray = DapWalletInterface::getWalletList(pathList);
+
     QJsonDocument walletsDoc;
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, walletsArray);
+
+    resultObject.insert(Dap::JsonKeys::RESULT_KEY, walletsArray);
     addWeb3Result(resultObject, args);
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
