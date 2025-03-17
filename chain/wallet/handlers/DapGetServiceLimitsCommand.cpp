@@ -5,11 +5,6 @@ DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const QString &asServicen
 {
 }
 
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);

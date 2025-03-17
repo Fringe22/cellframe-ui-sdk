@@ -15,19 +15,37 @@ DapCreateTxCommand::~DapCreateTxCommand()
 
 QVariant DapCreateTxCommand::respondToClient(const QVariant &args)
 {
-    QVariantMap map = args.toMap();
+    QVariantMap paramsMap = args.toMap();
+    // bool isUpdate = false;
+    // if(!paramsMap.contains(Dap::CommandParamKeys::DATA_KEY))
+    // {
+    //     QJsonObject paramObject = createJsonObject(paramsMap);
+    //     if(paramObject.isEmpty())
+    //     {
 
-    if(   map.contains(Dap::KeysParam::TYPE_TX)
-       && map.contains(Dap::KeysParam::NODE_MODE_KEY)
-       && map.contains(Dap::CommandParamKeys::DATA_KEY))
+    //     }
+    //     else
+    //     {
+    //         paramsMap.insert(Dap::CommandParamKeys::DATA_KEY, paramObject);
+    //     }
+    // }
+
+    // if(!paramsMap.contains(Dap::KeysParam::TYPE_TX))
+    // {
+
+    // }
+
+    if(   paramsMap.contains(Dap::KeysParam::TYPE_TX)
+       && paramsMap.contains(Dap::KeysParam::NODE_MODE_KEY)
+       && paramsMap.contains(Dap::CommandParamKeys::DATA_KEY))
     {
 
-        QVariant resultData =  m_txController->createTx(map.value(Dap::KeysParam::TYPE_TX),
-                                                         map.value(Dap::KeysParam::NODE_MODE_KEY).toString(),
-                                                         map.value(Dap::CommandParamKeys::DATA_KEY));
+        QVariant resultData =  m_txController->createTx(paramsMap.value(Dap::KeysParam::TYPE_TX),
+                                                         paramsMap.value(Dap::KeysParam::NODE_MODE_KEY).toString(),
+                                                         paramsMap.value(Dap::CommandParamKeys::DATA_KEY));
 
         QVariantMap resultMap;
-        resultMap.insert(Dap::KeysParam::TYPE_TX, map.value(Dap::KeysParam::TYPE_TX));
+        resultMap.insert(Dap::KeysParam::TYPE_TX, paramsMap.value(Dap::KeysParam::TYPE_TX));
         resultMap.insert(Dap::CommandParamKeys::DATA_KEY, resultData);
 
         return resultMap;
@@ -97,7 +115,6 @@ QJsonObject DapCreateTxCommand::createJsonObject(const QVariantMap& params)
     //     mapData.insert(Dap::CommandParamKeys::DATA_KEY,      docData.toJson());
     //     mapData.insert(Dap::KeysParam::TYPE_TX,              "Default");
 
-    //     getTransactionManager()->sendTx(mapData);
     QJsonObject result;
 
     if(params.contains(Dap::KeysParam::NETWORK_NAME))
@@ -165,73 +182,58 @@ QJsonObject DapCreateTxCommand::createJsonObject(const QVariantMap& params)
         result.insert(Dap::KeysParam::FEE_NET_ADDR,    fee.netAddr);
         result.insert(Dap::KeysParam::TOKEN_NATIVE,    fee.netTicker);
     }
-    if(modeNode == Dap::NodeMode::LOCAL_MODE)
-    {
-        if(result.contains(Dap::KeysParam::WALLET_NAME))
-        {
-            QString walletName = result.value(Dap::KeysParam::WALLET_NAME).toString();
-            auto info = cmdList->getWalletInfo(network, walletName, "", modeNode);
-            QString address = info.address;
-            result.insert(Dap::KeysParam::ADDR_FROM, address);
-        }
-    }
-    else
-    {
-        QString address;
-        if(result.contains(Dap::KeysParam::ADDR_FROM))
-        {
-            address = result.value(Dap::KeysParam::ADDR_FROM).toString();
-        }
-        else if(result.contains(Dap::KeysParam::WALLET_NAME))
-        {
-            QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-            if(params.contains(Dap::KeysParam::WALLET_PATH))
-            {
-                address = DapWalletInterface::getWalletAddress(walletName, params.value(Dap::KeysParam::WALLET_PATH).toString(), network);
-            }
-            else if(params.contains(Dap::KeysParam::PATH_LIST))
-            {
-                auto walletArray = DapWalletInterface::getWalletList(params.value(Dap::KeysParam::PATH_LIST).toStringList());
 
-                QString path;
-                for(const auto& walletValue: walletArray)
+    QString address;
+    if(result.contains(Dap::KeysParam::ADDR_FROM))
+    {
+        address = result.value(Dap::KeysParam::ADDR_FROM).toString();
+    }
+    else if(result.contains(Dap::KeysParam::WALLET_NAME))
+    {
+        QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+        if(params.contains(Dap::KeysParam::WALLET_PATH))
+        {
+            address = DapWalletInterface::getWalletAddress(walletName, params.value(Dap::KeysParam::WALLET_PATH).toString(), network);
+        }
+        else if(params.contains(Dap::KeysParam::PATH_LIST))
+        {
+            auto walletArray = DapWalletInterface::getWalletList(params.value(Dap::KeysParam::PATH_LIST).toStringList());
+
+            QString path;
+            for(const auto& walletValue: walletArray)
+            {
+                QJsonObject wallet = walletValue.toObject();
+                if(wallet.value(Dap::JsonKeys::NAME).toString() == walletName)
                 {
-                    QJsonObject wallet = walletValue.toObject();
-                    if(wallet.value(Dap::JsonKeys::NAME).toString() == walletName)
-                    {
-                        path = wallet.value(Dap::JsonKeys::PATH).toString();
-                        result.insert(Dap::JsonKeys::PATH, path);
-                        break;
-                    }
+                    path = wallet.value(Dap::JsonKeys::PATH).toString();
+                    result.insert(Dap::JsonKeys::PATH, path);
+                    break;
                 }
-                if(path.isEmpty())
-                {
-                    qWarning() << "The path to the wallets was not found";
-                    return QJsonObject();
-                }
-                address = DapWalletInterface::getWalletAddress(walletName, path, network);
             }
-            else
+            if(path.isEmpty())
             {
                 qWarning() << "The path to the wallets was not found";
                 return QJsonObject();
             }
+            address = DapWalletInterface::getWalletAddress(walletName, path, network);
         }
-        if(address.isEmpty())
+        else
         {
-            qWarning() << "Couldn't find the wallet address.";
+            qWarning() << "The path to the wallets was not found";
             return QJsonObject();
         }
-        result.insert(Dap::KeysParam::ADDR_FROM, address);
     }
+    if(address.isEmpty())
+    {
+        qWarning() << "Couldn't find the wallet address.";
+        return QJsonObject();
+    }
+    result.insert(Dap::KeysParam::ADDR_FROM, address);
+    
     if(params.contains(Dap::KeysParam::TOKEN_NAME))
     {
         result.insert(Dap::KeysParam::TOKEN_TICKER, params.value(Dap::KeysParam::TOKEN_NAME).toString());
     }
-    // if(params.contains(Dap::KeysParam::VALUE))
-    // {
-    //     result.insert(Dap::KeysParam::AMOUNT, params.value(Dap::KeysParam::VALUE).toString());
-    // }
     if(params.contains(Dap::KeysParam::ADDR))
     {
         result.insert(Dap::KeysParam::ADDR_TO, params.value(Dap::KeysParam::ADDR).toString());
