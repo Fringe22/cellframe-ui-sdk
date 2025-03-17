@@ -100,27 +100,6 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapGetNetworksStateCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-
-    if(replyObj[RESULT_KEY].isArray())
-    {
-        QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
-        QJsonDocument resultDoc(resultArr);
-        emit serviceResponded(resultDoc.toJson());
-    }
-    else
-    {
-        emit serviceResponded({});
-    }
-
-}
-
 QString DapGetNetworksStateCommand::convertState(const QString &state)
 {
     if(s_stateStrings.contains(state))

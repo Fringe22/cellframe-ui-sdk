@@ -28,24 +28,6 @@ QVariant DapUpdateLogsCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapUpdateLogsCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonArray resultArr = replyObj[RESULT_KEY].toArray();
-
-    QStringList resultList;
-    for(int i=0; i<resultArr.size(); ++i)
-    {
-        resultList.append(resultArr[i].toString());
-    }
-
-    emit serviceResponded(resultList);
-}
-
 ///The slot reads logs to the buffer.
 void DapUpdateLogsCommand::readLogFile()
 {

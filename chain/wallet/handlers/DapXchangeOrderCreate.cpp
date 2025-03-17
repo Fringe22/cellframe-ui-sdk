@@ -63,14 +63,3 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapXchangeOrderCreate::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj[RESULT_KEY].toObject();
-
-    emit serviceResponded(resultObj);
-}

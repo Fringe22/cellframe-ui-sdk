@@ -43,15 +43,3 @@ QVariant DapMempoolProcessCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultBool}}));
     return resultDoc.toJson();
 }
-
-void DapMempoolProcessCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    bool resultBool = replyObj[RESULT_KEY].toBool();
-
-    emit serviceResponded(resultBool);
-}

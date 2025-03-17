@@ -38,14 +38,3 @@ QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapGetHistoryExecutedCmdCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QJsonArray resultArray = replyObj[RESULT_KEY].toArray();
-
-    emit serviceResponded(resultArray);
-}

@@ -19,14 +19,3 @@ QVariant DapNodeRestart::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapNodeRestart::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    QString resultStr = replyObj[RESULT_KEY].toString();
-
-    emit serviceResponded(resultStr);
-}

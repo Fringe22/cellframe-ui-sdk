@@ -50,7 +50,6 @@ HEADERS += \
     $$PWD/handlers/DapNodeDumpCommand.h \
     $$PWD/handlers/DapNodeListCommand.h \
     $$PWD/handlers/DapOrderCreateStakerCommand.h \
-    $$PWD/handlers/DapRcvNotify.h \
     $$PWD/handlers/DapSrvStakeDelegateCommand.h \
     $$PWD/handlers/DapTransactionsInfoQueueCommand.h \
     $$PWD/handlers/DapVoitingCreateCommand.h \
@@ -103,7 +102,6 @@ HEADERS += \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapCreateVPNOrder.h \
     $$PWD/handlers/DapDictionaryCommand.h \
-    $$PWD/handlers/DapServiceInitCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
     $$PWD/handlers/DapGetFeeCommand.h \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.h \
@@ -136,8 +134,6 @@ HEADERS += \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
     $$PWD/handlers/DapWalletActivateOrDeactivateCommand.h \
-    $$PWD/handlers/DapWebBlockList.h \
-    $$PWD/handlers/DapWebConnectRequest.h \
     $$PWD/handlers/DapXchangeOrderCreate.h \
     $$PWD/handlers/DapXchangeOrderPurchase.h \
     $$PWD/handlers/DapXchangeOrderRemove.h \
@@ -205,7 +201,6 @@ SOURCES += \
     $$PWD/handlers/DapNodeDumpCommand.cpp \
     $$PWD/handlers/DapNodeListCommand.cpp \
     $$PWD/handlers/DapOrderCreateStakerCommand.cpp \
-    $$PWD/handlers/DapRcvNotify.cpp \
     $$PWD/handlers/DapSrvStakeDelegateCommand.cpp \
     $$PWD/handlers/DapTransactionsInfoQueueCommand.cpp \
     $$PWD/handlers/DapVoitingCreateCommand.cpp \
@@ -255,8 +250,7 @@ SOURCES += \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
     $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapCreateVPNOrder.cpp \
-    $$PWD/handlers/DapDictionaryCommand.cpp \
-    $$PWD/handlers/DapServiceInitCommand.cpp \    
+    $$PWD/handlers/DapDictionaryCommand.cpp \  
     $$PWD/handlers/DapExportLogCommand.cpp \
     $$PWD/handlers/DapGetFeeCommand.cpp \
     $$PWD/handlers/DapGetHistoryExecutedCmdCommand.cpp \
@@ -289,8 +283,6 @@ SOURCES += \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \
     $$PWD/handlers/DapWalletActivateOrDeactivateCommand.cpp \
-    $$PWD/handlers/DapWebBlockList.cpp \
-    $$PWD/handlers/DapWebConnectRequest.cpp \
     $$PWD/handlers/DapXchangeOrderCreate.cpp \
     $$PWD/handlers/DapXchangeOrderPurchase.cpp \
     $$PWD/handlers/DapXchangeOrderRemove.cpp \

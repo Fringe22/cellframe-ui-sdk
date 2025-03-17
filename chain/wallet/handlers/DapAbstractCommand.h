@@ -78,14 +78,6 @@ public slots:
     /// processing takes place in the service stream. 
     void replyToClient(const QVariant &args);
 
-    /// Send a notification to the service. At the same time, you should not expect a response from the service.
-    /// @details Performed on the client side.
-    /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifyToService(const QVariant &args = QVariant());
-    /// Process the notification from the client on the service side.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifedFromClient(const QVariant &args = QVariant());
     /// Send request to service.
     /// @details Performed on the client side.
     /// @param arg1...arg10 Parameters.
@@ -95,10 +87,6 @@ public slots:
     /// @param arg1...arg10 Parameters.
     /// @return Reply to client.
     virtual QVariant respondToClient(const QVariant &args = QVariant());
-    /// Reply from service.
-    /// @details Performed on the service side.
-    /// @return Service reply.
-    virtual void replyFromService();
 
     QString requestToNode(QString cmd);
 protected:

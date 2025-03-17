@@ -25,9 +25,7 @@ class DapUpdateLogsCommand : public DapAbstractCommand
     uint64_t m_saveTime;
 
 public:
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
+
     explicit DapUpdateLogsCommand(const QString &asServicename, QObject *parent, const QString &asLogFile = QString());
 
 protected slots:
@@ -35,14 +33,9 @@ protected slots:
     void readLogFile();
 
 public slots:
-    /// Process the notification from the client on the service side.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
+
     QVariant respondToClient(const QVariant &args = QVariant()) override;
-    /// Reply from service.
-    /// @details Performed on the service side.
-    /// @return Service reply.
-    void replyFromService() override;
+
 };
 
 #endif // DAPUPDATELOGSCOMMAND_H

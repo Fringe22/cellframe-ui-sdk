@@ -10,10 +10,6 @@ DapExportLogCommand::DapExportLogCommand(const QString &asServicename, QObject *
 
 }
 
-/// Send a response to the client.
-/// A log file is saved from the GUI window.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -31,14 +27,3 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 //    return resultDoc.toJson();
 }
 
-void DapExportLogCommand::replyFromService()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    QVariant replyVariant = reply->response().toJsonValue().toVariant();
-
-    QJsonDocument replyDoc = QJsonDocument::fromJson(replyVariant.toByteArray());
-    QJsonObject replyObj = replyDoc.object();
-    bool resultBool = replyObj[RESULT_KEY].toBool();
-
-    emit serviceResponded(resultBool);
-}

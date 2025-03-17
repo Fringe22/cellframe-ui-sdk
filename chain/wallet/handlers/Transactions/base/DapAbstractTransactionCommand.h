@@ -43,8 +43,6 @@ private:
 private:
     DapCommandList *p_cmdList;
     int p_typeTx{-1};
-
-
 };
 
 #endif // DAPABSTRACTTRANSACTIONCOMMAND_H
