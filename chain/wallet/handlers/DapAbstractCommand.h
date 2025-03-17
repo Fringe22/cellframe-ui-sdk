@@ -11,22 +11,23 @@
 
 #include <QObject>
 #include <QVariant>
-#include <QProcess>
+// #include <QProcess>
 #include <QRegularExpression>
 
-#include "DapRpcSocket.h"
-#include "DapRpcLocalServer.h"
+ // #include "DapRpcSocket.h"
+ // #include "DapRpcLocalServer.h"
 #include "DapCommandList.h"
 
 #include "CommandKeys.h"
 
 
-typedef  DapRpcService DapCommand;
+ // typedef  DapRpcService DapCommand;
 
-class DapAbstractCommand : public DapCommand
+class DapAbstractCommand : public QObject
 {
     Q_OBJECT
-
+public:
+    const QString& getName() const {return m_sName;}
 signals:
     /// The signal is emitted in case of successful notification of the client by the service.
     /// @param aNotify Notification.
@@ -52,36 +53,21 @@ signals:
     void dataGetedSignal(const QVariant& reply);
 
 public slots:
-    /// Send a notification to the client. At the same time, you should not expect a response from the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifyToClient(const QVariant &args = QVariant());
     /// Process the notification from the service on the client side.
     /// @details Performed on the client side.
     /// @param arg1...arg10 Parameters.
     Q_INVOKABLE virtual void notifedFromService(const QVariant &args = QVariant());
-    /// Send request to client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void requestToClient(const QVariant &args = QVariant());
+
     /// Send a response to the service.
     /// @details Performed on the client side.
     /// @param arg1...arg10 Parameters.
     /// @return Reply to service.
     virtual QVariant respondToService(const QVariant &args = QVariant());
-    /// Reply from client.
-    /// @details Performed on the service side.
-    /// @return Client reply.
-    virtual QVariant replyFromClient();
 
     /// The slot is needed for multithreading so that all 
     /// processing takes place in the service stream. 
     void replyToClient(const QVariant &args);
 
-    /// Send request to service.
-    /// @details Performed on the client side.
-    /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void requestToService(const QVariant &args = QVariant());
     /// Send a response to the client.
     /// @details Performed on the service side.
     /// @param arg1...arg10 Parameters.
@@ -116,6 +102,7 @@ protected:
     /// Ptr to commandList class
     DapCommandList* cmdList;
 
+    QString m_sName;
 };
 
 #endif // DAPABSTRACTCOMMAND_H

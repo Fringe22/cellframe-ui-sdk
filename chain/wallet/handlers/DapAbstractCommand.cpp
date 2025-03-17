@@ -6,26 +6,12 @@
 /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 /// @param asCliPath The path to cli nodes.
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath, const QString &asToolPath)
-    : DapCommand(asServiceName, parent),
-    m_parent(parent),
-    cmdList(new DapCommandList(this))
+    : QObject()
+    , m_parent(parent)
+    , cmdList(new DapCommandList(this))
+    , m_sName(asServiceName)
 {
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
-}
-
-/// Send a notification to the client. At the same time, you should not expect a response from the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-void DapAbstractCommand::notifyToClient(const QVariant &args)
-{
-    //    QJsonDocument doc = QJsonDocument::fromVariant(args);
-
-    DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
-
-    Q_ASSERT(server);
-
-    DapRpcMessage request = DapRpcMessage::createNotification(QString("%1.%2").arg(this->getName()).arg("notifedFromService"), QJsonArray::fromVariantList(args.toList()));
-    server->notifyConnectedClients(request);
 }
 
 /// Process the notification from the service on the client side.
@@ -36,22 +22,6 @@ void DapAbstractCommand::notifedFromService(const QVariant &args)
     Q_UNUSED(args)
 
     emit clientNotifed(QVariant());
-}
-
-/// Send request to client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-void DapAbstractCommand::requestToClient(const QVariant &args)
-{
-    QJsonDocument doc = QJsonDocument::fromVariant(args);
-
-    DapRpcLocalServer * server = dynamic_cast<DapRpcLocalServer *>(m_parent);
-
-    Q_ASSERT(server);
-
-    DapRpcMessage request = DapRpcMessage::createRequest(QString("%1.%2").arg(this->getName()).arg("respondToService"), doc.toJson());
-    DapRpcServiceReply * reply = server->notifyConnectedClients(request);
-    connect(reply, SIGNAL(finished()), this, SLOT(replyFromClient()));
 }
 
 /// Send a response to the service.
@@ -65,29 +35,7 @@ QVariant DapAbstractCommand::respondToService(const QVariant &args)
     return QVariant();
 }
 
-/// Reply from client.
-/// @details Performed on the service side.
-/// @return Client reply.
-QVariant DapAbstractCommand::replyFromClient()
-{
-    DapRpcServiceReply *reply = static_cast<DapRpcServiceReply *>(sender());
-    emit clientResponded(reply->response().toJsonValue().toVariant());
-    return QVariant();
-}
-
 Q_DECLARE_METATYPE(QVariantMap);
-
-/// Send request to service.
-/// @details Performed on the client side.
-/// @param arg1...arg10 Parameters.
-void DapAbstractCommand::requestToService(const QVariant &args)
-{
-    DapRpcServiceReply *reply = dynamic_cast<DapRpcSocket *>(m_parent)->invokeRemoteMethod(
-        QString("%1.%2").arg(this->getName()).arg("respondToClient"), args);
-
-    //qDebug() << "DapAbstractCommand::requestToService" << reply;
-    // connect(reply, SIGNAL(finished()), this, SLOT(replyFromService()));
-}
 
 /// Send a response to the client.
 /// @details Performed on the service side.

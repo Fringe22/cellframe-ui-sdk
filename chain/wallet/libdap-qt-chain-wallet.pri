@@ -122,7 +122,6 @@ HEADERS += \
     $$PWD/handlers/DapNetworkSingleSyncCommand.h \
     $$PWD/handlers/DapNodeConfigController.h \
     $$PWD/handlers/DapNodeRestart.h \
-    $$PWD/handlers/DapQuitApplicationCommand.h \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
     $$PWD/handlers/DapRemoveWalletCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
@@ -271,7 +270,6 @@ SOURCES += \
     $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
     $$PWD/handlers/DapNodeConfigController.cpp \
     $$PWD/handlers/DapNodeRestart.cpp \
-    $$PWD/handlers/DapQuitApplicationCommand.cpp \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
     $$PWD/handlers/DapRemoveWalletCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
