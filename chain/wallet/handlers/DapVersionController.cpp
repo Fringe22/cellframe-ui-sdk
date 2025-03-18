@@ -23,12 +23,9 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     os_name = "android";
 #endif
 
-    if(DAP_BRAND_LO == "cellframe-wallet")
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest").arg(os_name, DAP_BRAND_LO);
-    else
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name, DAP_BRAND_LO);
+    s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name, DAP_BRAND_LO);
 
-//    qDebug() << "[Test_build] [DapVersionController] manager init";
+    //    qDebug() << "[Test_build] [DapVersionController] manager init";
 
     checkUpdate();
 }
@@ -56,7 +53,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
         if(nodeVersion.isEmpty())
             resultObj.insert(ERROR_KEY, "Error. Can't get version of node");
 
-        data.insert("cellframe-dashboard", DAP_VERSION);
+        data.insert("cellframe-wallet", DAP_VERSION);
         data.insert("cellframe-node", nodeVersion);
 
         resultObj.insert(RESULT_KEY, data);
@@ -136,7 +133,7 @@ QString DapVersionController::checkUpdate()
     httplib::Client cli("https://pub.cellframe.net");
     cli.enable_server_certificate_verification(false); //Disable ssl verify
 
-    auto res = cli.Get("/linux/cellframe-dashboard/master/latest-amd64");
+    auto res = cli.Get("/linux/cellframe-wallet/master/latest-amd64");
 
     if (!res)
     {
@@ -246,28 +243,28 @@ bool DapVersionController::installPack()
 #ifdef Q_OS_WIN
 void DapVersionController::downloadPack()
 {
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
-    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
-    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH;
-    QString pathPack = path + s_lastVersion.toString();
+    //    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
+    //    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
+    //    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH;
+    //    QString pathPack = path + s_lastVersion.toString();
 
-//    if (reply->error() == QNetworkReply::NoError ||
-//        reply->error() == QNetworkReply::ContentNotFoundError)
-//    {
-//        s_downloadfile->write(reply->readAll());
-//        s_downloadfile->close();
-//    }
-//    else
-//        qWarning()<<"Download error";
+    //    if (reply->error() == QNetworkReply::NoError ||
+    //        reply->error() == QNetworkReply::ContentNotFoundError)
+    //    {
+    //        s_downloadfile->write(reply->readAll());
+    //        s_downloadfile->close();
+    //    }
+    //    else
+    //        qWarning()<<"Download error";
 
-//    qInfo()<<"Reply finished. Status code: " << statusCode.toInt();
+    //    qInfo()<<"Reply finished. Status code: " << statusCode.toInt();
 
-//    reply->deleteLater();
-//    s_downloadfile->deleteLater();
+    //    reply->deleteLater();
+    //    s_downloadfile->deleteLater();
 
-//    qInfo() << "Udpating dashboard: "
-//            << QProcess::startDetached("schtasks.exe",
-//                                       QStringList({"/run", "/TN", pathPack}));
+    //    qInfo() << "Udpating wallet: "
+    //            << QProcess::startDetached("schtasks.exe",
+    //                                       QStringList({"/run", "/TN", pathPack}));
 }
 #endif
 
@@ -286,10 +283,10 @@ void DapVersionController::createInstallScript()
     {
         QTextStream out(installScript);
         out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
-        out <<"  I=$( wget -O cellframe-dashboard.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
-        out <<" P='cellframe-dashboard.deb'" << endl;
+        out <<"  I=$( wget -O cellframe-wallet.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
+        out <<" P='cellframe-wallet.deb'" << endl;
         out <<" sudo dpkg -i $P" << endl;
-        out <<"J=`dpkg -s cellframe-dashboard | grep \"/Status\"/ `"<< endl;
+        out <<"J=`dpkg -s cellframe-wallet | grep \"/Status\"/ `"<< endl;
         out <<"if [ -n \"/$J\"/ ]"<< endl;
         out <<"then" << endl;
         out <<"    echo \"/==============================================================\"/"<< endl;
@@ -301,9 +298,10 @@ void DapVersionController::createInstallScript()
         out <<"    echo \"/==============================================================\"/"<< endl;
         out <<"fi"<< endl;
         out <<"rm $P"<< endl;
-        out <<"cd /opt/cellframe-dashboard/bin/"<<endl;
-        out <<"nohup  ./Cellframe-Dashboard"<<endl;
+        out <<"cd /opt/cellframe-wallet/bin/"<<endl;
+        out <<"nohup  ./Cellframe-Wallet"<<endl;
         installScript->close();
     }
     delete installScript;
 }
+

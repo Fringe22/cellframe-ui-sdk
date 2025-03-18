@@ -9,9 +9,9 @@
 DapCreateJsonTransactionCommand::DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-    #ifdef Q_OS_ANDROID
+#ifdef Q_OS_ANDROID
     throw  std::runtime_error("TX_CREATE_JSON not supported on android.");
-    #endif
+#endif
 }
 
 QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)

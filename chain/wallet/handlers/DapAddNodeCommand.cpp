@@ -17,8 +17,6 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QVariantMap paramsMap = args.toMap();
 
-    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-
     bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     QString nodeMode = DapCommandList::getNodeMode(args);
 
