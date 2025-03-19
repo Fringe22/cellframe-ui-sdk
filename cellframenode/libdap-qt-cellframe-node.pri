@@ -20,9 +20,11 @@ unix:!android {
 
     SOURCES += $$PWD/os/linux/CellframeNodeLinuxImpl.cpp \
                $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
+    
+}
 
+unix:!android:!macos {
     LIBS += -lstdc++fs
-
 }
 
 android {
