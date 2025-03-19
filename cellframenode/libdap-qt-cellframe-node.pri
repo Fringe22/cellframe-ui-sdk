@@ -14,17 +14,14 @@ SOURCES += \
         $$PWD/notify/NotificationChannelLocalSocketImpl.cpp  \
         $$PWD/notify/NotificationChannelTcpSocketImpl.cpp
 
-unix:!android {
+unix:!android:!macos {
     HEADERS += $$PWD/os/linux/CellframeNodeLinuxImpl.h \
                $$PWD/fs_based/CellframeNodeFsBasedImpl.h
 
     SOURCES += $$PWD/os/linux/CellframeNodeLinuxImpl.cpp \
                $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
-    
-}
 
-unix:!android:!macos {
-    LIBS += -lstdc++fs
+    
 }
 
 android {
@@ -33,8 +30,6 @@ android {
 
     SOURCES += $$PWD/os/linux/CellframeNodeLinuxImpl.cpp \
                $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
-
-    # LIBS += -lstdc++fs
 }
 
 win32: {

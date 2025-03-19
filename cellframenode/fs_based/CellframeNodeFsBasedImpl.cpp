@@ -12,7 +12,6 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include "../httplib.h"
-#include "DapFs.h"
 
 namespace fs = dap_fs;
 
