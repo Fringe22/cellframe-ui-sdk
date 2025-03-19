@@ -21,7 +21,6 @@ unix:!android {
     SOURCES += $$PWD/os/linux/CellframeNodeLinuxImpl.cpp \
                $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
 
-    LIBS += -lstdc++fs
 }
 
 android {
@@ -41,7 +40,6 @@ win32: {
     SOURCES += $$PWD/os/windows/CellframeNodeWindowsImpl.cpp \ 
                 $$PWD/fs_based/CellframeNodeFsBasedImpl.cpp
 
-    LIBS += -lstdc++fs
 
 }
 
