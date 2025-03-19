@@ -40,7 +40,7 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
 
 #elif defined Q_OS_ANDROID
     m_url = QUrl("");
-    m_os = "/android"
+    m_os = "/android";
     m_suffix =  QString(".apk");
     m_labelUrlFile = "";
     m_baseUrl = QString("");
