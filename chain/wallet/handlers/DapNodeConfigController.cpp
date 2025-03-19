@@ -1,6 +1,5 @@
 #include "DapNodeConfigController.h"
 #include <dapconfigreader.h>
-#include <QSettings>
 #include <QFile>
 
 DapNodeConfigController::DapNodeConfigController(const QString &asServicename, QObject *parent, const QString &asCliPath)

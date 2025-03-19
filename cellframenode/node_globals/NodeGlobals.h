@@ -2,7 +2,7 @@
 #define NODEGLOBALS_H
 
 #include <QtGlobal>
-#include <QSettings>
+#include <string>
 
 namespace DapNodeMode {
 

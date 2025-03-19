@@ -4,7 +4,6 @@
 #include <QProcess>
 #include "DapAbstractCommand.h"
 #include <QDateTime>
-#include <QSettings>
 #include "DapErrors.h"
 
 class DapCreateTransactionCommand : public DapAbstractCommand
