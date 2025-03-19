@@ -14,12 +14,11 @@
 #include "node_globals/NodeGlobals.h"
 #include "dap_common.h"
 
-#include <filesystem>
-
+#include "DapFs.h"
 namespace cellframe_node
 {
 
-namespace fs = std::filesystem;
+namespace fs = dap_fs;
 
 class CellframeNodeFsBasedImpl: public ICellframeNode {
     public:

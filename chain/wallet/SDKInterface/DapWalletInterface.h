@@ -3,7 +3,6 @@
 
 #include <QJsonArray>
 #include <QString>
-#include <filesystem>
 #include <QDebug>
 #include <QMap>
 #include <QMultiMap>
@@ -12,8 +11,9 @@
 #include "CellframeNode.h"
 #include "CommandKeys.h"
 #include "dap_chain_wallet.h"
+#include "DapFs.h"
 
-namespace fs = std::filesystem;
+namespace fs = dap_fs;
 
 class DapWalletInterface
 {

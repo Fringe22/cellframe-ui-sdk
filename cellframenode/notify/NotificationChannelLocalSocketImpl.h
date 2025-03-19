@@ -2,7 +2,6 @@
 #define CELLFRAME_NODE_NOTIFY_TCP_SOCKET
 
 #include "../CellframeNode.h"
-#include <filesystem>
 #include <QObject>
 #include <QIODevice>
 #include <QTcpSocket>
@@ -11,11 +10,12 @@
 #include <QJsonDocument>
 #include <QJsonParseError>
 
+#include "DapFs.h"
 namespace cellframe_node
 {
 namespace notify {
 
-namespace fs = std::filesystem;
+namespace fs = dap_fs;
 
 class NotificationChannelLocalSocketImpl:  public QObject, public CellframeNotificationChannel {
     

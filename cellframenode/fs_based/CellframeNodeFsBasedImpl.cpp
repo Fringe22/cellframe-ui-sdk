@@ -1,6 +1,7 @@
 #include "CellframeNodeFsBasedImpl.h"
 
 #include <iostream>
+
 #include <filesystem>
 #include <stdlib.h>
 #include <regex>
@@ -11,7 +12,11 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include "../httplib.h"
+#include "DapFs.h"
 
+namespace fs = dap_fs;
+
+namespace cellframe_node {
 const std::string cellframe_node::CellframeNodeFsBasedImpl::REMOTE_NODE_ADDR = "rpc.cellframe.net";
 //const std::string cellframe_node::CellframeNodeFsBasedImpl::REMOTE_NODE_ADDR = "127.0.0.1:12345";
 //const std::string cellframe_node::CellframeNodeFsBasedImpl::REMOTE_NODE_ADDR = "64.176.8.238:8081";
@@ -24,28 +29,24 @@ QStringList fromStdStringContainer(InIt begin_it, InIt end_it){
    return output;
 }
 
-
-namespace fs = std::filesystem;
-namespace cellframe_node {
-
-const char* ws = " \t\n\r\f\v";
+const char* whitespace_chars = " \t\n\r\f\v";
 
 // trim from end of string (right)
-inline std::string& rtrim(std::string& s, const char* t = ws)
+inline std::string& rtrim(std::string& s, const char* t = whitespace_chars)
 {
     s.erase(s.find_last_not_of(t) + 1);
     return s;
 }
 
 // trim from beginning of string (left)
-inline std::string& ltrim(std::string& s, const char* t = ws)
+inline std::string& ltrim(std::string& s, const char* t = whitespace_chars)
 {
     s.erase(0, s.find_first_not_of(t));
     return s;
 }
 
 // trim from both ends of string (right then left)
-inline std::string& trim(std::string& s, const char* t = ws)
+inline std::string& trim(std::string& s, const char* t = whitespace_chars)
 {
     return ltrim(rtrim(s, t), t);
 }

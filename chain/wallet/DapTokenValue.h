@@ -4,7 +4,7 @@
 #include <QObject>
 #include <DapToken.h>
 
-typedef unsigned __int128 balance_t;
+typedef unsigned int balance_t;
 Q_DECLARE_METATYPE(balance_t);
 
 #define DATOSHI_EXP 9

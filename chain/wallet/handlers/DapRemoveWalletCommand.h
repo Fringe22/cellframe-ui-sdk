@@ -13,9 +13,8 @@
 #include <QString>
 
 #include "DapAbstractCommand.h"
-#include <filesystem>
-
-namespace fs = std::filesystem;
+#include "DapFs.h"
+namespace fs = dap_fs;
 class DapRemoveWalletCommand : public DapAbstractCommand
 {
 public:
