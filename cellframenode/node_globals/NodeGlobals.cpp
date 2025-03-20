@@ -1,4 +1,5 @@
 #include "NodeGlobals.h"
+#include "CommandKeys.h"
 
 namespace DapNodeMode {
 
@@ -33,6 +34,11 @@ void setRPCAddress(std::string address)
 void resetRPCAddress()
 {
     g_remote_node_addr = "rpc.cellframe.net";
+}
+
+QString getNodeModeString()
+{
+    return g_node_mode == NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
 }
 
 }

@@ -1,18 +1,30 @@
 #include "DapDataManagerController.h"
 
-DapDataManagerController::DapDataManagerController(DapServiceController* serviceController)
+DapDataManagerController::DapDataManagerController()
     : QObject()
 {
     qRegisterMetaType<NetworkInfo>();
+}
 
-    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+void DapDataManagerController::configureManagers(const QString& nodeMode, DapServiceController* serviceController)
+{
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
+        if(m_networksManager)
+        {
+            delete m_networksManager;
+            m_networksManager = nullptr;
+        }
         m_networksManager = new DapNetworksManagerLocal(serviceController);
-        // m_walletsManager = new DapWalletsManagerNode(serviceController);
     }
     else
     {
-         m_networksManager = new DapNetworksManagerRemote(serviceController);
+        if(m_networksManager)
+        {
+            delete m_networksManager;
+            m_networksManager = nullptr;
+        }
+        m_networksManager = new DapNetworksManagerRemote(serviceController);
     }
     m_walletsManager = new DapWalletsManager(serviceController);
 

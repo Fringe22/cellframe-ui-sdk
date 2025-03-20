@@ -18,7 +18,9 @@ class DapDataManagerController : public QObject
 {
     Q_OBJECT
 public:
-    DapDataManagerController(DapServiceController *serviceController);
+    DapDataManagerController();
+
+    void configureManagers(const QString &nodeMode, DapServiceController *serviceController);
 
     DapNetworksManagerBase* getNetworkManager() const { return m_networksManager; }
     DapWalletsManagerBase* getWalletManager() const { return m_walletsManager; }
@@ -29,6 +31,7 @@ public:
     bool isFeeEmpty();
 
     const QPair<int,QString>& getCurrentWallet() const;
+
 signals:
     void networkListChanged();
     void isConnectedChanged(bool isConnected);

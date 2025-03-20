@@ -15,6 +15,7 @@ extern NodeMode g_node_mode;
 extern std::string g_remote_node_addr;
 
 extern NodeMode getNodeMode();
+extern QString getNodeModeString();
 extern void setNodeMode(NodeMode mode);
 extern void resetNodeMode();
 
