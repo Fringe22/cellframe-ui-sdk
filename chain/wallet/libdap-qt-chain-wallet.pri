@@ -5,6 +5,8 @@ INCLUDEPATH += $$PWD $$PWD/../ \
 
 include (dapRPCProtocol/DapRPCProtocol.pri)
 include (DapConfigManager/DapConfigManager.pri)
+include (NotifyController/DapNotify.pri)
+include (DataManager/DataManager.pri)
 
 win32{
     QMAKE_CXXFLAGS +=  -mno-ms-bitfields
