@@ -11,7 +11,7 @@ QJsonArray DapWalletInterface::getWalletList(const QStringList& pathList)
 {
     auto getWalletList = [](const std::string& path) -> QMap<QString, fs::path>
     {
-        QMultiMap<QString, fs::path> result;
+        QMap<QString, fs::path> result;
         if (!fs::exists(path))
         {
             return result;

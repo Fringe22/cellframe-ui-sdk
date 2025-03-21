@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <DapToken.h>
+#include <QRegularExpression>
 
 typedef unsigned int balance_t;
 Q_DECLARE_METATYPE(balance_t);

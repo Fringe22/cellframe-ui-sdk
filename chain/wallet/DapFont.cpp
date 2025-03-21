@@ -15,7 +15,7 @@ DapFont::DapFont(QObject *parent) : QObject(parent)
     {
         int id = QFontDatabase::addApplicationFont(el.source);
         el.font = QFont(QFontDatabase::applicationFontFamilies(id).at(0));
-        el.font.setWeight(el.weight);
+        el.font.setWeight(static_cast<QFont::Weight>(el.weight));
     }
 }
 

@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QString>
 #include <QList>
+#include <QIODevice>
+#include <QDataStream>
 //#include <QQmlEngine>
 
 #include "DapWalletToken.h"

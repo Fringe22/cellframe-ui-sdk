@@ -1,7 +1,7 @@
 #include "DapExpConvert.h"
 #include <QRegularExpression>
 #include <QString>
-#include <QRegExp>
+#include <QRegularExpression>
 #include "../DapTypes/DapCoin.h"
 
 DapExpConvert::DapExpConvert(QObject *parent) : QObject(parent)

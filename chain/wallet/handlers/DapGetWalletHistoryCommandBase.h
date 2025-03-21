@@ -3,7 +3,6 @@
 
 #include <QObject>
 #include <QProcess>
-#include <QRegExp>
 #include <QRegularExpression>
 #include <QDate>
 #include <QJsonArray>

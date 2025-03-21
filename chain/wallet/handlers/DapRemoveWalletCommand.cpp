@@ -1,7 +1,6 @@
 #include "DapRemoveWalletCommand.h"
 #include <QFile>
 #include <QDir>
-#include <QRegExp>
 #include <QRegularExpression>
 #include "DapPathDefines.h"
 

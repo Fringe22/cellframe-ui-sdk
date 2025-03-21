@@ -34,8 +34,6 @@ class DapCommandController : public QObject
 public:
     explicit DapCommandController(QString nodeStatus, QObject * parent = nullptr);
 
-    QString send_cmd(QString cmd);
-
     QJsonDocument processingResult(QString status, QString errorMsg, QJsonObject data);
     QJsonDocument processingResult(QString status, QString errorMsg, QJsonArray data);
     QJsonDocument processingResult(QString status, QString errorMsg, QString data);

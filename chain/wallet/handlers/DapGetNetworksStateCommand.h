@@ -2,7 +2,6 @@
 #define DAPGETNETWORKSSTATECOMMAND_H
 
 #include <QProcess>
-#include <QRegExp>
 #include <QRegularExpression>
 #include <QByteArray>
 #include <QDataStream>

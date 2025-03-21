@@ -539,16 +539,16 @@ QJsonArray DapCertificateOperation::getCertificateList(QString& status, QString&
                 }
 
                 QString names = result.at(j).toObject().value("fileName").toString();
-                QRegExp exp("[А-Яа-я]*");
-                exp.indexIn(names);
-                auto check = exp.cap(0);
+                QRegularExpression exp("[А-Яа-я]+");
+                QRegularExpressionMatch match = exp.match(names);
 
-                if(check.isEmpty())
+                if (!match.hasMatch())
                     continue;
-                else
+                else {
                     result.removeAt(i);
-                i--;
-                j--;
+                    i--;
+                    j--;
+                }
             }
         }
     }

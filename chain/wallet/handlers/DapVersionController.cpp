@@ -151,11 +151,12 @@ QString DapVersionController::checkUpdate()
     else
     {
         QString location = QString::fromStdString(res->get_header_value("Location"));
-        QRegExp rw(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
+        QRegularExpression rw(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
 
-        if (rw.indexIn(location) != -1)
+        QRegularExpressionMatch match = rw.match(location);
+        if (match.hasMatch())
         {
-            s_lastVersion = rw.cap(0);
+            s_lastVersion = match.captured(0);
             s_hasUpdate = compareVersion();
             return "";
         }
@@ -282,24 +283,24 @@ void DapVersionController::createInstallScript()
     if(installScript->open(QIODevice::ReadWrite | QIODevice::Append))
     {
         QTextStream out(installScript);
-        out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
-        out <<"  I=$( wget -O cellframe-wallet.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
-        out <<" P='cellframe-wallet.deb'" << endl;
-        out <<" sudo dpkg -i $P" << endl;
-        out <<"J=`dpkg -s cellframe-wallet | grep \"/Status\"/ `"<< endl;
-        out <<"if [ -n \"/$J\"/ ]"<< endl;
-        out <<"then" << endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"    echo                            $J                                  "<< endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"else"<< endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"    echo                            $J                                  "<< endl;
-        out <<"    echo \"/==============================================================\"/"<< endl;
-        out <<"fi"<< endl;
-        out <<"rm $P"<< endl;
-        out <<"cd /opt/cellframe-wallet/bin/"<<endl;
-        out <<"nohup  ./Cellframe-Wallet"<<endl;
+        // out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
+        // out <<"  I=$( wget -O cellframe-wallet.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
+        // out <<" P='cellframe-wallet.deb'" << endl;
+        // out <<" sudo dpkg -i $P" << endl;
+        // out <<"J=`dpkg -s cellframe-wallet | grep \"/Status\"/ `"<< endl;
+        // out <<"if [ -n \"/$J\"/ ]"<< endl;
+        // out <<"then" << endl;
+        // out <<"    echo \"/==============================================================\"/"<< endl;
+        // out <<"    echo                            $J                                  "<< endl;
+        // out <<"    echo \"/==============================================================\"/"<< endl;
+        // out <<"else"<< endl;
+        // out <<"    echo \"/==============================================================\"/"<< endl;
+        // out <<"    echo                            $J                                  "<< endl;
+        // out <<"    echo \"/==============================================================\"/"<< endl;
+        // out <<"fi"<< endl;
+        // out <<"rm $P"<< endl;
+        // out <<"cd /opt/cellframe-wallet/bin/"<<endl;
+        // out <<"nohup  ./Cellframe-Wallet"<<endl;
         installScript->close();
     }
     delete installScript;

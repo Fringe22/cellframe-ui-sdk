@@ -129,10 +129,10 @@ void DapNodeInstallManager::replySlot(QString location)
 {
     m_requestTimer->stop();
 
-    QRegExp rw(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
+    QRegularExpression rw(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
 
-    rw.indexIn(location);
-    m_fileName = rw.cap(0);
+    QRegularExpressionMatch match = rw.match(location);
+    m_fileName = match.captured(0);
 
     emit singnalReadyUpdateToNode(true);
 }

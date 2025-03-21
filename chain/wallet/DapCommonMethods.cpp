@@ -43,5 +43,5 @@ QStringList DapCommonMethods::getDifference(const QStringList list1, const QStri
 {
     QSet<QString> setList1(list1.begin(), list1.end());
     QSet<QString> setList2(list2.begin(), list2.end());
-    return setList1.subtract(setList2).toList();
+    return QStringList(setList1.subtract(setList2).begin(), setList1.subtract(setList2).end());
 }

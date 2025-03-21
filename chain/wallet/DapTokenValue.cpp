@@ -106,7 +106,7 @@ balance_t DapTokenValue::datoshiStringToTokensAmount(QString a_datoshiAmount)
 
 balance_t DapTokenValue::tokensAmountStringToDatoshiAmount(const QString& a_tokensAmount)
 {
-    auto strings = a_tokensAmount.split(QRegExp("[\\.,]"));
+    auto strings = a_tokensAmount.split(QRegularExpression("[\\.,]"));
 
     auto& fractPartStr = strings.last();
 

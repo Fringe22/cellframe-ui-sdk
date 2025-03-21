@@ -14,8 +14,8 @@
 #include "node_globals/NodeGlobals.h"
 
 #ifdef Q_OS_ANDROID
-#include <QtAndroid>
-#include <QAndroidJniObject>
+#include <QtCore>
+#include <android/log.h>
 #endif
 #ifdef Q_OS_WIN
 #include "registry.h"

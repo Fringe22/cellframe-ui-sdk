@@ -1,5 +1,4 @@
 #include "DapCommandList.h"
-#include <QRegExp>
 #include <QRegularExpression>
 #include <cmath>
 #include "CellframeNode.h"

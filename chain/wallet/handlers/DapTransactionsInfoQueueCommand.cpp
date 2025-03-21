@@ -53,10 +53,10 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     {
         if(controller->getQueue().contains(network))
         {
-            auto& netQueue = controller->getQueue()[network];
+            const auto& netQueue = controller->getQueue()[network];
             if(netQueue.contains(wallet))
             {
-                auto& walletQueue = netQueue[wallet];
+                const auto& walletQueue = netQueue[wallet];
                 int size = walletQueue.size();
                 for(int i = 0; i < size; i++)
                 {
