@@ -108,53 +108,82 @@ namespace Dap {
         public:
             enum ThrowClass{DataNull, DataSizeWrong};
             Receipt() { m_value = nullptr; }
-            Receipt(const Receipt& a_receipt){ m_value = a_receipt.m_value; }
-            Receipt(const Receipt* a_receipt){ m_value = a_receipt->m_value; }
+            Receipt(const Receipt& a_receipt){
+                if (a_receipt.m_value) {
+                    m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, a_receipt.m_value->size);
+                    ::memcpy(m_value, a_receipt.m_value, a_receipt.m_value->size);
+                } else {
+                    m_value = nullptr;
+                }
+            }
+            Receipt(const Receipt* a_receipt) : Receipt(*a_receipt) {}
             Receipt(const void * a_data, size_t a_dataSize){
                 if( a_data == nullptr)
                     throw DataNull;
-                if( a_dataSize < ( 1 +sizeof (m_value->receipt_info)+sizeof (m_value->size)))
+                if( a_dataSize < sizeof(dap_chain_datum_tx_receipt_t))
                     throw DataSizeWrong;
                 m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, a_dataSize);
-                ::memcpy(m_value,a_data,a_dataSize);
+                ::memcpy(m_value, a_data, a_dataSize);
             }
             ~Receipt(){
-//                if (m_value)
-//                    DAP_DEL_Z(m_value);
+                // if (m_value)
+                //     DAP_DEL_Z(m_value);
             }
 
-            void release(){ m_value = nullptr; } // Release wrapper from m_value to prevent doulbe free
-            operator dap_chain_datum_tx_receipt_t& () { return  *m_value;}
-            operator dap_chain_datum_tx_receipt_t* () { return  m_value;}
-            operator const void* () { return  m_value;}
-            operator void* () { return  m_value;}
-            quint16 size() { return m_value?m_value->size : 0; }
+            Receipt& operator=(const Receipt& a_receipt) {
+                if (this == &a_receipt) return *this;
+                if (m_value)
+                    DAP_DEL_Z(m_value);
+                if (a_receipt.m_value) {
+                    m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, a_receipt.m_value->size);
+                    ::memcpy(m_value, a_receipt.m_value, a_receipt.m_value->size);
+                } else {
+                    m_value = nullptr;
+                }
+                return *this;
+            }
+
+            void release(){ // Release wrapper from m_value to prevent doulbe free
+                if (m_value) {
+                    DAP_DEL_Z(m_value);
+                    m_value = nullptr;
+                }
+            }
+
+            operator dap_chain_datum_tx_receipt_t& () {
+                if (!m_value) throw std::runtime_error("Receipt is null");
+                return *m_value;
+            }
+            operator dap_chain_datum_tx_receipt_t* () { return m_value; }
+            operator const void* () { return m_value; }
+            operator void* () { return m_value; }
+            quint16 size() { return m_value ? m_value->size : 0; }
 
             dap_chain_datum_tx_receipt_t * value() { return m_value; }
             NetSrv::Uid getNetSrvUid() { return m_value ? m_value->receipt_info.srv_uid : NetSrv::UidNull; }
-            NetSrv::UnitType getUnitType() { return m_value ?static_cast<NetSrv::UnitType>(m_value->receipt_info.units_type.uint32):
-                                                             NetSrv::UNIT_TYPE_UNDEFINED ; }
-            quint64 getUnits() { return  m_value? m_value->receipt_info.units : 0; }
-            uint256_t getValueDatoshi() { return  m_value ? m_value->receipt_info.value_datoshi: uint256_0; }
-            QString getPrice() { return dap_chain_balance_print(dap_chain_datum_tx_receipt_value_get(m_value)); }
+            NetSrv::UnitType getUnitType() { return m_value ? static_cast<NetSrv::UnitType>(m_value->receipt_info.units_type.uint32) :
+                                                        NetSrv::UNIT_TYPE_UNDEFINED; }
+            quint64 getUnits() { return  m_value ? m_value->receipt_info.units : 0; }
+            uint256_t getValueDatoshi() { return  m_value ? m_value->receipt_info.value_datoshi : uint256_0; }
+            QString getPrice() { return m_value ? dap_chain_balance_print(dap_chain_datum_tx_receipt_value_get(m_value)) : ""; }
             //qint64 getType() { return dap_chain_datum_tx_receipt_type_get(m_value); }
             //qint64 getSrvUid() { return dap_chain_datum_tx_receipt_srv_uid_get(m_value); }
 
             void signAdd(Crypto::Key& a_key){
-        m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
+                m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
             }
             void signAdd(Crypto::Cert& a_cert){
-        m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
+                m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
             }
 
             Receipt* deepCopy(){
+                if (!m_value) return nullptr;
                 Receipt* ret = new Receipt;
                 ret->m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, m_value->size);
                 ::memcpy(ret->m_value, m_value, m_value->size);
                 return  ret;
             }
         };
-
     }
     namespace Stream{
         enum ChChainNetSrvPktType {

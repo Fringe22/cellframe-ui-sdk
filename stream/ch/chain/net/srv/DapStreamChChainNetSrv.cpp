@@ -93,9 +93,9 @@ void ChChainNetSrv::sendReceipt(Chain::Receipt * receipt )
 {
     sendPacket( get_id(),ChChainNetSrvPktType::SIGN_RESPONSE,receipt->value() ,receipt->size() );
 
-    // To prevent double free
-//    receipt->release();
-//    delete receipt;
+    //To prevent double free
+    //receipt->release();
+    delete receipt;
 }
 
 /**
