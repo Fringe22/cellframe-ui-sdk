@@ -22,14 +22,19 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
         qWarning() << "Get net list. Error:" << errorMsg;
     }
 
-    auto networksObject = respond.result.toArray()[0].toObject();
-    QJsonArray resultArr = networksObject["networks"].toArray();
+    if(respond.result.isArray() && respond.result.toArray().first().isObject())
+    {
+        auto networksObject = respond.result.toArray()[0].toObject();
+        QJsonArray resultArr = networksObject["networks"].toArray();
 
-    QJsonDocument resultDoc;
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultArr);
-    addWeb3Result(resultObject, args);
-    resultDoc.setObject(resultObject);
+        QJsonDocument resultDoc;
+        QJsonObject resultObject;
+        resultObject.insert(RESULT_KEY, resultArr);
+        addWeb3Result(resultObject, args);
+        resultDoc.setObject(resultObject);
 
-    return resultDoc.toJson();
+        return resultDoc.toJson();
+    }
+
+    return QByteArray();
 }

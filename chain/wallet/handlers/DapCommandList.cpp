@@ -28,14 +28,19 @@ QStringList DapCommandList::getListNetworks(const QString &nodeMode)
         return QStringList();
     }
 
-    auto networksObject = respond.result.toArray()[0].toObject();
-    auto networksArray = networksObject["networks"].toArray();
-    QStringList listNetworks;
-    for(const auto& item: qAsConst(networksArray))
+    if(respond.result.isArray() && respond.result.toArray().first().isObject())
     {
-        listNetworks.append(item.toString());
+        auto networksObject = respond.result.toArray()[0].toObject();
+        auto networksArray = networksObject["networks"].toArray();
+        QStringList listNetworks;
+        for(const auto& item: qAsConst(networksArray))
+        {
+            listNetworks.append(item.toString());
+        }
+        return listNetworks;
     }
-    return listNetworks;
+
+    return QStringList();
 }
 
 /// Create new wallet
@@ -1544,11 +1549,15 @@ QString DapCommandList::getNodeMode(const QVariant &params)
 
 QString DapCommandList::getError(const QJsonValue &json)
 {
-    auto errObj = json.toArray()[0].toObject();
-    if(!errObj.contains("error")) return QString();
-    auto errMsg = errObj["error"].toObject();
-    if(!errMsg.contains("message")) return QString();
-    return errMsg["message"].toString();
+    if(json.isArray() && json.toArray().first().isObject())
+    {
+        auto errObj = json.toArray()[0].toObject();
+        if(!errObj.contains("error")) return QString();
+        auto errMsg = errObj["error"].toObject();
+        if(!errMsg.contains("message")) return QString();
+        return errMsg["message"].toString();
+    }
+    return QString();
 }
 
 bool DapCommandList::testJsonBlock(bool expression, const QString& message, const QString& commentForLog)
