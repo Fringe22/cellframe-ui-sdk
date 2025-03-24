@@ -9,8 +9,9 @@
 #include "../../DapTypes/DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
 #include "dap_chain_net_tx.h"
+#include "handlers/DapAbstractCommand.h"
 
-class DapAbstractTransactionCommand : public QObject
+class DapAbstractTransactionCommand : public DapAbstractCommand
 {
     Q_OBJECT
 public:
@@ -21,15 +22,16 @@ public:
         QString password{""};
     };
 
-
-    explicit DapAbstractTransactionCommand(QObject *parent = nullptr);
+    explicit DapAbstractTransactionCommand(const QString &asServiceName, QObject *parent = nullptr);
     ~DapAbstractTransactionCommand();
+
+   QVariant respondToClient(const QVariant &args = QVariant()) override;
 
     int getTypeTx();
     void setTypeTx(int type);
 
     virtual QByteArray preparationJson(const QVariant& data, const QVariant& change) = 0;
-    virtual QByteArray createTx(const QVariant& data, const QString& nodeMode) = 0;
+    virtual QByteArray createTx(const QVariant& data);
 
     QByteArray signTx(const QByteArray& txJson, const WalletData& walletData, const QString& nodeMode);
     QByteArray calculateChange(const QVariant& data, const QString& nodeMode); //outputs proc
@@ -37,11 +39,13 @@ public:
 
     bool checkStandartData(const QVariant& data);
 
+protected:
+    QString checkParams(QVariantMap& data);
+
 private:
     QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token, bool isNative = true);
 
 private:
-    DapCommandList *p_cmdList;
     int p_typeTx{-1};
 };
 

@@ -205,10 +205,9 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
         }
         else
         {
-            QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-            {
-                int methodInt = MetaEnum.keyToValue(method.toUtf8());
+            int methodInt = MetaEnum.keyToValue(method.toUtf8());
 
+            {
                 if(methodInt == GetNodeStatus)
                 {
                     if(DapNodeMode::getNodeMode() != DapNodeMode::NodeMode::LOCAL)
@@ -249,6 +248,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 break;
                 }
             }
+            QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
 
             auto paramsRequest = getParameterMap(query);
             QString id = query.queryItemValue("id");
@@ -311,6 +311,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
             result.insert(globalId, value);
         }
     };
+    addQueryValue("nodeMode", Dap::KeysParam::NODE_MODE_KEY);
     addQueryValue("method", Dap::KeysParam::WEB3_METHOD);
     addQueryValue("walletName", Dap::KeysParam::WALLET_NAME);
     addQueryValue("nameWallet", Dap::KeysParam::WALLET_NAME);

@@ -1,16 +1,9 @@
 #include "DapTxDexOrderCreate.h"
 
-DapTxDexOrderCreate::DapTxDexOrderCreate(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxDexOrderCreate::DapTxDexOrderCreate(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
-}
-
-QByteArray DapTxDexOrderCreate::createTx(const QVariant &data, const QString &nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
 }
 
 QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data, const QVariant& change)

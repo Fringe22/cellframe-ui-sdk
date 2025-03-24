@@ -1,16 +1,9 @@
 #include "DapTxDexOrderRemove.h"
 
-DapTxDexOrderRemove::DapTxDexOrderRemove(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxDexOrderRemove::DapTxDexOrderRemove(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
-}
-
-QByteArray DapTxDexOrderRemove::createTx(const QVariant &data, const QString &nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
 }
 
 QByteArray DapTxDexOrderRemove::preparationJson(const QVariant &data, const QVariant &change)

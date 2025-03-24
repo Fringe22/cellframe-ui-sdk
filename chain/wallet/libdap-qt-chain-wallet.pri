@@ -57,7 +57,7 @@ HEADERS += \
     $$PWD/handlers/DapVoitingListCommand.h \
     $$PWD/handlers/DapVoitingDumpCommand.h \
     $$PWD/handlers/Transactions/Commands/DapTxCond.h \
-    $$PWD/handlers/Transactions/Commands/DapTxDefault.h \
+    $$PWD/handlers/Transactions/Commands/DapTxCreate.h \
     $$PWD/handlers/Transactions/Commands/DapTxDexOrderCreate.h \
     $$PWD/handlers/Transactions/Commands/DapTxDexOrderRemove.h \
     $$PWD/handlers/Transactions/Commands/DapTxDexPurchase.h \
@@ -207,7 +207,7 @@ SOURCES += \
     $$PWD/handlers/DapVoitingListCommand.cpp \
     $$PWD/handlers/DapVoitingDumpCommand.cpp \
     $$PWD/handlers/Transactions/Commands/DapTxCond.cpp \
-    $$PWD/handlers/Transactions/Commands/DapTxDefault.cpp \
+    $$PWD/handlers/Transactions/Commands/DapTxCreate.cpp \
     $$PWD/handlers/Transactions/Commands/DapTxDexOrderCreate.cpp \
     $$PWD/handlers/Transactions/Commands/DapTxDexOrderRemove.cpp \
     $$PWD/handlers/Transactions/Commands/DapTxDexPurchase.cpp \

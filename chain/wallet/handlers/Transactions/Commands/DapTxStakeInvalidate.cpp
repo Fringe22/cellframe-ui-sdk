@@ -1,16 +1,9 @@
 #include "DapTxStakeDelegate.h"
 
-DapTxStakeDelegate::DapTxStakeDelegate(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxStakeDelegate::DapTxStakeDelegate(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
-}
-
-QByteArray DapTxStakeDelegate::createTx(const QVariant &data, const QString &nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
 }
 
 QByteArray DapTxStakeDelegate::preparationJson(const QVariant &data, const QVariant &change)

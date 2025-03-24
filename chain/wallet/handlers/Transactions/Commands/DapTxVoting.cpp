@@ -1,16 +1,9 @@
 #include "DapTxVoting.h"
 
-DapTxVoting::DapTxVoting(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxVoting::DapTxVoting(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
-}
-
-QByteArray DapTxVoting::createTx(const QVariant& data, const QString& nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
 }
 
 QByteArray DapTxVoting::preparationJson(const QVariant &data, const QVariant &change)

@@ -49,9 +49,11 @@ struct KeysParam
     static const QString OUT_PREV_IDX;
     static const QString ADDR_FROM;
     static const QString ADDR_TO;
+    static const QString ADDRESSES_TO;
     static const QString ADDR;
     static const QString VALUE;
     static const QString AMOUNT;
+    static const QString AMOUNT_LIST;
     static const QString AMOUNT_DATOSHI;
     static const QString FEE;
     static const QString FEE_DATOSHI;

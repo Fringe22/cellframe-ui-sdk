@@ -11,17 +11,11 @@
 
 #include <QObject>
 #include <QVariant>
-// #include <QProcess>
 #include <QRegularExpression>
 
- // #include "DapRpcSocket.h"
- // #include "DapRpcLocalServer.h"
 #include "DapCommandList.h"
 
 #include "CommandKeys.h"
-
-
- // typedef  DapRpcService DapCommand;
 
 class DapAbstractCommand : public QObject
 {
@@ -58,10 +52,6 @@ public slots:
     /// @param arg1...arg10 Parameters.
     Q_INVOKABLE virtual void notifedFromService(const QVariant &args = QVariant());
 
-    /// Send a response to the service.
-    /// @details Performed on the client side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to service.
     virtual QVariant respondToService(const QVariant &args = QVariant());
 
     /// The slot is needed for multithreading so that all 
