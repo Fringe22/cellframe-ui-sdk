@@ -1,6 +1,5 @@
 #include "DapNodeRestart.h"
 #include <dapconfigreader.h>
-#include <QSettings>
 #include <QFile>
 
 DapNodeRestart::DapNodeRestart(const QString &asServicename, QObject *parent, const QString &asCliPath)
