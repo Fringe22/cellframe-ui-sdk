@@ -1386,33 +1386,21 @@ QVariant DapCommandList::votingDump(const QVariant &args)
 QVariant DapCommandList::runCmd(const QVariant &args)
 {
     QStringList params = args.toStringList();
-    QString command = QString(params[0]);
+    auto paramsMap = args.toMap();
+    QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
+    QString nodeMode = getNodeMode(params);
+
     QString result;
-    QString mode = getNodeMode(params);
-    if(mode.isEmpty())
-    {
-        mode = Dap::NodeMode::LOCAL_MODE;
-    }
 
-    bool isJson = mode == Dap::NodeMode::LOCAL_MODE ? false : true;
-
-    if (params[2].toInt() > 0)
+    if (paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
     {
-        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(mode.toStdString())->nodeCommand(command.toStdString(), isJson));
+        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(command.toStdString(), true));
     } //cli
     else
     {
-        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(mode.toStdString())->toolCommand(command.toStdString()));
+        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->toolCommand(command.toStdString()));
     }//tool
 
-    if(params[1] == "isConsole")
-    {
-        if(result.length() > 14000)
-        {
-            int deleteLen = result.length() - 14000;
-            result.remove(0,deleteLen);
-        }
-    }
 
     return result;
 }

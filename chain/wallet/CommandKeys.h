@@ -124,6 +124,10 @@ struct KeysParam
 
     static const QString HASH_QUEUE_KEY;
     static const QString SELF_KEY;
+
+    static const QString COMMAND_KEY;
+    static const QString IS_CONSOLE_KEY;
+    static const QString CONSOLE_MODE_KEY;
 };
 
 struct CategoryCert

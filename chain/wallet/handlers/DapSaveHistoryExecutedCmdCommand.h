@@ -14,19 +14,17 @@
 class DapSaveHistoryExecutedCmdCommand : public DapAbstractCommand
 {
     /// Command history file.
-    QFile * m_File{nullptr};
+    QFile * m_file{nullptr};
 
 private:
 
     const QString cmdHistory = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/cmd_history.ini";
 
 public:
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
-    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    /// @param asCliPath The path to history file.
     DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+public slots:
+
+    QVariant respondToClient(const QVariant &args = QVariant()) override;
 };
 
 #endif // DAPSAVEHISTORYEXECUTEDCMDCOMMAND_H

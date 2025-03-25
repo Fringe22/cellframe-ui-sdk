@@ -117,6 +117,10 @@ const QString KeysParam::TAX                = "tax";
 const QString KeysParam::HASH_QUEUE_KEY     = "queueHash";
 const QString KeysParam::SELF_KEY           = "self";
 
+const QString KeysParam::COMMAND_KEY        = "commandKey";
+const QString KeysParam::IS_CONSOLE_KEY     = "isConsole";
+const QString KeysParam::CONSOLE_MODE_KEY   = "consoleMode";
+
 const QString CategoryCert::PRIVATE         = "private";
 const QString CategoryCert::PUBLIC          = "public";
 const QString CategoryCert::USER_CERT       = "user";

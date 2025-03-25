@@ -5,20 +5,21 @@ DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
     QDir().mkpath(QFileInfo(cmdHistory).path());
-    m_File = new QFile(cmdHistory, this);
+    m_file = new QFile(cmdHistory, this);
 }
 
-// void DapSaveHistoryExecutedCmdCommand::notifedFromClient(const QVariant &args)
-// {
-//     QJsonDocument doc = QJsonDocument::fromJson(args.toString().toUtf8());
-//     QJsonArray arr = doc.array();
+QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
+{
+    QString command = args.toString();
 
-//     if (!m_File->open(QIODevice::Append | QIODevice::ReadWrite))
-//         return;
+    if (!m_file->open(QIODevice::Append | QIODevice::ReadWrite))
+        return QVariant();
 
-//     QDateTime currentDateTime = QDateTime::currentDateTime();
-//     QString formattedDateTime = currentDateTime.toString("dd.MM.yy - hh:mm:ss");
+    QDateTime currentDateTime = QDateTime::currentDateTime();
+    QString formattedDateTime = currentDateTime.toString("dd.MM.yy - hh:mm:ss");
 
-//     m_File->write('[' + formattedDateTime.toUtf8() + "] " + arr.at(0).toString().toUtf8() + '\n');
-//     m_File->close();
-// }
+    m_file->write('[' + formattedDateTime.toUtf8() + "] " + command.toUtf8() + '\n');
+    m_file->close();
+    return QVariant();
+}
+
