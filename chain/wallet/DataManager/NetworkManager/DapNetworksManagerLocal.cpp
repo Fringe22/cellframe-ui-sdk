@@ -60,7 +60,7 @@ void DapNetworksManagerLocal::updateNetworkList(const QStringList& list)
 
 }
 
-void DapNetworksManagerLocal::slotRcvNotifyNetInfo(QJsonDocument doc)
+void DapNetworksManagerLocal::slotRcvNotifyNetInfo(const QJsonDocument &doc)
 {
     QJsonObject netObj = doc.object();
     QString netName = netObj["net"].toString();
@@ -77,7 +77,7 @@ void DapNetworksManagerLocal::slotRcvNotifyNetInfo(QJsonDocument doc)
     emit sigUpdateItemNetLoad();
 }
 
-void DapNetworksManagerLocal::slotRcvNotifyNetsInfo(QJsonDocument doc)
+void DapNetworksManagerLocal::slotRcvNotifyNetsInfo(const QJsonDocument &doc)
 {
     QJsonObject obj = doc.object();
     QStringList keys = obj.keys();

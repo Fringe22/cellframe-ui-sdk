@@ -14,8 +14,8 @@ public:
 private slots:
     void slotNotifyIsConnected(bool isConnected);
     void slotRcvNotifyNetList(const QJsonDocument &doc);
-    void slotRcvNotifyNetInfo(QJsonDocument doc);
-    void slotRcvNotifyNetsInfo(QJsonDocument doc);
+    void slotRcvNotifyNetInfo(const QJsonDocument& doc);
+    void slotRcvNotifyNetsInfo(const QJsonDocument& doc);
 private:
 
     void clearAll();

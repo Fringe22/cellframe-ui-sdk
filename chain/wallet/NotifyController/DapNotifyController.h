@@ -39,11 +39,11 @@ signals:
     void netStates(QVariantMap netState);
 
     void sigNotifyRcvNetList(const QJsonDocument&);
-    void sigNotifyRcvNetsInfo(QJsonDocument);
-    void sigNotifyRcvWalletList(QJsonDocument);
-    void sigNotifyRcvWalletsInfo(QJsonDocument);
-    void sigNotifyRcvNetInfo(QJsonDocument);
-    void sigNotifyRcvWalletInfo(QJsonDocument);
+    void sigNotifyRcvNetInfo(const QJsonDocument&);
+    void sigNotifyRcvNetsInfo(const QJsonDocument&);
+    void sigNotifyRcvWalletList(const QJsonDocument&);
+    void sigNotifyRcvWalletInfo(const QJsonDocument&);
+    void sigNotifyRcvWalletsInfo(const QJsonDocument&);
 
     void sigNotifyTimeOut();
 public:
