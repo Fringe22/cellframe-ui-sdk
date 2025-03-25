@@ -112,7 +112,15 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
                         continue;
                     }
                 }
-                resultItem.insert(key, item.value(key).toString());
+                QJsonValue value = item.value(key);
+                if(value.isString())
+                {
+                    resultItem.insert(key, value.toString());
+                }
+                else
+                {
+                    resultItem.insert(key, QString::number(value.toInt()));
+                }
             }
 
             arrOrders.append(resultItem);
