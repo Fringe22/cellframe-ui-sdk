@@ -11,7 +11,7 @@ public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 private:
-    const QString HASH_NODE_KEY = "voting_tx";
+    const QString HASH_NODE_KEY = "poll_tx";
     const QString RESULTS_NODE_KEY = "results";
     const QString QUESTION_NODE_KEY = "question";
 
