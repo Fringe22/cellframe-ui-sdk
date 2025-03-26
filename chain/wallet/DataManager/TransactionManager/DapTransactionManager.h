@@ -7,7 +7,7 @@
 #include "node_globals/NodeGlobals.h"
 #include "Modules/DapModulesController.h"
 
-#include "handlers/Transactions/DapTransactionController.h";
+#include "handlers/Transactions/DapTransactionController.h"
 
 
 class DapTransactionManager : public DapAbstractDataManager
