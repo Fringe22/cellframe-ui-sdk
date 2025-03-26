@@ -10,12 +10,11 @@ class DapTxDexOrderRemove : public DapAbstractTransactionCommand
 {
     Q_OBJECT
 public:
-    explicit DapTxDexOrderRemove(DapAbstractTransactionCommand *parent = nullptr);
+    explicit DapTxDexOrderRemove(const QString &asServiceName, QObject *parent = nullptr);
 
 private:
 
     QByteArray preparationJson(const QVariant& data, const QVariant& change) override;
-    QByteArray createTx(const QVariant& data, const QString& nodeMode) override;
 
 };
 

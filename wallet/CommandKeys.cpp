@@ -41,9 +41,11 @@ const QString KeysParam::FEE_NET_ADDR     = "fee_net_addr";
 const QString KeysParam::VALUE            = "value";
 const QString KeysParam::AMOUNT_DATOSHI   = "amount_datoshi";
 const QString KeysParam::AMOUNT           = "amount";
+const QString KeysParam::AMOUNT_LIST      = "amountList";
 
 const QString KeysParam::ADDR             = "addr";
 const QString KeysParam::ADDR_TO          = "addr_to";
+const QString KeysParam::ADDRESSES_TO     = "addresses_to";
 const QString KeysParam::ADDR_FROM        = "addr_from";
 
 const QString KeysParam::WALLET_ADDRESS   = "wallet_address";

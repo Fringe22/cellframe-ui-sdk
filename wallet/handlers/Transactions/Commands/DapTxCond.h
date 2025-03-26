@@ -10,12 +10,11 @@ class DapTxCond : public DapAbstractTransactionCommand
 {
     Q_OBJECT
 public:
-    explicit DapTxCond(DapAbstractTransactionCommand *parent = nullptr);
+    explicit DapTxCond(const QString &asServiceName, QObject *parent = nullptr);
 
 private:
 
     QByteArray preparationJson(const QVariant& data, const QVariant& change) override;
-    QByteArray createTx(const QVariant& data, const QString& nodeMode) override;
 
 };
 

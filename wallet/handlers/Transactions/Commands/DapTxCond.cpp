@@ -1,16 +1,9 @@
 #include "DapTxCond.h"
 
-DapTxCond::DapTxCond(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxCond::DapTxCond(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
-}
-
-QByteArray DapTxCond::createTx(const QVariant &data, const QString &nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
 }
 
 QByteArray DapTxCond::preparationJson(const QVariant &data, const QVariant &change)

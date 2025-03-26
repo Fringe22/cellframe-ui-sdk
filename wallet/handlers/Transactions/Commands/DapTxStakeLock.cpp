@@ -1,66 +1,66 @@
 #include "DapTxStakeLock.h"
 
-DapTxStakeLock::DapTxStakeLock(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxStakeLock::DapTxStakeLock(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
 }
 
-QByteArray DapTxStakeLock::createTx(const QVariant &data, const QString &nodeMode)
-{
-    if(!checkStandartData(data))
-    {
-        qWarning()<<"Fail check data TX";
-        return QByteArray();
-    }
+// QByteArray DapTxStakeLock::createTx(const QVariant &data, const QString &nodeMode)
+// {
+//     if(!checkStandartData(data))
+//     {
+//         qWarning()<<"Fail check data TX";
+//         return QByteArray();
+//     }
 
-    WalletData walletData;
+//     WalletData walletData;
 
-    walletData.name     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_NAME].toString();
-    walletData.path     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PATH].toString();
-    walletData.password = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PASSWORD].toString();
-    QString networkName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::NETWORK_NAME].toString();
+//     walletData.name     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_NAME].toString();
+//     walletData.path     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PATH].toString();
+//     walletData.password = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PASSWORD].toString();
+//     QString networkName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::NETWORK_NAME].toString();
 
-    if(walletData.name.isEmpty() && nodeMode == Dap::NodeMode::LOCAL_MODE)
-    {
-        qWarning()<<"Error create TX. Empty wallet name";
-        return QByteArray();
-    }
+//     if(walletData.name.isEmpty() && nodeMode == Dap::NodeMode::LOCAL_MODE)
+//     {
+//         qWarning()<<"Error create TX. Empty wallet name";
+//         return QByteArray();
+//     }
 
-    if(walletData.path.isEmpty() && nodeMode == Dap::NodeMode::REMOTE_MODE)
-    {
-        qWarning()<<"Error create TX. Empty wallet path";
-        return QByteArray();
-    }
+//     if(walletData.path.isEmpty() && nodeMode == Dap::NodeMode::REMOTE_MODE)
+//     {
+//         qWarning()<<"Error create TX. Empty wallet path";
+//         return QByteArray();
+//     }
 
-    QByteArray changeArray = calculateChange(data, nodeMode);
-    if(changeArray.isEmpty())
-    {
-        qWarning()<<"Error create TX. Empty change array";
-        return QByteArray();
-    }
+//     QByteArray changeArray = calculateChange(data, nodeMode);
+//     if(changeArray.isEmpty())
+//     {
+//         qWarning()<<"Error create TX. Empty change array";
+//         return QByteArray();
+//     }
 
-    QByteArray jsonTx = preparationJson(data, changeArray);
+//     QByteArray jsonTx = preparationJson(data, changeArray);
 
-    QByteArray signedJsonTx = signTx(jsonTx, walletData, nodeMode);
-    if(signedJsonTx.isEmpty())
-    {
-        qWarning()<<"Error create TX. Empty signed json";
-        return QByteArray();
-    }
+//     QByteArray signedJsonTx = signTx(jsonTx, walletData, nodeMode);
+//     if(signedJsonTx.isEmpty())
+//     {
+//         qWarning()<<"Error create TX. Empty signed json";
+//         return QByteArray();
+//     }
 
-    QJsonObject txStruct;
-    txStruct.insert(Dap::KeysParam::CHAIN, "main");
-    txStruct.insert(Dap::KeysParam::NET,    networkName);
-    txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
+//     QJsonObject txStruct;
+//     txStruct.insert(Dap::KeysParam::CHAIN, "main");
+//     txStruct.insert(Dap::KeysParam::NET,    networkName);
+//     txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
 
-    QJsonDocument doc(txStruct);
-    //    qDebug()<<doc.toJson();
+//     QJsonDocument doc(txStruct);
+//     //    qDebug()<<doc.toJson();
 
-    QByteArray result = sendTx(doc.toJson(), nodeMode);
+//     QByteArray result = sendTx(doc.toJson(), nodeMode);
 
-    return result;
-}
+//     return result;
+// }
 
 QByteArray DapTxStakeLock::preparationJson(const QVariant &data, const QVariant &change)
 {
