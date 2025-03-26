@@ -1,7 +1,10 @@
+
+#ifdef _WIN32
 #include "CellframeNodeWindowsImpl.h"
 #include <windows.h>
 #include <QDebug>
 #include "registry.h"
+#include "DapFs.h"
 
 namespace cellframe_node {
 
@@ -71,7 +74,7 @@ fs::path get_node_configs_path(){
     std::wstring path;
     GetStringRegKey(hKey, L"Common Documents", path, L"");
     std::string stdpath(path.begin(),path.end());
-    return (std::filesystem::path{stdpath}/"cellframe-node/");
+    return (dap_fs::path{stdpath}/"cellframe-node/");
 }
 
 CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
@@ -102,3 +105,5 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
 
 
 }
+
+#endif

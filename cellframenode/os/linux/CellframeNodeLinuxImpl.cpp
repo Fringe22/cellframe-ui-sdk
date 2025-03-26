@@ -1,7 +1,8 @@
 #include "CellframeNodeLinuxImpl.h"
-
+#include "DapFs.h"
 namespace cellframe_node {
 
+namespace fs = dap_fs;
 
 CellframeNodeLinuxImpl::CellframeNodeLinuxImpl(std::string address)
     : CellframeNodeFsBasedImpl()

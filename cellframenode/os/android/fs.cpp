@@ -1,3 +1,5 @@
+#ifdef Q_OS_ANDROID
+
 #include "fs.h"
 
 namespace dap_android {
@@ -16,3 +18,4 @@ QDir getApplicationFilesStorageDir()
 
 }
 }
+#endif
