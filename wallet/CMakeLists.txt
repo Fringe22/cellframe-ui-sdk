@@ -23,4 +23,5 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     cellframe-ui-cellframenode
     cellframe-ui-types
     cellframe-ui-appservice
+    dap_compose
 )
