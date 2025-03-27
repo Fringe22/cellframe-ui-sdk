@@ -58,3 +58,9 @@ const QPair<int,QString>& DapDataManagerController::getCurrentWallet() const
     Q_ASSERT_X(m_walletsManager, "DapDataManagerController", "WalletManager not found");
     return m_walletsManager->getCurrentWallet();
 }
+
+const QString &DapDataManagerController::getCurrentNetwork() const
+{
+    Q_ASSERT_X(m_walletsManager, "DapDataManagerController", "WalletManager not found");
+    return m_walletsManager->getCurrentNetwork();
+}

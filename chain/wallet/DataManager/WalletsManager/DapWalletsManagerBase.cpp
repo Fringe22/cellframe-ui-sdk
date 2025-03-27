@@ -15,6 +15,17 @@ void DapWalletsManagerBase::setCurrentWallet(const QPair<int,QString>& wallet)
     emit currentWalletChanged();
 }
 
+void DapWalletsManagerBase::setCurrentNetwork(const QString &network)
+{
+    if(m_currentNetwork == network)
+    {
+        return;
+    }
+    m_currentNetwork = network;
+    currentNetworkChangedSlot();
+    emit currentNetworkChanged();
+}
+
 const void DapWalletsManagerBase::removeWallet(const QString &walletName)
 {
     if(m_walletsInfo.contains(walletName))

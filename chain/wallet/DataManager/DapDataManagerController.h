@@ -31,6 +31,7 @@ public:
     bool isFeeEmpty();
 
     const QPair<int,QString>& getCurrentWallet() const;
+    const QString& getCurrentNetwork() const;
 
 signals:
     void networkListChanged();
