@@ -1,7 +1,7 @@
 #ifndef DAPSERVICECLIENTMESSAGE_H
 #define DAPSERVICECLIENTMESSAGE_H
 
-#include <serviceClient/DapServiceClient.h>
+#include "serviceClient/DapServiceClient.h"
 #include <QMessageBox>
 
 class DapServiceClientMessage : public DapServiceClient

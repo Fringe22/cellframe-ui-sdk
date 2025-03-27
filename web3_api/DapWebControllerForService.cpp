@@ -94,9 +94,10 @@ void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand
         WARNING << " An error occurred while initializing the service";
     }
 
-    for(auto& service: m_listCommand)
+    for(auto& service: std::as_const(m_listCommand))
     {
         Q_ASSERT_X(m_servicePool->contains(service),QString("[Web3] Service %1 not found").arg(service).toStdString().c_str(),"");
+
         DapAbstractCommand* command = (*m_servicePool)[service];
         connect(command, &DapAbstractCommand::dataGetedSignal, this, &DapWebControllerForService::respondFromService);
     }
@@ -152,7 +153,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
 
     QString method = query.queryItemValue("method");
 
-    QStringList list = req.split("\n", QString::SkipEmptyParts);
+    QStringList list = req.split("\n", Qt::SkipEmptyParts);
 
     if(query.isEmpty())
     {
@@ -205,7 +206,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
         }
         else
         {
-            QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+            QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
             {
                 int methodInt = MetaEnum.keyToValue(method.toUtf8());
 
@@ -255,10 +256,10 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
 
             if((!s_id.isEmpty() && (s_id.indexOf(id) != -1)) || m_commandListWithoutId.contains(method))
             {
-                paramsRequest.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMade);
+                paramsRequest.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMode);
                 paramsRequest.insert(Dap::KeysParam::WEB3, QString::number(idUser));
 
-                if(nodeMade != DapNodeMode::NodeMode::LOCAL)
+                if(nodeMode != Dap::NodeMode::LOCAL_MODE)
                 {
                     if(paramsRequest.contains(Dap::KeysParam::WALLET_NAME) || method == "GetWallets")
                     {

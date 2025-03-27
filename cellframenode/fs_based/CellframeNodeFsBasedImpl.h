@@ -1,8 +1,6 @@
 #ifndef CELLFRAME_NODE_FS_BASED_IMPL
 #define CELLFRAME_NODE_FS_BASED_IMPL
 
-
-#include <filesystem>
 #include <QObject>
 #include <QIODevice>
 #include <QTcpSocket>
@@ -16,10 +14,11 @@
 #include "node_globals/NodeGlobals.h"
 #include "dap_common.h"
 
+#include "DapFs.h"
 namespace cellframe_node
 {
 
-namespace fs = std::filesystem;
+namespace fs = dap_fs;
 
 class CellframeNodeFsBasedImpl: public ICellframeNode {
     public:
