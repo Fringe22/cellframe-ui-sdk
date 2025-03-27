@@ -45,7 +45,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
 
     if(transactions.count() > 2)
     {
-        for (const auto &tx : qAsConst(transactions))
+        for (const auto &tx : std::as_const(transactions))
         {
             QJsonObject txObj = tx.toObject();
 

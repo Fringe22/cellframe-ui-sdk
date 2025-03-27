@@ -213,7 +213,7 @@ void DapWalletsManager::updateAddressWallets()
             auto& netsInfo = m_walletsInfo[currWallet].walletInfo;
             if((netsInfo.isEmpty() && !netList.isEmpty()) || !DapCommonMethods::isEqualStringList(netsInfo.keys(), netList))
             {
-                for(const auto& net: qAsConst(netList))
+                for(const auto& net: std::as_const(netList))
                 {
                     addNetworkToWallet(netsInfo, net);
                 }
@@ -222,7 +222,7 @@ void DapWalletsManager::updateAddressWallets()
             }
             else if(!netsInfo.isEmpty())
             {
-                for(const auto& item: qAsConst(netsInfo))
+                for(const auto& item: std::as_const(netsInfo))
                 {
                     if(item.address.isEmpty())
                     {

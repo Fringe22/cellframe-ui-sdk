@@ -31,7 +31,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
         if(!arrayQueue.isEmpty())
         {
-            for(const QJsonValue &item: qAsConst(arrayQueue))
+            for(const QJsonValue &item: std::as_const(arrayQueue))
             {
                 QJsonObject itemObject = item.toObject();
                 QString net = itemObject[Dap::KeysParam::NETWORK_NAME].toString();

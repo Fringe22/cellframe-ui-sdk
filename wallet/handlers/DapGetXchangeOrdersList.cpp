@@ -30,7 +30,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     QJsonObject obj;
 
-    for (const QString &net : qAsConst(netList))
+    for (const QString &net : std::as_const(netList))
     {
         QJsonArray arrOrders;
 

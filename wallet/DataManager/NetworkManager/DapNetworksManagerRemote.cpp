@@ -75,7 +75,7 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
         m_netList = netList;
         emit networkListChanged();
 
-        for(const QString& network: qAsConst(netList))
+        for(const QString& network: std::as_const(netList))
         {
             NetworkInfo networkItem;
             networkItem.networkName  = network;

@@ -48,7 +48,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     }
 
     // Get state of each network
-    for(const QString &net : qAsConst(listNetworks))
+    for(const QString &net : std::as_const(listNetworks))
     {
         QJsonObject netOjb;
         auto result = cmdList->getNetworkState(net, errorMsg, nodeMode);

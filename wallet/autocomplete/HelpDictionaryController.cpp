@@ -107,7 +107,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
 
         if(variants.isEmpty() && !resultNode->variantList.isEmpty())
         {
-            for(const auto& item: qAsConst(resultNode->variantList))
+            for(const auto& item: std::as_const(resultNode->variantList))
             {
                 variants.append(&item);
             }
@@ -201,7 +201,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
             if(resultNode->data.isEmpty() && !resultNode->children.isEmpty())
             {
                 QList<QString> tmpListKeys = resultNode->children.keys();
-                for(const QString& key: qAsConst(tmpListKeys))
+                for(const QString& key: std::as_const(tmpListKeys))
                 {
                     if(key.contains(list[i]))
                     {
@@ -212,7 +212,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
             else if (isParametrLast && !resultNode->data.isEmpty() && !resultNode->children.isEmpty())
             {
                 QList<QString> tmpListKeys = resultNode->children.keys();
-                for(const QString& key: qAsConst(tmpListKeys))
+                for(const QString& key: std::as_const(tmpListKeys))
                 {
                     if(key.contains(list[i]))
                     {
@@ -268,7 +268,7 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                 }
             }
 
-            for(const auto& item: qAsConst(list))
+            for(const auto& item: std::as_const(list))
             {
                 if(resultList.contains(item))
                 {
@@ -430,14 +430,14 @@ QStringList HelpDictionaryController::getListParamrtrs(const QString& wallet, co
         {
             if(wallet.isEmpty() && net.isEmpty())
             {
-                for(const QStringList& tickers: qAsConst(m_tokensTicker))
+                for(const QStringList& tickers: std::as_const(m_tokensTicker))
                 {
                     addToResult(tickers);
                 }
             }
             else if(!wallet.isEmpty() && net.isEmpty())
             {
-                for(const QString& item: qAsConst(m_networks))
+                for(const QString& item: std::as_const(m_networks))
                 {
                     QPair<QString,QString> key({wallet, item});
                     if(m_tokensTicker.contains(key))
@@ -448,7 +448,7 @@ QStringList HelpDictionaryController::getListParamrtrs(const QString& wallet, co
             }
             else if(wallet.isEmpty() && !net.isEmpty())
             {
-                for(const QString& item: qAsConst(m_wallets))
+                for(const QString& item: std::as_const(m_wallets))
                 {
                     QPair<QString,QString> key({item, net});
                     if(m_tokensTicker.contains(key))
@@ -471,7 +471,7 @@ QStringList HelpDictionaryController::getListParamrtrs(const QString& wallet, co
         {
             if(net.isEmpty())
             {
-                for(const QStringList& item: qAsConst(m_mempoolTokensTicker))
+                for(const QStringList& item: std::as_const(m_mempoolTokensTicker))
                 {
                     if(!item.isEmpty())
                     {
@@ -495,7 +495,7 @@ QStringList HelpDictionaryController::getListParamrtrs(const QString& wallet, co
         {
             if(net.isEmpty())
             {
-                for(const QStringList& item: qAsConst(m_chains))
+                for(const QStringList& item: std::as_const(m_chains))
                 {
                     if(!item.isEmpty())
                     {

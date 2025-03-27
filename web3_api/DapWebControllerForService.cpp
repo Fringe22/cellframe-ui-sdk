@@ -71,7 +71,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
     {
         return;
     }
-    QtConcurrent::run([this, commandName, args]{
+    (void)QtConcurrent::run([this, commandName, args]{
 
         for(auto& service: *m_servicePool)
         {

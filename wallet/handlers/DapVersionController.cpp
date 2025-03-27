@@ -120,7 +120,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 
 void DapVersionController::checkUpdateAsync(Callback callback)
 {
-    QtConcurrent::run([this, callback]() {
+    (void)QtConcurrent::run([this, callback]() {
         QString result = checkUpdate();
         if (callback) {
             callback(result);
