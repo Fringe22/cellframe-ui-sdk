@@ -113,7 +113,7 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
                 }
                 voteObject.insert(OPTIONS_KEY, voteArray);
                 if(!firstValue.contains(HASH_NODE_KEY) || !firstValue.contains(QUESTION_NODE_KEY)
-                    || !firstValue.contains(TIKER_NODE_KEY) || !firstValue.contains(TOTAL_SUM_DATOSHI_NODE_KEY)
+                    || !firstValue.contains(TOKEN_NODE_KEY) || !firstValue.contains(TOTAL_SUM_DATOSHI_NODE_KEY)
                     || !firstValue.contains(TOTAL_SUM_NODE_KEY) || !firstValue.contains(VOTES_COUNT_NODE_KEY))
                 {
                     qWarning() << "[DapVoitingDumpCommand] Data acquisition error. item: " << firstValue;
@@ -123,7 +123,7 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
                 {
                     voteObject.insert(HASH_KEY, firstValue.value(HASH_NODE_KEY).toString());
                     voteObject.insert(QUESTION_KEY, firstValue.value(QUESTION_NODE_KEY).toString());
-                    voteObject.insert(TOKEN_KEY, firstValue.value(TIKER_NODE_KEY).toString());
+                    voteObject.insert(TOKEN_KEY, firstValue.value(TOKEN_NODE_KEY).toString());
                     voteObject.insert(TOTAL_DATOSHI_KEY, firstValue.value(TOTAL_SUM_DATOSHI_NODE_KEY).toString());
                     voteObject.insert(TOTAL_COINS_KEY, firstValue.value(TOTAL_SUM_NODE_KEY).toString());
                     voteObject.insert(TOTAL_NAMBER_KEY, firstValue.value(VOTES_COUNT_NODE_KEY).toInt());
