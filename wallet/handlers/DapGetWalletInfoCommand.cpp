@@ -62,7 +62,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletsArray = DapWalletInterface::getWalletList(pathList);
         QString path;
         QString status;
-        for(const auto& itemValue: qAsConst(walletsArray))
+        for(const auto& itemValue: std::as_const(walletsArray))
         {
             QJsonObject item = itemValue.toObject();
             if(item.value(Dap::JsonKeys::NAME).toString() == walletName)

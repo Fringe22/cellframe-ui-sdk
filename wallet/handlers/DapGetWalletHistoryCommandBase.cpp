@@ -45,7 +45,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
 
     if(transactions.count() > 2)
     {
-        for (const auto &tx : qAsConst(transactions))
+        for (const auto &tx : std::as_const(transactions))
         {
             QJsonObject txObj = tx.toObject();
 
@@ -572,7 +572,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         if(!typesInfo[MemoolTypes::SECTION_FROM_EMMISSION].isEmpty())
         {
             auto& item = typesInfo[MemoolTypes::SECTION_FROM_EMMISSION][0];
-            if(item.token[0] == "m")
+            if(item.token[0] == 'm')
             {
                 txHeader.insert(M_VALUE_KEY, item.coins);
                 txHeader.insert(M_TOKEN, item.token);

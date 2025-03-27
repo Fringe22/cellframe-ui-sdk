@@ -48,7 +48,7 @@ void DapNetworksManagerLocal::updateNetworkList(const QStringList& list)
 
         if(!diffForDelete.isEmpty())
         {
-            for(const QString &net : qAsConst(diffForDelete))
+            for(const QString &net : std::as_const(diffForDelete))
             {
                 m_netsLoadProgress.remove(net);
             }
@@ -84,7 +84,7 @@ void DapNetworksManagerLocal::slotRcvNotifyNetsInfo(const QJsonDocument &doc)
 
     QList<NetworkLoadProgress> netsLoadList;
 
-    for(const QString &key : qAsConst(keys))
+    for(const QString &key : std::as_const(keys))
     {
         QJsonObject netObject = obj[key].toObject();
 

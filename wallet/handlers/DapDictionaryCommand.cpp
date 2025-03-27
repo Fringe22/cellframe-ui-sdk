@@ -198,13 +198,13 @@ void DapDictionaryCommand::updateTokens()
     QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
     QStringList netList = cmdList->getListNetworks(nodeMode);
 
-    for(const QString& wallet: qAsConst(walletList))
+    for(const QString& wallet: std::as_const(walletList))
     {
-        for(const QString& net: qAsConst(netList))
+        for(const QString& net: std::as_const(netList))
         {
             auto resultRequest = cmdList->getWalletInfo(net,wallet, "");
             QStringList listTicker;
-            for(const auto& token: qAsConst(resultRequest.tokenList))
+            for(const auto& token: std::as_const(resultRequest.tokenList))
             {
                 listTicker.append(token.token);
             }

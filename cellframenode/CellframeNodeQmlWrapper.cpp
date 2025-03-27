@@ -89,7 +89,7 @@ void CellframeNodeQmlWrapper::stopNode()
 
 void CellframeNodeQmlWrapper::configCommand(std::string cmd)
 {
-    QtConcurrent::run([this, cmd]{
+    (void) QtConcurrent::run([this, cmd]{
         cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->configCommand(cmd);
     });
 }

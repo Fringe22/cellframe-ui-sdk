@@ -82,7 +82,7 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
 
     m_requestTimer->start(TIMEOUT_CHECK_URL);
 
-    QtConcurrent::run([this, url]
+    (void)QtConcurrent::run([this, url]
     {
         httplib::Client cli(PUB_URL.toStdString());
         cli.enable_server_certificate_verification(false); //Disable ssl verify

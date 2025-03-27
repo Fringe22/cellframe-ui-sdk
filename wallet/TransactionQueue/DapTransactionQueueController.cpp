@@ -164,7 +164,7 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
     }
     m_queue.clear();
     QJsonArray mainArray = document.array();
-    for(const QJsonValue& itemValue: qAsConst(mainArray))
+    for(const QJsonValue& itemValue: std::as_const(mainArray))
     {
         QJsonObject itemObject = itemValue.toObject();
         if(!itemObject.contains("key") || !itemObject.contains("value"))
@@ -175,7 +175,7 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
 
         QMap<QString, QVector<DataTransaction>> tmpQueue;
         QJsonArray conteinerWallets = itemObject["value"].toArray();
-        for(const QJsonValue& walletsValue: qAsConst(conteinerWallets))
+        for(const QJsonValue& walletsValue: std::as_const(conteinerWallets))
         {
             QJsonObject walletObject = walletsValue.toObject();
             if(!walletObject.contains("key") || !walletObject.contains("value"))

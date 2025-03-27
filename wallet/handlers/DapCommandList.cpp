@@ -33,7 +33,7 @@ QStringList DapCommandList::getListNetworks(const QString &nodeMode)
         auto networksObject = respond.result.toArray()[0].toObject();
         auto networksArray = networksObject["networks"].toArray();
         QStringList listNetworks;
-        for(const auto& item: qAsConst(networksArray))
+        for(const auto& item: std::as_const(networksArray))
         {
             listNetworks.append(item.toString());
         }
@@ -330,7 +330,7 @@ QMap<QString,QString> DapCommandList::getListWallets()
     }
 
     auto wallets = respond.result[0].toArray();
-    for(const auto& item: qAsConst(wallets))
+    for(const auto& item: std::as_const(wallets))
     {
         auto walletObject = item.toObject();
 

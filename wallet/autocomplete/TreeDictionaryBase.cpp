@@ -4,7 +4,7 @@
 
 TreeNode::~TreeNode()
 {
-    for(TreeNode* item: qAsConst(children))
+    for(TreeNode* item: std::as_const(children))
     {
         delete item;
     }
