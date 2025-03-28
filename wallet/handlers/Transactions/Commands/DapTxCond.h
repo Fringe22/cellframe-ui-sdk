@@ -14,7 +14,7 @@ public:
 
 private:
 
-    QByteArray preparationJson(const QVariant& data, const QVariant& change) override;
+    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
 
 };
 

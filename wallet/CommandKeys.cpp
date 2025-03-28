@@ -59,6 +59,8 @@ const QString KeysParam::NET              = "net";
 const QString KeysParam::CHAIN            = "chain";
 const QString KeysParam::NETWORK_LIST     = "network_list";
 
+const QString KeysParam::URL              = "url";
+
 const QString KeysParam::RESULT_ARRAY     = "result_array";
 
 const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
@@ -149,6 +151,9 @@ const QString JsonKeys::STATUS              = "status";
 
 const QString JsonKeys::RESULT_KEY          = "result";
 const QString JsonKeys::ERROR_KEY           = "error";
+
+const QString JsonKeys::TX_HASH             = "tx_hash";
+const QString JsonKeys::SUCCESS             = "success";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";

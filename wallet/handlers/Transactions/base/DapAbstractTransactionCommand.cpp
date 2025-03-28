@@ -13,39 +13,75 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
     QString message = checkParams(paramsMap);
 
-    if(!message.isEmpty() && message != "OK")
+    auto getErrorResult = [this, &args](const QString& errorMessage, const QJsonObject& result = QJsonObject()) -> QVariant
     {
-        QJsonObject errorObject;
-        errorObject.insert(Dap::JsonKeys::ERROR_KEY, {{"message", message}});
-        addWeb3Result(errorObject, args);
+        QJsonObject resultObject;
+        addWeb3Result(resultObject, args);
+        resultObject.insert(ERROR_KEY, {{"message", errorMessage}});
+        qWarning() << "The transaction has not been sent!";
+        qWarning() << "Params: " << args.toMap();
+        if(!result.isEmpty())
+        {
+            qWarning() << "Result: " << result;
+        }
 
         QJsonDocument resultDoc;
-        resultDoc.setObject(errorObject);
+        resultDoc.setObject(resultObject);
         return resultDoc.toJson();
+    };
+
+
+    if(!message.isEmpty() && message != "OK")
+    {
+        return getErrorResult(message);
     }
 
     QJsonObject txObject = QJsonDocument::fromJson(createTx(paramsMap)).object();
 
-    return QVariant();
+
+    if(txObject.isEmpty())
+    {
+        return getErrorResult("No response has been received from the node", txObject);
+    }
+    if(!txObject.contains("result"))
+    {
+        return getErrorResult("There is no result block in the response.", txObject);
+    }
+    auto resultBlock = txObject.value("result");
+    if(!resultBlock.isArray() || !resultBlock.toArray().first().isObject())
+    {
+        return getErrorResult("There have been changes in the output of the node.", txObject);
+    }
+    QJsonObject resultTxObject = resultBlock.toArray().first().toObject();
+
+    QJsonObject infoObject;
+    if(resultTxObject.contains("hash"))
+    {
+        infoObject.insert(Dap::JsonKeys::TX_HASH, resultTxObject.value("hash"));
+        infoObject.insert(Dap::JsonKeys::SUCCESS, true);
+    }
+    else
+    {
+        infoObject.insert(Dap::JsonKeys::SUCCESS, false);
+    }
+
+    QJsonObject resultObject;
+    addWeb3Result(resultObject, args);
+    resultObject.insert(RESULT_KEY, infoObject);
+
+    QJsonDocument resultDoc;
+    resultDoc.setObject(resultObject);
+    return resultDoc.toJson();
 }
 
 QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 {
-    // if(!checkStandartData(data))
-    // {
-    //     qWarning()<<"Fail check data TX";
-    //     return QByteArray();
-    // }
-
     QVariantMap paramsMap = data.toMap();
     QString nodeMode = DapCommandList::getNodeMode(data);
 
-    WalletData walletData;
+    QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
 
-
-    walletData.name     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    walletData.path     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
-    walletData.password = paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString();
     QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
     // if(walletData.name.isEmpty() && nodeMode == Dap::NodeMode::LOCAL_MODE)
@@ -60,21 +96,24 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     //     return QByteArray();
     // }
 
-    QByteArray changeArray = calculateChange(data, nodeMode);
-    if(changeArray.isEmpty())
-    {
-        qWarning()<<"Error create TX. Empty change array";
-        return QByteArray();
-    }
+    // QByteArray changeArray = calculateChange(data, nodeMode);
+    // if(changeArray.isEmpty())
+    // {
+    //     qWarning()<<"Error create TX. Empty change array";
+    //     return QByteArray();
+    // }
 
-    QByteArray jsonTx = preparationJson(data, changeArray);
+    QString errorMessage;
+    QByteArray jsonTx = preparationJson(data, errorMessage);
 
-    QByteArray signedJsonTx = signTx(jsonTx, walletData, nodeMode);
-    if(signedJsonTx.isEmpty())
+    if(jsonTx.isEmpty())
     {
-        qWarning()<<"Error create TX. Empty signed json";
-        return QByteArray();
+        QJsonObject txStruct;
+        txStruct.insert(Dap::JsonKeys::ERROR_KEY, errorMessage);
+        QJsonDocument doc(txStruct);
+        return doc.toJson();
     }
+    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath);
 
     QJsonObject txStruct;
     txStruct.insert(Dap::KeysParam::CHAIN, "main");
@@ -82,11 +121,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
 
     QJsonDocument doc(txStruct);
-    //    qDebug()<<doc.toJson();
-
-    QByteArray result = sendTx(doc.toJson(), nodeMode);
-
-    return result;
+    return sendTx(doc.toJson(), nodeMode);
 }
 
 int DapAbstractTransactionCommand::getTypeTx()
@@ -99,7 +134,7 @@ void DapAbstractTransactionCommand::setTypeTx(int type)
     p_typeTx = type;
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const WalletData &walletData, const QString &nodeMode)
+QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath)
 {
     // if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     // {
@@ -123,7 +158,7 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
     dap_chain_datum_tx_t *s_tx = NULL;
     dap_enc_key_t *s_key = NULL;
 
-    s_key = DapWalletInterface::getWalletKey(walletData.path, walletData.password);
+    s_key = DapWalletInterface::getWalletKey(walletName, walletPath);
     if(!s_key)
     {
         return QByteArray();

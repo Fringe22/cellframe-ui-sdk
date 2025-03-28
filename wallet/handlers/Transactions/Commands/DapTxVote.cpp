@@ -6,7 +6,7 @@ DapTxVote::DapTxVote(const QString &asServiceName, QObject *parent)
 
 }
 
-QByteArray DapTxVote::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxVote::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

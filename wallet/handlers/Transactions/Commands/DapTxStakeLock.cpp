@@ -62,7 +62,7 @@ DapTxStakeLock::DapTxStakeLock(const QString &asServiceName, QObject *parent)
 //     return result;
 // }
 
-QByteArray DapTxStakeLock::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
 
@@ -90,7 +90,7 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant &data, const QVariant 
     //TODO: add IN_EMS and OUT_COND for DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK type
 
     //change
-    QJsonArray arrChange = QJsonDocument::fromJson(change.toByteArray()).array();
+    // QJsonArray arrChange = QJsonDocument::fromJson(change.toByteArray()).array();
 
     QJsonObject txJson;
 
@@ -120,10 +120,10 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant &data, const QVariant 
         itemsArray.append(feeNetItem);
     }
 
-    for(auto item: arrChange)
-    {
-        itemsArray.append(item);
-    }
+    // for(auto item: arrChange)
+    // {
+    //     itemsArray.append(item);
+    // }
 
     txJson.insert("items",itemsArray);
     QJsonDocument doc(txJson);

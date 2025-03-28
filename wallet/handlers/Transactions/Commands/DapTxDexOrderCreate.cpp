@@ -6,7 +6,7 @@ DapTxDexOrderCreate::DapTxDexOrderCreate(const QString &asServiceName, QObject *
 
 }
 
-QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data, const QVariant& change)
+QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

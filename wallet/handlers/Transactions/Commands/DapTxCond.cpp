@@ -6,7 +6,7 @@ DapTxCond::DapTxCond(const QString &asServiceName, QObject *parent)
 
 }
 
-QByteArray DapTxCond::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

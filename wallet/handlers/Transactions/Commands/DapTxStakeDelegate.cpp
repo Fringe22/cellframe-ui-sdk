@@ -6,7 +6,7 @@ DapTxStakeInvalidate::DapTxStakeInvalidate(const QString &asServiceName, QObject
 
 }
 
-QByteArray DapTxStakeInvalidate::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxStakeInvalidate::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

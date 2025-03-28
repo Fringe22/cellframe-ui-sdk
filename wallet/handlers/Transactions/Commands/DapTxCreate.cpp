@@ -11,13 +11,12 @@ DapTxCreate::DapTxCreate(const QString &asServiceName, QObject *parent)
     : DapAbstractTransactionCommand(asServiceName, parent)
 {}
 
-QByteArray DapTxCreate::preparationJson(const QVariant& data, const QVariant& change)
+QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
-    // QString addrFrom        = paramsMap.value(Dap::KeysParam::ADDR_FROM).toString();
 
     QString addrTo          = paramsMap.value(Dap::KeysParam::ADDR_TO).toString();
     QStringList addressesTo = paramsMap.value(Dap::KeysParam::ADDRESSES_TO).toStringList();
@@ -26,15 +25,40 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data, const QVariant& ch
     QStringList amountList  = paramsMap.value(Dap::KeysParam::AMOUNT_LIST).toStringList();
 
     QString ticker          = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
-    QString nativeToken     = paramsMap.value(Dap::KeysParam::TOKEN_NATIVE).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString feeNet          = paramsMap.value(Dap::KeysParam::FEE_NET).toString();
-    QString feeNetAddr      = paramsMap.value(Dap::KeysParam::FEE_NET_ADDR).toString();
 
-    const char *networkChar = network.toUtf8().constData();
-    const char *walletNameChar = walletName.toUtf8().constData();
-    const char *walletPathChar = walletPath.toUtf8().constData();
-    const char *tickerChar = ticker.toUtf8().constData();
+    QString url             = paramsMap.value(Dap::KeysParam::URL).toString();
+
+    std::string networkString = network.toUtf8().constData();
+    const char *networkChar = networkString.c_str();
+
+    std::string wNameString = walletName.toUtf8().constData();
+    const char *wNameChar = wNameString.c_str();
+
+    std::string wPathString = walletPath.toUtf8().constData();
+    const char *wPathChar = wPathString.c_str();
+
+    std::string tickerString = ticker.toUtf8().constData();
+    const char *tickerChar = tickerString.c_str();
+
+    QStringList urlList = url.split(':');
+
+    int size = urlList.size();
+
+    std::string urlString = (size == 1 || size == 2) ? urlList.first().toUtf8().constData() : "";
+    const char* urlChar = (size == 1 || size == 2) ? urlString.c_str() : NULL;
+
+    uint16_t port = 8081;
+    if(size == 2)
+    {
+        port = urlList[1].toInt();
+    }
+    else if(size < 1 || size > 2)
+    {
+        errorMessage = "An unspecified url format";
+        WARNING << errorMessage;
+        return QByteArray();
+    }
 
     auto getStringList = [](QStringList& list, const QString& str)
     {
@@ -47,7 +71,8 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data, const QVariant& ch
     getStringList(amountList, amount);
     if(addressesTo.size() != amountList.size())
     {
-        WARNING << "Discrepancy between the number of addresses and the amounts to be sent.";
+        errorMessage = "Discrepancy between the number of addresses and the amounts to be sent.";
+        WARNING << errorMessage;
         return QByteArray();
     }
 
@@ -58,7 +83,8 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data, const QVariant& ch
 
     if (IS_ZERO_256(valueFee))
     {
-        WARNING << "tx_create requires parameter '-fee' to be valid uint256";
+        errorMessage = "tx_create requires parameter '-fee' to be valid uint256";
+        WARNING << errorMessage;
         return QByteArray();
     }
 
@@ -75,10 +101,11 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data, const QVariant& ch
             }
             DAP_DELETE(addrList);
             DAP_DELETE(valueList);
-            WARNING << "destination address is invalid.";
+            errorMessage = "destination address is invalid.";
+            WARNING << errorMessage;
             return QByteArray();
         }
-        valueList[i] = dap_chain_balance_scan(amountList[i].toUtf8().constData());//dap_chain_balance_scan(l_value_array[i]);
+        valueList[i] = dap_chain_balance_scan(amountList[i].toUtf8().constData());
         if(IS_ZERO_256(valueList[i]))
         {
             for (size_t j = 0; j < i; ++j)
@@ -87,18 +114,19 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data, const QVariant& ch
             }
             DAP_DELETE(addrList);
             DAP_DELETE(valueList);
-            WARNING << "tx_create requires parameter '-value' to be valid uint256 value.";
+            errorMessage = "tx_create requires parameter '-value' to be valid uint256 value.";
+            WARNING << errorMessage;
             return QByteArray();
         }
     }
 
-    dap_chain_wallet_t * l_wallet = dap_chain_wallet_open(walletNameChar, walletPathChar, NULL);
+    dap_chain_wallet_t * l_wallet = dap_chain_wallet_open(wNameChar, wPathChar, NULL);
     if(!l_wallet)
     {
-        WARNING << QString("Can't open wallet %1").arg(walletName);
+        errorMessage = QString("Can't open wallet %1").arg(walletName);
+        WARNING << errorMessage;
         return QByteArray();
     }
-    // const char *addrFromChar = addrFrom.toUtf8().constData();
 
     dap_chain_addr_t *addrFrom = dap_chain_wallet_get_addr(l_wallet, NET_LIST.value(network));
     for (size_t i = 0; i < addrCount; ++i)
@@ -111,83 +139,21 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data, const QVariant& ch
             }
             DAP_DELETE(addrList);
             DAP_DELETE(valueList);
-            DEBUG << "The transaction cannot be directed to the same address as the source.";
+            errorMessage = "The transaction cannot be directed to the same address as the source.";
+            DEBUG << errorMessage;
             return QByteArray();
         }
     }
 
-    dap_chain_datum_tx_t* l_tx = dap_chain_datum_tx_create_compose(networkChar, addrFrom, addrList, tickerChar, valueList, valueFee, addrCount);
+    dap_chain_datum_tx_t* l_tx = dap_chain_datum_tx_create_compose(networkChar, addrFrom, addrList, tickerChar, valueList, valueFee, addrCount, urlChar, port);
 
     json_object * l_json_obj_ret = json_object_new_object();
     dap_chain_net_tx_to_json(l_tx, l_json_obj_ret);
+    QByteArray result(json_object_to_json_string(l_json_obj_ret));
 
-    // auto getCharArray = [](const QStringList& list) -> char**
-    // {
-    //     int size = list.size();
+    // auto str = QString::fromUtf8(json_object_to_json_string(l_json_obj_ret)) ;
+    // qDebug() << str;
 
-    //     char** charArray = new char*[size + 1];
+    return result;
 
-    //     for (int i = 0; i < size; ++i) {
-    //         QByteArray byteArray = list[i].toUtf8();
-    //         charArray[i] = new char[byteArray.size() + 1];
-    //         std::strcpy(charArray[i], byteArray.constData());
-    //     }
-
-    //     charArray[size] = nullptr;
-
-    //     return charArray;
-    // };
-
-    // QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
-
-
-
-    // bool isNative = ticker == nativeToken;
-
-    // qInfo()<<"TX create data"
-    //         << ". Addr from: " << addr_from
-    //         << ". Addr to: "   << addr_to
-    //         << ". Amount: "    << amount
-    //         << ". Token: "     << ticker
-    //         << ". Type TX: "   << getTypeTx();
-
-    //change
-    // QJsonArray arrChange = QJsonDocument::fromJson(change.toByteArray()).array();
-
-    QJsonObject txJson;
-
-    QJsonArray itemsArray;
-
-    // QJsonObject outItem;
-    // outItem.insert(Dap::KeysParam::ADDR,          addr_to);
-    // outItem.insert(Dap::KeysParam::TYPE_TX,       isNative ? "out" : "out_ext");
-    // outItem.insert(Dap::KeysParam::VALUE,         amount);
-    // outItem.insert(Dap::KeysParam::TOKEN_TICKER,  ticker);
-    // itemsArray.append(outItem);
-
-    // QJsonObject feeItem;
-    // feeItem.insert(Dap::KeysParam::SUBTYPE,        "fee");
-    // feeItem.insert(Dap::KeysParam::TYPE_TX,        "out_cond");
-    // feeItem.insert(Dap::KeysParam::VALUE,          fee);
-    // feeItem.insert(Dap::KeysParam::TOKEN_TICKER,   nativeToken);
-    // itemsArray.append(feeItem);
-
-    // if(!feeNet.isEmpty() && feeNet != "0" && feeNet != "0.0")
-    // {
-    //     QJsonObject feeNetItem;
-    //     feeNetItem.insert(Dap::KeysParam::TYPE_TX,        isNative ? "out" : "out_ext");
-    //     feeNetItem.insert(Dap::KeysParam::ADDR,           feeNetAddr);
-    //     feeNetItem.insert(Dap::KeysParam::VALUE,          feeNet);
-    //     feeNetItem.insert(Dap::KeysParam::TOKEN_TICKER,   nativeToken);
-    //     itemsArray.append(feeNetItem);
-    // }
-
-    // for(auto item: arrChange)
-    // {
-    //     itemsArray.append(item);
-    // }
-
-    txJson.insert("items",itemsArray);
-    QJsonDocument doc(txJson);
-    return doc.toJson();
 }

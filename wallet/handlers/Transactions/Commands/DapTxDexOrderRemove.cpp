@@ -6,7 +6,7 @@ DapTxDexOrderRemove::DapTxDexOrderRemove(const QString &asServiceName, QObject *
 
 }
 
-QByteArray DapTxDexOrderRemove::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxDexOrderRemove::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

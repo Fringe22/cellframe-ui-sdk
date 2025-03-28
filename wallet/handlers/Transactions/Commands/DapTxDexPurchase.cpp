@@ -6,7 +6,7 @@ DapTxDexPurchase::DapTxDexPurchase(const QString &asServiceName, QObject *parent
 
 }
 
-QByteArray DapTxDexPurchase::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxDexPurchase::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

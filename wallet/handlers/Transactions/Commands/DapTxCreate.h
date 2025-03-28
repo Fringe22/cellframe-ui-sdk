@@ -14,7 +14,7 @@ public:
 
 private:
 
-    QByteArray preparationJson(const QVariant &data, const QVariant &change) override;
+    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
     QMap<QString, dap_chain_net_id_t> NET_LIST = {
                                                   {"riemann", {.uint64 = 0x000000000000dddd}},
                                                   {"raiden",  {.uint64 = 0x000000000000bbbb}},

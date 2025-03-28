@@ -16,12 +16,6 @@ class DapAbstractTransactionCommand : public DapAbstractCommand
     Q_OBJECT
 public:
 
-    struct WalletData{
-        QString name{""};
-        QString path{""};
-        QString password{""};
-    };
-
     explicit DapAbstractTransactionCommand(const QString &asServiceName, QObject *parent = nullptr);
     ~DapAbstractTransactionCommand();
 
@@ -30,10 +24,10 @@ public:
     int getTypeTx();
     void setTypeTx(int type);
 
-    virtual QByteArray preparationJson(const QVariant& data, const QVariant& change) = 0;
+    virtual QByteArray preparationJson(const QVariant& data,  QString& errorMessage) = 0;
     virtual QByteArray createTx(const QVariant& data);
 
-    QByteArray signTx(const QByteArray& txJson, const WalletData& walletData, const QString& nodeMode);
+    QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath);
     QByteArray calculateChange(const QVariant& data, const QString& nodeMode); //outputs proc
     QByteArray sendTx(const QByteArray& json, const QString& nodeMode);
 

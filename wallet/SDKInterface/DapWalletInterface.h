@@ -29,7 +29,7 @@ public:
     static bool addPasswordWallet(const QString &walletPath, const QString& walletName, const QString& password = ""); //TODO
     static bool removePasswordWallet(const QString &walletPath, const QString& walletName, const QString& password = ""); //TODO
 
-    static dap_enc_key_t* getWalletKey(const QString &walletPath , const QString &walletPassword = "");
+    static dap_enc_key_t* getWalletKey(const QString &walletName, const QString &walletPath);
 
 protected:
     static QString getFullWalletPath(const QString& path, const QString& walletName);

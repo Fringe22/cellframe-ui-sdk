@@ -35,6 +35,8 @@ struct KeysParam
     static const QString CHAIN;
     static const QString NETWORK_LIST;
 
+    static const QString URL;
+
     //Wallet
     static const QString WALLET_NAME;
     static const QString WALLET_ADDRESS;
@@ -166,6 +168,9 @@ struct JsonKeys
 
     static const QString RESULT_KEY;
     static const QString ERROR_KEY;
+
+    static const QString TX_HASH;
+    static const QString SUCCESS;
 };
 
 struct WalletStatus

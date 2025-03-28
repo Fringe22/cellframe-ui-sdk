@@ -348,22 +348,25 @@ bool DapWalletInterface::removePasswordWallet(const QString& walletPath, const Q
     return resultStatus;
 }
 
-dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletPath, const QString &walletPassword)
+dap_enc_key_t *DapWalletInterface::getWalletKey(const QString& walletName, const QString& walletPath)
 {
-    std::string stdWalletPath = walletPath.toStdString();
-    const char *s_wallet_path = stdWalletPath.c_str();
-    std::string stdWalletPass = walletPassword.toStdString();
-    const char *s_wallet_password = stdWalletPass.c_str();
+    std::string wNameString = walletName.toUtf8().constData();
+    const char *wNameChar = wNameString.c_str();
+
+    std::string wPathString = walletPath.toUtf8().constData();
+    const char *wPathChar = wPathString.c_str();
+
     dap_enc_key_t *s_key = NULL;
 
-    dap_chain_wallet_t *s_wallet = dap_chain_wallet_open_file(s_wallet_path, s_wallet_password, NULL);
-    if(!s_wallet) {
-        qWarning()<<"Can't open wallet " << s_wallet_path;
+    dap_chain_wallet_t * l_wallet = dap_chain_wallet_open(wNameChar, wPathChar, NULL);
+    if(!l_wallet)
+    {
+        qWarning()<<"Can't open wallet " << walletName << "\tpath: " << walletPath;
         return s_key;
     }
 
-    s_key = dap_chain_wallet_get_key(s_wallet, 0);
-    dap_chain_wallet_close(s_wallet);
+    s_key = dap_chain_wallet_get_key(l_wallet, 0);
+    dap_chain_wallet_close(l_wallet);
 
     return s_key;
 }

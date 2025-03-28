@@ -6,7 +6,7 @@ DapTxStakeTake::DapTxStakeTake(const QString &asServiceName, QObject *parent)
 
 }
 
-QByteArray DapTxStakeTake::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxStakeTake::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;
