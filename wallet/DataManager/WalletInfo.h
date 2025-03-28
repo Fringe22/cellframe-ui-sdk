@@ -9,6 +9,7 @@ namespace CommonWallet
 {
     struct WalletTokensInfo
     {
+        bool isLoad = false;
         QString tokenName = QString();
         QString value = QString();
         QString datoshi = QString();
@@ -22,6 +23,7 @@ namespace CommonWallet
     {
         QString network = QString();
         QString address = QString();
+        bool isLoad = false;
         // tokenName  info
         QList<WalletTokensInfo> networkInfo;
     };

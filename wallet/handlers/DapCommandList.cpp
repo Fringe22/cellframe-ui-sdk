@@ -619,9 +619,20 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &
         command = QString("wallet info -addr %1 -net %2").arg(walletAddr).arg(net);
     }
 
-    auto resultJson = getJsonResult(requestToNode(command, Dap::RequestType::JSON, nodeMode), "wallet info");
+    auto respondInfo = requestToNode(command, Dap::RequestType::JSON, nodeMode);
+    if(respondInfo.isNull())
+    {
+        return QVariant();
+    }
+    auto resultJson = getJsonResult(respondInfo, "wallet info");
 
-    auto result = resultJson.result[0].toArray()[0].toObject();
+    if(resultJson.result.isNull() || !resultJson.result.isArray()
+        || !resultJson.result.toArray().first().isArray() || !resultJson.result.toArray().first().toArray().first().isObject())
+    {
+        qWarning() << "[DapCommandList] [getWalletInfoCommand] the node output has been changed.";
+        return QVariant();
+    }
+    auto result = resultJson.result.toArray().first().toArray().first().toObject();
 
     QJsonDocument resultDoc(result);
     return resultDoc.toVariant();

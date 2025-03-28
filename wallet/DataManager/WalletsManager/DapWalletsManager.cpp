@@ -356,7 +356,7 @@ void DapWalletsManager::rcvWalletInfo(const QVariant &rcvData)
     CommonWallet::WalletNetworkInfo netInfo;
     netInfo.network = networkName;
     netInfo.address = netWalletAddress;
-    for(const auto& value: tokens)
+    for(const auto& value: std::as_const(tokens))
     {
         auto object = value.toObject();
         CommonWallet::WalletTokensInfo token;
@@ -367,8 +367,10 @@ void DapWalletsManager::rcvWalletInfo(const QVariant &rcvData)
         token.datoshi = object.value(Dap::JsonKeys::DATOSHI).toString();
         token.ticker = object.value(Dap::JsonKeys::TOKEN_NAME).toString();
         token.network = networkName;
+        token.isLoad = true;
         netInfo.networkInfo.append(std::move(token));
     }
+    netInfo.isLoad = true;
 
     if(walletName.isEmpty())
     {
@@ -416,12 +418,18 @@ void DapWalletsManager::rcvWalletInfo(const QVariant &rcvData)
                     continue;
                 }
                 if(item.datoshi != newItem.datoshi ||
-                    item.availableDatoshi != newItem.availableDatoshi)
+                   item.availableDatoshi != newItem.availableDatoshi)
                 {
                     item = newItem;
                     isUpdateNetwork = true;
                 }
             }
+        }
+
+        if(netInfo.isLoad != network.isLoad)
+        {
+            wallet.walletInfo[networkName].isLoad = netInfo.isLoad;
+            isUpdateNetwork = true;
         }
 
         if(wallet.walletInfo[networkName].address.isEmpty())

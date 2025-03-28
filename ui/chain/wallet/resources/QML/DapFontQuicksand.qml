@@ -8,6 +8,7 @@ Item
     property alias dapFont: dapFontsObjects
     ///@details dapFactor Scaling factor.
     property int dapFactor: 1
+    property string dapFontPath: dapFonts.dapFontPath
 
     //Add Font Loader
     DapFont
