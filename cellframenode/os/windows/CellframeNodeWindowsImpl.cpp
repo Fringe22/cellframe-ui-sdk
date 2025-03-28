@@ -1,3 +1,5 @@
+
+#ifdef _WIN32
 #include "CellframeNodeWindowsImpl.h"
 #include <windows.h>
 #include <QDebug>
@@ -103,3 +105,5 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
 
 
 }
+
+#endif

@@ -1,3 +1,4 @@
+#ifdef Q_OS_ANDROID
 
 #include "node.h"
 #include <QtAndroid>
@@ -40,3 +41,5 @@ namespace node {
 
 }
 }
+
+#endif

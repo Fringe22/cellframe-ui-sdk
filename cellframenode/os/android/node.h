@@ -1,3 +1,5 @@
+#ifdef Q_OS_ANDROID
+
 #ifndef ANDROID_HELPERS_NODE_H
 #define ANDROID_HELPERS_NODE_H
 
@@ -18,4 +20,4 @@ namespace node {
 }
 }
 
-#endif
+#endif  
