@@ -18,7 +18,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Gui
     Qt6::Core5Compat
     Qt6::Network
-    
+
     dap-ui-fs
     cellframe-ui-cellframenode
     cellframe-ui-types

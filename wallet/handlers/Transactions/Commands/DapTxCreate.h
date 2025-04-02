@@ -13,15 +13,16 @@ public:
     explicit DapTxCreate(const QString &asServiceName, QObject *parent = nullptr);
 
 private:
-
-    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
-    QMap<QString, dap_chain_net_id_t> NET_LIST = {
-                                                  {"riemann", {.uint64 = 0x000000000000dddd}},
-                                                  {"raiden",  {.uint64 = 0x000000000000bbbb}},
-                                                  {"KelVPN",  {.uint64 = 0x1807202300000000}},
-                                                  {"Backbone",{.uint64 = 0x0404202200000000}},
-                                                  {"mileena", {.uint64 = 0x000000000000cccc}},
-                                                  {"subzero", {.uint64 = 0x000000000000acca}}};
+  void extracted();
+  QByteArray preparationJson(const QVariant &data,
+                             QString &errorMessage) override;
+  QMap<QString, dap_chain_net_id_t> NET_LIST = {
+      {"riemann", {.uint64 = 0x000000000000dddd}},
+      {"raiden", {.uint64 = 0x000000000000bbbb}},
+      {"KelVPN", {.uint64 = 0x1807202300000000}},
+      {"Backbone", {.uint64 = 0x0404202200000000}},
+      {"mileena", {.uint64 = 0x000000000000cccc}},
+      {"subzero", {.uint64 = 0x000000000000acca}}};
 };
 
 #endif // DAPTXCREATE_H

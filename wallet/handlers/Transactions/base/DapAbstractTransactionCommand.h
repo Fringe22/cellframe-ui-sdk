@@ -36,6 +36,7 @@ public:
 protected:
     QString checkParams(QVariantMap& data);
 
+    QString parseUrl(const QString& sourceUrl, QString& url, uint16_t& port);
 private:
     QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token, bool isNative = true);
 

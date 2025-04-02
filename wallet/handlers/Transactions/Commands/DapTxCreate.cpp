@@ -2,7 +2,6 @@
 #include "dap_common.h"
 #include <string>
 #include "dap_chain_tx_compose.h"
-#include "DapCoin.h"
 
 #define DEBUG qDebug() << "[DapTxCreate] "
 #define WARNING qWarning() << "[DapTxCreate] "
@@ -13,6 +12,13 @@ DapTxCreate::DapTxCreate(const QString &asServiceName, QObject *parent)
 
 QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMessage)
 {
+    auto getError = [&errorMessage](const QString& message) -> QByteArray
+    {
+        errorMessage = message;
+        WARNING << errorMessage;
+        return QByteArray();
+    };
+
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -27,7 +33,18 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     QString ticker          = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
 
-    QString url             = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString sourceUrl             = paramsMap.value(Dap::KeysParam::URL).toString();
+
+    uint16_t port;
+    QString url;
+    QString errorUrl = parseUrl(sourceUrl, url, port);
+
+    std::string urlString = errorUrl.toUtf8().constData();
+    const char* urlChar = urlString.c_str();
+    if(!errorUrl.isEmpty())
+    {
+        return getError("An unspecified url format");
+    }
 
     std::string networkString = network.toUtf8().constData();
     const char *networkChar = networkString.c_str();
@@ -41,25 +58,6 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     std::string tickerString = ticker.toUtf8().constData();
     const char *tickerChar = tickerString.c_str();
 
-    QStringList urlList = url.split(':');
-
-    int size = urlList.size();
-
-    std::string urlString = (size == 1 || size == 2) ? urlList.first().toUtf8().constData() : "";
-    const char* urlChar = (size == 1 || size == 2) ? urlString.c_str() : NULL;
-
-    uint16_t port = 8081;
-    if(size == 2)
-    {
-        port = urlList[1].toInt();
-    }
-    else if(size < 1 || size > 2)
-    {
-        errorMessage = "An unspecified url format";
-        WARNING << errorMessage;
-        return QByteArray();
-    }
-
     auto getStringList = [](QStringList& list, const QString& str)
     {
         if(list.isEmpty() && !str.isEmpty())
@@ -71,22 +69,14 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     getStringList(amountList, amount);
     if(addressesTo.size() != amountList.size())
     {
-        errorMessage = "Discrepancy between the number of addresses and the amounts to be sent.";
-        WARNING << errorMessage;
-        return QByteArray();
+        return getError("Discrepancy between the number of addresses and the amounts to be sent.");
     }
 
     size_t addrCount = addressesTo.size();
     dap_chain_addr_t **addrList = NULL;
     uint256_t *valueList = NULL;
-    uint256_t valueFee = dap_chain_balance_scan(fee.toUtf8().constData());
-
-    if (IS_ZERO_256(valueFee))
-    {
-        errorMessage = "tx_create requires parameter '-fee' to be valid uint256";
-        WARNING << errorMessage;
-        return QByteArray();
-    }
+    uint256_t lFee = dap_chain_balance_scan(fee.toUtf8().constData());
+    if(IS_ZERO_256(lFee)) return getError(QString("Can't recognize value %1 as a number").arg(fee));
 
     addrList = DAP_NEW_Z_COUNT(dap_chain_addr_t *, addrCount);
     valueList = DAP_NEW_Z_COUNT(uint256_t, addrCount);
@@ -101,9 +91,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
             }
             DAP_DELETE(addrList);
             DAP_DELETE(valueList);
-            errorMessage = "destination address is invalid.";
-            WARNING << errorMessage;
-            return QByteArray();
+            return getError("destination address is invalid.");
         }
         valueList[i] = dap_chain_balance_scan(amountList[i].toUtf8().constData());
         if(IS_ZERO_256(valueList[i]))
@@ -114,21 +102,17 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
             }
             DAP_DELETE(addrList);
             DAP_DELETE(valueList);
-            errorMessage = "tx_create requires parameter '-value' to be valid uint256 value.";
-            WARNING << errorMessage;
-            return QByteArray();
+            return getError("tx_create requires parameter '-value' to be valid uint256 value.");
         }
     }
 
-    dap_chain_wallet_t * l_wallet = dap_chain_wallet_open(wNameChar, wPathChar, NULL);
-    if(!l_wallet)
+    dap_chain_wallet_t * lWallet = dap_chain_wallet_open(wNameChar, wPathChar, NULL);
+    if(!lWallet)
     {
-        errorMessage = QString("Can't open wallet %1").arg(walletName);
-        WARNING << errorMessage;
-        return QByteArray();
+        return getError(QString("Can't open wallet %1").arg(walletName));
     }
 
-    dap_chain_addr_t *addrFrom = dap_chain_wallet_get_addr(l_wallet, NET_LIST.value(network));
+    dap_chain_addr_t *addrFrom = dap_chain_wallet_get_addr(lWallet, NET_LIST.value(network));
     for (size_t i = 0; i < addrCount; ++i)
     {
         if (dap_chain_addr_compare(addrList[i], addrFrom))
@@ -139,21 +123,15 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
             }
             DAP_DELETE(addrList);
             DAP_DELETE(valueList);
-            errorMessage = "The transaction cannot be directed to the same address as the source.";
-            DEBUG << errorMessage;
-            return QByteArray();
+            return getError("The transaction cannot be directed to the same address as the source.");
         }
     }
 
-    dap_chain_datum_tx_t* l_tx = dap_chain_datum_tx_create_compose(networkChar, addrFrom, addrList, tickerChar, valueList, valueFee, addrCount, urlChar, port);
+    dap_chain_datum_tx_t* l_tx = dap_chain_datum_tx_create_compose(networkChar, addrFrom, addrList, tickerChar, valueList, lFee, addrCount, urlChar, port);
 
     json_object * l_json_obj_ret = json_object_new_object();
     dap_chain_net_tx_to_json(l_tx, l_json_obj_ret);
     QByteArray result(json_object_to_json_string(l_json_obj_ret));
-
-    // auto str = QString::fromUtf8(json_object_to_json_string(l_json_obj_ret)) ;
-    // qDebug() << str;
-
+    dap_chain_wallet_close(lWallet);
     return result;
-
 }
