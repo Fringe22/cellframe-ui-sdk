@@ -28,8 +28,18 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
     QString amount          = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString rate            = paramsMap.value(Dap::KeysParam::RATE).toString();
-
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::URL).toString();
+
+    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
+    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
+    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
+    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
+    if(tokenSell.isEmpty()) return getError("xchange_create requires parameter -token_sell");
+    if(tokenBuy.isEmpty()) return getError("xchange_create requires parameter -token_buy");
+    if(amount.isEmpty()) return getError("xchange_create requires parameter -amount");
+    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
+    if(rate.isEmpty()) return getError("xchange_create requires parameter -rate");
+
     uint16_t port;
     QString url;
 
@@ -40,15 +50,6 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
     }
     std::string urlString = url.toUtf8().constData();
     const char* lUrl = urlString.c_str();
-
-    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
-    if(tokenSell.isEmpty()) return getError("xchange_create requires parameter -token_sell");
-    if(tokenBuy.isEmpty()) return getError("xchange_create requires parameter -token_buy");
-    if(amount.isEmpty()) return getError("xchange_create requires parameter -amount");
-    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
-    if(rate.isEmpty()) return getError("xchange_create requires parameter -rate");
 
     std::string networkString = network.toUtf8().constData();
     const char *lNetwork = networkString.c_str();

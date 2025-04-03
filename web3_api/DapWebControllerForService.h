@@ -51,9 +51,14 @@ class DapWebControllerForService : public DapWebControll
     Q_OBJECT
 
 public:
+    using strCalback = std::function<QString()>;
+
     explicit DapWebControllerForService(QObject *parent = nullptr);
     void setCommandList(QMap<QString, DapAbstractCommand *> *commanList);
     void setPathWallets(const QStringList& list);
+
+    void setUrlCallback(strCalback handler) { m_urlCallback = handler;}
+    void setNodeModeCallback(strCalback handler) { m_nodeModeCallback = handler;}
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
@@ -67,8 +72,14 @@ private:
     
     QVariantMap getParameterMap(const QUrlQuery& query);
 
+    QString getUrlNode();
+    QString getNodeMode();
+
 private:
     QMap<QString, DapAbstractCommand*>* m_servicePool = nullptr;
+
+    strCalback m_urlCallback = nullptr;
+    strCalback m_nodeModeCallback = nullptr;
 
     QVector<QString> m_commandListWithoutId = {"GetVersions"};
 
@@ -80,7 +91,7 @@ private:
                                                , {"GetMempoolList", "DapMempoolListCommand"}
                                                , {"GetFee", "DapGetFeeCommand"}
                                                , {"GetNetId", "DapNetIdCommand"}
-                                               , {"CondTxCreate", "DapTXCondCreateCommand"}
+                                               , {"CondTxCreate", "DapTxCond"}//"DapTXCondCreateCommand"}
                                                , {"SendTransaction", "DapCreateTransactionCommand"}
                                                , {"GetLedgerTxHash", "DapLedgerTxHashCommand"}
                                                , {"CreateCertificate", "DapCertificateManagerCommands"}
@@ -88,7 +99,7 @@ private:
                                                , {"GetMempoolTxHash", "MempoolCheckCommand"}
                                                , {"GetOrdersList", "DapGetListOrdersCommand"}
                                                , {"GetCertificates", "DapCertificateManagerCommands"}
-                                               , {"StakeLockHold", "DapStakeLockHoldCommand"}
+                                               , {"StakeLockHold", "DapTxStakeLock"}//"DapStakeLockHoldCommand"}
                                                , {"GetListKeys", "DapGetListKeysCommand"}
                                                , {"NodeDump", "DapNodeDumpCommand"}
                                                , {"NodeList", "DapNodeListCommand"}
@@ -149,6 +160,8 @@ private:
                                     , "DapGetXchangeTokenPriceAverage"
                                     , "DapOrderCreateStakerCommand"
                                     , "DapCreateOrderValidatorCommand"
+                                    , "DapTxCond"
+                                    , "DapTxStakeLock"
                                     };
 
     QStringList m_pathWalets;

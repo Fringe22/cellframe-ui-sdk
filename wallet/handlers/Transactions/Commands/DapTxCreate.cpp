@@ -35,6 +35,14 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     QString sourceUrl             = paramsMap.value(Dap::KeysParam::URL).toString();
 
+    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
+    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
+    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
+    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
+    if(ticker.isEmpty()) return getError("xchange_create requires parameter -ticker");
+    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
+    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
+
     uint16_t port;
     QString url;
     QString errorUrl = parseUrl(sourceUrl, url, port);
@@ -71,6 +79,8 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     {
         return getError("Discrepancy between the number of addresses and the amounts to be sent.");
     }
+
+    if(addressesTo.isEmpty()) return getError("xchange_create requires parameter -addrTo");
 
     size_t addrCount = addressesTo.size();
     dap_chain_addr_t **addrList = NULL;

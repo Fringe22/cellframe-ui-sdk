@@ -8,7 +8,6 @@
 DapTxCond::DapTxCond(const QString &asServiceName, QObject *parent)
     : DapAbstractTransactionCommand(asServiceName, parent)
 {
-
 }
 
 QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessage)
@@ -25,7 +24,7 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString token = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString walletPath = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
     QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
@@ -33,6 +32,18 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
     QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
 
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::URL).toString();
+
+    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
+    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
+    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
+    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
+    if(token.isEmpty()) return getError("xchange_create requires parameter -token");
+    if(cert.isEmpty()) return getError("xchange_create requires parameter -cert");
+    if(value.isEmpty()) return getError("xchange_create requires parameter -value");
+    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
+    if(unit.isEmpty()) return getError("xchange_create requires parameter -unit");
+    if(srv_uid.isEmpty()) return getError("xchange_create requires parameter -srv_uid");
+
     uint16_t port;
     QString url;
 
@@ -43,16 +54,6 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
     }
     std::string urlString = url.toUtf8().constData();
     const char* lUrl = urlString.c_str();
-
-    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
-    if(token.isEmpty()) return getError("xchange_create requires parameter -token");
-    if(cert.isEmpty()) return getError("xchange_create requires parameter -cert");
-    if(value.isEmpty()) return getError("xchange_create requires parameter -value");
-    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
-    if(unit.isEmpty()) return getError("xchange_create requires parameter -unit");
-    if(srv_uid.isEmpty()) return getError("xchange_create requires parameter -srv_uid");
 
     std::string networkString = network.toUtf8().constData();
     const char *lNetwork = networkString.c_str();

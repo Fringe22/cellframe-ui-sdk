@@ -40,6 +40,42 @@ protected:
 private:
     QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token, bool isNative = true);
 
+protected:
+    QMap<QString, dap_chain_net_id_t> NET_LIST = {
+                                                  {"riemann", {.uint64 = 0x000000000000dddd}},
+                                                  {"raiden", {.uint64 = 0x000000000000bbbb}},
+                                                  {"KelVPN", {.uint64 = 0x1807202300000000}},
+                                                  {"Backbone", {.uint64 = 0x0404202200000000}},
+                                                  {"mileena", {.uint64 = 0x000000000000cccc}},
+                                                  {"subzero", {.uint64 = 0x000000000000acca}}};
+    //   network       chain     id
+    QMap<QString, QMap<QString, QString>> CHAIN_LIST = {
+        {"Backbone", {{"main", "0x0000000000000002"}
+                     ,{"zerochain", "0x0000000000000000"}
+                     }
+        },
+        {"KelVPN", {{"main", "0x0000000000000001"}
+                   ,{"zerochain", "0x0000000000000000"}
+                   }
+        },
+        {"raiden", {{"main", "0x0000000000000001"}
+                   ,{"zerochain", "0x0000000000000000"}
+                   }
+        },
+        {"riemann", {{"main", "0x0000000000000001"}
+                    ,{"zerochain", "0x0000000000000000"}
+                    }
+        },
+        {"mileena", {{"main", "0x0000000000000001"}
+                     ,{"zerochain", "0x0000000000000000"}
+                    }
+        },
+        {"subzero", {{"main", "0x0000000000000001"}
+                    ,{"zerochain", "0x0000000000000000"}
+                    }
+        }
+        };
+
 private:
     int p_typeTx{-1};
 };

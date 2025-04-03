@@ -1,6 +1,5 @@
 #include "DapWebControllerForService.h"
 #include "handlers/DapAbstractCommand.h"
-#include "node_globals/NodeGlobals.h"
 #include <QMetaEnum>
 #include <QtConcurrent/QtConcurrent>
 
@@ -206,12 +205,12 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
         }
         else
         {
-            QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+            QString nodeMode = getNodeMode();
             int methodInt = MetaEnum.keyToValue(method.toUtf8());
             {
                 if(methodInt == GetNodeStatus)
                 {
-                    if(DapNodeMode::getNodeMode() != DapNodeMode::NodeMode::LOCAL)
+                    if(nodeMode != Dap::NodeMode::LOCAL_MODE)
                     {
                         doc = _cmdController->processingResult("ok", "Online");
                     }
@@ -225,12 +224,12 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 }
                 switch (methodInt)
                 {
-                case CondTxCreate:
+                // case CondTxCreate:
                 case SendTransaction:
                 case CreateCertificate:
                 case CreateOrder:
                 case GetCertificates:
-                case StakeLockHold:
+                // case StakeLockHold:
                 case StakeLockTake:
                 case TxCreateJson:
                 case NodeAdd:
@@ -249,7 +248,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 break;
                 }
             }
-            QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+
 
             auto paramsRequest = getParameterMap(query);
             QString id = query.queryItemValue("id");
@@ -258,6 +257,11 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
             {
                 paramsRequest.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMode);
                 paramsRequest.insert(Dap::KeysParam::WEB3, QString::number(idUser));
+
+                QString urlNode = getUrlNode();
+                paramsRequest.insert(Dap::KeysParam::URL, urlNode);
+
+                paramsRequest.insert(Dap::KeysParam::WALLET_PATH, "/opt/cellframe-wallet/data/wallet/node/");
 
                 if(nodeMode != Dap::NodeMode::LOCAL_MODE)
                 {
@@ -363,6 +367,24 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("tax", Dap::KeysParam::TAX);
 
     return result;
+}
+
+QString DapWebControllerForService::getUrlNode()
+{
+    if(m_urlCallback)
+    {
+        return m_urlCallback();
+    }
+    return QString();
+}
+
+QString DapWebControllerForService::getNodeMode()
+{
+    if(m_nodeModeCallback)
+    {
+        return m_nodeModeCallback();
+    }
+    return QString();
 }
 
 bool DapWebControllerForService::isValidValue(const QString& value, const int idUser)

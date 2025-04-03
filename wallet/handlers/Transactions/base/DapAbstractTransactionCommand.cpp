@@ -1,8 +1,23 @@
 #include "DapAbstractTransactionCommand.h"
 #include "DapExpConvert.h"
+#include "DataManager/DapWalletPathDefines.h"
+
+#include <QFile>
 
 #define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
 #define WARNING qWarning() << "[DapAbstractTransactionCommand] "
+
+void saveJsonToFile(const QJsonDocument &doc, const QString &filePath) {
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning() << "Error file:" << file.errorString();
+        return;
+    }
+
+    QTextStream out(&file);
+    out << doc.toJson(QJsonDocument::Indented);
+    file.close();
+}
 
 DapAbstractTransactionCommand::DapAbstractTransactionCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCommand(asServiceName, parent)
@@ -20,9 +35,10 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     {
         QJsonObject resultObject;
         addWeb3Result(resultObject, args);
-        resultObject.insert(ERROR_KEY, {{"message", errorMessage}});
+        resultObject.insert(ERROR_KEY, QJsonObject{{"message", errorMessage}});
         QJsonObject infoObject;
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
+
         infoObject.insert("message", errorMessage);
         resultObject.insert(RESULT_KEY, infoObject);
         qWarning() << "The transaction has not been sent!";
@@ -99,6 +115,8 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QString errorMessage;
     QByteArray jsonTx = preparationJson(data, errorMessage);
 
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJson.json");
+
     if(jsonTx.isEmpty())
     {
         QJsonObject txStruct;
@@ -107,6 +125,8 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         return doc.toJson();
     }
     QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath);
+
+    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJsonSigned.json");
 
     QJsonObject txStruct;
     txStruct.insert(Dap::KeysParam::CHAIN, "main");
