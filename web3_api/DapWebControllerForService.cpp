@@ -230,7 +230,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 case CreateOrder:
                 case GetCertificates:
                 // case StakeLockHold:
-                case StakeLockTake:
+                // case StakeLockTake:
                 case TxCreateJson:
                 case NodeAdd:
                 case GetServiceLimits:

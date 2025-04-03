@@ -104,7 +104,7 @@ private:
                                                , {"NodeDump", "DapNodeDumpCommand"}
                                                , {"NodeList", "DapNodeListCommand"}
                                                , {"GetNodeIP", "DapGetNodeIPCommand"}
-                                               , {"StakeLockTake", "DapStakeLockTakeCommand"}
+                                               , {"StakeLockTake", "DapTxStakeTake"}// "DapStakeLockTakeCommand"}
                                                , {"TxCreateJson", "DapCreateJsonTransactionCommand"}
                                                , {"GetNodeNetState", "DapGetNetworksStateCommand"}
                                                , {"NodeAdd", "DapAddNodeCommand"}
@@ -162,6 +162,7 @@ private:
                                     , "DapCreateOrderValidatorCommand"
                                     , "DapTxCond"
                                     , "DapTxStakeLock"
+                                    , "DapTxStakeTake"
                                     };
 
     QStringList m_pathWalets;
