@@ -234,7 +234,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 case TxCreateJson:
                 case NodeAdd:
                 case GetServiceLimits:
-                case VotingCreate:
+                // case VotingCreate:
                 case VotingVote:
                 case RemoveItemQueue:
                 case DexOrderPurchase:
@@ -244,6 +244,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                     QString message = QString("Command: '" + method + "' is not supported. ");
                     doc = _cmdController->processingResult("bad", message);
                     _tcpServer->sendResponce(doc.toJson(), idUser);
+                    return;
                 }
                 break;
                 }

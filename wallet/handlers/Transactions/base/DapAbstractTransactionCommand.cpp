@@ -391,7 +391,7 @@ QString DapAbstractTransactionCommand::checkParams(QVariantMap& data)
             data.insert(Dap::KeysParam::FEE_NET,         fee.netCoins);
             data.insert(Dap::KeysParam::FEE_NET_DATOSHI, fee.netDatoshi);
             data.insert(Dap::KeysParam::FEE_NET_ADDR,    fee.netAddr);
-            data.insert(Dap::KeysParam::TOKEN_NATIVE,    fee.netTicker);
+            data.insert(Dap::KeysParam::TOKEN_NATIVE,    fee.valTicker);
         }
         else if(!data.contains(Dap::KeysParam::FEE))
         {

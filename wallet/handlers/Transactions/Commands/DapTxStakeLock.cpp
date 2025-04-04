@@ -22,7 +22,7 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& error
 
     QVariantMap paramsMap = data.toMap();
 
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString ticker          = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString value           = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
 
@@ -35,14 +35,14 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& error
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::URL).toString();
     QString chain           = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
 
-    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
-    if(ticker.isEmpty()) return getError("xchange_create requires parameter -ticker");
-    if(value.isEmpty()) return getError("xchange_create requires parameter -value");
-    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
-    if(timeStaking.isEmpty()) return getError("xchange_create requires parameter -timeStaking");
+    if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
+    if(network.isEmpty())       return getError("xchange_create requires parameter -network");
+    if(walletName.isEmpty())    return getError("xchange_create requires parameter -walletName");
+    if(walletPath.isEmpty())    return getError("xchange_create requires parameter -walletPath");
+    if(ticker.isEmpty())        return getError("xchange_create requires parameter -ticker");
+    if(value.isEmpty())         return getError("xchange_create requires parameter -value");
+    if(fee.isEmpty())           return getError("xchange_create requires parameter -fee");
+    if(timeStaking.isEmpty())   return getError("xchange_create requires parameter -timeStaking");
 
     uint16_t port;
     QString url;

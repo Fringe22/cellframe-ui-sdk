@@ -30,7 +30,7 @@ GetNodeStatus: ()
 StakeLockTake: (net, walletName, hashTx)
 NodeAdd: (net, addr, ip, port)
 GetServiceLimits: (net, srv_uid, pr_hash, cl_hash)
-VotingCreate: (net, walletName, question, voteOptions, expire, maxVotesCount, delegatedKeyRequired, voteChangingAllowed
+VotingCreate: (net, walletName, question, voteOptions, expire, maxVotesCount, delegatedKeyRequired, voteChangingAllowed)
 VotingVote: (net, walletName, hashTx, optionIdx, certName)
 VotingList: (net)
 VotingDump: (net, hashTx)
@@ -109,7 +109,7 @@ private:
                                                , {"GetNodeNetState", "DapGetNetworksStateCommand"}
                                                , {"NodeAdd", "DapAddNodeCommand"}
                                                , {"GetServiceLimits", "DapGetServiceLimitsCommand"}
-                                               , {"VotingCreate", "DapVoitingCreateCommand"}
+                                               , {"VotingCreate", "DapTxVoting"} //"DapVoitingCreateCommand"}
                                                , {"VotingVote", "DapVoitingVoteCommand"}
                                                , {"VotingList", "DapVoitingListCommand"}
                                                , {"VotingDump", "DapVoitingDumpCommand"}
@@ -163,6 +163,7 @@ private:
                                     , "DapTxCond"
                                     , "DapTxStakeLock"
                                     , "DapTxStakeTake"
+                                    , "DapTxVoting"
                                     };
 
     QStringList m_pathWalets;
