@@ -169,8 +169,10 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
         token.datoshi = object.value(Dap::JsonKeys::DATOSHI).toString();
         token.ticker = object.value(Dap::JsonKeys::TOKEN_NAME).toString();
         token.network = networkName;
+        token.isLoad = true;
         netInfo.networkInfo.append(std::move(token));
     }
+    netInfo.isLoad = true;
 
     if(!m_walletsInfo.contains(walletName))
     {
@@ -225,6 +227,12 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
                     isUpdateNetwork = true;
                 }
             }
+        }
+
+        if(netInfo.isLoad != network.isLoad)
+        {
+            wallet.walletInfo[networkName].isLoad = netInfo.isLoad;
+            isUpdateNetwork = true;
         }
 
         if(wallet.walletInfo[networkName].address.isEmpty())

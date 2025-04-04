@@ -12,7 +12,7 @@ Item
     DapFont
     {
         id: dapFonts
-        dapFontPath: "qrc:/resources/fonts/"
+        dapFontPath: "qrc:/horizontalMode/Resources/fonts/"
         dapFontNames: ["roboto_black.ttf",
                     "roboto_light.ttf",
                     "roboto_medium.ttf",

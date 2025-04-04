@@ -625,6 +625,13 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &
     }
     auto resultJson = getJsonResult(respondInfo, "wallet info");
 
+    auto respondInfo = requestToNode(command, Dap::RequestType::JSON, nodeMode);
+    if(respondInfo.isNull())
+    {
+        return QVariant();
+    }
+    auto resultJson = getJsonResult(respondInfo, "wallet info");
+
     if(resultJson.result.isNull() || !resultJson.result.isArray()
         || !resultJson.result.toArray().first().isArray() || !resultJson.result.toArray().first().toArray().first().isObject())
     {
