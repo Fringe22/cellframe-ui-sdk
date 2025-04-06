@@ -11,7 +11,7 @@
 #include <QThread>
 #include <QtConcurrent/QtConcurrent>
 
-class DapDataManagerController;
+class DapDataManager;
 class DapNotifyController;
 
 class DapServiceControllerBase : public QObject
@@ -21,10 +21,10 @@ class DapServiceControllerBase : public QObject
 
 public:
     DapServiceControllerBase(QObject *apParent = nullptr) : QObject(apParent) {}
-    virtual DapDataManagerController* getManagerController() const  = 0;
+    virtual DapDataManager* getDataManager() const  = 0;
     virtual DapNotifyController* getNotifyController() const = 0;
-    Q_INVOKABLE virtual void requestToService(const QString& asServiceName, const QVariant &args = QVariant()) = 0;
-
+    virtual void requestToService(const QString& asServiceName, const QVariant &args = QVariant()) = 0;
+    virtual const QString& getNodeUrl() const = 0;
 signals:
     void rcvFee(const QVariant& rcvData);
     void sigUpdateData();
@@ -32,7 +32,8 @@ signals:
     void networkStatesListReceived(const QVariant& networksStateList);
 
     void rcvTxCreated(const QVariant& rcvData);
-    void walletsListReceived(const QVariant& walletsList);
+    void listWalletsAppReceived(const QVariant& walletsList);
+    void listWalletsNodeReceived(const QVariant& walletsList);
     void walletReceived(const QVariant& wallet);
     void walletAddressReceived(const QVariant& walletAddresses);
 

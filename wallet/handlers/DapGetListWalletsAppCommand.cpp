@@ -1,12 +1,12 @@
-#include "DapGetListWalletsCommand.h"
+#include "DapGetListWalletsAppCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
 
-DapGetListWalletsCommand::DapGetListWalletsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+DapGetListWalletsAppCommand::DapGetListWalletsAppCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-QVariant DapGetListWalletsCommand::respondToClient(const QVariant &args)
+QVariant DapGetListWalletsAppCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 

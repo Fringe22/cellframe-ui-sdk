@@ -305,19 +305,19 @@ QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QStrin
 }
 
 /// Get request list of wallets
-QVariant DapCommandList::getRequestListWallets() {
-
+QVariant DapCommandList::getRequestListWallets(const QString& url)
+{
     QString command = QString("wallet list");
     auto result = requestToNode(command, Dap::RequestType::JSON);
     return result;
 }
 
-QMap<QString,QString> DapCommandList::getListWallets()
+QMap<QString,QString> DapCommandList::getListWallets(const QString& url)
 {
     QMap<QString, QString> listWallets;
 
     // Request
-    auto respondVar = getRequestListWallets();
+    auto respondVar = getRequestListWallets(url);
 
     // Parsing
     auto respond = getJsonResult(respondVar,"wallet list");
@@ -373,7 +373,7 @@ QMap<QString,QString> DapCommandList::getListWallets()
         }
         listWallets.insert(walletName, status);
     }
-    return listWallets;
+    return std::move(listWallets);
 }
 
 /// Make transaction
@@ -618,13 +618,6 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &
     {
         command = QString("wallet info -addr %1 -net %2").arg(walletAddr).arg(net);
     }
-    auto respondInfo = requestToNode(command, Dap::RequestType::JSON, nodeMode);
-    if(respondInfo.isNull())
-    {
-        return QVariant();
-    }
-    auto resultJson = getJsonResult(respondInfo, "wallet info");
-
     auto respondInfo = requestToNode(command, Dap::RequestType::JSON, nodeMode);
     if(respondInfo.isNull())
     {

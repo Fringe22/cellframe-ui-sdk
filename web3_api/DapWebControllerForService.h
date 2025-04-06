@@ -84,7 +84,7 @@ private:
     QVector<QString> m_commandListWithoutId = {"GetVersions"};
 
     QMap<QString, QString> m_serviceSignals = {{"GetNetworks", "DapGetListNetworksCommand"}
-                                               , {"GetWallets", "DapGetListWalletsCommand"}
+                                               // , {"GetWallets", ""}
                                                , {"GetVersions", "DapVersionController"}
                                                , {"GetDataWallet", "DapGetWalletInfoCommand"}
                                                , {"GetTransactions", "DapTransactionListCommand"}
@@ -124,7 +124,7 @@ private:
                                                };
 
     QSet<QString> m_listCommand = {"DapGetListNetworksCommand"
-                                    , "DapGetListWalletsCommand"
+                                    // , ""
                                     , "DapVersionController"
                                     , "DapGetWalletInfoCommand"
                                     , "DapTransactionListCommand"

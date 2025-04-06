@@ -1,6 +1,6 @@
 #include "DapWalletsManagerNode.h"
-#include "DapService.h"
-#include "DataManager/DapDataManagerController.h"
+#include "DapServiceControllerBase.h"
+#include "DataManager/DapDataManager.h"
 #include <QMap>
 
 DapWalletsManagerNode::DapWalletsManagerNode(DapServiceControllerBase *serviceController)
@@ -10,16 +10,11 @@ DapWalletsManagerNode::DapWalletsManagerNode(DapServiceControllerBase *serviceCo
     , m_timerFeeUpdateWallet(new QTimer())
 {
     connect(m_walletsListTimer, &QTimer::timeout, this, &DapWalletsManagerNode::updateListWallets, Qt::QueuedConnection);
-    connect(m_serviceController, &DapServiceControllerBase::walletsListReceived, this, &DapWalletsManagerNode::walletsListReceived, Qt::QueuedConnection);
+    connect(m_serviceController, &DapServiceControllerBase::listWalletsNodeReceived, this, &DapWalletsManagerNode::walletsListReceived, Qt::QueuedConnection);
     connect(m_serviceController, &DapServiceControllerBase::walletReceived, this, &DapWalletsManagerNode::rcvWalletInfo, Qt::QueuedConnection);
     connect(m_timerUpdateWallet, &QTimer::timeout, this, [this]{
         updateInfoWallets();
     });
-}
-
-void DapWalletsManagerNode::updateWalletList()
-{
-    updateListWallets();
 }
 
 void DapWalletsManagerNode::initManager()
@@ -65,8 +60,8 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
                 if(m_walletsInfo[walletName].status != tmpObject[Dap::JsonKeys::STATUS].toString())
                 {
                     m_walletsInfo[walletName].status = tmpObject[Dap::JsonKeys::STATUS].toString();
-                    emit walletInfoChanged(walletName);
-                    emit walletListChanged();
+                    emit walletInfoChanged(m_walletsInfo.value(walletName));
+                    sendWalletListChanged();
                     isUpdateWallet = true;
                 }
             }
@@ -74,6 +69,7 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
             {
                 CommonWallet::WalletInfo tmpWallet;
                 tmpWallet.walletName = walletName;
+                tmpWallet.isNodeWallet = true;
                 tmpWallet.status = tmpObject[Dap::JsonKeys::STATUS].toString();
                 m_walletsInfo.insert(walletName, std::move(tmpWallet));
                 isUpdateWallet = true;
@@ -97,13 +93,13 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
         m_lastRequestInfoNetworkName.clear();
         m_requestInfoWallets.clear();
         updateInfoWallets();
-        emit walletListChanged();
+        sendWalletListChanged();
     }
 }
 
 bool DapWalletsManagerNode::updateWalletModel()
 {
-    auto netList = m_serviceController->getManagerController()->getNetworkList();
+    auto netList = m_serviceController->getDataManager()->getNetworkList();
     bool isUpdate = false;
     for(auto& wallet: m_walletsInfo)
     {
@@ -185,8 +181,8 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
     {
         wallet.isLoad = true;
         wallet.walletInfo.insert(networkName, netInfo);
-        emit walletInfoChanged(walletName, networkName);
-        emit walletListChanged();
+        emit walletInfoChanged(m_walletsInfo.value(walletName), networkName);
+        sendWalletListChanged();
     }
     else
     {
@@ -244,16 +240,10 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
 
         if(isUpdateNetwork)
         {        
-            emit walletInfoChanged(walletName, networkName);
+            emit walletInfoChanged(m_walletsInfo.value(walletName), networkName);
         }
     }
     updateInfoWallets();
-}
-
-void DapWalletsManagerNode::currentWalletChangedSlot()
-{
-    QString currWallet = getCurrentWallet().second;
-    updateInfoWallets(currWallet);
 }
 
 void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
@@ -263,7 +253,7 @@ void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
         return;
     }
     m_timerUpdateWallet->stop();
-    auto netList = m_serviceController->getManagerController()->getNetworkList();
+    auto netList = m_serviceController->getDataManager()->getNetworkList();
     if(netList.isEmpty() || m_walletsInfo.isEmpty())
     {
         m_timerUpdateWallet->start(1000);
@@ -333,8 +323,9 @@ void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
 
 void DapWalletsManagerNode::updateListWallets()
 {
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE}};
-    m_serviceController->requestToService("DapGetListWalletsCommand", request);
+    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE}
+                           ,{Dap::KeysParam::URL, m_dataManager->getUrlNode()}};
+    m_serviceController->requestToService("DapGetListWalletsNodeCommand", request);
 }
 
 void DapWalletsManagerNode::requestWalletInfo(const QString& walletName, const QString& network)

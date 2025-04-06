@@ -8,6 +8,7 @@ struct NodeMode
 {
     static const QString LOCAL_MODE;
     static const QString REMOTE_MODE;
+    static const QString LIGHT_MODE;
 };
 
 struct CommandParamKeys

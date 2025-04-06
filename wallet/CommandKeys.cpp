@@ -5,6 +5,7 @@ namespace Dap
 
 const QString NodeMode::LOCAL_MODE  = "local";
 const QString NodeMode::REMOTE_MODE = "remote";
+const QString NodeMode::LIGHT_MODE = "superLight";
 
 const QString CommandParamKeys::RESULT_KEY    = "result";
 const QString CommandParamKeys::COMMAND_KEY   = "command";

@@ -1,47 +1,60 @@
 #pragma once
 
-#include "DapWalletsManagerBase.h"
-#include <QTimer>
+#include "DapWalletsManagerApp.h"
+#include "DapWalletsManagerNode.h"
 
-class DapWalletsManager : public DapWalletsManagerBase
+class DapWalletsManager : public DapAbstractDataManager
 {
     Q_OBJECT
 public:
     DapWalletsManager(DapServiceControllerBase *serviceController);
+    ~DapWalletsManager();
 
-    void updateWalletList() override;
-    void updateWalletInfo() override;
+    void createNodeMager();
+    void removeNodeManager();
+    void createAppManager();
+    void removeAppManager();
+
+    const QPair<int,QString>& getCurrentWallet() const { return m_currentWallet; }
+    const QString& getCurrentNetwork() const { return m_currentNetwork; }
+
+    const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const {return m_walletsInfo; }
+    const CommonWallet::WalletInfo getCurrentWalletInfo() const {return m_walletsInfo.value(m_currentWallet.second);}
+    const CommonWallet::WalletInfo getWalletInfo(QString walletName) const {return m_walletsInfo.value(walletName);}
+
+    const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
+
+    void setCurrentWallet(const QPair<int,QString>& wallet);
+    void setCurrentNetwork(const QString& network);
+    void removeWallet(const QString &walletName);
+
+    void updateWalletInfo();
+    void updateListWallets();
+
+    void updateData() override;
+    void cleareData() override;
+signals:
+    void currentNetworkChanged();
+    void currentWalletChanged();
+    void walletListChanged();
+    void walletInfoChanged(const QString& walletName, const QString& networkName = "");
 
 private slots:
-    void clearAndUpdateDataSlot();
-    void walletsListReceived(const QVariant &rcvData);
-    void rcvWalletInfo(const QVariant &rcvData);
-    void rcvWalletAddress(const QVariant &rcvData);
-
-    void updateListWallets();
-    void requestWalletInfo(const QString &walletAddr, const QString &network);
-    void requestWalletAddress(const QString& walletName, const QString &path, const QStringList &netList);
-    void alarmTimerSlot();
+    void firstWalletListRespondSlot();
+    void walletListChangedSlot();
+    void walletInfoChangedSlot(const CommonWallet::WalletInfo &info, const QString &networkName);
 private:
-    void updateAddressWallets();
-    void updateInfoWallets(const QString &walletName = "");
-    void setIsLoad(CommonWallet::WalletInfo& wallet, bool isLoad);
-
-    inline bool updateWalletModel();
+    bool isBaseDataRespond();
 private:
-    QTimer* m_walletsListTimer = nullptr;
-    QTimer* m_timerUpdateWallet = nullptr;
-    QTimer* m_timerAlarmUpdateWallet = nullptr;
+    DapWalletsManagerApp* m_walletsApp = nullptr;
+    DapWalletsManagerNode* m_walletsNode = nullptr;
 
+    QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
+    QPair<int,QString> m_currentWallet = {-1, ""};
+    QString m_currentNetwork{""};
 
-    QByteArray m_walletListCash;
+    QVariantList m_duplicateWallets;
 
-    QStringList m_requestInfoWalletsName;
-    QString m_lastRequestInfoNetworkName = "";
-    bool m_isRequestInfo = false;
-
-    const int TIME_WALLET_LIST_UPDATE = 3000;
-    const int TIME_WALLET_INFO_UPDATE = 30000;
-    const int TIME_ALARM_REQUEST = 30000;
+    int m_firstRespondCounter = 0;
 };
 

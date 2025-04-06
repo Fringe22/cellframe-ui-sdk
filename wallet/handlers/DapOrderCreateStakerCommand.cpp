@@ -10,6 +10,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QString errorMsg;
     QVariantMap paramsMap = args.toMap();
+    QString urlNode = paramsMap.value(Dap::KeysParam::URL).toString();
     if(!paramsMap.contains(Dap::KeysParam::FEE))
     {
         QString fee = "50000000000000000";
@@ -26,7 +27,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     if(!walletName.isEmpty())
     {
-        auto wallets = cmdList->getListWallets();
+        auto wallets = cmdList->getListWallets(urlNode);
         if(wallets.contains(walletName) && wallets[walletName] == Dap::WalletStatus::NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");

@@ -1,4 +1,5 @@
 #include "DapGetOnceWalletInfoCommand.h"
+#include "node_globals/NodeGlobals.h"
 
 DapGetOnceWalletInfoCommand::DapGetOnceWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -18,7 +19,7 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
     QString walletName = params[0];
     QString networkName = params[1];
 
-    auto listWallet = cmdList->getListWallets();
+    auto listWallet = cmdList->getListWallets(QString::fromStdString(DapNodeMode::getRPCAddress()));
     QString status = listWallet[walletName];
 
     QJsonObject resultObj;

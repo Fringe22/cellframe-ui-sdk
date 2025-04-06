@@ -160,8 +160,8 @@ public:
     QVariant getListTokensCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QMap<QString, LedgerSpace::TokensData> getListTokens(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error, const QString &nodeMode);
-    QVariant getRequestListWallets();
-    QMap<QString,QString> getListWallets();
+    QVariant getRequestListWallets(const QString &url);
+    QMap<QString,QString> getListWallets(const QString &url);
     QVariant getNetworkStateCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getNetworkIdCommand(const QString &net);
     NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);

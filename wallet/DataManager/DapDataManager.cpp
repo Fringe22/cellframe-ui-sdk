@@ -1,0 +1,107 @@
+#include "DapDataManager.h"
+
+#include "DataManager/NetworkManager/DapNetworksManagerLocal.h"
+#include "DataManager/NetworkManager/DapNetworksManagerRemote.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
+#include "DataManager/FeeManager/DapFeeManager.h"
+
+DapDataManager::DapDataManager()
+    : QObject()
+{
+    qRegisterMetaType<NetworkInfo>();
+}
+
+void DapDataManager::configureManagers(const QString& nodeMode, DapServiceControllerBase* serviceController)
+{
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        if(m_networksManager)
+        {
+            delete m_networksManager;
+            m_networksManager = nullptr;
+        }
+        m_networksManager = new DapNetworksManagerLocal(serviceController);
+    }
+    else
+    {
+        if(m_networksManager)
+        {
+            delete m_networksManager;
+            m_networksManager = nullptr;
+        }
+        m_networksManager = new DapNetworksManagerRemote(serviceController);
+    }
+
+    if(!m_walletsManager)
+    {
+        m_walletsManager = new DapWalletsManager(serviceController);
+    }
+
+    m_walletsManager->removeNodeManager();
+
+    if(nodeMode == Dap::NodeMode::LIGHT_MODE)
+    {
+        m_walletsManager->createAppManager();
+    }
+    else
+    {
+        m_walletsManager->createNodeMager();
+        m_walletsManager->createAppManager();
+    }
+
+    m_feeManager = new DapFeeManager(serviceController);
+    m_transactionManager = new DapTransactionManager(serviceController);
+
+    connect(m_networksManager, &DapNetworksManagerBase::networkListChanged, this, &DapDataManager::networkListChanged);
+    connect(m_networksManager, &DapNetworksManagerBase::isConnectedChanged, this, &DapDataManager::isConnectedChanged);
+}
+
+const QStringList& DapDataManager::getNetworkList() const
+{
+    Q_ASSERT_X(m_networksManager, "DapDataManager", "NetworkManager not found");
+    return m_networksManager->getNetworkList();
+}
+
+const CommonWallet::FeeInfo& DapDataManager::getFee(const QString& network)
+{
+    Q_ASSERT_X(m_feeManager, "DapDataManager", "FeeManager not found");
+    return m_feeManager->getFee(network);
+}
+
+bool DapDataManager::isFeeEmpty()
+{
+    Q_ASSERT_X(m_feeManager, "DapDataManager", "FeeManager not found");
+    return m_feeManager->isFeeEmpty();
+}
+
+const QPair<int,QString>& DapDataManager::getCurrentWallet() const
+{
+    Q_ASSERT_X(m_walletsManager, "DapDataManager", "WalletManager not found");
+    return m_walletsManager->getCurrentWallet();
+}
+
+const QString &DapDataManager::getCurrentNetwork() const
+{
+    Q_ASSERT_X(m_walletsManager, "DapDataManager", "WalletManager not found");
+    return m_walletsManager->getCurrentNetwork();
+}
+
+QString DapDataManager::getUrlNode()
+{
+    Q_ASSERT_X(m_urlNodeCallback, "DapDataManager", "No callback url found");
+    return m_urlNodeCallback();
+}
+
+void DapDataManager::updateData()
+{
+    if(m_networksManager)   m_networksManager->updateData();
+    if(m_walletsManager)    m_walletsManager->updateData();
+    if(m_feeManager)        m_feeManager->updateData();
+}
+
+void DapDataManager::cleareData()
+{
+    if(m_networksManager)   m_networksManager->cleareData();
+    if(m_walletsManager)    m_walletsManager->cleareData();
+    if(m_feeManager)        m_feeManager->cleareData();
+}
