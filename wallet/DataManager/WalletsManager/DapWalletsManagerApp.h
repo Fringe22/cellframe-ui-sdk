@@ -28,7 +28,7 @@ private:
 
     void setIsLoad(CommonWallet::WalletInfo& wallet, bool isLoad);
 
-    inline bool updateWalletModel();
+    inline void updateWalletModel();
 private:
     QTimer* m_walletsListTimer = nullptr;
     QTimer* m_timerUpdateWallet = nullptr;

@@ -12,5 +12,5 @@ void DapWalletsManagerBase::sendWalletListChanged()
         emit firstWalletListRespond();
     }
 
-    emit walletListChanged();
+    emit listWalletChanged();
 }

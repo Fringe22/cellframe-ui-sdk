@@ -61,7 +61,7 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
                 {
                     m_walletsInfo[walletName].status = tmpObject[Dap::JsonKeys::STATUS].toString();
                     emit walletInfoChanged(m_walletsInfo.value(walletName));
-                    sendWalletListChanged();
+                    // sendWalletListChanged();
                     isUpdateWallet = true;
                 }
             }
@@ -182,7 +182,7 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
         wallet.isLoad = true;
         wallet.walletInfo.insert(networkName, netInfo);
         emit walletInfoChanged(m_walletsInfo.value(walletName), networkName);
-        sendWalletListChanged();
+        // sendWalletListChanged();
     }
     else
     {

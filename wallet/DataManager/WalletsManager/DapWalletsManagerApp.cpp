@@ -35,7 +35,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
 
     QJsonArray walletArray = document.array();
 
-    bool isUpdateWallet = false;
+    bool isListUpdate = false;
     QStringList newListWallet;
     QVariantList doubleWalletArray;
 
@@ -94,7 +94,6 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
                 if(tmpWallet.status != status)
                 {
                     m_walletsInfo[walletName].status = tmpWallet.status;
-                    isUpdateWallet = true;
                     emit walletInfoChanged(m_walletsInfo[walletName]);
                 }
             }
@@ -103,7 +102,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
                 m_walletsInfo.insert(walletName, std::move(tmpWallet));
                 if(!isPrimatyPath)
                     m_walletsInfo[walletName].isMigrate = true;
-                isUpdateWallet = true;
+                isListUpdate = true;
             }
         }
     }
@@ -130,8 +129,6 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
             m_walletsInfo[walletPathInfoKey].isMigrate = false;
             m_walletsInfo[walletPathInfoKey].path = infoPath.priorityPath;
             m_walletsInfo[walletPathInfoKey].walletInfo = infoPath.walletInfo.walletInfo;
-
-            isUpdateWallet = true;
             emit walletInfoChanged(m_walletsInfo.value(walletPathInfoKey));
         }
         else if(!infoPath.secondPath.isEmpty() && infoPath.secondPath != m_walletsInfo[walletPathInfoKey].path)
@@ -139,8 +136,6 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
             m_walletsInfo[walletPathInfoKey].isMigrate = true;
             m_walletsInfo[walletPathInfoKey].path = infoPath.secondPath;
             m_walletsInfo[walletPathInfoKey].walletInfo = infoPath.walletInfo.walletInfo;
-
-            isUpdateWallet = true;
             emit walletInfoChanged(m_walletsInfo.value(walletPathInfoKey));
         }
     }
@@ -157,11 +152,13 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
         for(const auto& wallet: std::as_const(toRemoveList))
         {
             m_walletsInfo.remove(wallet);
-            isUpdateWallet = true;
+            isListUpdate = true;
         }
     }
 
-    if(isUpdateWallet || updateWalletModel())
+    updateWalletModel();
+
+    if(isListUpdate)
     {
         m_lastRequestInfoNetworkName.clear();
         m_requestInfoWalletsName.clear();
@@ -176,7 +173,8 @@ void DapWalletsManagerApp::setIsLoad(CommonWallet::WalletInfo& wallet, bool isLo
     if(wallet.isLoad != isLoad)
     {
         wallet.isLoad = isLoad;
-        sendWalletListChanged();
+        emit walletInfoChanged(wallet);
+        // sendWalletListChanged();
     }
 }
 
@@ -369,7 +367,7 @@ void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
     {
         wallet.walletInfo.insert(networkName, netInfo);
         emit walletInfoChanged(m_walletsInfo.value(walletName), networkName);
-        sendWalletListChanged();
+        // sendWalletListChanged();
     }
     else
     {
@@ -450,12 +448,13 @@ void DapWalletsManagerApp::alarmTimerSlot()
     updateInfoWallets();
 }
 
-bool DapWalletsManagerApp::updateWalletModel()
+void DapWalletsManagerApp::updateWalletModel()
 {
     auto netList = m_serviceController->getDataManager()->getNetworkList();
-    bool isUpdate = false;
+
     for(auto& wallet: m_walletsInfo)
     {
+        bool isUpdate = false;
         auto currentNets = wallet.walletInfo.keys();
         if(DapCommonMethods::isEqualStringList(currentNets, netList))
         {
@@ -475,8 +474,11 @@ bool DapWalletsManagerApp::updateWalletModel()
             wallet.walletInfo.remove(network);
             isUpdate = true;
         }
+        if(isUpdate)
+        {
+            emit walletInfoChanged(wallet);
+        }
     }
-    return isUpdate;
 }
 
 void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)

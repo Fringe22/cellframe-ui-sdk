@@ -22,10 +22,10 @@ public:
     virtual void updateInfoWallets(const QString &walletName = "") {}
 public slots:
     virtual void updateListWallets() {}
+
 signals:
-    void walletListChanged();
-    // void walletInfoChanged(const QString& walletName, const QString& networkName = "");
     void walletInfoChanged(const CommonWallet::WalletInfo& info, const QString& networkName = "");
+    void listWalletChanged();
     void firstWalletListRespond();
 protected:
     void sendWalletListChanged();
