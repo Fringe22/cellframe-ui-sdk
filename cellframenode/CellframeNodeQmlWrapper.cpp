@@ -24,7 +24,7 @@ CellframeNodeQmlWrapper::CellframeNodeQmlWrapper(QQmlApplicationEngine *engine, 
 
 bool CellframeNodeQmlWrapper::nodeInstalled()
 {
-    bool buff = cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeInstalled();
+    bool buff = cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeInstalled();
     if(buff == s_nodeInstalled)
         return s_nodeInstalled;
 
@@ -36,7 +36,7 @@ bool CellframeNodeQmlWrapper::nodeInstalled()
 
 bool CellframeNodeQmlWrapper::nodeServiceLoaded()
 {
-    bool buff = cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeServiceLoaded();
+    bool buff = cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeServiceLoaded();
     if(buff == s_nodeServiceLoaded)
         return s_nodeServiceLoaded;
 
@@ -47,7 +47,7 @@ bool CellframeNodeQmlWrapper::nodeServiceLoaded()
 
 bool CellframeNodeQmlWrapper::nodeRunning()
 {
-    bool buff = cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeRunning();
+    bool buff = cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeRunning();
     if(buff == s_nodeRunning)
         return s_nodeRunning;
 
@@ -58,7 +58,7 @@ bool CellframeNodeQmlWrapper::nodeRunning()
 
 QString CellframeNodeQmlWrapper::nodeVersion()
 {
-    QString buff = stdStringConvert(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeVersion().version);
+    QString buff = stdStringConvert(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeVersion().version);
     if(buff == s_nodeVersion)
         return s_nodeVersion;
 
@@ -90,6 +90,6 @@ void CellframeNodeQmlWrapper::stopNode()
 void CellframeNodeQmlWrapper::configCommand(std::string cmd)
 {
     (void) QtConcurrent::run([this, cmd]{
-        cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->configCommand(cmd);
+        cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->configCommand(cmd);
     });
 }

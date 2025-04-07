@@ -28,8 +28,8 @@ public:
     virtual QByteArray createTx(const QVariant& data);
 
     QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath);
-    QByteArray calculateChange(const QVariant& data, const QString& nodeMode); //outputs proc
-    QByteArray sendTx(const QByteArray& json, const QString& nodeMode);
+    QByteArray calculateChange(const QVariant& data, const QString& nodeUrl); //outputs proc
+    QByteArray sendTx(const QByteArray& json, const QString& nodeUrl);
 
     bool checkStandartData(const QVariant& data);
 

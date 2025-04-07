@@ -107,6 +107,17 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QVariantMap paramsMap = data.toMap();
     QString nodeMode = DapCommandList::getNodeMode(data);
 
+    /// TODO: a temporary solution
+    QString nodeUrl;
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        nodeUrl = Dap::NodeMode::LOCAL_MODE;
+    }
+    else
+    {
+        nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    }
+
     QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
 
@@ -186,9 +197,9 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
     return s_out;
 }
 
-QByteArray DapAbstractTransactionCommand::calculateChange(const QVariant &data, const QString &nodeMode)
+QByteArray DapAbstractTransactionCommand::calculateChange(const QVariant &data, const QString &nodeUrl)
 {
-    auto outputsReqeust = [nodeMode](QString addr, QString net, QString token, QString amount) -> QByteArray
+    auto outputsReqeust = [nodeUrl](QString addr, QString net, QString token, QString amount) -> QByteArray
     {
         //New Request
         QJsonObject args;
@@ -203,7 +214,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(const QVariant &data, 
         mapReq.insert("subcommand", "outputs");
         mapReq.insert("arguments", doc.toJson());
 
-        auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand_MAP(mapReq));
+        auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
         return result.toUtf8();
     };
 
@@ -410,13 +421,13 @@ QString DapAbstractTransactionCommand::checkParams(QVariantMap& data)
     return "OK";
 }
 
-QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeMode)
+QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeUrl)
 {
     QVariantMap mapReq;
     mapReq.insert("method", "tx_create_json");
     mapReq.insert("arguments", json);
 
-    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand_MAP(mapReq));
+    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
     return result.toUtf8();
 }
 

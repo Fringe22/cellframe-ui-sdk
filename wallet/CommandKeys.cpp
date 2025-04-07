@@ -60,7 +60,7 @@ const QString KeysParam::NET              = "net";
 const QString KeysParam::CHAIN            = "chain";
 const QString KeysParam::NETWORK_LIST     = "network_list";
 
-const QString KeysParam::URL              = "url";
+const QString KeysParam::NODE_URL         = "nodeUrl";
 
 const QString KeysParam::RESULT_ARRAY     = "result_array";
 

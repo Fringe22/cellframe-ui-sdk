@@ -31,7 +31,7 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
     QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
 
-    QString sourceUrl       = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
     if(network.isEmpty()) return getError("xchange_create requires parameter -network");

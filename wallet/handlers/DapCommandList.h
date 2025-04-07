@@ -212,8 +212,6 @@ public:
     QVariant votingList(const QVariant &args);
     QVariant votingDump(const QVariant &args);
 
-    const std::string getWalletPath(const QString &nodeMode);
-
     Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 
     QString getError(const QJsonValue &json);
@@ -224,8 +222,8 @@ public:
     static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
     static QString getNodeMode(const QVariant &params);
 private:
-    QVariant requestToNodeJSON(QString cmd, const QString &nodeMode);
-    QVariant requestToNodeCLI(QString cmd, const QString &nodeMode);
+    QVariant requestToNodeJSON(QString cmd, const QString &nodeUrl);
+    QVariant requestToNodeCLI(QString cmd, const QString &nodeUrl);
     QVariant requestToNode(const QString &, Dap::RequestType type, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
 };
 

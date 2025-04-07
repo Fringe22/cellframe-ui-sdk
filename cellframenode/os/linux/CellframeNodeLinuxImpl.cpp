@@ -7,23 +7,14 @@ namespace fs = dap_fs;
 CellframeNodeLinuxImpl::CellframeNodeLinuxImpl(std::string address)
     : CellframeNodeFsBasedImpl()
 {
-    if (address == Dap::NodeMode::LOCAL_MODE.toStdString()) //probably can use a full path to installation from dashboard, when it will support this
-    {
-        configure(  fs::path("/opt/cellframe-node/bin/cellframe-node"),
-                    fs::path("/opt/cellframe-node/bin/cellframe-node-cli"),
-                    fs::path("/opt/cellframe-node/bin/cellframe-node-config"),
-                    fs::path("/opt/cellframe-node/bin/cellframe-node-tool"),
-                    fs::path("/opt/cellframe-node/etc/")
-                );
-        setWalletsPath("/opt/cellframe-node/var/lib/wallet");
-    }
-    else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
-    {
-        setWalletsPath("/opt/" + std::string(DAP_BRAND_LO) + "/data/wallet");
-        setNodeRpcAddress(DapNodeMode::getRPCAddress());
-        setIsRemoteNode(true);
-    }
-    else {throw std::runtime_error("Linux Node Implementation supports only local fs installation for now");}
+    configure(  fs::path("/opt/cellframe-node/bin/cellframe-node"),
+              fs::path("/opt/cellframe-node/bin/cellframe-node-cli"),
+              fs::path("/opt/cellframe-node/bin/cellframe-node-config"),
+              fs::path("/opt/cellframe-node/bin/cellframe-node-tool"),
+              fs::path("/opt/cellframe-node/etc/"),
+              fs::path("/opt/cellframe-node/var/lib/wallet")
+              );
+
 }
 
 } //namespace cellframe_node

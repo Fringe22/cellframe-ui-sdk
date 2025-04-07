@@ -14,7 +14,7 @@ QVariant DapGetListWalletsNodeCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
     QJsonObject resultObject;
     QString nodeMode = DapCommandList::getNodeMode(args);
-    QString urlNode = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString urlNode = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     auto listWallet = cmdList->getListWallets(urlNode);
 
     for(const auto &key: listWallet.keys())

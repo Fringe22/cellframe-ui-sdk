@@ -10,7 +10,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QString errorMsg;
     QVariantMap paramsMap = args.toMap();
-    QString urlNode = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString urlNode = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     if(!paramsMap.contains(Dap::KeysParam::FEE))
     {
         QString fee = "50000000000000000";

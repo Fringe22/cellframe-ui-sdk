@@ -1,21 +1,21 @@
-#include "DapAddWalletCommand.h"
+#include "DapCreateWalletCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
 #include "node_globals/NodeGlobals.h"
 
-const QString DapAddWalletCommand::SUCCESS = "success";
-const QString DapAddWalletCommand::MESSAGE = "message";
-const QString DapAddWalletCommand::WALLET_NAME = "walletName";
+const QString DapCreateWalletCommand::SUCCESS = "success";
+const QString DapCreateWalletCommand::MESSAGE = "message";
+const QString DapCreateWalletCommand::WALLET_NAME = "walletName";
 
-const QString DapAddWalletCommand::SIGNATURE_TYPE = "signatureType";
-const QString DapAddWalletCommand::USE_EXISTING = "useExisting";
+const QString DapCreateWalletCommand::SIGNATURE_TYPE = "signatureType";
+const QString DapCreateWalletCommand::USE_EXISTING = "useExisting";
 
 
-DapAddWalletCommand::DapAddWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+DapCreateWalletCommand::DapCreateWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
+QVariant DapCreateWalletCommand::respondToClient(const QVariant &args)
 {
     {
         QVariantMap logMap = args.toMap();
@@ -45,7 +45,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
         resultObj.insert(SUCCESS,QJsonValue(true));
         resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
         resultObj.insert(WALLET_NAME,QJsonValue(walletName));
-        qDebug() << "[DapAddWalletCommand] Wallet successfully created. wallet: " << walletName;
+        qDebug() << "[DapCreateWalletCommand] Wallet successfully created. wallet: " << walletName;
     }
     else
     {
@@ -58,7 +58,7 @@ QVariant DapAddWalletCommand::respondToClient(const QVariant &args)
 
         resultObj.insert(SUCCESS,QJsonValue(false));
         resultObj.insert(MESSAGE,QJsonValue(message));
-        qDebug() << QString("[DapAddWalletCommand] The wallet was not created. wallet: %1, messgae %2").arg(walletName,message);
+        qDebug() << QString("[DapCreateWalletCommand] The wallet was not created. wallet: %1, messgae %2").arg(walletName,message);
 
     }
 

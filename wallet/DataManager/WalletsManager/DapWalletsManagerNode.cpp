@@ -324,7 +324,7 @@ void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
 void DapWalletsManagerNode::updateListWallets()
 {
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE}
-                           ,{Dap::KeysParam::URL, m_dataManager->getUrlNode()}};
+                           ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
     m_serviceController->requestToService("DapGetListWalletsNodeCommand", request);
 }
 

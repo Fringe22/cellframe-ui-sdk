@@ -32,7 +32,7 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& error
     QString reinvest        = paramsMap.value(Dap::KeysParam::REINVEST).toString();
 
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl       = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     QString chain           = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
 
     if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");

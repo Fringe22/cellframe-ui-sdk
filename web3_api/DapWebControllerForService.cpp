@@ -260,7 +260,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 paramsRequest.insert(Dap::KeysParam::WEB3, QString::number(idUser));
 
                 QString urlNode = getUrlNode();
-                paramsRequest.insert(Dap::KeysParam::URL, urlNode);
+                paramsRequest.insert(Dap::KeysParam::NODE_URL, urlNode);
 
                 paramsRequest.insert(Dap::KeysParam::WALLET_PATH, "/opt/cellframe-wallet/data/wallet/node/");
 

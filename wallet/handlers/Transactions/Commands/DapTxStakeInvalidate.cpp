@@ -26,7 +26,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
 
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl       = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
     if(network.isEmpty())       return getError("xchange_create requires parameter -network");

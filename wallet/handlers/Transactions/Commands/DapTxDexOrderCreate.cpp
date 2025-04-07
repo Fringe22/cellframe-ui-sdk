@@ -28,7 +28,7 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
     QString amount          = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString rate            = paramsMap.value(Dap::KeysParam::RATE).toString();
-    QString sourceUrl       = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
     if(network.isEmpty()) return getError("xchange_create requires parameter -network");

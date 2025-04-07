@@ -79,10 +79,9 @@ class ICellframeNode : public QObject {
         virtual bool nodeServiceUnload() = 0;
         virtual bool nodeProcessStart() = 0;
         virtual bool nodeProcessStop() = 0;
-
+        virtual std::string getWalletPath() const = 0;
     //request notification channel
         virtual std::shared_ptr<notify::CellframeNotificationChannel> openNotificationChannel() = 0;
-        virtual std::string getWalletPath() const = 0;
 };
 
 std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_address);

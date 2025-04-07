@@ -2,6 +2,7 @@
 #include <QRegularExpression>
 #include <cmath>
 #include "CellframeNode.h"
+#include "node_globals/NodeGlobals.h"
 
 DapCommandList::DapCommandList(QObject *parent)
     : QObject(parent)
@@ -46,7 +47,6 @@ QStringList DapCommandList::getListNetworks(const QString &nodeMode)
 /// Create new wallet
 QVariant DapCommandList::addWallet(const QVariant &args)
 {
-    QStringList params = args.toStringList();
     auto paramsMap = args.toMap();
     auto command = QString("wallet new -w %1 -sign %2")
                        .arg(paramsMap.value(Dap::KeysParam::WALLET_NAME).toString()) // wallet name
@@ -60,7 +60,14 @@ QVariant DapCommandList::addWallet(const QVariant &args)
         && !paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString().isEmpty())
         command += " -password " + paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString();
 
-    return requestToNode(command, Dap::RequestType::CLI);
+    QString nodeMade = paramsMap.value(Dap::KeysParam::NODE_MODE_KEY).toString();
+    if(nodeMade.isEmpty())
+    {
+        qWarning() << "[DapCommandList] the type of work with the node is not specified.";
+        return QVariant();
+    }
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 /// Create password for wallet
@@ -1404,44 +1411,62 @@ QVariant DapCommandList::runCmd(const QVariant &args)
     QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
     QString nodeMode = getNodeMode(params);
 
+    QString nodeUrl;
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        nodeUrl = Dap::NodeMode::LOCAL_MODE;
+    }
+    else if(paramsMap.contains(Dap::KeysParam::NODE_URL))
+    {
+        nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    }
+    else
+    {
+        nodeUrl = QString::fromStdString(DapNodeMode::getRPCAddress());
+    }
+
     QString result;
 
     if (paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
     {
-        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(command.toStdString(), true));
+        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(command.toStdString(), true));
     } //cli
     else
     {
-        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->toolCommand(command.toStdString()));
+        result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->toolCommand(command.toStdString()));
     }//tool
 
 
     return result;
 }
 
-const std::string DapCommandList::getWalletPath(const QString& nodeMode)
-{
-    return cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->getWalletPath();
-}
-
-QVariant DapCommandList::requestToNodeJSON(QString cmd, const QString& nodeMode)
+QVariant DapCommandList::requestToNodeJSON(QString cmd, const QString& nodeUrl)
 {
     QJsonParseError jsonError;
-    QByteArray byteArray = cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(cmd.toStdString(), true).c_str();
+    QByteArray byteArray = cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(cmd.toStdString(), true).c_str();
     QString jsonString = QString::fromUtf8(byteArray);
 
     QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonString.toUtf8(), &jsonError);
     return QVariant(jsonDoc);
 }
 
-QVariant DapCommandList::requestToNodeCLI(QString cmd, const QString& nodeMode)
+QVariant DapCommandList::requestToNodeCLI(QString cmd, const QString& nodeUrl)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(cmd.toStdString(), false));
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(cmd.toStdString(), false));
 }
 
 QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type, const QString& nodeMode)
 {
-    return type == Dap::RequestType::CLI ? requestToNodeCLI(cmd, nodeMode) : requestToNodeJSON(cmd, nodeMode);
+    QString nodeUrl;
+    if(nodeMode == Dap::NodeMode::LIGHT_MODE || nodeMode == Dap::NodeMode::REMOTE_MODE)
+    {
+        nodeUrl = QString::fromStdString(DapNodeMode::getRPCAddress());
+    }
+    else
+    {
+        nodeUrl = nodeMode;
+    }
+    return type == Dap::RequestType::CLI ? requestToNodeCLI(cmd, nodeUrl) : requestToNodeJSON(cmd, nodeUrl);
 }
 
 Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar, const QString& command)

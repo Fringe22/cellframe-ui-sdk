@@ -33,7 +33,7 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
     QString delegatedKeyRequired    = paramsMap.value(Dap::KeysParam::DELEGATED_KEY_REQUIRED).toString();
     QString voteChangingAllowed     = paramsMap.value(Dap::KeysParam::VOTE_CHANGING_ALLOWED).toString();
     QString fee                     = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl               = paramsMap.value(Dap::KeysParam::URL).toString();
+    QString sourceUrl               = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
     if(network.isEmpty())       return getError("xchange_create requires parameter -network");

@@ -36,7 +36,7 @@ struct KeysParam
     static const QString CHAIN;
     static const QString NETWORK_LIST;
 
-    static const QString URL;
+    static const QString NODE_URL;
 
     //Wallet
     static const QString WALLET_NAME;

@@ -80,30 +80,16 @@ fs::path get_node_configs_path(){
 CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
     : CellframeNodeFsBasedImpl()
 {
-    qDebug() << "Requesting Windows node interface to " <<  QString::fromStdString(get_node_installation_path().generic_string());
-    if (address == Dap::NodeMode::LOCAL_MODE.toStdString())
-    {
-        auto node_install = get_node_installation_path();
+    auto node_install = get_node_installation_path();
 
-        configure(  fs::path(node_install/"cellframe-node.exe"),
-                    fs::path(node_install/"cellframe-node-cli.exe"),
-                    fs::path(node_install/"cellframe-node-config.exe"),
-                    fs::path(node_install/"cellframe-node-tool.exe"),
-                    fs::path(get_node_configs_path()/"etc")
-                );
-        setWalletsPath(get_node_configs_path()/"var/lib/wallet");
-    }
-    else if(address == Dap::NodeMode::REMOTE_MODE.toStdString())
-    {
-        QString path = QString::fromWCharArray(regWGetUsrPath()) + "/";
-        setWalletsPath(path.toStdString() + std::string(DAP_BRAND) + "/data/wallet");
-        setNodeRpcAddress(DapNodeMode::getRPCAddress());
-        setIsRemoteNode(true);
-    }
-    else {throw std::runtime_error("Windows Node Implementation supports only local fs installation for now");}
+    configure(  fs::path(node_install/"cellframe-node.exe"),
+              fs::path(node_install/"cellframe-node-cli.exe"),
+              fs::path(node_install/"cellframe-node-config.exe"),
+              fs::path(node_install/"cellframe-node-tool.exe"),
+              fs::path(get_node_configs_path()/"etc"),
+              fs::path(get_node_configs_path()/"var/lib/wallet"")
+              );
 }
-
-
 }
 
 #endif
