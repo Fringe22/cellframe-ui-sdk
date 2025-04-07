@@ -1390,7 +1390,12 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
 
         if(dataRcv.count() > 1)
         {
-            int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
+            QStringList headerSplit = dataRcv.first().split("Content-Length: ");
+            QString splitItem = headerSplit.last();
+            if(splitItem.contains("Processing-Time: "))
+                splitItem = splitItem.split("Processing-Time: ").first().simplified();
+
+            int contentSize = splitItem.toInt();
             answer = dataRcv.last(); //write first body
 
             while (contentSize != answer.size())
