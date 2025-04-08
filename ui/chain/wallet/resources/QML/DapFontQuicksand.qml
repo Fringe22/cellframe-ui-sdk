@@ -7,7 +7,7 @@ Item
     ///@details dapFont ID of item with all project fonts.
     property alias dapFont: dapFontsObjects
     ///@details dapFactor Scaling factor.
-    property int dapFactor: 1
+    property double dapFactor: 1
     property string dapFontPath: dapFonts.dapFontPath
 
     //Add Font Loader
