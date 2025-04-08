@@ -87,7 +87,7 @@ CellframeNodeWindowsImpl::CellframeNodeWindowsImpl(std::string address)
               fs::path(node_install/"cellframe-node-config.exe"),
               fs::path(node_install/"cellframe-node-tool.exe"),
               fs::path(get_node_configs_path()/"etc"),
-              fs::path(get_node_configs_path()/"var/lib/wallet"")
+              fs::path(get_node_configs_path()/"var/lib/wallet")
               );
 }
 }
