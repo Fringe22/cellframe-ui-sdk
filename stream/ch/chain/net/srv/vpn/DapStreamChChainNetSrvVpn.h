@@ -122,7 +122,7 @@ namespace Dap {
             DapServerInfo currentServer(){return m_currentServer;}
 
             QStringList getCdbServerAddresses() const;
-            void tunCreate (const QString& a_addr, const QString& a_gw, bool a_updateRouteTable = true);
+            void tunCreate (const QString& a_addr, const QString& a_gw, bool a_updateRouteTable = true, bool a_saveRouteTable = true);
             void workerStart(int a_tunSocket);
             int tunSocket();
             quint16 addForwarding(const QString remoteAddr, quint16 remotePort, quint16 localPort);
@@ -150,7 +150,7 @@ namespace Dap {
             void requestIP(quint32);
             void netConfigClear();
 
-            void tunCreate(bool a_updateRouteTable = true); // create with all predefined before values
+            void tunCreate(bool a_updateRouteTable = true, bool a_saveRouteTable = true); // create with all predefined before values
             void tunDestroy();
             void tunStandby();
 

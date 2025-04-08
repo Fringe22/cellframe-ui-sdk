@@ -341,7 +341,7 @@ QStringList ChChainNetSrvVpn::getCdbServerAddresses() const
  * @param a_gw
  */
 // Method to create a VPN tunnel with the option to update the routing table
-void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw, bool a_updateRouteTable)
+void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw, bool a_updateRouteTable, bool a_saveRouteTable)
 {
     m_addr = a_addr;
     m_gw = a_gw;
@@ -351,11 +351,11 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw, boo
         QStringList l_addrs = getCdbServerAddresses();
 
         // Create a VPN tunnel with routing table update
-        tun->create(a_addr, a_gw, m_mainDapSession->upstreamAddress(),
+        tun->create(a_addr, a_gw, a_saveRouteTable, m_mainDapSession->upstreamAddress(),
                     m_mainDapSession->upstreamPort(), streamer()->upstreamSocket(), l_addrs);
     } else {
         // Create a VPN tunnel without routing table update
-        tun->create(a_addr, a_gw);
+        tun->create(a_addr, a_gw, a_saveRouteTable);
     }
 
 #ifndef ANDROID
@@ -365,10 +365,10 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw, boo
 }
 
 // Overloaded method to create a VPN tunnel when addresses and gateways are not passed
-void ChChainNetSrvVpn::tunCreate(bool a_updateRouteTable)
+void ChChainNetSrvVpn::tunCreate(bool a_updateRouteTable, bool a_saveRouteTable)
 {
     // Call the main tunCreate method with stored address and gateway
-    tunCreate(m_addr, m_gw, a_updateRouteTable);
+    tunCreate(m_addr, m_gw, a_updateRouteTable, a_saveRouteTable);
 }
 
 void ChChainNetSrvVpn::tunStandby()
