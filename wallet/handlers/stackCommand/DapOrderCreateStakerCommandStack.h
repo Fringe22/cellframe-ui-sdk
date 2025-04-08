@@ -1,5 +1,5 @@
 #pragma once
-#include "../DapOrderCreateStakerCommand.h"
+#include "handlers/Transactions/NodeCommand/DapOrderCreateStakerCommand.h"
 #include "DapCommandStackManager.h"
 
 class DapOrderCreateStakerCommandStack : public DapOrderCreateStakerCommand

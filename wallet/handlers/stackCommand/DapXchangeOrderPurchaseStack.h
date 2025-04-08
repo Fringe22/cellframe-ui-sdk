@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../DapXchangeOrderPurchase.h"
+#include "handlers/Transactions/NodeCommand/DapXchangeOrderPurchase.h"
 #include "DapCommandStackManager.h"
 
 class DapXchangeOrderPurchaseStack : public DapXchangeOrderPurchase

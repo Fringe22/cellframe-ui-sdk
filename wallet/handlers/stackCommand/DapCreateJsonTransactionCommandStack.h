@@ -1,5 +1,5 @@
 #pragma once
-#include "../DapCreateJsonTransactionCommand.h"
+#include "handlers/Transactions/NodeCommand/DapCreateJsonTransactionCommand.h"
 #include "DapCommandStackManager.h"
 
 #include <QMap>

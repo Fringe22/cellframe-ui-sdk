@@ -1,5 +1,5 @@
 #pragma once
-#include "../DapSrvStakeInvalidate.h"
+#include "handlers/Transactions/NodeCommand/DapSrvStakeInvalidate.h"
 #include "DapCommandStackManager.h"
 
 class DapSrvStakeInvalidateStack : public DapSrvStakeInvalidate

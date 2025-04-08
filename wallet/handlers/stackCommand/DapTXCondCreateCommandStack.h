@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../DapTXCondCreateCommand.h"
+#include "handlers/Transactions/NodeCommand/DapTXCondCreateCommand.h"
 #include "DapCommandStackManager.h"
 
 class DapTXCondCreateCommandStack : public DapTXCondCreateCommand

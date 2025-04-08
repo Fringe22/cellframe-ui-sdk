@@ -8,7 +8,8 @@ namespace DapNodeMode {
 
 enum NodeMode{
     LOCAL = 0,
-    REMOTE = 1
+    REMOTE,
+    LIGHT
 };
 
 extern NodeMode g_node_mode;
@@ -16,6 +17,7 @@ extern std::string g_remote_node_addr;
 
 extern NodeMode getNodeMode();
 extern QString getNodeModeString();
+extern QString getNodeUrl();
 extern void setNodeMode(NodeMode mode);
 extern void resetNodeMode();
 

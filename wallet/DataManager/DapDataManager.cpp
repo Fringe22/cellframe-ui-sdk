@@ -50,7 +50,6 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
     }
 
     m_feeManager = new DapFeeManager(serviceController);
-    m_transactionManager = new DapTransactionManager(serviceController);
 
     connect(m_networksManager, &DapNetworksManagerBase::networkListChanged, this, &DapDataManager::networkListChanged);
     connect(m_networksManager, &DapNetworksManagerBase::isConnectedChanged, this, &DapDataManager::isConnectedChanged);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DapWebControll.h"
+#include "DataManager/WalletInfo.h"
 #include "handlers/DapAbstractCommand.h"
 
 /*
@@ -52,13 +53,14 @@ class DapWebControllerForService : public DapWebControll
 
 public:
     using strCalback = std::function<QString()>;
+    using walletInfoCallBack = std::function<const QMap<QString, CommonWallet::WalletInfo>&()>;
 
     explicit DapWebControllerForService(QObject *parent = nullptr);
     void setCommandList(QMap<QString, DapAbstractCommand *> *commanList);
-    void setPathWallets(const QStringList& list);
 
     void setUrlCallback(strCalback handler) { m_urlCallback = handler;}
     void setNodeModeCallback(strCalback handler) { m_nodeModeCallback = handler;}
+    void setWalletInfoCallback(walletInfoCallBack handler) { m_walletInfoCallback = handler; }
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
@@ -74,57 +76,63 @@ private:
 
     QString getUrlNode();
     QString getNodeMode();
-
+    const QMap<QString, CommonWallet::WalletInfo>& getWalletInfo() const;
 private:
     QMap<QString, DapAbstractCommand*>* m_servicePool = nullptr;
 
     strCalback m_urlCallback = nullptr;
     strCalback m_nodeModeCallback = nullptr;
+    walletInfoCallBack m_walletInfoCallback = nullptr;
 
     QVector<QString> m_commandListWithoutId = {"GetVersions"};
 
-    QMap<QString, QString> m_serviceSignals = {{"GetNetworks", "DapGetListNetworksCommand"}
+    QMap<QString, QPair<QString, QStringList>>
+                            m_serviceSignals = {{"GetNetworks",         {"",                {"DapGetListNetworksCommand"}}}
                                                // , {"GetWallets", ""}
-                                               , {"GetVersions", "DapVersionController"}
-                                               , {"GetDataWallet", "DapGetWalletInfoCommand"}
-                                               , {"GetTransactions", "DapTransactionListCommand"}
-                                               , {"GetMempoolList", "DapMempoolListCommand"}
-                                               , {"GetFee", "DapGetFeeCommand"}
-                                               , {"GetNetId", "DapNetIdCommand"}
-                                               , {"CondTxCreate", "DapTxCond"}//"DapTXCondCreateCommand"}
-                                               , {"SendTransaction", "DapCreateTransactionCommand"}
-                                               , {"GetLedgerTxHash", "DapLedgerTxHashCommand"}
-                                               , {"CreateCertificate", "DapCertificateManagerCommands"}
-                                               , {"CreateOrder", "DapCreateVPNOrder"}
-                                               , {"GetMempoolTxHash", "MempoolCheckCommand"}
-                                               , {"GetOrdersList", "DapGetListOrdersCommand"}
-                                               , {"GetCertificates", "DapCertificateManagerCommands"}
-                                               , {"StakeLockHold", "DapTxStakeLock"}//"DapStakeLockHoldCommand"}
-                                               , {"GetListKeys", "DapGetListKeysCommand"}
-                                               , {"NodeDump", "DapNodeDumpCommand"}
-                                               , {"NodeList", "DapNodeListCommand"}
-                                               , {"GetNodeIP", "DapGetNodeIPCommand"}
-                                               , {"StakeLockTake", "DapTxStakeTake"}// "DapStakeLockTakeCommand"}
-                                               , {"TxCreateJson", "DapCreateJsonTransactionCommand"}
-                                               , {"GetNodeNetState", "DapGetNetworksStateCommand"}
-                                               , {"NodeAdd", "DapAddNodeCommand"}
-                                               , {"GetServiceLimits", "DapGetServiceLimitsCommand"}
-                                               , {"VotingCreate", "DapTxVoting"} //"DapVoitingCreateCommand"}
-                                               , {"VotingVote", "DapVoitingVoteCommand"}
-                                               , {"VotingList", "DapVoitingListCommand"}
-                                               , {"VotingDump", "DapVoitingDumpCommand"}
-                                               , {"RemoveItemQueue", "DapRemoveTransactionsQueueCommand"}
-                                               , {"GetQueueHash", "DapTransactionsInfoQueueCommand"}
-                                               , {"DexOrderPurchase", "DapXchangeOrderPurchase"}
-                                               , {"GetDexOrderList", "DapGetXchangeOrdersList"}
-                                               , {"GetDexPairs", "DapGetXchangeTokenPair"}
-                                               , {"GetDexPairRate", "DapGetXchangeTokenPriceAverage"}
-                                               , {"CreateOrderStaker", "DapOrderCreateStakerCommand"}
-                                               , {"CreateOrderValidator", "DapCreateOrderValidatorCommand"}
+                                               , {"GetWallets",         {"",                {""}}}
+                                               , {"GetVersions",        {"",                {"DapVersionController"}}}
+                                               , {"GetDataWallet",      {"",                {"DapGetWalletInfoCommand"}}}
+                                               , {"GetTransactions",    {"",                {"DapTransactionListCommand"}}}
+                                               , {"GetMempoolList",     {"",                {"DapMempoolListCommand"}}}
+                                               , {"GetFee",             {"",                {"DapGetFeeCommand"}}}
+                                               , {"GetNetId",           {"",                {"DapNetIdCommand"}}}
+                                               , {"CondTxCreate",       {TRANSACTION_KEY,   {"DapTXCondCreateCommand", "DapTxCond"}}}
+                                               , {"SendTransaction",    {TRANSACTION_KEY,   {"DapCreateTransactionCommand", "DapTxCreate"}}}
+                                               , {"GetLedgerTxHash",    {"",                {"DapLedgerTxHashCommand"}}}
+                                               , {"CreateCertificate",  {"",                {"DapCertificateManagerCommands"}}}
+                                               , {"CreateOrder",        {"",                {"DapCreateVPNOrder"}}}
+                                               , {"GetMempoolTxHash",   {"",                {"MempoolCheckCommand"}}}
+                                               , {"GetOrdersList",      {"",                {"DapGetListOrdersCommand"}}}
+                                               , {"GetCertificates",    {"",                {"DapCertificateManagerCommands"}}}
+                                               , {"StakeLockHold",      {TRANSACTION_KEY,   {"DapStakeLockHoldCommand", "DapTxStakeLock"}}}
+                                               , {"GetListKeys",        {"",                {"DapGetListKeysCommand"}}}
+                                               , {"NodeDump",           {"",                {"DapNodeDumpCommand"}}}
+                                               , {"NodeList",           {"",                {"DapNodeListCommand"}}}
+                                               , {"GetNodeIP",          {"",                {"DapGetNodeIPCommand"}}}
+                                               , {"StakeLockTake",      {TRANSACTION_KEY,   {"DapStakeLockTakeCommand", "DapTxStakeTake"}}}
+                                               , {"TxCreateJson",       {TRANSACTION_KEY,   {"DapCreateJsonTransactionCommand", "DapTxJson"}}}
+                                               , {"GetNodeNetState",    {"",                {"DapGetNetworksStateCommand"}}}
+                                               , {"NodeAdd",            {"",                {"DapAddNodeCommand"}}}
+                                               , {"GetServiceLimits",   {"",                {"DapGetServiceLimitsCommand"}}}
+                                               , {"VotingCreate",       {TRANSACTION_KEY,   {"DapVoitingCreateCommand", "DapTxVoting"}}}
+                                               , {"VotingVote",         {TRANSACTION_KEY,   {"DapVoitingVoteCommand", "DapTxVote"}}}
+                                               , {"VotingList",         {"",                {"DapVoitingListCommand"}}}
+                                               , {"VotingDump",         {"",                {"DapVoitingDumpCommand"}}}
+                                               , {"RemoveItemQueue",    {"",                {"DapRemoveTransactionsQueueCommand"}}}
+                                               , {"GetQueueHash",       {"",                {"DapTransactionsInfoQueueCommand"}}}
+                                               , {"DexOrderPurchase",   {TRANSACTION_KEY,   {"DapXchangeOrderPurchase", "DapTxDexPurchase"}}}
+                                               , {"GetDexOrderList",    {"",                {"DapGetXchangeOrdersList"}}}
+                                               , {"GetDexPairs",        {"",                {"DapGetXchangeTokenPair"}}}
+                                               , {"GetDexPairRate",     {"",                {"DapGetXchangeTokenPriceAverage"}}}
+                                               , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand"}}}
+                                               , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
                                                };
 
     QSet<QString> m_listCommand = {"DapGetListNetworksCommand"
-                                    // , ""
+                                    , "DapTxCreate"
+                                    , "DapTxJson"
+                                    , "DapTxVote"
+                                    , "DapTxDexPurchase"
                                     , "DapVersionController"
                                     , "DapGetWalletInfoCommand"
                                     , "DapTransactionListCommand"
@@ -166,9 +174,8 @@ private:
                                     , "DapTxVoting"
                                     };
 
-    QStringList m_pathWalets;
-
     const QString RESULT_KEY = "result";
 
     const QString ERROR_KEY = "error";
+    static const QString TRANSACTION_KEY;
 };

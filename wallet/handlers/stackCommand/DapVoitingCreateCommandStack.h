@@ -1,5 +1,5 @@
 #pragma once
-#include "../DapVoitingCreateCommand.h"
+#include "handlers/Transactions/NodeCommand/DapVoitingCreateCommand.h"
 #include "DapCommandStackManager.h"
 
 class DapVoitingCreateCommandStack : public DapVoitingCreateCommand

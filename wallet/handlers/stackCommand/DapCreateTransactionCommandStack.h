@@ -1,5 +1,5 @@
 #pragma once
-#include "../DapCreateTransactionCommand.h"
+#include "handlers/Transactions/NodeCommand/DapCreateTransactionCommand.h"
 #include "DapCommandStackManager.h"
 
 class DapCreateTransactionCommandStack : public DapCreateTransactionCommand

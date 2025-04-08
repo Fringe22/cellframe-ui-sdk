@@ -36,9 +36,28 @@ void resetRPCAddress()
     g_remote_node_addr = "rpc.cellframe.net";
 }
 
+QString getNodeUrl()
+{
+    if(g_node_mode == NodeMode::LOCAL)
+    {
+        return Dap::NodeMode::LOCAL_MODE;
+    }
+    return QString::fromStdString(g_remote_node_addr);
+}
+
 QString getNodeModeString()
 {
-    return g_node_mode == NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+    switch (g_node_mode) {
+    case NodeMode::LOCAL:
+        return Dap::NodeMode::LOCAL_MODE;
+    case NodeMode::REMOTE:
+        return Dap::NodeMode::REMOTE_MODE;
+    case NodeMode::LIGHT:
+        return Dap::NodeMode::LIGHT_MODE;
+    default:
+        break;
+    }
+    return Dap::NodeMode::LOCAL_MODE;
 }
 
 }

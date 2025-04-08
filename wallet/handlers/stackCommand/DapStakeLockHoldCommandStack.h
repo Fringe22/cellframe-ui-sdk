@@ -1,5 +1,5 @@
 #pragma once
-#include "../DapStakeLockHoldCommand.h"
+#include "handlers/Transactions/NodeCommand/DapStakeLockHoldCommand.h"
 #include "DapCommandStackManager.h"
 
 class DapStakeLockHoldCommandStack : public DapStakeLockHoldCommand

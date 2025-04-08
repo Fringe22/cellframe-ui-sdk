@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../DapXchangeOrderRemove.h"
+#include "handlers/Transactions/NodeCommand/DapXchangeOrderRemove.h"
 #include "DapCommandStackManager.h"
 
 class DapXchangeOrderRemoveStack : public DapXchangeOrderRemove

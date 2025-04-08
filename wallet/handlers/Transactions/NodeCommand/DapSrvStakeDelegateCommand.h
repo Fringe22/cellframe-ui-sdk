@@ -1,7 +1,7 @@
 #ifndef DAPSRVSTAKEDELEGATECOMMAND_H
 #define DAPSRVSTAKEDELEGATECOMMAND_H
 
-#include "DapAbstractCommand.h"
+#include "handlers/DapAbstractCommand.h"
 #include <QRegularExpression>
 #include <QString>
 

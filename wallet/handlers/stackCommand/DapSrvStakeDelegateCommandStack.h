@@ -1,5 +1,5 @@
 #pragma once
-#include "../DapSrvStakeDelegateCommand.h"
+#include "handlers/Transactions/NodeCommand/DapSrvStakeDelegateCommand.h"
 #include "DapCommandStackManager.h"
 
 class DapSrvStakeDelegateCommandStack : public DapSrvStakeDelegateCommand

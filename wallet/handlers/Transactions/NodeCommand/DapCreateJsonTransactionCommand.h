@@ -2,12 +2,12 @@
 
 #include <QString>
 
-#include "DapAbstractCommand.h"
+#include "handlers/DapAbstractCommand.h"
 
-class DapStakeLockTakeCommand : public DapAbstractCommand
+class DapCreateJsonTransactionCommand : public DapAbstractCommand
 {
 public:
-    DapStakeLockTakeCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     /// Send a response to the client.
@@ -17,7 +17,8 @@ public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 protected:
-    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(TAKE_TX_DATUM_HASH = (.\S+))");
+    const QRegularExpression REGULAR_HASH = QRegularExpression(R"(hash: ([a-zA-Z0-9]+))");
+    const QRegularExpression REGULAR_JSON = QRegularExpression("{((?>[^{}]+|(?R))*)}");
 
     const QString SUCCESS = "success";
     const QString MESSAGE = "message";

@@ -6,6 +6,8 @@
 #define DEBUG qDebug() << "[Web3] [" << __func__ << "] "
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "
 
+const QString DapWebControllerForService::TRANSACTION_KEY = "transaction";
+
 DapWebControllerForService::DapWebControllerForService(QObject *parent)
     : DapWebControll{parent}
 {
@@ -70,15 +72,85 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
     {
         return;
     }
-    (void)QtConcurrent::run([this, commandName, args]{
+    QString serviceCommand;
+    QVariantMap paramsMap = args.toMap();
+    const auto& commandValue = m_serviceSignals.value(commandName);
+    const QString& key = commandValue.first;
+    auto sendError = [this, &paramsMap](const QString& message)
+    {
+        QString id = paramsMap.value(Dap::KeysParam::WEB3).toString();
+        int idUser = id.toInt();
+        WARNING << message;
+        QJsonDocument doc = _cmdController->processingResult("bad", message);
+        _tcpServer->sendResponce(doc.toJson(), idUser);
+    };
+
+    if(key == TRANSACTION_KEY)
+    {
+        QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+        if(walletName.isEmpty())
+        {
+            sendError("The wallet name is not specified");
+            return;
+        }
+        const auto& walletsInfo = getWalletInfo();
+        if(!walletsInfo.contains(walletName))
+        {
+            sendError(QString("Wallet %1 is not available").arg(walletName));
+            return;
+        }
+        bool isNode = walletsInfo.value(walletName).isNodeWallet;
+        const auto& list = commandValue.second;
+
+        if(list.size() < 2 && !isNode)
+        {
+            sendError(QString("This type of transaction is not supported for wallets located outside the node directory."));
+            return;
+        }
+        if(list.isEmpty())
+        {
+            sendError(QString("There are no instructions for this type of transaction."));
+            return;
+        }
+
+        if(isNode)
+        {
+            serviceCommand = list.first();
+        }
+        else
+        {
+            paramsMap.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+            serviceCommand = list[1];
+        }
+    }
+    else
+    {
+        if(paramsMap.contains(Dap::KeysParam::WALLET_NAME))
+        {
+            QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+            const auto& walletsInfo = getWalletInfo();
+            if(walletsInfo.contains(walletName))
+            {
+                paramsMap.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+            }
+        }
+        const auto& list = commandValue.second;
+        if(list.isEmpty())
+        {
+            sendError(QString("There are no instructions for this command."));
+            return;
+        }
+        serviceCommand = list.first();
+    }
+    (void)QtConcurrent::run([this, serviceCommand, commandName, args]
+    {
 
         for(auto& service: *m_servicePool)
         {
-            if(m_serviceSignals[commandName] != service->getName())
+            if(serviceCommand != service->getName())
             {
                 continue;
             }
-
             service->replyToClient(args);
         }
     });
@@ -100,11 +172,6 @@ void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand
         DapAbstractCommand* command = (*m_servicePool)[service];
         connect(command, &DapAbstractCommand::dataGetedSignal, this, &DapWebControllerForService::respondFromService);
     }
-}
-
-void DapWebControllerForService::setPathWallets(const QStringList& list)
-{
-    m_pathWalets = list;
 }
 
 void DapWebControllerForService::clientRequest(QString req, int idUser)
@@ -264,20 +331,6 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
 
                 paramsRequest.insert(Dap::KeysParam::WALLET_PATH, "/opt/cellframe-wallet/data/wallet/node/");
 
-                if(nodeMode != Dap::NodeMode::LOCAL_MODE)
-                {
-                    if(paramsRequest.contains(Dap::KeysParam::WALLET_NAME) || method == "GetWallets")
-                    {
-                        if(m_pathWalets.isEmpty())
-                        {
-                            WARNING << " The paths to the wallets are not set.";
-                            doc = _cmdController->processingResult("bad", "The paths to the wallets are not set.");
-                            _tcpServer->sendResponce(doc.toJson(), idUser);
-                            return;
-                        }
-                        paramsRequest.insert(Dap::KeysParam::PATH_LIST,m_pathWalets);
-                    }
-                }
                 DEBUG << " Responce method: " + method + " id: " + QString::number(idUser);
 
                 sendSignalToService(method, paramsRequest);
@@ -372,20 +425,20 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
 
 QString DapWebControllerForService::getUrlNode()
 {
-    if(m_urlCallback)
-    {
-        return m_urlCallback();
-    }
-    return QString();
+    Q_ASSERT_X(m_urlCallback, "DapWebControllerForService", "no urlCallback added");
+    return m_urlCallback();
 }
 
 QString DapWebControllerForService::getNodeMode()
 {
-    if(m_nodeModeCallback)
-    {
-        return m_nodeModeCallback();
-    }
-    return QString();
+    Q_ASSERT_X(m_nodeModeCallback, "DapWebControllerForService", "no nodeModeCallback added");
+    return m_nodeModeCallback();
+}
+
+const QMap<QString, CommonWallet::WalletInfo> &DapWebControllerForService::getWalletInfo() const
+{
+    Q_ASSERT_X(m_walletInfoCallback, "DapWebControllerForService", "no walletInfo added");
+    return m_walletInfoCallback();
 }
 
 bool DapWebControllerForService::isValidValue(const QString& value, const int idUser)

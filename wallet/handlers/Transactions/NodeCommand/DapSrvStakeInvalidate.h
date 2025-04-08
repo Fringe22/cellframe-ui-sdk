@@ -3,7 +3,7 @@
 #include <QObject>
 #include <QString>
 
-#include "DapAbstractCommand.h"
+#include "handlers/DapAbstractCommand.h"
 
 class DapSrvStakeInvalidate : public DapAbstractCommand
 {
