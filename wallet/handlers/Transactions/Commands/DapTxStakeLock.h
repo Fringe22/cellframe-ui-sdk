@@ -10,12 +10,11 @@ class DapTxStakeLock : public DapAbstractTransactionCommand
 {
     Q_OBJECT
 public:
-    explicit DapTxStakeLock(DapAbstractTransactionCommand *parent = nullptr);
+    explicit DapTxStakeLock(const QString &asServiceName, QObject *parent = nullptr);
 
 private:
 
-    QByteArray preparationJson(const QVariant& data, const QVariant& change) override;
-    QByteArray createTx(const QVariant& data, const QString& nodeMode) override;
+    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
 
 };
 

@@ -58,63 +58,6 @@ QVariant DapCreateTxCommand::respondToClient(const QVariant &args)
 
 QJsonObject DapCreateTxCommand::createJsonObject(const QVariantMap& params)
 {
-
-    //TODO: for test
-    //    QVariantMap testData;
-    //    testData.insert("network",              "Backbone");
-    //    testData.insert("amount",               "1.0");
-    //    testData.insert("send_ticker",          "KEL");
-    //    testData.insert("wallet_from",          "myWallet");
-    //    testData.insert("wallet_from_password", "");
-    //    testData.insert("wallet_from_path",     "/opt/cellframe-dashboard/data/wallets/myWallet.dwallet");
-    //    testData.insert("wallet_from_addr",     "Rj7J7MiX2bWy8sNyXKzkzfA45trMW5g1vMF2PfmJA6vM5dSJ97T9yip3dbniDx8SqJ7gNW2e1CPQmXGxdHx1a2rnTVeRyd21oNjKDMit");
-    //    testData.insert("wallet_to",            "Rj7J7MiX2bWy8sNyY55eNdUgNwp5AEERxW5N8mVKybe7RzxcvtYyA5duV6tC33DunPSatKe6YDhRPF32VzDsQWVrCbtGgiBUDAbpmhJM");
-
-    //    sendTx(testData);
-
-    // QString net           = data.value("network").toString();
-    // QString walletName    = data.value("wallet_from").toString();
-    // QString addrTo        = data.value("wallet_to").toString();
-    // QString amount        = data.value("amount").toString();
-    // QString sendTicker    = data.value("send_ticker").toString();
-    // QString userFee       = data.value("validator_fee").toString();
-
-    // QString feeDatoshi    = m_modulesCtrl->getManagerController()->getFee(net).validatorFee.value("median_fee_datoshi");
-    // QString fee           = m_modulesCtrl->getManagerController()->getFee(net).validatorFee.value("median_fee_coins");
-    // QString nativeToken   = m_modulesCtrl->getManagerController()->getFee(net).validatorFee.value("fee_ticker");
-    // QString feeNet        = m_modulesCtrl->getManagerController()->getFee(net).netFee.value("fee_coins");
-    // QString feeNetDatoshi = m_modulesCtrl->getManagerController()->getFee(net).netFee.value("fee_datoshi");
-    // QString feeNetAddr    = m_modulesCtrl->getManagerController()->getFee(net).netFee.value("fee_addr");
-
-    // MathWorker mathWorker;
-    // amount = mathWorker.balanceToCoins(mathWorker.coinsToBalance(amount)).toString();
-    // QString validatorFee         = userFee.isEmpty() || userFee == "0.0" ? fee : userFee;
-    // QString validatorFeeDatoshi  = mathWorker.coinsToBalance(validatorFee).toString();
-
-    // if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
-    // {
-    //     QString walletPath     = getWalletManager()->getWalletsInfo()[walletName].path + "/" + walletName + ".dwallet";
-    //     QString walletPassword = ""; //don't use
-    //     QString walletAddress  = getWalletManager()->getWalletsInfo()[walletName].walletInfo[net].address;
-
-    //     QJsonObject txData;
-    //     txData.insert(Dap::KeysParam::NETWORK_NAME,    net);
-
-    //     txData.insert(Dap::KeysParam::WALLET_NAME,     walletName);
-    //     txData.insert(Dap::KeysParam::WALLET_PATH,     walletPath);
-
-
-    //     txData.insert(Dap::KeysParam::ADDR_TO,         addrTo);
-
-
-    //     QJsonDocument docData(txData);
-
-    //     QVariantMap mapData;
-    //     mapData.insert(Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE);
-    //     mapData.insert(Dap::CommandParamKeys::COMMAND_KEY,   "DapCreateTxCommand");
-    //     mapData.insert(Dap::CommandParamKeys::DATA_KEY,      docData.toJson());
-    //     mapData.insert(Dap::KeysParam::TYPE_TX,              "Default");
-
     QJsonObject result;
 
     if(params.contains(Dap::KeysParam::NETWORK_NAME))

@@ -571,5 +571,5 @@ QJsonObject DapCertificateOperation::getSimpleCertificateInfo(const QFileInfo &i
 
 QString DapCertificateOperation::requestToNode(const QString& path, const QString& command)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->toolCommand(command.toStdString()));
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->toolCommand(command.toStdString()));
 }

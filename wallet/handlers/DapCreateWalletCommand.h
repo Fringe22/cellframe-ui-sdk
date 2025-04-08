@@ -11,7 +11,7 @@
 
 #include "DapAbstractCommand.h"
 
-class DapAddWalletCommand : public DapAbstractCommand
+class DapCreateWalletCommand : public DapAbstractCommand
 {
 public:
 
@@ -22,7 +22,7 @@ public:
     static const QString SIGNATURE_TYPE;
     static const QString USE_EXISTING;
 
-    explicit DapAddWalletCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapCreateWalletCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

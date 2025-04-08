@@ -1,4 +1,4 @@
-HEADERS += $$PWD/DapDataManagerController.h \
+HEADERS += $$PWD/DapDataManager.h \
     $$PWD/DapAbstractDataManager.h \
     $$PWD/FeeManager/DapFeeManager.h \
     $$PWD/FeeManager/DapFeeManagerBase.h \
@@ -11,7 +11,7 @@ HEADERS += $$PWD/DapDataManagerController.h \
     $$PWD/WalletsManager/DapWalletsManagerBase.h \
     $$PWD/WalletsManager/DapWalletsManagerNode.h
 
- SOURCES += $$PWD/DapDataManagerController.cpp \
+ SOURCES += $$PWD/DapDataManager.cpp \
     $$PWD/DapAbstractDataManager.cpp \
     $$PWD/FeeManager/DapFeeManager.cpp \
     $$PWD/FeeManager/DapFeeManagerBase.cpp \

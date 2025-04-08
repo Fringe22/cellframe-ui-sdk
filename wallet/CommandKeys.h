@@ -8,6 +8,7 @@ struct NodeMode
 {
     static const QString LOCAL_MODE;
     static const QString REMOTE_MODE;
+    static const QString LIGHT_MODE;
 };
 
 struct CommandParamKeys
@@ -35,6 +36,8 @@ struct KeysParam
     static const QString CHAIN;
     static const QString NETWORK_LIST;
 
+    static const QString NODE_URL;
+
     //Wallet
     static const QString WALLET_NAME;
     static const QString WALLET_ADDRESS;
@@ -49,9 +52,11 @@ struct KeysParam
     static const QString OUT_PREV_IDX;
     static const QString ADDR_FROM;
     static const QString ADDR_TO;
+    static const QString ADDRESSES_TO;
     static const QString ADDR;
     static const QString VALUE;
     static const QString AMOUNT;
+    static const QString AMOUNT_LIST;
     static const QString AMOUNT_DATOSHI;
     static const QString FEE;
     static const QString FEE_DATOSHI;
@@ -164,6 +169,9 @@ struct JsonKeys
 
     static const QString RESULT_KEY;
     static const QString ERROR_KEY;
+
+    static const QString TX_HASH;
+    static const QString SUCCESS;
 };
 
 struct WalletStatus

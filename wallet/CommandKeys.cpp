@@ -5,6 +5,7 @@ namespace Dap
 
 const QString NodeMode::LOCAL_MODE  = "local";
 const QString NodeMode::REMOTE_MODE = "remote";
+const QString NodeMode::LIGHT_MODE = "superLight";
 
 const QString CommandParamKeys::RESULT_KEY    = "result";
 const QString CommandParamKeys::COMMAND_KEY   = "command";
@@ -41,9 +42,11 @@ const QString KeysParam::FEE_NET_ADDR     = "fee_net_addr";
 const QString KeysParam::VALUE            = "value";
 const QString KeysParam::AMOUNT_DATOSHI   = "amount_datoshi";
 const QString KeysParam::AMOUNT           = "amount";
+const QString KeysParam::AMOUNT_LIST      = "amountList";
 
 const QString KeysParam::ADDR             = "addr";
 const QString KeysParam::ADDR_TO          = "addr_to";
+const QString KeysParam::ADDRESSES_TO     = "addresses_to";
 const QString KeysParam::ADDR_FROM        = "addr_from";
 
 const QString KeysParam::WALLET_ADDRESS   = "wallet_address";
@@ -56,6 +59,8 @@ const QString KeysParam::NETWORK_NAME     = "network";
 const QString KeysParam::NET              = "net";
 const QString KeysParam::CHAIN            = "chain";
 const QString KeysParam::NETWORK_LIST     = "network_list";
+
+const QString KeysParam::NODE_URL         = "nodeUrl";
 
 const QString KeysParam::RESULT_ARRAY     = "result_array";
 
@@ -147,6 +152,9 @@ const QString JsonKeys::STATUS              = "status";
 
 const QString JsonKeys::RESULT_KEY          = "result";
 const QString JsonKeys::ERROR_KEY           = "error";
+
+const QString JsonKeys::TX_HASH             = "tx_hash";
+const QString JsonKeys::SUCCESS             = "success";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";

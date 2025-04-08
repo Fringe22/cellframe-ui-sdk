@@ -4,32 +4,13 @@ DapWalletsManagerBase::DapWalletsManagerBase(DapServiceControllerBase *serviceCo
     : DapAbstractDataManager(serviceController)
 {}
 
-void DapWalletsManagerBase::setCurrentWallet(const QPair<int,QString>& wallet)
+void DapWalletsManagerBase::sendWalletListChanged()
 {
-    if(m_currentWallet == wallet)
+    if(!m_isFirstRespond)
     {
-        return;
+        m_isFirstRespond = true;
+        emit firstWalletListRespond();
     }
-    m_currentWallet = wallet;
-    currentWalletChangedSlot();
-    emit currentWalletChanged();
-}
 
-void DapWalletsManagerBase::setCurrentNetwork(const QString &network)
-{
-    if(m_currentNetwork == network)
-    {
-        return;
-    }
-    m_currentNetwork = network;
-    currentNetworkChangedSlot();
-    emit currentNetworkChanged();
-}
-
-const void DapWalletsManagerBase::removeWallet(const QString &walletName)
-{
-    if(m_walletsInfo.contains(walletName))
-    {
-        m_walletsInfo.remove(walletName);
-    }
+    emit listWalletChanged();
 }

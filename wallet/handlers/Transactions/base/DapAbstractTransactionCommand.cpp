@@ -1,13 +1,152 @@
 #include "DapAbstractTransactionCommand.h"
+#include "DapExpConvert.h"
+#include "DataManager/DapWalletPathDefines.h"
 
-DapAbstractTransactionCommand::DapAbstractTransactionCommand(QObject *parent)
-    : QObject{parent}
-{
-    p_cmdList = new DapCommandList();
+#include <QFile>
+
+#define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
+#define WARNING qWarning() << "[DapAbstractTransactionCommand] "
+
+void saveJsonToFile(const QJsonDocument &doc, const QString &filePath) {
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning() << "Error file:" << file.errorString();
+        return;
+    }
+
+    QTextStream out(&file);
+    out << doc.toJson(QJsonDocument::Indented);
+    file.close();
 }
+
+DapAbstractTransactionCommand::DapAbstractTransactionCommand(const QString &asServiceName, QObject *parent)
+    : DapAbstractCommand(asServiceName, parent)
+{}
 
 DapAbstractTransactionCommand::~DapAbstractTransactionCommand()
 {}
+
+QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
+{
+    QVariantMap paramsMap = args.toMap();
+    QString message = checkParams(paramsMap);
+
+    auto getErrorResult = [this, &args](const QString& errorMessage, const QJsonObject& result = QJsonObject()) -> QVariant
+    {
+        QJsonObject resultObject;
+        addWeb3Result(resultObject, args);
+        resultObject.insert(ERROR_KEY, QJsonObject{{"message", errorMessage}});
+        QJsonObject infoObject;
+        infoObject.insert(Dap::JsonKeys::SUCCESS, false);
+
+        infoObject.insert("message", errorMessage);
+        resultObject.insert(RESULT_KEY, infoObject);
+        qWarning() << "The transaction has not been sent!";
+        qWarning() << "Params: " << args.toMap();
+        if(!result.isEmpty())
+        {
+            qWarning() << "Result: " << result;
+        }
+
+        QJsonDocument resultDoc;
+        resultDoc.setObject(resultObject);
+        return resultDoc.toJson();
+    };
+
+
+    if(!message.isEmpty() && message != "OK")
+    {
+        return getErrorResult(message);
+    }
+
+    QJsonObject txObject = QJsonDocument::fromJson(createTx(paramsMap)).object();
+
+
+    if(txObject.isEmpty())
+    {
+        return getErrorResult("No response has been received from the node", txObject);
+    }
+    if(txObject.contains("error"))
+    {
+        QString errorMessage = txObject.value("error").toString();
+        return getErrorResult(errorMessage, txObject);
+    }
+    if(!txObject.contains("result"))
+    {
+        return getErrorResult("There is no result block in the response.", txObject);
+    }
+    auto resultBlock = txObject.value("result");
+    if(!resultBlock.isArray() || !resultBlock.toArray().first().isObject())
+    {
+        return getErrorResult("There have been changes in the output of the node.", txObject);
+    }
+    QJsonObject resultTxObject = resultBlock.toArray().first().toObject();
+
+    QJsonObject infoObject;
+    if(resultTxObject.contains("hash"))
+    {
+        infoObject.insert(Dap::JsonKeys::TX_HASH, resultTxObject.value("hash"));
+        infoObject.insert(Dap::JsonKeys::SUCCESS, true);
+    }
+    else
+    {
+        infoObject.insert(Dap::JsonKeys::SUCCESS, false);
+    }
+
+    QJsonObject resultObject;
+    addWeb3Result(resultObject, args);
+    resultObject.insert(RESULT_KEY, infoObject);
+
+    QJsonDocument resultDoc;
+    resultDoc.setObject(resultObject);
+    return resultDoc.toJson();
+}
+
+QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
+{
+    QVariantMap paramsMap = data.toMap();
+    QString nodeMode = DapCommandList::getNodeMode(data);
+
+    /// TODO: a temporary solution
+    QString nodeUrl;
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        nodeUrl = Dap::NodeMode::LOCAL_MODE;
+    }
+    else
+    {
+        nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    }
+
+    QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+
+    QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    QString errorMessage;
+    QByteArray jsonTx = preparationJson(data, errorMessage);
+
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJson.json");
+
+    if(jsonTx.isEmpty())
+    {
+        QJsonObject txStruct;
+        txStruct.insert(Dap::JsonKeys::ERROR_KEY, errorMessage);
+        QJsonDocument doc(txStruct);
+        return doc.toJson();
+    }
+    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath);
+
+    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJsonSigned.json");
+
+    QJsonObject txStruct;
+    txStruct.insert(Dap::KeysParam::CHAIN, "main");
+    txStruct.insert(Dap::KeysParam::NET,    networkName);
+    txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
+
+    QJsonDocument doc(txStruct);
+    return sendTx(doc.toJson(), nodeMode);
+}
 
 int DapAbstractTransactionCommand::getTypeTx()
 {
@@ -19,72 +158,48 @@ void DapAbstractTransactionCommand::setTypeTx(int type)
     p_typeTx = type;
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const WalletData &walletData, const QString &nodeMode)
+QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath)
 {
-    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    dap_chain_datum_tx_t *s_tx = NULL;
+    dap_enc_key_t *s_key = NULL;
+
+    s_key = DapWalletInterface::getWalletKey(walletName, walletPath);
+    if(!s_key)
     {
-        QJsonObject txJsonObj = QJsonDocument::fromJson(txJson).object();
-        QJsonArray itemsArr = txJsonObj["items"].toArray();
-
-        QJsonObject signObj;
-        signObj.insert(Dap::KeysParam::TYPE_TX,     "sign");
-        signObj.insert(Dap::KeysParam::WALLET_NAME, walletData.name);
-
-        itemsArr.append(signObj);
-
-        txJsonObj.insert("items", itemsArr);
-        QJsonDocument doc(txJsonObj);
-
-        return doc.toJson();
-    }
-    else if(nodeMode == Dap::NodeMode::REMOTE_MODE)
-    {
-        dap_chain_datum_tx_t *s_tx = NULL;
-        dap_enc_key_t *s_key = NULL;
-
-        s_key = DapWalletInterface::getWalletKey(walletData.path, walletData.password);
-        if(!s_key)
-        {
-            return QByteArray();
-        }
-
-        //Datum ptocessing
-        struct json_object *s_json = json_tokener_parse(txJson.data());
-        if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
-            qInfo()<<"Successfully datum processing";
-        } else {
-            qWarning()<<"Can't create datum";
-            return QByteArray();
-        }
-
-        //Sign datum
-        dap_chain_datum_tx_add_sign_item(&s_tx, s_key);
-        dap_enc_key_delete(s_key);
-
-        //Convert signed datum to char
-        json_object *s_out_json = json_object_new_object();
-        char *s_out = NULL;
-        if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
-        {
-            const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
-            s_out = dap_strdup(s_out_buf);
-            json_object_put(s_out_json);
-        }
-
-        dap_chain_datum_tx_delete(s_tx);
-
-        return s_out;
-    }
-    else
-    {
-        qWarning()<<"Error Sign TX. Unknown node mode: " << nodeMode;
         return QByteArray();
     }
+
+    //Datum ptocessing
+    struct json_object *s_json = json_tokener_parse(txJson.data());
+    if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
+        qInfo()<<"Successfully datum processing";
+    } else {
+        qWarning()<<"Can't create datum";
+        return QByteArray();
+    }
+
+    //Sign datum
+    dap_chain_datum_tx_add_sign_item(&s_tx, s_key);
+    dap_enc_key_delete(s_key);
+
+    //Convert signed datum to char
+    json_object *s_out_json = json_object_new_object();
+    char *s_out = NULL;
+    if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
+    {
+        const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
+        s_out = dap_strdup(s_out_buf);
+        json_object_put(s_out_json);
+    }
+
+    dap_chain_datum_tx_delete(s_tx);
+
+    return s_out;
 }
 
-QByteArray DapAbstractTransactionCommand::calculateChange(const QVariant &data, const QString &nodeMode)
+QByteArray DapAbstractTransactionCommand::calculateChange(const QVariant &data, const QString &nodeUrl)
 {
-    auto outputsReqeust = [nodeMode](QString addr, QString net, QString token, QString amount) -> QByteArray
+    auto outputsReqeust = [nodeUrl](QString addr, QString net, QString token, QString amount) -> QByteArray
     {
         //New Request
         QJsonObject args;
@@ -99,17 +214,7 @@ QByteArray DapAbstractTransactionCommand::calculateChange(const QVariant &data, 
         mapReq.insert("subcommand", "outputs");
         mapReq.insert("arguments", doc.toJson());
 
-        auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand_MAP(mapReq));
-
-        //Old Request
-//        auto requestChange = QString("wallet outputs -addr %1 -net %2 -token %3 -value %4")
-//                                 .arg(addr)
-//                                 .arg(net)
-//                                 .arg(token)
-//                                 .arg(amount);
-
-//        auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand(requestChange.toStdString()));
-
+        auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
         return result.toUtf8();
     };
 
@@ -255,12 +360,94 @@ bool DapAbstractTransactionCommand::checkStandartData(const QVariant &data)
     return true;
 }
 
-QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeMode)
+QString DapAbstractTransactionCommand::checkParams(QVariantMap& data)
+{
+    if(!data.contains(Dap::KeysParam::NETWORK_NAME))
+    {
+        return "The network is not specified.";
+    }
+    QString network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString modeNode = DapCommandList::getNodeMode(data);
+    if(!data.contains(Dap::KeysParam::FEE) || !data.contains(Dap::KeysParam::FEE_NET_ADDR))
+    {
+        auto fee = cmdList->getFee(network, modeNode);
+        QString feeVal, feeDatoshi;
+        if(!fee.validatorFeeList["median"].datoshi.isEmpty())
+        {
+            if(!data.contains(Dap::KeysParam::FEE))
+            {
+                feeDatoshi = fee.validatorFeeList["median"].datoshi;
+                feeVal = fee.validatorFeeList["median"].coin;
+            }
+            else
+            {
+                QString fee = data.value(Dap::KeysParam::FEE).toString();
+                if(DapExpConvert::isExp(fee))
+                {
+                    feeVal = DapExpConvert::expToFixed(fee);
+                }
+                else if(DapExpConvert::isDatoshi(fee))
+                {
+                    feeDatoshi = fee;
+                    feeVal = DapExpConvert::datoshiToCoins(feeDatoshi);
+                }
+                else
+                {
+                    feeVal = fee;
+                    feeDatoshi = DapExpConvert::coinsToDatoshi(fee);
+                }
+            }
+            data.insert(Dap::KeysParam::FEE_DATOSHI,     feeDatoshi);
+            data.insert(Dap::KeysParam::FEE,             feeVal);
+            data.insert(Dap::KeysParam::FEE_NET,         fee.netCoins);
+            data.insert(Dap::KeysParam::FEE_NET_DATOSHI, fee.netDatoshi);
+            data.insert(Dap::KeysParam::FEE_NET_ADDR,    fee.netAddr);
+            data.insert(Dap::KeysParam::TOKEN_NATIVE,    fee.valTicker);
+        }
+        else if(!data.contains(Dap::KeysParam::FEE))
+        {
+            return "There is no information about the validator's commission";
+        }
+    }
+
+    if(data.contains(Dap::KeysParam::TOKEN_NAME) && !data.contains(Dap::KeysParam::TOKEN_TICKER))
+    {
+        data.insert(Dap::KeysParam::TOKEN_TICKER, data.value(Dap::KeysParam::TOKEN_NAME).toString());
+    }
+    if(data.contains(Dap::KeysParam::ADDR))
+    {
+        data.insert(Dap::KeysParam::ADDR_TO, data.value(Dap::KeysParam::ADDR).toString());
+    }
+    return "OK";
+}
+
+QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeUrl)
 {
     QVariantMap mapReq;
     mapReq.insert("method", "tx_create_json");
     mapReq.insert("arguments", json);
 
-    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeMode.toStdString())->nodeCommand_MAP(mapReq));
+    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
     return result.toUtf8();
+}
+
+QString DapAbstractTransactionCommand::parseUrl(const QString& sourceUrl, QString& url, uint16_t& port)
+{
+    QStringList urlList = sourceUrl.split(':');
+
+    int size = urlList.size();
+
+    url = (size == 1 || size == 2) ? urlList.first() : "";
+    port = 8081;
+    if(size == 2)
+    {
+        port = urlList[1].toInt();
+    }
+    else if(size < 1 || size > 2)
+    {
+        QString errorMessage = "An unspecified url format";
+        WARNING << errorMessage;
+        return errorMessage;
+    }
+    return QString();
 }

@@ -1,5 +1,5 @@
 #include "DapFeeManager.h"
-#include "DataManager/DapDataManagerController.h"
+#include "DataManager/DapDataManager.h"
 
 DapFeeManager::DapFeeManager(DapServiceControllerBase *serviceController)
     : DapFeeManagerBase(serviceController)
@@ -20,7 +20,7 @@ void DapFeeManager::initManager()
 void DapFeeManager::updateFee()
 {
     m_feeUpdateTimer->stop();
-    auto netList = m_serviceController->getManagerController()->getNetworkList();
+    auto netList = m_serviceController->getDataManager()->getNetworkList();
     if(netList.isEmpty())
     {
         m_feeUpdateTimer->start(1000);

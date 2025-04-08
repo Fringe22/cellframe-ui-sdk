@@ -1,19 +1,12 @@
 #include "DapTxStakeInvalidate.h"
 
-DapTxStakeInvalidate::DapTxStakeInvalidate(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxStakeInvalidate::DapTxStakeInvalidate(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
 }
 
-QByteArray DapTxStakeInvalidate::createTx(const QVariant &data, const QString &nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
-}
-
-QByteArray DapTxStakeInvalidate::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxStakeInvalidate::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

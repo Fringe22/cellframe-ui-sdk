@@ -10,12 +10,11 @@ class DapTxDexPurchase : public DapAbstractTransactionCommand
 {
     Q_OBJECT
 public:
-    explicit DapTxDexPurchase(DapAbstractTransactionCommand *parent = nullptr);
+    explicit DapTxDexPurchase(const QString &asServiceName, QObject *parent = nullptr);
 
 private:
 
-    QByteArray preparationJson(const QVariant& data, const QVariant& change) override;
-    QByteArray createTx(const QVariant& data, const QString& nodeMode) override;
+    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
 
 };
 

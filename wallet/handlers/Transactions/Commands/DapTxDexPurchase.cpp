@@ -1,19 +1,12 @@
 #include "DapTxDexPurchase.h"
 
-DapTxDexPurchase::DapTxDexPurchase(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxDexPurchase::DapTxDexPurchase(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
 }
 
-QByteArray DapTxDexPurchase::createTx(const QVariant &data, const QString &nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
-}
-
-QByteArray DapTxDexPurchase::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxDexPurchase::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

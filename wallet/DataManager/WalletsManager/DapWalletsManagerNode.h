@@ -9,21 +9,22 @@ class DapWalletsManagerNode : public DapWalletsManagerBase
 public:
     DapWalletsManagerNode(DapServiceControllerBase *serviceController);
 
-    void updateWalletList() override;
+    // void updateWalletList() override;
+
+    void updateInfoWallets(const QString &walletName = "") override;
+
+public slots:
+    void updateListWallets() override;
+
 protected:
     void initManager() override;
 private slots:
     void walletsListReceived(const QVariant &rcvData);
     void rcvWalletInfo(const QVariant &rcvData);
 
-    void updateListWallets();
     void requestWalletInfo(const QString &walletName, const QString &network);
 
-protected slots:
-    void currentWalletChangedSlot() override;
-
 private:
-    void updateInfoWallets(const QString &walletName = "");
     inline bool updateWalletModel();
 private:
     QTimer* m_walletsListTimer = nullptr;

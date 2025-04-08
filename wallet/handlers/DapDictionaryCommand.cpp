@@ -109,7 +109,7 @@ QJsonDocument DapDictionaryCommand::getData()
     };
 
     QJsonObject data;
-    data["wallets"] = stringListToJson(cmdList->getListWallets().keys());
+    data["wallets"] = stringListToJson(cmdList->getListWallets(QString::fromStdString(DapNodeMode::getRPCAddress())).keys());
     /// TODO: to refactor
     /// LOCAL - default
     QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
@@ -192,7 +192,7 @@ void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
     QStringList walletList;
-    walletList = cmdList->getListWallets().keys();
+    walletList = cmdList->getListWallets(QString::fromStdString(DapNodeMode::getRPCAddress())).keys();
     /// TODO: to refactor
     /// LOCAL - default
     QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 

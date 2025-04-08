@@ -10,12 +10,11 @@ class DapTxDexOrderCreate : public DapAbstractTransactionCommand
 {
     Q_OBJECT
 public:
-    explicit DapTxDexOrderCreate(DapAbstractTransactionCommand *parent = nullptr);
+    explicit DapTxDexOrderCreate(const QString &asServiceName, QObject *parent = nullptr);
 
 private:
 
-    QByteArray preparationJson(const QVariant& data, const QVariant& change) override;
-    QByteArray createTx(const QVariant& data, const QString& nodeMode) override;
+    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
 
 };
 

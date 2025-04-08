@@ -1,19 +1,12 @@
 #include "DapTxJson.h"
 
-DapTxJson::DapTxJson(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+DapTxJson::DapTxJson(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
 }
 
-QByteArray DapTxJson::createTx(const QVariant &data, const QString &nodeMode)
-{
-    QByteArray result /*= sendTx(signedJsonTx, nodeMode)*/;
-
-    return result;
-}
-
-QByteArray DapTxJson::preparationJson(const QVariant &data, const QVariant &change)
+QByteArray DapTxJson::preparationJson(const QVariant& data,  QString& errorMessage)
 {
     //
     QJsonObject txJson;

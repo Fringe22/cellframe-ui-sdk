@@ -1,131 +1,187 @@
 #include "DapTxStakeLock.h"
+#include "dap_chain_tx_compose.h"
+#include "dap_chain_datum_tx.h"
 
-DapTxStakeLock::DapTxStakeLock(DapAbstractTransactionCommand *parent)
-    : DapAbstractTransactionCommand{parent}
+#define DEBUG qDebug() << "[DapTxStakeLock] "
+#define WARNING qWarning() << "[DapTxStakeLock] "
+
+DapTxStakeLock::DapTxStakeLock(const QString &asServiceName, QObject *parent)
+    : DapAbstractTransactionCommand(asServiceName, parent)
 {
 
 }
 
-QByteArray DapTxStakeLock::createTx(const QVariant &data, const QString &nodeMode)
+QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& errorMessage)
 {
-    if(!checkStandartData(data))
+    auto getError = [&errorMessage](const QString& message) -> QByteArray
     {
-        qWarning()<<"Fail check data TX";
+        errorMessage = message;
+        WARNING << errorMessage;
         return QByteArray();
+    };
+
+    QVariantMap paramsMap = data.toMap();
+
+    QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString ticker          = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    QString value           = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+
+    QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString timeStaking     = paramsMap.value(Dap::KeysParam::TIME_STAKING).toString();
+    QString reinvest        = paramsMap.value(Dap::KeysParam::REINVEST).toString();
+
+    QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString chain           = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
+
+    if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
+    if(network.isEmpty())       return getError("xchange_create requires parameter -network");
+    if(walletName.isEmpty())    return getError("xchange_create requires parameter -walletName");
+    if(walletPath.isEmpty())    return getError("xchange_create requires parameter -walletPath");
+    if(ticker.isEmpty())        return getError("xchange_create requires parameter -ticker");
+    if(value.isEmpty())         return getError("xchange_create requires parameter -value");
+    if(fee.isEmpty())           return getError("xchange_create requires parameter -fee");
+    if(timeStaking.isEmpty())   return getError("xchange_create requires parameter -timeStaking");
+
+    uint16_t port;
+    QString url;
+
+    QString errorUrl = parseUrl(sourceUrl, url, port);
+    if(!errorUrl.isEmpty())
+    {
+        return getError("An unspecified url format");
+    }
+    std::string urlString = url.toUtf8().constData();
+    const char* lUrl = urlString.c_str();
+
+    std::string networkString = network.toUtf8().constData();
+    const char *lNetwork = networkString.c_str();
+
+    std::string wNameString = walletName.toUtf8().constData();
+    const char *lWalletName = wNameString.c_str();
+
+    std::string wPathString = walletPath.toUtf8().constData();
+    const char *lWalletPath = wPathString.c_str();
+
+    std::string chainString = chain.toUtf8().constData();
+    const char *lChain = chainString.c_str();
+
+    std::string tickerString = ticker.toUtf8().constData();
+    const char *lTicker = tickerString.c_str();
+
+    QString chainId = CHAIN_LIST.value(network).value(chain);
+    if(chainId.isEmpty()) return getError(QString("Can't recognize value %1 as a number").arg(network, chain));
+
+    std::string chainIdString = chainId.toUtf8().constData();
+    const char *lChainId = chainIdString.c_str();
+
+    char lDelegatedTickerStr[DAP_CHAIN_TICKER_SIZE_MAX] = {};
+    {
+        char requestData[512];
+        snprintf(requestData, sizeof(requestData),
+                 "{\"method\": \"ledger\",\"params\": [\"ledger;list;coins;-net;%s\"],\"id\": \"2\"}", lNetwork);
+        json_object *lJsonCoins = dap_request_command_to_rpc(requestData, lNetwork, lUrl, port);
+
+        if(!lJsonCoins) return getError("Couldn't get information about tokens.");
+
+        if (!check_token_in_ledger(lJsonCoins, lTicker)) return getError(QString("Error: Invalid token %1").arg(ticker));
+
+        dap_chain_datum_token_get_delegated_ticker(lDelegatedTickerStr, lTicker);
+        if (!check_token_in_ledger(lJsonCoins, lDelegatedTickerStr)) return getError("Error: No delegated token found.");
+
+        json_object_put(lJsonCoins);
     }
 
-    WalletData walletData;
+    std::string timeStakingString = timeStaking.toUtf8().constData();
+    const char *timeStakingChar = timeStakingString.c_str();
 
-    walletData.name     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_NAME].toString();
-    walletData.path     = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PATH].toString();
-    walletData.password = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::WALLET_PASSWORD].toString();
-    QString networkName = QJsonDocument::fromJson(data.toByteArray()).object()[Dap::KeysParam::NETWORK_NAME].toString();
+    if(dap_strlen(timeStakingChar) != 6) return getError("Error: Invalid time staking format.");
 
-    if(walletData.name.isEmpty() && nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
-        qWarning()<<"Error create TX. Empty wallet name";
-        return QByteArray();
+        char lTimeStakingMonthStr[3] = {timeStakingChar[2], timeStakingChar[3], 0};
+        int lTimeStakingMonth = atoi(lTimeStakingMonthStr);
+        if (lTimeStakingMonth < 1 || lTimeStakingMonth > 12)
+        {
+            return getError("Error: Invalid time staking month.");
+        }
+    }
+    {
+        char lTimeStakingDayStr[3] = {timeStakingChar[4], timeStakingChar[5], 0};
+        int lTimeStakingDay = atoi(lTimeStakingDayStr);
+        if (lTimeStakingDay < 1 || lTimeStakingDay > 31)
+        {
+            return getError("Error: Invalid time staking day.");
+        }
     }
 
-    if(walletData.path.isEmpty() && nodeMode == Dap::NodeMode::REMOTE_MODE)
+    dap_time_t lTimeStaking = dap_time_from_str_simplified(timeStakingChar);
+    if (0 == lTimeStaking) return getError("Error: Invalid time staking.");
+
+    dap_time_t lTimeNow = dap_time_now();
+    if (lTimeStaking < lTimeNow) return getError("Error: Time staking is in the past.");
+
+    lTimeStaking -= lTimeNow;
+
+    uint256_t lReinvestPercent = {};
+    if(!reinvest.isEmpty())
     {
-        qWarning()<<"Error create TX. Empty wallet path";
-        return QByteArray();
+        std::string reinvestString = reinvest.toUtf8().constData();
+        const char *lReinvest = reinvestString.c_str();
+        if (compare256(lReinvestPercent, dap_chain_coins_to_balance("100.0")) == 1)
+        {
+            return getError("Error: Invalid reinvest percentage.");
+        }
+        if (IS_ZERO_256(lReinvestPercent))
+        {
+            int lReinvestPercentInt = atoi(lReinvest);
+            if (lReinvestPercentInt < 0 || lReinvestPercentInt > 100)
+            {
+                return getError("Error: Invalid reinvest percentage.");
+            }
+            lReinvestPercent = dap_chain_uint256_from(lReinvestPercentInt);
+            MULT_256_256(lReinvestPercent, GET_256_FROM_64(1000000000000000000ULL), &lReinvestPercent);
+        }
     }
 
-    QByteArray changeArray = calculateChange(data, nodeMode);
-    if(changeArray.isEmpty())
+    uint256_t lValue = dap_chain_balance_scan(value.toUtf8().constData());
+    if(IS_ZERO_256(lValue)) return getError(QString("Can't recognize value %1 as a number").arg(value));
+
+    uint256_t lFee = dap_chain_balance_scan(fee.toUtf8().constData());
+    if(IS_ZERO_256(lFee)) return getError(QString("Can't recognize value %1 as a number").arg(fee));
+
+    uint256_t lEmissionRate = dap_chain_coins_to_balance("0.001");
+
+    uint256_t lValueDelegated	= {};
+    if (MULT_256_COIN(lValue, lEmissionRate, &lValueDelegated) || IS_ZERO_256(lValueDelegated))
     {
-        qWarning()<<"Error create TX. Empty change array";
-        return QByteArray();
+        return getError("Error: Invalid coins format.");
     }
 
-    QByteArray jsonTx = preparationJson(data, changeArray);
+    dap_chain_wallet_t *lWallet = dap_chain_wallet_open(lWalletName, lWalletPath, NULL);
+    if(!lWallet) return getError(QString("Can't open wallet %1").arg(walletName));
 
-    QByteArray signedJsonTx = signTx(jsonTx, walletData, nodeMode);
-    if(signedJsonTx.isEmpty())
+    dap_chain_addr_t *addrFrom = dap_chain_wallet_get_addr(lWallet, NET_LIST.value(network));
+    if(!addrFrom)
     {
-        qWarning()<<"Error create TX. Empty signed json";
-        return QByteArray();
+        dap_chain_wallet_close(lWallet);
+        return getError(QString("Error: Unable to get wallet address for %1").arg(walletName));
     }
 
-    QJsonObject txStruct;
-    txStruct.insert(Dap::KeysParam::CHAIN, "main");
-    txStruct.insert(Dap::KeysParam::NET,    networkName);
-    txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
+    dap_enc_key_t *lKeyFrom = dap_chain_wallet_get_key(lWallet, 0);
 
-    QJsonDocument doc(txStruct);
-    //    qDebug()<<doc.toJson();
+    dap_chain_datum_tx_t* l_tx = dap_stake_lock_datum_create_compose(lNetwork, lKeyFrom,
+                                                                     lTicker, lValue, lFee,
+                                                                     lTimeStaking, lReinvestPercent,
+                                                                     lDelegatedTickerStr, lValueDelegated, lChainId, lUrl, port);
 
-    QByteArray result = sendTx(doc.toJson(), nodeMode);
+    json_object * l_json_obj_ret = json_object_new_object();
+    dap_chain_net_tx_to_json(l_tx, l_json_obj_ret);
+    QByteArray result(json_object_to_json_string(l_json_obj_ret));
+
+    dap_chain_datum_tx_delete(l_tx);
+    dap_chain_wallet_close(lWallet);
+    dap_enc_key_delete(lKeyFrom);
 
     return result;
-}
-
-QByteArray DapTxStakeLock::preparationJson(const QVariant &data, const QVariant &change)
-{
-    QJsonObject objTx = QJsonDocument::fromJson(data.toByteArray()).object();
-
-    QString net             = objTx[Dap::KeysParam::NETWORK_NAME].toString();
-    QString addr_from       = objTx[Dap::KeysParam::ADDR_FROM].toString();
-    QString amount          = objTx[Dap::KeysParam::AMOUNT].toString();
-    QString ticker          = objTx[Dap::KeysParam::TOKEN_TICKER].toString();
-    QString nativeToken     = objTx[Dap::KeysParam::TOKEN_NATIVE].toString();
-    QString fee             = objTx[Dap::KeysParam::FEE].toString();
-    QString feeNet          = objTx[Dap::KeysParam::FEE_NET].toString();
-    QString feeNetAddr      = objTx[Dap::KeysParam::FEE_NET_ADDR].toString();
-
-//    QString timeStaking     = objTx[Dap::KeysParam::].toString();
-//    QString reinvest        = objTx[Dap::KeysParam::].toString();
-//    QString stakeNoBaseFlag = objTx[Dap::KeysParam::].toString();
-
-    bool isNative = ticker == nativeToken;
-
-    qInfo()<<"Stake lock data"
-            << ". Addr from: " << addr_from
-            << ". Amount: "    << amount
-            << ". Token: "     << ticker
-            << ". Type TX: "   << getTypeTx();
-
-    //TODO: add IN_EMS and OUT_COND for DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK type
-
-    //change
-    QJsonArray arrChange = QJsonDocument::fromJson(change.toByteArray()).array();
-
-    QJsonObject txJson;
-
-    QJsonArray itemsArray;
-
-//    QJsonObject outItem;
-//    outItem.insert(Dap::KeysParam::ADDR,          addr_to);
-//    outItem.insert(Dap::KeysParam::TYPE_TX,       isNative ? "out" : "out_ext");
-//    outItem.insert(Dap::KeysParam::VALUE,         amount);
-//    outItem.insert(Dap::KeysParam::TOKEN_TICKER,  ticker);
-//    itemsArray.append(outItem);
-
-    QJsonObject feeItem;
-    feeItem.insert(Dap::KeysParam::SUBTYPE,        "fee");
-    feeItem.insert(Dap::KeysParam::TYPE_TX,        "out_cond");
-    feeItem.insert(Dap::KeysParam::VALUE,          fee);
-    feeItem.insert(Dap::KeysParam::TOKEN_TICKER,   nativeToken);
-    itemsArray.append(feeItem);
-
-    if(!feeNet.isEmpty() && feeNet != "0" && feeNet != "0.0")
-    {
-        QJsonObject feeNetItem;
-        feeNetItem.insert(Dap::KeysParam::TYPE_TX,        isNative ? "out" : "out_ext");
-        feeNetItem.insert(Dap::KeysParam::ADDR,           feeNetAddr);
-        feeNetItem.insert(Dap::KeysParam::VALUE,          feeNet);
-        feeNetItem.insert(Dap::KeysParam::TOKEN_TICKER,   nativeToken);
-        itemsArray.append(feeNetItem);
-    }
-
-    for(auto item: arrChange)
-    {
-        itemsArray.append(item);
-    }
-
-    txJson.insert("items",itemsArray);
-    QJsonDocument doc(txJson);
-    return doc.toJson();
 }

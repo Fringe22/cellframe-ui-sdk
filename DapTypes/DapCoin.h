@@ -41,6 +41,7 @@ namespace Dap {
         QString toCoinsString() const;
         QString toDatoshiString() const;
 
+        uint256_t getUInt256() const { return m_value; }
     private:
         bool isValid(const QString& str) const;
     private:

@@ -10,8 +10,6 @@
 #include "../notify/NotificationChannelLocalSocketImpl.h"
 #include "../notify/NotificationChannelTcpSocketImpl.h"
 #include "../CellframeNode.h"
-#include "CommandKeys.h"
-#include "node_globals/NodeGlobals.h"
 #include "dap_common.h"
 
 #include "DapFs.h"
@@ -38,10 +36,10 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
                                         const std::string &value) const override; //set configuration value in node
 
     //write and change node state
-        virtual std::string nodeCommand(std::string cmd, bool jsonrpc = true);
-        virtual std::string nodeCommand_MAP(QVariantMap cmd_map);
-        virtual std::string toolCommand(std::string cmd);
-        virtual std::string configCommand(std::string cmd);
+        std::string nodeCommand(std::string cmd, bool jsonrpc = true) override;
+        std::string nodeCommand_MAP(QVariantMap cmd_map) override;
+        std::string toolCommand(std::string cmd) override;
+        std::string configCommand(std::string cmd) override;
 
         bool nodeServiceLoad() override;
         bool nodeServiceUnload() override;
@@ -49,7 +47,6 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
         bool nodeProcessStop() override;
 
         std::shared_ptr<notify::CellframeNotificationChannel> openNotificationChannel() override;
-
         std::string getWalletPath() const override { return wallet_path.generic_string(); }
     protected:
 
@@ -57,9 +54,9 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
                                 const fs::path &node_cli_path,
                                 const fs::path &node_config_path,
                                 const fs::path &node_tool_path,
-                                const fs::path &node_maincfg_relative_path);
+                                const fs::path &node_maincfg_relative_path,
+                                const fs::path &node_wallet_path);
 
-        void setWalletsPath(const fs::path &wallets_path);
 
         void setNodeRpcAddress(const std::string& addr);
         void setIsRemoteNode(bool isRemote) { m_remoteNode = isRemote; }
@@ -74,7 +71,6 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
         fs::path node_config_path;
         fs::path node_tool_path;
         fs::path node_maincfg_relative_path;
-
         fs::path wallet_path;
 
         std::string m_node_rpc_addr = "";
