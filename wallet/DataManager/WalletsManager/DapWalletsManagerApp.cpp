@@ -483,6 +483,10 @@ void DapWalletsManagerApp::updateWalletModel()
 
 void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
 {
+    if(!walletName.isEmpty())
+    {
+        m_priorityWallet= walletName;
+    }
     if(m_isRequestInfo)
     {
         return;

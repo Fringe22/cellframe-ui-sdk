@@ -1005,11 +1005,12 @@ QVariant DapCommandList::nodeListCommand(const QString &net)
 /// Activate or deactivate wallet
 QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 {
-    QVariantMap mapArgs = args.toMap();
-    QString target = mapArgs[Dap::CommandParamKeys::COMMAND_KEY].toString();
-    QString name   = mapArgs[Dap::KeysParam::WALLET_NAME].toString();
-    QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();
-    QString ttl    = mapArgs[Dap::JsonKeys::TTL].toString();
+    QVariantMap paramsMap = args.toMap();
+    QString target = paramsMap[Dap::CommandParamKeys::COMMAND_KEY].toString();
+    QString name   = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
+    QString pass   = paramsMap[Dap::JsonKeys::PASSWORD].toString();
+    QString ttl    = paramsMap[Dap::JsonKeys::TTL].toString();
+    QString nodeUrl= paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     bool activate = target == "activate";
     QString password = activate == true ? QString(" -password %1").arg(pass) : "";
@@ -1021,7 +1022,7 @@ QVariant DapCommandList::walletActivateOrDeactivate(const QVariant &args)
 
     if(activate) command += QString(" -ttl %1").arg(ttl);
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 /// Create a new order and tx with specified amount of datoshi to exchange with specified rate (buy / sell)
@@ -1460,7 +1461,7 @@ QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type
     QString nodeUrl;
     if(nodeMode == Dap::NodeMode::LIGHT_MODE || nodeMode == Dap::NodeMode::REMOTE_MODE)
     {
-        nodeUrl = QString::fromStdString(DapNodeMode::getRPCAddress());
+        nodeUrl = DapNodeMode::getNodeUrl();
     }
     else
     {

@@ -61,6 +61,7 @@ const QString KeysParam::CHAIN            = "chain";
 const QString KeysParam::NETWORK_LIST     = "network_list";
 
 const QString KeysParam::NODE_URL         = "nodeUrl";
+const QString KeysParam::IS_NODE_WALLET   = "isNodeWallet";
 
 const QString KeysParam::RESULT_ARRAY     = "result_array";
 

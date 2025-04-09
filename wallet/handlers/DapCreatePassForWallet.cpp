@@ -17,8 +17,10 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();
     QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
 
+    bool isNodeWallet = paramsMap[Dap::KeysParam::IS_NODE_WALLET].toBool();
+
     bool isCreated = false;
-    if(nodeMode != Dap::NodeMode::LOCAL_MODE)
+    if(!isNodeWallet)
     {
         isCreated = DapWalletInterface::addPasswordWallet(path, walletName, password);
     }

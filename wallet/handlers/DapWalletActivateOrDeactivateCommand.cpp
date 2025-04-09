@@ -10,17 +10,19 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
 {
     qDebug() << "[" << this->getName() << "] [respondToClient]";
     QVariantMap mapArgs = args.toMap();
-    QString mode   = mapArgs[Dap::KeysParam::NODE_MODE_KEY].toString();
     QString target = mapArgs[Dap::CommandParamKeys::COMMAND_KEY].toString();
-    QString name   = mapArgs[Dap::KeysParam::WALLET_NAME].toString();
-    QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();
-    QString ttl    = mapArgs[Dap::JsonKeys::TTL].toString();
+
+
+    bool isNodeWallet = mapArgs[Dap::KeysParam::IS_NODE_WALLET].toBool();
 
     QJsonObject resultObj;
 
-    if(mode == Dap::NodeMode::REMOTE_MODE)
+    if(!isNodeWallet)
     {
         QString path = mapArgs[Dap::KeysParam::WALLET_PATH].toString();
+        QString name   = mapArgs[Dap::KeysParam::WALLET_NAME].toString();
+        QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();
+        QString ttl    = mapArgs[Dap::JsonKeys::TTL].toString();
 
         auto result = DapWalletInterface::activateOrDeactivateWallet(name, path, target, ttl, pass).toString();
 
