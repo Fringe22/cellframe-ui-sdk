@@ -87,9 +87,8 @@ private:
     QVector<QString> m_commandListWithoutId = {"GetVersions"};
 
     QMap<QString, QPair<QString, QStringList>>
-                            m_serviceSignals = {{"GetNetworks",         {"",                {"DapGetListNetworksCommand"}}}
-                                               // , {"GetWallets", ""}
-                                               , {"GetWallets",         {"",                {""}}}
+                            m_serviceSignals = {{"GetNetworks",         {"",                {"DapGetListNetworkManager"}}}
+                                               , {"GetWallets",         {"",                {"DapGetListWalletManager"}}}
                                                , {"GetVersions",        {"",                {"DapVersionController"}}}
                                                , {"GetDataWallet",      {"",                {"DapGetWalletInfoCommand"}}}
                                                , {"GetTransactions",    {"",                {"DapTransactionListCommand"}}}
@@ -128,7 +127,7 @@ private:
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
                                                };
 
-    QSet<QString> m_listCommand = {"DapGetListNetworksCommand"
+    QSet<QString> m_listCommand = {"DapGetListNetworkManager"
                                     , "DapTxCreate"
                                     , "DapTxJson"
                                     , "DapTxVote"
@@ -172,6 +171,7 @@ private:
                                     , "DapTxStakeLock"
                                     , "DapTxStakeTake"
                                     , "DapTxVoting"
+                                    , "DapGetListWalletManager"
                                     };
 
     const QString RESULT_KEY = "result";
