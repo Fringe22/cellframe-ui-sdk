@@ -28,7 +28,7 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include "dap_chain_datum_tx_receipt.h"
 #include "DapChBase.h"
 #include "DapCrypto.h"
-
+#include <QtDebug>
 
 
 class DapStreamer;
@@ -112,6 +112,7 @@ namespace Dap {
                 if (a_receipt.m_value) {
                     m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, a_receipt.m_value->size);
                     ::memcpy(m_value, a_receipt.m_value, a_receipt.m_value->size);
+                    qDebug() << "Internal receipt created on m_value addr: " << m_value << " and size " << m_value->size;
                 } else {
                     m_value = nullptr;
                 }
@@ -124,31 +125,37 @@ namespace Dap {
                     throw DataSizeWrong;
                 m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, a_dataSize);
                 ::memcpy(m_value, a_data, a_dataSize);
+                qDebug() << "Internal receipt created by data and size on m_value addr: " << m_value << " and size " << m_value->size;
             }
             ~Receipt(){
-                // if (m_value)
-                //     DAP_DEL_Z(m_value);
+                if (m_value){
+                    qDebug() << "Internal receipt deleted in destructor on m_value addr: " << m_value;
+                    DAP_DEL_Z(m_value);
+                }
             }
 
             Receipt& operator=(const Receipt& a_receipt) {
                 if (this == &a_receipt) return *this;
-                if (m_value)
+                if (m_value){
+                    qDebug() << "Internal receipt deleted in operator = on m_value addr: " << m_value;
                     DAP_DEL_Z(m_value);
+                }
                 if (a_receipt.m_value) {
                     m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, a_receipt.m_value->size);
                     ::memcpy(m_value, a_receipt.m_value, a_receipt.m_value->size);
+                    qDebug() << "Internal receipt copied via = operator for m_value addr: " << m_value << " and size " << m_value->size;
                 } else {
                     m_value = nullptr;
                 }
                 return *this;
             }
 
-            void release(){ // Release wrapper from m_value to prevent doulbe free
-                if (m_value) {
-                    DAP_DEL_Z(m_value);
-                    m_value = nullptr;
-                }
-            }
+            // void release(){ // Release wrapper from m_value to prevent doulbe free
+            //     if (m_value) {
+            //         DAP_DEL_Z(m_value);
+            //         m_value = nullptr;
+            //     }
+            // }
 
             operator dap_chain_datum_tx_receipt_t& () {
                 if (!m_value) throw std::runtime_error("Receipt is null");
@@ -177,10 +184,11 @@ namespace Dap {
             }
 
             Receipt* deepCopy(){
-                if (!m_value) return nullptr;
+                if (!this->m_value) return nullptr;
                 Receipt* ret = new Receipt;
-                ret->m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, m_value->size);
-                ::memcpy(ret->m_value, m_value, m_value->size);
+                ret->m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, this->m_value->size);
+                ::memcpy(ret->m_value, this->m_value, this->m_value->size);
+                qDebug() << "Internal receipt deep copied from m_value addr: " << this->m_value << " to addr: " << ret->m_value << " and size " << this->m_value->size;
                 return  ret;
             }
         };
