@@ -127,6 +127,17 @@ namespace Dap {
                 ::memcpy(m_value, a_data, a_dataSize);
                 qDebug() << "Internal receipt created by data and size on m_value addr: " << m_value << " and size " << m_value->size;
             }
+            Receipt(Receipt&& moved)
+            {
+                if(m_value){
+                    DAP_DEL_Z(m_value);
+                    m_value = nullptr;
+                }
+
+                this->m_value = moved.m_value;
+                moved.m_value = nullptr;
+                qDebug() << "Internal receipt moved by constructor";
+            }
             ~Receipt(){
                 if (m_value){
                     qDebug() << "Internal receipt deleted in destructor on m_value addr: " << m_value;
@@ -150,12 +161,16 @@ namespace Dap {
                 return *this;
             }
 
-            // void release(){ // Release wrapper from m_value to prevent doulbe free
-            //     if (m_value) {
-            //         DAP_DEL_Z(m_value);
-            //         m_value = nullptr;
-            //     }
-            // }
+            Receipt& operator=(Receipt&& moved)
+            {
+                if(&moved != this){
+                    DAP_DEL_Z(m_value);
+                    this->m_value = moved.m_value;
+                    moved.m_value = nullptr;
+                    qDebug() << "Internal receipt moved by operator";
+                }
+                return *this;
+            }
 
             operator dap_chain_datum_tx_receipt_t& () {
                 if (!m_value) throw std::runtime_error("Receipt is null");
@@ -181,15 +196,6 @@ namespace Dap {
             }
             void signAdd(Crypto::Cert& a_cert){
                 m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
-            }
-
-            Receipt* deepCopy(){
-                if (!this->m_value) return nullptr;
-                Receipt* ret = new Receipt;
-                ret->m_value = DAP_NEW_Z_SIZE(dap_chain_datum_tx_receipt_t, this->m_value->size);
-                ::memcpy(ret->m_value, this->m_value, this->m_value->size);
-                qDebug() << "Internal receipt deep copied from m_value addr: " << this->m_value << " to addr: " << ret->m_value << " and size " << this->m_value->size;
-                return  ret;
             }
         };
     }

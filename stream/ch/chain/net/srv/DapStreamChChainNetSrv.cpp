@@ -92,10 +92,6 @@ ChChainNetSrv::ChChainNetSrv(DapStreamer * a_streamer, DapSession * a_mainDapSes
 void ChChainNetSrv::sendReceipt(Chain::Receipt * receipt )
 {
     sendPacket( get_id(),ChChainNetSrvPktType::SIGN_RESPONSE,receipt->value() ,receipt->size() );
-
-    //To prevent double free
-    //receipt->release();
-    // delete receipt;
 }
 
 /**
