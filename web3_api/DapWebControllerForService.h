@@ -86,6 +86,7 @@ private:
 
     QVector<QString> m_commandListWithoutId = {"GetVersions"};
 
+    ///                                         command                 type_command        variant instruction
     QMap<QString, QPair<QString, QStringList>>
                             m_serviceSignals = {{"GetNetworks",         {"",                {"DapGetListNetworkManager"}}}
                                                , {"GetWallets",         {"",                {"DapGetListWalletManager"}}}
