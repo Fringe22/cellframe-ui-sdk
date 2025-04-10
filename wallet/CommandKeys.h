@@ -133,6 +133,7 @@ struct KeysParam
     static const QString COMMAND_KEY;
     static const QString IS_CONSOLE_KEY;
     static const QString CONSOLE_MODE_KEY;
+    static const QString TEST_EXPENSES;
 };
 
 struct CategoryCert

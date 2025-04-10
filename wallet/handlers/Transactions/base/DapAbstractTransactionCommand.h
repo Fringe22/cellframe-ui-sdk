@@ -9,9 +9,9 @@
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
 #include "dap_chain_net_tx.h"
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapAbstractTransactionCommand : public DapAbstractCommand
+class DapAbstractTransactionCommand : public DapTransactionBaseCommand
 {
     Q_OBJECT
 public:
@@ -34,8 +34,6 @@ public:
     bool checkStandartData(const QVariant& data);
 
 protected:
-    QString checkParams(QVariantMap& data);
-
     QString parseUrl(const QString& sourceUrl, QString& url, uint16_t& port);
 private:
     QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token, bool isNative = true);

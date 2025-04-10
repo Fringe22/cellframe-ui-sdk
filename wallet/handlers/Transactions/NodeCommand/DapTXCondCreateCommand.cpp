@@ -1,7 +1,7 @@
 #include "DapTXCondCreateCommand.h"
 
 DapTXCondCreateCommand::DapTXCondCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
 {
 }
 

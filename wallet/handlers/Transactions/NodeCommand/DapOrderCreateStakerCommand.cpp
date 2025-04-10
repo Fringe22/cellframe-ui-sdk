@@ -1,7 +1,7 @@
 #include "DapOrderCreateStakerCommand.h"
 
 DapOrderCreateStakerCommand::DapOrderCreateStakerCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
 {
 }
 

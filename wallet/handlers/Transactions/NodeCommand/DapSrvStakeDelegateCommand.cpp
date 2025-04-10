@@ -1,7 +1,7 @@
 #include "DapSrvStakeDelegateCommand.h"
 
 DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
 {}
 
 QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)

@@ -460,9 +460,6 @@ void DapTransactionQueueController::updateHistoryInfo()
                     continue;
                 }
 
-                Q_ASSERT_X(m_dataParamsPool.contains(item.nameCommand), "DapTransactionQueueController", "[updateHistoryInfo] There is no definition of parameters.");
-
-                auto& params = m_dataParamsPool[item.nameCommand];
                 auto& paramCommand = item.paramCommand;
                 QString walletName = paramCommand.value(Dap::KeysParam::WALLET_NAME).toString();
                 QString address = paramCommand.value(Dap::KeysParam::ADDR).toString();
@@ -617,10 +614,6 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     firstItem.isRequest = false;
     QString coins = "";
 
-    Q_ASSERT_X(m_dataParamsPool.contains(firstItem.nameCommand), "DapTransactionQueueController", "[walletInfoReceived] There is no definition of parameters.");
-
-    auto& params = m_dataParamsPool[firstItem.nameCommand];
-
     QString tokenNameTransaction = firstItem.paramCommand.value(Dap::KeysParam::TOKEN_NAME).toString();
     QString valueTransaction = firstItem.paramCommand.value(Dap::KeysParam::AMOUNT).toString();
     if(DapExpConvert::isExp(valueTransaction))
@@ -632,7 +625,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         valueTransaction = DapExpConvert::datoshiToCoins(valueTransaction);
     }
 
-    bool isTestExpenses = params.testExpenses();
+    bool isTestExpenses = firstItem.paramCommand.value(Dap::KeysParam::TEST_EXPENSES).toBool();
     QString valFee = firstItem.paramCommand.value(Dap::KeysParam::FEE).toString();
     if(DapExpConvert::isExp(valFee))
     {
@@ -643,7 +636,6 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         valFee = DapExpConvert::datoshiToCoins(valFee);
     }
     QString network = firstItem.paramCommand.value(Dap::KeysParam::NETWORK_NAME).toString();
-    NetworkSpace::FeeInfoStruct feeInfo = params.feeInfo(network);
 
     QJsonArray tokensArray = resultObject["tokens"].toArray();
     //   tiker    coin
@@ -704,9 +696,9 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     }
     QString netTicker, netCoin, valTicker, valCoin;
 
-    netTicker = feeInfo.netTicker;
-    netCoin = feeInfo.netCoins;
-    if(!netTicker.isEmpty() && !feeInfo.netCoins.isEmpty())
+    netTicker = firstItem.paramCommand.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    netCoin = firstItem.paramCommand.value(Dap::KeysParam::FEE_NET).toString();//feeInfo.netCoins;
+    if(!netTicker.isEmpty() && !netCoin.isEmpty())
     {
 
         qDebug() << "[Queue] [DapTransactionQueueController] Check net fee.";
@@ -717,15 +709,8 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         }
     }
 
-    valTicker = feeInfo.valTicker;
-    if(!feeInfo.validatorFeeList.isEmpty())
-    {
-        auto& valList = feeInfo.validatorFeeList;
-        if(valList.contains("median"))
-        {
-            valCoin = valList["median"].coin;
-        }
-    }
+    valTicker = firstItem.paramCommand.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    valCoin = firstItem.paramCommand.value(Dap::KeysParam::FEE).toString();
 
     if(!valTicker.isEmpty() && !valFee.isEmpty())
     {
@@ -803,9 +788,6 @@ void DapTransactionQueueController::updateWalletsInfo()
                 Command::QueueInfoConteiner value;
                 QVariantMap params = item.paramCommand;
 
-                Q_ASSERT_X(m_dataParamsPool.contains(item.nameCommand), "DapTransactionQueueController", "[updateWalletsInfo] There is no definition of parameters.");
-
-                auto& paramsCallback = m_dataParamsPool[item.nameCommand];
                 QString valueTransaction = params.value(Dap::KeysParam::AMOUNT).toString();
                 if(DapExpConvert::isExp(valueTransaction))
                 {
@@ -823,13 +805,6 @@ void DapTransactionQueueController::updateWalletsInfo()
     }
 
     emit updateInfoForWallets(QVariant::fromValue(result));
-}
-
-void DapTransactionQueueController::setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks)
-{
-    Q_ASSERT_X(callbacks.testExpenses && callbacks.feeInfo,
-               "DapTransactionQueueController", "[setParamsCommandCallback] There is no definition of parameters.");
-    m_dataParamsPool.insert(commandName, callbacks);
 }
 
 void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& commandName)

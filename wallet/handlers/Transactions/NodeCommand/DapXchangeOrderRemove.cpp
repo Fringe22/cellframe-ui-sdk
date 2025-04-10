@@ -4,7 +4,7 @@ const QString DapXchangeOrderRemove::SUCCESS = "success";
 const QString DapXchangeOrderRemove::MESSAGE = "message";
 
 DapXchangeOrderRemove::DapXchangeOrderRemove(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
 {
 
 }

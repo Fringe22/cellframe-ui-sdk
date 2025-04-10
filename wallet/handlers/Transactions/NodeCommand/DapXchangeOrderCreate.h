@@ -4,9 +4,9 @@
 #include <QProcess>
 #include <QString>
 
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapXchangeOrderCreate : public DapAbstractCommand
+class DapXchangeOrderCreate : public DapTransactionBaseCommand
 {
 public:
     DapXchangeOrderCreate(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());

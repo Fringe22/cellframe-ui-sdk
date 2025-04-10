@@ -1,11 +1,11 @@
 #ifndef DAPSRVSTAKEDELEGATECOMMAND_H
 #define DAPSRVSTAKEDELEGATECOMMAND_H
 
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 #include <QRegularExpression>
 #include <QString>
 
-class DapSrvStakeDelegateCommand : public DapAbstractCommand
+class DapSrvStakeDelegateCommand : public DapTransactionBaseCommand
 {
 public:
     explicit DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());

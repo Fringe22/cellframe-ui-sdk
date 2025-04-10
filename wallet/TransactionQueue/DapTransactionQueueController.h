@@ -31,18 +31,10 @@ class DapTransactionQueueController: public QObject
     ~DapTransactionQueueController();
     static DapTransactionQueueController* s_instance;
 public:
-    using InfoCallback = std::function<QString(const QStringList&)>;
-    using TestExpensesCallback = std::function<bool()>;
-    using FeeInfoCallback = std::function<const NetworkSpace::FeeInfoStruct(const QString &network)>;
 
                         //   network       walletName     command and etc.
     using QueueStack = QMap<QString, QMap<QString, QVector<DataTransaction>>>;
 
-    struct ParamsFromCommand
-    {
-        TestExpensesCallback testExpenses = nullptr;
-        FeeInfoCallback feeInfo = nullptr;
-    };
     static DapTransactionQueueController* getTransactionController();
     static void deleteTransactionController();
 
@@ -53,7 +45,6 @@ public:
 
     void clearCurrentTransaction(const QString& networkName, const QString &walletName);
 
-    void setParamsCommandCallback(const QString& commandName, ParamsFromCommand& callbacks);
 
     void addCommandWithoutInfoWallet(const QString& commandName);
 
@@ -102,7 +93,6 @@ private:
     QStringList m_notChangeWalletInfoList;
 
     QueueStack m_queue;
-    QMap<QString, ParamsFromCommand> m_dataParamsPool;
 
     const QRegularExpression REGULAR_HASH = QRegularExpression(R"(0x[a-fA-F0-9])");
 

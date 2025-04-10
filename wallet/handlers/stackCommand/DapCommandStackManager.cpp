@@ -4,21 +4,21 @@
 #include <dap_hash.h>
 #include <QRandomGenerator>
 
-DapCommandStackManager::DapCommandStackManager(const DapAbstractCommand *command)
-    : QObject()
+DapCommandStackManager::DapCommandStackManager(const QString &asServicename, QObject *parent, DapTransactionBaseCommand *command)
+    : DapAbstractCommand(asServicename)
+    , m_command(command)
 {
-    m_nameCommand = command->getName();
+
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     connect(controller, &DapTransactionQueueController::toCreateTransaction, [this](const QString& nameCommand, const QVariantMap& paramCommand)
             {
-                if(this->m_nameCommand == nameCommand)
+                if(m_command->getName() == nameCommand)
                 {
-                    QString problem = "There are problems with " + m_nameCommand;
-                    Q_ASSERT_X(m_commandCallback, "DapCommandStackManager", problem.toStdString().c_str());
+                    QString problem = "There are problems with " + m_command->getName();
                     QVariantMap withNewParam = paramCommand;
                     qDebug() << "[Queue] [DapCommandStackManager] Trying to create a transaction. Command: " << nameCommand << ", param list: " << paramCommand;
                     withNewParam.insert(Dap::KeysParam::SELF_KEY, QString());
-                    m_commandCallback(std::move(withNewParam));
+                    respondToClient(std::move(withNewParam));
                 }
             });
 }
@@ -30,38 +30,40 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     bool isQueue = false;
     QString hash, queueHash;
     QJsonValue successValue;
+
+    QVariantMap paramsMap = args.toMap();
+    QString checkMessage = m_command->checkParams(paramsMap);
+
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(!controller)
     {
         qWarning() << "[Queue] DapTransactionQueueController not initialized";
-        QString problem = "There are problems with " + m_nameCommand;
-        Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
-        return m_parentCallback(args);
+        return m_command->respondToClient(paramsMap);
     }
     else
     {
-        QVariantMap listArgument = args.toMap();
-        if(listArgument.isEmpty())
+        if(paramsMap.isEmpty())
         {
             qWarning() << "[Queue] No arguments";
         }
-        if(!listArgument.contains(Dap::KeysParam::HASH_QUEUE_KEY))
+        if(!paramsMap.contains(Dap::KeysParam::HASH_QUEUE_KEY))
         {
             queueHash = getNewId();
-            listArgument.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
+            paramsMap.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
         }
 
-        bool isSelf = listArgument.contains(Dap::KeysParam::SELF_KEY);
-        QString networkName = listArgument.value(Dap::KeysParam::NETWORK_NAME).toString();//[0];
-        QString walletName = listArgument.value(Dap::KeysParam::WALLET_NAME).toString();//[1];
+        bool isSelf = paramsMap.contains(Dap::KeysParam::SELF_KEY);
+        QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+        QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
 
         if(controller->isReady(networkName, walletName))
         {
-            QString commandName = m_nameCommand;
+            QString commandName = m_command->getName();
 
-            QString problem = "There are problems with parentCallback " + m_nameCommand;
-            Q_ASSERT_X(m_parentCallback, "DapCommandStackManager", problem.toStdString().c_str());
-            QVariant result = m_parentCallback(listArgument);
+            QString problem = "There are problems with parentCallback " + m_command->getName();
+
+            QVariant result = m_command->respondToClient(paramsMap);
+
             QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
             QJsonObject replyObj = replyDoc.object();
 
@@ -99,7 +101,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 {
                     qDebug() << "[Queue] [DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
 
-                    controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, hash, queueHash);
+                    controller->addNewTransaction(m_command->getName(), paramsMap, networkName, walletName, hash, queueHash);
                     isQueue = true;
                 }
             }
@@ -118,7 +120,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         else if(!isSelf)
         {
             qDebug() << "[Queue] [DapCreateTransactionCommandStack] Added a transaction to the queue";
-            controller->addNewTransaction(m_nameCommand, listArgument, networkName, walletName, "", queueHash);
+            controller->addNewTransaction(m_command->getName(), paramsMap, networkName, walletName, "", queueHash);
             isQueue = true;
         }
     }
@@ -144,10 +146,8 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
     }
 
     mainObject.insert("result", resultObj);
-    if(m_addWeb3InfoCallBack)
-    {
-        m_addWeb3InfoCallBack(mainObject, args);
-    }
+    addWeb3Result(mainObject, paramsMap);
+
     resultDoc.setObject(mainObject);
 
     return resultDoc.toJson();

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapVoitingVoteCommand : public DapAbstractCommand
+class DapVoitingVoteCommand : public DapTransactionBaseCommand
 {
 public:
     explicit DapVoitingVoteCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());

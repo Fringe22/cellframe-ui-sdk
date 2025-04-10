@@ -1,22 +1,15 @@
 #pragma once
+
 #include <QObject>
 #include <QDateTime>
-#include "../DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapCommandStackManager : public QObject
+class DapCommandStackManager : public DapAbstractCommand
 {
     Q_OBJECT
 public:
-    using RespondCallback = std::function<QVariant(const QVariant&)>;
-    using InfoCallback = std::function<QString(const QStringList&)>;
-    using Web3Update = std::function<void (QJsonObject&, const QVariant&)>;
+    DapCommandStackManager(const QString &asServicename, QObject *parent = nullptr, DapTransactionBaseCommand *command = nullptr);
 
-    DapCommandStackManager(const DapAbstractCommand* command);
-
-    void setParentCalback(RespondCallback handler) {m_parentCallback = handler;}
-    void setCommandCalback(RespondCallback handler) {m_commandCallback = handler;}
-
-    void setWeb3UpdateCalback(Web3Update handler) {m_addWeb3InfoCallBack = handler;}
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant());
 private:
@@ -25,12 +18,7 @@ private:
     QString getNewId();
     //==============
 private:
-    DapAbstractCommand* m_command = nullptr;
-    QString m_nameCommand = "";
+    DapTransactionBaseCommand* m_command = nullptr;
 
-    RespondCallback m_parentCallback = nullptr;
-    RespondCallback m_commandCallback = nullptr;
-
-    Web3Update m_addWeb3InfoCallBack = nullptr;
 };
 

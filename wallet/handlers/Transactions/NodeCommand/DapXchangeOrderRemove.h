@@ -1,12 +1,11 @@
 #ifndef DAPXCHANGEORDERREMOVE_H
 #define DAPXCHANGEORDERREMOVE_H
 
-#include <QProcess>
 #include <QString>
 
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapXchangeOrderRemove : public DapAbstractCommand
+class DapXchangeOrderRemove : public DapTransactionBaseCommand
 {
 public:
 

@@ -3,9 +3,9 @@
 #include <QObject>
 #include <QString>
 
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapSrvStakeInvalidate : public DapAbstractCommand
+class DapSrvStakeInvalidate : public DapTransactionBaseCommand
 {
 public:
     explicit DapSrvStakeInvalidate(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());

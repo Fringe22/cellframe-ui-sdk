@@ -1,12 +1,11 @@
 #ifndef DAPXCHANGEORDERPURCHASE_H
 #define DAPXCHANGEORDERPURCHASE_H
 
-#include <QProcess>
 #include <QString>
 
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapXchangeOrderPurchase : public DapAbstractCommand
+class DapXchangeOrderPurchase : public DapTransactionBaseCommand
 {
 public:
 

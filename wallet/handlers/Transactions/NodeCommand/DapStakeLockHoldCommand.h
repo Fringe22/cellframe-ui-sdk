@@ -2,9 +2,9 @@
 
 #include <QString>
 
-#include "handlers/DapAbstractCommand.h"
+#include "handlers/Transactions/DapTransactionBaseCommand.h"
 
-class DapStakeLockHoldCommand : public DapAbstractCommand
+class DapStakeLockHoldCommand : public DapTransactionBaseCommand
 {
 public:
     DapStakeLockHoldCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
