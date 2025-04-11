@@ -306,7 +306,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 case RemoveItemQueue:
                 case DexOrderPurchase:
                 case CreateOrderValidator:
-                case CreateOrderStaker:
+                // case CreateOrderStaker:
                 {
                     QString message = QString("Command: '" + method + "' is not supported. ");
                     doc = _cmdController->processingResult("bad", message);

@@ -124,7 +124,7 @@ private:
                                                , {"GetDexOrderList",    {"",                {"DapGetXchangeOrdersList"}}}
                                                , {"GetDexPairs",        {"",                {"DapGetXchangeTokenPair"}}}
                                                , {"GetDexPairRate",     {"",                {"DapGetXchangeTokenPriceAverage"}}}
-                                               , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand"}}}
+                                               , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand", "DapTxOrderStaker"}}}
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
                                                };
 
@@ -167,6 +167,7 @@ private:
                                     , "DapGetXchangeTokenPair"
                                     , "DapGetXchangeTokenPriceAverage"
                                     , "DapOrderCreateStakerCommand"
+                                    , "DapTxOrderStaker"
                                     , "DapCreateOrderValidatorCommand"
                                     , "DapTxCond"
                                     , "DapTxStakeLock"
