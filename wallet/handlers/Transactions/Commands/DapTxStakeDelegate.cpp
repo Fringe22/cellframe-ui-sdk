@@ -1,15 +1,91 @@
-#include "DapTxStakeInvalidate.h"
+#include "DapTxStakeDelegate.h"
+#include "dap_chain_tx_compose.h"
 
-DapTxStakeInvalidate::DapTxStakeInvalidate(const QString &asServiceName, QObject *parent)
+#define DEBUG qDebug() << "[DapTxStakeDelegate] "
+#define WARNING qWarning() << "[DapTxStakeDelegate] "
+
+DapTxStakeDelegate::DapTxStakeDelegate(const QString &asServiceName, QObject *parent)
     : DapAbstractTransactionCommand(asServiceName, parent)
-{
+{}
 
-}
-
-QByteArray DapTxStakeInvalidate::preparationJson(const QVariant& data,  QString& errorMessage)
+QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& errorMessage)
 {
-    //
-    QJsonObject txJson;
-    QJsonDocument doc(txJson);
-    return doc.toJson();
+    auto getError = [&errorMessage](const QString& message) -> QByteArray
+    {
+        errorMessage = message;
+        WARNING << errorMessage;
+        return QByteArray();
+    };
+
+    QVariantMap paramsMap = data.toMap();
+
+    ///srv_stake delegate {[-cert <pub_cert_name> | {-pkey <pkey_hash> | -pkey_full <pkey>}-sign_type <sign_type>]
+    /// -value <datoshi> | -order <order_hash>
+    /// {[-tax_addr <wallet_addr_for_tax_collecting>]
+    ///  | -cert <priv_cert_name> [-node_addr <for_validator_node>]}}
+    ///  -net <net_name> -w <wallet_name> -fee <value>
+
+    const char *l_net_str = NULL;               // -net
+    const char *l_wallet_str = NULL;            // -w
+    const char *l_wallet_path = NULL;           // -wallet_path
+    const char *l_cert_str = NULL;              // -cert
+    const char *l_pkey_full_str = NULL;         // -pkey_full
+    const char *l_sign_type_str = NULL;         // -sign_type
+    const char *l_value_str = NULL;             // -value
+    const char *l_fee_str = NULL;               // -fee
+    const char *l_node_addr_str = NULL;         // -node_addr
+    const char *l_order_hash_str = NULL;        // -order
+    const char *l_url_str = NULL;               // -url
+    const char *l_sovereign_addr_str = NULL;    // -tax_addr
+    int l_port = 0;                             // -port
+
+    QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString cert            = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
+    QString value           = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+
+    if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
+    if(network.isEmpty())       return getError("xchange_create requires parameter -network");
+    if(walletName.isEmpty())    return getError("xchange_create requires parameter -walletName");
+    if(walletPath.isEmpty())    return getError("xchange_create requires parameter -walletPath");
+    if(cert.isEmpty())          return getError("xchange_create requires parameter -cert");
+    if(value.isEmpty())         return getError("xchange_create requires parameter -value");
+    if(fee.isEmpty())           return getError("xchange_create requires parameter -fee");
+
+    QStringList urlList = getUrl(sourceUrl);
+    if(urlList.size() == 1) return getError(urlList[0]);
+    else if(urlList.isEmpty()) return getError("The node url is not specified.");
+
+    l_port = urlList[1].toInt();
+    QString url = urlList[0];
+
+    std::string urlStd = url.toUtf8().constData();
+    std::string networkStd = network.toUtf8().constData();
+    std::string walletNameStd = walletName.toUtf8().constData();
+    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string certStd = cert.toUtf8().constData();
+    std::string valueStd = value.toUtf8().constData();
+    std::string feeStd = fee.toUtf8().constData();
+
+    l_url_str = urlStd.c_str();
+    l_net_str = networkStd.c_str();
+    l_wallet_str = walletNameStd.c_str();
+    l_wallet_path = walletPathStd.c_str();
+    l_cert_str = certStd.c_str();
+    l_value_str = valueStd.c_str();
+    l_fee_str = feeStd.c_str();
+
+    json_object* l_json_obj = dap_cli_srv_stake_delegate_compose(l_net_str, l_wallet_str, l_cert_str, l_pkey_full_str,
+                                                                 l_sign_type_str, l_value_str, l_node_addr_str, l_order_hash_str,
+                                                                 l_url_str, l_port, l_sovereign_addr_str, l_fee_str, l_wallet_path);
+    QByteArray result(json_object_to_json_string(l_json_obj));
+    if(QString error = getJsonErrors(result); !error.isEmpty())
+    {
+        return getError(error);
+    }
+
+    return result;
 }

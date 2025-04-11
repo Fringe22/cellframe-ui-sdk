@@ -43,16 +43,15 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
     if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
 
-    uint16_t port;
-    QString url;
-    QString errorUrl = parseUrl(sourceUrl, url, port);
+    QStringList urlList = getUrl(sourceUrl);
+    if(urlList.size() == 1) return getError(urlList[0]);
+    else if(urlList.isEmpty()) return getError("The node url is not specified.");
 
-    std::string urlString = errorUrl.toUtf8().constData();
+    int port = urlList[1].toInt();
+    QString url = urlList[0];
+
+    std::string urlString = url.toUtf8().constData();
     const char* urlChar = urlString.c_str();
-    if(!errorUrl.isEmpty())
-    {
-        return getError("An unspecified url format");
-    }
 
     std::string networkString = network.toUtf8().constData();
     const char *networkChar = networkString.c_str();

@@ -23,6 +23,11 @@ DapCommandStackManager::DapCommandStackManager(const QString &asServicename, QOb
             });
 }
 
+DapCommandStackManager::~DapCommandStackManager()
+{
+    delete m_command;
+}
+
 QVariant DapCommandStackManager::respondToClient(const QVariant &args)
 {
     QJsonObject error;

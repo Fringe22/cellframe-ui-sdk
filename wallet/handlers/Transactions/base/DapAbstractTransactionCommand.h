@@ -34,7 +34,9 @@ public:
     bool checkStandartData(const QVariant& data);
 
 protected:
-    QString parseUrl(const QString& sourceUrl, QString& url, uint16_t& port);
+    QStringList getUrl(const QString& sourceUrl);
+    void getChar(const QString &str, const char* strChar);
+    QString getJsonErrors(const QByteArray& json);
 private:
     QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token, bool isNative = true);
 

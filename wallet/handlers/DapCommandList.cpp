@@ -415,6 +415,12 @@ QVariant DapCommandList::srvStakeDelegate(const QVariant &args)
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
+    ///srv_stake delegate {[-cert <pub_cert_name> | {-pkey <pkey_hash> | -pkey_full <pkey>}-sign_type <sign_type>]
+    /// -value <datoshi> | -order <order_hash>
+    /// {[-tax_addr <wallet_addr_for_tax_collecting>]
+    ///  | -cert <priv_cert_name> [-node_addr <for_validator_node>]}}
+    ///  -net <net_name> -w <wallet_name> -fee <value>
+
     auto command = QString("srv_stake delegate -cert %1 -net %2 -w %3 -value %4 -fee %5")
                        .arg(cert_name) // cert name
                        .arg(net) // network

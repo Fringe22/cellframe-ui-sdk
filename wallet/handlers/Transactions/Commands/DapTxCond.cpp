@@ -44,14 +44,12 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
     if(unit.isEmpty()) return getError("xchange_create requires parameter -unit");
     if(srv_uid.isEmpty()) return getError("xchange_create requires parameter -srv_uid");
 
-    uint16_t port;
-    QString url;
+    QStringList urlList = getUrl(sourceUrl);
+    if(urlList.size() == 1) return getError(urlList[0]);
+    else if(urlList.isEmpty()) return getError("The node url is not specified.");
 
-    QString errorUrl = parseUrl(sourceUrl, url, port);
-    if(!errorUrl.isEmpty())
-    {
-        return getError("An unspecified url format");
-    }
+    int port = urlList[1].toInt();
+    QString url = urlList[0];
     std::string urlString = url.toUtf8().constData();
     const char* lUrl = urlString.c_str();
 

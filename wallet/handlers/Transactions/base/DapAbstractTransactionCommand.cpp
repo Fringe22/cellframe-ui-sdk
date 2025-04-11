@@ -370,23 +370,68 @@ QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const Q
     return result.toUtf8();
 }
 
-QString DapAbstractTransactionCommand::parseUrl(const QString& sourceUrl, QString& url, uint16_t& port)
+QStringList DapAbstractTransactionCommand::getUrl(const QString &sourceUrl)
 {
-    QStringList urlList = sourceUrl.split(':');
-
-    int size = urlList.size();
-
-    url = (size == 1 || size == 2) ? urlList.first() : "";
-    port = 8081;
-    if(size == 2)
+    QStringList result;
+    auto getResultList = [](const QString &str) -> QStringList
     {
-        port = urlList[1].toInt();
+        QString sourceUrl = str;
+        sourceUrl.remove('[');
+        sourceUrl.remove(']');
+        QStringList urlList = sourceUrl.split(':');
+        int size = urlList.size();
+        QString url = (size == 1 || size == 2) ? urlList.first() : "";
+        QString port = "8081";
+        if(size == 2)
+        {
+            port = urlList[1];
+        }
+        else if(size < 1 || size > 2)
+        {
+            return {"An unspecified url format"};
+        }
+        return QStringList() << url << port;
+    };
+
+    if(sourceUrl == Dap::NodeMode::LOCAL_MODE)
+    {
+        QString listenAddress = QString::fromStdString(cellframe_node::getCellframeNodeInterface(sourceUrl.toStdString())->configValue("cellframe-node", "cli-server", "listen-address"));
+        if(listenAddress.isEmpty())
+        {
+            return {"But yes, it is not configured for TCP data exchange."};
+        }
+        result = getResultList(listenAddress);
     }
-    else if(size < 1 || size > 2)
+    else if(sourceUrl.isEmpty())
     {
-        QString errorMessage = "An unspecified url format";
-        WARNING << errorMessage;
-        return errorMessage;
+        return {"The node url is not specified."};
+    }
+    else
+    {
+        result = getResultList(sourceUrl);
+    }
+    return result;
+}
+
+void DapAbstractTransactionCommand::getChar(const QString &str, const char *strChar)
+{
+    std::string strString = str.toUtf8().constData();
+    strChar = strString.c_str();
+}
+
+QString DapAbstractTransactionCommand::getJsonErrors(const QByteArray &json)
+{
+    auto object = QJsonDocument::fromJson(json).object();
+    if(object.contains("errors") && object.value("errors").isArray())
+    {
+        QJsonArray errorArray = object.value("errors").toArray();
+        if(!errorArray.isEmpty())
+        {
+            QJsonObject firstError = errorArray[0].toObject();
+            QString message = firstError.value("message").toString();
+            QString code = QString::number(firstError.value("code").toInt());
+            return QString("Error code: %1 message: %2").arg(code, message);
+        }
     }
     return QString();
 }
