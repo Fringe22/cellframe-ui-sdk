@@ -126,6 +126,7 @@ private:
                                                , {"GetDexPairRate",     {"",                {"DapGetXchangeTokenPriceAverage"}}}
                                                , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand", "DapTxOrderStaker"}}}
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
+                                               , {"GetWalletOutputs",   {"",                {"DapGetWalletOutputsCommand"}}}
                                                };
 
     QSet<QString> m_listCommand = {"DapGetListNetworkManager"
@@ -174,6 +175,7 @@ private:
                                     , "DapTxStakeTake"
                                     , "DapTxVoting"
                                     , "DapGetListWalletManager"
+                                    , "DapGetWalletOutputsCommand"
                                     };
 
     const QString RESULT_KEY = "result";

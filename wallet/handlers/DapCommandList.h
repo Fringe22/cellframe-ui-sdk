@@ -154,8 +154,8 @@ public:
     QStringList getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QString &walletName, const QString &pass);
-    QVariant getFeeComand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    NetworkSpace::FeeInfoStruct getFee(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QVariant getFeeComand(const QString &net, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
+    NetworkSpace::FeeInfoStruct getFee(const QString &net, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
     QVariant getListOrders(const QVariant &args, QString &error);
     QVariant getListTokensCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QMap<QString, LedgerSpace::TokensData> getListTokens(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);

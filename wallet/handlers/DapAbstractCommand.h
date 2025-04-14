@@ -23,23 +23,6 @@ class DapAbstractCommand : public QObject
 public:
     const QString& getName() const {return m_sName;}
 signals:
-    /// The signal is emitted in case of successful notification of the client by the service.
-    /// @param aNotify Notification.
-    void clientNotifed(const QVariant& aNotify);
-    /// The signal is emitted if the client has successfully received
-    /// a request from the service and responded to the service.
-    /// @param asRespond Client response.
-    void clientResponded(const QVariant& aRespond);
-    /// The signal is emitted if the client successfully notifies the service.
-    /// @param aNotify Notification.
-    void serviceNotifed(const QVariant& aNotify);
-    /// The signal is emitted if the service has successfully received
-    /// a request from the client and responded to the client
-    /// @param asRespond Service response.
-    void serviceResponded(const QVariant& aRespond);
-
-    void nodeReply(const QString& reply);
-
     /// This signal is for the case if we are working without a service
     /// and just need to get a response from the node
     void toDataSignal(const QVariant &args);
@@ -47,36 +30,21 @@ signals:
     void dataGetedSignal(const QVariant& reply);
 
 public slots:
-    /// Process the notification from the service on the client side.
-    /// @details Performed on the client side.
-    /// @param arg1...arg10 Parameters.
-    Q_INVOKABLE virtual void notifedFromService(const QVariant &args = QVariant());
-
-    virtual QVariant respondToService(const QVariant &args = QVariant());
-
     /// The slot is needed for multithreading so that all 
     /// processing takes place in the service stream. 
     void replyToClient(const QVariant &args);
 
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
     virtual QVariant respondToClient(const QVariant &args = QVariant());
 
     QString requestToNode(QString cmd);
 protected:
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
-    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    /// @param asCliPath The path to cli nodes.
     explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
 
     void addWeb3Result(QJsonObject& result, const QVariant& args);
 
     virtual void initRegularRequestController() {}
     QString getParamsByKey(const QString& key, const  QStringList& params);
+    QString checkFeeInfo(QVariantMap& data);
 protected:
     /// Parent.
     QObject * m_parent {nullptr};

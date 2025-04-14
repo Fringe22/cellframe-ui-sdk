@@ -142,7 +142,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
         serviceCommand = list.first();
     }
-    (void)QtConcurrent::run([this, serviceCommand, commandName, args]
+    (void)QtConcurrent::run([this, serviceCommand, commandName, paramsMap]
     {
 
         for(auto& service: *m_servicePool)
@@ -151,7 +151,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             {
                 continue;
             }
-            service->replyToClient(args);
+            service->replyToClient(paramsMap);
         }
     });
 }
@@ -328,8 +328,6 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
 
                 QString urlNode = getUrlNode();
                 paramsRequest.insert(Dap::KeysParam::NODE_URL, urlNode);
-
-                paramsRequest.insert(Dap::KeysParam::WALLET_PATH, "/opt/cellframe-wallet/data/wallet/node/");
 
                 DEBUG << " Responce method: " + method + " id: " + QString::number(idUser);
 

@@ -21,24 +21,16 @@ public:
 
    QVariant respondToClient(const QVariant &args = QVariant()) override;
 
-    int getTypeTx();
-    void setTypeTx(int type);
-
     virtual QByteArray preparationJson(const QVariant& data,  QString& errorMessage) = 0;
     virtual QByteArray createTx(const QVariant& data);
 
     QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath);
-    QByteArray calculateChange(const QVariant& data, const QString& nodeUrl); //outputs proc
     QByteArray sendTx(const QByteArray& json, const QString& nodeUrl);
-
-    bool checkStandartData(const QVariant& data);
 
 protected:
     QStringList getUrl(const QString& sourceUrl);
-    void getChar(const QString &str, const char* strChar);
+
     QString getJsonErrors(const QByteArray& json);
-private:
-    QByteArray walletOutputsProcessing(QByteArray resultOutputs, QString amount, QString token, bool isNative = true);
 
 protected:
     QMap<QString, dap_chain_net_id_t> NET_LIST = {
@@ -76,8 +68,6 @@ protected:
         }
         };
 
-private:
-    int p_typeTx{-1};
 };
 
 #endif // DAPABSTRACTTRANSACTIONCOMMAND_H
