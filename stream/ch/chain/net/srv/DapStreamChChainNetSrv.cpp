@@ -91,7 +91,10 @@ ChChainNetSrv::ChChainNetSrv(DapStreamer * a_streamer, DapSession * a_mainDapSes
  */
 void ChChainNetSrv::sendReceipt(Chain::Receipt * receipt )
 {
-    sendPacket( get_id(),ChChainNetSrvPktType::SIGN_RESPONSE,receipt->value() ,receipt->size() );
+    void *l_receipt_copy = DAP_NEW_Z_SIZE(void, receipt->size());
+    ::memcpy(l_receipt_copy, receipt->value(), receipt->size());
+
+    sendPacket( get_id(),ChChainNetSrvPktType::SIGN_RESPONSE, l_receipt_copy, receipt->size() );
 }
 
 /**
