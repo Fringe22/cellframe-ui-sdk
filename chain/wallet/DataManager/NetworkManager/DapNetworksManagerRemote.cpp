@@ -46,7 +46,7 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonArray resultArr = replyObj[Dap::CommandParamKeys::RESULT_KEY].toArray();
-    m_netListTimer->stop();
+    // m_netListTimer->stop();
     if(resultArr.isEmpty())
     {
         if(!m_netList.isEmpty())
@@ -83,7 +83,7 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
             emit updateNetworkInfoSignal(networkItem);
         }
     }
-    m_netListTimer->start(60000);
+    m_netListTimer->start(30000);
     requestNetworskInfo();
 }
 
