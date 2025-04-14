@@ -21,6 +21,18 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
 
     QVariantMap paramsMap = data.toMap();
 
+    const char * l_token_ticker = NULL;     //-token
+    const char * l_wallet_str = NULL;       //-w
+    const char * l_cert_str = NULL;         //-cert
+    const char * l_value_datoshi_str = NULL;//-value
+    const char * l_value_fee_str = NULL;    //-fee
+    const char * l_net_name = NULL;         //-net
+    const char * l_unit_str = NULL;         //-unit
+    const char * l_srv_uid_str = NULL;      //-srv_uid
+    const char * l_url_str = NULL;          //-url
+    const char * l_wallet_path = NULL;      //-wallet_path
+    uint16_t l_port = 0;
+
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString token = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -48,72 +60,37 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
     if(urlList.size() == 1) return getError(urlList[0]);
     else if(urlList.isEmpty()) return getError("The node url is not specified.");
 
-    int port = urlList[1].toInt();
+    l_port = urlList[1].toInt();
     QString url = urlList[0];
-    std::string urlString = url.toUtf8().constData();
-    const char* lUrl = urlString.c_str();
 
-    std::string networkString = network.toUtf8().constData();
-    const char *lNetwork = networkString.c_str();
+    std::string urlStd = url.toUtf8().constData();
+    std::string networkStd = network.toUtf8().constData();
+    std::string walletNameStd = walletName.toUtf8().constData();
+    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string tokenStd = token.toUtf8().constData();
+    std::string certStd = cert.toUtf8().constData();
+    std::string valueStd = value.toUtf8().constData();
+    std::string feeStd = fee.toUtf8().constData();
+    std::string unitStd = unit.toUtf8().constData();
+    std::string srvUidStd = srv_uid.toUtf8().constData();
 
-    std::string wNameString = walletName.toUtf8().constData();
-    const char *lWalletName = wNameString.c_str();
+    l_token_ticker = tokenStd.c_str();
+    l_wallet_str = walletNameStd.c_str();
+    l_cert_str = certStd.c_str();
+    l_value_datoshi_str = valueStd.c_str();
+    l_value_fee_str = feeStd.c_str();
+    l_net_name = networkStd.c_str();
+    l_unit_str = unitStd.c_str();
+    l_srv_uid_str = srvUidStd.c_str();
+    l_url_str = urlStd.c_str();
+    l_wallet_path = walletPathStd.c_str();
 
-    std::string wPathString = walletPath.toUtf8().constData();
-    const char *lWalletPath = wPathString.c_str();
-
-    std::string wCertString = cert.toUtf8().constData();
-    const char *lCert = wCertString.c_str();
-
-    std::string wTokenString = token.toUtf8().constData();
-    const char *lToken = wTokenString.c_str();
-
-    std::string wUnitString = unit.toUtf8().constData();
-    const char *lUnitStr = wUnitString.c_str();
-
-    std::string srvUidString = srv_uid.toUtf8().constData();
-    const char *lSrvUidStr = srvUidString.c_str();
-
-    uint256_t lValuePerUnitMax = {};
-
-    uint256_t lValue = dap_chain_balance_scan(value.toUtf8().constData());
-    if(IS_ZERO_256(lValue)) return getError(QString("Can't recognize value %1 as a number").arg(value));
-
-    uint256_t lFee = dap_chain_balance_scan(fee.toUtf8().constData());
-    if(IS_ZERO_256(lFee)) return getError(QString("Can't recognize value %1 as a number").arg(fee));
-
-    dap_chain_net_srv_price_unit_uid_t lPriceUnit = { .enm = dap_chain_srv_str_to_unit_enum((char*)lUnitStr)};
-    if(lPriceUnit.enm == SERV_UNIT_UNDEFINED) return getError(QString("Can't recognize unit %1. Unit must look like { B | SEC }").arg(unit));
-
-    dap_chain_wallet_t *lWallet = dap_chain_wallet_open(lWalletName, lWalletPath, NULL);
-    if(!lWallet) return getError(QString("Can't open wallet %1").arg(walletName));
-
-    dap_chain_net_srv_uid_t lSrvUid = {};
-    lSrvUid.uint64 = strtoll(lSrvUidStr, NULL, 10);
-    if(!lSrvUid.uint64) return getError(QString("Can't find service UID %1").arg(srv_uid));
-
-    dap_cert_t *lCertCond = dap_cert_find_by_name(lCert);
-    if(!lCertCond)
+    json_object* l_json_obj = dap_tx_cond_create_compose(l_net_name, l_token_ticker, l_wallet_str, l_wallet_path, l_cert_str, l_value_datoshi_str, l_value_fee_str, l_unit_str, l_srv_uid_str, l_url_str, l_port);
+    QByteArray result(json_object_to_json_string(l_json_obj));
+    if(QString error = getJsonErrors(result); !error.isEmpty())
     {
-        dap_chain_wallet_close(lWallet);
-        return getError(QString("Can't find cert %1").arg(cert));
+        return getError(error);
     }
 
-    dap_enc_key_t *lKeyFrom = dap_chain_wallet_get_key(lWallet, 0);
-    dap_pkey_t *lKeyCond = dap_pkey_from_enc_key(lCertCond->enc_key);
-    if(!lKeyCond)
-    {
-        dap_chain_wallet_close(lWallet);
-        dap_enc_key_delete(lKeyFrom);
-        return getError(QString("Cert %1 doesn't contain a valid public key").arg(cert));
-    }
-
-    dap_chain_datum_tx_t* l_tx = dap_chain_mempool_tx_create_cond_compose(lNetwork, lKeyFrom, lKeyCond, lToken, lValue, lValuePerUnitMax, lPriceUnit, lSrvUid, lFee, NULL, 0, lUrl, port);
-
-    json_object * l_json_obj_ret = json_object_new_object();
-    dap_chain_net_tx_to_json(l_tx, l_json_obj_ret);
-    QByteArray result(json_object_to_json_string(l_json_obj_ret));
-    dap_chain_datum_tx_delete(l_tx);
-    dap_chain_wallet_close(lWallet);
     return result;
 }

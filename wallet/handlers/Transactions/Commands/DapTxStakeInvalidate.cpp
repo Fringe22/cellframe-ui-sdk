@@ -71,9 +71,7 @@ QByteArray DapTxStakeInvalidate::preparationJson(const QVariant& data,  QString&
     l_tx_hash_str = txHashStd.c_str();
     l_fee_str = feeStd.c_str();
 
-    uint256_t l_fee = dap_chain_balance_scan(l_fee_str);
-
-    json_object* l_json_obj = dap_cli_srv_stake_invalidate_compose(l_net_str, l_tx_hash_str, l_wallet_str, l_wallet_path, l_cert_str, l_fee, l_url_str, l_port);
+    json_object* l_json_obj = dap_cli_srv_stake_invalidate_compose(l_net_str, l_tx_hash_str, l_wallet_str, l_wallet_path, l_cert_str, l_fee_str, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

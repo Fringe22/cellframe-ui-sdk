@@ -19,6 +19,18 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
         return QByteArray();
     };
 
+    const char *addr_base58_to = NULL;
+    const char *l_val = NULL;
+    const char * l_from_wallet_name = NULL;
+    const char * l_token_ticker = NULL;
+    const char * l_net_name = NULL;
+    const char * l_chain_name = NULL;
+    const char * l_url_str = NULL;
+    const char * l_wallet_path = NULL;
+    const char * l_fee_str = NULL;
+    uint16_t l_port = 0;
+
+
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -40,107 +52,66 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
     if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
     if(ticker.isEmpty()) return getError("xchange_create requires parameter -ticker");
-    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
     if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);
     else if(urlList.isEmpty()) return getError("The node url is not specified.");
 
-    int port = urlList[1].toInt();
+    l_port = urlList[1].toInt();
     QString url = urlList[0];
 
-    std::string urlString = url.toUtf8().constData();
-    const char* urlChar = urlString.c_str();
-
-    std::string networkString = network.toUtf8().constData();
-    const char *networkChar = networkString.c_str();
-
-    std::string wNameString = walletName.toUtf8().constData();
-    const char *wNameChar = wNameString.c_str();
-
-    std::string wPathString = walletPath.toUtf8().constData();
-    const char *wPathChar = wPathString.c_str();
-
-    std::string tickerString = ticker.toUtf8().constData();
-    const char *tickerChar = tickerString.c_str();
-
-    auto getStringList = [](QStringList& list, const QString& str)
+    auto getStringTo = [](const QString& str, const QStringList& list) -> QString
     {
-        if(list.isEmpty() && !str.isEmpty())
+        QString result;
+        if(!str.isEmpty())
         {
-            list.append(str);
+            result = str;
         }
+        else if(!list.isEmpty())
+        {
+            int count = 0;
+            for(const auto& item: list)
+            {
+                if(!item.isEmpty())
+                {
+                    if(count != 0)
+                    {
+                        result.append(',');
+                    }
+                    result.append(item);
+                }
+            }
+        }
+        return result;
     };
-    getStringList(addressesTo, addrTo);
-    getStringList(amountList, amount);
-    if(addressesTo.size() != amountList.size())
+    QString addrListTo = getStringTo(addrTo, addressesTo);
+    QString valTo = getStringTo(amount, amountList);
+
+    std::string urlStd = url.toUtf8().constData();
+    std::string networkStd = network.toUtf8().constData();
+    std::string walletNameStd = walletName.toUtf8().constData();
+    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string feeStd = fee.toUtf8().constData();
+    std::string tickerStd = ticker.toUtf8().constData();
+    std::string addrListToStd = addrListTo.toUtf8().constData();
+    std::string valToStd = valTo.toUtf8().constData();
+
+    addr_base58_to = addrListToStd.c_str();
+    l_val = valToStd.c_str();
+    l_from_wallet_name = walletNameStd.c_str();
+    l_token_ticker = tickerStd.c_str();
+    l_net_name = networkStd.c_str();
+    l_url_str = urlStd.c_str();
+    l_wallet_path = walletPathStd.c_str();
+    l_fee_str = feeStd.c_str();
+
+    json_object* l_json_obj = dap_tx_create_compose(l_net_name, l_token_ticker, l_val, l_fee_str, addr_base58_to, l_from_wallet_name, l_wallet_path, l_url_str, l_port);
+    QByteArray result(json_object_to_json_string(l_json_obj));
+    if(QString error = getJsonErrors(result); !error.isEmpty())
     {
-        return getError("Discrepancy between the number of addresses and the amounts to be sent.");
+        return getError(error);
     }
 
-    if(addressesTo.isEmpty()) return getError("xchange_create requires parameter -addrTo");
-
-    size_t addrCount = addressesTo.size();
-    dap_chain_addr_t **addrList = NULL;
-    uint256_t *valueList = NULL;
-    uint256_t lFee = dap_chain_balance_scan(fee.toUtf8().constData());
-    if(IS_ZERO_256(lFee)) return getError(QString("Can't recognize value %1 as a number").arg(fee));
-
-    addrList = DAP_NEW_Z_COUNT(dap_chain_addr_t *, addrCount);
-    valueList = DAP_NEW_Z_COUNT(uint256_t, addrCount);
-    for(size_t i = 0; i < addrCount; i++ )
-    {
-        addrList[i] = dap_chain_addr_from_str(addressesTo[i].toUtf8().constData());
-        if(!addrList[i])
-        {
-            for (size_t j = 0; j < i; ++j)
-            {
-                DAP_DELETE(addrList[j]);
-            }
-            DAP_DELETE(addrList);
-            DAP_DELETE(valueList);
-            return getError("destination address is invalid.");
-        }
-        valueList[i] = dap_chain_balance_scan(amountList[i].toUtf8().constData());
-        if(IS_ZERO_256(valueList[i]))
-        {
-            for (size_t j = 0; j < i; ++j)
-            {
-                DAP_DELETE(addrList[j]);
-            }
-            DAP_DELETE(addrList);
-            DAP_DELETE(valueList);
-            return getError("tx_create requires parameter '-value' to be valid uint256 value.");
-        }
-    }
-
-    dap_chain_wallet_t * lWallet = dap_chain_wallet_open(wNameChar, wPathChar, NULL);
-    if(!lWallet)
-    {
-        return getError(QString("Can't open wallet %1").arg(walletName));
-    }
-
-    dap_chain_addr_t *addrFrom = dap_chain_wallet_get_addr(lWallet, NET_LIST.value(network));
-    for (size_t i = 0; i < addrCount; ++i)
-    {
-        if (dap_chain_addr_compare(addrList[i], addrFrom))
-        {
-            for (size_t j = 0; j < addrCount; ++j)
-            {
-                DAP_DELETE(addrList[j]);
-            }
-            DAP_DELETE(addrList);
-            DAP_DELETE(valueList);
-            return getError("The transaction cannot be directed to the same address as the source.");
-        }
-    }
-
-    dap_chain_datum_tx_t* l_tx = dap_chain_datum_tx_create_compose(networkChar, addrFrom, addrList, tickerChar, valueList, lFee, addrCount, urlChar, port);
-
-    json_object * l_json_obj_ret = json_object_new_object();
-    dap_chain_net_tx_to_json(l_tx, l_json_obj_ret);
-    QByteArray result(json_object_to_json_string(l_json_obj_ret));
-    dap_chain_wallet_close(lWallet);
     return result;
 }

@@ -19,6 +19,17 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
         return QByteArray();
     };
 
+    const char *l_net_name = NULL;      //-net
+    const char *l_token_sell = NULL;    //-token_sell
+    const char *l_token_buy = NULL;     //-token_buy
+    const char *l_wallet_name = NULL;   //-w
+    const char *l_wallet_path = NULL;   //-wallet_path
+    const char *l_value_str = NULL;     //-value
+    const char *l_rate_str = NULL;      //-rate
+    const char *l_fee_str = NULL;       //-fee
+    const char *l_url_str = NULL;       //-url
+    uint16_t l_port = 0;
+
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -44,40 +55,36 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
     if(urlList.size() == 1) return getError(urlList[0]);
     else if(urlList.isEmpty()) return getError("The node url is not specified.");
 
-    int port = urlList[1].toInt();
+    l_port = urlList[1].toInt();
     QString url = urlList[0];
-    std::string urlString = url.toUtf8().constData();
-    const char* lUrl = urlString.c_str();
 
-    std::string networkString = network.toUtf8().constData();
-    const char *lNetwork = networkString.c_str();
+    std::string urlStd = url.toUtf8().constData();
+    std::string networkStd = network.toUtf8().constData();
+    std::string walletNameStd = walletName.toUtf8().constData();
+    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string tokenSellStd = tokenSell.toUtf8().constData();
+    std::string tokenBuyStd = tokenBuy.toUtf8().constData();
+    std::string amountStd = amount.toUtf8().constData();
+    std::string rateStd = rate.toUtf8().constData();
+    std::string feeStd = fee.toUtf8().constData();
 
-    std::string wNameString = walletName.toUtf8().constData();
-    const char *lWalletName = wNameString.c_str();
+    l_net_name = networkStd.c_str();
+    l_token_sell = tokenSellStd.c_str();
+    l_token_buy = tokenBuyStd.c_str();
+    l_wallet_name = walletNameStd.c_str();
+    l_wallet_path = walletPathStd.c_str();
+    l_value_str = amountStd.c_str();
+    l_rate_str = rateStd.c_str();
+    l_fee_str = feeStd.c_str();
+    l_url_str = urlStd.c_str();
 
-    std::string wPathString = walletPath.toUtf8().constData();
-    const char *lWalletPath = wPathString.c_str();
 
-    std::string tokenSellString = tokenSell.toUtf8().constData();
-    const char *lTokenSell = tokenSellString.c_str();
-
-    std::string tokenBuyString = tokenBuy.toUtf8().constData();
-    const char *lTokenBuy = tokenBuyString.c_str();
-
-    uint256_t lValue = dap_chain_balance_scan(amount.toUtf8().constData());
-    uint256_t lRate = dap_chain_balance_scan(rate.toUtf8().constData());
-    uint256_t lFee = dap_chain_balance_scan(fee.toUtf8().constData());
-
-    if (IS_ZERO_256(lValue) || IS_ZERO_256(lRate) || IS_ZERO_256(lFee)) return getError("Invalid parameter value, rate or fee is 0, use required format 1.0e+18 ot in datoshi");
-
-    dap_chain_wallet_t *lWallet = dap_chain_wallet_open(lWalletName, lWalletPath, NULL);
-    if(!lWallet) return getError(QString("wallet %1 does not exist").arg(walletName));
-
-    dap_chain_datum_tx_t* l_tx = dap_chain_net_srv_xchange_create_compose(lNetwork, lTokenBuy, lTokenSell, lValue, lRate, lFee, lWallet, lUrl, port);
-
-    json_object * l_json_obj_ret = json_object_new_object();
-    dap_chain_net_tx_to_json(l_tx, l_json_obj_ret);
-    QByteArray result(json_object_to_json_string(l_json_obj_ret));
+    json_object* l_json_obj = dap_tx_create_xchange_compose(l_net_name, l_token_sell, l_token_buy, l_wallet_name, l_wallet_path, l_value_str, l_rate_str, l_fee_str, l_url_str, l_port);
+    QByteArray result(json_object_to_json_string(l_json_obj));
+    if(QString error = getJsonErrors(result); !error.isEmpty())
+    {
+        return getError(error);
+    }
 
     return result;
 }
