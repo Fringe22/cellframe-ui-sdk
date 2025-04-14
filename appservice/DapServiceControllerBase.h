@@ -24,7 +24,6 @@ public:
     virtual DapDataManager* getDataManager() const  = 0;
     virtual DapNotifyController* getNotifyController() const = 0;
     virtual void requestToService(const QString& asServiceName, const QVariant &args = QVariant()) = 0;
-    virtual const QString& getNodeUrl() const = 0;
 signals:
     void rcvFee(const QVariant& rcvData);
     void sigUpdateData();

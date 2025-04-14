@@ -49,7 +49,10 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
         m_walletsManager->createAppManager();
     }
 
-    m_feeManager = new DapFeeManager(serviceController);
+    if(!m_feeManager)
+    {
+        m_feeManager = new DapFeeManager(serviceController);
+    }
 
     connect(m_networksManager, &DapNetworksManagerBase::networkListChanged, this, &DapDataManager::networkListChanged);
     connect(m_networksManager, &DapNetworksManagerBase::isConnectedChanged, this, &DapDataManager::isConnectedChanged);

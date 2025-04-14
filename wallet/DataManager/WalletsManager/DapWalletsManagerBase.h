@@ -29,10 +29,12 @@ signals:
     void firstWalletListRespond();
 protected:
     void sendWalletListChanged();
+    void sendIsFirstUpdate();
 protected:
     QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
 
     QVariantList m_duplicateWallets;
+    QString m_priorityWallet = "";
 
     bool m_isFirstRespond = false;
 };

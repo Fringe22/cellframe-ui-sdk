@@ -39,7 +39,6 @@ private:
 
     QStringList m_requestInfoWalletsName;
     QString m_lastRequestInfoNetworkName = "";
-    QString m_priorityWallet = "";
 
     bool m_isRequestInfo = false;
 

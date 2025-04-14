@@ -88,6 +88,7 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
         }
     }
 
+    sendIsFirstUpdate();
     if(isUpdateWallet || updateWalletModel())
     {
         m_lastRequestInfoNetworkName.clear();
@@ -132,13 +133,13 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
     {
         return;
     }
-    m_isRequestInfo = false;
 
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
 
     if(document.isNull() || document.isEmpty())
     {
+        m_isRequestInfo = false;
         return;
     }
 
@@ -146,6 +147,11 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
 
     QString walletName = inObject.value(Dap::JsonKeys::WALLET_NAME).toString();
     QString networkName = inObject.value(Dap::JsonKeys::NETWORK_NAME).toString();
+    if(walletName != m_requestInfoWallets.last() || m_lastRequestInfoNetworkName != networkName)
+    {
+        return;
+    }
+    m_isRequestInfo = false;
 
     QJsonObject netObject = inObject.value(Dap::JsonKeys::NETWORK).toObject();
     QString netWalletAddress = netObject.value(Dap::JsonKeys::ADDRESS).toString();
@@ -248,9 +254,14 @@ void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
 
 void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
 {
-    if(m_isRequestInfo)
+    if(m_isRequestInfo && walletName.isEmpty())
     {
         return;
+    }
+    m_isRequestInfo = false;
+    if(!walletName.isEmpty())
+    {
+        m_priorityWallet = walletName;
     }
     m_timerUpdateWallet->stop();
     auto netList = m_serviceController->getDataManager()->getNetworkList();
@@ -263,11 +274,12 @@ void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
     }
     auto walletList = m_walletsInfo.keys();
 
-    if(!walletName.isEmpty())
+    if(!walletName.isEmpty() || (walletName.isEmpty() && !m_priorityWallet.isEmpty()))
     {
         m_lastRequestInfoNetworkName = netList[0];
         m_requestInfoWallets.clear();
-        m_requestInfoWallets.append(walletName);
+        m_requestInfoWallets.append(m_priorityWallet);
+        m_priorityWallet.clear();
     }
     else if((m_lastRequestInfoNetworkName.isEmpty() || m_requestInfoWallets.isEmpty())||
                (!netList.contains(m_lastRequestInfoNetworkName) ||

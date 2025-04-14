@@ -158,6 +158,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
 
     updateWalletModel();
 
+    sendIsFirstUpdate();
     if(isListUpdate)
     {
         m_lastRequestInfoNetworkName.clear();

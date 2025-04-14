@@ -6,11 +6,14 @@ DapWalletsManagerBase::DapWalletsManagerBase(DapServiceControllerBase *serviceCo
 
 void DapWalletsManagerBase::sendWalletListChanged()
 {
+    emit listWalletChanged();
+}
+
+void DapWalletsManagerBase::sendIsFirstUpdate()
+{
     if(!m_isFirstRespond)
     {
         m_isFirstRespond = true;
         emit firstWalletListRespond();
     }
-
-    emit listWalletChanged();
 }
