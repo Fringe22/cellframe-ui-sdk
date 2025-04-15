@@ -30,7 +30,6 @@ void DapWalletsManager::removeNodeManager()
 {
     if(m_walletsNode)
     {
-        m_walletsNode->disconnect();
         delete m_walletsNode;
         m_walletsNode = nullptr;
     }
@@ -52,7 +51,6 @@ void DapWalletsManager::removeAppManager()
 {
     if(m_walletsApp)
     {
-        m_walletsApp->disconnect();
         delete m_walletsApp;
         m_walletsApp = nullptr;
     }
@@ -120,6 +118,14 @@ void DapWalletsManager::cleareData()
 {
     if(m_walletsNode) m_walletsNode->cleareData();
     if(m_walletsApp) m_walletsApp->cleareData();
+}
+
+void DapWalletsManager::cleareAndUpdate()
+{
+    m_walletsInfo.clear();
+    m_firstRespondCounter = 0;
+    cleareData();
+    updateData();
 }
 
 void DapWalletsManager::firstWalletListRespondSlot()

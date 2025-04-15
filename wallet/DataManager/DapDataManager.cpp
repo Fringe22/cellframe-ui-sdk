@@ -17,6 +17,7 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
     {
         if(m_networksManager)
         {
+            m_networksManager->disconnect();
             delete m_networksManager;
             m_networksManager = nullptr;
         }
@@ -26,6 +27,7 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
     {
         if(m_networksManager)
         {
+            m_networksManager->disconnect();
             delete m_networksManager;
             m_networksManager = nullptr;
         }
@@ -49,13 +51,19 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
         m_walletsManager->createAppManager();
     }
 
+    m_walletsManager->cleareAndUpdate();
+
     if(!m_feeManager)
     {
         m_feeManager = new DapFeeManager(serviceController);
     }
 
     connect(m_networksManager, &DapNetworksManagerBase::networkListChanged, this, &DapDataManager::networkListChanged);
+    connect(m_networksManager, &DapNetworksManagerBase::sigUpdateItemNetLoad, this, &DapDataManager::sigUpdateItemNetLoad);
+    connect(m_networksManager, &DapNetworksManagerBase::updateNetworkInfoSignal, this, &DapDataManager::updateNetworkInfoSignal);
+    connect(m_networksManager, &DapNetworksManagerBase::deleteNetworksSignal, this, &DapDataManager::deleteNetworksSignal);
     connect(m_networksManager, &DapNetworksManagerBase::isConnectedChanged, this, &DapDataManager::isConnectedChanged);
+
 }
 
 const QStringList& DapDataManager::getNetworkList() const

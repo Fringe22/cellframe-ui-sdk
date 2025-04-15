@@ -129,6 +129,13 @@ bool DapWalletsManagerNode::updateWalletModel()
 
 void DapWalletsManagerNode::rcvWalletInfo(const QVariant &rcvData)
 {
+    if(m_requestInfoWallets.isEmpty() || m_lastRequestInfoNetworkName.isEmpty())
+    {
+        m_isRequestInfo = false;
+        if(!m_requestInfoWallets.isEmpty()) m_requestInfoWallets.clear();
+        if(!m_lastRequestInfoNetworkName.isEmpty()) m_lastRequestInfoNetworkName.clear();
+        return;
+    }
     if(!m_isRequestInfo)
     {
         return;
@@ -333,6 +340,21 @@ void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
     }
 }
 
+void DapWalletsManagerNode::cleareData()
+{
+    m_walletsInfo.clear();
+    m_requestInfoWallets.clear();
+    walletListCash.clear();
+    m_lastRequestInfoNetworkName.clear();
+    m_isRequestInfo = false;
+    m_isFirstRespond = false;
+}
+
+void DapWalletsManagerNode::updateData()
+{
+    initManager();
+}
+
 void DapWalletsManagerNode::updateListWallets()
 {
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE}
@@ -346,6 +368,7 @@ void DapWalletsManagerNode::requestWalletInfo(const QString& walletName, const Q
     QString nodeMade = Dap::NodeMode::LOCAL_MODE;
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                            ,{Dap::KeysParam::NETWORK_NAME, network}
-                           ,{Dap::KeysParam::WALLET_NAME, walletName}};
+                           ,{Dap::KeysParam::WALLET_NAME, walletName}
+                           ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
     m_serviceController->requestToService("DapGetWalletInfoCommand", request);
 }

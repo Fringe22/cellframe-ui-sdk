@@ -15,46 +15,48 @@ void DapNotifyController::init()
         m_initTimer = new QTimer(this);
 
         m_initTimer->start(5000);
-        connect(m_initTimer, &QTimer::timeout, [this]
-        {
-            qDebug()<<"Reinit notify timer tick";
-            bool isInstalled = cellframe_node::getCellframeNodeInterface("local")->nodeInstalled();
-
-            if(!isInstalled) return;
-        
-            m_initTimer->stop();
-
-            m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
-
-            m_node_notify->addNotifyDataCallback([this](const std::string &data)
-                                                    {
-                                                        rcvData(QJsonDocument::fromJson(data.c_str()).toVariant());
-                                                    });
-
-            m_node_notify->addNotifyStatusCallback([this](const cellframe_node::notify::CellframeNotificationChannel::E_NOTIFY_STATUS &status)
-                                                    {
-                                                        if(status == m_connectState) return;
-                                                        
-                                                        m_connectState = status;
-
-                                                        if(status == cellframe_node::notify::CellframeNotificationChannel::CONNECTED)
-                                                        {
-                                                            m_timerCheckNetPack->stop();
-                                                            m_isConnected = true;
-                                                            emit notifySocketStateChanged(m_isConnected);
-                                                        }
-                                                        else
-                                                        {
-                                                            m_timerCheckNetPack->start(5000);
-                                                            m_isConnected = false;
-                                                            emit notifySocketStateChanged(m_isConnected);
-                                                        }
-                                                    });
-
-            m_connectState = m_node_notify->status(); //for init
-            emit notifySocketStateChanged(m_connectState);
-        });
+        connect(m_initTimer, &QTimer::timeout, this, &DapNotifyController::tryConnectToNode);
     }
+}
+
+void DapNotifyController::tryConnectToNode()
+{
+    qDebug()<<"Reinit notify timer tick";
+    bool isInstalled = cellframe_node::getCellframeNodeInterface("local")->nodeInstalled();
+
+    if(!isInstalled) return;
+
+    if(m_initTimer) m_initTimer->stop();
+
+    m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
+
+    m_node_notify->addNotifyDataCallback([this](const std::string &data)
+                                         {
+                                             rcvData(QJsonDocument::fromJson(data.c_str()).toVariant());
+                                         });
+
+    m_node_notify->addNotifyStatusCallback([this](const cellframe_node::notify::CellframeNotificationChannel::E_NOTIFY_STATUS &status)
+                                           {
+                                               if(status == m_connectState) return;
+
+                                               m_connectState = status;
+
+                                               if(status == cellframe_node::notify::CellframeNotificationChannel::CONNECTED)
+                                               {
+                                                   m_timerCheckNetPack->stop();
+                                                   m_isConnected = true;
+                                                   emit notifySocketStateChanged(m_isConnected);
+                                               }
+                                               else
+                                               {
+                                                   m_timerCheckNetPack->start(5000);
+                                                   m_isConnected = false;
+                                                   emit notifySocketStateChanged(m_isConnected);
+                                               }
+                                           });
+
+    m_connectState = m_node_notify->status(); //for init
+    emit notifySocketStateChanged(m_connectState);
 }
 
 void DapNotifyController::rcvData(QVariant data)

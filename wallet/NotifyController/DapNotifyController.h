@@ -29,8 +29,8 @@ public:
 
     void stateProcessing(QString status);
     bool getNotifySocketState(){return m_connectState;}
-
-
+public slots:
+    void tryConnectToNode();
 private:
     QJsonDocument parseData(QString className, const QJsonObject obj, QString key, bool isArray);
 
@@ -53,8 +53,8 @@ private slots:
     void timeoutNetRcv();
 
 private:
-    QTimer *m_initTimer;
-    QTimer *m_timerCheckNetPack;
+    QTimer *m_initTimer = nullptr;
+    QTimer *m_timerCheckNetPack = nullptr;
     bool m_isConnected{false};
     bool m_connectState;
     std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel> m_node_notify;

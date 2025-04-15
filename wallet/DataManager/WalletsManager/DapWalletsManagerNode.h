@@ -12,7 +12,8 @@ public:
     // void updateWalletList() override;
 
     void updateInfoWallets(const QString &walletName = "") override;
-
+    void cleareData() override;
+    void updateData() override;
 public slots:
     void updateListWallets() override;
 

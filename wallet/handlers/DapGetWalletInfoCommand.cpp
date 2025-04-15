@@ -10,13 +10,13 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QVariantMap params = args.toMap();
     bool isWeb3 = params.contains(Dap::KeysParam::WEB3);
-    QString nodeMode = params.value(Dap::KeysParam::NODE_MODE_KEY).toString();
     QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    auto getNetworkObject = [this, &nodeMode](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
+    QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
+    auto getNetworkObject = [this, &nodeUrl](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
     {
-        auto result = cmdList->getWalletInfo(network, walletName, walletAddress, nodeMode);
+        auto result = cmdList->getWalletInfo(network, walletName, walletAddress, nodeUrl);
         QJsonArray tokenArray;
         for(const auto& token: result.tokenList)
         {
@@ -28,7 +28,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
             QString availableDatoshi, availableCoins;
             if(getAvailableBalance(walletName, token.datoshi, network,
-                                    token.token, availableDatoshi, availableCoins, nodeMode))
+                                    token.token, availableDatoshi, availableCoins, nodeUrl))
             {
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, availableCoins);
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, availableDatoshi);
@@ -47,7 +47,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     if(isWeb3)
     {
         // QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-        QStringList netlist = cmdList->getListNetworks(nodeMode);
+        QStringList netlist = cmdList->getListNetworks(nodeUrl);
         if(walletName.isEmpty())
         {
             errorMessage = QString("The wallet name is not specified.");

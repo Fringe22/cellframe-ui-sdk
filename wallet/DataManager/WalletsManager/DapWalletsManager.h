@@ -33,6 +33,8 @@ public:
 
     void updateData() override;
     void cleareData() override;
+
+    void cleareAndUpdate();
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();

@@ -315,7 +315,7 @@ QVariant DapCommandList::getLedgerTxHashCommand(const QString &net, const QStrin
 QVariant DapCommandList::getRequestListWallets(const QString& url)
 {
     QString command = QString("wallet list");
-    auto result = requestToNode(command, Dap::RequestType::JSON);
+    auto result = requestToNode(command, Dap::RequestType::JSON, url);
     return result;
 }
 
@@ -620,7 +620,7 @@ NetworkSpace::NetworkStatus DapCommandList::getNetworkState(const QString &net, 
 }
 
 /// Display information of wallet
-QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &walletName, const QString &walletAddr, const QString &nodeMode)
+QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &walletName, const QString &walletAddr, const QString &nodeUrl)
 {
     QString command;
     if(walletAddr.isEmpty())
@@ -631,7 +631,7 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &
     {
         command = QString("wallet info -addr %1 -net %2").arg(walletAddr).arg(net);
     }
-    auto respondInfo = requestToNode(command, Dap::RequestType::JSON, nodeMode);
+    auto respondInfo = requestToNode(command, Dap::RequestType::JSON, nodeUrl);
     if(respondInfo.isNull())
     {
         return QVariant();
@@ -650,12 +650,12 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &
     return resultDoc.toVariant();
 }
 
-DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &walletName, const QString &walletAddr, const QString& nodeMode)
+DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net, const QString &walletName, const QString &walletAddr, const QString& nodeUrl)
 {
     DapWalletSpace::WalletInfoType result;
     DapWalletSpace::BalanceType token;
 
-    auto request = getWalletInfoCommand(net, walletName, walletAddr, nodeMode).toJsonObject();
+    auto request = getWalletInfoCommand(net, walletName, walletAddr, nodeUrl).toJsonObject();
 
     result.walletName = request["nwallet"].toString();
     result.address = request["addr"].toString();

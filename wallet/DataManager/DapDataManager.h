@@ -32,8 +32,14 @@ public:
     void updateData();
     void cleareData();
 signals:
+    //network
     void networkListChanged();
+    void deleteNetworksSignal(const QStringList& list);
+    void updateNetworkInfoSignal(const NetworkInfo& info);
+    void sigUpdateItemNetLoad();
     void isConnectedChanged(bool isConnected);
+
+
 private:
     DapNetworksManagerBase* m_networksManager = nullptr;
     DapWalletsManager* m_walletsManager = nullptr;

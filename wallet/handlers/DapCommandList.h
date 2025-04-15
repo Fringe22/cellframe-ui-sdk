@@ -165,8 +165,8 @@ public:
     QVariant getNetworkStateCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getNetworkIdCommand(const QString &net);
     NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant getWalletInfoCommand(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
+    QVariant getWalletInfoCommand(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
+    DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
     QVariant getTXHistory(const QString &net, const QString &walletAddr, const QString &nodeMode);
     QVariant createTransaction(const QVariant &args);
     QVariant createJsonTransaction(const QVariant &args);

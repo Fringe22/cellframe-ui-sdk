@@ -10,7 +10,7 @@ DapWalletsManagerApp::DapWalletsManagerApp(DapServiceControllerBase *serviceCont
     , m_timerUpdateWallet(new QTimer())
     , m_timerAlarmUpdateWallet(new QTimer())
 {
-    connect(m_serviceController, &DapServiceControllerBase::sigUpdateData, this, &DapWalletsManagerApp::clearAndUpdateDataSlot);
+    // connect(m_serviceController, &DapServiceControllerBase::sigUpdateData, this, &DapWalletsManagerApp::clearAndUpdateDataSlot);
     connect(m_walletsListTimer, &QTimer::timeout, this, &DapWalletsManagerApp::updateListWallets, Qt::QueuedConnection);
     connect(m_serviceController, &DapServiceControllerBase::listWalletsAppReceived, this, &DapWalletsManagerApp::walletsListReceived, Qt::QueuedConnection);
     connect(m_serviceController, &DapServiceControllerBase::walletReceived, this, &DapWalletsManagerApp::rcvWalletInfo, Qt::QueuedConnection);
@@ -299,11 +299,18 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 
 void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
 {
+    if(m_requestInfoWalletsName.isEmpty() || m_lastRequestInfoNetworkName.isEmpty())
+    {
+        m_isRequestInfo = false;
+        if(!m_requestInfoWalletsName.isEmpty()) m_requestInfoWalletsName.clear();
+        if(!m_lastRequestInfoNetworkName.isEmpty()) m_lastRequestInfoNetworkName.clear();
+        return;
+    }
     if(!m_isRequestInfo)
     {
         return;
     }
-    m_isRequestInfo = false;
+
     m_timerAlarmUpdateWallet->stop();
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
@@ -316,7 +323,7 @@ void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
     QJsonObject inObject = document.object();
 
     QString walletAddr = inObject.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
-    QString networkName = inObject.value(Dap::JsonKeys::NETWORK_NAME).toString();
+    QString networkName = inObject.value(Dap::JsonKeys::NETWORK_NAME).toString();  
 
     if(walletAddr.isEmpty())
     {
@@ -334,6 +341,11 @@ void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
         }
     }
 
+    if(walletName != m_requestInfoWalletsName.last() || m_lastRequestInfoNetworkName != networkName)
+    {
+        return;
+    }
+    m_isRequestInfo = false;
     QJsonObject netObject = inObject.value(Dap::JsonKeys::NETWORK).toObject();
     QString netWalletAddress = netObject.value(Dap::JsonKeys::ADDRESS).toString();
 
@@ -486,7 +498,7 @@ void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
 {
     if(!walletName.isEmpty())
     {
-        m_priorityWallet= walletName;
+        m_priorityWallet = walletName;
     }
     if(m_isRequestInfo)
     {
@@ -510,6 +522,20 @@ void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
         return;
     }
     auto walletList = m_walletsInfo.keys();
+    {
+        auto iterator = walletList.begin();
+        while (iterator != walletList.end()) {
+            if (m_walletsInfo.value(*iterator).status == Dap::WalletStatus::NON_ACTIVE_KEY)
+            {
+                iterator = walletList.erase(iterator);
+            }
+            else
+            {
+                ++iterator;
+            }
+        }
+    }
+
     if(!walletName.isEmpty())
     {
         m_priorityWallet= walletName;
@@ -565,8 +591,24 @@ void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
     }
     else
     {
-        requestWalletInfo(address, m_lastRequestInfoNetworkName);
+        requestWalletInfo(m_requestInfoWalletsName.last(), address, m_lastRequestInfoNetworkName);
     }
+}
+
+void DapWalletsManagerApp::cleareData()
+{
+    m_walletsInfo.clear();
+    m_walletListCash.clear();
+    m_requestInfoWalletsName.clear();
+    m_lastRequestInfoNetworkName.clear();
+    m_isRequestInfo = false;
+    m_isFirstRespond = false;
+}
+
+void DapWalletsManagerApp::updateData()
+{
+    updateListWallets();
+    m_walletsListTimer->start(TIME_WALLET_LIST_UPDATE);
 }
 
 void DapWalletsManagerApp::updateListWallets()
@@ -580,7 +622,7 @@ void DapWalletsManagerApp::updateListWallets()
     m_serviceController->requestToService("DapGetListWalletsAppCommand", request);
 }
 
-void DapWalletsManagerApp::requestWalletInfo(const QString& walletAddr, const QString& network)
+void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QString& walletAddr, const QString& network)
 {
     m_isRequestInfo = true;
     QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;

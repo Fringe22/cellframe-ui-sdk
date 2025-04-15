@@ -12,6 +12,7 @@ DapNetworksManagerLocal::DapNetworksManagerLocal(DapServiceControllerBase *servi
     connect(m_notifyController, &DapNotifyController::sigNotifyRcvNetList,  this, &DapNetworksManagerLocal::slotRcvNotifyNetList);
     connect(m_notifyController, &DapNotifyController::sigNotifyRcvNetInfo,  this, &DapNetworksManagerLocal::slotRcvNotifyNetInfo);
     connect(m_notifyController, &DapNotifyController::sigNotifyRcvNetsInfo, this, &DapNetworksManagerLocal::slotRcvNotifyNetsInfo);
+    m_notifyController->tryConnectToNode();
 }
 
 DapNetworksManagerLocal::~DapNetworksManagerLocal()

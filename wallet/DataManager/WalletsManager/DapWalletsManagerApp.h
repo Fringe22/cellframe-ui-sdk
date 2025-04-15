@@ -10,6 +10,8 @@ public:
     DapWalletsManagerApp(DapServiceControllerBase *serviceController);
 
     void updateInfoWallets(const QString &walletName = "") override;
+    void cleareData() override;
+    void updateData() override;
 public slots:
     void updateListWallets() override;
 private slots:
@@ -19,7 +21,7 @@ private slots:
     void rcvWalletAddress(const QVariant &rcvData);
 
 
-    void requestWalletInfo(const QString &walletAddr, const QString &network);
+    void requestWalletInfo(const QString &walletName, const QString &walletAddr, const QString &network);
     void requestWalletAddress(const QString& walletName, const QString &path, const QStringList &netList);
     void alarmTimerSlot();
 
