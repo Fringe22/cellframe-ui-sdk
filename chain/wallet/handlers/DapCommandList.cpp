@@ -1199,7 +1199,7 @@ QVariant DapCommandList::getListChains()
 QVariant DapCommandList::votingCreate(const QVariant &args)
 {
     QStringList params = args.toStringList();
-    auto command = QString("voting create ");
+    auto command = QString("poll create ");
     QString tmpParam;
     if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
     else return QString("The network parameter was not found.");
@@ -1230,7 +1230,7 @@ QVariant DapCommandList::votingCreate(const QVariant &args)
 QVariant DapCommandList::votingVote(const QVariant &args)
 {
     QStringList params = args.toStringList();
-    auto command = QString("voting vote ");
+    auto command = QString("poll vote ");
     QString tmpParam;
     if(getParamForPairList(params, "net", tmpParam)) command += QString(" -net %1").arg(tmpParam);
     else return QString("The network parameter was not found.");
@@ -1259,7 +1259,7 @@ QVariant DapCommandList::votingList(const QVariant &args)
     {
         return {};
     }
-    auto command = QString("voting list -net %1").arg(params[0]);
+    auto command = QString("poll list -net %1").arg(params[0]);
 
     return requestToNode(QPair<QString*, QString>(m_cliPath,command),Dap::RequestType::JSON);
 }
@@ -1271,7 +1271,7 @@ QVariant DapCommandList::votingDump(const QVariant &args)
     {
         return {};
     }
-    auto command = QString("voting dump -net %1 -hash %2").arg(params[0]).arg(params[1]);
+    auto command = QString("poll dump -net %1 -hash %2").arg(params[0]).arg(params[1]);
 
     return requestToNode(QPair<QString*, QString>(m_cliPath, command), Dap::RequestType::JSON);
 }
@@ -1390,7 +1390,12 @@ QVariant DapCommandList::requestToNodeJSON(QPair<QString*, QString> cmd)
 
         if(dataRcv.count() > 1)
         {
-            int contentSize = dataRcv.first().split("Content-Length: ").last().toInt();
+            QStringList headerSplit = dataRcv.first().split("Content-Length: ");
+            QString splitItem = headerSplit.last();
+            if(splitItem.contains("Processing-Time: "))
+                splitItem = splitItem.split("Processing-Time: ").first().simplified();
+
+            int contentSize = splitItem.toInt();
             answer = dataRcv.last(); //write first body
 
             while (contentSize != answer.size())

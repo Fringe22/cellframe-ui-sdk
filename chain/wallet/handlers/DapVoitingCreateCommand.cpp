@@ -78,10 +78,13 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
             }
 
             transactionObj.insert(SUCCESS,QJsonValue(isSuccess));
-            transactionObj.insert(MESSAGE,QJsonValue(result));
             if(isSuccess)
             {
                 transactionObj.insert(HASH, QJsonValue(hash));
+            }
+            else
+            {
+                transactionObj.insert(MESSAGE,QJsonValue(result));
             }
         }
     }
