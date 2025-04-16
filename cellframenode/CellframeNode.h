@@ -25,6 +25,7 @@ class CellframeNotificationChannel {
         virtual E_NOTIFY_STATUS status() = 0;
         void addNotifyDataCallback(notify_callback_t);
         void addNotifyStatusCallback(notify_status_callback_t);
+        void clearAllCallbacks();
 
     private:
         std::vector <notify_callback_t> m_dataCallbacks = std::vector<notify_callback_t>();

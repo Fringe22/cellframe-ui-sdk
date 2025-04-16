@@ -63,6 +63,12 @@ std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_addre
 namespace notify
 {
 
+void CellframeNotificationChannel::clearAllCallbacks()
+{
+    this->m_dataCallbacks.clear();
+    this->m_statusCallbacks.clear();
+}
+
 void CellframeNotificationChannel::addNotifyDataCallback(CellframeNotificationChannel::notify_callback_t callback)
 {
     this->m_dataCallbacks.push_back(callback);

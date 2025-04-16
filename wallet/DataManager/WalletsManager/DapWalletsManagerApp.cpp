@@ -251,11 +251,13 @@ void DapWalletsManagerApp::updateAddressWallets()
 
 void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 {
+    qDebug()<<"DapWalletsManagerApp::rcvWalletAddress start";
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
 
     if(document.isNull() || document.isEmpty())
     {
+        qDebug()<<"DapWalletsManagerApp::rcvWalletAddress stop1";
         return;
     }
 
@@ -266,6 +268,7 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
     {
         qWarning() << "[DapWalletsManagerApp][rcvWalletAddress] The wallet addresses were not found. wallet: "<< walletName;
         updateAddressWallets();
+        qDebug()<<"DapWalletsManagerApp::rcvWalletAddress stop2";
         return;
     }
     bool isUpdated = false;
@@ -295,6 +298,7 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
     }
 
     updateAddressWallets();
+    qDebug()<<"DapWalletsManagerApp::rcvWalletAddress stop3";
 }
 
 void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
@@ -550,7 +554,7 @@ void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
         (m_lastRequestInfoNetworkName.isEmpty() || m_requestInfoWalletsName.isEmpty()))
     {
         m_lastRequestInfoNetworkName = netList[0];
-        appendRequestWallet(!m_priorityWallet.isEmpty() ? m_priorityWallet : m_walletsInfo.firstKey());
+        appendRequestWallet(!m_priorityWallet.isEmpty() ? m_priorityWallet : walletList.first());
     }
     else
     {
@@ -630,7 +634,8 @@ void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QS
     QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_requestInfoWalletsName.last()}
                           ,{Dap::KeysParam::WALLET_ADDRESS, walletAddr}
                           ,{Dap::KeysParam::NETWORK_NAME, network}
-                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+                          ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                          ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
     m_serviceController->requestToService("DapGetWalletInfoCommand", request);
 

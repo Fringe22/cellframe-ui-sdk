@@ -5,27 +5,45 @@ DapNotifyController::DapNotifyController(QObject * parent)
     , m_timerCheckNetPack(new QTimer())
 {
     connect(m_timerCheckNetPack, &QTimer::timeout, this, &DapNotifyController::timeoutNetRcv);
-
 }
 
 void DapNotifyController::init()
 {
-    if(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL)
+    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
+        qDebug()<<"Init notify channel";
         m_initTimer = new QTimer(this);
 
         m_initTimer->start(5000);
         connect(m_initTimer, &QTimer::timeout, this, &DapNotifyController::tryConnectToNode);
+        tryConnectToNode();
+    }
+    else
+    {
+        qDebug()<<"Deinit notify channel";
+        m_timerCheckNetPack->stop();
+
+        if(m_initTimer)
+        {
+            disconnect(m_initTimer, nullptr, this, nullptr);
+            m_initTimer->deleteLater();
+            m_initTimer = nullptr;
+        }
+        if(m_node_notify)
+        {
+            m_node_notify->clearAllCallbacks();
+            m_node_notify.reset();
+            m_node_notify = nullptr;
+            m_connectState = false;
+        }
     }
 }
 
 void DapNotifyController::tryConnectToNode()
 {
-    qDebug()<<"Reinit notify timer tick";
     bool isInstalled = cellframe_node::getCellframeNodeInterface("local")->nodeInstalled();
 
     if(!isInstalled) return;
-
     if(m_initTimer) m_initTimer->stop();
 
     m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
@@ -43,13 +61,13 @@ void DapNotifyController::tryConnectToNode()
 
                                                if(status == cellframe_node::notify::CellframeNotificationChannel::CONNECTED)
                                                {
-                                                   m_timerCheckNetPack->stop();
+                                                   m_timerCheckNetPack->start(5000);
                                                    m_isConnected = true;
                                                    emit notifySocketStateChanged(m_isConnected);
                                                }
                                                else
                                                {
-                                                   m_timerCheckNetPack->start(5000);
+                                                   m_timerCheckNetPack->stop();
                                                    m_isConnected = false;
                                                    emit notifySocketStateChanged(m_isConnected);
                                                }
@@ -161,4 +179,5 @@ void DapNotifyController::timeoutNetRcv()
 {
     qWarning()<<"Timeout waiting notify: net list";
     emit sigNotifyTimeOut(); //send empty net list
+    m_timerCheckNetPack->stop();
 }
