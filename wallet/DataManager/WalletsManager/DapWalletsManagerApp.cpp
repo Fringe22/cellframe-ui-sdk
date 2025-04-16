@@ -637,7 +637,6 @@ void DapWalletsManagerApp::updateListWallets()
 
 void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QString& walletAddr, const QString& network)
 {
-    qDebug() << "[WALLET] [INFO] " << walletName << " \t " << network;
     m_isRequestInfo = true;
     QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_requestInfoWalletsName.last()}
@@ -653,7 +652,6 @@ void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QS
 
 void DapWalletsManagerApp::requestWalletAddress(const QString& walletName, const QString& path, const QStringList& netList)
 {
-    qDebug() << "[WALLET] [ADDR] " << walletName;
     QVariantMap requestMap = {{Dap::KeysParam::NETWORK_LIST, netList}
                              ,{Dap::KeysParam::WALLET_PATH, path}
                              ,{Dap::KeysParam::WALLET_NAME, walletName}};
