@@ -27,7 +27,10 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
 
     //    qDebug() << "[Test_build] [DapVersionController] manager init";
 
-    checkUpdate();
+    //fisrt init
+    QtConcurrent::run([this]() {
+        checkUpdate();
+    });
 }
 
 DapVersionController::~DapVersionController()
