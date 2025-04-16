@@ -554,7 +554,16 @@ void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
         (m_lastRequestInfoNetworkName.isEmpty() || m_requestInfoWalletsName.isEmpty()))
     {
         m_lastRequestInfoNetworkName = netList[0];
-        appendRequestWallet(!m_priorityWallet.isEmpty() ? m_priorityWallet : walletList.first());
+        QString actualWallet;
+        if(!m_priorityWallet.isEmpty() && walletList.contains(m_priorityWallet) && !m_requestInfoWalletsName.contains(m_priorityWallet))
+        {
+            actualWallet = m_priorityWallet;
+        }
+        else
+        {
+            actualWallet = walletList.first();
+        }
+        appendRequestWallet(actualWallet);
     }
     else
     {
