@@ -110,6 +110,7 @@ struct KeysParam
     static const QString CONTINENT;
     static const QString IP;
     static const QString JSON_ARRAY;
+    static const QString JSON;
     static const QString PORT;
 
     static const QString QUESTION;

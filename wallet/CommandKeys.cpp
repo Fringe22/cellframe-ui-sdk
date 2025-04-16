@@ -99,6 +99,7 @@ const QString KeysParam::REGION             = "region";
 const QString KeysParam::CONTINENT          = "continent";
 const QString KeysParam::IP                 = "ip";
 const QString KeysParam::JSON_ARRAY         = "jsonArray";
+const QString KeysParam::JSON               = "json";
 const QString KeysParam::PORT               = "port";
 
 const QString KeysParam::QUESTION           = "question";

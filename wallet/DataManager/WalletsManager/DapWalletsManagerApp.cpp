@@ -217,7 +217,7 @@ void DapWalletsManagerApp::updateAddressWallets()
                 }
             }
         }
-        else
+        else if(!m_walletsInfo.value(currWallet).walletInfo.isEmpty())
         {
             m_walletsInfo[currWallet].walletInfo.clear();
         }
@@ -469,7 +469,7 @@ void DapWalletsManagerApp::updateWalletModel()
     {
         bool isUpdate = false;
         auto currentNets = wallet.walletInfo.keys();
-        if(DapCommonMethods::isEqualStringList(currentNets, netList))
+        if(wallet.status == Dap::WalletStatus::NON_ACTIVE_KEY || DapCommonMethods::isEqualStringList(currentNets, netList))
         {
             continue;
         }
@@ -624,6 +624,7 @@ void DapWalletsManagerApp::updateListWallets()
 
 void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QString& walletAddr, const QString& network)
 {
+    qDebug() << "[WALLET] [INFO] " << walletName << " \t " << network;
     m_isRequestInfo = true;
     QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_requestInfoWalletsName.last()}
@@ -638,6 +639,7 @@ void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QS
 
 void DapWalletsManagerApp::requestWalletAddress(const QString& walletName, const QString& path, const QStringList& netList)
 {
+    qDebug() << "[WALLET] [ADDR] " << walletName;
     QVariantMap requestMap = {{Dap::KeysParam::NETWORK_LIST, netList}
                              ,{Dap::KeysParam::WALLET_PATH, path}
                              ,{Dap::KeysParam::WALLET_NAME, walletName}};

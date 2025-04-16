@@ -292,19 +292,19 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 switch (methodInt)
                 {
                 // case CondTxCreate:
-                case SendTransaction:
+                // case SendTransaction:
                 case CreateCertificate:
                 case CreateOrder:
                 case GetCertificates:
                 // case StakeLockHold:
                 // case StakeLockTake:
-                case TxCreateJson:
+                // case TxCreateJson:
                 case NodeAdd:
                 case GetServiceLimits:
                 // case VotingCreate:
-                case VotingVote:
-                case RemoveItemQueue:
-                case DexOrderPurchase:
+                // case VotingVote:
+                // case RemoveItemQueue:
+                // case DexOrderPurchase:
                 case CreateOrderValidator:
                 // case CreateOrderStaker:
                 {
@@ -400,6 +400,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("chain", Dap::KeysParam::CHAIN);
     addQueryValue("ip", Dap::KeysParam::IP);
     addQueryValue("jsonArray", Dap::KeysParam::JSON_ARRAY);
+    addQueryValue("json", Dap::KeysParam::JSON);
     addQueryValue("port", Dap::KeysParam::PORT);
     addQueryValue("pr_hash", Dap::KeysParam::PR_HASH);
     addQueryValue("cl_hash", Dap::KeysParam::CL_HASH);
