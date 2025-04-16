@@ -22,7 +22,7 @@ You should have received a copy of the GNU General Public License
 along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <QtDebug>
+
 #include "dap_common.h"
 #include "DapStreamChChainNetSrv.h"
 
@@ -91,11 +91,10 @@ ChChainNetSrv::ChChainNetSrv(DapStreamer * a_streamer, DapSession * a_mainDapSes
  */
 void ChChainNetSrv::sendReceipt(Chain::Receipt * receipt )
 {
-    sendPacket( get_id(),ChChainNetSrvPktType::SIGN_RESPONSE,receipt->value() ,receipt->size() );
+    void *l_receipt_copy = DAP_NEW_Z_SIZE(void, receipt->size());
+    ::memcpy(l_receipt_copy, receipt->value(), receipt->size());
 
-    // To prevent double free
-//    receipt->release();
-//    delete receipt;
+    sendPacket( get_id(),ChChainNetSrvPktType::SIGN_RESPONSE, l_receipt_copy, receipt->size() );
 }
 
 /**
