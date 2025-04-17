@@ -130,22 +130,9 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
     if(isListUpdate)
     {
         clearRequestData();
-        updateAddressWallets();
         sendWalletListChanged();
     }
-    else
-    {
-        auto walletList = getActiveWalletList();
-        for(const auto& walletName: walletList)
-        {
-            const auto& wallet = m_walletsInfo.value(walletName);
-            if(!wallet.walletInfo.isEmpty() && wallet.walletInfo.first().address.isEmpty())
-            {
-                updateAddressWallets();
-                break;
-            }
-        }
-    }
+    updateAddressWallets();
 }
 
 
@@ -249,7 +236,7 @@ void DapWalletsManagerApp::updateAddressWallets()
             }
         }
     }
-    updateInfoWallets();
+    // updateInfoWallets();
 }
 
 void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
