@@ -78,6 +78,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
                 {
                     addDubleWallet(walletInfo);
                     m_walletsInfo.insert(walletName, std::move(tmpWallet));
+                    isListUpdate = true;
                     emit walletInfoChanged(walletInfo);
                 }
                 else
@@ -125,11 +126,25 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
     updateWalletModel();
 
     sendIsFirstUpdate();
+
     if(isListUpdate)
     {
         clearRequestData();
         updateAddressWallets();
         sendWalletListChanged();
+    }
+    else
+    {
+        auto walletList = getActiveWalletList();
+        for(const auto& walletName: walletList)
+        {
+            const auto& wallet = m_walletsInfo.value(walletName);
+            if(!wallet.walletInfo.isEmpty() && wallet.walletInfo.first().address.isEmpty())
+            {
+                updateAddressWallets();
+                break;
+            }
+        }
     }
 }
 
