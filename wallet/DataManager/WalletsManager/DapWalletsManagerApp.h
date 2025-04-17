@@ -29,6 +29,8 @@ private:
     void updateAddressWallets();
 
     void setIsLoad(CommonWallet::WalletInfo& wallet, bool isLoad);
+    QStringList getActiveWalletList();
+    void clearRequestData();
 
     inline void updateWalletModel();
 private:
