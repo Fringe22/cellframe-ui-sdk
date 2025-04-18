@@ -24,7 +24,7 @@ public:
     virtual QByteArray preparationJson(const QVariant& data,  QString& errorMessage) = 0;
     virtual QByteArray createTx(const QVariant& data);
 
-    QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath);
+    QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath, QString &errorMessage);
     QByteArray sendTx(const QByteArray& json, const QString& nodeUrl);
 
 protected:

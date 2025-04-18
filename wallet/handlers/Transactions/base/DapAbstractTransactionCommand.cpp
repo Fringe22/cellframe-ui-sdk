@@ -127,16 +127,24 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QByteArray jsonTx = preparationJson(data, errorMessage);
 
     saveJsonToFile(QJsonDocument::fromJson(jsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJson.json");
-
-    if(jsonTx.isEmpty())
+    auto getError = [](const QString& error) -> QByteArray
     {
         QJsonObject txStruct;
-        txStruct.insert(Dap::JsonKeys::ERROR_KEY, errorMessage);
+        txStruct.insert(Dap::JsonKeys::ERROR_KEY, error);
         QJsonDocument doc(txStruct);
         return doc.toJson();
+    };
+    if(jsonTx.isEmpty()) return getError(errorMessage);
+    errorMessage.clear();
+    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, errorMessage);
+    if(!errorMessage.isEmpty())
+    {
+        errorMessage.remove('[');
+        errorMessage.remove(']');
+        errorMessage.remove('"');
+        errorMessage = errorMessage.trimmed();
+        return getError(errorMessage);
     }
-    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath);
-
     saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJsonSigned.json");
 
     QJsonObject txStruct;
@@ -148,7 +156,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     return sendTx(doc.toJson(), nodeMode);
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath)
+QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, QString& errorMessage)
 {
     dap_chain_datum_tx_t *s_tx = NULL;
     dap_enc_key_t *s_key = NULL;
@@ -161,7 +169,14 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
 
     //Datum ptocessing
     struct json_object *s_json = json_tokener_parse(txJson.data());
-    if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
+    json_object *l_jobj_errors = json_object_new_array();
+    if (dap_chain_net_tx_create_by_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
+        const char* l_errors = json_object_to_json_string(l_jobj_errors);
+        if(l_errors)
+        {
+            errorMessage = QString::fromUtf8(l_errors);
+            return QByteArray();
+        }
         qInfo()<<"Successfully datum processing";
     } else {
         qWarning()<<"Can't create datum";
