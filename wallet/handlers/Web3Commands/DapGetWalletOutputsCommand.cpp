@@ -112,6 +112,7 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
     if(tokenNative == token)
     {
         Dap::Coin coin_sumTxOuts(amount);
+        auto coin = coin_sumTxOuts.toCoinsString();
         Dap::Coin coin_fee(fee.isEmpty() || fee == "0" ? "0.0" : fee);
         Dap::Coin coin_feeNet(feeNet.isEmpty() || feeNet == "0" ? "0.0" : feeNet);
         coin_sumTxOuts += coin_fee + coin_feeNet;

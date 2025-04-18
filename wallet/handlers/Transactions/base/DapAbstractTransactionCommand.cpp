@@ -41,8 +41,9 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 
         infoObject.insert("message", errorMessage);
         resultObject.insert(RESULT_KEY, infoObject);
-        qWarning() << "The transaction has not been sent!";
-        qWarning() << "Params: " << args.toMap();
+        qDebug() << "The transaction has not been sent!";
+        qDebug() << "message: " << errorMessage;
+        qDebug() << "Params: " << args.toMap();
         if(!result.isEmpty())
         {
             qWarning() << "Result: " << result;
@@ -139,21 +140,18 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, errorMessage);
     if(!errorMessage.isEmpty())
     {
-        errorMessage.remove('[');
-        errorMessage.remove(']');
-        errorMessage.remove('"');
-        errorMessage = errorMessage.trimmed();
         return getError(errorMessage);
     }
     saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJsonSigned.json");
 
     QJsonObject txStruct;
+    QJsonObject resultObject = QJsonDocument::fromJson(signedJsonTx).object();
     txStruct.insert(Dap::KeysParam::CHAIN, "main");
     txStruct.insert(Dap::KeysParam::NET,    networkName);
-    txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
+    txStruct.insert("tx_obj", resultObject);
 
     QJsonDocument doc(txStruct);
-    return sendTx(doc.toJson(), nodeMode);
+    return sendTx(doc.toJson(), nodeUrl);
 }
 
 QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, QString& errorMessage)
@@ -175,7 +173,11 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
         if(l_errors)
         {
             errorMessage = QString::fromUtf8(l_errors);
-            return QByteArray();
+            errorMessage.remove('[');
+            errorMessage.remove(']');
+            errorMessage.remove('"');
+            errorMessage = errorMessage.trimmed();
+            if(!errorMessage.isEmpty()) return QByteArray();
         }
         qInfo()<<"Successfully datum processing";
     } else {
