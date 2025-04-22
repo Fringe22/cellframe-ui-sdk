@@ -11,7 +11,8 @@ DapDataManager::DapDataManager()
     qRegisterMetaType<NetworkInfo>();
 }
 
-void DapDataManager::configureManagers(const QString& nodeMode, DapServiceControllerBase* serviceController)
+void DapDataManager::configureManagers(const QString& nodeMode, DapServiceControllerBase* serviceController
+                                       , const QString& priorityWalletPath, const QString &migrateWalletPath, const QStringList& otherWalletPath)
 {
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
@@ -43,12 +44,12 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
 
     if(nodeMode == Dap::NodeMode::LIGHT_MODE)
     {
-        m_walletsManager->createAppManager();
+        m_walletsManager->createAppManager(priorityWalletPath, migrateWalletPath, otherWalletPath);
     }
     else
     {
         m_walletsManager->createNodeMager();
-        m_walletsManager->createAppManager();
+        m_walletsManager->createAppManager(priorityWalletPath, migrateWalletPath, otherWalletPath);
     }
 
     m_walletsManager->cleareAndUpdate();
@@ -114,4 +115,9 @@ void DapDataManager::cleareData()
     if(m_networksManager)   m_networksManager->cleareData();
     if(m_walletsManager)    m_walletsManager->cleareData();
     if(m_feeManager)        m_feeManager->cleareData();
+}
+
+void DapDataManager::setWalletPaths(const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
+{
+    if(m_walletsManager)    m_walletsManager->setWalletPaths(priorityPath, migratePath, otherPath);
 }

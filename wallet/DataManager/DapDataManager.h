@@ -14,7 +14,8 @@ public:
 
     DapDataManager();
 
-    void configureManagers(const QString &nodeMode, DapServiceControllerBase *serviceController);
+    void configureManagers(const QString &nodeMode, DapServiceControllerBase *serviceController,
+                           const QString& priorityWalletPath, const QString &migrateWalletPath = "", const QStringList& otherWalletPath = {});
 
     DapNetworksManagerBase* getNetworkManager() const { return m_networksManager; }
     DapWalletsManager* getWalletManager() const { return m_walletsManager; }
@@ -31,6 +32,8 @@ public:
 
     void updateData();
     void cleareData();
+
+    void setWalletPaths(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
 signals:
     //network
     void networkListChanged();

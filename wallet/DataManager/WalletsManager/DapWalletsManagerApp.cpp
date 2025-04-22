@@ -4,12 +4,13 @@
 #include "DataManager/DapDataManager.h"
 #include <QMap>
 
-DapWalletsManagerApp::DapWalletsManagerApp(DapServiceControllerBase *serviceController)
+DapWalletsManagerApp::DapWalletsManagerApp(DapServiceControllerBase *serviceController, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
     : DapWalletsManagerBase(serviceController)
     , m_walletsListTimer(new QTimer())
     , m_timerUpdateWallet(new QTimer())
     , m_timerAlarmUpdateWallet(new QTimer())
 {
+    setWalletPaths(priorityPath, migratePath, otherPath);
     // connect(m_serviceController, &DapServiceControllerBase::sigUpdateData, this, &DapWalletsManagerApp::clearAndUpdateDataSlot);
     connect(m_walletsListTimer, &QTimer::timeout, this, &DapWalletsManagerApp::updateListWallets, Qt::QueuedConnection);
     connect(m_serviceController, &DapServiceControllerBase::listWalletsAppReceived, this, &DapWalletsManagerApp::walletsListReceived, Qt::QueuedConnection);
@@ -58,9 +59,10 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
         tmpWallet.walletName = walletName;
         tmpWallet.path = tmpObject[Dap::JsonKeys::PATH].toString();
         tmpWallet.status = tmpObject[Dap::JsonKeys::STATUS].toString();
-        tmpWallet.isMigrate = (tmpWallet.path == Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
+        tmpWallet.isMigrate = (tmpWallet.path == m_migratePath);
 
-        bool isPrimatyPath = (tmpWallet.path == Dap::WalletDefines::WalletStorage::WALLET_PATH);
+        Q_ASSERT_X(!m_priorityPath.isEmpty(), "DapWalletsManagerApp", "No wallet path");
+        bool isPrimatyPath = (tmpWallet.path == m_priorityPath);
 
         if(m_walletsInfo.contains(walletName))
         {
@@ -578,6 +580,14 @@ void DapWalletsManagerApp::updateWalletModel()
     }
 }
 
+void DapWalletsManagerApp::setWalletPaths(const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
+{
+    Q_ASSERT_X(!priorityPath.isEmpty(), "DapWalletsManagerApp", "No wallet path to set");
+    m_priorityPath = priorityPath;
+    m_migratePath = migratePath;
+    m_otherPaths = otherPath;
+}
+
 void DapWalletsManagerApp::cleareData()
 {
     m_walletsInfo.clear();
@@ -597,8 +607,11 @@ void DapWalletsManagerApp::updateData()
 void DapWalletsManagerApp::updateListWallets()
 {
     QStringList pathList;
-    pathList.append(Dap::WalletDefines::WalletStorage::WALLET_PATH);
-    pathList.append(Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
+    Q_ASSERT_X(!m_priorityPath.isEmpty(), "DapWalletsManagerApp", "No wallet path");
+    pathList.append(m_priorityPath);
+    pathList.append(m_migratePath);
+    pathList.append(m_otherPaths);
+
     QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}
                            ,{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE}};
 
