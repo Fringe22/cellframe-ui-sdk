@@ -32,21 +32,21 @@ public:
         PkeyShow,
         MoveCertificate
     };
-    Q_ENUM(Commands);
+    Q_ENUM(Commands)
 
     //возвращает строковоe представление перечисления
     Q_INVOKABLE QString commandToString(Commands command);
 
     //for access serviceName in qml
-    QString getServiceName() const { return serviceName(); };
-    static QString serviceName() { return QString("DapCertificateManagerCommands"); };
+    QString getServiceName() const { return serviceName(); }
+    static QString serviceName() { return QString("DapCertificateManagerCommands"); }
 
     //for access enum status result
-    QString getStatusOK() const { return statusOK(); };
-    QString getStatusFAIL() const { return statusFAIL(); };
+    QString getStatusOK() const { return statusOK(); }
+    QString getStatusFAIL() const { return statusFAIL(); }
 
-    static QString statusOK() { return QString("OK"); };
-    static QString statusFAIL() { return QString("FAIL"); };
+    static QString statusOK() { return QString("OK"); }
+    static QString statusFAIL() { return QString("FAIL"); }
 
 
 

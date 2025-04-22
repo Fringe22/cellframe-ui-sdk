@@ -13,24 +13,19 @@ DapDataManager::DapDataManager()
 
 void DapDataManager::configureManagers(const QString& nodeMode, DapServiceControllerBase* serviceController)
 {
+    if(m_networksManager)
+    {
+        m_networksManager->disconnect();
+        m_networksManager->deleteLater();
+        m_networksManager = nullptr;
+    }
+
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
-        if(m_networksManager)
-        {
-            m_networksManager->disconnect();
-            delete m_networksManager;
-            m_networksManager = nullptr;
-        }
         m_networksManager = new DapNetworksManagerLocal(serviceController);
     }
     else
     {
-        if(m_networksManager)
-        {
-            m_networksManager->disconnect();
-            delete m_networksManager;
-            m_networksManager = nullptr;
-        }
         m_networksManager = new DapNetworksManagerRemote(serviceController);
     }
 

@@ -142,16 +142,31 @@ QJsonObject DapCertificateOperation::createCertificate(const QString &certName, 
 
 QJsonObject DapCertificateOperation::deleteCertificate(const QString& filePath, QString& status, QString& errorMessage)
 {
-    Q_UNUSED(status)
-    Q_UNUSED(errorMessage)
-
-    if (!QFile::remove(filePath)) {
+    QFile cert(filePath);
+    if(cert.exists())
+    {
+        if (!cert.remove()) {
+            status = DapCertificateCommands::statusFAIL();
+            ///TODO: It should be replaced with an error code and the text should be transferred to qml.
+            errorMessage = tr(QString("File is not deleted. " + cert.errorString()).toLocal8Bit());
+            qWarning()<< errorMessage;
+        }
+        else
+        {
+            status = DapCertificateCommands::statusOK();
+            errorMessage = "";
+        }
+    }
+    else
+    {
         status = DapCertificateCommands::statusFAIL();
-        ///TODO: It should be replaced with an error code and the text should be transferred to qml.
-        errorMessage = tr("File not deleted.");
+        errorMessage = tr("File is not exist");
     }
 
+
     return QJsonObject({
+                          { "status", status },
+                          { "errorMessage", errorMessage },
                           { "deletedFilePath", filePath }
                       });
 }
