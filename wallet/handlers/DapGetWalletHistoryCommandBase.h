@@ -45,18 +45,14 @@ public:
                         QSet<QString>& hashSet,
                         QJsonArray& txHistory, const QVariantMap& params = {});
 
-    QJsonArray getQueueTransactions(const QString& walletName);
+
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
 
 signals:
     void queuedUpdated();
 
-public slots:
-
-    void queueDataUpdate(const QVariant &data);
-
 protected:
-    virtual void mempoolTransactionMoved(const QString& network, const QString& walletName, const QString& hash, const QString& ladgerTs = "") {}
+    virtual void mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs = "") {}
 
 protected:
 

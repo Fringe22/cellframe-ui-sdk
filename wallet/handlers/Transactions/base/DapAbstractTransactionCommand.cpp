@@ -1,7 +1,5 @@
 #include "DapAbstractTransactionCommand.h"
 
-#include "DataManager/DapWalletPathDefines.h"
-
 #include <QFile>
 
 #define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
@@ -41,8 +39,9 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 
         infoObject.insert("message", errorMessage);
         resultObject.insert(RESULT_KEY, infoObject);
-        qWarning() << "The transaction has not been sent!";
-        qWarning() << "Params: " << args.toMap();
+        qDebug() << "The transaction has not been sent!";
+        qDebug() << "message: " << errorMessage;
+        qDebug() << "Params: " << args.toMap();
         if(!result.isEmpty())
         {
             qWarning() << "Result: " << result;
@@ -105,6 +104,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 {
     QVariantMap paramsMap = data.toMap();
+    QString dataPath = paramsMap.value(Dap::KeysParam::DATA_PATH).toString();
     QString nodeMode = DapCommandList::getNodeMode(data);
 
     /// TODO: a temporary solution
@@ -126,29 +126,34 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QString errorMessage;
     QByteArray jsonTx = preparationJson(data, errorMessage);
 
-    saveJsonToFile(QJsonDocument::fromJson(jsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJson.json");
-
-    if(jsonTx.isEmpty())
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "TxJson.json");
+    auto getError = [](const QString& error) -> QByteArray
     {
         QJsonObject txStruct;
-        txStruct.insert(Dap::JsonKeys::ERROR_KEY, errorMessage);
+        txStruct.insert(Dap::JsonKeys::ERROR_KEY, error);
         QJsonDocument doc(txStruct);
         return doc.toJson();
+    };
+    if(jsonTx.isEmpty()) return getError(errorMessage);
+    errorMessage.clear();
+    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, errorMessage);
+    if(!errorMessage.isEmpty())
+    {
+        return getError(errorMessage);
     }
-    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath);
-
-    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJsonSigned.json");
+    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "TxJsonSigned.json");
 
     QJsonObject txStruct;
+    QJsonObject resultObject = QJsonDocument::fromJson(signedJsonTx).object();
     txStruct.insert(Dap::KeysParam::CHAIN, "main");
     txStruct.insert(Dap::KeysParam::NET,    networkName);
-    txStruct.insert("tx_obj", QJsonDocument::fromJson(signedJsonTx).object());
+    txStruct.insert("tx_obj", resultObject);
 
     QJsonDocument doc(txStruct);
-    return sendTx(doc.toJson(), nodeMode);
+    return sendTx(doc.toJson(), nodeUrl);
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath)
+QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, QString& errorMessage)
 {
     dap_chain_datum_tx_t *s_tx = NULL;
     dap_enc_key_t *s_key = NULL;
@@ -161,7 +166,18 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
 
     //Datum ptocessing
     struct json_object *s_json = json_tokener_parse(txJson.data());
-    if (dap_chain_net_tx_create_by_json(s_json, NULL, NULL, &s_tx, NULL, NULL) == 0){
+    json_object *l_jobj_errors = json_object_new_array();
+    if (dap_chain_net_tx_create_by_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
+        const char* l_errors = json_object_to_json_string(l_jobj_errors);
+        if(l_errors)
+        {
+            errorMessage = QString::fromUtf8(l_errors);
+            errorMessage.remove('[');
+            errorMessage.remove(']');
+            errorMessage.remove('"');
+            errorMessage = errorMessage.trimmed();
+            if(!errorMessage.isEmpty()) return QByteArray();
+        }
         qInfo()<<"Successfully datum processing";
     } else {
         qWarning()<<"Can't create datum";

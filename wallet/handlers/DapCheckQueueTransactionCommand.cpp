@@ -13,36 +13,26 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
 
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
 
-    QStringList params = args.toStringList();
+    auto paramsMap = args.toMap();
     /// 0 - queueHash
-    /// 1 - walletName
-    /// 2 - networkName
+    /// 1 - walletAddr
 
-    Q_ASSERT_X(!params[0].isNull(), "DapCheckQueueTransactionCommand", QString("There is no queue hash").toStdString().c_str());
-    Q_ASSERT_X(!params[1].isNull(), "DapCheckQueueTransactionCommand", QString("There is no wallet name").toStdString().c_str());
-    Q_ASSERT_X(!params[2].isNull(), "DapCheckQueueTransactionCommand", QString("There is no network name").toStdString().c_str());
-
-    QString queueHash = params[0];
-    QString walletName = params[1];
-    QString networkName = params[2];
+    QString queueHash = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
+    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString txHash;
     QString state;
     int count = -1;
     const auto& queue = controller->getQueue();
-    if(queue.contains(networkName))
+    if(queue.contains(walletAddr))
     {
-        const auto& waletsQueue = queue[networkName];
-        if(waletsQueue.contains(walletName))
+        const auto& listTransaction = queue.value(walletAddr);
+        for(int i = 0; i < listTransaction.size(); i++)
         {
-            const auto& listTransaction = waletsQueue[walletName];
-            for(int i = 0; i < listTransaction.size(); i++)
+            if(listTransaction[i].queueHash == queueHash)
             {
-                if(listTransaction[i].queueHash == queueHash)
-                {
-                    txHash = listTransaction[i].hash;
-                    count = i;
-                    break;
-                }
+                txHash = listTransaction[i].hash;
+                count = i;
+                break;
             }
         }
     }
@@ -64,8 +54,7 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
     infoObject.insert("state", state);
     infoObject.insert("txHash", txHash);
     infoObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
-    infoObject.insert("walletName", walletName);
-    infoObject.insert("networkName", networkName);
+    infoObject.insert("walletAddr", walletAddr);
 
     resultObject.insert(RESULT_KEY, infoObject);
     addWeb3Result(resultObject, args);

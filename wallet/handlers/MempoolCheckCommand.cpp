@@ -35,14 +35,21 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     else
     {
         auto resultValue = cmdList->getJsonResult(requestDoc, "mempool check").result.toArray();
-        mempoolAnswer = resultValue[0].toObject();
-
-        if(!mempoolAnswer["errors"].isNull())
+        if(resultValue.isEmpty())
         {
-            QJsonArray errArr = mempoolAnswer["errors"].toArray();
-            if (!errArr.isEmpty())
+            errorMsg = QString("The %1 command's response is empty.").arg("mempool check");
+        }
+        else
+        {
+            mempoolAnswer = resultValue[0].toObject();
+
+            if(!mempoolAnswer["errors"].isNull())
             {
-                errorMsg = errArr[0].toObject()["message"].toString();
+                QJsonArray errArr = mempoolAnswer["errors"].toArray();
+                if (!errArr.isEmpty())
+                {
+                    errorMsg = errArr[0].toObject()["message"].toString();
+                }
             }
         }
     }

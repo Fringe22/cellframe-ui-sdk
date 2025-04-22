@@ -101,7 +101,6 @@ HEADERS += \
     $$PWD/handlers/DapCertificateManagerCommands.h \
     $$PWD/handlers/DapCreateStakeOrder.h \
     $$PWD/handlers/DapCreateTransactionCommand.h \
-    $$PWD/handlers/DapGetOnceWalletInfoCommand.h \
     $$PWD/handlers/DapCreateVPNOrder.h \
     $$PWD/handlers/DapDictionaryCommand.h \
     $$PWD/handlers/DapExportLogCommand.h \
@@ -142,7 +141,6 @@ HEADERS += \
     $$PWD/handlers/DapStakeLockHoldCommand.h \
     $$PWD/handlers/DapStakeLockTakeCommand.h \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.h \
-    $$PWD/handlers/DapCheckTransactionsQueueCommand.h \
     $$PWD/handlers/DapSrvStakeRemove.h \
     $$PWD/handlers/DapNodeDel.h \
     $$PWD/handlers/DapSrvStakeInvalidate.h \
@@ -249,7 +247,6 @@ SOURCES += \
     $$PWD/handlers/DapCertificateManagerCommands.cpp \
     $$PWD/handlers/DapCreateStakeOrder.cpp \
     $$PWD/handlers/DapCreateTransactionCommand.cpp \
-    $$PWD/handlers/DapGetOnceWalletInfoCommand.cpp \
     $$PWD/handlers/DapCreateVPNOrder.cpp \
     $$PWD/handlers/DapDictionaryCommand.cpp \  
     $$PWD/handlers/DapExportLogCommand.cpp \
@@ -291,7 +288,6 @@ SOURCES += \
     $$PWD/handlers/DapStakeLockTakeCommand.cpp \
     $$PWD/handlers/DapCreateJsonTransactionCommand.cpp \
     $$PWD/handlers/DapRemoveTransactionsQueueCommand.cpp \
-    $$PWD/handlers/DapCheckTransactionsQueueCommand.cpp \
     $$PWD/handlers/DapSrvStakeRemove.cpp \
     $$PWD/handlers/DapNodeDel.cpp \
     $$PWD/handlers/DapSrvStakeInvalidate.cpp \

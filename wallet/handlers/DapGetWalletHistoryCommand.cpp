@@ -13,10 +13,9 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
-    QString walletName = paramsMap[Dap::CommandParamKeys::WALLET_NAME_KEY].toString();
-    QString networkName = paramsMap[Dap::CommandParamKeys::NETWORK_KEY].toString();
-    QString walletAddress = paramsMap[Dap::CommandParamKeys::WALLET_ADDRESS_KEY].toString();
-    QJsonObject netFeeObject = paramsMap[Dap::CommandParamKeys::NET_FEE_INFO_KEY].toJsonObject();
+    QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
+    QString networkName = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
+    QString walletAddress = paramsMap[Dap::KeysParam::WALLET_ADDRESS].toString();
 
     qInfo() << "Get history for wallet: " << walletName << " address: " << walletAddress << " network: " << networkName;
     QJsonArray txHistory;
@@ -26,7 +25,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     QSet<QString> hashSet;
 
     {
-        QJsonArray arrayQueue = getQueueTransactions(walletName);
+        QJsonArray arrayQueue = getQueueTransactions(walletAddress);
         QMap<QString, NetCommissionInfo> comissions;
 
         if(!arrayQueue.isEmpty())
@@ -77,57 +76,59 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     return result;
 }
 
+void DapGetWalletHistoryCommand::queueDataUpdate(const QVariant &data)
+{
+    m_queueObject = data.value<QMap<QString,QJsonArray>>();
+    emit queuedUpdated();
+}
+
+QJsonArray DapGetWalletHistoryCommand::getQueueTransactions(const QString& walletAddress)
+{
+    if(m_queueObject.contains(walletAddress))
+    {
+        return m_queueObject.value(walletAddress);
+    }
+    return QJsonArray();
+}
+
 void DapGetWalletHistoryCommand::transactionFromQueudAdded(const QVariant& args)
 {
-    QStringList params = args.toStringList();
-    /// 0 - network
-    /// 1 - wallet
-    /// 2 - hash
+
+    auto paramsMap = args.toMap();
+    /// wallet
+    /// hash
     ///
-    if(params.size() != 3)
-    {
-        qWarning() << "incorrect number of parameters";
-    }
 
-    QString network = params[0];
-    QString walletName = params[1];
-    QString hash = params[2];
+    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QPair<QString, bool> newHash = {hash, true};
-    if(m_transactionFromQueued.contains(network))
+    if(m_transactionFromQueued.contains(walletAddr))
     {
-        if(m_transactionFromQueued[network].contains(walletName))
-        {
-            m_transactionFromQueued[network][walletName] = newHash;
-
-            return;
-        }
-        else
-        {
-            m_transactionFromQueued[network].insert(walletName, std::move(newHash));
-        }
+        m_transactionFromQueued[walletAddr] = newHash;
+        return;
     }
     else
     {
-        QMap<QString, QPair<QString, bool>> newNet;
-        newNet.insert(walletName, newHash);
-        m_transactionFromQueued.insert(network, std::move(newNet));
+        m_transactionFromQueued.insert(walletAddr, std::move(newHash));
     }
 }
 
-void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& network, const QString& walletName, const QString& hash, const QString& ladgerTs)
+void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs)
 {
-    if(m_transactionFromQueued.contains(network))
+    if(m_transactionFromQueued.contains(walletAddr))
     {
-        if(m_transactionFromQueued[network].contains(walletName))
+        if(m_transactionFromQueued[walletAddr].first == hash)
         {
-            if(m_transactionFromQueued[network][walletName].first == hash)
+            if((ladgerTs.isEmpty() || ladgerTs == "DAP_LEDGER_TX_ALREADY_CACHED")
+                && m_transactionFromQueued[walletAddr].second)
             {
-                if((ladgerTs.isEmpty() || ladgerTs == "DAP_LEDGER_TX_ALREADY_CACHED")
-                    && m_transactionFromQueued[network][walletName].second)
-                {
-                    emit transactionMoved(QStringList() << network << walletName << hash);
-                    m_transactionFromQueued[network][walletName].second = false;
-                }
+                qDebug() << "[Queue] [DapGetWalletHistoryCommand] reomove queue head." << walletAddr;
+                QVariantMap request = {
+                    {Dap::KeysParam::ADDR, walletAddr}
+                   ,{Dap::KeysParam::TX_HASH, hash}
+                };
+                emit transactionMoved(request);
+                m_transactionFromQueued[walletAddr].second = false;
             }
         }
     }

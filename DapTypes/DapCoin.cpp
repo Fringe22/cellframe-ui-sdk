@@ -1,5 +1,6 @@
 #include "DapCoin.h"
 #include <QDebug>
+// #include "DapExpConvert.h"
 
 namespace Dap
 {
@@ -24,15 +25,35 @@ namespace Dap
 #ifdef IS_DEBUG_COIN
         qDebug() << "[Coin] (str) value = " << str;
 #endif
-        if(isValid(str))
+        if(str.contains('.') && (!str.contains('+') || !str.contains('e')))
         {
             m_value = dap_uint256_scan_decimal(str.toStdString().data());
         }
         else
         {
-            qDebug() << "Value is not valid: " << str;
-            m_value = uint256_0;
+            m_value = dap_uint256_scan_uninteger(str.toStdString().data());
         }
+        // if(IS_ZERO_256(m_value))
+        // {
+        //     qDebug() << "Value is not valid: " << str;
+        //     m_value = uint256_0;
+        // }
+        // if(m_value = dap_uint256_scan_uninteger(str.toStdString().data()); IS_ZERO_256(m_value))
+        // {
+
+        // }
+        // if(DapExpConvert::isExp(str))
+        // {
+
+        // }
+        // else if(isValid(str))
+        // {
+        //
+        // }
+        // else
+        // {
+
+        // }
     }
 
     Coin:: Coin(const Coin& other)

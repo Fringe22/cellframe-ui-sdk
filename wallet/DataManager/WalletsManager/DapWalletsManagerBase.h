@@ -20,6 +20,7 @@ public:
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 
     virtual void updateInfoWallets(const QString &walletName = "") {}
+
 public slots:
     virtual void updateListWallets() {}
 

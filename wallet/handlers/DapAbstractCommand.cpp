@@ -102,7 +102,10 @@ QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
                 }
             }
             data.insert(Dap::KeysParam::FEE_DATOSHI,     feeDatoshi);
-            data.insert(Dap::KeysParam::FEE,             feeVal);
+            if(!data.contains(Dap::KeysParam::FEE))
+            {
+                data.insert(Dap::KeysParam::FEE,             feeVal);
+            }
             data.insert(Dap::KeysParam::FEE_NET,         fee.netCoins);
             data.insert(Dap::KeysParam::FEE_NET_DATOSHI, fee.netDatoshi);
             data.insert(Dap::KeysParam::FEE_NET_ADDR,    fee.netAddr);

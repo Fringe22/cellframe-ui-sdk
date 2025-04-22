@@ -216,6 +216,7 @@ void CellframeNodeFsBasedImpl::configure(const fs::path &node_bin_path,
     this->node_config_path = node_config_path;
     this->node_tool_path = node_tool_path;
     this->node_maincfg_relative_path = node_maincfg_relative_path;
+    this->wallet_path = node_wallet_path;
 }
 
 void CellframeNodeFsBasedImpl::setNodeRpcAddress(const std::string& addr)

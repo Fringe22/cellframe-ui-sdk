@@ -21,7 +21,7 @@ QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
 
     if(fromPathValue == Dap::CommonKeys::DEFAULT)
     {
-        fromPath = cellframe_node::getCellframeNodeInterface(Dap::NodeMode::LOCAL_MODE.toStdString())->getWalletPath().c_str();
+        fromPath = QString::fromStdString(cellframe_node::getCellframeNodeInterface(Dap::NodeMode::LOCAL_MODE.toStdString())->getWalletPath());
     }
     else
     {

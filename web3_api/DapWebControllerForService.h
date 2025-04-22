@@ -35,15 +35,15 @@ VotingCreate: (net, walletName, question, voteOptions, expire, maxVotesCount, de
 VotingVote: (net, walletName, hashTx, optionIdx, certName)
 VotingList: (net)
 VotingDump: (net, hashTx)
-RemoveItemQueue: (net, walletName, idQueue, addParam, type)
-GetQueueHash: (net, walletName, idQueue)
+RemoveItemQueue: (walletAddr, idQueue, addParam, type)
+GetQueueHash: (walletAddr, idQueue)
 DexOrderPurchase: (hashTx, net, walletName, value)
 GetDexOrderList: (net)
 GetDexPairs: (net)
 GetDexPairRate: (net, tokenFrom, tokenTo)
 CreateOrderValidator: (net, valueMin, valueMax, tax, certName)
 CreateOrderStaker: (net, walletName, value, tax)
-
+GetWalletOutputs: (net, walletName, value, tokenName)
  */
 
 

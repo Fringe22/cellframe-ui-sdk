@@ -7,11 +7,13 @@ class DapWalletsManagerApp : public DapWalletsManagerBase
 {
     Q_OBJECT
 public:
-    DapWalletsManagerApp(DapServiceControllerBase *serviceController);
+    DapWalletsManagerApp(DapServiceControllerBase *serviceController, const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
 
     void updateInfoWallets(const QString &walletName = "") override;
     void cleareData() override;
     void updateData() override;
+
+    void setWalletPaths(const QString& priorityPath, const QString &migratePath, const QStringList& otherPath);
 public slots:
     void updateListWallets() override;
 private slots:
@@ -29,6 +31,8 @@ private:
     void updateAddressWallets();
 
     void setIsLoad(CommonWallet::WalletInfo& wallet, bool isLoad);
+    QStringList getActiveWalletList();
+    void clearRequestData();
 
     inline void updateWalletModel();
 private:
@@ -43,6 +47,10 @@ private:
     QString m_lastRequestInfoNetworkName = "";
 
     bool m_isRequestInfo = false;
+
+    QString m_priorityPath;
+    QString m_migratePath;
+    QStringList m_otherPaths;
 
     const int TIME_WALLET_LIST_UPDATE = 3000;
     const int TIME_WALLET_INFO_UPDATE = 30000;

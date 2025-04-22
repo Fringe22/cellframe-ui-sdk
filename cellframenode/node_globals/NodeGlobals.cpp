@@ -4,7 +4,8 @@
 namespace DapNodeMode {
 
 NodeMode g_node_mode =  REMOTE;
-std::string g_remote_node_addr = "rpc.cellframe.net";
+std::string g_remote_node_addr = "";
+std::string g_light_node_addr = "rpc.cellframe.net";
 
 NodeMode getNodeMode()
 {
@@ -18,22 +19,42 @@ void setNodeMode(NodeMode mode)
 
 void resetNodeMode()
 {
-    setNodeMode(REMOTE);
+    setNodeMode(NodeMode::LIGHT);
 }
 
 std::string getRPCAddress()
 {
-    return g_remote_node_addr;
+    switch (g_node_mode) {
+    case NodeMode::LOCAL:
+        break;
+    case NodeMode::REMOTE:
+        return g_remote_node_addr;
+    case NodeMode::LIGHT:
+        return g_light_node_addr;
+    default:
+        break;
+    }
+    return "";
 }
 
 void setRPCAddress(std::string address)
 {
-    g_remote_node_addr = address;
+    switch (g_node_mode) {
+    case NodeMode::LOCAL:
+        break;
+    case NodeMode::REMOTE:
+        setRPCAddressRemote(address);
+    case NodeMode::LIGHT:
+        setRPCAddressLight(address);
+    default:
+        break;
+    }
 }
 
 void resetRPCAddress()
 {
-    g_remote_node_addr = "rpc.cellframe.net";
+    g_remote_node_addr = "";
+    g_light_node_addr = "rpc.cellframe.net";
 }
 
 QString getNodeUrl()
@@ -42,7 +63,7 @@ QString getNodeUrl()
     {
         return Dap::NodeMode::LOCAL_MODE;
     }
-    return QString::fromStdString(g_remote_node_addr);
+    return QString::fromStdString(getRPCAddress());
 }
 
 QString getNodeModeString()
@@ -58,6 +79,16 @@ QString getNodeModeString()
         break;
     }
     return Dap::NodeMode::LOCAL_MODE;
+}
+
+void setRPCAddressLight(std::string address)
+{
+    g_light_node_addr = address;
+}
+
+void setRPCAddressRemote(std::string address)
+{
+    g_remote_node_addr = address;
 }
 
 }

@@ -99,7 +99,8 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             sendError(QString("Wallet %1 is not available").arg(walletName));
             return;
         }
-        bool isNode = walletsInfo.value(walletName).isNodeWallet;
+        const auto& wallet = walletsInfo.value(walletName);
+        bool isNode = wallet.isNodeWallet;
         const auto& list = commandValue.second;
 
         if(list.size() < 2 && !isNode)
@@ -112,6 +113,25 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             sendError(QString("There are no instructions for this type of transaction."));
             return;
         }
+
+        QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+        if(network.isEmpty())
+        {
+            sendError("The network was not found in the list.");
+            return;
+        }
+        if(!wallet.walletInfo.contains(network))
+        {
+            sendError(QString("There is no data about the wallet balance for the %1 network.").arg(network));
+            return;
+        }
+        QString address = wallet.walletInfo.value(network).address;
+        if(address.isEmpty())
+        {
+            sendError("The wallet address for the network was not found.");
+            return;
+        }
+        paramsMap.insert(Dap::KeysParam::ADDR_FROM, address);
 
         if(isNode)
         {
@@ -292,19 +312,19 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 switch (methodInt)
                 {
                 // case CondTxCreate:
-                case SendTransaction:
+                // case SendTransaction:
                 case CreateCertificate:
                 case CreateOrder:
                 case GetCertificates:
                 // case StakeLockHold:
                 // case StakeLockTake:
-                case TxCreateJson:
+                // case TxCreateJson:
                 case NodeAdd:
                 case GetServiceLimits:
                 // case VotingCreate:
-                case VotingVote:
-                case RemoveItemQueue:
-                case DexOrderPurchase:
+                // case VotingVote:
+                // case RemoveItemQueue:
+                // case DexOrderPurchase:
                 case CreateOrderValidator:
                 // case CreateOrderStaker:
                 {
@@ -372,6 +392,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("method", Dap::KeysParam::WEB3_METHOD);
     addQueryValue("walletName", Dap::KeysParam::WALLET_NAME);
     addQueryValue("nameWallet", Dap::KeysParam::WALLET_NAME);
+    addQueryValue("walletAddr", Dap::KeysParam::WALLET_ADDRESS);
     addQueryValue("toAddr", Dap::KeysParam::ADDR);
     addQueryValue("addr", Dap::KeysParam::ADDR);
     addQueryValue("net", Dap::KeysParam::NETWORK_NAME);
@@ -400,6 +421,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("chain", Dap::KeysParam::CHAIN);
     addQueryValue("ip", Dap::KeysParam::IP);
     addQueryValue("jsonArray", Dap::KeysParam::JSON_ARRAY);
+    addQueryValue("json", Dap::KeysParam::JSON);
     addQueryValue("port", Dap::KeysParam::PORT);
     addQueryValue("pr_hash", Dap::KeysParam::PR_HASH);
     addQueryValue("cl_hash", Dap::KeysParam::CL_HASH);

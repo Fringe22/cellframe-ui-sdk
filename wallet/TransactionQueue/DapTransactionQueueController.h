@@ -32,26 +32,22 @@ class DapTransactionQueueController: public QObject
     static DapTransactionQueueController* s_instance;
 public:
 
-                        //   network       walletName     command and etc.
-    using QueueStack = QMap<QString, QMap<QString, QVector<DataTransaction>>>;
+                        //  walletAddr     command and etc.
+    using QueueStack = QMap<QString, QVector<DataTransaction>>;
 
     static DapTransactionQueueController* getTransactionController();
     static void deleteTransactionController();
 
-    bool isReady(const QString& networkName, const QString &walletName);
-    void addTransactionHash(const QString& networkName, const QString &walletName, const QString& hash);
-    void addNewTransaction(const QString& nameCommand, const QVariantMap &paramCommand, const QString& networkName, const QString& walletName
-                           , const QString &hash ="", const QString &queueHash = "");
+    bool isReady(const QString& walletAddr);
+    void addTransactionHash(const QString& walletAddr, const QString& hash);
+    void addNewTransaction(const QString& nameCommand, const QVariantMap &paramCommand, const QString& walletAddr, const QString &hash ="", const QString &queueHash = "");
 
-    void clearCurrentTransaction(const QString& networkName, const QString &walletName);
+    void clearCurrentTransaction(const QString& walletAddr);
 
 
     void addCommandWithoutInfoWallet(const QString& commandName);
 
-    QVariant tryRemoveTransactions(const QVariant &transactions);
-    QJsonObject tryRemoveTransactionsWithParams(const QVariant &args);
-
-    QVariant isTtransactioninQueued(const QVariant& args);
+    QJsonObject tryRemoveTransactions(const QVariant &transactions);
 
     const QueueStack& getQueue() const {return m_queue;}
 signals:
@@ -73,7 +69,7 @@ public slots:
     void onInit();
 private slots:
     void updateInfoHash();
-    void createTransaction(const QString &networkName, const QString &walletName);
+    void createTransaction(const QString &walletAddr);
 private:
     void tryStartTransactions();
     void saveToFile();
@@ -85,7 +81,7 @@ private:
     void updateWalletsInfo();
     void updateHistoryInfo();
 
-    bool isCurrentTransaction(const QString& networkName, const QString &walletName, const QString &hash);
+    bool isCurrentTransaction(const QString& walletAddr, const QString &hash) const;
 private:
     QTimer *m_requestTimer;
     QMutex m_mutex;

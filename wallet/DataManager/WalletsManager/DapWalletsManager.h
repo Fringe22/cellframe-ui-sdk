@@ -12,7 +12,7 @@ public:
 
     void createNodeMager();
     void removeNodeManager();
-    void createAppManager();
+    void createAppManager(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
     void removeAppManager();
 
     const QPair<int,QString>& getCurrentWallet() const { return m_currentWallet; }
@@ -35,6 +35,7 @@ public:
     void cleareData() override;
 
     void cleareAndUpdate();
+    void setWalletPaths(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();
