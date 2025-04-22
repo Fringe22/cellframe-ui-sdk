@@ -9,45 +9,41 @@ DapGetOnceWalletInfoCommand::DapGetOnceWalletInfoCommand(const QString &asServic
 
 QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
 {
-    QStringList params = args.toStringList();
+    QVariantMap params = args.toMap();
+
+    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
     if(params.isEmpty() && params.size() < 2)
     {
         qWarning() << "incoming data does not match the required";
         QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, {}}}));
         return resultDoc.toJson();
     }
-    QString walletName = params[0];
-    QString networkName = params[1];
-
-    auto listWallet = cmdList->getListWallets(QString::fromStdString(DapNodeMode::getRPCAddress()));
-    QString status = listWallet[walletName];
 
     QJsonObject resultObj;
 
-    if(status == "Active" || status.isEmpty())
+    auto result = cmdList->getWalletInfo("", "", walletAddr, nodeUrl);
+    QJsonArray tokenArray;
+
+    for(const auto& token: result.tokenList)
     {
-        auto result = cmdList->getWalletInfo(networkName, walletName, "");
-        QJsonArray tokenArray;
+        QJsonObject tokenObj;
 
-        for(const auto& token: result.tokenList)
-        {
-            QJsonObject tokenObj;
+        tokenObj.insert(Dap::JsonKeys::NAME, token.token );
+        tokenObj.insert("coins", token.coins);
 
-            tokenObj.insert(Dap::JsonKeys::NAME, token.token );
-            tokenObj.insert("coins", token.coins);
+        tokenObj.insert(Dap::JsonKeys::DATOSHI, token.datoshi);
+        tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, "");
+        tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
+        QString availableDatoshi, availableCoins;
 
-            tokenObj.insert(Dap::JsonKeys::DATOSHI, token.datoshi);
-            tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, "");
-            tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
-            QString availableDatoshi, availableCoins;
-
-            tokenArray.append(tokenObj);
-        }
-        resultObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
-        resultObj.insert(Dap::JsonKeys::ADDRESS, result.address);
-        resultObj.insert(Dap::JsonKeys::WALLET_NAME, walletName);
-        resultObj.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
+        tokenArray.append(tokenObj);
     }
+    resultObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
+    resultObj.insert(Dap::JsonKeys::ADDRESS, result.address);
+    resultObj.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
+
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();

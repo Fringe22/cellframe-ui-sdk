@@ -629,7 +629,7 @@ QVariant DapCommandList::getWalletInfoCommand(const QString &net,const QString &
     }
     else
     {
-        command = QString("wallet info -addr %1 -net %2").arg(walletAddr).arg(net);
+        command = QString("wallet info -addr %1").arg(walletAddr);
     }
     auto respondInfo = requestToNode(command, Dap::RequestType::JSON, nodeUrl);
     if(respondInfo.isNull())
@@ -1196,7 +1196,7 @@ QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     auto hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString nodeMode = DapCommandList::getNodeMode(args);
+    auto nodeURL = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     if(net.isEmpty() || hash.isEmpty())
     {
         qWarning() << "Not arguments";
@@ -1205,7 +1205,7 @@ QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)
     auto command = QString("mempool check -net %1 -datum %2")
                        .arg(net, hash);
 
-    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
+    return requestToNode(command, Dap::RequestType::JSON, nodeURL);
 }
 
 QVariant DapCommandList::createVPNOrder(const QVariant &args)

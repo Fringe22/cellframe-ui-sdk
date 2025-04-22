@@ -11,12 +11,8 @@ const QString CommandParamKeys::RESULT_KEY    = "result";
 const QString CommandParamKeys::COMMAND_KEY   = "command";
 const QString CommandParamKeys::DATA_KEY      = "data";
 
-const QString CommandParamKeys::WALLET_ADDRESS_KEY = "walletAddress";
-const QString CommandParamKeys::NETWORK_KEY = "network";
-const QString CommandParamKeys::WALLET_NAME_KEY = "walletName";
 const QString CommandParamKeys::LIMIT_KEY = "limit";
 const QString CommandParamKeys::OFFSET_KEY = "offset";
-const QString CommandParamKeys::NET_FEE_INFO_KEY = "netFeeInfo";
 
 const QString KeysParam::NODE_MODE_KEY = "nodeMode";
 const QString KeysParam::TYPE_TX          = "type";
@@ -101,6 +97,7 @@ const QString KeysParam::IP                 = "ip";
 const QString KeysParam::JSON_ARRAY         = "jsonArray";
 const QString KeysParam::JSON               = "json";
 const QString KeysParam::PORT               = "port";
+const QString KeysParam::DATE_SEC           = "date_to_secs";
 
 const QString KeysParam::QUESTION           = "question";
 const QString KeysParam::VOTE_OPTIONS       = "voteOptions";

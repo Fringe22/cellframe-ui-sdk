@@ -25,6 +25,25 @@ void DapTransactionChooser::sendTx(const QString &nodeTx, const QString &appTx, 
         return;
     }
     const auto& wallet = walletsInfo.value(walletName);
+    QVariantMap requestMod = request;
+    QString network = requestMod.value(Dap::KeysParam::NETWORK_NAME).toString();
+    if(network.isEmpty())
+    {
+        WARNING << "The network was not found in the list.";
+        return;
+    }
+    if(!wallet.walletInfo.contains(network))
+    {
+        WARNING << QString("There is no data about the wallet balance for the %1 network.").arg(network);
+        return;
+    }
+    QString address = wallet.walletInfo.value(network).address;
+    if(address.isEmpty())
+    {
+        WARNING << "The wallet address for the network was not found.";
+        return;
+    }
+    requestMod.insert(Dap::KeysParam::ADDR_FROM, address);
     bool isNodeWallet = wallet.isNodeWallet;
     if(isNodeWallet)
     {
@@ -33,7 +52,7 @@ void DapTransactionChooser::sendTx(const QString &nodeTx, const QString &appTx, 
             WARNING << "There is no instruction for conducting a transaction through the node.";
             return;
         }
-        m_serviseController->requestToService(nodeTx, request);
+        m_serviseController->requestToService(nodeTx, requestMod);
     }
     else
     {
@@ -42,7 +61,7 @@ void DapTransactionChooser::sendTx(const QString &nodeTx, const QString &appTx, 
             WARNING << "There is no instruction for conducting a transaction through the app.";
             return;
         }
-        QVariantMap requestMod = request;
+
         requestMod.insert(Dap::KeysParam::WALLET_PATH, wallet.path);
         m_serviseController->requestToService(appTx, requestMod);
     }

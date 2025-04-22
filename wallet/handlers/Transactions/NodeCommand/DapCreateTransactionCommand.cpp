@@ -52,21 +52,41 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
         error = request.error.toString();
     }
     QString hash, transfer;
-    if(error.isEmpty())
+
+    if(cmdList->testJsonBlock(request.result.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
     {
-        if(cmdList->testJsonBlock(request.result.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
+        auto tmpArray = request.result.toArray();
+        if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapCreateTransactionCommand"))
         {
-            auto tmpArray = request.result.toArray();
-            if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapCreateTransactionCommand")) error = "result is not an array";
+            error = "result is not an array";
+        }
+        else
+        {
+            auto tmpFObject = tmpArray[0].toObject();
+            if(tmpFObject.contains("errors"))
+            {
+                if(tmpFObject.value("errors").isArray() && !tmpFObject.value("errors").toArray().isEmpty())
+                {
+                    QJsonObject errorObj = tmpFObject.value("errors").toArray().first().toObject();
+                    int code = errorObj.value("code").toInt();
+                    QString message = errorObj.value("message").toString();
+                    error = QString("Code: %1 Message: %2").arg(QString::number(code), message);
+                }
+            }
             else
             {
-                auto tmpFObject = tmpArray[0].toObject();
-                if(!cmdList->testJsonBlock(!tmpFObject.contains("hash"), "the error hash block is missing", "DapCreateTransactionCommand")) error = "The output of the node has changed.";
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("hash"), "the error hash block is missing", "DapCreateTransactionCommand"))
+                {
+                    error = "The output of the node has changed.";
+                }
                 else
                 {
                     hash = tmpFObject["hash"].toString();
                 }
-                if(!cmdList->testJsonBlock(!tmpFObject.contains("transfer"), "the error transfer block is missing", "DapCreateTransactionCommand")) error = "The output of the node has changed.";
+                if(!cmdList->testJsonBlock(!tmpFObject.contains("transfer"), "the error transfer block is missing", "DapCreateTransactionCommand"))
+                {
+                    error = "The output of the node has changed.";
+                }
                 else
                 {
                     transfer = tmpFObject["transfer"].toString();
@@ -74,6 +94,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
             }
         }
     }
+
     if(transfer == "Ok")
     {
         infoObject.insert(SUCCESS,true);

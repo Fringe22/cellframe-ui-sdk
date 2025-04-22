@@ -11,52 +11,24 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
 
-
-    auto params = args.toStringList();
+    auto paramsMap = args.toMap();
     QString error = "";
-    auto getParams = [](const QStringList& list, const QString& paramName, QString& param) ->bool
-    {
-        if(list.contains(paramName))
-        {
-            int index = list.indexOf(paramName);
-            if(list.size() < index + 2)
-            {
-                qWarning() << "A parameter may have been omitted: " << paramName;
-                param.clear();
-                return false;
-            }
-            if(!list[index+1].isEmpty())
-            {
-                param = list[index+1];
-                return true;
-            }
-        }
-        return false;
-    };
 
-    QString idQueue = "";
-    getParams(params, "idQueue", idQueue);
-    QString network = "";
-    getParams(params, "network", network);
-    QString wallet = "";
-    getParams(params, "wallet", wallet);
+    QString idQueue = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
+    QString walletAddr = paramsMap.value(Dap::KeysParam::ADDR_FROM).toString();
 
     QJsonObject resultObject;
 
-    if(network.isEmpty() || wallet.isEmpty() || idQueue.isEmpty())
+    if(walletAddr.isEmpty() || idQueue.isEmpty())
     {
-        if(network.isEmpty()) error = "The network parameter is not specified.";
-        if(wallet.isEmpty()) error = "The wallet parameter is not specified.";
+        if(walletAddr.isEmpty()) error = "The walletAddr parameter is not specified.";
         if(idQueue.isEmpty()) error = "The idQueue parameter is not specified.";
     }
     else
     {
-        if(controller->getQueue().contains(network))
+        if(controller->getQueue().contains(walletAddr))
         {
-            const auto& netQueue = controller->getQueue()[network];
-            if(netQueue.contains(wallet))
-            {
-                const auto& walletQueue = netQueue[wallet];
+            const auto& walletQueue = controller->getQueue().value(walletAddr);
                 int size = walletQueue.size();
                 for(int i = 0; i < size; i++)
                 {
@@ -69,8 +41,7 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
                         continue;
                     }
                     resultObject.insert("idQueue", idQueue);
-                    resultObject.insert("wallet", wallet);
-                    resultObject.insert("network", network);
+                    resultObject.insert("walletAddr", walletAddr);
                     QString hash = walletQueue[i].hash;
                     if(!hash.isEmpty())
                     {
@@ -80,15 +51,10 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
                     resultObject.insert("placeQueue", i);
                     break;
                 }
-            }
-            else
-            {
-                error = "No queue found for wallet " + wallet;
-            }
         }
         else
         {
-            error = "No queue found for network " + network;
+            error = "No queue found for network " + walletAddr;
         }
     }
 

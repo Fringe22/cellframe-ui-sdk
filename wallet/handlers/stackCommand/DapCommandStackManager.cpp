@@ -58,10 +58,9 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         }
 
         bool isSelf = paramsMap.contains(Dap::KeysParam::SELF_KEY);
-        QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-        QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+        QString walletAddr = paramsMap.value(Dap::KeysParam::ADDR_FROM).toString();
 
-        if(controller->isReady(networkName, walletName))
+        if(controller->isReady(walletAddr))
         {
             QString commandName = m_command->getName();
 
@@ -100,13 +99,13 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
                 if(isSelf)
                 {
                     qDebug() << "[Queue] [DapCreateTransactionCommandStack] A transaction has been created from the queue";
-                    controller->addTransactionHash(networkName, walletName, hash);
+                    controller->addTransactionHash(walletAddr, hash);
                 }
                 else
                 {
                     qDebug() << "[Queue] [DapCreateTransactionCommandStack] A new transaction has been created and added to the queue for verification";
 
-                    controller->addNewTransaction(m_command->getName(), paramsMap, networkName, walletName, hash, queueHash);
+                    controller->addNewTransaction(m_command->getName(), paramsMap, walletAddr, hash, queueHash);
                     isQueue = true;
                 }
             }
@@ -114,7 +113,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
             {
                 if(isSelf)
                 {
-                    controller->clearCurrentTransaction(networkName, walletName);
+                    controller->clearCurrentTransaction(walletAddr);
                 }
                 if(error.isEmpty())
                 {
@@ -125,7 +124,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         else if(!isSelf)
         {
             qDebug() << "[Queue] [DapCreateTransactionCommandStack] Added a transaction to the queue";
-            controller->addNewTransaction(m_command->getName(), paramsMap, networkName, walletName, "", queueHash);
+            controller->addNewTransaction(m_command->getName(), paramsMap, walletAddr, "", queueHash);
             isQueue = true;
         }
     }

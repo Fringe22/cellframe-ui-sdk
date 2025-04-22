@@ -268,6 +268,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                 txHeader.insert(FEE_KEY, "0.0");
                 txHeader.insert(FEE_NET_KEY, "0.0");
                 txHeader.insert(M_VALUE_KEY, "0.0");
+                txHeader.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
 
                 QString action = txObj["action"].toString();
 
@@ -464,6 +465,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         txHeader.insert(FEE_TOKEN_KEY, getTicker(netInfo.tokenName));
         txHeader.insert(M_VALUE_KEY, "0.0");
         txHeader.insert(VALUE_KEY, "0.0");
+        txHeader.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
 
         bool direction = walletAddr == addressWalletFrom;
         txHeader.insert(DIRECTION_KEY, (walletAddr.isEmpty() && walletName.isEmpty()) ? "" :
@@ -670,7 +672,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         {
             hasAddressSelf = true;
         }
-        mempoolTransactionMoved(net, walletName, tx_hash, getValue(item, LADGER_RC_MEMPOOL));
+        mempoolTransactionMoved(addressWalletFrom, tx_hash, getValue(item, LADGER_RC_MEMPOOL));
 
         for(const auto& key: MATCHING_TYPE_MEMPOOL.keys())
         {
@@ -685,21 +687,6 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         setMempoolData();
     }
     return QString();
-}
-
-void DapGetWalletHistoryCommandBase::queueDataUpdate(const QVariant &data)
-{
-    m_queueObject = data.value<QMap<QString,QJsonArray>>();
-    emit queuedUpdated();
-}
-
-QJsonArray DapGetWalletHistoryCommandBase::getQueueTransactions(const QString& walletName)
-{
-    if(m_queueObject.contains(walletName))
-    {
-        return m_queueObject[walletName];
-    }
-    return QJsonArray();
 }
 
 DapGetWalletHistoryCommandBase::NetCommissionInfo DapGetWalletHistoryCommandBase::parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee)
