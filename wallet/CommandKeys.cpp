@@ -98,6 +98,7 @@ const QString KeysParam::JSON_ARRAY         = "jsonArray";
 const QString KeysParam::JSON               = "json";
 const QString KeysParam::PORT               = "port";
 const QString KeysParam::DATE_SEC           = "date_to_secs";
+const QString KeysParam::DATA_PATH          = "dataPath";
 
 const QString KeysParam::QUESTION           = "question";
 const QString KeysParam::VOTE_OPTIONS       = "voteOptions";

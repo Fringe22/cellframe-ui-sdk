@@ -1,7 +1,5 @@
 #include "DapAbstractTransactionCommand.h"
 
-#include "DataManager/DapWalletPathDefines.h"
-
 #include <QFile>
 
 #define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
@@ -106,6 +104,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 {
     QVariantMap paramsMap = data.toMap();
+    QString dataPath = paramsMap.value(Dap::KeysParam::DATA_PATH).toString();
     QString nodeMode = DapCommandList::getNodeMode(data);
 
     /// TODO: a temporary solution
@@ -127,7 +126,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QString errorMessage;
     QByteArray jsonTx = preparationJson(data, errorMessage);
 
-    saveJsonToFile(QJsonDocument::fromJson(jsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJson.json");
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "TxJson.json");
     auto getError = [](const QString& error) -> QByteArray
     {
         QJsonObject txStruct;
@@ -142,7 +141,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     {
         return getError(errorMessage);
     }
-    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), Dap::WalletDefines::WalletStorage::DATA_PATH + "/" + getName() + "TxJsonSigned.json");
+    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "TxJsonSigned.json");
 
     QJsonObject txStruct;
     QJsonObject resultObject = QJsonDocument::fromJson(signedJsonTx).object();

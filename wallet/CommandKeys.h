@@ -113,6 +113,7 @@ struct KeysParam
     static const QString JSON;
     static const QString PORT;
     static const QString DATE_SEC;
+    static const QString DATA_PATH;
 
     static const QString QUESTION;
     static const QString VOTE_OPTIONS;

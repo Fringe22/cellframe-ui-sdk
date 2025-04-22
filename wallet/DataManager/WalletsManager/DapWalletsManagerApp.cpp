@@ -1,5 +1,4 @@
 #include "DapWalletsManagerApp.h"
-#include "DataManager/DapWalletPathDefines.h"
 #include "DapServiceControllerBase.h"
 #include "DataManager/DapDataManager.h"
 #include <QMap>
