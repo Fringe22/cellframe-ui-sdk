@@ -39,6 +39,8 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include <unistd.h>
 #include <sys/select.h>
 
+#include "DapCdbManager.h"
+
 #elif defined(Q_OS_MACOS)
 #elif defined (Q_OS_WIN)
 #include <winsock2.h>
@@ -318,11 +320,11 @@ void ChChainNetSrvVpn::netConfigClear()
 // Helper method to get the list of CDB servers and KelVPN public key
 QStringList ChChainNetSrvVpn::getCdbServerAddresses() const
 {
-    DapCdbServerList l_CDBs = DapServiceDataLocal::instance()->cdbServersList();
+    const auto& servers = DapCdbManager::instance().servers();
     QStringList l_addrs;
 
     // Append all CDB server addresses
-    for (const auto &cdb : l_CDBs)
+    for (const auto &cdb : servers)
         l_addrs.append(cdb.address);
 
     // Append KelVPN public key if it's not empty
