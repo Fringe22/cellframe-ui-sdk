@@ -32,6 +32,8 @@ protected:
 
     QString getJsonErrors(const QByteArray& json);
 
+    QString resolveIpFromName(const QString &domainName);
+
 protected:
     QMap<QString, dap_chain_net_id_t> NET_LIST = {
                                                   {"riemann", {.uint64 = 0x000000000000dddd}},

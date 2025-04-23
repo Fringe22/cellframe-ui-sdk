@@ -6,7 +6,7 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
     : DapAbstractCommand{asServiceName, parent, asCliPath}
     , m_dictionary(new HelpDictionaryServiceController)
 {
-
+    qDebug()<<"";
 }
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)

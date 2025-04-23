@@ -49,7 +49,7 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant& data,  QString& error
     else if(urlList.isEmpty()) return getError("The node url is not specified.");
 
     l_port = urlList[1].toInt();
-    QString url = urlList[0];
+    QString url = resolveIpFromName(urlList[0]);
 
     std::string urlStd = url.toUtf8().constData();
     std::string networkStd = network.toUtf8().constData();

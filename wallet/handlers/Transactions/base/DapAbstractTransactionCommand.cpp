@@ -1,6 +1,7 @@
 #include "DapAbstractTransactionCommand.h"
 
 #include <QFile>
+#include <QHostInfo>
 
 #define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
 #define WARNING qWarning() << "[DapAbstractTransactionCommand] "
@@ -225,7 +226,7 @@ QStringList DapAbstractTransactionCommand::getUrl(const QString &sourceUrl)
         QStringList urlList = sourceUrl.split(':');
         int size = urlList.size();
         QString url = (size == 1 || size == 2) ? urlList.first() : "";
-        QString port = "8081";
+        QString port = "80"; //8081 - old
         if(size == 2)
         {
             port = urlList[1];
@@ -273,4 +274,28 @@ QString DapAbstractTransactionCommand::getJsonErrors(const QByteArray &json)
         }
     }
     return QString();
+}
+
+QString DapAbstractTransactionCommand::resolveIpFromName(const QString &domainName)
+{
+    QHostAddress potentialIp(domainName);
+    if (!potentialIp.isNull())
+    {
+        qDebug()<<"[DapAbstractTransactionCommand::resolveIpFromName] Input data it is IP: " <<domainName;
+        return domainName; // This is IP address
+    }
+
+    QHostInfo info = QHostInfo::fromName(domainName);
+    for (const QHostAddress &addr : info.addresses())
+    {
+        if (addr.protocol() == QAbstractSocket::IPv4Protocol || addr.protocol() == QAbstractSocket::IPv6Protocol)
+        {
+            qDebug()<<"[DapAbstractTransactionCommand::resolveIpFromName] Success recieve IP: " << addr.toString();
+            return addr.toString(); // Return first valid IP
+        }
+    }
+
+    qWarning()<<"[DapAbstractTransactionCommand::resolveIpFromName] Error recieve IP. Input data: " << domainName << ". Error string: " << info.errorString();
+
+    return domainName; //TODO: error or empty?
 }

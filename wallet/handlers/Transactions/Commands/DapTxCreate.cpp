@@ -59,7 +59,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     else if(urlList.isEmpty()) return getError("The node url is not specified.");
 
     l_port = urlList[1].toInt();
-    QString url = urlList[0];
+    QString url = resolveIpFromName(urlList[0]);
 
     auto getStringTo = [](const QString& str, const QStringList& list) -> QString
     {
