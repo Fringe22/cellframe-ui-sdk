@@ -1,4 +1,5 @@
 #include "DapAbstractTransactionCommand.h"
+#include "dap_chain_tx_compose.h"
 
 #include <QFile>
 #include <QHostInfo>
@@ -53,14 +54,12 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
         return resultDoc.toJson();
     };
 
-
     if(!message.isEmpty() && message != "OK")
     {
         return getErrorResult(message);
     }
 
     QJsonObject txObject = QJsonDocument::fromJson(createTx(paramsMap)).object();
-
 
     if(txObject.isEmpty())
     {
@@ -81,6 +80,11 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
         return getErrorResult("There have been changes in the output of the node.", txObject);
     }
     QJsonObject resultTxObject = resultBlock.toArray().first().toObject();
+
+    if(resultTxObject.contains("errors"))
+    {
+        return getErrorResult(resultTxObject.value("errors").toString(), resultTxObject);
+    }
 
     QJsonObject infoObject;
     if(resultTxObject.contains("hash"))
@@ -126,8 +130,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 
     QString errorMessage;
     QByteArray jsonTx = preparationJson(data, errorMessage);
-
-    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "TxJson.json");
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
     auto getError = [](const QString& error) -> QByteArray
     {
         QJsonObject txStruct;
@@ -135,6 +138,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         QJsonDocument doc(txStruct);
         return doc.toJson();
     };
+
     if(jsonTx.isEmpty()) return getError(errorMessage);
     errorMessage.clear();
     QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, errorMessage);
@@ -142,7 +146,25 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     {
         return getError(errorMessage);
     }
-    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "TxJsonSigned.json");
+    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
+
+    if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY)
+        && !paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray().isEmpty())
+    {
+        QJsonArray tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
+        for(const auto& tsdValue: tsdArray)
+        {
+            QJsonObject tsdObject = tsdValue.toObject();
+            QJsonDocument jsonDocument(tsdObject);
+            QByteArray byteArray = jsonDocument.toJson();
+            struct json_object *s_json = json_tokener_parse(byteArray.data());
+            struct json_object *s_sourse_json = json_tokener_parse(signedJsonTx.data());
+            int resultInt = dap_tx_json_tsd_add(s_sourse_json, s_json);
+            if(resultInt) return getError("Couldn't add tsd section");
+            signedJsonTx = json_object_to_json_string(s_sourse_json);
+        }
+        saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
+    }
 
     QJsonObject txStruct;
     QJsonObject resultObject = QJsonDocument::fromJson(signedJsonTx).object();

@@ -84,15 +84,17 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         QJsonDocument doc = _cmdController->processingResult("bad", message);
         _tcpServer->sendResponce(doc.toJson(), idUser);
     };
-
+    QString walletError;
+    bool isNode = isNodeWallet(paramsMap,walletError);
     if(key == TRANSACTION_KEY)
     {
-        QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-        if(walletName.isEmpty())
+        if(!walletError.isEmpty())
         {
             sendError("The wallet name is not specified");
             return;
         }
+        QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+
         const auto& walletsInfo = getWalletInfo();
         if(!walletsInfo.contains(walletName))
         {
@@ -100,7 +102,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             return;
         }
         const auto& wallet = walletsInfo.value(walletName);
-        bool isNode = wallet.isNodeWallet;
+
         const auto& list = commandValue.second;
 
         if(list.size() < 2 && !isNode)
@@ -139,21 +141,11 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
         else
         {
-            paramsMap.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
             serviceCommand = list[1];
         }
     }
     else
     {
-        if(paramsMap.contains(Dap::KeysParam::WALLET_NAME))
-        {
-            QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-            const auto& walletsInfo = getWalletInfo();
-            if(walletsInfo.contains(walletName))
-            {
-                paramsMap.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
-            }
-        }
         const auto& list = commandValue.second;
         if(list.isEmpty())
         {
@@ -336,9 +328,24 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 break;
                 }
             }
+            QVariantMap paramsRequest;
+            if(method == "TxCreateJson")
+            {
+                QString error;
+                paramsRequest = dispatchFromJson(query, method, error);
+                if(!error.isEmpty() && paramsRequest.isEmpty())
+                {
+                    QString message = QString(error);
+                    doc = _cmdController->processingResult("bad", message);
+                    _tcpServer->sendResponce(doc.toJson(), idUser);
+                    return;
+                }
+            }
+            else
+            {
+                paramsRequest = getParameterMap(query);
+            }
 
-
-            auto paramsRequest = getParameterMap(query);
             QString id = query.queryItemValue("id");
 
             if((!s_id.isEmpty() && (s_id.indexOf(id) != -1)) || m_commandListWithoutId.contains(method))
@@ -459,6 +466,222 @@ const QMap<QString, CommonWallet::WalletInfo> &DapWebControllerForService::getWa
 {
     Q_ASSERT_X(m_walletInfoCallback, "DapWebControllerForService", "no walletInfo added");
     return m_walletInfoCallback();
+}
+
+const CommonWallet::FeeInfo DapWebControllerForService::getFeeInfo(const QString &network)
+{
+    Q_ASSERT_X(m_feeInfoCallback, "DapWebControllerForService", "no feeInfo added");
+    return m_feeInfoCallback(network);
+}
+
+QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query, QString& method, QString& error)
+{
+    QVariantMap result;
+
+    QString value = query.queryItemValue("json");
+    QByteArray valArray = value.toUtf8();
+    auto json = QJsonDocument::fromJson(valArray);
+    QJsonObject jsonObj = json.object();
+
+    QString networkName = jsonObj.value("net").toString();
+    QString composeType = jsonObj.value("compose_type").toString("tx_create");
+
+    if(COMPOSE_TX_TYPE.contains(composeType))
+    {
+        if(composeType == "direct")
+        {
+            result.insert(Dap::KeysParam::JSON, value);
+            return result;
+        }
+        method = COMPOSE_TX_TYPE.value(composeType);
+    }
+
+    QJsonArray items = jsonObj.value("items").toArray();
+    if(items.isEmpty())
+    {
+        error = "No items list found";
+        DEBUG << error;
+        return {};
+    }
+
+    auto fee = getFeeInfo(networkName);
+
+    QJsonArray tsdArray;
+    QString walletName;
+    QString addressFrom;
+    QString feeNetAddress = fee.netFee.value("fee_addr");
+    QString feeValue;
+
+    for(const auto& itemValue: items)
+    {
+        QJsonObject item = itemValue.toObject();
+        if(item.contains("type_tsd"))
+        {
+            tsdArray.append(item);
+            continue;
+        }
+        QString type = item.value("type").toString();
+        if(type.isEmpty())
+        {
+            error = "Type not found.";
+            DEBUG << error << jsonObj;
+            continue;
+        }
+        if(type == "in")
+        {
+            addressFrom = item.value("addr_from").toString();
+            QString inToken = item.value("token").toString();
+            result.insert(Dap::KeysParam::ADDR_FROM, addressFrom);
+            result.insert(Dap::KeysParam::TOKEN_IN, inToken);
+        }
+        else if(type == "sign")
+        {
+            walletName = item.value("wallet").toString();
+            result.insert(Dap::KeysParam::WALLET_NAME, walletName);
+        }
+        else if(type == "out")
+        {
+            if(!item.contains("addr") || !item.contains("value") || !item.contains("token"))
+            {
+                error = "one of the parameters for \"out\" is missing.";
+                DEBUG << error << jsonObj;
+                continue;
+            }
+            QString value = item.value("value").toString();
+            QString addr = item.value("addr").toString();
+            QString token = item.value("token").toString();
+            if(addr == feeNetAddress)
+            {
+                result.insert(Dap::KeysParam::FEE_NET_DATOSHI, value);
+                result.insert(Dap::KeysParam::FEE_NET_ADDR, addr);
+                result.insert(Dap::KeysParam::FEE_NET_TIKER, token);
+            }
+            else
+            {
+                auto listValueUpdate = [&result](const QString& key, const QString& value)
+                {
+                    if(result.contains(key))
+                    {
+                        QStringList oldValue = result.value(key).toStringList();
+                        oldValue.append(value);
+                        result[key] = oldValue;
+                    }
+                    else
+                    {
+                        result.insert(key, QStringList() << value);
+                    }
+                };
+                listValueUpdate(Dap::KeysParam::ADDRESSES_TO, addr);
+                listValueUpdate(Dap::KeysParam::AMOUNT_LIST, value);
+                if(result.contains(Dap::KeysParam::TOKEN_TICKER))
+                {
+                    QString oldTiker = result.value(Dap::KeysParam::TOKEN_TICKER).toString();
+                    if(oldTiker != token)
+                    {
+                        error = "Probably it is necessary to add multi tokens";
+                        WARNING << error << jsonObj;
+                    }
+                }
+                else
+                {
+                    result.insert(Dap::KeysParam::TOKEN_TICKER, token);
+                }
+            }
+        }
+        else if(type == "out_cond")
+        {
+            if(!item.contains("subtype"))
+            {
+                continue;
+            }
+            QString subtype = item.value("subtype").toString();
+            if(subtype == "fee")
+            {
+                QString value = item.value("value").toString();
+                if(value.isEmpty())
+                {
+                    error = "The commission value is not specified";
+                    DEBUG << error << jsonObj;
+                }
+                result.insert(Dap::KeysParam::FEE, value);
+            }
+        }
+    }
+    result.insert(Dap::KeysParam::NETWORK_NAME, networkName);
+    if(!walletName.isEmpty())
+    {
+        QString walletError;
+        bool isNode = isNodeWallet(result, walletError);
+        if(isNode)
+        {
+            result.insert(Dap::KeysParam::JSON, value);
+            return result;
+        }
+
+        auto& walletsInfo = getWalletInfo();
+        if(!walletsInfo.contains(walletName))
+        {
+            error = QString("The %1 wallet was not detected.").arg(walletName);
+            WARNING << error;
+            return {};
+        }
+        auto wallet = walletsInfo.value(walletName);
+        if(wallet.walletInfo.isEmpty())
+        {
+            error = "No wallet data was found. There may be problems with the node or with the Internet connection.";
+            WARNING << error;
+            return{};
+        }
+        if(!wallet.walletInfo.contains(networkName))
+        {
+            error = "The specified network was not found on the current node, or the data was not fully uploaded.";
+            WARNING << error;
+            return {};
+        }
+        if(!addressFrom.isEmpty())
+        {
+            if(addressFrom != wallet.walletInfo.value(networkName).address)
+            {
+                error = "The specified wallet address and the one obtained from the wallet information do not match.";
+                WARNING << error;
+                return {};
+            }
+        }
+        if(!tsdArray.isEmpty())
+        {
+            result.insert(Dap::KeysParam::TSD_ARRAY, tsdArray);
+        }
+        return result;
+    }
+    result.insert(Dap::KeysParam::JSON, value);
+    return result;
+}
+
+bool DapWebControllerForService::isNodeWallet(QVariantMap &paramsMap, QString& error)
+{
+    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    if(walletName.isEmpty())
+    {
+        error = "The wallet name is not specified";
+        return false;
+    }
+    const auto& walletsInfo = getWalletInfo();
+    if(!walletsInfo.contains(walletName))
+    {
+        error = QString("Wallet %1 is not available").arg(walletName);
+        return false;
+    }
+    const auto& wallet = walletsInfo.value(walletName);
+    bool isNode = wallet.isNodeWallet;
+    if(!isNode)
+    {
+        paramsMap.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+        if(m_dataPathForTransaction)
+        {
+            paramsMap.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
+        }
+    }
+    return isNode;
 }
 
 bool DapWebControllerForService::isValidValue(const QString& value, const int idUser)
