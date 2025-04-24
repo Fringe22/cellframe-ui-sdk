@@ -63,11 +63,13 @@ struct KeysParam
     static const QString FEE_NET;
     static const QString FEE_NET_DATOSHI;
     static const QString FEE_NET_ADDR;
+    static const QString FEE_NET_TIKER;
     static const QString TOKEN_TICKER;
     static const QString TOKEN_NAME;
     static const QString TOKEN_NATIVE;
     static const QString TOKEN_SELL;
     static const QString TOKEN_BUY;
+    static const QString TOKEN_IN;
 
     static const QString TX_HASH;
     static const QString PR_HASH;
@@ -114,6 +116,7 @@ struct KeysParam
     static const QString PORT;
     static const QString DATE_SEC;
     static const QString DATA_PATH;
+    static const QString TSD_ARRAY;
 
     static const QString QUESTION;
     static const QString VOTE_OPTIONS;

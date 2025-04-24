@@ -52,15 +52,18 @@ class DapWebControllerForService : public DapWebControll
     Q_OBJECT
 
 public:
-    using strCalback = std::function<QString()>;
+    using strCallback = std::function<QString()>;
     using walletInfoCallBack = std::function<const QMap<QString, CommonWallet::WalletInfo>&()>;
+    using feeInfoCallback = std::function<const CommonWallet::FeeInfo&(const QString& network)>;
 
     explicit DapWebControllerForService(QObject *parent = nullptr);
     void setCommandList(QMap<QString, DapAbstractCommand *> *commanList);
 
-    void setUrlCallback(strCalback handler) { m_urlCallback = handler;}
-    void setNodeModeCallback(strCalback handler) { m_nodeModeCallback = handler;}
+    void setUrlCallback(strCallback handler) { m_urlCallback = handler;}
+    void setNodeModeCallback(strCallback handler) { m_nodeModeCallback = handler;}
+    void setDataPathCallback(strCallback handler) { m_dataPathForTransaction = handler;}
     void setWalletInfoCallback(walletInfoCallBack handler) { m_walletInfoCallback = handler; }
+    void setFeeInfoCallback(feeInfoCallback handler) {m_feeInfoCallback = handler;}
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
@@ -77,14 +80,23 @@ private:
     QString getUrlNode();
     QString getNodeMode();
     const QMap<QString, CommonWallet::WalletInfo>& getWalletInfo() const;
+    const CommonWallet::FeeInfo getFeeInfo(const QString& network);
+
+    QVariantMap dispatchFromJson(const QUrlQuery& query, QString &method, QString &error);
+    bool isNodeWallet(QVariantMap& paramsMap, QString &error);
 private:
     QMap<QString, DapAbstractCommand*>* m_servicePool = nullptr;
 
-    strCalback m_urlCallback = nullptr;
-    strCalback m_nodeModeCallback = nullptr;
+    strCallback m_urlCallback = nullptr;
+    strCallback m_nodeModeCallback = nullptr;
+    strCallback m_dataPathForTransaction = nullptr;
     walletInfoCallBack m_walletInfoCallback = nullptr;
+    feeInfoCallback m_feeInfoCallback = nullptr;
 
     QVector<QString> m_commandListWithoutId = {"GetVersions"};
+                                               //compose    command
+    const QMap<QString, QString> COMPOSE_TX_TYPE = {{"direct", "TxCreateJson"}
+                                                   ,{"tx_create", "SendTransaction"}};
 
     ///                                         command                 type_command        variant instruction
     QMap<QString, QPair<QString, QStringList>>

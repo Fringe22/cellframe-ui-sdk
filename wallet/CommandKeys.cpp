@@ -34,6 +34,7 @@ const QString KeysParam::FEE              = "fee";
 const QString KeysParam::FEE_NET          = "fee_net";
 const QString KeysParam::FEE_NET_DATOSHI  = "fee_net_datoshi";
 const QString KeysParam::FEE_NET_ADDR     = "fee_net_addr";
+const QString KeysParam::FEE_NET_TIKER    = "fee_net_tiker";
 
 const QString KeysParam::VALUE            = "value";
 const QString KeysParam::AMOUNT_DATOSHI   = "amount_datoshi";
@@ -64,6 +65,8 @@ const QString KeysParam::RESULT_ARRAY     = "result_array";
 const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
 const QString KeysParam::TOKEN_1            = "token1";
 const QString KeysParam::TOKEN_2            = "token2";
+const QString KeysParam::TOKEN_IN           = "tokenIn";
+
 
 const QString KeysParam::TX_HASH            = "tx_hash";
 const QString KeysParam::PR_HASH            = "pr_hash";
@@ -99,6 +102,7 @@ const QString KeysParam::JSON               = "json";
 const QString KeysParam::PORT               = "port";
 const QString KeysParam::DATE_SEC           = "date_to_secs";
 const QString KeysParam::DATA_PATH          = "dataPath";
+const QString KeysParam::TSD_ARRAY          = "tsdArray";
 
 const QString KeysParam::QUESTION           = "question";
 const QString KeysParam::VOTE_OPTIONS       = "voteOptions";

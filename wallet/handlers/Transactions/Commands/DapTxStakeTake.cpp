@@ -67,7 +67,7 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant& data,  QString& error
     l_url_str = urlStd.c_str();
     l_wallet_path = walletPathStd.c_str();
 
-    json_object* l_json_obj = dap_cli_take_compose(l_net_str, l_chain_id_str, l_wallet_str, l_wallet_path, l_tx_str, l_tx_burning_str, l_value_fee_str, l_url_str, l_port);
+    json_object* l_json_obj = dap_cli_take_compose(l_net_str, l_chain_id_str, l_wallet_str, l_wallet_path, l_tx_str, l_value_fee_str, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {
