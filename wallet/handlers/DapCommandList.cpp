@@ -91,7 +91,7 @@ QVariant DapCommandList::getFeeComand(const QString &net, const QString &nodeUrl
 
 NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net, const QString &nodeUrl)
 {
-    auto request = getJsonResult(getFeeComand(net, nodeUrl), "ledger info");
+    auto request = getJsonResult(getFeeComand(net, nodeUrl), "get fee");
     NetworkSpace::FeeInfoStruct result;
 
     auto testJsonBlock = [](bool expression, const QString& message) -> bool
