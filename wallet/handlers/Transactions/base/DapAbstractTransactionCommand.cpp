@@ -136,10 +136,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
 
     QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-
-    QString errorMessage;
-    QByteArray jsonTx = preparationJson(data, errorMessage);
-    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
     auto getError = [](const QString& error) -> QByteArray
     {
         QJsonObject txStruct;
@@ -147,6 +143,12 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         QJsonDocument doc(txStruct);
         return doc.toJson();
     };
+    QString errorMessage;
+    QByteArray jsonTx = preparationJson(data, errorMessage);
+    if(jsonTx.isEmpty()) return getError("An empty jason was received after compilation.");
+
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
+
 
     if(jsonTx.isEmpty()) return getError(errorMessage);
     errorMessage.clear();
@@ -155,6 +157,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     {
         return getError(errorMessage);
     }
+    if(signedJsonTx.isEmpty()) return getError("Let Jason do it after signing.");
     saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
 
     if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY)
@@ -172,6 +175,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
             if(resultInt) return getError("Couldn't add tsd section");
             signedJsonTx = json_object_to_json_string(s_sourse_json);
         }
+        if(signedJsonTx.isEmpty()) return getError("Let Jason after adding tsd.");
         saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
     }
 
