@@ -31,18 +31,18 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
     QString message = checkParams(paramsMap);
 
-    auto getErrorResult = [this, &args](const QString& errorMessage, const QJsonObject& result = QJsonObject()) -> QVariant
+    auto getErrorResult = [this, &args](const QJsonObject& errorObject, const QJsonObject& result = QJsonObject()) -> QVariant
     {
         QJsonObject resultObject;
         addWeb3Result(resultObject, args);
-        resultObject.insert(ERROR_KEY, QJsonObject{{"message", errorMessage}});
+        resultObject.insert(ERROR_KEY, errorObject);
         QJsonObject infoObject;
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
 
-        infoObject.insert("message", errorMessage);
+        infoObject.insert("message", errorObject.value("message"));
         resultObject.insert(RESULT_KEY, infoObject);
         qDebug() << "The transaction has not been sent!";
-        qDebug() << "message: " << errorMessage;
+        qDebug() << "message: " << errorObject.value("message");
         qDebug() << "Params: " << args.toMap();
         if(!result.isEmpty())
         {
@@ -56,34 +56,52 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 
     if(!message.isEmpty() && message != "OK")
     {
-        return getErrorResult(message);
+        return getErrorResult(QJsonObject({{"message", message}}));
     }
 
     QJsonObject txObject = QJsonDocument::fromJson(createTx(paramsMap)).object();
 
     if(txObject.isEmpty())
     {
-        return getErrorResult("No response has been received from the node", txObject);
+        return getErrorResult(QJsonObject({{"message", "No response has been received from the node"}}), txObject);
     }
     if(txObject.contains("error"))
     {
         QString errorMessage = txObject.value("error").toString();
-        return getErrorResult(errorMessage, txObject);
+        return getErrorResult(QJsonObject({{"message",errorMessage}}), txObject);
     }
     if(!txObject.contains("result"))
     {
-        return getErrorResult("There is no result block in the response.", txObject);
+        return getErrorResult(QJsonObject({{"message","There is no result block in the response."}}), txObject);
     }
     auto resultBlock = txObject.value("result");
     if(!resultBlock.isArray() || !resultBlock.toArray().first().isObject())
     {
-        return getErrorResult("There have been changes in the output of the node.", txObject);
+        return getErrorResult(QJsonObject({{"message","There have been changes in the output of the node."}}), txObject);
     }
     QJsonObject resultTxObject = resultBlock.toArray().first().toObject();
 
     if(resultTxObject.contains("errors"))
     {
-        return getErrorResult(resultTxObject.value("errors").toString(), resultTxObject);
+        auto value = resultTxObject.value("errors");
+        QString message;
+        if(value.isString())
+        {
+            message = value.toString();
+        }
+        else if(value.isArray())
+        {
+            QJsonArray arrayValue = value.toArray();
+            if(!arrayValue.isEmpty())
+            {
+                int count = 1;
+                for(const auto& itemValue: arrayValue)
+                {
+                    message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toString());
+                }
+            }
+        }
+        return getErrorResult(QJsonObject({{"message",message}, {"details", resultTxObject}}), resultTxObject);
     }
 
     QJsonObject infoObject;
@@ -112,16 +130,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QString dataPath = paramsMap.value(Dap::KeysParam::DATA_PATH).toString();
     QString nodeMode = DapCommandList::getNodeMode(data);
 
-    /// TODO: a temporary solution
-    QString nodeUrl;
-    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
-    {
-        nodeUrl = Dap::NodeMode::LOCAL_MODE;
-    }
-    else
-    {
-        nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
-    }
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();;
 
     QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();

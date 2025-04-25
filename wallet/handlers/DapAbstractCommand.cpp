@@ -1,4 +1,5 @@
 #include "DapAbstractCommand.h"
+#include "DapCoin.h"
 #include "DapExpConvert.h"
 
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath, const QString &asToolPath)
@@ -75,39 +76,24 @@ QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
         QString nodeUrl = data.value(Dap::KeysParam::NODE_URL).toString();
 
         auto fee = cmdList->getFee(network, nodeUrl);
-        QString feeVal, feeDatoshi;
+        QString feeDatoshi;
         if(!fee.validatorFeeList["median"].datoshi.isEmpty())
         {
             if(!data.contains(Dap::KeysParam::FEE))
             {
                 feeDatoshi = fee.validatorFeeList["median"].datoshi;
-                feeVal = fee.validatorFeeList["median"].coin;
             }
             else
             {
                 QString fee = data.value(Dap::KeysParam::FEE).toString();
-                if(DapExpConvert::isExp(fee))
-                {
-                    feeVal = DapExpConvert::expToFixed(fee);
-                }
-                else if(DapExpConvert::isDatoshi(fee))
-                {
-                    feeDatoshi = fee;
-                    feeVal = DapExpConvert::datoshiToCoins(feeDatoshi);
-                }
-                else
-                {
-                    feeVal = fee;
-                    feeDatoshi = DapExpConvert::coinsToDatoshi(fee);
-                }
+                Dap::Coin coin(fee);
+                feeDatoshi = coin.toDatoshiString();
             }
-            data.insert(Dap::KeysParam::FEE_DATOSHI,     feeDatoshi);
             if(!data.contains(Dap::KeysParam::FEE))
             {
-                data.insert(Dap::KeysParam::FEE,             feeVal);
+                data.insert(Dap::KeysParam::FEE,             feeDatoshi);
             }
-            data.insert(Dap::KeysParam::FEE_NET,         fee.netCoins);
-            data.insert(Dap::KeysParam::FEE_NET_DATOSHI, fee.netDatoshi);
+            data.insert(Dap::KeysParam::FEE_NET,         fee.netDatoshi);
             data.insert(Dap::KeysParam::FEE_NET_ADDR,    fee.netAddr);
             data.insert(Dap::KeysParam::TOKEN_NATIVE,    fee.valTicker);
         }
