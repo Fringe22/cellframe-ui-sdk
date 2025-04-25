@@ -145,12 +145,12 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     };
     QString errorMessage;
     QByteArray jsonTx = preparationJson(data, errorMessage);
-    if(jsonTx.isEmpty()) return getError("An empty jason was received after compilation.");
 
+    if(jsonTx.isEmpty()) return getError(errorMessage);
     saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
 
 
-    if(jsonTx.isEmpty()) return getError(errorMessage);
+
     errorMessage.clear();
     QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, errorMessage);
     if(!errorMessage.isEmpty())
