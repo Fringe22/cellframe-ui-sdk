@@ -9,6 +9,7 @@ Item
     ///@details dapFactor Scaling factor.
     property double dapFactor: 1
     property string dapFontPath: dapFonts.dapFontPath
+    property bool isMediumBold: true
 
     //Add Font Loader
     DapFont
@@ -126,28 +127,28 @@ Item
 
         property font medium10:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 10 * dapFactor
                                                                     })
 
         property font medium11:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 11 * dapFactor
                                                                     })
 
         property font medium12:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 12 * dapFactor
                                                                     })
 
         property font medium13:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 13 * dapFactor
                                                                     })
@@ -155,14 +156,14 @@ Item
 
         property font medium14:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 14 * dapFactor
                                                                     })
 
         property font medium15:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 15 * dapFactor
                                                                     })
@@ -170,7 +171,7 @@ Item
 
         property font medium16:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 16 * dapFactor
                                                                     })
@@ -178,21 +179,21 @@ Item
 
         property font medium18:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 18 * dapFactor
                                                                     })
 
         property font medium20:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 20 * dapFactor
                                                                     })
 
         property font medium24:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 24 * dapFactor
                                                                     })
@@ -200,7 +201,7 @@ Item
 
         property font medium26:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 26 * dapFactor
                                                                     })
@@ -208,23 +209,16 @@ Item
 
         property font medium27:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 27 * dapFactor
                                                                     })
 
         property font medium28:                Qt.font({
                                                                         family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
+                                                                        bold: isMediumBold,
                                                                         italic: false,
                                                                         pixelSize: 28 * dapFactor
-                                                                    })
-
-        property font mediumBold16:            Qt.font({
-                                                                        family: dapFonts.dapProjectFonts[2].name,
-                                                                        bold: true,
-                                                                        italic: false,
-                                                                        pixelSize: 16 * dapFactor
                                                                     })
 
         property font regular8:               Qt.font({
