@@ -8,7 +8,7 @@
 #include "../DapTypes/DapExpConvert.h"
 #include "DapPathDefines.h"
 
-
+#define INFO qInfo() << "[Queue] "
 #define DEBUG qDebug() << "[Queue] [DapTransactionQueueController] "
 #define WARNING qWarning() << "[Queue] [DapTransactionQueueController] "
 
@@ -797,7 +797,7 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactions(const QVariant 
             {
                 return getError("The transaction has entered the mpo, you delete the information about it and the queue will go further, but there will probably be problems with subsequent transactions.");
             }
-
+            INFO << QString("Transactions with queue hash %1 have been deleted.").arg(queueHash);
             walletQueue.remove(i);
             resultObject.insert("message", "All references to the transaction have been deleted.");
             if(walletQueue.isEmpty())
