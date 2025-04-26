@@ -1167,13 +1167,13 @@ QVariant DapCommandList::xchangeOrderRemove(const QVariant &args)
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString waletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     auto command = QString("srv_xchange order remove -net %1 -order %2 -w %3 -fee %4")
                        .arg(net) // net
                        .arg(hash) // hash
                        .arg(waletName) // wallet
                        .arg(fee); // fee
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 /// List mempool (entries or transaction) for (selected chain network or wallet)
@@ -1259,7 +1259,7 @@ QVariant DapCommandList::createStakeOrder(const QVariant &args)
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     auto fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     auto cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     auto command = QString("srv_stake order create -net %1 -value %2 -cert %3")
                        .arg(net)   // network
                        .arg(fee)   // value
@@ -1277,7 +1277,7 @@ QVariant DapCommandList::createOrderValidator(const QVariant &args)
     auto valMax = paramsMap.value(Dap::KeysParam::VALUE_MIN).toString();
     auto tax = paramsMap.value(Dap::KeysParam::TAX).toString();
     auto certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     auto command = QString("srv_stake order create validator -net %1 -value_min %2 -value_max %3 -tax %4 -cert %5")
                        .arg(net)   // network
                        .arg(valMin)   // minimum_stake_value
@@ -1297,7 +1297,7 @@ QVariant DapCommandList::createOrderStaker(const QVariant &args)
     auto walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     auto value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     auto tax = paramsMap.value(Dap::KeysParam::TAX).toString();
-
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     auto command = QString("srv_stake order create staker -net %1 -w %2 -value %3 -fee %4 -tax %5")
                        .arg(net)   // network
@@ -1311,7 +1311,7 @@ QVariant DapCommandList::createOrderStaker(const QVariant &args)
         command.append(QString(" -addr %1").arg(paramsMap.value(Dap::KeysParam::ADDR).toString()));
     }
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 QVariant DapCommandList::getListKeysCommand(const QString &net, const QString &nodeMode)
@@ -1337,6 +1337,7 @@ QVariant DapCommandList::votingCreate(const QVariant &args)
     QString question = paramsMap.value(Dap::KeysParam::QUESTION).toString();
     QString voteOption = paramsMap.value(Dap::KeysParam::VOTE_OPTIONS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     auto command = QString("voting create -net %1 -w %2 -question %3 -options %4 -fee %5")
                        .arg(net, waletName, question, voteOption, fee);
 
@@ -1359,7 +1360,7 @@ QVariant DapCommandList::votingCreate(const QVariant &args)
         command += QString(" -vote_changing_allowed");
     }
 
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 QVariant DapCommandList::votingVote(const QVariant &args)
@@ -1371,6 +1372,7 @@ QVariant DapCommandList::votingVote(const QVariant &args)
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString optionIdx = paramsMap.value(Dap::KeysParam::OPTION_IDX).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     auto command = QString("voting vote -net %1 -w %2 -hash %3 -option_idx %4 -fee %5")
                        .arg(net, waletName, hash, optionIdx, fee);
     if(paramsMap.contains(Dap::KeysParam::CERT_NAME))
@@ -1378,13 +1380,13 @@ QVariant DapCommandList::votingVote(const QVariant &args)
         QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
         command += QString(" -cert %1").arg(cert);
     }
-    return requestToNode(command, Dap::RequestType::JSON);
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 QVariant DapCommandList::votingList(const QVariant &args)
 {
     QVariantMap paramsMap = args.toMap();
-    QString nodeMode = DapCommandList::getNodeMode(args);
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     if(net.isEmpty())
     {
@@ -1392,13 +1394,14 @@ QVariant DapCommandList::votingList(const QVariant &args)
     }
     auto command = QString("voting list -net %1").arg(net);
 
-    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 QVariant DapCommandList::votingDump(const QVariant &args)
 {
     QVariantMap paramsMap = args.toMap();
     QString nodeMode = DapCommandList::getNodeMode(args);
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     if(hash.isEmpty() || net.isEmpty())
@@ -1407,7 +1410,7 @@ QVariant DapCommandList::votingDump(const QVariant &args)
     }
     auto command = QString("voting dump -net %1 -hash %2").arg(net, hash);
 
-    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
+    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
 
 /// Send a response to the client

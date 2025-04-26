@@ -1,7 +1,7 @@
 #include "DapNetworksManagerRemote.h"
 #include "DapServiceControllerBase.h"
 #include "CommandKeys.h"
-#include "node_globals/NodeGlobals.h"
+#include "DataManager/DapDataManager.h"
 #include <QJsonArray>
 
 DapNetworksManagerRemote::DapNetworksManagerRemote(DapServiceControllerBase *serviceController)
@@ -33,7 +33,7 @@ void DapNetworksManagerRemote::requestNetworskInfo()
 
     QString nodeMade = Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
                            ,{Dap::KeysParam::NETWORK_LIST, m_netList}};
 
 

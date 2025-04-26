@@ -42,13 +42,13 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant& data,  QString& err
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     QString tax             = paramsMap.value(Dap::KeysParam::TAX).toString();
 
-    if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty())       return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty())    return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty())    return getError("xchange_create requires parameter -walletPath");
-    if(tax.isEmpty())           return getError("xchange_create requires parameter -tax");
-    if(value.isEmpty())         return getError("xchange_create requires parameter -value");
-    if(fee.isEmpty())           return getError("xchange_create requires parameter -fee");
+    if(sourceUrl.isEmpty())     return getError("DapTxOrderStaker requires parameter -sourceUrl");
+    if(network.isEmpty())       return getError("DapTxOrderStaker requires parameter -network");
+    if(walletName.isEmpty())    return getError("DapTxOrderStaker requires parameter -walletName");
+    if(walletPath.isEmpty())    return getError("DapTxOrderStaker requires parameter -walletPath");
+    if(tax.isEmpty())           return getError("DapTxOrderStaker requires parameter -tax");
+    if(value.isEmpty())         return getError("DapTxOrderStaker requires parameter -value");
+    if(fee.isEmpty())           return getError("DapTxOrderStaker requires parameter -fee");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);

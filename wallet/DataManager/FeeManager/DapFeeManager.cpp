@@ -54,7 +54,7 @@ void DapFeeManager::requestFee(const QString &network)
     m_isRequestData = true;
     QString currentMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
-                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
                            ,{Dap::KeysParam::NODE_MODE_KEY, currentMode}};
     m_serviceController->requestToService("DapGetFeeCommand", request);
     m_rcvFeeTimeout->start(TIME_FEE_TIMEOUT);

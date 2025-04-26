@@ -47,12 +47,12 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     QString sourceUrl             = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
-    if(ticker.isEmpty()) return getError("xchange_create requires parameter -ticker");
-    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
+    if(sourceUrl.isEmpty()) return getError("DapTxCreate requires parameter -sourceUrl");
+    if(network.isEmpty()) return getError("DapTxCreate requires parameter -network");
+    if(walletName.isEmpty()) return getError("DapTxCreate requires parameter -walletName");
+    if(walletPath.isEmpty()) return getError("DapTxCreate requires parameter -walletPath");
+    if(ticker.isEmpty()) return getError("DapTxCreate requires parameter -ticker");
+    if(fee.isEmpty()) return getError("DapTxCreate requires parameter -fee");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);

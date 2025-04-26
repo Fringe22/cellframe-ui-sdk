@@ -49,14 +49,14 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& error
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     QString chain           = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
 
-    if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty())       return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty())    return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty())    return getError("xchange_create requires parameter -walletPath");
-    if(ticker.isEmpty())        return getError("xchange_create requires parameter -ticker");
-    if(value.isEmpty())         return getError("xchange_create requires parameter -value");
-    if(fee.isEmpty())           return getError("xchange_create requires parameter -fee");
-    if(timeStaking.isEmpty())   return getError("xchange_create requires parameter -timeStaking");
+    if(sourceUrl.isEmpty())     return getError("DapTxStakeLock requires parameter -sourceUrl");
+    if(network.isEmpty())       return getError("DapTxStakeLock requires parameter -network");
+    if(walletName.isEmpty())    return getError("DapTxStakeLock requires parameter -walletName");
+    if(walletPath.isEmpty())    return getError("DapTxStakeLock requires parameter -walletPath");
+    if(ticker.isEmpty())        return getError("DapTxStakeLock requires parameter -ticker");
+    if(value.isEmpty())         return getError("DapTxStakeLock requires parameter -value");
+    if(fee.isEmpty())           return getError("DapTxStakeLock requires parameter -fee");
+    if(timeStaking.isEmpty())   return getError("DapTxStakeLock requires parameter -timeStaking");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);

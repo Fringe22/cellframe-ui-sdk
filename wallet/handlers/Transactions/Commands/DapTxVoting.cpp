@@ -45,13 +45,13 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
     QString fee                     = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl               = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty())       return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty())    return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty())    return getError("xchange_create requires parameter -walletPath");
-    if(fee.isEmpty())           return getError("xchange_create requires parameter -fee");
-    if(question.isEmpty())      return getError("xchange_create requires parameter -question");
-    if(voteOptions.isEmpty())   return getError("xchange_create requires parameter -voteOptions");
+    if(sourceUrl.isEmpty())     return getError("DapTxVoting requires parameter -sourceUrl");
+    if(network.isEmpty())       return getError("DapTxVoting requires parameter -network");
+    if(walletName.isEmpty())    return getError("DapTxVoting requires parameter -walletName");
+    if(walletPath.isEmpty())    return getError("DapTxVoting requires parameter -walletPath");
+    if(fee.isEmpty())           return getError("DapTxVoting requires parameter -fee");
+    if(question.isEmpty())      return getError("DapTxVoting requires parameter -question");
+    if(voteOptions.isEmpty())   return getError("DapTxVoting requires parameter -voteOptions");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);

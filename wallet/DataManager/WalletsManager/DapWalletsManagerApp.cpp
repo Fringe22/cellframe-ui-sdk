@@ -624,7 +624,7 @@ void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QS
     QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_requestInfoWalletsName.last()}
                           ,{Dap::KeysParam::WALLET_ADDRESS, walletAddr}
                           ,{Dap::KeysParam::NETWORK_NAME, network}
-                          ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                          ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
     m_serviceController->requestToService("DapGetWalletInfoCommand", request);

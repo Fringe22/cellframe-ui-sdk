@@ -37,13 +37,13 @@ QByteArray DapTxDexPurchase::preparationJson(const QVariant& data,  QString& err
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
-    if(amount.isEmpty()) return getError("xchange_create requires parameter -amount");
-    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
-    if(hash.isEmpty()) return getError("xchange_create requires parameter -hash");
+    if(sourceUrl.isEmpty()) return getError("DapTxDexPurchase requires parameter -sourceUrl");
+    if(network.isEmpty()) return getError("DapTxDexPurchase requires parameter -network");
+    if(walletName.isEmpty()) return getError("DapTxDexPurchase requires parameter -walletName");
+    if(walletPath.isEmpty()) return getError("DapTxDexPurchase requires parameter -walletPath");
+    if(amount.isEmpty()) return getError("DapTxDexPurchase requires parameter -amount");
+    if(fee.isEmpty()) return getError("DapTxDexPurchase requires parameter -fee");
+    if(hash.isEmpty()) return getError("DapTxDexPurchase requires parameter -hash");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);

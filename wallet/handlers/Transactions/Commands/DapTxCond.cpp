@@ -45,16 +45,16 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
 
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if(sourceUrl.isEmpty()) return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty()) return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty()) return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("xchange_create requires parameter -walletPath");
-    if(token.isEmpty()) return getError("xchange_create requires parameter -token");
-    if(cert.isEmpty()) return getError("xchange_create requires parameter -cert");
-    if(value.isEmpty()) return getError("xchange_create requires parameter -value");
-    if(fee.isEmpty()) return getError("xchange_create requires parameter -fee");
-    if(unit.isEmpty()) return getError("xchange_create requires parameter -unit");
-    if(srv_uid.isEmpty()) return getError("xchange_create requires parameter -srv_uid");
+    if(sourceUrl.isEmpty()) return getError("DapTxCond requires parameter -sourceUrl");
+    if(network.isEmpty()) return getError("DapTxCond requires parameter -network");
+    if(walletName.isEmpty()) return getError("DapTxCond requires parameter -walletName");
+    if(walletPath.isEmpty()) return getError("DapTxCond requires parameter -walletPath");
+    if(token.isEmpty()) return getError("DapTxCond requires parameter -token");
+    if(cert.isEmpty()) return getError("DapTxCond requires parameter -cert");
+    if(value.isEmpty()) return getError("DapTxCond requires parameter -value");
+    if(fee.isEmpty()) return getError("DapTxCond requires parameter -fee");
+    if(unit.isEmpty()) return getError("DapTxCond requires parameter -unit");
+    if(srv_uid.isEmpty()) return getError("DapTxCond requires parameter -srv_uid");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);

@@ -41,12 +41,12 @@ QByteArray DapTxDexOrderRemove::preparationJson(const QVariant& data,  QString& 
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if(sourceUrl.isEmpty())     return getError("xchange_create requires parameter -sourceUrl");
-    if(network.isEmpty())       return getError("xchange_create requires parameter -network");
-    if(walletName.isEmpty())    return getError("xchange_create requires parameter -walletName");
-    if(walletPath.isEmpty())    return getError("xchange_create requires parameter -walletPath");
-    if(txHash.isEmpty())        return getError("xchange_create requires parameter -txHash");
-    if(fee.isEmpty())           return getError("xchange_create requires parameter -fee");
+    if(sourceUrl.isEmpty())     return getError("DapTxDexOrderRemove requires parameter -sourceUrl");
+    if(network.isEmpty())       return getError("DapTxDexOrderRemove requires parameter -network");
+    if(walletName.isEmpty())    return getError("DapTxDexOrderRemove requires parameter -walletName");
+    if(walletPath.isEmpty())    return getError("DapTxDexOrderRemove requires parameter -walletPath");
+    if(txHash.isEmpty())        return getError("DapTxDexOrderRemove requires parameter -txHash");
+    if(fee.isEmpty())           return getError("DapTxDexOrderRemove requires parameter -fee");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);
