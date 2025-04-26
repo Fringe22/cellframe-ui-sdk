@@ -13,40 +13,45 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
 
     auto request = cmdList->getJsonResult(cmdList->txCondCreate(args), "condTransaction");
 
-    auto createDocArray = [&]() -> QVariant
+    auto getErrorResult = [this](const QJsonObject& errorObject) -> QVariant
     {
         QJsonObject mainObj;
-        mainObj.insert(RESULT_KEY, resultObj);
-        if(!request.error.isNull())
-        {
-            mainObj.insert(ERROR_KEY, request.error);
-        }
+        mainObj.insert(ERROR_KEY, errorObject);
         QJsonDocument resultDoc(mainObj);
         return resultDoc.toJson();
     };
 
-    if(!request.error.toString().isEmpty())
-    {
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(request.result));
-        return createDocArray();
-    }
-    else if(!request.result.isNull())
+    if(!request.result.isNull())
     {
         auto arrayObject = request.result.toArray();
         if(arrayObject.isEmpty())
         {
-            resultObj.insert(SUCCESS,QJsonValue(false));
-            resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
-            return createDocArray();
+            qWarning() << "[DapTXCondCreateCommand] The node output has been changed. The first list is empty.";
+            return getErrorResult(QJsonObject({{"message", "The node output has been changed."}}));
         }
 
         auto firstValue = arrayObject[0].toObject();
-        if(!firstValue.contains("create_tx_cond"))
+        if(firstValue.contains("errors"))
         {
-            resultObj.insert(SUCCESS,QJsonValue(false));
-            resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
-            return createDocArray();
+            QJsonArray errorArray = firstValue.value("errors").toArray();
+            if(errorArray.isEmpty())
+            {
+                qWarning() << "[DapTXCondCreateCommand] The node output has been changed. The error list is empty.";
+                return getErrorResult(QJsonObject({{"message", "The node output has been changed."}}));
+            }
+            QJsonObject errorObject = errorArray[0].toObject();
+            if(errorObject.isEmpty())
+            {
+                qWarning() << "[DapTXCondCreateCommand] The node output has been changed. The error object is empty.";
+                return getErrorResult(QJsonObject({{"message", "The node output has been changed."}}));
+            }
+            return getErrorResult(errorObject);
+        }
+        else if(!firstValue.contains("create_tx_cond"))
+        {
+            QString message = QString("No keyword found %1").arg("create_tx_cond");
+            qWarning() << "[DapTXCondCreateCommand] The node output has been changed. " << message;
+            return getErrorResult(QJsonObject({{"message", "The node output has been changed."}}));
         }
 
         bool isCond = firstValue["create_tx_cond"].toBool();
@@ -61,9 +66,13 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
             resultObj.insert(SUCCESS,QJsonValue(false));
             resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
         }
-        return createDocArray();
+        QJsonObject mainObj;
+        mainObj.insert(RESULT_KEY, resultObj);
+        QJsonDocument resultDoc(mainObj);
+        return resultDoc.toJson();
     }
-    resultObj.insert(SUCCESS,QJsonValue(false));
-    return createDocArray();
+
+    qWarning() << "[DapTXCondCreateCommand] Unforeseen difficulties have arisen. ";
+    return getErrorResult(QJsonObject({{"message", "The node output has been changed."}}));
 }
 

@@ -60,7 +60,7 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
             QJsonObject vote = item.toObject();
 
             QJsonObject object;
-            object.insert("hash",     vote["voting_tx"].toString());
+            object.insert("hash",     vote["poll_tx"].toString());
             object.insert("question", vote["question"].toString());
             resultArray.append(std::move(object));
         }

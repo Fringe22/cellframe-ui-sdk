@@ -39,6 +39,8 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include <unistd.h>
 #include <sys/select.h>
 
+#include "DapCdbManager.h"
+
 #elif defined(Q_OS_MACOS)
 #elif defined (Q_OS_WIN)
 #include <winsock2.h>
@@ -259,7 +261,7 @@ void ChChainNetSrvVpn::packetOut(Dap::Stream::Packet *pkt)
 }
 
 void ChChainNetSrvVpn::getAlive() {
-    auto* pkt = reinterpret_cast<Dap::Stream::Packet*>(::calloc(1, sizeof(Dap::Stream::Packet)));
+    auto* pkt = static_cast<Dap::Stream::Packet*>(::calloc(1, sizeof(Dap::Stream::Packet)));
     if (!pkt) {
         qWarning() << "Failed to allocate memory for packet";
         return;
@@ -268,7 +270,7 @@ void ChChainNetSrvVpn::getAlive() {
     pkt->header.op_code = STREAM_SF_PACKET_OP_CODE_RAW_SEND;
     // qDebug() << "Packet header initialized with op_code:" << pkt->header.op_code;
 
-    auto* hdr = reinterpret_cast<DapChannelPacketHdr*>(::calloc(1, sizeof(DapChannelPacketHdr)));
+    auto* hdr = static_cast<DapChannelPacketHdr*>(::calloc(1, sizeof(DapChannelPacketHdr)));
     if (!hdr) {
         qWarning() << "Failed to allocate memory for channel packet header";
         ::free(pkt);
@@ -278,9 +280,18 @@ void ChChainNetSrvVpn::getAlive() {
     hdr->id = 'S';
     hdr->type = CH_KEEPALIVE_PKT;
     hdr->size = sizeof(pkt->header);
+
     // qDebug() << "Channel packet header initialized with id:" << hdr->id << "type:" << hdr->type << "size:" << hdr->size;
 
+    if (hdr->size > DAP_PKT_SIZE_MAX) {
+        qWarning() << "Packet size exceeds maximum allowed size!";
+        ::free(pkt);
+        ::free(hdr);
+        return;
+    }
+
     emit pktChOut(hdr, pkt);
+
     // qDebug() << "Emitting packet and header via signal";
 }
 
@@ -309,11 +320,11 @@ void ChChainNetSrvVpn::netConfigClear()
 // Helper method to get the list of CDB servers and KelVPN public key
 QStringList ChChainNetSrvVpn::getCdbServerAddresses() const
 {
-    DapCdbServerList l_CDBs = DapServiceDataLocal::instance()->cdbServersList();
+    const auto& servers = DapCdbManager::instance().servers();
     QStringList l_addrs;
 
     // Append all CDB server addresses
-    for (const auto &cdb : l_CDBs)
+    for (const auto &cdb : servers)
         l_addrs.append(cdb.address);
 
     // Append KelVPN public key if it's not empty

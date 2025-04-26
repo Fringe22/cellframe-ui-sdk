@@ -1338,7 +1338,7 @@ QVariant DapCommandList::votingCreate(const QVariant &args)
     QString voteOption = paramsMap.value(Dap::KeysParam::VOTE_OPTIONS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
-    auto command = QString("voting create -net %1 -w %2 -question %3 -options %4 -fee %5")
+    auto command = QString("poll create -net %1 -w %2 -question %3 -options %4 -fee %5")
                        .arg(net, waletName, question, voteOption, fee);
 
     if(paramsMap.contains(Dap::KeysParam::EXPIRE))
@@ -1373,7 +1373,7 @@ QVariant DapCommandList::votingVote(const QVariant &args)
     QString optionIdx = paramsMap.value(Dap::KeysParam::OPTION_IDX).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
-    auto command = QString("voting vote -net %1 -w %2 -hash %3 -option_idx %4 -fee %5")
+    auto command = QString("poll vote -net %1 -w %2 -hash %3 -option_idx %4 -fee %5")
                        .arg(net, waletName, hash, optionIdx, fee);
     if(paramsMap.contains(Dap::KeysParam::CERT_NAME))
     {
@@ -1392,7 +1392,7 @@ QVariant DapCommandList::votingList(const QVariant &args)
     {
         return {};
     }
-    auto command = QString("voting list -net %1").arg(net);
+    auto command = QString("poll list -net %1").arg(net);
 
     return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }
@@ -1408,7 +1408,7 @@ QVariant DapCommandList::votingDump(const QVariant &args)
     {
         return {};
     }
-    auto command = QString("voting dump -net %1 -hash %2").arg(net, hash);
+    auto command = QString("poll dump -net %1 -hash %2").arg(net, hash);
 
     return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
 }

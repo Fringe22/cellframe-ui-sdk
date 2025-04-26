@@ -73,14 +73,14 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
 
     l_question_str = questionStd.c_str();
     l_options_list_str = voteOptionsStd.c_str();
-    l_voting_expire_str = expireStd.c_str();
-    l_max_votes_count_str = maxVotesCountStd.c_str();
     l_fee_str = feeStd.c_str();
     l_wallet_str = walletNameStd.c_str();
     l_net_str = networkStd.c_str();
     l_token_str = tickerStd.c_str();
     l_url_str = urlStd.c_str();
     l_wallet_path = walletPathStd.c_str();
+    if(!expireStd.empty()) l_voting_expire_str = expireStd.c_str();
+    if(!maxVotesCountStd.empty())l_max_votes_count_str = maxVotesCountStd.c_str();
 
     bool l_is_delegated_key = paramsMap.contains(Dap::KeysParam::DELEGATED_KEY_REQUIRED);
     bool l_is_vote_changing_allowed = paramsMap.contains(Dap::KeysParam::VOTE_CHANGING_ALLOWED);
