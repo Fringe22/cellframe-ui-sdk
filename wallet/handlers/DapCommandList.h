@@ -17,6 +17,7 @@
 #include <QLocalSocket>
 #include <QTcpSocket>
 #include "CommandKeys.h"
+#include "Requests/DapRequestBase.h"
 #include <filesystem>
 
 namespace DapWalletSpace
@@ -135,20 +136,16 @@ namespace Dap {
         JSON
     };
 
-    struct JsonCommandsRespond
-    {
-        QJsonValue result;
-        QJsonValue error;
-    };
-
     const QString RESULT_TEXT_JSON = "result";
     const QString ERROR_TEXT_JSON = "errors";
 }
 
-class DapCommandList:public QObject
+class DapCommandList:public DapRequestBase
 {
 public:
     DapCommandList(QObject *parent=nullptr);
+
+    QVariant requestToNode(const QVariantMap& a_parmas) override {}
 
     QVariant getListNetworksRequest(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QStringList getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
@@ -212,8 +209,6 @@ public:
     QVariant votingList(const QVariant &args);
     QVariant votingDump(const QVariant &args);
 
-    Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
-
     QString getError(const QJsonValue &json);
 
     void restartNode();   
@@ -222,8 +217,6 @@ public:
     static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);
     static QString getNodeMode(const QVariant &params);
 private:
-    QVariant requestToNodeJSON(QString cmd, const QString &nodeUrl);
-    QVariant requestToNodeCLI(QString cmd, const QString &nodeUrl);
     QVariant requestToNode(const QString &, Dap::RequestType type, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
 };
 

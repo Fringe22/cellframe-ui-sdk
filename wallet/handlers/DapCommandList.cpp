@@ -5,7 +5,7 @@
 #include "node_globals/NodeGlobals.h"
 
 DapCommandList::DapCommandList(QObject *parent)
-    : QObject(parent)
+    : DapRequestBase(parent)
 {
 
 }
@@ -1450,21 +1450,6 @@ QVariant DapCommandList::runCmd(const QVariant &args)
     return result;
 }
 
-QVariant DapCommandList::requestToNodeJSON(QString cmd, const QString& nodeUrl)
-{
-    QJsonParseError jsonError;
-    QByteArray byteArray = cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(cmd.toStdString(), true).c_str();
-    QString jsonString = QString::fromUtf8(byteArray);
-
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonString.toUtf8(), &jsonError);
-    return QVariant(jsonDoc);
-}
-
-QVariant DapCommandList::requestToNodeCLI(QString cmd, const QString& nodeUrl)
-{
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(cmd.toStdString(), false));
-}
-
 QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type, const QString& nodeMode)
 {
     QString nodeUrl;
@@ -1477,72 +1462,6 @@ QVariant DapCommandList::requestToNode(const QString& cmd, Dap::RequestType type
         nodeUrl = nodeMode;
     }
     return type == Dap::RequestType::CLI ? requestToNodeCLI(cmd, nodeUrl) : requestToNodeJSON(cmd, nodeUrl);
-}
-
-Dap::JsonCommandsRespond DapCommandList::getJsonResult(const QVariant& resultVar, const QString& command)
-{
-    Dap::JsonCommandsRespond respond;
-    QJsonDocument resultDocument = resultVar.toJsonDocument();
-    if(resultDocument.isNull())
-    {
-        qWarning() << "Couldn't get JsonDocument (" << command << ")";
-        return {};
-    }
-    QJsonObject resultObject = resultDocument.object();
-    QString error{""};
-    if(resultObject[Dap::RESULT_TEXT_JSON].toArray().first().toObject().contains(Dap::ERROR_TEXT_JSON))
-    {
-        auto errorObjectArray = resultObject[Dap::RESULT_TEXT_JSON].toArray().first().toObject()[Dap::ERROR_TEXT_JSON].toArray().first().toObject();
-        if(!errorObjectArray.isEmpty())
-        {
-            QString errorCode{""};
-            QString errorMessage{""};
-
-            QString resultError{""};
-
-            if(errorObjectArray.contains("code"))
-            {
-                errorCode = errorObjectArray["code"].toString();
-                resultError = resultError + " Code: " + errorCode;
-            }
-            else
-            {
-                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                           << command << "-- The -code- element was not found";
-            }
-
-            if(errorObjectArray.contains("message"))
-            {
-                errorMessage = QString::number(errorObjectArray["message"].toInt());
-                resultError = resultError + " Message: " + errorMessage;
-            }
-            else
-            {
-                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                           << command << "-- The -message- element was not found";
-            }
-
-            if(resultError.isEmpty())
-            {
-                error = "There have been changes in the responses from the node.";
-                qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                           << command << "-- The null element does not contain the error element.";
-            }
-            else
-            {
-                error = resultError;
-            }
-        }
-        else
-        {
-            error = "There have been changes in the responses from the node.";
-            qWarning() << "[DapCommandList] [getJsonResult] Changed the error output for command --"
-                       << command << "-- The array is empty.";
-        }
-    }
-    respond.result = resultObject[Dap::RESULT_TEXT_JSON];
-    respond.error = error;
-    return respond;
 }
 
 bool DapCommandList::getParamForPairList(const QStringList& list, const QString& paramName, QString& param)
