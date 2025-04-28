@@ -18,27 +18,25 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     {
         auto respondDocument = QJsonDocument::fromJson(resultVariant.toByteArray());
         auto respondObject = respondDocument.object();
-        QJsonDocument resultDocument;
-        if(!respondObject.contains(Dap::JsonKeys::RESULT_KEY))
-        {
-            resultDocument.setObject(respondObject);
-        }
-        else
+
+        if(respondObject.contains(Dap::JsonKeys::RESULT_KEY))
         {
             auto resultValue = respondObject.value(Dap::JsonKeys::RESULT_KEY);
             if(resultValue.isObject())
-            {
-                resultDocument.setObject(resultValue.toObject());
-            }
+                result = QJsonDocument(resultValue.toObject()).toJson(QJsonDocument::Indented);
+            else if(resultValue.isArray())
+                result = QJsonDocument(resultValue.toArray()).toJson(QJsonDocument::Indented);
+            else if(resultValue.isString())
+                result = resultValue.toString().toUtf8();
             else
             {
-                resultDocument.setArray(resultValue.toArray());
+                result = QByteArray();
+                qWarning()<<"Unknown result type";
             }
         }
-
-        if(!resultDocument.isNull())
+        else
         {
-            result = resultDocument.toJson(QJsonDocument::Indented);
+            result = QJsonDocument(respondObject).toJson(QJsonDocument::Indented);
         }
 
         result.remove('[');
@@ -49,13 +47,9 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
         result.remove('}');
         result = result.trimmed();
 
-        if(paramsMap.contains(Dap::KeysParam::IS_CONSOLE_KEY))
+        if(paramsMap.contains(Dap::KeysParam::IS_CONSOLE_KEY) && result.size() > 14000)
         {
-            if(result.size() > 14000)
-            {
-                int deleteLen = result.size() - 14000;
-                result.remove(0,deleteLen);
-            }
+            result.remove(0, result.size() - 14000);
         }
     }
     else
