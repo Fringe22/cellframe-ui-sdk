@@ -278,7 +278,7 @@ QStringList DapAbstractTransactionCommand::getUrl(const QString &sourceUrl)
         QString listenAddress = QString::fromStdString(cellframe_node::getCellframeNodeInterface(sourceUrl.toStdString())->configValue("cellframe-node", "cli-server", "listen-address"));
         if(listenAddress.isEmpty())
         {
-            return {"But yes, it is not configured for TCP data exchange."};
+            return {"Node is not configured for TCP data exchange."};
         }
         result = getResultList(listenAddress);
     }

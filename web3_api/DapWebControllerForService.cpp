@@ -7,6 +7,7 @@
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "
 
 const QString DapWebControllerForService::TRANSACTION_KEY = "transaction";
+const QString DapWebControllerForService::WALLET_CHECK_KEY = "walletCheck";
 
 DapWebControllerForService::DapWebControllerForService(QObject *parent)
     : DapWebControll{parent}
@@ -84,15 +85,52 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         QJsonDocument doc = _cmdController->processingResult("bad", message);
         _tcpServer->sendResponce(doc.toJson(), idUser);
     };
-    QString walletError;
-    bool isNode = isNodeWallet(paramsMap,walletError);
+
+    bool isNode = false;
+    if(paramsMap.contains(Dap::KeysParam::WALLET_NAME))
+    {
+        if(key == TRANSACTION_KEY || key == WALLET_CHECK_KEY)
+        {
+            QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+            if(walletName.isEmpty())
+            {
+                sendError("The wallet name is not specified");
+                return;
+            }
+
+            const auto& walletsInfo = getWalletInfo();
+            if(!walletsInfo.contains(walletName))
+            {
+                sendError(QString("Wallet %1 is not available").arg(walletName));
+                return;
+            }
+            const auto& wallet = walletsInfo.value(walletName);
+            if(wallet.status == Dap::WalletStatus::NON_ACTIVE_KEY ||
+                wallet.status == Dap::WalletStatus::INVALID_KEY)
+            {
+                sendError("The wallet is not active.");
+                return;
+            }
+
+            isNode = wallet.isNodeWallet;
+            if(!isNode)
+            {
+                paramsMap.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+                if(m_dataPathForTransaction)
+                {
+                    paramsMap.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
+                }
+            }
+        }
+    }
+
+
+
+
     if(key == TRANSACTION_KEY)
     {
-        if(!walletError.isEmpty())
-        {
-            sendError("The wallet name is not specified");
-            return;
-        }
+        QString walletError;
+
         QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
 
         const auto& walletsInfo = getWalletInfo();
@@ -611,21 +649,40 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
     if(!walletName.isEmpty())
     {
         QString walletError;
-        bool isNode = isNodeWallet(result, walletError);
+        bool isNode;// = isNodeWallet(result, walletError);
+
+        const auto& walletsInfo = getWalletInfo();
+        if(!walletsInfo.contains(walletName))
+        {
+            error = (QString("Wallet %1 is not available").arg(walletName));
+            WARNING << error;
+            return {};
+        }
+        const auto& wallet = walletsInfo.value(walletName);
+        if(wallet.status == Dap::WalletStatus::NON_ACTIVE_KEY ||
+            wallet.status == Dap::WalletStatus::INVALID_KEY)
+        {
+            error = ("The wallet is not active.");
+            WARNING << error;
+            return {};
+        }
+
+        isNode = wallet.isNodeWallet;
+        if(!isNode)
+        {
+            result.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+            if(m_dataPathForTransaction)
+            {
+                result.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
+            }
+        }
+
         if(isNode)
         {
             result.insert(Dap::KeysParam::JSON, value);
             return result;
         }
 
-        auto& walletsInfo = getWalletInfo();
-        if(!walletsInfo.contains(walletName))
-        {
-            error = QString("The %1 wallet was not detected.").arg(walletName);
-            WARNING << error;
-            return {};
-        }
-        auto wallet = walletsInfo.value(walletName);
         if(wallet.walletInfo.isEmpty())
         {
             error = "No wallet data was found. There may be problems with the node or with the Internet connection.";
@@ -655,33 +712,6 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
     }
     result.insert(Dap::KeysParam::JSON, value);
     return result;
-}
-
-bool DapWebControllerForService::isNodeWallet(QVariantMap &paramsMap, QString& error)
-{
-    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    if(walletName.isEmpty())
-    {
-        error = "The wallet name is not specified";
-        return false;
-    }
-    const auto& walletsInfo = getWalletInfo();
-    if(!walletsInfo.contains(walletName))
-    {
-        error = QString("Wallet %1 is not available").arg(walletName);
-        return false;
-    }
-    const auto& wallet = walletsInfo.value(walletName);
-    bool isNode = wallet.isNodeWallet;
-    if(!isNode)
-    {
-        paramsMap.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
-        if(m_dataPathForTransaction)
-        {
-            paramsMap.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
-        }
-    }
-    return isNode;
 }
 
 bool DapWebControllerForService::isValidValue(const QString& value, const int idUser)
