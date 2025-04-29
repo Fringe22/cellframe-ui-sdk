@@ -1,4 +1,6 @@
 #include "DapGetWalletHistoryCommandBase.h"
+#include "handlers/Requests/RequestValidator/DapMempoolListRequest.h"
+#include "handlers/Requests/RequestValidator/DapTxHistoryRequest.h"
 #include <QElapsedTimer>
 
 /// Overloaded constructor.
@@ -19,11 +21,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
     QElapsedTimer timer;
     timer.start();
 
-    QString nodeMode = params[Dap::KeysParam::NODE_MODE_KEY].toString();
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
-
-    QVariant resultDoc;
-    resultDoc = cmdList->getTXHistory(net, walletAddr, nodeMode);
+    QVariant resultDoc = DapTxHistoryRequest().requestToNode(params);
 
     auto historyJson = cmdList->getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
 
@@ -372,15 +370,10 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                                                    QSet<QString> &hashSet,
                                                    QJsonArray &txHistory, const QVariantMap &params)
 {
-    QVariant mempoolVariant;
-
     QString nodeMode = DapCommandList::getNodeMode(params);
     if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
 
-    if(!walletAddr.isEmpty())
-        mempoolVariant = cmdList->getListMempool(net, walletAddr, chain, nodeMode);
-    else
-        mempoolVariant = cmdList->getListMempool(net, "", "", nodeMode);
+    QVariant mempoolVariant = DapMempoolListRequest().requestToNode(params);
 
     auto mempoolJson = cmdList->getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
 

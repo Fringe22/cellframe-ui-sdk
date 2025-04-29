@@ -81,105 +81,6 @@ QVariant DapCommandList::createPassForWallet(const QString& walletName, const QS
     return requestToNode(command, Dap::RequestType::CLI);
 }
 
-/// Displays the current fee
-QVariant DapCommandList::getFeeComand(const QString &net, const QString &nodeUrl)
-{
-    auto command = QString("net -net %1 get fee").arg(net);
-
-    return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
-}
-
-NetworkSpace::FeeInfoStruct DapCommandList::getFee(const QString &net, const QString &nodeUrl)
-{
-    auto request = getJsonResult(getFeeComand(net, nodeUrl), "get fee");
-    NetworkSpace::FeeInfoStruct result;
-
-    auto testJsonBlock = [](bool expression, const QString& message) -> bool
-    {
-        if(expression)
-        {
-            qWarning() << QString("[getFee] The output of the node has changed or some kind of error has occurred.(%1)").arg(message);
-            return false;
-        }
-        return true;
-    };
-
-    if(!testJsonBlock(request.result.isNull(), "the result block was not found"))
-        return result;
-    if(!testJsonBlock(!request.result.isArray(), "The block is no longer an array"))
-        return result;
-
-    auto mainArray = request.result.toArray();
-
-    if(!testJsonBlock(mainArray.isEmpty(), "the array is empty"))
-        return result;
-    if(!testJsonBlock(!mainArray[0].toObject().contains("fees"), "the fees block is missing"))
-        return result;
-
-    auto fees = mainArray[0].toObject()["fees"].toObject();
-    if(!testJsonBlock(!fees.contains("network"), "the network block is missing"))
-        return result;
-
-    {
-        auto network = fees["network"].toObject();
-        if(!testJsonBlock(!network.contains("addr"), "the network addr block is missing"))
-            return result;
-        if(!testJsonBlock(!network.contains("balance"), "the network balance block is missing"))
-            return result;
-        if(!testJsonBlock(!network.contains("coins"), "the network coins block is missing"))
-            return result;
-        if(!testJsonBlock(!network.contains("ticker"), "the network ticker block is missing"))
-            return result;
-
-        result.netCoins = network["coins"].toString();
-        result.netDatoshi = network["balance"].toString();
-        result.netTicker = network["ticker"].toString();
-        result.netAddr = network["addr"].toString();
-    }
-
-    if(!testJsonBlock(!fees.contains("validators"), "the network block is missing"))
-        return result;
-
-    {
-        auto validators = fees["validators"].toObject();
-
-        auto getData = [&result, &testJsonBlock, &validators](const QString& blockName)
-        {
-            auto object = validators[blockName].toObject();
-            if(!testJsonBlock(!object.contains("balance"), "the validators balance block is missing"))
-                return;
-            if(!testJsonBlock(!object.contains("coin"), "the validators coin block is missing"))
-                return;
-            NetworkSpace::ValidatorItem item;
-            item.coin = object["coin"].toString();
-            item.datoshi = object["balance"].toString();
-            result.validatorFeeList.insert(blockName,item);
-        };
-
-        if(!testJsonBlock(!validators.contains("average"), "the validators average block is missing"))
-            return result;
-        getData("average");
-
-        if(!testJsonBlock(!validators.contains("max"), "the validators balance block is missing"))
-            return result;
-        getData("max");
-
-        if(!testJsonBlock(!validators.contains("median"), "the validators coins block is missing"))
-            return result;
-        getData("median");
-
-        if(!testJsonBlock(!validators.contains("min"), "the validators ticker block is missing"))
-            return result;
-        getData("min");
-
-        if(!testJsonBlock(!validators.contains("token"), "the validators addr block is missing"))
-            return result;
-        result.valTicker = validators["token"].toString();
-    }
-
-    return result;
-}
-
 /// Orders list
 QVariant DapCommandList::getListOrders(const QVariant &args, QString &error)
 {
@@ -700,14 +601,6 @@ DapWalletSpace::WalletInfoType DapCommandList::getWalletInfo(const QString &net,
     return result;
 }
 
-/// Transaction history by wallet name
-QVariant DapCommandList::getTXHistory(const QString &net, const QString &walletAddr, const QString &nodeMode)
-{
-    auto command = QString("tx_history -net %1 -addr %2").arg(net).arg(walletAddr);
-
-    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
-}
-
 /// Get the exchange orders list within specified net name
 QVariant DapCommandList::getXchangeOrdersList(const QString &net, const QString& nodeMode)
 {
@@ -1174,20 +1067,6 @@ QVariant DapCommandList::xchangeOrderRemove(const QVariant &args)
                        .arg(waletName) // wallet
                        .arg(fee); // fee
     return requestToNode(command, Dap::RequestType::JSON, nodeUrl);
-}
-
-/// List mempool (entries or transaction) for (selected chain network or wallet)
-QVariant DapCommandList::getListMempool(const QString &net, const QString &addr, const QString &chain, const QString &nodeMode)
-{
-    auto command = QString("mempool list -net %1")
-                       .arg(net);
-
-    if(!addr.isEmpty())
-        command += QString(" -addr %1").arg(addr);
-    if(!chain.isEmpty())
-        command += QString(" -chain %1").arg(chain);
-
-    return requestToNode(command, Dap::RequestType::JSON, nodeMode);
 }
 
 QVariant DapCommandList::getMempoolHashInfo(const QVariant &args)

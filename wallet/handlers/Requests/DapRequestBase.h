@@ -15,6 +15,9 @@
 #include <QIODevice>
 #include <QLocalSocket>
 #include <QTcpSocket>
+#include <QVariant>
+#include "CommandKeys.h"
+#include "handlers/CommandType.h"
 
 namespace Dap
 {
@@ -41,5 +44,7 @@ public:
 protected:
     QVariant requestToNodeJSON(QString cmd, const QString &nodeUrl);
     QVariant requestToNodeCLI(QString cmd, const QString &nodeUrl);
+
+    QVariant getError(const QString& message);
 };
 

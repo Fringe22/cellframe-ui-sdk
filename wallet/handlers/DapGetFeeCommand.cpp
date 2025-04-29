@@ -1,4 +1,5 @@
 #include "DapGetFeeCommand.h"
+#include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -14,12 +15,11 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     bool isWeb3 = params.contains(WEB3_KEY);
     QString errorMsg = "";
 
-    QString modeNode = DapCommandList::getNodeMode(args);
     QJsonObject feeNetworks;
 
     if(!network.isEmpty())
     {
-        auto result = cmdList->getFee(network, modeNode);
+        auto result = DapFeeResponse().getFee(params);
 
         QJsonObject objRes;
         QJsonObject objNet;
