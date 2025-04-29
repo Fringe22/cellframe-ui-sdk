@@ -1295,10 +1295,9 @@ QVariant DapCommandList::votingDump(const QVariant &args)
 /// Send a response to the client
 QVariant DapCommandList::runCmd(const QVariant &args)
 {
-    QStringList params = args.toStringList();
     auto paramsMap = args.toMap();
     QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
-    QString nodeMode = getNodeMode(params);
+    QString nodeMode = getNodeMode(paramsMap);
 
     QString nodeUrl;
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
