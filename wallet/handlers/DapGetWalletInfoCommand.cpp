@@ -57,19 +57,31 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
         QString path = params.value(Dap::KeysParam::WALLET_PATH).toString();
 
-        walletObj.insert(Dap::JsonKeys::NAME, walletName);
-        walletObj.insert(Dap::JsonKeys::PATH, path);
-
-        for(const auto &net: netlist)
+        if(path.isEmpty())
         {
-            QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
-            if(address.isEmpty())
+            for(const auto &net: netlist)
             {
-                continue;
+                auto networkObj = getNetworkObject(walletName, "", net);
+                networkArray.append(networkObj);
             }
-            auto networkObj = getNetworkObject(walletName, address, net);
-            networkArray.append(networkObj);
         }
+        else
+        {
+            walletObj.insert(Dap::JsonKeys::PATH, path);
+            for(const auto &net: netlist)
+            {
+                QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
+                if(address.isEmpty())
+                {
+                    continue;
+                }
+                auto networkObj = getNetworkObject(walletName, address, net);
+                networkArray.append(networkObj);
+            }
+        }
+        walletObj.insert(Dap::JsonKeys::NAME, walletName);
+
+
         walletObj.insert("networks", networkArray);
 
     }

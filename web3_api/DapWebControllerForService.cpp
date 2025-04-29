@@ -124,9 +124,6 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
     }
 
-
-
-
     if(key == TRANSACTION_KEY)
     {
         QString walletError;

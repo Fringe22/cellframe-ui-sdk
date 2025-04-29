@@ -416,14 +416,11 @@ void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
         return;
     }
 
-    QString walletName;
-    for(const auto& key: m_walletsInfo.keys())
+    QString walletName = inObject.value(Dap::JsonKeys::WALLET_NAME).toString();
+    if(walletAddr.isEmpty())
     {
-        if(m_walletsInfo.value(key).walletInfo.value(networkName).address == walletAddr)
-        {
-            walletName = key;
-            break;
-        }
+        qWarning() << "[DapWalletsManagerApp] Empty wallet name for " << networkName << " network";
+        return;
     }
 
     if(walletName != m_requestInfoWalletsName.last() || m_lastRequestInfoNetworkName != networkName)
