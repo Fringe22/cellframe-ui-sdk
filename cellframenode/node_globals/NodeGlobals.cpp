@@ -63,7 +63,7 @@ QString getNodeUrl()
     {
         return Dap::NodeMode::LOCAL_MODE;
     }
-    return QString::fromStdString(getRPCAddress());
+    return QString::fromStdString(getRPCAddress()).simplified();
 }
 
 QString getNodeModeString()

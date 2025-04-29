@@ -855,7 +855,7 @@ QString DapCommandList::getVersion(const QString &nodeMode)
     auto command = QString("version");
 
     auto resultJson = requestToNode(command, Dap::RequestType::JSON, nodeMode);
-    auto resultStruct = getJsonResult(resultJson, "getVersion get list");
+    auto resultStruct = getJsonResult(resultJson, "getVersion");
 
     auto result = resultStruct.result;
     if(result.isNull())
