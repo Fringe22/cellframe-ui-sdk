@@ -1,4 +1,5 @@
 #include "DapGetWalletHistoryCommand.h"
+#include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapGetWalletHistoryCommandBase(asServicename, parent, asCliPath)
@@ -20,7 +21,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     qInfo() << "Get history for wallet: " << walletName << " address: " << walletAddress << " network: " << networkName;
     QJsonArray txHistory;
 
-    auto netInfo = parseNetCommissionInfo(cmdList->getFee(networkName, nodeMode));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(paramsMap));
 
     QSet<QString> hashSet;
 

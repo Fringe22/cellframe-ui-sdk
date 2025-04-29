@@ -1,4 +1,5 @@
 #include "DapVoitingVoteCommand.h"
+#include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapVoitingVoteCommand::DapVoitingVoteCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -16,7 +17,7 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     {
         QString fee = "50000000000000000";
         QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-        auto docFee = cmdList->getFee(net);
+        auto docFee = DapFeeResponse().getFee(paramsMap);
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
         paramsMap.insert(Dap::KeysParam::FEE, fee);

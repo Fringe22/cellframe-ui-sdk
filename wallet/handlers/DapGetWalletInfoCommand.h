@@ -32,7 +32,7 @@ public slots:
     void queueDataUpdate(const QVariant& data);
 private:
     bool getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
-                             QString& availableDatoshi, QString& availableCoins, const QString& nodeMode);
+                             QString& availableDatoshi, QString& availableCoins, const QString& nodeUrl);
 private:
     QVector<Command::QueueInfoConteiner> m_queueData;
 };

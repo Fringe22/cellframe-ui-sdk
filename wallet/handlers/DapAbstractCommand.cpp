@@ -1,6 +1,7 @@
 #include "DapAbstractCommand.h"
 #include "DapCoin.h"
 #include "DapExpConvert.h"
+#include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath, const QString &asToolPath)
     : QObject()
@@ -75,7 +76,7 @@ QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
         QString network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
         QString nodeUrl = data.value(Dap::KeysParam::NODE_URL).toString();
 
-        auto fee = cmdList->getFee(network, nodeUrl);
+        auto fee = DapFeeResponse().getFee(data);
         QString feeDatoshi;
         if(!fee.validatorFeeList["median"].datoshi.isEmpty())
         {
