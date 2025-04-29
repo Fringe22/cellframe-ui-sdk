@@ -137,7 +137,7 @@ private:
                                                , {"GetDexPairRate",     {"",                {"DapGetXchangeTokenPriceAverage"}}}
                                                , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand", "DapTxOrderStaker"}}}
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
-                                               , {"GetWalletOutputs",   {"",                {"DapGetWalletOutputsCommand"}}}
+                                               , {"GetWalletOutputs",   {WALLET_CHECK_KEY,  {"DapGetWalletOutputsCommand"}}}
                                                };
 
     QSet<QString> m_listCommand = {"DapGetListNetworkManager"
