@@ -1,4 +1,5 @@
 #include "DapTransactionListCommand.h"
+#include "handlers/Requests/Response/DapFeeResponse.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -29,7 +30,7 @@ QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
     QString addr = params.value(Dap::KeysParam::ADDR).toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(cmdList->getFee(net, nodeMode));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(params));
 
     QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory, params);
 
