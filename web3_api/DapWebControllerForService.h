@@ -83,7 +83,6 @@ private:
     const CommonWallet::FeeInfo getFeeInfo(const QString& network);
 
     QVariantMap dispatchFromJson(const QUrlQuery& query, QString &method, QString &error);
-    bool isNodeWallet(QVariantMap& paramsMap, QString &error);
 private:
     QMap<QString, DapAbstractCommand*>* m_servicePool = nullptr;
 
@@ -103,7 +102,7 @@ private:
                             m_serviceSignals = {{"GetNetworks",         {"",                {"DapGetListNetworkManager"}}}
                                                , {"GetWallets",         {"",                {"DapGetListWalletManager"}}}
                                                , {"GetVersions",        {"",                {"DapVersionController"}}}
-                                               , {"GetDataWallet",      {"",                {"DapGetWalletInfoCommand"}}}
+                                               , {"GetDataWallet",      {WALLET_CHECK_KEY,  {"DapGetWalletInfoCommand"}}}
                                                , {"GetTransactions",    {"",                {"DapTransactionListCommand"}}}
                                                , {"GetMempoolList",     {"",                {"DapMempoolListCommand"}}}
                                                , {"GetFee",             {"",                {"DapGetFeeCommand"}}}
@@ -138,7 +137,7 @@ private:
                                                , {"GetDexPairRate",     {"",                {"DapGetXchangeTokenPriceAverage"}}}
                                                , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand", "DapTxOrderStaker"}}}
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
-                                               , {"GetWalletOutputs",   {"",                {"DapGetWalletOutputsCommand"}}}
+                                               , {"GetWalletOutputs",   {WALLET_CHECK_KEY,  {"DapGetWalletOutputsCommand"}}}
                                                };
 
     QSet<QString> m_listCommand = {"DapGetListNetworkManager"
@@ -194,4 +193,5 @@ private:
 
     const QString ERROR_KEY = "error";
     static const QString TRANSACTION_KEY;
+    static const QString WALLET_CHECK_KEY;
 };

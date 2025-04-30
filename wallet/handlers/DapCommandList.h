@@ -16,101 +16,11 @@
 #include <QIODevice>
 #include <QLocalSocket>
 #include <QTcpSocket>
+#include "CommandType.h"
 #include "CommandKeys.h"
 #include "Requests/DapRequestBase.h"
 #include <filesystem>
 
-namespace DapWalletSpace
-{
-    struct BalanceType
-    {
-        QString coins = "";
-        QString datoshi = "";
-        QString token = "";
-        QString description = "";
-    };
-
-    struct WalletInfoType
-    {
-        QString walletName = "";
-        QString address = "";
-        QString networkName = "";
-        QList<BalanceType> tokenList;
-    };
-}
-
-namespace NetworkSpace
-{
-    struct NetworkStatus
-    {
-        QString network = "";
-        QString currentAddress = "";
-        QString activeLinks = "";
-        QString totalLinks = "";
-        QString currantState = "";
-        QString targetState = "";
-        QString syncPercent = "";
-    };
-
-    struct ValidatorItem
-    {
-        QString coin = "0.0";
-        QString datoshi = "0";
-    };
-
-    struct FeeInfoStruct
-    {
-        QString netCoins = "0.0";
-        QString netDatoshi = "0";
-        QString netTicker = "";
-        QString netAddr = "";
-        QString valTicker = "";
-        QMap<QString, ValidatorItem> validatorFeeList;
-    };
-}
-Q_DECLARE_METATYPE(NetworkSpace::FeeInfoStruct);
-namespace LedgerSpace
-{
-    struct StatusToken
-    {
-        QString hash = "";
-        QString signType = "";
-        QString bytes = "";
-        QMap<QString, QString*> respontStruct = {{"hash", &hash}
-                                                ,{"pkey_type", &signType}
-                                                ,{"bytes", &bytes}};
-    };
-
-    struct TokensData{
-
-        QString tokenName = "";
-        QString type = "";
-        QString flags = "";
-        QString supplyCurrent = "";
-        QString supplyTotal = "";
-        QString decimals = "";
-        QString tickerTokenFrom = "";
-        QString emissionRate = "";
-        QString totalEmission = "";
-        QString authValid = "";
-        QString authTotal = "";
-        QString descriprion = "";
-        QList<StatusToken> statusList;
-
-        QMap<QString, QString*> respontStruct = {{"Token name", &tokenName}
-                                                ,{"type", &type}
-                                                ,{"flags", &flags}
-                                                ,{"Supply current", &supplyCurrent}
-                                                ,{"Supply total", &supplyTotal}
-                                                ,{"Decimals", &decimals}
-                                                ,{"ticker_token_from", &tickerTokenFrom}
-                                                ,{"emission_rate", &emissionRate}
-                                                ,{"Total emissions", &totalEmission}
-                                                ,{"description", &descriprion}
-                                                ,{"Auth signs total", &authTotal}
-                                                ,{"Auth signs valid", &authValid}};
-    };
-}
 
 namespace Dap {
     template<typename T>
@@ -151,8 +61,6 @@ public:
     QStringList getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant addWallet(const QVariant &args);
     QVariant createPassForWallet(const QString &walletName, const QString &pass);
-    QVariant getFeeComand(const QString &net, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
-    NetworkSpace::FeeInfoStruct getFee(const QString &net, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
     QVariant getListOrders(const QVariant &args, QString &error);
     QVariant getListTokensCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QMap<QString, LedgerSpace::TokensData> getListTokens(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
@@ -164,7 +72,6 @@ public:
     NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant getWalletInfoCommand(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
     DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
-    QVariant getTXHistory(const QString &net, const QString &walletAddr, const QString &nodeMode);
     QVariant createTransaction(const QVariant &args);
     QVariant createJsonTransaction(const QVariant &args);
     QVariant getXchangeOrdersList(const QString &net, const QString &nodeMode);
@@ -191,7 +98,6 @@ public:
     QVariant historyInfoByHash(const QVariant &args);
     QVariant xchangeOrderPurchase(const QVariant &args);
     QVariant xchangeOrderRemove(const QVariant &args);
-    QVariant getListMempool(const QString &net, const QString &addr, const QString &chain, const QString &nodeMode);
     QVariant getMempoolHashInfo(const QVariant &args);
     QVariant createVPNOrder(const QVariant &args);
     QVariant createStakeOrder(const QVariant &args);

@@ -1,7 +1,8 @@
 #include "DapGetWalletInfoCommand.h"
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
-    DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
+#include "handlers/Requests/Response/DapFeeResponse.h"
+DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
@@ -56,19 +57,31 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 
         QString path = params.value(Dap::KeysParam::WALLET_PATH).toString();
 
-        walletObj.insert(Dap::JsonKeys::NAME, walletName);
-        walletObj.insert(Dap::JsonKeys::PATH, path);
-
-        for(const auto &net: netlist)
+        if(path.isEmpty())
         {
-            QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
-            if(address.isEmpty())
+            for(const auto &net: netlist)
             {
-                continue;
+                auto networkObj = getNetworkObject(walletName, "", net);
+                networkArray.append(networkObj);
             }
-            auto networkObj = getNetworkObject(walletName, address, net);
-            networkArray.append(networkObj);
         }
+        else
+        {
+            walletObj.insert(Dap::JsonKeys::PATH, path);
+            for(const auto &net: netlist)
+            {
+                QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
+                if(address.isEmpty())
+                {
+                    continue;
+                }
+                auto networkObj = getNetworkObject(walletName, address, net);
+                networkArray.append(networkObj);
+            }
+        }
+        walletObj.insert(Dap::JsonKeys::NAME, walletName);
+
+
         walletObj.insert("networks", networkArray);
 
     }
@@ -103,9 +116,11 @@ void DapGetWalletInfoCommand::queueDataUpdate(const QVariant &data)
     m_queueData = data.value<QVector<Command::QueueInfoConteiner>>();
 }
 bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
-                                                  QString& availableDatoshi, QString& availableCoins, const QString& nodeMode)
+                                                  QString& availableDatoshi, QString& availableCoins, const QString& nodeUrl)
 {
-    auto feeInfo = cmdList->getFee(networkName, nodeMode);
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, networkName}, {Dap::KeysParam::NODE_URL, nodeUrl}};
+    auto feeInfo = DapFeeResponse().getFee(request);
+
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
     bool isHasDatoshi = false;
     for(const auto& item: m_queueData)

@@ -22,6 +22,13 @@ QVariant DapRequestBase::requestToNodeCLI(QString cmd, const QString& nodeUrl)
     return QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(cmd.toStdString(), false));
 }
 
+QVariant DapRequestBase::getError(const QString &message)
+{
+    QJsonObject error;
+    error.insert(Dap::JsonKeys::ERROR_KEY, message);
+    return QJsonDocument(error).toJson();
+}
+
 Dap::JsonCommandsRespond DapRequestBase::getJsonResult(const QVariant& resultVar, const QString& command)
 {
     const QString RESULT_TEXT_JSON = "result";
