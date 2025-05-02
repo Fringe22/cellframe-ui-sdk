@@ -1,4 +1,6 @@
 #include "DapGetNetworksStateCommand.h"
+#include "handlers/Requests/Response/DapListNetworksResponse.h"
+#include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
 const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
     { "NET_STATE_OFFLINE", "OFFLINE"},
@@ -26,7 +28,8 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
     bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
-    QString nodeMode = DapCommandList::getNodeMode(args);
+
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     NetworkSpace::NetworkStatus w3Result;
 
@@ -44,14 +47,16 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        listNetworks = cmdList->getListNetworks(nodeMode);
+        listNetworks = DapListNetworksResponse().getListNetworks(paramsMap);
     }
 
     // Get state of each network
     for(const QString &net : std::as_const(listNetworks))
     {
         QJsonObject netOjb;
-        auto result = cmdList->getNetworkState(net, errorMsg, nodeMode);
+        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
+                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+        auto result = DapNetworkStatusResponse().getNetworkStatus(request, &errorMsg);
 
         if(!errorMsg.isEmpty())
             qWarning() << "Error. There are problems in the output." << errorMsg;

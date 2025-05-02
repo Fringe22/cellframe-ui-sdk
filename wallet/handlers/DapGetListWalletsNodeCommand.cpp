@@ -1,5 +1,6 @@
 #include "DapGetListWalletsNodeCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
+#include "handlers/Requests/Response/DapListWalletsResponse.h"
 
 DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -13,9 +14,7 @@ QVariant DapGetListWalletsNodeCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
     QVariantMap paramsMap = args.toMap();
     QJsonObject resultObject;
-    QString nodeMode = DapCommandList::getNodeMode(args);
-    QString urlNode = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
-    auto listWallet = cmdList->getListWallets(urlNode);
+    auto listWallet = DapListWalletsResponse().getListWallets(paramsMap);
 
     for(const auto &key: listWallet.keys())
     {

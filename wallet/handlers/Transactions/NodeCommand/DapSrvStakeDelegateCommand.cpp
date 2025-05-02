@@ -1,4 +1,5 @@
 #include "DapSrvStakeDelegateCommand.h"
+#include "handlers/Requests/RequestValidator/DapSrvStakeDelegateRequest.h"
 
 DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -8,7 +9,7 @@ QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto request = cmdList->getJsonResult(cmdList->srvStakeDelegate(args), "SrvStakeDelegate");
+    auto request = cmdList->getJsonResult(DapSrvStakeDelegateRequest().requestToNode(args.toMap()), "SrvStakeDelegate");
     QString error = QString();
 
     if(!error.isEmpty())

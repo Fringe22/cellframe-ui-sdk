@@ -25,8 +25,9 @@ QVariant DapRequestBase::requestToNodeCLI(QString cmd, const QString& nodeUrl)
 QVariant DapRequestBase::getError(const QString &message)
 {
     QJsonObject error;
-    error.insert(Dap::JsonKeys::ERROR_KEY, message);
-    return QJsonDocument(error).toJson();
+    qDebug() << "[" << this->metaObject()->className() << "] " << message;
+    error.insert(Dap::JsonKeys::ERRORS_AS_NODE_KEY, message);
+    return QJsonDocument(error);
 }
 
 Dap::JsonCommandsRespond DapRequestBase::getJsonResult(const QVariant& resultVar, const QString& command)
@@ -43,7 +44,12 @@ Dap::JsonCommandsRespond DapRequestBase::getJsonResult(const QVariant& resultVar
     }
     QJsonObject resultObject = resultDocument.object();
     QString error{""};
-    if(resultObject[RESULT_TEXT_JSON].toArray().first().toObject().contains(ERROR_TEXT_JSON))
+    if(resultObject.contains(Dap::JsonKeys::ERRORS_AS_NODE_KEY) && resultObject[Dap::JsonKeys::ERRORS_AS_NODE_KEY].isString())
+    {
+        error = resultObject[Dap::JsonKeys::ERRORS_AS_NODE_KEY].toString();
+
+    }
+    else if(resultObject[RESULT_TEXT_JSON].toArray().first().toObject().contains(ERROR_TEXT_JSON))
     {
         auto errorObjectArray = resultObject[RESULT_TEXT_JSON].toArray().first().toObject()[ERROR_TEXT_JSON].toArray().first().toObject();
         if(!errorObjectArray.isEmpty())

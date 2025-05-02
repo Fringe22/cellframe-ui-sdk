@@ -158,6 +158,7 @@ const QString JsonKeys::STATUS              = "status";
 
 const QString JsonKeys::RESULT_KEY          = "result";
 const QString JsonKeys::ERROR_KEY           = "error";
+const QString JsonKeys::ERRORS_AS_NODE_KEY  = "errors";
 
 const QString JsonKeys::TX_HASH             = "tx_hash";
 const QString JsonKeys::SUCCESS             = "success";

@@ -1,4 +1,5 @@
 #include "DapCreateTransactionCommand.h"
+#include "handlers/Requests/RequestValidator/DapTxCreateRequest.h"
 
 const QString DapCreateTransactionCommand::SUCCESS = "success";
 const QString DapCreateTransactionCommand::TO_QUEUE = "toQueue";
@@ -44,7 +45,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject, infoObject;
 
-    auto request = cmdList->getJsonResult(cmdList->createTransaction(args), "createTransaction");
+    auto request = cmdList->getJsonResult(DapTxCreateRequest().requestToNode(paramsMap), "createTransaction");
     QString error = request.error.toString();
 
     if(!error.isEmpty())

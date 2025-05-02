@@ -30,6 +30,7 @@ namespace Dap
 
 class DapRequestBase:public QObject
 {
+    Q_OBJECT
 public:
     DapRequestBase(QObject *parent=nullptr);
 

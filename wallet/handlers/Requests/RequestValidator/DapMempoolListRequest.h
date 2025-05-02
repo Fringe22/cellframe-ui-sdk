@@ -6,6 +6,7 @@
 
 class DapMempoolListRequest:public DapRequestBase
 {
+    Q_OBJECT
 public:
     DapMempoolListRequest(QObject *parent=nullptr);
 

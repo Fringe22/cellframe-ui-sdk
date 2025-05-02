@@ -15,8 +15,7 @@ QVariant DapFeeRequest::requestToNode(const QVariantMap& a_params)
     }
     if(nodeUrl.isEmpty())
     {
-        qWarning() << "[DapFeeRequest] The node url is not specified.";
-        return "";
+        return getError(QString("The node url is not specified."));
     }
 
     auto command = QString("net -net %1 get fee").arg(network);

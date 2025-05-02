@@ -1,4 +1,5 @@
 #include "DapCreateWalletNodeCommand.h"
+#include "handlers/Requests/RequestValidator/DapAddWalletRequest.h"
 
 const QString DapCreateWalletNodeCommand::SUCCESS = "success";
 const QString DapCreateWalletNodeCommand::MESSAGE = "message";
@@ -31,7 +32,7 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
     QString hash = paramsMap[Dap::KeysParam::HASH].toString();
     QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
 
-    auto result = cmdList->addWallet(args);
+    auto result = DapAddWalletRequest().requestToNode(paramsMap);
     QJsonObject txObject = result.toJsonDocument().object();
 
     auto getError = [this](const QString& message) -> QVariant

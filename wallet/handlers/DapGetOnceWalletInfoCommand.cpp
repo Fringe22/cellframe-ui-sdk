@@ -1,4 +1,5 @@
 #include "DapGetOnceWalletInfoCommand.h"
+#include "handlers/Requests/Response/DapWalletInfoResponse.h"
 #include "node_globals/NodeGlobals.h"
 
 DapGetOnceWalletInfoCommand::DapGetOnceWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -23,10 +24,10 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    auto result = cmdList->getWalletInfo("", "", walletAddr, nodeUrl);
+    auto result = DapWalletInfoResponse().getWalletInfo(params);
     QJsonArray tokenArray;
 
-    for(const auto& token: result.tokenList)
+    for(const auto& token: std::as_const(result.tokenList))
     {
         QJsonObject tokenObj;
 

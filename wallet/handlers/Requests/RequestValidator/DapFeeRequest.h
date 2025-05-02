@@ -6,6 +6,7 @@
 
 class DapFeeRequest:public DapRequestBase
 {
+    Q_OBJECT
 public:
     DapFeeRequest(QObject *parent=nullptr);
 

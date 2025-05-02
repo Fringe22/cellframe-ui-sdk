@@ -176,6 +176,7 @@ struct JsonKeys
 
     static const QString RESULT_KEY;
     static const QString ERROR_KEY;
+    static const QString ERRORS_AS_NODE_KEY;
 
     static const QString TX_HASH;
     static const QString SUCCESS;

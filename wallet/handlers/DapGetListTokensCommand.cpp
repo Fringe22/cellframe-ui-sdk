@@ -1,4 +1,6 @@
 #include "DapGetListTokensCommand.h"
+#include "handlers/Requests/Response/DapListNetworksResponse.h"
+#include "handlers/Requests/Response/DapListTokensResponse.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -24,8 +26,8 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 
     /// TODO: to refactor
     /// LOCAL - default
-    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
-    QStringList netlist = cmdList->getListNetworks(nodeMode);
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QStringList netlist = DapListNetworksResponse().getListNetworks(request);
     QString tempResult;
 
     bool update = params[0] == "update";
@@ -37,7 +39,10 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 //        qDebug()<<net;
         QJsonArray arrTokens;
 
-        auto result = cmdList->getListTokens(net, nodeMode);
+        QVariantMap netRequest = request;
+        netRequest.insert(Dap::KeysParam::NETWORK_NAME, net);
+
+        auto result = DapListTokensResponse().getListTokens(netRequest);
 
         /*
              * 1 - token name

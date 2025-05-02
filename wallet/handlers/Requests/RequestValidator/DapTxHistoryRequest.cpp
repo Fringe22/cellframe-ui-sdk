@@ -13,8 +13,7 @@ QVariant DapTxHistoryRequest::requestToNode(const QVariantMap& a_params)
 
     if(nodeUrl.isEmpty())
     {
-        qWarning() << "[DapTxHistoryRequest] The node url is not specified.";
-        return "";
+        return getError(QString("The node url is not specified."));
     }
     
     if(network.isEmpty())

@@ -55,29 +55,9 @@ class DapCommandList:public DapRequestBase
 public:
     DapCommandList(QObject *parent=nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parmas) override {}
+    QVariant requestToNode(const QVariantMap& a_parmas) override {return QVariant();}
 
-    QVariant getListNetworksRequest(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QStringList getListNetworks(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant addWallet(const QVariant &args);
-    QVariant createPassForWallet(const QString &walletName, const QString &pass);
-    QVariant getListOrders(const QVariant &args, QString &error);
-    QVariant getListTokensCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QMap<QString, LedgerSpace::TokensData> getListTokens(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant getLedgerTxHashCommand(const QString &net, const QString &hash, QString &error, const QString &nodeMode);
-    QVariant getRequestListWallets(const QString &url);
-    QMap<QString,QString> getListWallets(const QString &url);
-    QVariant getNetworkStateCommand(const QString &net, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant getNetworkIdCommand(const QString &net);
-    NetworkSpace::NetworkStatus getNetworkState(const QString &net, QString &error, const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant getWalletInfoCommand(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
-    DapWalletSpace::WalletInfoType getWalletInfo(const QString &net, const QString &walletName, const QString &walletAddr, const QString &nodeUrl = Dap::NodeMode::LOCAL_MODE);
-    QVariant createTransaction(const QVariant &args);
     QVariant createJsonTransaction(const QVariant &args);
-    QVariant getXchangeOrdersList(const QString &net, const QString &nodeMode);
-    QVariant getXchangeTokenPairsList(const QString &net, const QString &nodeMode);
-    QVariant getXchangeAverageCommand(const QVariant &args);
-    QPair<qint64, QString> getXchangeAverage(const QVariant &args);
     QVariant getXchangeHistory(const QVariant &args);
     QVariant getXchangeList(const QVariant &args);
     QVariant mempoolProcess(const QVariant &args);
@@ -107,9 +87,6 @@ public:
     QVariant getListChains();
     QVariant addNodeCommand(const QVariant &args);
     QVariant delNode(const QVariant &args);
-    QVariant getServiceLimits(const QVariant &args);
-    QVariant srvStakeDelegate(const QVariant &args);
-    QVariant srvStakeInvalidate(const QVariant &args);
     QVariant votingCreate(const QVariant &args);
     QVariant votingVote(const QVariant &args);
     QVariant votingList(const QVariant &args);

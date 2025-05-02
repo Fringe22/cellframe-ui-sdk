@@ -1,5 +1,7 @@
 #include "DapGetXchangeTokenPair.h"
 #include "../DapTypes/DapCoin.h"
+#include "handlers/Requests/RequestValidator/DapXchangeTokenPairListRequest.h"
+#include "handlers/Requests/Response/DapListNetworksResponse.h"
 
 DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -12,7 +14,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeMode = DapCommandList::getNodeMode(args);
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QStringList netList;
     if(!net.isEmpty())
@@ -21,7 +23,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     }
     else if(netList.isEmpty())
     {
-        netList = cmdList->getListNetworks(nodeMode);
+        netList = DapListNetworksResponse().getListNetworks(paramsMap);
     }
     else
     {
@@ -32,7 +34,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     for (const QString &net : netList)
     {
-        auto resultJson = cmdList->getXchangeTokenPairsList(net, nodeMode);
+        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
+                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+        auto resultJson = DapXchangeTokenPairListRequest().requestToNode(request);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;

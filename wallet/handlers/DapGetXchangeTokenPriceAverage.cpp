@@ -2,6 +2,7 @@
 #include <QRandomGenerator>
 #include <QPair>
 #include "../DapTypes/DapCoin.h"
+#include "handlers/Requests/Response/DapXchangeAverageResponse.h"
 
 DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -14,12 +15,15 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     auto paramsMap = args.toMap();
     QString nodeMode = DapCommandList::getNodeMode(args);
-    QString network = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
-    QString token1 = paramsMap[Dap::KeysParam::TOKEN_1].toString();
-    QString token2 = paramsMap[Dap::KeysParam::TOKEN_2].toString();
+    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString token1 = paramsMap.value(Dap::KeysParam::TOKEN_1).toString();
+    QString token2 = paramsMap.value(Dap::KeysParam::TOKEN_2).toString();
 
-    auto firstData = cmdList->getXchangeAverage(QStringList() << network << token1 << token2 << nodeMode);
-    auto secondData = cmdList->getXchangeAverage(QStringList() << network << token2 << token1 << nodeMode);
+    QVariantMap request = paramsMap;
+    request.insert(Dap::KeysParam::TOKEN_1, token2);
+    request.insert(Dap::KeysParam::TOKEN_2, token1);
+    auto firstData = DapXchangeAverageResponse().getXchangeAverage(paramsMap);
+    auto secondData = DapXchangeAverageResponse().getXchangeAverage(request);
     if(firstData.second.isEmpty() ||
        secondData.second.isEmpty())
     {

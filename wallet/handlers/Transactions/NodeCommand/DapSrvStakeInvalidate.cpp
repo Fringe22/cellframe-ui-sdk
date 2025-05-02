@@ -1,4 +1,5 @@
 #include "DapSrvStakeInvalidate.h"
+#include "handlers/Requests/RequestValidator/DapSrvStakeInvalidateRequest.h"
 
 DapSrvStakeInvalidate::DapSrvStakeInvalidate(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -9,7 +10,7 @@ QVariant DapSrvStakeInvalidate::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto request = cmdList->getJsonResult(cmdList->srvStakeInvalidate(args), "DapSrvStakeInvalidate");
+    auto request = cmdList->getJsonResult(DapSrvStakeInvalidateRequest().requestToNode(args.toMap()), "DapSrvStakeInvalidate");
     QString error = QString();
 
     if(!error.isEmpty())

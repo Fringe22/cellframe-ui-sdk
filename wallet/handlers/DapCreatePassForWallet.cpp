@@ -1,4 +1,5 @@
 #include "DapCreatePassForWallet.h"
+#include "handlers/Requests/RequestValidator/DapConvertWalletRequest.h"
 
 DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -11,8 +12,6 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     qDebug() << "[" << this->getName() << "] [respondToClient]";
     auto paramsMap = args.toMap();
 
-    QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
     QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();
     QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
@@ -26,9 +25,10 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     }
     else
     {
-        QVariant v_res = cmdList->createPassForWallet(walletName, password);
+        QVariant v_res = DapConvertWalletRequest().requestToNode(paramsMap);
+        QByteArray byteArray = v_res.toJsonDocument().toJson();
 
-        QString result = v_res.toString();
+        QString result(byteArray);
         if(result.contains(SUCCESSFULL_MESSAGE))
         {
             isCreated = true;
