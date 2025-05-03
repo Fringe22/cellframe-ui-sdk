@@ -1,4 +1,5 @@
 #include "DapCreateOrderValidatorCommand.h"
+#include "handlers/Requests/RequestValidator/DapSrvStakeOrderCreateValidatorRequest.h"
 
 DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -8,7 +9,7 @@ DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &as
 QVariant DapCreateOrderValidatorCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto result = cmdList->createOrderValidator(args);
+    auto result = DapSrvStakeOrderCreateValidatorRequest().requestToNode(args.toMap());
     QJsonObject reply = result.toJsonObject();
 
     auto returnError = [this, &args](const QJsonObject& object) -> QVariant

@@ -58,8 +58,6 @@ public:
     QVariant requestToNode(const QVariantMap& a_parmas) override {return QVariant();}
 
     QVariant createJsonTransaction(const QVariant &args);
-    QVariant getXchangeHistory(const QVariant &args);
-    QVariant getXchangeList(const QVariant &args);
     QVariant mempoolProcess(const QVariant &args);
     QVariant networkGoTo(const QVariant &args);
     QVariant networkSingleSync(const QString &net);
@@ -70,27 +68,13 @@ public:
     QString getVersion(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
     QVariant nodeDumpCommand(const QString &net);
     QVariant nodeListCommand(const QString &net);
-    QVariant walletActivateOrDeactivate(const QVariant &args);
-    QVariant xchangeOrderCreate(const QVariant &args);
-    QVariant txCondCreate(const QVariant &args);
     QVariant stakeLockHold(const QVariant &args);
     QVariant stakeLockTake(const QVariant &args);
-    QVariant historyInfoByHash(const QVariant &args);
-    QVariant xchangeOrderPurchase(const QVariant &args);
-    QVariant xchangeOrderRemove(const QVariant &args);
-    QVariant getMempoolHashInfo(const QVariant &args);
     QVariant createVPNOrder(const QVariant &args);
-    QVariant createStakeOrder(const QVariant &args);
-    QVariant createOrderStaker(const QVariant &args);
-    QVariant createOrderValidator(const QVariant &args);
-    QVariant getListKeysCommand(const QString &net, const QString &nodeMode);
     QVariant getListChains();
     QVariant addNodeCommand(const QVariant &args);
     QVariant delNode(const QVariant &args);
-    QVariant votingCreate(const QVariant &args);
-    QVariant votingVote(const QVariant &args);
-    QVariant votingList(const QVariant &args);
-    QVariant votingDump(const QVariant &args);
+
 
     QString getError(const QJsonValue &json);
 

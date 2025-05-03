@@ -1,4 +1,5 @@
 #include "DapVoitingVoteCommand.h"
+#include "handlers/Requests/RequestValidator/DapPollVoteRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 
@@ -39,7 +40,7 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
 
     if(!isWalletBlocked)
     {
-        auto requestDoc = cmdList->votingVote(paramsMap);
+        auto requestDoc = DapPollVoteRequest().requestToNode(paramsMap);
         auto request = requestDoc.toJsonObject();
         if(!request["errors"].isNull())
         {

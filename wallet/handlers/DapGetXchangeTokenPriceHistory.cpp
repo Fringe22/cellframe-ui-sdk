@@ -1,6 +1,7 @@
 #include "DapGetXchangeTokenPriceHistory.h"
 #include <QRandomGenerator>
 #include "../DapTypes/DapCoin.h"
+#include "handlers/Requests/RequestValidator/DapXchangeTokenPairHistoryRequest.h"
 
 DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -17,16 +18,18 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QJsonArray arrHistory;
     auto paramsMap = args.toMap();
-    QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
-    QString network = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
-    QString token1 = paramsMap[Dap::KeysParam::TOKEN_1].toString();
-    QString token2 = paramsMap[Dap::KeysParam::TOKEN_2].toString();
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString token1 = paramsMap.value(Dap::KeysParam::TOKEN_1).toString();
+    QString token2 = paramsMap.value(Dap::KeysParam::TOKEN_2).toString();
 
-    auto updateHistoryList = [&arrHistory, this](const QStringList& list, bool isContrary = false)
+    auto updateHistoryList = [&arrHistory, &nodeUrl, &network, this](const QString& token1, const QString& token2, bool isContrary = false)
     {
-                                                                ///   network    token1    token2     nodeMode
-        auto resultJson = cmdList->getXchangeHistory(QStringList() << list[0] << list[1] << list[2] << list[3]);
+        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
+                                ,{Dap::KeysParam::NODE_URL, nodeUrl}
+                                ,{Dap::KeysParam::TOKEN_1, token1}
+                                ,{Dap::KeysParam::TOKEN_2, token2}};                                                        ///   network    token1    token2     nodeMode
+        auto resultJson = DapXchangeTokenPairHistoryRequest().requestToNode(request);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;
@@ -98,9 +101,8 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     };
 
     // get rate history
-    updateHistoryList(QStringList() << network << token1 << token2 << nodeMode);
-    updateHistoryList(QStringList() << network << token2 << token1 << nodeMode, true);
-    QString result = cmdList->getXchangeHistory(QStringList() << network << token1 << token2 << nodeMode).toString();
+    updateHistoryList(token1, token2);
+    updateHistoryList(token2, token1, true);
 
     QJsonObject resultObject;
     resultObject.insert("history", arrHistory);

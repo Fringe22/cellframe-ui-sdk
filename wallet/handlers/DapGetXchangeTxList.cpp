@@ -1,4 +1,5 @@
 #include "DapGetXchangeTxList.h"
+#include "handlers/Requests/RequestValidator/DapXchangeTxListRequest.h"
 
 DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -25,7 +26,7 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
-        auto resultJson = cmdList->getXchangeList(request);
+        auto resultJson = DapXchangeTxListRequest().requestToNode(request);
         auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTxList get list");
 
         auto result = resultStruct.result;

@@ -1,4 +1,5 @@
 #include "DapVoitingDumpCommand.h"
+#include "handlers/Requests/RequestValidator/DapPollDumpRequest.h"
 
 DapVoitingDumpCommand::DapVoitingDumpCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -7,9 +8,8 @@ DapVoitingDumpCommand::DapVoitingDumpCommand(const QString &asServicename, QObje
 QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    // auto result = cmdList->votingDump(args);
     QJsonObject resultObject;
-    auto requestDoc = cmdList->votingDump(args);
+    auto requestDoc = DapPollDumpRequest().requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
     QString errorMsg;
     if(!request["errors"].isNull())

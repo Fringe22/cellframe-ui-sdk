@@ -1,4 +1,5 @@
 #include "DapOrderCreateStakerCommand.h"
+#include "handlers/Requests/RequestValidator/DapSrvStakeOrderCreateStakerRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 
@@ -53,7 +54,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
             resultDoc.setObject(errorObject);
             return resultDoc.toJson();
         };
-        auto requestDoc = cmdList->createOrderStaker(paramsMap);
+        auto requestDoc = DapSrvStakeOrderCreateStakerRequest().requestToNode(paramsMap);
         auto request = requestDoc.toJsonObject();
         if(!request["errors"].isNull())
         {

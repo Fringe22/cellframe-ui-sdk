@@ -1,4 +1,5 @@
 #include "DapTXCondCreateCommand.h"
+#include "handlers/Requests/RequestValidator/DapTxCondCreateRequest.h"
 
 DapTXCondCreateCommand::DapTXCondCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -11,7 +12,7 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    auto request = cmdList->getJsonResult(cmdList->txCondCreate(args), "condTransaction");
+    auto request = cmdList->getJsonResult(DapTxCondCreateRequest().requestToNode(args.toMap()), "condTransaction");
 
     auto getErrorResult = [this](const QJsonObject& errorObject) -> QVariant
     {

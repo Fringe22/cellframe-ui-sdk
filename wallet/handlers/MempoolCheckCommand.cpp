@@ -1,4 +1,5 @@
 #include "MempoolCheckCommand.h"
+#include "handlers/Requests/RequestValidator/DapMempoolCheckRequest.h"
 
 
 /// Overloaded constructor.
@@ -24,7 +25,7 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
     bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
 
-    auto requestDoc = cmdList->getMempoolHashInfo(args);
+    auto requestDoc = DapMempoolCheckRequest().requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {
