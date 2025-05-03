@@ -1,4 +1,5 @@
 #include "DapNodeRestart.h"
+#include "handlers/Requests/RequestValidator/DapExitRequest.h"
 #include <dapconfigreader.h>
 #include <QFile>
 
@@ -11,8 +12,8 @@ QVariant DapNodeRestart::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    // restart node
-    cmdList->restartNode();
+    QVariantMap paramsMap = args.toMap();
+    DapExitRequest().requestToNode(paramsMap);
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("")}}));
     return resultDoc.toJson();

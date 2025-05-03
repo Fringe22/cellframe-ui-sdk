@@ -118,10 +118,7 @@ HEADERS += \
     $$PWD/handlers/DapGetXchangeTokenPriceHistory.h \
     $$PWD/handlers/DapGetXchangeTxList.h \
     $$PWD/handlers/DapMempoolListCommand.h \
-    $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
-    $$PWD/handlers/DapNetworkSingleSyncCommand.h \
-    $$PWD/handlers/DapNodeConfigController.h \
     $$PWD/handlers/DapNodeRestart.h \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
     $$PWD/handlers/DapRemoveWalletCommand.h \
@@ -264,10 +261,7 @@ SOURCES += \
     $$PWD/handlers/DapGetXchangeTokenPriceHistory.cpp \
     $$PWD/handlers/DapGetXchangeTxList.cpp \
     $$PWD/handlers/DapMempoolListCommand.cpp \
-    $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
-    $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
-    $$PWD/handlers/DapNodeConfigController.cpp \
     $$PWD/handlers/DapNodeRestart.cpp \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
     $$PWD/handlers/DapRemoveWalletCommand.cpp \

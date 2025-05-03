@@ -56,7 +56,7 @@ const QString KeysParam::NETWORK_NAME     = "network";
 const QString KeysParam::NET              = "net";
 const QString KeysParam::CHAIN            = "chain";
 const QString KeysParam::NETWORK_LIST     = "network_list";
-
+const QString KeysParam::NETWORK_ACTIVE_TYPE = "network_active_type";
 const QString KeysParam::NODE_URL         = "nodeUrl";
 const QString KeysParam::IS_NODE_WALLET   = "isNodeWallet";
 

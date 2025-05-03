@@ -58,9 +58,6 @@ public:
     QVariant requestToNode(const QVariantMap& a_parmas) override {return QVariant();}
 
     QVariant createJsonTransaction(const QVariant &args);
-    QVariant mempoolProcess(const QVariant &args);
-    QVariant networkGoTo(const QVariant &args);
-    QVariant networkSingleSync(const QString &net);
     QVariant removeChainsOrGdb(const QVariant &args);
     QVariant runCmd(const QVariant &args);
     QVariant tokenDecl(const QVariant &args);
@@ -78,7 +75,7 @@ public:
 
     QString getError(const QJsonValue &json);
 
-    void restartNode();   
+    // void restartNode();
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
 
     static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);

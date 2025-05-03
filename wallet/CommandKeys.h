@@ -35,6 +35,7 @@ struct KeysParam
     static const QString NETWORK_ADDRESS;
     static const QString CHAIN;
     static const QString NETWORK_LIST;
+    static const QString NETWORK_ACTIVE_TYPE;
 
     static const QString NODE_URL;
     static const QString IS_NODE_WALLET;

@@ -20,48 +20,6 @@ QVariant DapCommandList::createJsonTransaction(const QVariant &args)
     return requestToNode(command, Dap::RequestType::CLI);
 }
 
-/// Proc mempool entrie with specified hash for selected chain network
-QVariant DapCommandList::mempoolProcess(const QVariant &args)
-{
-    QStringList params = args.toStringList();
-
-    auto command = QString("mempool_proc -net %1 -chain %2")
-                       .arg(params[0]) // net
-                       .arg(params[1]); // chain
-
-    return requestToNode(command, Dap::RequestType::CLI);
-}
-
-/// Find and establish links and stay online
-QVariant DapCommandList::networkGoTo(const QVariant &args)
-{
-    QStringList params = args.toStringList();
-
-//    QString target = params[1] == "true" ? "online" : "offline";
-
-    auto command = QString("net -net %1 go %2")
-                       .arg(params[0]) // net
-                       .arg(params[1]);
-
-    return requestToNode(command, Dap::RequestType::CLI);
-}
-
-/// Find and establish links and stay online
-QVariant DapCommandList::networkSingleSync(const QString &net)
-{
-    auto command = QString("net -net %1 go sync")
-                       .arg(net);
-
-    return requestToNode(command, Dap::RequestType::CLI);
-}
-
-/// Stop application and exit
-void DapCommandList::restartNode()
-{
-    auto command = QString("exit");
-    requestToNode(command, Dap::RequestType::CLI);
-}
-
 QVariant DapCommandList::delNode(const QVariant &args)
 {
     QStringList params = args.toStringList();
