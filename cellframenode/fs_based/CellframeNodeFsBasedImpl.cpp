@@ -413,8 +413,6 @@ std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(QVariantMap cmd_map)
     std::string rpc_out = callNodeNewRPCCommand(cmd_map, addr, is_unix_socket,  "");
     //        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
     return rpc_out;
-
-    return "";
 }
 
 /*
@@ -502,8 +500,8 @@ std::shared_ptr<notify::CellframeNotificationChannel> CellframeNodeFsBasedImpl::
     
     if (is_unix_socket)
         return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelLocalSocketImpl(node_notification_addr));
-    else
-        return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelTcpSocketImpl(node_notification_addr, port));
+    
+    return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelTcpSocketImpl(node_notification_addr, port));
 }
 
 } //namespace

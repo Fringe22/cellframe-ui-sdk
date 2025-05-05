@@ -117,10 +117,12 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     }
     return resultDoc.toJson();
 }
+
 void DapGetWalletInfoCommand::queueDataUpdate(const QVariant &data)
 {
     m_queueData = data.value<QVector<Command::QueueInfoConteiner>>();
 }
+
 bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
                                                   QString& availableDatoshi, QString& availableCoins, const QString& nodeUrl)
 {
