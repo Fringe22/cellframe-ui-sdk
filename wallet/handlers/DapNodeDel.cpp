@@ -1,4 +1,5 @@
 #include "DapNodeDel.h"
+#include "handlers/Requests/RequestValidator/DapNodeDelRequest.h"
 
 DapNodeDel::DapNodeDel(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -11,7 +12,9 @@ QVariant DapNodeDel::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    auto result = cmdList->delNode(args).toString();
+    QByteArray resultArray(DapNodeDelRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QString result(resultArray);
+
     if(!result.isEmpty())
     {
         if(result.contains("deleted"))

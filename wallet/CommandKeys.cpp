@@ -131,6 +131,8 @@ const QString KeysParam::IS_CONSOLE_KEY     = "isConsole";
 const QString KeysParam::CONSOLE_MODE_KEY   = "consoleMode";
 
 const QString KeysParam::TEST_EXPENSES     = "testExpenses";
+const QString KeysParam::FLAG               = "flag";
+
 
 const QString CategoryCert::PRIVATE         = "private";
 const QString CategoryCert::PUBLIC          = "public";
