@@ -104,6 +104,7 @@ const QString KeysParam::DATE_SEC           = "date_to_secs";
 const QString KeysParam::DATA_PATH          = "dataPath";
 const QString KeysParam::TSD_ARRAY          = "tsdArray";
 
+const QString KeysParam::PATH               = "filePath";
 const QString KeysParam::QUESTION           = "question";
 const QString KeysParam::VOTE_OPTIONS       = "voteOptions";
 const QString KeysParam::MAX_VOTES_COUNT    = "maxVotesCount";

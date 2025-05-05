@@ -521,16 +521,6 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
     QString networkName = jsonObj.value("net").toString();
     QString composeType = jsonObj.value("compose_type").toString("tx_create");
 
-    if(COMPOSE_TX_TYPE.contains(composeType))
-    {
-        if(composeType == "direct")
-        {
-            result.insert(Dap::KeysParam::JSON, value);
-            return result;
-        }
-        method = COMPOSE_TX_TYPE.value(composeType);
-    }
-
     QJsonArray items = jsonObj.value("items").toArray();
     if(items.isEmpty())
     {
@@ -671,6 +661,15 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             if(m_dataPathForTransaction)
             {
                 result.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
+            }
+            if(COMPOSE_TX_TYPE.contains(composeType))
+            {
+                if(composeType == "direct")
+                {
+                    result.insert(Dap::KeysParam::JSON, value);
+                    return result;
+                }
+                method = COMPOSE_TX_TYPE.value(composeType);
             }
         }
 

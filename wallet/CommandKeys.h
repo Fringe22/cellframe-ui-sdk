@@ -118,6 +118,7 @@ struct KeysParam
     static const QString DATE_SEC;
     static const QString DATA_PATH;
     static const QString TSD_ARRAY;
+    static const QString PATH;
 
     static const QString QUESTION;
     static const QString VOTE_OPTIONS;

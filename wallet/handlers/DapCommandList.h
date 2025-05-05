@@ -57,8 +57,7 @@ public:
 
     QVariant requestToNode(const QVariantMap& a_parmas) override {return QVariant();}
 
-    QVariant createJsonTransaction(const QVariant &args);
-    // QVariant removeChainsOrGdb(const QVariant &args);
+    // QVariant createJsonTransaction(const QVariant &args);
     QVariant runCmd(const QVariant &args);
     QVariant tokenDecl(const QVariant &args);
     QVariant tokenEmission(const QVariant &args);
@@ -69,13 +68,10 @@ public:
     QVariant stakeLockTake(const QVariant &args);
     QVariant createVPNOrder(const QVariant &args);
     QVariant getListChains();
-    // QVariant addNodeCommand(const QVariant &args);
-    // QVariant delNode(const QVariant &args);
 
 
     QString getError(const QJsonValue &json);
 
-    // void restartNode();
     bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
 
     static bool getParamForPairList(const QStringList &list, const QString &paramName, QString& param);

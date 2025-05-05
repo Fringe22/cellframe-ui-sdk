@@ -10,76 +10,16 @@ DapCommandList::DapCommandList(QObject *parent)
 
 }
 
-QVariant DapCommandList::createJsonTransaction(const QVariant &args)
-{
-    QStringList params = args.toStringList();
-
-    auto command = QString("tx_create_json -json %1")
-                       .arg(params[0]); // path
-
-    return requestToNode(command, Dap::RequestType::CLI);
-}
-
-// QVariant DapCommandList::delNode(const QVariant &args)
+// QVariant DapCommandList::createJsonTransaction(const QVariant &args)
 // {
 //     QStringList params = args.toStringList();
 
-//     auto command = QString("node del -net %1")
-//                        .arg(params[0]) // net
-//                        .arg(params[1]) // addr node
-//                        ;
+//     auto command = QString("tx_create_json -json %1")
+//                        .arg(params[0]); // path
 
 //     return requestToNode(command, Dap::RequestType::CLI);
 // }
 
-// QVariant DapCommandList::addNodeCommand(const QVariant &args)
-// {
-//     QVariantMap paramsMap = args.toMap();
-
-//     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-
-//     auto command = QString("node add -net %1")
-//                        .arg(net);              // net
-
-//     if(paramsMap.contains(Dap::KeysParam::PORT))
-//     {
-//         command += QString(" -port %1").arg(paramsMap.value(Dap::KeysParam::PORT).toString());// port
-//     }
-
-//     return requestToNode(command, Dap::RequestType::CLI);
-// }
-
-/// Delete chain files or global database
-// QVariant DapCommandList::removeChainsOrGdb(const QVariant &args)
-// {
-//     QString flag = args.toStringList().first();
-
-//     QString command;
-//     QString result;
-
-//     if(flag == "chains")
-//     {
-//         command = QString("remove -chains -all");
-//         result = requestToNode(command, Dap::RequestType::CLI).toString();
-//     }
-//     else if(flag == "gdb")
-//     {
-//         command = QString("remove -gdb");
-//         result = requestToNode(command, Dap::RequestType::CLI).toString();
-//     }
-//     else
-//     {
-//         command = QString("remove -chains -all");
-//         result = requestToNode(command, Dap::RequestType::CLI).toString();
-
-//         result += "\n";
-
-//         command = QString("remove -gdb");
-//         result += requestToNode(command, Dap::RequestType::CLI).toString();
-//     }
-
-//     return result;
-// }
 
 /// Token declaration
 QVariant DapCommandList::tokenDecl(const QVariant &args)

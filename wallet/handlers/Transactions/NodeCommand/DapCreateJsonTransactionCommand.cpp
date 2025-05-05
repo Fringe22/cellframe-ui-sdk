@@ -1,6 +1,7 @@
 #include "DapCreateJsonTransactionCommand.h"
 #include <QFile>
 #include "DapPathDefines.h"
+#include "handlers/Requests/RequestValidator/DapTxCreateJsonRequest.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"
@@ -16,19 +17,18 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList listData = args.toStringList();
-    QRegularExpressionMatch match = REGULAR_JSON.match(listData.at(0));
+    QVariantMap paramsMap = args.toMap();
 
     QString result, error;
 
-    if (!match.hasMatch())
+    if (!paramsMap.contains(Dap::KeysParam::JSON))
     {
         error = "Incorrect json data";
         qWarning() << "[DapCreateJsonTransactionCommand] Incorrect json data";
     }
     else
     {
-        QJsonDocument jsonCommand = QJsonDocument::fromJson(match.captured(0).toStdString().data());
+        QJsonDocument jsonCommand = QJsonDocument::fromJson(paramsMap.value(Dap::KeysParam::JSON).toString().toUtf8());
 
         QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/tx_json.json";
         QFile file(path);
@@ -38,15 +38,16 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
             file.write(jsonCommand.toJson());
             file.close();
         }
-
-        result = cmdList->createJsonTransaction(QStringList() << path).toString();
+        paramsMap.insert(Dap::KeysParam::PATH, path);
+        QByteArray resultArray( DapTxCreateJsonRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        result = QString(resultArray);
     }
 
     QJsonObject resultObject;
 
     QJsonObject mainResult;
 
-    if(result.contains("successfully") || result.contains("tx_create: true"))
+    if(result.contains("successfully") || result.contains("tx_create: true") || result.contains("hash"))
     {
         mainResult.insert(SUCCESS,QJsonValue(true));
         mainResult.insert(MESSAGE,QJsonValue(result));
