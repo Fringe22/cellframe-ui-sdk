@@ -29,16 +29,16 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     else
     {
         QJsonDocument jsonCommand = QJsonDocument::fromJson(paramsMap.value(Dap::KeysParam::JSON).toString().toUtf8());
+        paramsMap[Dap::KeysParam::JSON] = jsonCommand.toJson();
+        // QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/tx_json.json";
+        // QFile file(path);
 
-        QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/tx_json.json";
-        QFile file(path);
-
-        if(file.open(QIODevice::WriteOnly))
-        {
-            file.write(jsonCommand.toJson());
-            file.close();
-        }
-        paramsMap.insert(Dap::KeysParam::PATH, path);
+        // if(file.open(QIODevice::WriteOnly))
+        // {
+        //     file.write(jsonCommand.toJson());
+        //     file.close();
+        // }
+        // paramsMap.insert(Dap::KeysParam::PATH, path);
         QByteArray resultArray( DapTxCreateJsonRequest().requestToNode(paramsMap).toJsonDocument().toJson());
         result = QString(resultArray);
     }
