@@ -634,6 +634,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                         }
                     }
                     txHeader.insert(VALUE_KEY, valueCoin);
+                    txHeader.insert(DIRECTION_KEY, "from");
                 }
             }
         }
@@ -700,13 +701,12 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             QJsonObject timeObject = item[CREATED_MEMPOOL].toObject();
             if(timeObject.contains(TIME_MEMPOOL))
             {
-                qint64 timestamp = timeObject[TIME_MEMPOOL].toInt();
-                QDateTime datetime = QDateTime::fromSecsSinceEpoch(timestamp);
+                QDateTime date = QDateTime::fromString(timeObject.value("str").toString(), Qt::RFC2822Date).toLocalTime();
+                date.setTimeSpec(Qt::LocalTime);
+                qint64 dateToSecs = date.toSecsSinceEpoch();
 
-                qint64 date_to_secs = datetime.toSecsSinceEpoch();
-
-                timeStamp = QString::number(date_to_secs);
-                time = datetime.toString("yyyy-MM-dd");
+                timeStamp = QString::number(dateToSecs);
+                time = date.toString("yyyy-MM-dd");
             }
             else
             {
