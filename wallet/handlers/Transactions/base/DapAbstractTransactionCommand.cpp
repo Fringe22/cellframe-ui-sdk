@@ -10,7 +10,7 @@
 void saveJsonToFile(const QJsonDocument &doc, const QString &filePath) {
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        qWarning() << "Error file:" << file.errorString();
+        WARNING << "Error file:" << file.errorString();
         return;
     }
 
@@ -41,12 +41,12 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 
         infoObject.insert("message", errorObject.value("message"));
         resultObject.insert(RESULT_KEY, infoObject);
-        qDebug() << "The transaction has not been sent!";
-        qDebug() << "message: " << errorObject.value("message");
-        qDebug() << "Params: " << args.toMap();
+        DEBUG << "The transaction has not been sent!";
+        DEBUG << "message: " << errorObject.value("message").toString();
+        DEBUG << "Params: " << args.toMap();
         if(!result.isEmpty())
         {
-            qWarning() << "Result: " << result;
+            WARNING << "Result: " << QString(QByteArray(QJsonDocument(result).toJson()));
         }
 
         QJsonDocument resultDoc;

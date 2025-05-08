@@ -64,19 +64,7 @@ void DapWebControllerForService::respondFromService(const QVariant& result)
 
 void DapWebControllerForService::sendSignalToService(const QString& commandName, const QVariant& args)
 {
-    if(!m_servicePool)
-    {
-        WARNING << " An error occurred while initializing the service";
-        return;
-    }
-    if(!m_serviceSignals.contains(commandName))
-    {
-        return;
-    }
-    QString serviceCommand;
     QVariantMap paramsMap = args.toMap();
-    const auto& commandValue = m_serviceSignals.value(commandName);
-    const QString& key = commandValue.first;
     auto sendError = [this, &paramsMap](const QString& message)
     {
         QString id = paramsMap.value(Dap::KeysParam::WEB3).toString();
@@ -85,6 +73,22 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         QJsonDocument doc = _cmdController->processingResult("bad", message);
         _tcpServer->sendResponce(doc.toJson(), idUser);
     };
+    if(!m_servicePool)
+    {
+        WARNING << " An error occurred while initializing the service";
+        sendError("An error occurred while initializing the service");
+        return;
+    }
+    if(!m_serviceSignals.contains(commandName))
+    {
+        sendError("The command was not found.");
+        return;
+    }
+    QString serviceCommand;
+
+    const auto& commandValue = m_serviceSignals.value(commandName);
+    const QString& key = commandValue.first;
+
 
     bool isNode = false;
     if(paramsMap.contains(Dap::KeysParam::WALLET_NAME))
