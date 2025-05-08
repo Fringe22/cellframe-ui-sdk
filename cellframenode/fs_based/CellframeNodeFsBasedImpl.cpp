@@ -382,7 +382,7 @@ std::string get_node_rpc_address(ICellframeNode* node, fs::path node_maincfg_rel
 /*
     cli command
 */
-std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc) {
+std::string CellframeNodeFsBasedImpl::nodeCommand(const std::string &cmd, bool jsonrpc) {
     if (!nodeInstalled()) return  "";
     if (!nodeRunning()) return  "";
 
@@ -402,7 +402,7 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
     return "";
 }
 
-std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(QVariantMap cmd_map)
+std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(const QVariantMap& cmd_map)
 {
     if (!nodeInstalled()) return  "";
     if (!nodeRunning()) return  "";
@@ -418,7 +418,7 @@ std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(QVariantMap cmd_map)
 /*
     tool command
 */
-std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
+std::string CellframeNodeFsBasedImpl::toolCommand(const std::string &cmd) {
     if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
     std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
@@ -429,7 +429,7 @@ std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
 /*
     config command
 */
-std::string CellframeNodeFsBasedImpl::configCommand(std::string cmd) {
+std::string CellframeNodeFsBasedImpl::configCommand(const std::string &cmd) {
     if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
     std::cout << "===== configCommand. CMD: " << cmd << std::endl;

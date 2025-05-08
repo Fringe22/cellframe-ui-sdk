@@ -36,10 +36,10 @@ class CellframeNodeFsBasedImpl: public ICellframeNode {
                                         const std::string &value) const override; //set configuration value in node
 
     //write and change node state
-        std::string nodeCommand(std::string cmd, bool jsonrpc = true) override;
-        std::string nodeCommand_MAP(QVariantMap cmd_map) override;
-        std::string toolCommand(std::string cmd) override;
-        std::string configCommand(std::string cmd) override;
+        std::string nodeCommand(const std::string& cmd, bool jsonrpc = true) override;
+        std::string nodeCommand_MAP(const QVariantMap &cmd_map) override;
+        std::string toolCommand(const std::string& cmd) override;
+        std::string configCommand(const std::string& cmd) override;
 
         bool nodeServiceLoad() override;
         bool nodeServiceUnload() override;
