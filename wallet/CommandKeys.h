@@ -77,6 +77,9 @@ struct KeysParam
     static const QString CL_HASH;
     static const QString HASH;
     static const QString SIGN;
+    static const QString SIGN_TOTAL;
+    static const QString SIGN_EMISSION;
+    static const QString DECIMAL;
     static const QString WEB3;
     static const QString RESULT_ARRAY;
     static const QString WALLET_ADDRESSES;
@@ -144,6 +147,7 @@ struct KeysParam
     static const QString TEST_EXPENSES;
 
     static const QString FLAG;
+    static const QString TOTAL_SUPPLY;
 };
 
 struct CategoryCert

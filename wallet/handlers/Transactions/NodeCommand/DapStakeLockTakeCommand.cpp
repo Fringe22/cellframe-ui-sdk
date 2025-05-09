@@ -1,4 +1,5 @@
 #include "DapStakeLockTakeCommand.h"
+#include "handlers/Requests/RequestValidator/DapStakeLockTakeRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapStakeLockTakeCommand::DapStakeLockTakeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -24,9 +25,13 @@ QVariant DapStakeLockTakeCommand::respondToClient(const QVariant &args)
         paramsMap.insert(Dap::KeysParam::FEE, fee);
     }
 
-    QVariant v_result = cmdList->stakeLockTake(paramsMap);
+    QByteArray resultArray(DapStakeLockTakeRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+    QString result(resultArray);
+    result.replace("\\n", " ");
+    result.replace(QRegularExpression("[\\r\\n]+"), " ");
+
     QJsonObject mainResult;
-    QString result = v_result.toString();
+
 
     if(result.contains("TAKE_TX_DATUM_HASH"))
     {

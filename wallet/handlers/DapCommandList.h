@@ -57,17 +57,8 @@ public:
 
     QVariant requestToNode(const QVariantMap& a_parmas) override {return QVariant();}
 
-    // QVariant createJsonTransaction(const QVariant &args);
     QVariant runCmd(const QVariant &args);
-    QVariant tokenDecl(const QVariant &args);
-    QVariant tokenEmission(const QVariant &args);
-    QString getVersion(const QString &nodeMode = Dap::NodeMode::LOCAL_MODE);
-    QVariant nodeDumpCommand(const QString &net);
-    QVariant nodeListCommand(const QString &net);
-    QVariant stakeLockHold(const QVariant &args);
-    QVariant stakeLockTake(const QVariant &args);
     QVariant createVPNOrder(const QVariant &args);
-    QVariant getListChains();
 
 
     QString getError(const QJsonValue &json);

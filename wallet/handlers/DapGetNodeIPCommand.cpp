@@ -1,4 +1,5 @@
 #include "DapGetNodeIPCommand.h"
+#include "handlers/Requests/RequestValidator/DapNodeListRequest.h"
 
 DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -40,10 +41,12 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     QString error;
     if(!nodeArray.isEmpty())
     {
-        auto result = cmdList->nodeListCommand(net).toString();
+        QByteArray resultArray(DapNodeListRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+        QString result(resultArray);
+
         QMap<QString,QString> dumpInfo;
         QRegularExpression regular(
-            R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(.+) )", QRegularExpression::MultilineOption);
+            R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))", QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
         if(matchItr.hasNext())
@@ -51,7 +54,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
             while (matchItr.hasNext())
             {
                 QRegularExpressionMatch match = matchItr.next();
-                dumpInfo.insert(match.captured(1), match.captured(3));
+                dumpInfo.insert(match.captured(1), match.captured(4));
             }
         }
 

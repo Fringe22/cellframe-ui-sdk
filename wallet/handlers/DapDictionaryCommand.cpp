@@ -1,8 +1,10 @@
 #include "DapDictionaryCommand.h"
+#include "handlers/Requests/RequestValidator/DapNetListChainsRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapListTokensResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 #include "handlers/Requests/Response/DapWalletInfoResponse.h"
+#include "handlers/Requests/Response/DapVersionResponse.h"
 #include <QDataStream>
 #include <QByteArray>
 
@@ -15,7 +17,8 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QString version = cmdList->getVersion();
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QString version = DapVersionResponse().getVersion(request);
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);
@@ -266,7 +269,9 @@ void DapDictionaryCommand::updateMempoolTokens()
 void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
-    QString resultRequest = cmdList->getListChains().toString();
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QByteArray resultArray(DapNetListChainsRequest().requestToNode(request).toJsonDocument().toJson());
+    QString resultRequest(resultArray);
 
     resultRequest = resultRequest.remove("Networks:\n\t");
     resultRequest = resultRequest.remove(":");
@@ -290,9 +295,6 @@ void DapDictionaryCommand::updateChains()
         }
     };
 
-    /// TODO: to refactor
-    /// LOCAL - default
-    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
     QStringList netlist = DapListNetworksResponse().getListNetworks(request);
 
     for (int i = 0; i < list.length(); ++i)

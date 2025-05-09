@@ -124,9 +124,7 @@ HEADERS += \
     $$PWD/handlers/DapRemoveWalletCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
-    $$PWD/handlers/DapTokenDeclCommand.h \
     $$PWD/handlers/DapTXCondCreateCommand.h \
-    $$PWD/handlers/DapTokenEmissionCommand.h \
     $$PWD/handlers/DapTransactionListCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
@@ -267,9 +265,7 @@ SOURCES += \
     $$PWD/handlers/DapRemoveWalletCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
-    $$PWD/handlers/DapTokenDeclCommand.cpp \
     $$PWD/handlers/DapTXCondCreateCommand.cpp \
-    $$PWD/handlers/DapTokenEmissionCommand.cpp \
     $$PWD/handlers/DapTransactionListCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \

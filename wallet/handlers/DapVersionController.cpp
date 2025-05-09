@@ -1,6 +1,7 @@
 #include "DapVersionController.h"
 #include "DapPathDefines.h"
 
+#include "handlers/Requests/Response/DapVersionResponse.h"
 #include "httplib.h"
 using namespace httplib;
 
@@ -52,7 +53,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 
     if(isWeb3)
     {
-        QString nodeVersion = cmdList->getVersion(nodeMode);
+        QString nodeVersion = DapVersionResponse().getVersion(paramsMap);
         if(nodeVersion.isEmpty())
             resultObj.insert(ERROR_KEY, "Error. Can't get version of node");
 
@@ -96,7 +97,7 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
         }
         else if(typVersion == Dap::TypeVersionKeys::NODE_VERSION)
         {
-            QString nodeVersion = cmdList->getVersion(nodeMode);
+            QString nodeVersion = DapVersionResponse().getVersion(paramsMap);
 
             if(nodeVersion.isEmpty())
                 errorMsg = "Error. Can't get version of node";

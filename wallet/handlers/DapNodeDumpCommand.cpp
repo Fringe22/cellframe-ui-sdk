@@ -1,4 +1,5 @@
 #include "DapNodeDumpCommand.h"
+#include "handlers/Requests/RequestValidator/DapNodeDumpRequest.h"
 
 DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -19,7 +20,8 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString nodeMode = DapCommandList::getNodeMode(args);
 
-    auto result = cmdList->nodeDumpCommand(net).toString();
+    QByteArray resultArray(DapNodeDumpRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QString result(resultArray);
 
     QJsonObject resultObj;
     if(result.contains("Node addr"))
