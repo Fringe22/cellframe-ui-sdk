@@ -1,5 +1,5 @@
 #include "DapVoitingVoteCommand.h"
-#include "handlers/Requests/RequestValidator/DapPollVoteRequest.h"
+#include "handlers/Requests/RequestValidator/Poll/DapPollVoteRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 

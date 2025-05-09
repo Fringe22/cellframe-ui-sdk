@@ -1,5 +1,5 @@
 #include "DapGetListOrdersCommand.h"
-#include "handlers/Requests/RequestValidator/DapNetSrvFindOrderRequest.h"
+#include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
 
 DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -12,7 +12,6 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     QVariantMap paramsMap = args.toMap();
     bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
     QJsonObject objOrders;
     QString errMsg;
@@ -47,8 +46,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
             resultJson = DapNetSrvFindOrderRequest().requestToNode(request);
         }
 
-        // auto resultJson = cmdList->getXchangeTokenPairsList(net);
-        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetListOrdersCommand");
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetListOrdersCommand");
 
         auto result = resultStruct.result;
         if(result.isNull())

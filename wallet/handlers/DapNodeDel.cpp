@@ -1,5 +1,5 @@
 #include "DapNodeDel.h"
-#include "handlers/Requests/RequestValidator/DapNodeDelRequest.h"
+#include "handlers/Requests/RequestValidator/Node/DapNodeDelRequest.h"
 
 DapNodeDel::DapNodeDel(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)

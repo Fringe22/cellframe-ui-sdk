@@ -421,7 +421,7 @@ std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(const QVariantMap& cmd_map
 std::string CellframeNodeFsBasedImpl::toolCommand(const std::string &cmd) {
     if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
-    std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
+    // std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_tool_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 
@@ -432,7 +432,7 @@ std::string CellframeNodeFsBasedImpl::toolCommand(const std::string &cmd) {
 std::string CellframeNodeFsBasedImpl::configCommand(const std::string &cmd) {
     if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
-    std::cout << "===== configCommand. CMD: " << cmd << std::endl;
+    // std::cout << "===== configCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_config_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 

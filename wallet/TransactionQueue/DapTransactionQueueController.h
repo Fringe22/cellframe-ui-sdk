@@ -11,7 +11,7 @@
 #include <QDataStream>
 #include <QJsonDocument>
 #include "../handlers/CommandType.h"
-#include "../handlers/DapCommandList.h"
+
 
 class DapTransactionQueueController: public QObject
 {

@@ -1,10 +1,5 @@
 #include "DapGetHistoryExecutedCmdCommand.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
@@ -12,10 +7,6 @@ DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &
     m_File = new QFile(cmdHistory, this);
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);

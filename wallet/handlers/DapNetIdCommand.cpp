@@ -1,5 +1,5 @@
 #include "DapNetIdCommand.h"
-#include "handlers/Requests/RequestValidator/DapNetworkIdRequest.h"
+#include "handlers/Requests/RequestValidator/Net/DapNetworkIdRequest.h"
 
 
 DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -14,7 +14,7 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
 
     auto respond = DapNetworkIdRequest().requestToNode(params);
 
-    auto respondStruct = cmdList->getJsonResult(respond, "ledger info");
+    auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
 
     QJsonObject result;
 

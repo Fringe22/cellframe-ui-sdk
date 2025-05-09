@@ -2,7 +2,7 @@
 
 #include <QString>
 
-#include "handlers/Requests/RequestValidator/DapListNetworksRequest.h"
+#include "handlers/Requests/RequestValidator/Net/DapListNetworksRequest.h"
 
 class DapListNetworksResponse:public DapListNetworksRequest
 {

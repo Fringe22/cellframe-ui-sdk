@@ -1,7 +1,7 @@
 #include "DapGetXchangeTokenPriceHistory.h"
 #include <QRandomGenerator>
 #include "../DapTypes/DapCoin.h"
-#include "handlers/Requests/RequestValidator/DapXchangeTokenPairHistoryRequest.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
 
 DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -9,10 +9,6 @@ DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &as
 
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -30,7 +26,7 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::TOKEN_1, token1}
                                 ,{Dap::KeysParam::TOKEN_2, token2}};                                                        ///   network    token1    token2     nodeMode
         auto resultJson = DapXchangeTokenPairHistoryRequest().requestToNode(request);
-        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;
         if(result.isNull())

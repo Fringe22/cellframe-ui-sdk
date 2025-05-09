@@ -6,7 +6,6 @@
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath, const QString &asToolPath)
     : QObject()
     , m_parent(parent)
-    , cmdList(new DapCommandList(this))
     , m_sName(asServiceName)
 {
     connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);

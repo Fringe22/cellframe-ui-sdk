@@ -1,5 +1,5 @@
 #include "DapStakeLockTakeCommand.h"
-#include "handlers/Requests/RequestValidator/DapStakeLockTakeRequest.h"
+#include "handlers/Requests/RequestValidator/StakeLock/DapStakeLockTakeRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapStakeLockTakeCommand::DapStakeLockTakeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)

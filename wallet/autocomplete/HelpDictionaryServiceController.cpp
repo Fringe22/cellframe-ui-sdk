@@ -4,7 +4,6 @@
 #include <QStack>
 #include <QHash>
 #include <QJsonArray>
-#include "../handlers/DapCommandList.h"
 #include "CellframeNode.h"
 #include "DapPathDefines.h"
 

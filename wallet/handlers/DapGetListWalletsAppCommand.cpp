@@ -13,7 +13,6 @@ QVariant DapGetListWalletsAppCommand::respondToClient(const QVariant &args)
     QJsonArray walletsArray;
     QVariantMap paramsMap = args.toMap();
     QJsonObject resultObject;
-    QString nodeMode = DapCommandList::getNodeMode(args);
     QStringList pathList;
     if(paramsMap.contains(Dap::KeysParam::PATH_LIST))
     {

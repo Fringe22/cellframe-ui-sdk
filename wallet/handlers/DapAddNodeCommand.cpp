@@ -1,5 +1,5 @@
 #include "DapAddNodeCommand.h"
-#include "handlers/Requests/RequestValidator/DapNodeAddRequest.h"
+#include "handlers/Requests/RequestValidator/Node/DapNodeAddRequest.h"
 
 DapAddNodeCommand::DapAddNodeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -14,7 +14,6 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
     QByteArray resultArray( DapNodeAddRequest().requestToNode(paramsMap).toJsonDocument().toJson());
     QString result(resultArray);

@@ -1,5 +1,5 @@
 #include "DapNodeListCommand.h"
-#include "handlers/Requests/RequestValidator/DapNodeListRequest.h"
+#include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
 DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -18,7 +18,6 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
     QByteArray resultArray(DapNodeListRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
     QString result(resultArray);

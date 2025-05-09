@@ -1,5 +1,5 @@
 #include "DapCreateOrderValidatorCommand.h"
-#include "handlers/Requests/RequestValidator/DapSrvStakeOrderCreateValidatorRequest.h"
+#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateValidatorRequest.h"
 
 DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)

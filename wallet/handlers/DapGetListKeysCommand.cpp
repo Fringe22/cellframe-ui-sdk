@@ -1,5 +1,5 @@
 #include "DapGetListKeysCommand.h"
-#include "handlers/Requests/RequestValidator/DapSrvStakeListKeysRequest.h"
+#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeListKeysRequest.h"
 
 DapGetListKeysCommand::DapGetListKeysCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -13,7 +13,6 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
     QString errorMsg;
     QJsonObject resultObject;

@@ -128,8 +128,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 {
     QVariantMap paramsMap = data.toMap();
     QString dataPath = paramsMap.value(Dap::KeysParam::DATA_PATH).toString();
-    QString nodeMode = DapCommandList::getNodeMode(data);
-
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();;
 
     QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();

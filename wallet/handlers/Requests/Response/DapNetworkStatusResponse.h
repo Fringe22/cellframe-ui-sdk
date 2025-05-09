@@ -2,7 +2,7 @@
 
 #include <QString>
 
-#include "handlers/Requests/RequestValidator/DapNetworkStatusRequest.h"
+#include "handlers/Requests/RequestValidator/Net/DapNetworkStatusRequest.h"
 
 class DapNetworkStatusResponse:public DapNetworkStatusRequest
 {
