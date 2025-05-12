@@ -88,7 +88,7 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& error
     l_wallet_path = walletPathStd.c_str();
 
 
-    json_object* l_json_obj = dap_cli_hold_compose(l_net_name, l_chain_id_str, l_ticker_str, l_wallet_str, l_wallet_path, l_coins_str, l_time_staking_str, l_cert_str, l_value_fee_str, l_reinvest_percent_str, l_url_str, l_port);
+    json_object* l_json_obj = dap_cli_hold_compose(l_net_name, l_chain_id_str, l_ticker_str, l_wallet_str, l_wallet_path, NULL, l_coins_str, l_time_staking_str, l_cert_str, l_value_fee_str, l_reinvest_percent_str, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {
