@@ -1,4 +1,5 @@
 #include "DapXchangeOrderRemove.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
 
 const QString DapXchangeOrderRemove::SUCCESS = "success";
@@ -67,3 +68,4 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapXchangeOrderRemove> reg("DapXchangeOrderRemove");

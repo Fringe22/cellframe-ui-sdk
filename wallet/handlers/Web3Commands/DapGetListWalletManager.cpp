@@ -1,5 +1,6 @@
 #include "DapGetListWalletManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 DapGetListWalletManager::DapGetListWalletManager(const QString &asServicename, QObject *parent, DataManagerCallback handler)
     : DapBaseManagerCommand(asServicename, parent, handler)
 {
@@ -32,3 +33,4 @@ QVariant DapGetListWalletManager::respondToClient(const QVariant &args)
     return walletsDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapGetListWalletManager> reg("DapGetListWalletManager");

@@ -1,4 +1,5 @@
 #include "DapStakeLockTakeCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/StakeLock/DapStakeLockTakeRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
@@ -59,3 +60,4 @@ QVariant DapStakeLockTakeCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapStakeLockTakeCommand> reg("DapStakeLockTakeCommand");

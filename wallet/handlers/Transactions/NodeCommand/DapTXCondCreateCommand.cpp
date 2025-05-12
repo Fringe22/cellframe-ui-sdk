@@ -1,4 +1,5 @@
 #include "DapTXCondCreateCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapTxCondCreateRequest.h"
 
 DapTXCondCreateCommand::DapTXCondCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -77,3 +78,4 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
     return getErrorResult(QJsonObject({{"message", "The node output has been changed."}}));
 }
 
+static DapWorkerAutoRegistrar<DapTXCondCreateCommand> reg("DapTXCondCreateCommand");

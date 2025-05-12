@@ -1,4 +1,5 @@
 #include "DapGetXchangeTxList.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeTxListRequest.h"
 
 DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -76,3 +77,4 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapGetXchangeTxList> reg("DapGetXchangeTxList");

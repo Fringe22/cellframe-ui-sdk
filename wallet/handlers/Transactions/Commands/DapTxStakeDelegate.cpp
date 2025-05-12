@@ -1,5 +1,6 @@
 #include "DapTxStakeDelegate.h"
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxStakeDelegate] "
 #define WARNING qWarning() << "[DapTxStakeDelegate] "
@@ -89,3 +90,5 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxStakeDelegate> reg("DapTxStakeDelegate");

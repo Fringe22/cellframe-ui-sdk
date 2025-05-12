@@ -1,5 +1,6 @@
 #include "DapTransactionsInfoQueueCommand.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 DapTransactionsInfoQueueCommand::DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -72,3 +73,4 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapTransactionsInfoQueueCommand> reg("DapTransactionsInfoQueueCommand");

@@ -1,5 +1,6 @@
 #include "DapTxDexOrderCreate.h"
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxDexOrderCreate] "
 #define WARNING qWarning() << "[DapTxDexOrderCreate] "
@@ -88,3 +89,5 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxDexOrderCreate> reg("DapTxDexOrderCreate");

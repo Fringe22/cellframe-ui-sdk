@@ -1,4 +1,5 @@
 #include "DapOrderCreateStakerCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateStakerRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
@@ -129,3 +130,5 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapOrderCreateStakerCommand> reg("DapOrderCreateStakerCommand");

@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QRegularExpression>
 #include "DapPathDefines.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 
 #if defined (Q_OS_MACOS)
@@ -101,4 +102,4 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-
+static DapWorkerAutoRegistrar<DapRemoveWalletCommand> reg("DapRemoveWalletCommand");

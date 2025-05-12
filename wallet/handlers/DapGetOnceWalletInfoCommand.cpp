@@ -1,4 +1,5 @@
 #include "DapGetOnceWalletInfoCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapWalletInfoResponse.h"
 #include "node_globals/NodeGlobals.h"
 
@@ -49,3 +50,5 @@ QVariant DapGetOnceWalletInfoCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapGetOnceWalletInfoCommand> reg("DapGetOnceWalletInfoCommand");

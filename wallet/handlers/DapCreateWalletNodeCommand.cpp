@@ -1,4 +1,5 @@
 #include "DapCreateWalletNodeCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Wallet/DapAddWalletRequest.h"
 
 const QString DapCreateWalletNodeCommand::SUCCESS = "success";
@@ -83,3 +84,5 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapCreateWalletNodeCommand> reg("DapCreateWalletNodeCommand");

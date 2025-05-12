@@ -1,4 +1,5 @@
 #include "DapSrvStakeInvalidate.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeInvalidateRequest.h"
 
 DapSrvStakeInvalidate::DapSrvStakeInvalidate(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -100,3 +101,5 @@ QVariant DapSrvStakeInvalidate::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapSrvStakeInvalidate> reg("DapSrvStakeInvalidate");

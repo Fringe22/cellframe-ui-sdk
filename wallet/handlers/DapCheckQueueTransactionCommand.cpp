@@ -1,5 +1,6 @@
 #include "DapCheckQueueTransactionCommand.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include <QString>
 
 DapCheckQueueTransactionCommand::DapCheckQueueTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -61,3 +62,5 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapCheckQueueTransactionCommand> reg("DapCheckQueueTransactionCommand");

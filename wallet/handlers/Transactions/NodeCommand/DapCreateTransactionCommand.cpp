@@ -1,4 +1,5 @@
 #include "DapCreateTransactionCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapTxCreateRequest.h"
 
 const QString DapCreateTransactionCommand::SUCCESS = "success";
@@ -125,3 +126,5 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapCreateTransactionCommand> reg("DapCreateTransactionCommand");

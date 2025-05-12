@@ -1,4 +1,5 @@
 #include "DapXchangeOrderPurchase.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangePurchaseRequest.h"
 
 const QString DapXchangeOrderPurchase::SUCCESS = "success";
@@ -76,3 +77,4 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapXchangeOrderPurchase> reg("DapXchangeOrderPurchase");

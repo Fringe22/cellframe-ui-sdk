@@ -1,5 +1,6 @@
 #include "DapTxDexPurchase.h"
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxDexPurchase] "
 #define WARNING qWarning() << "[DapTxDexPurchase] "
@@ -77,3 +78,5 @@ QByteArray DapTxDexPurchase::preparationJson(const QVariant& data,  QString& err
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxDexPurchase> reg("DapTxDexPurchase");

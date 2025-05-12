@@ -1,6 +1,7 @@
 #include "DapTxVoting.h"
 #include "dap_chain_net_srv_voting.h"
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxVoting] "
 #define WARNING qWarning() << "[DapTxVoting] "
@@ -95,3 +96,5 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxVoting> reg("DapTxVoting");

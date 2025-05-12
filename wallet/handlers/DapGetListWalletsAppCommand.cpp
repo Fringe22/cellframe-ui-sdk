@@ -1,5 +1,6 @@
 #include "DapGetListWalletsAppCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 DapGetListWalletsAppCommand::DapGetListWalletsAppCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -37,3 +38,5 @@ QVariant DapGetListWalletsAppCommand::respondToClient(const QVariant &args)
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapGetListWalletsAppCommand> reg("DapGetListWalletsAppCommand");

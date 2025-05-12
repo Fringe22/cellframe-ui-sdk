@@ -18,6 +18,7 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 
+
 class DapAbstractCommand : public QObject
 {
     Q_OBJECT
@@ -31,13 +32,12 @@ signals:
     void dataGetedSignal(const QVariant& reply);
 
 public slots:
-    /// The slot is needed for multithreading so that all 
-    /// processing takes place in the service stream. 
+    /// The slot is needed for multithreading so that all
+    /// processing takes place in the service stream.
     void replyToClient(const QVariant &args);
 
     virtual QVariant respondToClient(const QVariant &args = QVariant());
 
-    QString requestToNode(QString cmd);
 protected:
     explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
 

@@ -1,4 +1,5 @@
 #include "DapGetListTokensCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapListTokensResponse.h"
 
@@ -120,3 +121,5 @@ QString DapGetListTokensCommand::deleteZeros(QString balance)
 
     return balance;
 }
+
+static DapWorkerAutoRegistrar<DapGetListTokensCommand> reg("DapGetListTokensCommand");

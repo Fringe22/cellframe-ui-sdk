@@ -1,4 +1,5 @@
 #include "DapXchangeOrderCreate.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrderCreateRequest.h"
 
 DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -64,3 +65,4 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapXchangeOrderCreate> reg("DapXchangeOrderCreate");

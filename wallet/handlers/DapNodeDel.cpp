@@ -1,4 +1,5 @@
 #include "DapNodeDel.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeDelRequest.h"
 
 DapNodeDel::DapNodeDel(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -35,3 +36,5 @@ QVariant DapNodeDel::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapNodeDel> reg("DapNodeDel");

@@ -8,6 +8,7 @@
 
 class DapGetListNetworksCommand : public DapAbstractCommand
 {
+
 public:
     DapGetListNetworksCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 

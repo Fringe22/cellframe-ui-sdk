@@ -1,4 +1,5 @@
 #include "DapExportLogCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -27,3 +28,4 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 //    return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapExportLogCommand> reg("DapExportLogCommand");

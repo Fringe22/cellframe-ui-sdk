@@ -1,4 +1,5 @@
 #include "DapVoitingVoteCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Poll/DapPollVoteRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
@@ -94,3 +95,5 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapVoitingVoteCommand> reg("DapVoitingVoteCommand");
