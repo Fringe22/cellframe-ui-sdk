@@ -1,4 +1,5 @@
 #include "DapTxJson.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxJson] "
 #define WARNING qWarning() << "[DapTxJson] "
@@ -25,3 +26,5 @@ QByteArray DapTxJson::preparationJson(const QVariant& data,  QString& errorMessa
 
     return std::move(result);
 }
+
+static DapWorkerAutoRegistrar<DapTxJson> reg("DapTxJson");

@@ -1,4 +1,5 @@
 #include "DapMempoolListCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapMempoolListCommand::DapMempoolListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -37,3 +38,5 @@ QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapMempoolListCommand> reg("DapMempoolListCommand");

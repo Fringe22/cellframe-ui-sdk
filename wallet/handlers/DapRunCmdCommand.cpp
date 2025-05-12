@@ -1,4 +1,5 @@
 #include "DapRunCmdCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapRunNodeCmdRequest.h"
 #include "handlers/Requests/RequestValidator/DapRunToolCmdRequest.h"
 
@@ -75,3 +76,5 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 
     return response;
 }
+
+static DapWorkerAutoRegistrar<DapRunCmdCommand> reg("DapRunCmdCommand");

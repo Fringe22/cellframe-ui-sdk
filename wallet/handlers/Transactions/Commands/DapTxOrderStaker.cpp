@@ -1,5 +1,6 @@
 #include "DapTxOrderStaker.h"
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxOrderStaker] "
 #define WARNING qWarning() << "[DapTxOrderStaker] "
@@ -82,3 +83,5 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant& data,  QString& err
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxOrderStaker> reg("DapTxOrderStaker");

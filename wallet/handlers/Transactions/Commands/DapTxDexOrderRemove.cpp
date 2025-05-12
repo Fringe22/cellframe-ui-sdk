@@ -1,5 +1,6 @@
 #include "DapTxDexOrderRemove.h"
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxDexOrderRemove] "
 #define WARNING qWarning() << "[DapTxDexOrderRemove] "
@@ -78,3 +79,5 @@ QByteArray DapTxDexOrderRemove::preparationJson(const QVariant& data,  QString& 
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxDexOrderRemove> reg("DapTxDexOrderRemove");

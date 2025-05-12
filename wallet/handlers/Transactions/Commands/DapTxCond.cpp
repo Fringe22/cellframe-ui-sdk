@@ -1,6 +1,7 @@
 #include "DapTxCond.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxCond] "
 #define WARNING qWarning() << "[DapTxCond] "
@@ -97,3 +98,5 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxCond> reg("DapTxCond");

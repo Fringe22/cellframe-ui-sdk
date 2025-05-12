@@ -19,19 +19,6 @@ QVariant DapAbstractCommand::respondToClient(const QVariant &args)
     return QVariant();
 }
 
-QString DapAbstractCommand::requestToNode(QString cmd){
-
-    QProcess process;
-    process.start(cmd);
-
-    if(process.waitForFinished(10000))
-        return QString::fromLatin1(process.readAll());
-    else{
-        qWarning()<<QString("Timeout request: %1").arg(cmd);
-        return QString();
-    }
-}
-
 void DapAbstractCommand::replyToClient(const QVariant &args)
 {
     QVariant result = respondToClient(args);

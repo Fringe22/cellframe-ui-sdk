@@ -1,4 +1,5 @@
 #include "DapSrvStakeDelegateCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeDelegateRequest.h"
 
 DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -101,3 +102,5 @@ QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapSrvStakeDelegateCommand> reg("DapSrvStakeDelegateCommand");

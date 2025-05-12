@@ -1,4 +1,5 @@
 #include "DapGetServiceLimitsCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvGetLimitsRequest.h"
 
 DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -56,3 +57,5 @@ QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapGetServiceLimitsCommand> reg("DapGetServiceLimitsCommand");

@@ -2,6 +2,7 @@
 #include "dap_common.h"
 #include <string>
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxCreate] "
 #define WARNING qWarning() << "[DapTxCreate] "
@@ -115,3 +116,5 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxCreate> reg("DapTxCreate");

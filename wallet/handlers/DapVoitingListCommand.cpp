@@ -1,4 +1,5 @@
 #include "DapVoitingListCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Poll/DapPollListRequest.h"
 
 DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -81,3 +82,5 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapVoitingListCommand> reg("DapVoitingListCommand");

@@ -1,5 +1,6 @@
 #include "DapTxStakeInvalidate.h"
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxStakeInvalidate] "
 #define WARNING qWarning() << "[DapTxStakeInvalidate] "
@@ -80,3 +81,5 @@ QByteArray DapTxStakeInvalidate::preparationJson(const QVariant& data,  QString&
 
     return result;
 }
+
+static DapWorkerAutoRegistrar<DapTxStakeInvalidate> reg("DapTxStakeInvalidate");

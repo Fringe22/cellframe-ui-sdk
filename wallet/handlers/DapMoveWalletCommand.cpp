@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include "DapPathDefines.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
@@ -94,3 +95,5 @@ QString DapMoveWalletCommand::getWalletsDir()
 {
     return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
 }
+
+static DapWorkerAutoRegistrar<DapMoveWalletCommand> reg("DapMoveWalletCommand");

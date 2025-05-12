@@ -1,6 +1,7 @@
 #include "DapCreateJsonTransactionCommand.h"
 #include <QFile>
 #include "DapPathDefines.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapTxCreateJsonRequest.h"
 
 #ifdef Q_OS_WIN
@@ -120,3 +121,5 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapCreateJsonTransactionCommand> reg("DapCreateJsonTransactionCommand");

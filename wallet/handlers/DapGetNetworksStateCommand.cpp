@@ -1,4 +1,5 @@
 #include "DapGetNetworksStateCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
@@ -123,3 +124,4 @@ QString DapGetNetworksStateCommand::convertState(const QString &state)
     return state;
 }
 
+static DapWorkerAutoRegistrar<DapGetNetworksStateCommand> reg("DapGetNetworksStateCommand");

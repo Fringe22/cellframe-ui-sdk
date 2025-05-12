@@ -1,6 +1,7 @@
 #include "DapVersionController.h"
 #include "DapPathDefines.h"
 
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapVersionResponse.h"
 #include "httplib.h"
 using namespace httplib;
@@ -308,3 +309,4 @@ void DapVersionController::createInstallScript()
     delete installScript;
 }
 
+static DapWorkerAutoRegistrar<DapVersionController> reg("DapVersionController");

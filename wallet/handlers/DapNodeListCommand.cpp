@@ -1,4 +1,5 @@
 #include "DapNodeListCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
 DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -6,11 +7,6 @@ DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *pa
 {
 }
 
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapNodeListCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -57,3 +53,5 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapNodeListCommand> reg("DapNodeListCommand");

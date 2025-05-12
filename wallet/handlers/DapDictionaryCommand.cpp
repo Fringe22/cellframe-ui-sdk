@@ -1,4 +1,5 @@
 #include "DapDictionaryCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Net/DapNetListChainsRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapListTokensResponse.h"
@@ -317,3 +318,4 @@ void DapDictionaryCommand::updateChains()
     }
 }
 
+static DapWorkerAutoRegistrar<DapDictionaryCommand> reg("DapDictionaryCommand");

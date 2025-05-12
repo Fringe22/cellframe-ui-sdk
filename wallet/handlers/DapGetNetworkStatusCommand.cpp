@@ -1,4 +1,5 @@
 #include "DapGetNetworkStatusCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
 #include <QRegularExpression>
@@ -10,21 +11,12 @@ const QString DapGetNetworkStatusCommand::ACTIVE_LINKS_COUNT = "activeLinksCount
 const QString DapGetNetworkStatusCommand::LINKS_COUNT = "linksCount";
 const QString DapGetNetworkStatusCommand::NODE_ADDRESS = "nodeAddress";
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -49,3 +41,4 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapGetNetworkStatusCommand> reg("DapGetNetworkStatusCommand");

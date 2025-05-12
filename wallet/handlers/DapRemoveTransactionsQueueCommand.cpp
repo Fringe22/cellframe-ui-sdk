@@ -1,5 +1,6 @@
 #include "DapRemoveTransactionsQueueCommand.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -20,3 +21,4 @@ QVariant DapRemoveTransactionsQueueCommand::respondToClient(const QVariant &args
 
 }
 
+static DapWorkerAutoRegistrar<DapRemoveTransactionsQueueCommand> reg("DapRemoveTransactionsQueueCommand");

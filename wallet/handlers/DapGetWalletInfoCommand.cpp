@@ -1,6 +1,7 @@
 #include "DapGetWalletInfoCommand.h"
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapWalletInfoResponse.h"
@@ -164,3 +165,5 @@ bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletName, con
     availableCoins = res.toCoinsString();
     return true;
 }
+
+static DapWorkerAutoRegistrar<DapGetWalletInfoCommand> reg("DapGetWalletInfoCommand");

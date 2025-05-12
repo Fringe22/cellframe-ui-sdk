@@ -1,4 +1,5 @@
 #include "DapNodeRestart.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapExitRequest.h"
 #include <dapconfigreader.h>
 #include <QFile>
@@ -19,3 +20,4 @@ QVariant DapNodeRestart::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+static DapWorkerAutoRegistrar<DapNodeRestart> reg("DapNodeRestart");

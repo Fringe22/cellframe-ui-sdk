@@ -1,4 +1,5 @@
 #include "DapNetIdCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/RequestValidator/Net/DapNetworkIdRequest.h"
 
 
@@ -63,3 +64,5 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 }
+
+static DapWorkerAutoRegistrar<DapNetIdCommand> reg("DapNetIdCommand");

@@ -1,4 +1,5 @@
 #include "DapUpdateLogsCommand.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -55,3 +56,5 @@ void DapUpdateLogsCommand::readLogFile()
     }
     dapLogFile.close();
 }
+
+static DapWorkerAutoRegistrar<DapUpdateLogsCommand> reg("DapUpdateLogsCommand");
