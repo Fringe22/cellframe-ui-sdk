@@ -18,9 +18,17 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {
-        QJsonArray errArr = request["errors"].toArray();
-        QJsonObject errObj = errArr[0].toObject()["error"].toObject();
-        errorMsg = errObj["message"].toString();
+        auto errorValue = request.value("errors");
+        if(errorValue.isString())
+        {
+            errorMsg = errorValue.toString();
+        }
+        else
+        {
+            QJsonArray errArr = errorValue.toArray();
+            QJsonObject errObj = errArr.first().toObject().value("error").toObject();
+            errorMsg = errObj.value("message").toString();
+        }
     }
     else
     {

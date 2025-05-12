@@ -63,7 +63,9 @@ public:
         GetDexPairRate,
         CreateOrderStaker,
         CreateOrderValidator,
-        GetWalletOutputs
+        GetWalletOutputs,
+        SrvStakeDelegate,
+        SrvStakeInvalidate
     };
 
 public slots:
