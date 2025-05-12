@@ -44,8 +44,6 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
 
-    QString nodeMode = DapCommandList::getNodeMode(args);
-
     bool isWeb3 = paramsMap.contains(WEB3_KEY);
     QJsonObject data;
     QJsonObject resultObj;

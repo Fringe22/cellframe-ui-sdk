@@ -6,6 +6,7 @@
 #include <QDir>
 #include "../DapTypes/DapCoin.h"
 #include "../DapTypes/DapExpConvert.h"
+#include "CommandKeys.h"
 #include "DapPathDefines.h"
 
 #define INFO qInfo() << "[Queue] "

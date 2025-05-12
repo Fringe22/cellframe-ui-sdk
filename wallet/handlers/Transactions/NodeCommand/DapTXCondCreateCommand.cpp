@@ -12,7 +12,7 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    auto request = cmdList->getJsonResult(DapTxCondCreateRequest().requestToNode(args.toMap()), "condTransaction");
+    auto request = DapRequestBase::getJsonResult(DapTxCondCreateRequest().requestToNode(args.toMap()), "condTransaction");
 
     auto getErrorResult = [this](const QJsonObject& errorObject) -> QVariant
     {

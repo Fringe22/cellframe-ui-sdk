@@ -45,7 +45,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject, infoObject;
 
-    auto request = cmdList->getJsonResult(DapTxCreateRequest().requestToNode(paramsMap), "createTransaction");
+    auto request = DapRequestBase::getJsonResult(DapTxCreateRequest().requestToNode(paramsMap), "createTransaction");
     QString error = request.error.toString();
 
     if(!error.isEmpty())
@@ -54,10 +54,10 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
     }
     QString hash, transfer;
 
-    if(cmdList->testJsonBlock(request.result.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
+    if(DapRequestBase::testJsonBlock(request.result.isNull(), "the result block was not found", "DapCreateTransactionCommand"))
     {
         auto tmpArray = request.result.toArray();
-        if(!cmdList->testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapCreateTransactionCommand"))
+        if(!DapRequestBase::testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapCreateTransactionCommand"))
         {
             error = "result is not an array";
         }
@@ -76,7 +76,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
             }
             else
             {
-                if(!cmdList->testJsonBlock(!tmpFObject.contains("hash"), "the error hash block is missing", "DapCreateTransactionCommand"))
+                if(!DapRequestBase::testJsonBlock(!tmpFObject.contains("hash"), "the error hash block is missing", "DapCreateTransactionCommand"))
                 {
                     error = "The output of the node has changed.";
                 }
@@ -84,7 +84,7 @@ QVariant DapCreateTransactionCommand::respondToClient(const QVariant &args)
                 {
                     hash = tmpFObject["hash"].toString();
                 }
-                if(!cmdList->testJsonBlock(!tmpFObject.contains("transfer"), "the error transfer block is missing", "DapCreateTransactionCommand"))
+                if(!DapRequestBase::testJsonBlock(!tmpFObject.contains("transfer"), "the error transfer block is missing", "DapCreateTransactionCommand"))
                 {
                     error = "The output of the node has changed.";
                 }

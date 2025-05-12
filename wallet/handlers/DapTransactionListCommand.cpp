@@ -19,7 +19,6 @@ QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
 {
     QVariantMap params = args.toMap();
 
-    QString nodeMode = DapCommandList::getNodeMode(args);
     qInfo() << "Get transaction list" << params;
 
     QJsonDocument resultDoc;

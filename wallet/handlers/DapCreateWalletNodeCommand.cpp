@@ -1,5 +1,5 @@
 #include "DapCreateWalletNodeCommand.h"
-#include "handlers/Requests/RequestValidator/DapAddWalletRequest.h"
+#include "handlers/Requests/RequestValidator/Wallet/DapAddWalletRequest.h"
 
 const QString DapCreateWalletNodeCommand::SUCCESS = "success";
 const QString DapCreateWalletNodeCommand::MESSAGE = "message";

@@ -1,5 +1,5 @@
 #include "DapGetServiceLimitsCommand.h"
-#include "handlers/Requests/RequestValidator/DapNetSrvGetLimitsRequest.h"
+#include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvGetLimitsRequest.h"
 
 DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)

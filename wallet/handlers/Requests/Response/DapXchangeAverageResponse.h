@@ -2,7 +2,7 @@
 
 #include <QString>
 
-#include "handlers/Requests/RequestValidator/DapXchangeAverageRequest.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeAverageRequest.h"
 
 class DapXchangeAverageResponse:public DapXchangeAverageRequest
 {

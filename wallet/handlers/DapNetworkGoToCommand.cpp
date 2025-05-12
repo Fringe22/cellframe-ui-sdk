@@ -1,5 +1,5 @@
 #include "DapNetworkGoToCommand.h"
-#include "handlers/Requests/RequestValidator/DapNetGoRequest.h"
+#include "handlers/Requests/RequestValidator/Net/DapNetGoRequest.h"
 
 #include <QRegularExpression>
 
@@ -19,7 +19,7 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     auto resultJson = DapNetGoRequest().requestToNode(paramsMap);
-    auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
     QString network, current, start;
     if(!resultStruct.result.isNull() && resultStruct.result.isArray()
         && resultStruct.result.toArray().first().isObject())

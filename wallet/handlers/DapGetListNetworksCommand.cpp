@@ -1,7 +1,7 @@
 #include "DapGetListNetworksCommand.h"
 
 #include "dapconfigreader.h"
-#include "handlers/Requests/RequestValidator/DapListNetworksRequest.h"
+#include "handlers/Requests/RequestValidator/Net/DapListNetworksRequest.h"
 
 DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -17,8 +17,8 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 
     respondVar = DapListNetworksRequest().requestToNode(paramsMap);
 
-    auto respond = cmdList->getJsonResult(respondVar,"net list");
-    QString errorMsg = cmdList->getError(respond.error);
+    auto respond = DapRequestBase::getJsonResult(respondVar,"net list");
+    QString errorMsg = DapRequestBase::getError(respond.error);
     if(!errorMsg.isEmpty())
     {
         qWarning() << "Get net list. Error:" << errorMsg;

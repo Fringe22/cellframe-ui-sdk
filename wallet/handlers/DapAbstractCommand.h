@@ -13,9 +13,10 @@
 #include <QVariant>
 #include <QRegularExpression>
 
-#include "DapCommandList.h"
-
 #include "CommandKeys.h"
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
 
 class DapAbstractCommand : public QObject
 {
@@ -56,9 +57,6 @@ protected:
 
     const QString ERROR_KEY = "error";
     const QString WALLET_NON_ACTIVE_KEY = "non-Active";
-
-    /// Ptr to commandList class
-    DapCommandList* cmdList;
 
     QString m_sName;
 };

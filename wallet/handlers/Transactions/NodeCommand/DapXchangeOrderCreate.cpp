@@ -1,5 +1,5 @@
 #include "DapXchangeOrderCreate.h"
-#include "handlers/Requests/RequestValidator/DapXchangeOrderCreateRequest.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrderCreateRequest.h"
 
 DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -13,7 +13,7 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
     QJsonObject resultObj;
 
     auto resultJson = DapXchangeOrderCreateRequest().requestToNode(args.toMap());
-    auto resultStruct = cmdList->getJsonResult(resultJson, "DapXchangeOrderCreate");
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapXchangeOrderCreate");
 
     auto result = resultStruct.result;
 

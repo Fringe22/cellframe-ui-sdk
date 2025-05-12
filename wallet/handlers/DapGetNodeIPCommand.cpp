@@ -1,5 +1,5 @@
 #include "DapGetNodeIPCommand.h"
-#include "handlers/Requests/RequestValidator/DapNodeListRequest.h"
+#include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
 DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -18,7 +18,6 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
     auto nodeAddr = paramsMap.value(Dap::KeysParam::ADDR).toString();
 

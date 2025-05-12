@@ -1,5 +1,5 @@
 #include "DapVoitingDumpCommand.h"
-#include "handlers/Requests/RequestValidator/DapPollDumpRequest.h"
+#include "handlers/Requests/RequestValidator/Poll/DapPollDumpRequest.h"
 
 DapVoitingDumpCommand::DapVoitingDumpCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)

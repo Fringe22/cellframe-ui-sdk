@@ -1,14 +1,9 @@
 #include "DapGetWalletHistoryCommandBase.h"
 #include "DapCoin.h"
-#include "handlers/Requests/RequestValidator/DapMempoolListRequest.h"
+#include "handlers/Requests/RequestValidator/Mempool/DapMempoolListRequest.h"
 #include "handlers/Requests/RequestValidator/DapTxHistoryRequest.h"
 #include <QElapsedTimer>
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {}
@@ -24,7 +19,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
 
     QVariant resultDoc = DapTxHistoryRequest().requestToNode(params);
 
-    auto historyJson = cmdList->getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
+    auto historyJson = DapRequestBase::getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
 
     if(!historyJson.error.toString().isEmpty())
         return historyJson.error.toString();
@@ -409,12 +404,10 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                                                    QSet<QString> &hashSet,
                                                    QJsonArray &txHistory, const QVariantMap &params)
 {
-    QString nodeMode = DapCommandList::getNodeMode(params);
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
 
     QVariant mempoolVariant = DapMempoolListRequest().requestToNode(params);
 
-    auto mempoolJson = cmdList->getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
+    auto mempoolJson = DapRequestBase::getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
 
     if(!mempoolJson.result.isArray())
     {

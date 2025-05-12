@@ -14,7 +14,6 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     auto paramsMap = args.toMap();
-    QString nodeMode = DapCommandList::getNodeMode(args);
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString token1 = paramsMap.value(Dap::KeysParam::TOKEN_1).toString();
     QString token2 = paramsMap.value(Dap::KeysParam::TOKEN_2).toString();

@@ -5,7 +5,6 @@
 #include <QVariantMap>
 
 
-#include "handlers/DapCommandList.h"
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
 #include "dap_chain_net_tx.h"

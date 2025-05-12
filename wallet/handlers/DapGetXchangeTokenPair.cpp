@@ -1,6 +1,6 @@
 #include "DapGetXchangeTokenPair.h"
 #include "../DapTypes/DapCoin.h"
-#include "handlers/Requests/RequestValidator/DapXchangeTokenPairListRequest.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 
 DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -37,7 +37,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_URL, nodeUrl}};
         auto resultJson = DapXchangeTokenPairListRequest().requestToNode(request);
-        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;
         if(result.isNull())

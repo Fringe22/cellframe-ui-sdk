@@ -2,7 +2,7 @@
 
 #include <QString>
 
-#include "handlers/Requests/RequestValidator/DapListWalletsRequest.h"
+#include "handlers/Requests/RequestValidator/Wallet/DapListWalletsRequest.h"
 
 class DapListWalletsResponse:public DapListWalletsRequest
 {

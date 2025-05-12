@@ -1,5 +1,5 @@
 #include "DapGetXchangeOrdersList.h"
-#include "handlers/Requests/RequestValidator/DapXchangeOrdersRequest.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
 
@@ -14,7 +14,6 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeMode = DapCommandList::getNodeMode(args);
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     QStringList netList;
@@ -40,7 +39,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_URL, nodeUrl}};
         auto resultJson = DapXchangeOrdersRequest().requestToNode(request);
-        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 
         auto result = resultStruct.result;
         if(!result.isArray())

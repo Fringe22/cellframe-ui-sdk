@@ -2,6 +2,7 @@
 
 #include <QJsonDocument>
 #include <QDir>
+#include <QJsonObject>
 #include "CertificateManager/DapCertificateOperation.h"
 
 #include "DapPathDefines.h"
@@ -26,7 +27,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
     bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
-    QString nodeMode = DapCommandList::getNodeMode(args);
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     int command(0);
 
@@ -56,7 +57,7 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
     qDebug() << "respondToClient, " << DapCertificateCommands::instance()->commandToString(
                     DapCertificateCommands::Commands(command));
 
-    if(nodeMode != Dap::NodeMode::LOCAL_MODE)
+    if(nodeUrl != Dap::NodeMode::LOCAL_MODE)
     {
         QJsonObject failObj {
             { "command", DapCertificateCommands::UnknownCommand }

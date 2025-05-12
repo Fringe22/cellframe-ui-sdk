@@ -36,11 +36,11 @@ public:
 
     virtual QVariant requestToNode(const QVariantMap& a_parmas) = 0;
 
-    Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
+    static Dap::JsonCommandsRespond getJsonResult(const QVariant& resultVar, const QString &command);
 
-    QString getError(const QJsonValue &json);
+    static QString getError(const QJsonValue &json);
  
-    bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
+    static bool testJsonBlock(bool expression, const QString& message, const QString& commentForLog);
 
 protected:
     QVariant requestToNodeJSON(QString cmd, const QString &nodeUrl);

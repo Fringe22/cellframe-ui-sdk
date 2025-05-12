@@ -1,5 +1,5 @@
 #include "DapCreatePassForWallet.h"
-#include "handlers/Requests/RequestValidator/DapConvertWalletRequest.h"
+#include "handlers/Requests/RequestValidator/Wallet/DapConvertWalletRequest.h"
 
 DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)

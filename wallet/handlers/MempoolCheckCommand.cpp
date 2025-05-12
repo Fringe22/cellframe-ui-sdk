@@ -1,21 +1,10 @@
 #include "MempoolCheckCommand.h"
-#include "handlers/Requests/RequestValidator/DapMempoolCheckRequest.h"
+#include "handlers/Requests/RequestValidator/Mempool/DapMempoolCheckRequest.h"
 
-
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
-{
+{}
 
-}
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
 {
     QJsonObject resultObj;
@@ -35,7 +24,7 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        auto resultValue = cmdList->getJsonResult(requestDoc, "mempool check").result.toArray();
+        auto resultValue = DapRequestBase::getJsonResult(requestDoc, "mempool check").result.toArray();
         if(resultValue.isEmpty())
         {
             errorMsg = QString("The %1 command's response is empty.").arg("mempool check");
