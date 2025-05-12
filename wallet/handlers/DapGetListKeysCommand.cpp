@@ -1,15 +1,11 @@
 #include "DapGetListKeysCommand.h"
+#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeListKeysRequest.h"
 
 DapGetListKeysCommand::DapGetListKeysCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -17,14 +13,13 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
     QString errorMsg;
     QJsonObject resultObject;
 
     QJsonObject data;
 
-    auto requestDoc = cmdList->getListKeysCommand(net, nodeMode);
+    auto requestDoc = DapSrvStakeListKeysRequest().requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {

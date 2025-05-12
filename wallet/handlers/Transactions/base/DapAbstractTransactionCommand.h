@@ -5,7 +5,6 @@
 #include <QVariantMap>
 
 
-#include "handlers/DapCommandList.h"
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
 #include "dap_chain_net_tx.h"
@@ -24,7 +23,7 @@ public:
     virtual QByteArray preparationJson(const QVariant& data,  QString& errorMessage) = 0;
     virtual QByteArray createTx(const QVariant& data);
 
-    QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath, QString &errorMessage);
+    QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath, const QString &network,  QString &errorMessage);
     QByteArray sendTx(const QByteArray& json, const QString& nodeUrl);
 
 protected:

@@ -1,5 +1,7 @@
 #include "DapOrderCreateStakerCommand.h"
+#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateStakerRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
+#include "handlers/Requests/Response/DapListWalletsResponse.h"
 
 DapOrderCreateStakerCommand::DapOrderCreateStakerCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -11,11 +13,10 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QString errorMsg;
     QVariantMap paramsMap = args.toMap();
-    QString urlNode = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+
     if(!paramsMap.contains(Dap::KeysParam::FEE))
     {
         QString fee = "50000000000000000";
-        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
         auto docFee = DapFeeResponse().getFee(paramsMap);
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
@@ -28,7 +29,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     if(!walletName.isEmpty())
     {
-        auto wallets = cmdList->getListWallets(urlNode);
+        auto wallets = DapListWalletsResponse().getListWallets(paramsMap);
         if(wallets.contains(walletName) && wallets[walletName] == Dap::WalletStatus::NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");
@@ -52,7 +53,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
             resultDoc.setObject(errorObject);
             return resultDoc.toJson();
         };
-        auto requestDoc = cmdList->createOrderStaker(paramsMap);
+        auto requestDoc = DapSrvStakeOrderCreateStakerRequest().requestToNode(paramsMap);
         auto request = requestDoc.toJsonObject();
         if(!request["errors"].isNull())
         {

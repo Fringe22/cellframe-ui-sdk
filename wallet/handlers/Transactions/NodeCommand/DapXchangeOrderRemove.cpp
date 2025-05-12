@@ -1,4 +1,5 @@
 #include "DapXchangeOrderRemove.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
 
 const QString DapXchangeOrderRemove::SUCCESS = "success";
 const QString DapXchangeOrderRemove::MESSAGE = "message";
@@ -15,8 +16,8 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    auto resultJson = cmdList->xchangeOrderRemove(args);
-    auto resultStruct = cmdList->getJsonResult(resultJson, "DapXchangeOrderRemove");
+    auto resultJson = DapXchangeOrederRemoveRequest().requestToNode(args.toMap());
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapXchangeOrderRemove");
 
     auto result = resultStruct.result;
     auto failTransaction = [&result, this]() -> QVariant

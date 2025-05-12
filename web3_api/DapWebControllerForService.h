@@ -44,6 +44,8 @@ GetDexPairRate: (net, tokenFrom, tokenTo)
 CreateOrderValidator: (net, valueMin, valueMax, tax, certName)
 CreateOrderStaker: (net, walletName, value, tax)
 GetWalletOutputs: (net, walletName, value, tokenName)
+SrvStakeDelegate: (net, walletName, certName, value)
+SrvStakeInvalidate: (net, walletName, hashTx)
  */
 
 
@@ -138,6 +140,8 @@ private:
                                                , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand", "DapTxOrderStaker"}}}
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
                                                , {"GetWalletOutputs",   {WALLET_CHECK_KEY,  {"DapGetWalletOutputsCommand"}}}
+                                               , {"SrvStakeDelegate",   {TRANSACTION_KEY,   {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"}}}
+                                               , {"SrvStakeInvalidate", {TRANSACTION_KEY,   {"DapSrvStakeInvalidate", "DapTxStakeInvalidate"}}}
                                                };
 
     QSet<QString> m_listCommand = {"DapGetListNetworkManager"
@@ -187,6 +191,10 @@ private:
                                     , "DapTxVoting"
                                     , "DapGetListWalletManager"
                                     , "DapGetWalletOutputsCommand"
+                                    , "DapSrvStakeDelegateCommand"
+                                    , "DapTxStakeDelegate"
+                                    , "DapSrvStakeInvalidate"
+                                    , "DapTxStakeInvalidate"
                                     };
 
     const QString RESULT_KEY = "result";

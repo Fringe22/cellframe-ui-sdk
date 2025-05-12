@@ -1,4 +1,6 @@
 #include "DapGetXchangeOrdersList.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
+#include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
 
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -12,8 +14,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeMode = DapCommandList::getNodeMode(args);
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     QStringList netList;
     if(!net.isEmpty())
     {
@@ -21,7 +23,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     }
     else if(netList.isEmpty())
     {
-        netList = cmdList->getListNetworks(nodeMode);
+        netList = DapListNetworksResponse().getListNetworks(paramsMap);
     }
     else
     {
@@ -34,8 +36,10 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     {
         QJsonArray arrOrders;
 
-        auto resultJson = cmdList->getXchangeOrdersList(net, nodeMode);
-        auto resultStruct = cmdList->getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
+        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
+                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+        auto resultJson = DapXchangeOrdersRequest().requestToNode(request);
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 
         auto result = resultStruct.result;
         if(!result.isArray())

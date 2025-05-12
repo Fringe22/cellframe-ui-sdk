@@ -29,10 +29,8 @@ std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_addre
     {
         return std::shared_ptr<ICellframeNode> (new CellframeNodeLinuxImpl(node_address));
     }
-    else
-    {
-        return std::shared_ptr<ICellframeNode> (new CellframeNodeLinuxRemoteImpl(node_address));
-    }
+    return std::shared_ptr<ICellframeNode> (new CellframeNodeLinuxRemoteImpl(node_address));
+
 #endif
 
     #if (defined (_WIN32))
@@ -41,10 +39,8 @@ std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_addre
     {
         return std::shared_ptr<ICellframeNode> (new CellframeNodeWindowsImpl(node_address));
     }
-    else
-    {
-        return std::shared_ptr<ICellframeNode> (new CellframeNodeWindowsRemoteImpl(node_address));
-    }
+    return std::shared_ptr<ICellframeNode> (new CellframeNodeWindowsRemoteImpl(node_address));
+
     #endif
 
     #if (defined (Q_OS_MACOS))
@@ -53,10 +49,8 @@ std::shared_ptr<ICellframeNode> getCellframeNodeInterface(std::string node_addre
         {
             return std::shared_ptr<ICellframeNode> (new CellframeNodeMacosImpl(node_address));
         }
-        else
-        {
-            return std::shared_ptr<ICellframeNode> (new CellframeNodeMacosRemoteImpl(node_address));
-        }
+        return std::shared_ptr<ICellframeNode> (new CellframeNodeMacosRemoteImpl(node_address));
+
     #endif
 }
 

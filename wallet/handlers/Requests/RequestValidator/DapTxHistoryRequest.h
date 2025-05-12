@@ -6,6 +6,7 @@
 
 class DapTxHistoryRequest:public DapRequestBase
 {
+    Q_OBJECT
 public:
     DapTxHistoryRequest(QObject *parent=nullptr);
 

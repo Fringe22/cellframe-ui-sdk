@@ -1,4 +1,5 @@
 #include "DapVoitingListCommand.h"
+#include "handlers/Requests/RequestValidator/Poll/DapPollListRequest.h"
 
 DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -9,8 +10,8 @@ DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObje
 QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto resultJson = cmdList->votingList(args);
-    auto resultStruct = cmdList->getJsonResult(resultJson, "DapVoitingListCommand");
+    auto resultJson = DapPollListRequest().requestToNode(args.toMap());
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapVoitingListCommand");
 
     auto result = resultStruct.result;
     auto error = resultStruct.error;

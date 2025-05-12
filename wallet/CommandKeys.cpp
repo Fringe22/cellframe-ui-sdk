@@ -56,10 +56,11 @@ const QString KeysParam::NETWORK_NAME     = "network";
 const QString KeysParam::NET              = "net";
 const QString KeysParam::CHAIN            = "chain";
 const QString KeysParam::NETWORK_LIST     = "network_list";
-
+const QString KeysParam::NETWORK_ACTIVE_TYPE = "network_active_type";
 const QString KeysParam::NODE_URL         = "nodeUrl";
 const QString KeysParam::IS_NODE_WALLET   = "isNodeWallet";
 
+const QString KeysParam::TOTAL_SUPPLY     = "totalSupply";
 const QString KeysParam::RESULT_ARRAY     = "result_array";
 
 const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
@@ -73,6 +74,9 @@ const QString KeysParam::PR_HASH            = "pr_hash";
 const QString KeysParam::CL_HASH            = "cl_hash";
 const QString KeysParam::HASH               = "hash";
 const QString KeysParam::SIGN               = "sign";
+const QString KeysParam::SIGN_TOTAL         = "signTotal";
+const QString KeysParam::SIGN_EMISSION      = "signEmission";
+const QString KeysParam::DECIMAL            = "decimal";
 const QString KeysParam::WEB3               = "web3";
 const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
 const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
@@ -104,6 +108,7 @@ const QString KeysParam::DATE_SEC           = "date_to_secs";
 const QString KeysParam::DATA_PATH          = "dataPath";
 const QString KeysParam::TSD_ARRAY          = "tsdArray";
 
+const QString KeysParam::PATH               = "filePath";
 const QString KeysParam::QUESTION           = "question";
 const QString KeysParam::VOTE_OPTIONS       = "voteOptions";
 const QString KeysParam::MAX_VOTES_COUNT    = "maxVotesCount";
@@ -131,6 +136,8 @@ const QString KeysParam::IS_CONSOLE_KEY     = "isConsole";
 const QString KeysParam::CONSOLE_MODE_KEY   = "consoleMode";
 
 const QString KeysParam::TEST_EXPENSES     = "testExpenses";
+const QString KeysParam::FLAG               = "flag";
+
 
 const QString CategoryCert::PRIVATE         = "private";
 const QString CategoryCert::PUBLIC          = "public";
@@ -158,6 +165,7 @@ const QString JsonKeys::STATUS              = "status";
 
 const QString JsonKeys::RESULT_KEY          = "result";
 const QString JsonKeys::ERROR_KEY           = "error";
+const QString JsonKeys::ERRORS_AS_NODE_KEY  = "errors";
 
 const QString JsonKeys::TX_HASH             = "tx_hash";
 const QString JsonKeys::SUCCESS             = "success";

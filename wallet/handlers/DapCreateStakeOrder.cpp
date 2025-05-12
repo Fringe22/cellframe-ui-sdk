@@ -1,4 +1,5 @@
 #include "DapCreateStakeOrder.h"
+#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateRequest.h"
 
 DapCreateStakeOrder::DapCreateStakeOrder(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -21,7 +22,7 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     QString status = "";
     QString hash = "";
 
-    auto requestDoc = cmdList->createStakeOrder(args);
+    auto requestDoc = DapSrvStakeOrderCreateRequest().requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
 
     qDebug() << "[DapCreateStakeOrder] result: " << request;

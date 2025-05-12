@@ -1,4 +1,5 @@
 #include "DapLedgerTxHashCommand.h"
+#include "handlers/Requests/RequestValidator/DapLedgerInfoRequest.h"
 
 DapLedgerTxHashCommand::DapLedgerTxHashCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -16,13 +17,21 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
 
     QVariantMap paramsMap = args.toMap();
 
-    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    auto hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString nodeMode = DapCommandList::getNodeMode(args);
-
     QString errorMsg;
 
-    auto result = cmdList->getLedgerTxHashCommand(net, hash, errorMsg, nodeMode).toJsonObject();
+    auto respond = DapLedgerInfoRequest().requestToNode(paramsMap);
+    auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
+
+    QJsonObject result;
+
+    if(respondStruct.result.isNull())
+    {
+        errorMsg = "Error";
+    }
+    else
+    {
+        result = respondStruct.result.toArray().first().toObject();
+    }
 
     QJsonObject resultObj;
     QJsonDocument resultDoc;

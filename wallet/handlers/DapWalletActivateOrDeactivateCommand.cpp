@@ -1,9 +1,9 @@
 #include "DapWalletActivateOrDeactivateCommand.h"
+#include "handlers/Requests/RequestValidator/Wallet/DapWalletAcitiveDeactiveRequest.h"
 
 DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
-
 }
 
 QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &args)
@@ -42,8 +42,8 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     }
     else
     {
-        auto resultJson = cmdList->walletActivateOrDeactivate(args);
-        auto resultStruct = cmdList->getJsonResult(resultJson, "DapWalletActivateOrDeactivateCommand");
+        auto resultJson = DapWalletAcitiveDeactiveRequest().requestToNode(args.toMap());
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapWalletActivateOrDeactivateCommand");
 
         auto result = resultStruct.result;
 

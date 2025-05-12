@@ -1,5 +1,7 @@
 #include "DapVoitingCreateCommand.h"
+#include "handlers/Requests/RequestValidator/Poll/DapPollCreateRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
+#include "handlers/Requests/Response/DapListWalletsResponse.h"
 
 DapVoitingCreateCommand::DapVoitingCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -28,7 +30,7 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     if(!walletName.isEmpty())
     {
-        auto wallets = cmdList->getListWallets(urlNode);
+        auto wallets = DapListWalletsResponse().getListWallets(paramsMap);
         if(wallets.contains(walletName) && wallets[walletName] == Dap::WalletStatus::NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");
@@ -38,7 +40,7 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
 
     if(!isWalletBlocked)
     {
-        auto requestDoc = cmdList->votingCreate(paramsMap);
+        auto requestDoc = DapPollCreateRequest().requestToNode(paramsMap);
         auto request = requestDoc.toJsonObject();
         if(!request["errors"].isNull())
         {

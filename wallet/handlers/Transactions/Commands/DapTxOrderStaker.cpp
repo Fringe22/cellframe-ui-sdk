@@ -73,7 +73,7 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant& data,  QString& err
     l_value_str = valueStd.c_str();
     l_fee_str = feeStd.c_str();
 
-    json_object* l_json_obj = dap_cli_srv_stake_order_create_staker_compose(l_net_str, l_value_str, l_fee_str, l_tax_str, l_addr_str, l_wallet_str, l_wallet_path, l_url_str, l_port);
+    json_object* l_json_obj = dap_cli_srv_stake_order_create_staker_compose(l_net_str, l_value_str, l_fee_str, l_tax_str, l_addr_str, l_wallet_str, l_wallet_path, l_url_str, l_port, NULL);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

@@ -106,7 +106,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     l_wallet_path = walletPathStd.c_str();
     l_fee_str = feeStd.c_str();
 
-    json_object* l_json_obj = dap_tx_create_compose(l_net_name, l_token_ticker, l_val, l_fee_str, addr_base58_to, l_from_wallet_name, l_wallet_path, l_url_str, l_port);
+    json_object* l_json_obj = dap_tx_create_compose(l_net_name, l_token_ticker, l_val, l_fee_str, addr_base58_to, l_from_wallet_name, l_wallet_path, NULL, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

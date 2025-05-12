@@ -35,6 +35,7 @@ struct KeysParam
     static const QString NETWORK_ADDRESS;
     static const QString CHAIN;
     static const QString NETWORK_LIST;
+    static const QString NETWORK_ACTIVE_TYPE;
 
     static const QString NODE_URL;
     static const QString IS_NODE_WALLET;
@@ -76,6 +77,9 @@ struct KeysParam
     static const QString CL_HASH;
     static const QString HASH;
     static const QString SIGN;
+    static const QString SIGN_TOTAL;
+    static const QString SIGN_EMISSION;
+    static const QString DECIMAL;
     static const QString WEB3;
     static const QString RESULT_ARRAY;
     static const QString WALLET_ADDRESSES;
@@ -117,6 +121,7 @@ struct KeysParam
     static const QString DATE_SEC;
     static const QString DATA_PATH;
     static const QString TSD_ARRAY;
+    static const QString PATH;
 
     static const QString QUESTION;
     static const QString VOTE_OPTIONS;
@@ -140,6 +145,9 @@ struct KeysParam
     static const QString IS_CONSOLE_KEY;
     static const QString CONSOLE_MODE_KEY;
     static const QString TEST_EXPENSES;
+
+    static const QString FLAG;
+    static const QString TOTAL_SUPPLY;
 };
 
 struct CategoryCert
@@ -176,6 +184,7 @@ struct JsonKeys
 
     static const QString RESULT_KEY;
     static const QString ERROR_KEY;
+    static const QString ERRORS_AS_NODE_KEY;
 
     static const QString TX_HASH;
     static const QString SUCCESS;

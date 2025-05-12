@@ -10,7 +10,7 @@
 void saveJsonToFile(const QJsonDocument &doc, const QString &filePath) {
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        qWarning() << "Error file:" << file.errorString();
+        WARNING << "Error file:" << file.errorString();
         return;
     }
 
@@ -41,12 +41,12 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 
         infoObject.insert("message", errorObject.value("message"));
         resultObject.insert(RESULT_KEY, infoObject);
-        qDebug() << "The transaction has not been sent!";
-        qDebug() << "message: " << errorObject.value("message");
-        qDebug() << "Params: " << args.toMap();
+        DEBUG << "The transaction has not been sent!";
+        DEBUG << "message: " << errorObject.value("message").toString();
+        DEBUG << "Params: " << args.toMap();
         if(!result.isEmpty())
         {
-            qWarning() << "Result: " << result;
+            WARNING << "Result: " << QString(QByteArray(QJsonDocument(result).toJson()));
         }
 
         QJsonDocument resultDoc;
@@ -128,8 +128,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 {
     QVariantMap paramsMap = data.toMap();
     QString dataPath = paramsMap.value(Dap::KeysParam::DATA_PATH).toString();
-    QString nodeMode = DapCommandList::getNodeMode(data);
-
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();;
 
     QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -152,7 +150,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 
 
     errorMessage.clear();
-    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, errorMessage);
+    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, networkName, errorMessage);
     if(!errorMessage.isEmpty())
     {
         return getError(errorMessage);
@@ -189,7 +187,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     return sendTx(doc.toJson(), nodeUrl);
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, QString& errorMessage)
+QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, const QString &network, QString& errorMessage)
 {
     dap_chain_datum_tx_t *s_tx = NULL;
     dap_enc_key_t *s_key = NULL;
@@ -227,7 +225,7 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
     //Convert signed datum to char
     json_object *s_out_json = json_object_new_object();
     char *s_out = NULL;
-    if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
+    if(!dap_chain_net_tx_to_json(s_tx, s_out_json, network.toLatin1()))
     {
         const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
         s_out = dap_strdup(s_out_buf);

@@ -2,6 +2,8 @@
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
+#include "handlers/Requests/Response/DapListNetworksResponse.h"
+#include "handlers/Requests/Response/DapWalletInfoResponse.h"
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
@@ -17,7 +19,11 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
     auto getNetworkObject = [this, &nodeUrl](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
     {
-        auto result = cmdList->getWalletInfo(network, walletName, walletAddress, nodeUrl);
+        QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}
+                                ,{Dap::KeysParam::WALLET_ADDRESS, walletAddress}
+                                ,{Dap::KeysParam::NETWORK_NAME, network}
+                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+        auto result = DapWalletInfoResponse().getWalletInfo(request);
         QJsonArray tokenArray;
         for(const auto& token: result.tokenList)
         {
@@ -48,7 +54,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     if(isWeb3)
     {
         // QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-        QStringList netlist = cmdList->getListNetworks(nodeUrl);
+        QStringList netlist = DapListNetworksResponse().getListNetworks(params);
         if(walletName.isEmpty())
         {
             errorMessage = QString("The wallet name is not specified.");
@@ -111,10 +117,12 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     }
     return resultDoc.toJson();
 }
+
 void DapGetWalletInfoCommand::queueDataUpdate(const QVariant &data)
 {
     m_queueData = data.value<QVector<Command::QueueInfoConteiner>>();
 }
+
 bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
                                                   QString& availableDatoshi, QString& availableCoins, const QString& nodeUrl)
 {

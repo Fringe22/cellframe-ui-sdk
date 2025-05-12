@@ -1,23 +1,37 @@
 #include "DapRemoveChainsOrGdbCommand.h"
+#include "handlers/Requests/RequestValidator/Remove/DapRemoveChainsRequest.h"
+#include "handlers/Requests/RequestValidator/Remove/DapRemoveGDBRequest.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1 Network array. Format "<network name 1>:<chain 1>:<address 1>/<network name 2>:<chain 2>:<address 2>/..."
-/// @return Reply to client.
 QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    QString result = cmdList->removeChainsOrGdb(args).toString();
+    QVariantMap paramsMap = args.toMap();
+
+    QString flag = paramsMap.value(Dap::KeysParam::FLAG).toString();
+    QString result;
+    if(flag == "chains")
+    {
+        QByteArray resultChainArray(DapRemoveChainsRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        result = QString(resultChainArray);
+    }
+    else if(flag == "gdb")
+    {
+        QByteArray resultGDBArray(DapRemoveGDBRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        result = QString(resultGDBArray);
+    }
+    else
+    {
+        QByteArray resultGDBArray(DapRemoveGDBRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        result = QString(resultGDBArray);
+
+        QByteArray resultChainArray(DapRemoveChainsRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        result += QString(resultChainArray);
+    }
 
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, result}});
     return resultDoc.toJson();

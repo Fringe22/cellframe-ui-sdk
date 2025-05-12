@@ -1,4 +1,10 @@
 #include "DapDictionaryCommand.h"
+#include "handlers/Requests/RequestValidator/Net/DapNetListChainsRequest.h"
+#include "handlers/Requests/Response/DapListNetworksResponse.h"
+#include "handlers/Requests/Response/DapListTokensResponse.h"
+#include "handlers/Requests/Response/DapListWalletsResponse.h"
+#include "handlers/Requests/Response/DapWalletInfoResponse.h"
+#include "handlers/Requests/Response/DapVersionResponse.h"
 #include <QDataStream>
 #include <QByteArray>
 
@@ -11,7 +17,8 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QString version = cmdList->getVersion();
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QString version = DapVersionResponse().getVersion(request);
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);
@@ -109,11 +116,13 @@ QJsonDocument DapDictionaryCommand::getData()
     };
 
     QJsonObject data;
-    data["wallets"] = stringListToJson(cmdList->getListWallets(QString::fromStdString(DapNodeMode::getRPCAddress())).keys());
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+
+    data["wallets"] = stringListToJson(DapListWalletsResponse().getListWallets(request).keys());
     /// TODO: to refactor
     /// LOCAL - default
-    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
-    QStringList netlist = cmdList->getListNetworks(nodeMode);
+
+    QStringList netlist = DapListNetworksResponse().getListNetworks(request);
 
     data["networks"] = stringListToJson(netlist);
     data["pubCertName"] = stringListToJson(m_pubCertName);
@@ -192,17 +201,21 @@ void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
     QStringList walletList;
-    walletList = cmdList->getListWallets(QString::fromStdString(DapNodeMode::getRPCAddress())).keys();
     /// TODO: to refactor
     /// LOCAL - default
-    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
-    QStringList netList = cmdList->getListNetworks(nodeMode);
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    walletList = DapListWalletsResponse().getListWallets(request).keys();
+
+    QStringList netList = DapListNetworksResponse().getListNetworks(request);
 
     for(const QString& wallet: std::as_const(walletList))
     {
         for(const QString& net: std::as_const(netList))
         {
-            auto resultRequest = cmdList->getWalletInfo(net,wallet, "");
+            QVariantMap walletRequest = request;
+            walletRequest.insert(Dap::KeysParam::NETWORK_NAME, net);
+            walletRequest.insert(Dap::KeysParam::WALLET_NAME, wallet);
+            auto resultRequest = DapWalletInfoResponse().getWalletInfo(walletRequest);
             QStringList listTicker;
             for(const auto& token: std::as_const(resultRequest.tokenList))
             {
@@ -226,12 +239,15 @@ void DapDictionaryCommand::updateMempoolTokens()
     QMap<QString, QStringList> result;
         /// TODO: to refactor
     /// LOCAL - default
-    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
-    QStringList netList = cmdList->getListNetworks(nodeMode);
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QStringList netList = DapListNetworksResponse().getListNetworks(request);
 
-    for(const QString& net: netList)
+    for(const QString& net: std::as_const(netList))
     {
-        auto resultRequest = cmdList->getListTokens(net);
+        QVariantMap netRequest = request;
+        netRequest.insert(Dap::KeysParam::NETWORK_NAME, net);
+
+        auto resultRequest = DapListTokensResponse().getListTokens(netRequest);
 
         QStringList listTicker = resultRequest.keys();
 
@@ -253,7 +269,9 @@ void DapDictionaryCommand::updateMempoolTokens()
 void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
-    QString resultRequest = cmdList->getListChains().toString();
+    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QByteArray resultArray(DapNetListChainsRequest().requestToNode(request).toJsonDocument().toJson());
+    QString resultRequest(resultArray);
 
     resultRequest = resultRequest.remove("Networks:\n\t");
     resultRequest = resultRequest.remove(":");
@@ -277,10 +295,7 @@ void DapDictionaryCommand::updateChains()
         }
     };
 
-    /// TODO: to refactor
-    /// LOCAL - default
-    QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE; 
-    QStringList netlist = cmdList->getListNetworks(nodeMode);
+    QStringList netlist = DapListNetworksResponse().getListNetworks(request);
 
     for (int i = 0; i < list.length(); ++i)
     {

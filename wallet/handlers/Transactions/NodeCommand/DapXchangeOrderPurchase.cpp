@@ -1,4 +1,5 @@
 #include "DapXchangeOrderPurchase.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangePurchaseRequest.h"
 
 const QString DapXchangeOrderPurchase::SUCCESS = "success";
 const QString DapXchangeOrderPurchase::MESSAGE = "message";
@@ -13,8 +14,8 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto resultJson = cmdList->xchangeOrderPurchase(args);
-    auto resultStruct = cmdList->getJsonResult(resultJson, "DapXchangeOrderPurchase");
+    auto resultJson = DapXchangePurchaseRequest().requestToNode(args.toMap());
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapXchangeOrderPurchase");
 
     auto result = resultStruct.result;
     auto failTransaction = [&args, &result, this]() -> QVariant

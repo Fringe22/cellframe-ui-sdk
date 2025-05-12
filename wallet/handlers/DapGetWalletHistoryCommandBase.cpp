@@ -1,13 +1,9 @@
 #include "DapGetWalletHistoryCommandBase.h"
-#include "handlers/Requests/RequestValidator/DapMempoolListRequest.h"
+#include "DapCoin.h"
+#include "handlers/Requests/RequestValidator/Mempool/DapMempoolListRequest.h"
 #include "handlers/Requests/RequestValidator/DapTxHistoryRequest.h"
 #include <QElapsedTimer>
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
 DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {}
@@ -23,7 +19,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
 
     QVariant resultDoc = DapTxHistoryRequest().requestToNode(params);
 
-    auto historyJson = cmdList->getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
+    auto historyJson = DapRequestBase::getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
 
     if(!historyJson.error.toString().isEmpty())
         return historyJson.error.toString();
@@ -199,6 +195,41 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         txHeader.insert(STATUS_KEY, "Exchange");
                     }
 
+                    QString service = txHeader.value(SERVICE_KEY).toString();
+                    if(service == "xchange")
+                    {
+                        if(isValidator)
+                        {
+                            QString validatorTiker = dataTransaction[typeHistoryData::VALIDATOR].token;
+                            QString currentTiker = txHeader.value(TOKEN_KEY).toString();
+
+                            QString status = txHeader.value(STATUS_KEY).toString();
+                            QString valueKey = VALUE_KEY;
+                            if(status == "Exchange")
+                            {
+                                currentTiker = txHeader.value(XCHANGE_TOKEN_KEY).toString();
+                                valueKey = XCHANGE_VALUE_KEY;
+                            }
+                            if(validatorTiker == currentTiker)
+                            {
+
+                                QString validatorCoin = dataTransaction[typeHistoryData::VALIDATOR].value;
+
+                                QString valueCoin = txHeader.value(valueKey).toString();
+                                Dap::Coin value(valueCoin);
+                                Dap::Coin validator(validatorCoin);
+                                value = value - validator;
+                                if(isNet)
+                                {
+                                    QString netCoin = dataTransaction[typeHistoryData::NET].value;
+                                    Dap::Coin netValue(netCoin);
+                                    value = value - netValue;
+                                }
+                                txHeader.insert(valueKey,value.toCoinsString());
+                            }
+                        }
+                    }
+
                     dataTransaction.clear();
 
                     if(txHeader.contains(TX_HASH_KEY) && !txHeader[TX_HASH_KEY].toString().isEmpty())
@@ -253,6 +284,8 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                 date.setTimeSpec(Qt::LocalTime);
                 qint64 dateToSecs = date.toSecsSinceEpoch();
 
+                QString service = txObj.value(SERVICE_KEY).toString();
+
                 txHeader.insert(DATA_KEY,         date.toString("yyyy-MM-dd"));
                 txHeader.insert(DATE_TO_SECS_KEY, QString::number(dateToSecs));
                 txHeader.insert(TX_STATUS_KEY,    txObj["status"].toString());
@@ -267,6 +300,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                 txHeader.insert(FEE_NET_KEY, "0.0");
                 txHeader.insert(M_VALUE_KEY, "0.0");
                 txHeader.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
+                txHeader.insert(SERVICE_KEY, service);
 
                 QString action = txObj["action"].toString();
 
@@ -370,12 +404,10 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                                                    QSet<QString> &hashSet,
                                                    QJsonArray &txHistory, const QVariantMap &params)
 {
-    QString nodeMode = DapCommandList::getNodeMode(params);
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
 
     QVariant mempoolVariant = DapMempoolListRequest().requestToNode(params);
 
-    auto mempoolJson = cmdList->getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
+    auto mempoolJson = DapRequestBase::getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
 
     if(!mempoolJson.result.isArray())
     {
@@ -432,7 +464,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
     bool hasAddressSelf = false;
     bool isAnstake = false;
 
-    QString addressWalletFrom, tx_hash, timeStamp, time;
+    QString addressWalletFrom, tx_hash, timeStamp, time, service;
     QMap<MemoolTypes, QList<MempoolItem>> typesInfo;
 
     auto getTicker = [](const QString& tiker) -> QString
@@ -574,6 +606,32 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 txHeader.insert(M_DIRECTION_KEY, "from");
             }
         }
+
+        if(service == "xchange")
+        {
+            if(!typesInfo[MemoolTypes::SECTION_FEE].isEmpty() && direction)
+            {
+                const auto& item = typesInfo[MemoolTypes::SECTION_FEE][0];
+                QString validatorTiker = item.token;
+                QString currentTiker = txHeader.value(TOKEN_KEY).toString();
+
+                if(validatorTiker == currentTiker)
+                {
+                    QString valueCoin = txHeader.value(VALUE_KEY).toString();
+                    if(valueCoin == "0.0")
+                    {
+                        if(!typesInfo[MemoolTypes::SECTION_CHANGE].isEmpty())
+                        {
+                            auto item = typesInfo[MemoolTypes::SECTION_CHANGE].first();
+                            valueCoin = item.coins;
+                        }
+                    }
+                    txHeader.insert(VALUE_KEY, valueCoin);
+                    txHeader.insert(DIRECTION_KEY, "from");
+                }
+            }
+        }
+
         txHistory.append(std::move(txHeader));
 
         hasAddressSelf = false;
@@ -584,19 +642,10 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         timeStamp.clear();
         time.clear();;
         typesInfo.clear();
+        service.clear();
     };
 
-
-    auto getValue = [](const QJsonObject& object, const QString& name) -> QString
-    {
-        if(object.contains(name))
-        {
-            return object[name].toString();
-        }
-        return QString();
-    };
-
-    auto getTypeInfo = [this, &hasAddressSelf, &walletAddr, &getValue](const QJsonValue& value) -> QList<MempoolItem>
+    auto getTypeInfo = [this, &hasAddressSelf, &walletAddr](const QJsonValue& value) -> QList<MempoolItem>
     {
         QList<MempoolItem> result;
 
@@ -604,7 +653,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         {
             QJsonObject item = itemValue.toObject();
             MempoolItem itemResult;
-            itemResult.addr = getValue(item, ADDR_MEMPOOL);
+            itemResult.addr = item.value(ADDR_MEMPOOL).toString();
             if(itemResult.addr == walletAddr)
             {
                 hasAddressSelf = true;
@@ -614,18 +663,18 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             {
                 item = item[MONEY_MEMPOOL].toObject();
             }
-            itemResult.value = getValue(item, VALUE_MEMPOOL);
-            itemResult.coins = getValue(item, COINS_MEMPOOL);
-            itemResult.token = getValue(item, TOKEN_MEMPOOL);
+            itemResult.value = item.value(VALUE_MEMPOOL).toString();
+            itemResult.coins = item.value(COINS_MEMPOOL).toString();
+            itemResult.token = item.value(TOKEN_MEMPOOL).toString();
             result.append(itemResult);
         }
         return result;
     };
 
-    for(const auto& itemValue: datumsArray)
+    for(const auto& itemValue: std::as_const(datumsArray))
     {
         QJsonObject item = itemValue.toObject();
-        QString hash = getValue(item, HASH_MEMPOOL);
+        QString hash = item.value(HASH_MEMPOOL).toString();
         if(hashSet.contains(hash))
         {
             mempoolTransactionMoved(net, walletName, hash);
@@ -633,7 +682,9 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         }
 
         tx_hash = hash;
-        QString type = getValue(item, TYPE_MEMPOOL);
+        QString type = item.value(TYPE_MEMPOOL).toString();
+        service = item.value(SERVICE_KEY).toString();
+
         if(type != "DATUM_TX")
         {
             continue;
@@ -643,13 +694,12 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             QJsonObject timeObject = item[CREATED_MEMPOOL].toObject();
             if(timeObject.contains(TIME_MEMPOOL))
             {
-                qint64 timestamp = timeObject[TIME_MEMPOOL].toInt();
-                QDateTime datetime = QDateTime::fromSecsSinceEpoch(timestamp);
+                QDateTime date = QDateTime::fromString(timeObject.value("str").toString(), Qt::RFC2822Date).toLocalTime();
+                date.setTimeSpec(Qt::LocalTime);
+                qint64 dateToSecs = date.toSecsSinceEpoch();
 
-                qint64 date_to_secs = datetime.toSecsSinceEpoch();
-
-                timeStamp = QString::number(date_to_secs);
-                time = datetime.toString("yyyy-MM-dd");
+                timeStamp = QString::number(dateToSecs);
+                time = date.toString("yyyy-MM-dd");
             }
             else
             {
@@ -660,12 +710,12 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         {
             qWarning() << "The time of the transaction creation is not specified.";
         }
-        addressWalletFrom = getValue(item, FROM_MEMPOOL);
+        addressWalletFrom = item.value(FROM_MEMPOOL).toString();
         if(addressWalletFrom == walletAddr)
         {
             hasAddressSelf = true;
         }
-        mempoolTransactionMoved(addressWalletFrom, tx_hash, getValue(item, LADGER_RC_MEMPOOL));
+        mempoolTransactionMoved(addressWalletFrom, tx_hash, item.value(LADGER_RC_MEMPOOL).toString());
 
         for(const auto& key: MATCHING_TYPE_MEMPOOL.keys())
         {
@@ -673,6 +723,10 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             {
                 typesInfo.insert(MATCHING_TYPE_MEMPOOL[key], getTypeInfo(item[key]));
             }
+        }
+        if(hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty()))
+        {
+            setMempoolData();
         }
     }
     if(hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty()))

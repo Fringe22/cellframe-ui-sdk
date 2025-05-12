@@ -21,6 +21,6 @@ protected:
 
     const QString SUCCESS = "success";
     const QString MESSAGE = "message";
-    const QString HASH = "tx_hash";
+    const QString HASH = "hash";
 };
 

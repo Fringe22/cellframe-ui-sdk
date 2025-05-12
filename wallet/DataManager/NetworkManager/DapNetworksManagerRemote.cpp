@@ -21,7 +21,7 @@ void DapNetworksManagerRemote::requestNetworkList()
     if(!isSendRequest)
     {
         isSendRequest = true;
-        m_serviceController->requestToService("DapGetListNetworksCommand", QVariantMap({{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE}}));
+        m_serviceController->requestToService("DapGetListNetworksCommand", QVariantMap({{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}}));
     }
 }
 

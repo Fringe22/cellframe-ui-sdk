@@ -1,4 +1,5 @@
 #include "DapNetIdCommand.h"
+#include "handlers/Requests/RequestValidator/Net/DapNetworkIdRequest.h"
 
 
 DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -10,33 +11,39 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QVariantMap params = args.toMap();
-    QString net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
 
-    auto result = cmdList->getNetworkIdCommand(net).toString();
+    auto respond = DapNetworkIdRequest().requestToNode(params);
 
-    auto list = result.split('\n');
-    auto getValue = [](const QString& str) ->QString
+    auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
+
+    QJsonObject result;
+
+    auto getError = [&](const QString& message) -> QVariant
     {
-        auto value = str.trimmed().split(": ");
-        if(value.size() != 2)
-        {
-            qWarning() << "The data output format has changed";
-            return QString();
-        }
-        return value[1].trimmed();
+        QJsonObject resultObj;
+        qDebug() << "[DapNetIdCommand] Error: " << message;
+        resultObj.insert(ERROR_KEY, message);
+        QJsonDocument resultDoc;
+        addWeb3Result(resultObj, args);
+        resultDoc.setObject(resultObj);
+        return resultDoc.toJson();
     };
-    QString network, id;
-    for(const auto& str: list)
+
+    if(!respondStruct.result.isNull())
     {
-        if(str.contains("network"))
-        {
-            network = getValue(str);
-        }
-        else if(str.contains("id"))
-        {
-            id = getValue(str);
-        }
+        result = respondStruct.result.toArray().first().toObject();
     }
+
+    if(!respondStruct.error.isNull() && !respondStruct.error.toString().isEmpty())
+    {
+        return getError(respondStruct.error.toString());
+    }
+
+    QString id = result.value("id").toString();
+    QString network = result.value("network").toString();
+
+    if(id.isEmpty()) return getError("The answer may have changed. The id was not found.");
+    if(network.isEmpty()) return getError("The answer may have changed. The network was not found.");
 
     QJsonDocument resultDoc;
     QJsonObject resultObj;

@@ -1,4 +1,5 @@
 #include "DapGetNetworkStatusCommand.h"
+#include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
 #include <QRegularExpression>
 
@@ -28,10 +29,10 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
+    QVariantMap paramsMap = args.toMap();
     QString errorMsg;
 
-    auto result = cmdList->getNetworkState(params.first(), errorMsg);
+    auto result = DapNetworkStatusResponse().getNetworkStatus(paramsMap, &errorMsg);
 
     QJsonObject resultObj({
                                 {NAME               , result.network},

@@ -69,10 +69,10 @@ class ICellframeNode : public QObject {
                                         const std::string &value) const = 0; //set param value in config
 
     //write and change node state
-        virtual std::string nodeCommand(std::string cmd, bool jsonrpc = true) = 0;
-        virtual std::string nodeCommand_MAP(QVariantMap cmd_map) = 0;
-        virtual std::string toolCommand(std::string cmd) = 0;
-        virtual std::string configCommand(std::string cmd) = 0;
+        virtual std::string nodeCommand(const std::string& cmd, bool jsonrpc = true) = 0;
+        virtual std::string nodeCommand_MAP(const QVariantMap& cmd_map) = 0;
+        virtual std::string toolCommand(const std::string& cmd) = 0;
+        virtual std::string configCommand(const std::string& cmd) = 0;
 
 
     //service commands

@@ -68,7 +68,7 @@ QByteArray DapTxDexPurchase::preparationJson(const QVariant& data,  QString& err
     l_url_str = urlStd.c_str();
     l_wallet_path = walletPathStd.c_str();
 
-    json_object* l_json_obj = dap_tx_create_xchange_purchase_compose(l_net_name, l_order_hash, l_value, l_fee, l_wallet_name, l_wallet_path, l_url_str, l_port);
+    json_object* l_json_obj = dap_tx_create_xchange_purchase_compose(l_net_name, l_order_hash, l_value, l_fee, l_wallet_name, l_wallet_path, NULL, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

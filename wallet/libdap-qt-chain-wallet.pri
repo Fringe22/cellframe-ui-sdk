@@ -118,18 +118,13 @@ HEADERS += \
     $$PWD/handlers/DapGetXchangeTokenPriceHistory.h \
     $$PWD/handlers/DapGetXchangeTxList.h \
     $$PWD/handlers/DapMempoolListCommand.h \
-    $$PWD/handlers/DapMempoolProcessCommand.h \
     $$PWD/handlers/DapNetworkGoToCommand.h \
-    $$PWD/handlers/DapNetworkSingleSyncCommand.h \
-    $$PWD/handlers/DapNodeConfigController.h \
     $$PWD/handlers/DapNodeRestart.h \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.h \
     $$PWD/handlers/DapRemoveWalletCommand.h \
     $$PWD/handlers/DapRunCmdCommand.h \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.h \
-    $$PWD/handlers/DapTokenDeclCommand.h \
     $$PWD/handlers/DapTXCondCreateCommand.h \
-    $$PWD/handlers/DapTokenEmissionCommand.h \
     $$PWD/handlers/DapTransactionListCommand.h \
     $$PWD/handlers/DapUpdateLogsCommand.h \
     $$PWD/handlers/DapVersionController.h \
@@ -264,18 +259,13 @@ SOURCES += \
     $$PWD/handlers/DapGetXchangeTokenPriceHistory.cpp \
     $$PWD/handlers/DapGetXchangeTxList.cpp \
     $$PWD/handlers/DapMempoolListCommand.cpp \
-    $$PWD/handlers/DapMempoolProcessCommand.cpp \
     $$PWD/handlers/DapNetworkGoToCommand.cpp \
-    $$PWD/handlers/DapNetworkSingleSyncCommand.cpp \
-    $$PWD/handlers/DapNodeConfigController.cpp \
     $$PWD/handlers/DapNodeRestart.cpp \
     $$PWD/handlers/DapRemoveChainsOrGdbCommand.cpp \
     $$PWD/handlers/DapRemoveWalletCommand.cpp \
     $$PWD/handlers/DapRunCmdCommand.cpp \
     $$PWD/handlers/DapSaveHistoryExecutedCmdCommand.cpp \
-    $$PWD/handlers/DapTokenDeclCommand.cpp \
     $$PWD/handlers/DapTXCondCreateCommand.cpp \
-    $$PWD/handlers/DapTokenEmissionCommand.cpp \
     $$PWD/handlers/DapTransactionListCommand.cpp \
     $$PWD/handlers/DapUpdateLogsCommand.cpp \
     $$PWD/handlers/DapVersionController.cpp \

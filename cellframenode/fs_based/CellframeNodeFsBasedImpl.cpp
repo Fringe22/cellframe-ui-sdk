@@ -382,7 +382,7 @@ std::string get_node_rpc_address(ICellframeNode* node, fs::path node_maincfg_rel
 /*
     cli command
 */
-std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc) {
+std::string CellframeNodeFsBasedImpl::nodeCommand(const std::string &cmd, bool jsonrpc) {
     if (!nodeInstalled()) return  "";
     if (!nodeRunning()) return  "";
 
@@ -402,7 +402,7 @@ std::string CellframeNodeFsBasedImpl::nodeCommand(std::string cmd, bool jsonrpc)
     return "";
 }
 
-std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(QVariantMap cmd_map)
+std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(const QVariantMap& cmd_map)
 {
     if (!nodeInstalled()) return  "";
     if (!nodeRunning()) return  "";
@@ -413,17 +413,15 @@ std::string CellframeNodeFsBasedImpl::nodeCommand_MAP(QVariantMap cmd_map)
     std::string rpc_out = callNodeNewRPCCommand(cmd_map, addr, is_unix_socket,  "");
     //        std::cout << "===== Node RPC-CLI command: "<<cmd<<"\n result: " << rpc_out <<  std::endl;
     return rpc_out;
-
-    return "";
 }
 
 /*
     tool command
 */
-std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
+std::string CellframeNodeFsBasedImpl::toolCommand(const std::string &cmd) {
     if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
-    std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
+    // std::cout << "===== toolCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_tool_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 
@@ -431,10 +429,10 @@ std::string CellframeNodeFsBasedImpl::toolCommand(std::string cmd) {
 /*
     config command
 */
-std::string CellframeNodeFsBasedImpl::configCommand(std::string cmd) {
+std::string CellframeNodeFsBasedImpl::configCommand(const std::string &cmd) {
     if (m_remoteNode) return "";
     if (!nodeInstalled()) return  "";
-    std::cout << "===== configCommand. CMD: " << cmd << std::endl;
+    // std::cout << "===== configCommand. CMD: " << cmd << std::endl;
     return callShellCommandForStdout(node_config_path.generic_string(), tokenize_by(cmd, SPACES));
 }
 
@@ -502,8 +500,8 @@ std::shared_ptr<notify::CellframeNotificationChannel> CellframeNodeFsBasedImpl::
     
     if (is_unix_socket)
         return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelLocalSocketImpl(node_notification_addr));
-    else
-        return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelTcpSocketImpl(node_notification_addr, port));
+    
+    return std::shared_ptr<notify::CellframeNotificationChannel>(new notify::NotificationChannelTcpSocketImpl(node_notification_addr, port));
 }
 
 } //namespace

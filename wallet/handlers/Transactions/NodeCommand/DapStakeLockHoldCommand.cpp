@@ -1,5 +1,6 @@
 #include "DapStakeLockHoldCommand.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
+#include "handlers/Requests/RequestValidator/StakeLock/DapStakeLockHoldRequest.h"
 
 DapStakeLockHoldCommand::DapStakeLockHoldCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapTransactionBaseCommand(asServicename, parent, asCliPath)
@@ -23,9 +24,14 @@ QVariant DapStakeLockHoldCommand::respondToClient(const QVariant &args)
         paramsMap.insert(Dap::KeysParam::FEE, fee);
     }
 
-    QVariant v_result = cmdList->stakeLockHold(paramsMap);
+    QJsonObject resultObj;
+
+    QByteArray resultArray(DapStakeLockHoldRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+    QString result(resultArray);
+    result.replace("\\n", " ");
+    result.replace(QRegularExpression("[\\r\\n]+"), " ");
     QJsonObject mainResult;
-    QString result = v_result.toString();
+
 
     if(result.contains("TX STAKE LOCK CREATED"))
     {

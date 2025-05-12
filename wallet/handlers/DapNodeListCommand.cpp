@@ -1,4 +1,5 @@
 #include "DapNodeListCommand.h"
+#include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
 DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -17,14 +18,14 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
-    auto result = cmdList->nodeListCommand(net).toString();
+    QByteArray resultArray(DapNodeListRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QString result(resultArray);
 
     QJsonObject resultObj;
 
     QRegularExpression regular(
-        R"(^(\b(?:[0-9A-Fa-f]{4}::){3}[0-9A-Fa-f]{4})(\s*)(\S*)(\s*)(\S*)(\s*)(.+) )", QRegularExpression::MultilineOption);
+        R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))", QRegularExpression::MultilineOption);
     QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
 
     if(matchItr.hasNext())
@@ -38,9 +39,9 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
             QJsonObject obj;
 
             obj.insert("node address", match.captured(1));
-            obj.insert("ipv4", match.captured(3));
-            obj.insert("port", match.captured(5));
-            obj.insert("date", match.captured(7));
+            obj.insert("ipv4", match.captured(4));
+            obj.insert("port", match.captured(7));
+            obj.insert("date", match.captured(9));
 
             arr.append(obj);
         }

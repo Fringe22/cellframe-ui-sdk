@@ -2,7 +2,7 @@
 
 #include <QString>
 
-#include "handlers/Requests/RequestValidator/DapFeeRequest.h"
+#include "handlers/Requests/RequestValidator/Net/DapFeeRequest.h"
 
 class DapFeeResponse:public DapFeeRequest
 {

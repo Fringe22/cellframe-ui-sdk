@@ -1,4 +1,5 @@
 #include "DapGetServiceLimitsCommand.h"
+#include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvGetLimitsRequest.h"
 
 DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
@@ -8,11 +9,15 @@ DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const QString &asServicen
 QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
+    QVariantMap paramsMap = args.toMap();
 
     QJsonObject resultObj;
     QJsonObject data;
 
-    auto result = cmdList->getServiceLimits(args).toString();
+    auto respond = DapNetSrvGetLimitsRequest().requestToNode(paramsMap);
+    QByteArray byteArray = respond.toJsonDocument().toJson();
+
+    QString result(byteArray);
 
     bool isBadData = false;
 

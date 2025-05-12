@@ -1,26 +1,24 @@
 #include "DapCreateVPNOrder.h"
+#include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
 DapCreateVPNOrder::DapCreateVPNOrder(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QVariant v_res = cmdList->createVPNOrder(args);
+    QVariant v_res = DapNetSrvOrderCreateRequest().requestToNode(args.toMap());
     QJsonObject resultObject;
-    QString result = v_res.toString();
+
+    QByteArray resultArray(DapNetSrvOrderCreateRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QString result(resultArray);
+    result.replace("\\n", " ");
+    result.replace(QRegularExpression("[\\r\\n]+"), " ");
+
     QJsonObject mainResult;
 
     if(result.contains("Created order"))

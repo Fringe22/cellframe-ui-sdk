@@ -14,6 +14,7 @@
 #include "DapAbstractCommand.h"
 
 #include "dap_chain_common.h"
+#include "handlers/CommandType.h"
 
 class DapGetWalletHistoryCommandBase : public DapAbstractCommand
 {
@@ -28,11 +29,7 @@ public:
         QString tokenName = "";
     };
 
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
-    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    /// @param asCliPath The path to cli nodes.
+
     DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
 
     QString getHistory(const QString& net, const QString& walletName, QString &walletAddr,
@@ -161,6 +158,7 @@ protected:
     const QString XCHANGE_TOKEN_KEY = "x_token";
     const QString FEE_NET_KEY = "fee_net";              // - commission for network
     const QString NETWORK_KEY = "network";
+    const QString SERVICE_KEY = "service";
 
     enum typeHistoryData
     {

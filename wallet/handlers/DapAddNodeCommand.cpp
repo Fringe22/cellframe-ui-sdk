@@ -1,15 +1,11 @@
 #include "DapAddNodeCommand.h"
+#include "handlers/Requests/RequestValidator/Node/DapNodeAddRequest.h"
 
 DapAddNodeCommand::DapAddNodeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
     : DapAbstractCommand(asServicename, parent, asCliPath)
 {
 }
 
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -18,9 +14,9 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
 
     bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
-    QString nodeMode = DapCommandList::getNodeMode(args);
 
-    auto result = cmdList->addNodeCommand(args).toString();
+    QByteArray resultArray( DapNodeAddRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+    QString result(resultArray);
     qDebug() << "[DapAddNodeCommand] result: " << result;
     if(!result.isEmpty())
     {
