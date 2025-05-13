@@ -75,12 +75,6 @@ void DapTransactionQueueController::tryStartTransactions()
         {
             createTransaction(walletAddr);
         }
-        else
-        {
-            QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS,walletAddr},
-                                   {Dap::KeysParam::TX_HASH, item.hash}};
-            emit newTransactionAdded(request);
-        }
     }
 }
 
@@ -259,12 +253,6 @@ void DapTransactionQueueController::addTransactionHash(const QString& walletAddr
     {
         return;
     }
-    if(!hash.isEmpty())
-    {
-        QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS,walletAddr},
-                               {Dap::KeysParam::TX_HASH, hash}};
-        emit newTransactionAdded(request);
-    }
     if(!hash.contains(REGULAR_HASH))
     {
         qWarning() << QString("[Queue] [DapTransactionQueueController] An invalid hash was "
@@ -312,13 +300,6 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
         tmpData.time = QDateTime::currentSecsSinceEpoch();
         tmpData.hash = hash;
         tmpData.queueHash = queueHash;
-
-        if(!hash.isEmpty())
-        {
-            QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS,walletAddr},
-                                    {Dap::KeysParam::TX_HASH, hash}};
-            emit newTransactionAdded(request);
-        }
 
         if(m_queue.contains(walletAddr))
         {
@@ -393,83 +374,65 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &walle
 
 void DapTransactionQueueController::tryUpdateInfo()
 {
-    updateWalletsInfo();
-    updateHistoryInfo();
+    emit queueUpdated();
 }
 
-void DapTransactionQueueController::updateHistoryInfo()
+QJsonArray DapTransactionQueueController::getHistoryInfo(const QString &addr)
 {
-    QMap<QString,QJsonArray> result;
-    if(m_queue.isEmpty())
+    QJsonArray result;
+
+    for(const DataTransaction& item: m_queue.value(addr))
     {
-        emit updateHistoryForWallet(QVariant::fromValue(result));
-        return;
+        if(!item.hash.isEmpty())
+        {
+            continue;
+        }
+
+        auto& paramCommand = item.paramCommand;
+        QString walletName = paramCommand.value(Dap::KeysParam::WALLET_NAME).toString();
+        QString address = paramCommand.value(Dap::KeysParam::ADDR).toString();
+        QString token = paramCommand.value(Dap::KeysParam::TOKEN_NAME).toString();
+        QString network = paramCommand.value(Dap::KeysParam::NETWORK_NAME).toString();
+        QString valueTransaction = paramCommand.value(Dap::KeysParam::AMOUNT).toString();
+        if(DapExpConvert::isExp(valueTransaction))
+        {
+            valueTransaction = DapExpConvert::expToFixed(valueTransaction);
+        }
+        QString value;
+        if(valueTransaction.contains('.'))
+        {
+            value = valueTransaction;
+        }
+        else
+        {
+            uint256_t value256 = dap_uint256_scan_uninteger(valueTransaction.toStdString().data());
+            value = QString(dap_chain_balance_to_coins(value256));
+        }
+        uint256_t value_fee = dap_uint256_scan_uninteger(paramCommand.value(Dap::KeysParam::FEE).toString().toStdString().data());
+        QString valueFee = QString(dap_chain_balance_to_coins(value_fee));
+        QString direction = "to";
+
+        QJsonObject itemObject;
+        itemObject.insert("network", network);
+        itemObject.insert("wallet_name", walletName);
+        itemObject.insert("address", address);
+        itemObject.insert("token", token);
+        itemObject.insert("value", value);
+        itemObject.insert("fee", valueFee);
+        itemObject.insert("date_to_secs", QString::number(item.time));
+        itemObject.insert("direction", direction);
+        itemObject.insert("tx_status", "PROCESSING");
+        QDateTime dateTime;
+        dateTime.setSecsSinceEpoch(item.time);
+        itemObject.insert("date", dateTime.toString("yyyy-MM-dd"));
+        itemObject.insert("tx_hash", "UNKNOWN");
+        itemObject.insert("status", "Queued");
+        itemObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, item.queueHash);
+        itemObject.insert(Dap::JsonKeys::WALLET_ADDRESS, addr);
+        result.append(std::move(itemObject));
     }
 
-    auto appendTransaction = [&result](const QJsonObject& item, const QString& addr)
-    {
-        if(!result.contains(addr))
-        {
-            result.insert(addr, QJsonArray());
-        }
-        result[addr].append(item);
-    };
-
-    for(const auto& addr: m_queue.keys())
-    {
-        for(const DataTransaction& item: m_queue.value(addr))
-        {
-            if(!item.hash.isEmpty())
-            {
-                continue;
-            }
-
-            auto& paramCommand = item.paramCommand;
-            QString walletName = paramCommand.value(Dap::KeysParam::WALLET_NAME).toString();
-            QString address = paramCommand.value(Dap::KeysParam::ADDR).toString();
-            QString token = paramCommand.value(Dap::KeysParam::TOKEN_NAME).toString();
-            QString network = paramCommand.value(Dap::KeysParam::NETWORK_NAME).toString();
-            QString valueTransaction = paramCommand.value(Dap::KeysParam::AMOUNT).toString();
-            if(DapExpConvert::isExp(valueTransaction))
-            {
-                valueTransaction = DapExpConvert::expToFixed(valueTransaction);
-            }
-            QString value;
-            if(valueTransaction.contains('.'))
-            {
-                value = valueTransaction;
-            }
-            else
-            {
-                uint256_t value256 = dap_uint256_scan_uninteger(valueTransaction.toStdString().data());
-                value = QString(dap_chain_balance_to_coins(value256));
-            }
-            uint256_t value_fee = dap_uint256_scan_uninteger(paramCommand.value(Dap::KeysParam::FEE).toString().toStdString().data());
-            QString valueFee = QString(dap_chain_balance_to_coins(value_fee));
-            QString direction = "to";
-
-            QJsonObject itemObject;
-            itemObject.insert("network", network);
-            itemObject.insert("wallet_name", walletName);
-            itemObject.insert("address", address);
-            itemObject.insert("token", token);
-            itemObject.insert("value", value);
-            itemObject.insert("fee", valueFee);
-            itemObject.insert("date_to_secs", QString::number(item.time));
-            itemObject.insert("direction", direction);
-            itemObject.insert("tx_status", "PROCESSING");
-            QDateTime dateTime;
-            dateTime.setSecsSinceEpoch(item.time);
-            itemObject.insert("date", dateTime.toString("yyyy-MM-dd"));
-            itemObject.insert("tx_hash", "UNKNOWN");
-            itemObject.insert("status", "Queued");
-            itemObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, item.queueHash);
-            itemObject.insert(Dap::JsonKeys::WALLET_ADDRESS, addr);
-            appendTransaction(std::move(itemObject), addr);
-        }
-    }
-
-    emit updateHistoryForWallet(QVariant::fromValue(result));
+    return result;
 }
 
 void DapTransactionQueueController::transactionDataReceived(const QVariant& requestData)
@@ -684,16 +647,23 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
 
 }
 
-void DapTransactionQueueController::updateInfoTransaction(const QVariant& requestData)
+void DapTransactionQueueController::updateInfoTransaction(const QString &walletAddr, const QString &hash, const QString &ladgerTs)
 {
-    auto paramsMap = requestData.toMap();
-    QString addr = paramsMap.value(Dap::KeysParam::ADDR).toString();
-    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    qInfo() << QString("[Queue] [DapTransactionQueueController] There is a request to delete a transaction from the queue from the history side.");
-
-    if(isCurrentTransaction(addr, hash))
+    if(m_queue.contains(walletAddr))
     {
-        clearCurrentTransaction(addr);
+        QString firstHash = m_queue.value(walletAddr).first().hash;
+        if(firstHash == hash)
+        {
+            if(ladgerTs.isEmpty() || ladgerTs == "DAP_LEDGER_TX_ALREADY_CACHED")
+            {
+                qInfo() << QString("[Queue] [DapTransactionQueueController] There is a request to delete a transaction from the queue from the history side.");
+
+                if(isCurrentTransaction(walletAddr, hash))
+                {
+                    clearCurrentTransaction(walletAddr);
+                }
+            }
+        }
     }
 }
 
@@ -706,47 +676,37 @@ bool DapTransactionQueueController::isCurrentTransaction(const QString& walletAd
     return false;
 }
 
-void DapTransactionQueueController::updateWalletsInfo()
+QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransactionsInfo(const QString &addr)
 {
     QVector<Command::QueueInfoConteiner> result;
 
-    if(m_queue.isEmpty())
+    for(auto& item: m_queue.value(addr))
     {
-        emit updateInfoForWallets(QVariant::fromValue(result));
-        return;
-    }
-
-    for(auto& addr: m_queue.keys())
-    {
-        for(auto& item: m_queue[addr])
+        if(!item.hash.isEmpty())
         {
-            if(!item.hash.isEmpty())
-            {
-                continue;
-            }
-            // if(m_notChangeWalletInfoList.contains(item.nameCommand))
-            // {
-            //     continue;
-            // }
-            Command::QueueInfoConteiner value;
-            QVariantMap params = item.paramCommand;
-
-            QString valueTransaction = params.value(Dap::KeysParam::AMOUNT).toString();
-            if(DapExpConvert::isExp(valueTransaction))
-            {
-                valueTransaction = DapExpConvert::expToFixed(valueTransaction);
-            }
-            value.value = valueTransaction;
-            value.ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-            value.fee = params.value(Dap::KeysParam::FEE).toString();
-
-            value.networkName = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-            value.walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();;
-            result.append(std::move(value));
+            continue;
         }
+
+        Command::QueueInfoConteiner value;
+        QVariantMap params = item.paramCommand;
+
+        QString valueTransaction = params.value(Dap::KeysParam::AMOUNT).toString();
+        if(DapExpConvert::isExp(valueTransaction))
+        {
+            valueTransaction = DapExpConvert::expToFixed(valueTransaction);
+        }
+        value.value = valueTransaction;
+        value.ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
+        value.fee = params.value(Dap::KeysParam::FEE).toString();
+        value.netFee = params.value(Dap::KeysParam::FEE_NET_DATOSHI).toString();
+        value.nativeTiker = params.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+        value.walletAddr = addr;
+
+        result.append(std::move(value));
     }
 
-    emit updateInfoForWallets(QVariant::fromValue(result));
+    return result;
+    // emit updateInfoForWallets(QVariant::fromValue(result));
 }
 
 void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& commandName)

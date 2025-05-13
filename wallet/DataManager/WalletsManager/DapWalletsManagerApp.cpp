@@ -2,6 +2,7 @@
 #include "DapServiceControllerBase.h"
 #include "DataManager/DapDataManager.h"
 #include <QMap>
+#include "TransactionQueue/DapTransactionQueueController.h"
 #include "handlers/Factory/DapTaskRunner.h"
 
 DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
@@ -622,7 +623,8 @@ void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QS
                           ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
-    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo);
+    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo, controller ? controller : nullptr);
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
