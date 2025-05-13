@@ -8,7 +8,7 @@ class DapNetworksManagerBase : public DapAbstractDataManager
 {
     Q_OBJECT
 public:
-    DapNetworksManagerBase(DapServiceControllerBase *serviceController);
+    DapNetworksManagerBase(DapDataManager *dataManager);
 
     const QStringList& getNetworkList() const { return m_netList; }
     const QMap<QString, NetworkLoadProgress>& getNetworkLoadProgress() const {return m_netsLoadProgress; }

@@ -2,9 +2,10 @@
 #include "DapServiceControllerBase.h"
 #include "DataManager/DapDataManager.h"
 #include <QMap>
+#include "handlers/Factory/DapTaskRunner.h"
 
-DapWalletsManagerApp::DapWalletsManagerApp(DapServiceControllerBase *serviceController, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
-    : DapWalletsManagerBase(serviceController)
+DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
+    : DapWalletsManagerBase(dataManager)
     , m_walletsListTimer(new QTimer())
     , m_timerUpdateWallet(new QTimer())
     , m_timerAlarmUpdateWallet(new QTimer())
@@ -12,9 +13,6 @@ DapWalletsManagerApp::DapWalletsManagerApp(DapServiceControllerBase *serviceCont
     setWalletPaths(priorityPath, migratePath, otherPath);
     // connect(m_serviceController, &DapServiceControllerBase::sigUpdateData, this, &DapWalletsManagerApp::clearAndUpdateDataSlot);
     connect(m_walletsListTimer, &QTimer::timeout, this, &DapWalletsManagerApp::updateListWallets, Qt::QueuedConnection);
-    connect(m_serviceController, &DapServiceControllerBase::listWalletsAppReceived, this, &DapWalletsManagerApp::walletsListReceived, Qt::QueuedConnection);
-    connect(m_serviceController, &DapServiceControllerBase::walletReceived, this, &DapWalletsManagerApp::rcvWalletInfo, Qt::QueuedConnection);
-    connect(m_serviceController, &DapServiceControllerBase::walletAddressReceived, this, &DapWalletsManagerApp::rcvWalletAddress, Qt::QueuedConnection);
     connect(m_timerUpdateWallet, &QTimer::timeout, this, [this]{
         updateInfoWallets();
     });
@@ -175,7 +173,7 @@ void DapWalletsManagerApp::clearRequestData()
 void DapWalletsManagerApp::updateAddressWallets()
 {
     QString currWallet = m_priorityWallet;
-    auto netList = m_serviceController->getDataManager()->getNetworkList();
+    auto netList = m_dataManager->getNetworkList();
 
     auto addNetworkToWallet = [](QMap<QString, CommonWallet::WalletNetworkInfo>& list, const QString& network)
     {
@@ -251,7 +249,7 @@ void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
         return;
     }
     m_timerUpdateWallet->stop();
-    auto netList = m_serviceController->getDataManager()->getNetworkList();
+    auto netList = m_dataManager->getNetworkList();
     auto appendRequestWallet = [this](const QString& walletName)
     {
         if(!m_requestInfoWalletsName.contains(walletName))
@@ -545,7 +543,7 @@ void DapWalletsManagerApp::alarmTimerSlot()
 
 void DapWalletsManagerApp::updateWalletModel()
 {
-    auto netList = m_serviceController->getDataManager()->getNetworkList();
+    auto netList = m_dataManager->getNetworkList();
 
     for(auto& wallet: m_walletsInfo)
     {
@@ -611,7 +609,7 @@ void DapWalletsManagerApp::updateListWallets()
     QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}
                            ,{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE}};
 
-    m_serviceController->requestToService("DapGetListWalletsAppCommand", request);
+    DapTaskRunner::run("DapGetListWalletsAppCommand", request, this, &DapWalletsManagerApp::walletsListReceived);
 }
 
 void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QString& walletAddr, const QString& network)
@@ -624,19 +622,19 @@ void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QS
                           ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
-    m_serviceController->requestToService("DapGetWalletInfoCommand", request);
+    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo);
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
 
 void DapWalletsManagerApp::requestWalletAddress(const QString& walletName, const QString& path, const QStringList& netList)
 {
-    QVariantMap requestMap = {{Dap::KeysParam::NETWORK_LIST, netList}
+    QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, netList}
                              ,{Dap::KeysParam::WALLET_PATH, path}
                              ,{Dap::KeysParam::WALLET_NAME, walletName}};
 
 
-    m_serviceController->requestToService("DapGetWalletAddressCommand", requestMap);
+    DapTaskRunner::run("DapGetWalletAddressCommand", request, this, &DapWalletsManagerApp::rcvWalletAddress);
 }
 
 void DapWalletsManagerApp::clearAndUpdateDataSlot()

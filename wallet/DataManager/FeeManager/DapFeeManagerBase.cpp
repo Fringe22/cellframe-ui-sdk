@@ -1,7 +1,7 @@
 #include "DapFeeManagerBase.h"
 
-DapFeeManagerBase::DapFeeManagerBase(DapServiceControllerBase *serviceController)
-    : DapAbstractDataManager(serviceController)
+DapFeeManagerBase::DapFeeManagerBase(DapDataManager *dataManager)
+    : DapAbstractDataManager(dataManager)
 {
 
 }

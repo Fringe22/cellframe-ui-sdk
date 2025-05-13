@@ -7,7 +7,7 @@ class DapWalletsManagerApp : public DapWalletsManagerBase
 {
     Q_OBJECT
 public:
-    DapWalletsManagerApp(DapServiceControllerBase *serviceController, const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
+    DapWalletsManagerApp(DapDataManager *dataManager, const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
 
     void updateInfoWallets(const QString &walletName = "") override;
     void cleareData() override;

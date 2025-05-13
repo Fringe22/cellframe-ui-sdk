@@ -3,11 +3,13 @@
 #include <QSet>
 #include <QStringList>
 #include "DapCommonMethods.h"
+#include "DataManager/DapDataManager.h"
 
-DapNetworksManagerLocal::DapNetworksManagerLocal(DapServiceControllerBase *serviceController)
-    : DapNetworksManagerBase(serviceController)
+DapNetworksManagerLocal::DapNetworksManagerLocal(DapDataManager *dataManager)
+    : DapNetworksManagerBase(dataManager)
 {
-    m_notifyController = m_serviceController->getNotifyController();
+    m_notifyController = m_dataManager->getNotify();
+    Q_ASSERT_X(m_notifyController, "DapNetworksManagerLocal", "DapNotifyController not found");
     connect(m_notifyController, &DapNotifyController::notifySocketStateChanged,   this, &DapNetworksManagerLocal::slotNotifyIsConnected);
     connect(m_notifyController, &DapNotifyController::sigNotifyRcvNetList,  this, &DapNetworksManagerLocal::slotRcvNotifyNetList);
     connect(m_notifyController, &DapNotifyController::sigNotifyRcvNetInfo,  this, &DapNetworksManagerLocal::slotRcvNotifyNetInfo);

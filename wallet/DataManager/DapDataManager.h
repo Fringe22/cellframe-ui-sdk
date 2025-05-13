@@ -5,6 +5,7 @@
 #include "DataManager/NetworkManager/DapNetworksManagerBase.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "DataManager/FeeManager/DapFeeManagerBase.h"
+#include "NotifyController/DapNotifyController.h"
 
 class DapDataManager : public QObject
 {
@@ -13,7 +14,8 @@ public:
     using stringCallback = std::function<QString ()>;
 
     DapDataManager();
-
+    void setNotifyController(DapNotifyController* notify) { m_notifyController = notify; }
+    DapNotifyController* getNotify() { return m_notifyController; }
     void configureManagers(const QString &nodeMode, DapServiceControllerBase *serviceController,
                            const QString& priorityWalletPath, const QString &migrateWalletPath = "", const QStringList& otherWalletPath = {});
 
@@ -44,6 +46,8 @@ signals:
 
 
 private:
+    QPointer<DapNotifyController> m_notifyController;
+
     DapNetworksManagerBase* m_networksManager = nullptr;
     DapWalletsManager* m_walletsManager = nullptr;
     DapFeeManagerBase* m_feeManager = nullptr;

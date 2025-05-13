@@ -8,7 +8,7 @@ class DapNetworksManagerLocal : public DapNetworksManagerBase
 {
     Q_OBJECT
 public:
-    DapNetworksManagerLocal(DapServiceControllerBase* serviceController);
+    DapNetworksManagerLocal(DapDataManager *dataManager);
     ~DapNetworksManagerLocal();
 
 private slots:
@@ -25,7 +25,7 @@ private:
     QString convertProgress(QJsonObject obj);
     void updateNetworkList(const QStringList& list);
 private:
-    DapNotifyController *m_notifyController = nullptr;
+    QPointer<DapNotifyController> m_notifyController;
 
     const QMap<QString, QString> STATES_STRINGS = {
         { "NET_STATE_OFFLINE", "OFFLINE"},

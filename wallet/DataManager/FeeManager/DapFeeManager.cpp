@@ -1,15 +1,14 @@
 #include "DapFeeManager.h"
 #include "DataManager/DapDataManager.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
-DapFeeManager::DapFeeManager(DapServiceControllerBase *serviceController)
-    : DapFeeManagerBase(serviceController)
+DapFeeManager::DapFeeManager(DapDataManager *dataManager)
+    : DapFeeManagerBase(dataManager)
     , m_feeUpdateTimer(new QTimer())
     , m_rcvFeeTimeout(new QTimer())
 {
     connect(m_feeUpdateTimer, &QTimer::timeout, this, &DapFeeManager::updateFee, Qt::QueuedConnection);
     connect(m_rcvFeeTimeout, &QTimer::timeout, this, &DapFeeManager::slotRcvFeeTimeout, Qt::QueuedConnection);
-
-    connect(m_serviceController, &DapServiceControllerBase::rcvFee, this, &DapFeeManager::rcvFee, Qt::QueuedConnection);
 }
 
 void DapFeeManager::initManager()
@@ -20,7 +19,7 @@ void DapFeeManager::initManager()
 void DapFeeManager::updateFee()
 {
     m_feeUpdateTimer->stop();
-    auto netList = m_serviceController->getDataManager()->getNetworkList();
+    auto netList = m_dataManager->getNetworkList();
     if(netList.isEmpty())
     {
         m_feeUpdateTimer->start(1000);
@@ -56,7 +55,8 @@ void DapFeeManager::requestFee(const QString &network)
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
                             ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
                            ,{Dap::KeysParam::NODE_MODE_KEY, currentMode}};
-    m_serviceController->requestToService("DapGetFeeCommand", request);
+
+    DapTaskRunner::run("DapGetFeeCommand", request, this, &DapFeeManager::rcvFee);
     m_rcvFeeTimeout->start(TIME_FEE_TIMEOUT);
 }
 

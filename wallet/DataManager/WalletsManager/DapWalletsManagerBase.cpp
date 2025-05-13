@@ -1,7 +1,7 @@
 #include "DapWalletsManagerBase.h"
 
-DapWalletsManagerBase::DapWalletsManagerBase(DapServiceControllerBase *serviceController)
-    : DapAbstractDataManager(serviceController)
+DapWalletsManagerBase::DapWalletsManagerBase(DapDataManager *dataManager)
+    : DapAbstractDataManager(dataManager)
 {}
 
 void DapWalletsManagerBase::sendWalletListChanged()

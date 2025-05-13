@@ -5,12 +5,12 @@
 #include <QJsonArray>
 #include "handlers/Factory/DapTaskRunner.h"
 
-DapNetworksManagerRemote::DapNetworksManagerRemote(DapServiceControllerBase *serviceController)
-    : DapNetworksManagerBase(serviceController)
+DapNetworksManagerRemote::DapNetworksManagerRemote(DapDataManager *dataManager)
+    : DapNetworksManagerBase(dataManager)
     , m_netListTimer(new QTimer())
 {
-    connect(m_serviceController, &DapServiceControllerBase::sigUpdateData, this, &DapNetworksManagerRemote::clearAndUpdateDataSlot);
-    connect(m_serviceController, &DapServiceControllerBase::networkStatesListReceived, this, &DapNetworksManagerRemote::networksStatesRespond);
+    // connect(m_serviceController, &DapServiceControllerBase::sigUpdateData, this, &DapNetworksManagerRemote::clearAndUpdateDataSlot);
+
     connect(m_netListTimer, &QTimer::timeout, this, &DapNetworksManagerRemote::requestNetworkList);
     requestNetworkList();
     m_netListTimer->start(10000);
@@ -36,8 +36,7 @@ void DapNetworksManagerRemote::requestNetworskInfo()
                             ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
                            ,{Dap::KeysParam::NETWORK_LIST, m_netList}};
 
-
-    m_serviceController->requestToService("DapGetNetworksStateCommand", request);
+    DapTaskRunner::run("DapGetNetworksStateCommand", request, this, &DapNetworksManagerRemote::networksStatesRespond);
 }
 
 void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)

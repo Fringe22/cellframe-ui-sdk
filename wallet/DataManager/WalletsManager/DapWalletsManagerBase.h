@@ -11,7 +11,7 @@ class DapWalletsManagerBase : public DapAbstractDataManager
 {
     Q_OBJECT
 public:
-    DapWalletsManagerBase(DapServiceControllerBase *serviceController);
+    DapWalletsManagerBase(DapDataManager *dataManager);
      
     void setCurrentNetwork(const QString& network);
 

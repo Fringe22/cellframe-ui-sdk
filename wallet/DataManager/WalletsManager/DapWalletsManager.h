@@ -7,10 +7,10 @@ class DapWalletsManager : public DapAbstractDataManager
 {
     Q_OBJECT
 public:
-    DapWalletsManager(DapServiceControllerBase *serviceController);
+    DapWalletsManager(DapDataManager *dataManager);
     ~DapWalletsManager();
 
-    void createNodeMager();
+    void createNodeManager();
     void removeNodeManager();
     void createAppManager(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
     void removeAppManager();

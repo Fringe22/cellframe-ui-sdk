@@ -3,11 +3,12 @@
 #include "DapFeeManagerBase.h"
 #include <QTimer>
 
+
 class DapFeeManager : public DapFeeManagerBase
 {
     Q_OBJECT
 public:
-    DapFeeManager(DapServiceControllerBase *serviceController);
+    DapFeeManager(DapDataManager *dataManager);
 
 protected:
     void initManager() override;
