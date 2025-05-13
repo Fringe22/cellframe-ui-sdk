@@ -122,7 +122,7 @@ const QString CellframeNode::WALLETS_DIR    = QString("/opt/%1-node/var/lib/wall
 const QString CellframeNode::CONFIG_PATH    = QString("/opt/%1-node/etc").arg(DAP_BRAND_BASE_LO);
 const QString CellframeNode::DEFAULT_CA_DIR = QString("/opt/%1-node/var/lib/ca").arg(DAP_BRAND_BASE_LO);
 const QString CellframeNode::SHARE_CA_DIR   = QString("/opt/%1-node/share/ca").arg(DAP_BRAND_BASE_LO);
-const QString CellframeNode::LOG_FILE       = QString("/opt/%1-node/var/log/%2-node.log").arg(DAP_BRAND_BASE_LO).arg(DAP_BRAND_BASE_LO);
+const QString CellframeNode::LOG_FILE       = QString("/opt/%1-node/var/log/%2-node.log").arg(DAP_BRAND_BASE_LO, DAP_BRAND_BASE_LO);
 const QString CellframeNode::LOG_PATH       = QString("/opt/%1-node/var/log").arg(DAP_BRAND_BASE_LO);
 
 const QString DEFAULT_DATA_PATH = QString("/tmp");
