@@ -21,17 +21,12 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QStringList params = args.toStringList();
-
     QJsonArray array;
 
     /// TODO: to refactor
     /// LOCAL - default
     QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
     QStringList netlist = DapListNetworksResponse().getListNetworks(request);
-    QString tempResult;
-
-    bool update = params[0] == "update";
 
     for (const QString &net : std::as_const(netlist))
     {
