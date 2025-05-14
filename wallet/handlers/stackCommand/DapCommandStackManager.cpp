@@ -58,7 +58,7 @@ QVariant DapCommandStackManager::respondToClient(const QVariant &args)
         }
 
         bool isSelf = paramsMap.contains(Dap::KeysParam::SELF_KEY);
-        QString walletAddr = paramsMap.value(Dap::KeysParam::ADDR_FROM).toString();
+        QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
         if(controller->isReady(walletAddr))
         {

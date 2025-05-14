@@ -26,19 +26,17 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
     const char* l_voting_expire_str = NULL; //-expire
     const char* l_max_votes_count_str = NULL;//-max_votes_count
     const char* l_fee_str = NULL;           //-fee
-    const char* l_wallet_str = NULL;        //-w
+    const char *l_wallet_addr_str = NULL;       //-addr
     const char* l_net_str = NULL;           //-net
     const char* l_token_str = NULL;         //-token
     const char* l_url_str = NULL;
     uint16_t l_port = 0;
-    const char *l_wallet_path = NULL;
 
     QVariantMap paramsMap = data.toMap();
 
     QString network                 = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString ticker                  = paramsMap.value(Dap::KeysParam::TOKEN_NATIVE).toString();
-    QString walletName              = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath              = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString walletAddr              = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString question                = paramsMap.value(Dap::KeysParam::QUESTION).toString();
     QString voteOptions             = paramsMap.value(Dap::KeysParam::VOTE_OPTIONS).toString();
     QString expire                  = paramsMap.value(Dap::KeysParam::EXPIRE).toString();
@@ -48,8 +46,7 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
 
     if(sourceUrl.isEmpty())     return getError("DapTxVoting requires parameter -sourceUrl");
     if(network.isEmpty())       return getError("DapTxVoting requires parameter -network");
-    if(walletName.isEmpty())    return getError("DapTxVoting requires parameter -walletName");
-    if(walletPath.isEmpty())    return getError("DapTxVoting requires parameter -walletPath");
+    if(walletAddr.isEmpty())    return getError("DapTxVote requires parameter -wallet address");
     if(fee.isEmpty())           return getError("DapTxVoting requires parameter -fee");
     if(question.isEmpty())      return getError("DapTxVoting requires parameter -question");
     if(voteOptions.isEmpty())   return getError("DapTxVoting requires parameter -voteOptions");
@@ -65,8 +62,7 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
     std::string networkStd = network.toUtf8().constData();
     std::string tickerStd = ticker.toUtf8().constData();
     std::string questionStd = question.toUtf8().constData();
-    std::string walletNameStd = walletName.toUtf8().constData();
-    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string walletAddrStd = walletAddr.toUtf8().constData();
     std::string voteOptionsStd = voteOptions.toUtf8().constData();
     std::string expireStd = expire.toUtf8().constData();
     std::string feeStd = fee.toUtf8().constData();
@@ -75,19 +71,21 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
     l_question_str = questionStd.c_str();
     l_options_list_str = voteOptionsStd.c_str();
     l_fee_str = feeStd.c_str();
-    l_wallet_str = walletNameStd.c_str();
+    l_wallet_addr_str = walletAddrStd.c_str();
     l_net_str = networkStd.c_str();
     l_token_str = tickerStd.c_str();
     l_url_str = urlStd.c_str();
-    l_wallet_path = walletPathStd.c_str();
+
     if(!expireStd.empty()) l_voting_expire_str = expireStd.c_str();
     if(!maxVotesCountStd.empty())l_max_votes_count_str = maxVotesCountStd.c_str();
 
     bool l_is_delegated_key = paramsMap.contains(Dap::KeysParam::DELEGATED_KEY_REQUIRED);
     bool l_is_vote_changing_allowed = paramsMap.contains(Dap::KeysParam::VOTE_CHANGING_ALLOWED);
 
+    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
+
     json_object* l_json_obj = dap_cli_voting_compose(l_net_str, l_question_str, l_options_list_str, l_voting_expire_str, l_max_votes_count_str,
-                                                     l_fee_str, l_is_delegated_key, l_is_vote_changing_allowed, l_wallet_str, l_wallet_path, NULL, l_token_str, l_url_str, l_port);
+                                                     l_fee_str, l_is_delegated_key, l_is_vote_changing_allowed, l_wallet_addr, l_token_str, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

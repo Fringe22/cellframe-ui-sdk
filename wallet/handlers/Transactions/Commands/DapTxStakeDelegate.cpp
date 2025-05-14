@@ -27,8 +27,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     ///  -net <net_name> -w <wallet_name> -fee <value>
 
     const char *l_net_str = NULL;               // -net
-    const char *l_wallet_str = NULL;            // -w
-    const char *l_wallet_path = NULL;           // -wallet_path
+    const char *l_wallet_addr_str = NULL;       //-addr
     const char *l_cert_str = NULL;              // -cert
     const char *l_pkey_full_str = NULL;         // -pkey_full
     const char *l_sign_type_str = NULL;         // -sign_type
@@ -43,15 +42,13 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString cert            = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString value           = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
-    QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     if(sourceUrl.isEmpty())     return getError("DapTxStakeDelegate requires parameter -sourceUrl");
     if(network.isEmpty())       return getError("DapTxStakeDelegate requires parameter -network");
-    if(walletName.isEmpty())    return getError("DapTxStakeDelegate requires parameter -walletName");
-    if(walletPath.isEmpty())    return getError("DapTxStakeDelegate requires parameter -walletPath");
+    if(walletAddr.isEmpty())    return getError("DapTxStakeDelegate requires parameter -wallet address");
     if(cert.isEmpty())          return getError("DapTxStakeDelegate requires parameter -cert");
     if(value.isEmpty())         return getError("DapTxStakeDelegate requires parameter -value");
     if(fee.isEmpty())           return getError("DapTxStakeDelegate requires parameter -fee");
@@ -65,23 +62,23 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
 
     std::string urlStd = url.toUtf8().constData();
     std::string networkStd = network.toUtf8().constData();
-    std::string walletNameStd = walletName.toUtf8().constData();
-    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string walletAddrStd = walletAddr.toUtf8().constData();
     std::string certStd = cert.toUtf8().constData();
     std::string valueStd = value.toUtf8().constData();
     std::string feeStd = fee.toUtf8().constData();
 
     l_url_str = urlStd.c_str();
     l_net_str = networkStd.c_str();
-    l_wallet_str = walletNameStd.c_str();
-    l_wallet_path = walletPathStd.c_str();
+    l_wallet_addr_str = walletAddrStd.c_str();
     l_cert_str = certStd.c_str();
     l_value_str = valueStd.c_str();
     l_fee_str = feeStd.c_str();
 
-    json_object* l_json_obj = dap_cli_srv_stake_delegate_compose(l_net_str, l_wallet_str, l_cert_str, l_pkey_full_str,
+    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
+
+    json_object* l_json_obj = dap_cli_srv_stake_delegate_compose(l_net_str, l_wallet_addr, l_cert_str, l_pkey_full_str,
                                                                  l_sign_type_str, l_value_str, l_node_addr_str, l_order_hash_str,
-                                                                 l_url_str, l_port, l_sovereign_addr_str, l_fee_str, l_wallet_path, NULL);
+                                                                 l_url_str, l_port, l_sovereign_addr_str, l_fee_str);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

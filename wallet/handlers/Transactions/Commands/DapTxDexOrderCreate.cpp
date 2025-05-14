@@ -23,8 +23,7 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
     const char *l_net_name = NULL;      //-net
     const char *l_token_sell = NULL;    //-token_sell
     const char *l_token_buy = NULL;     //-token_buy
-    const char *l_wallet_name = NULL;   //-w
-    const char *l_wallet_path = NULL;   //-wallet_path
+    const char *l_wallet_addr_str = NULL;       //-addr
     const char *l_value_str = NULL;     //-value
     const char *l_rate_str = NULL;      //-rate
     const char *l_fee_str = NULL;       //-fee
@@ -33,8 +32,7 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
 
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString tokenSell       = paramsMap.value(Dap::KeysParam::TOKEN_SELL).toString();
     QString tokenBuy        = paramsMap.value(Dap::KeysParam::TOKEN_BUY).toString();
     QString amount          = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
@@ -44,8 +42,7 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
 
     if(sourceUrl.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -sourceUrl");
     if(network.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -network");
-    if(walletName.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -walletPath");
+    if(walletAddr.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -wallet address");
     if(tokenSell.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -token_sell");
     if(tokenBuy.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -token_buy");
     if(amount.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -amount");
@@ -61,8 +58,7 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
 
     std::string urlStd = url.toUtf8().constData();
     std::string networkStd = network.toUtf8().constData();
-    std::string walletNameStd = walletName.toUtf8().constData();
-    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string walletAddrStd = walletAddr.toUtf8().constData();
     std::string tokenSellStd = tokenSell.toUtf8().constData();
     std::string tokenBuyStd = tokenBuy.toUtf8().constData();
     std::string amountStd = amount.toUtf8().constData();
@@ -72,15 +68,15 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
     l_net_name = networkStd.c_str();
     l_token_sell = tokenSellStd.c_str();
     l_token_buy = tokenBuyStd.c_str();
-    l_wallet_name = walletNameStd.c_str();
-    l_wallet_path = walletPathStd.c_str();
+    l_wallet_addr_str = walletAddrStd.c_str();
     l_value_str = amountStd.c_str();
     l_rate_str = rateStd.c_str();
     l_fee_str = feeStd.c_str();
     l_url_str = urlStd.c_str();
 
+    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object* l_json_obj = dap_tx_create_xchange_compose(l_net_name, l_token_buy, l_token_sell, l_wallet_name, l_wallet_path, NULL, l_value_str, l_rate_str, l_fee_str, l_url_str, l_port);
+    json_object* l_json_obj = dap_tx_create_xchange_compose(l_net_name, l_token_buy, l_token_sell, l_wallet_addr, l_value_str, l_rate_str, l_fee_str, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

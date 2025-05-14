@@ -43,7 +43,7 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
 
     if(QString address = DapWalletInterface::getWalletAddress(walletName, walletPath, network); !address.isEmpty())
     {
-        paramsMap.insert(Dap::KeysParam::ADDR_FROM, address);
+        paramsMap.insert(Dap::KeysParam::WALLET_ADDRESS, address);
     }
     else
     {
@@ -88,7 +88,7 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
         return result.toUtf8();
     };
 
-    QString addr_from    = data.value(Dap::KeysParam::ADDR_FROM).toString();
+    QString addr_from    = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString net          = data.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString token        = data.value(Dap::KeysParam::TOKEN_NAME).toString();
     QString tokenNative  = data.value(Dap::KeysParam::TOKEN_NATIVE).toString();

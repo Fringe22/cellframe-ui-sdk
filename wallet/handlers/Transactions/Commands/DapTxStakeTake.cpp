@@ -19,20 +19,19 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant& data,  QString& error
         return QByteArray();
     };
     const char *l_net_str = NULL;
-    const char *l_wallet_str = NULL;
+    const char *l_wallet_addr_str = NULL;       //-addr
     const char *l_tx_str = NULL;
     const char *l_tx_burning_str = NULL;
     const char *l_chain_id_str = NULL;
     const char *l_value_fee_str = NULL;
     const char *l_url_str = NULL;
-    const char *l_wallet_path = NULL;
+
     uint16_t   l_port = 0;
 
     QVariantMap paramsMap = data.toMap();
 
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString hash            = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
@@ -40,8 +39,7 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant& data,  QString& error
 
     if(sourceUrl.isEmpty()) return getError("DapTxStakeTake requires parameter -sourceUrl");
     if(network.isEmpty()) return getError("DapTxStakeTake requires parameter -network");
-    if(walletName.isEmpty()) return getError("DapTxStakeTake requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("DapTxStakeTake requires parameter -walletPath");
+    if(walletAddr.isEmpty())    return getError("DapTxStakeLock requires parameter -wallet address");
     if(hash.isEmpty()) return getError("DapTxStakeTake requires parameter -hash");
     if(fee.isEmpty()) return getError("DapTxStakeTake requires parameter -fee");
 
@@ -55,20 +53,20 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant& data,  QString& error
     std::string urlStd = url.toUtf8().constData();
     std::string networkStd = network.toUtf8().constData();
     std::string hashStd = hash.toUtf8().constData();
-    std::string walletNameStd = walletName.toUtf8().constData();
-    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string walletAddrStd = walletAddr.toUtf8().constData();
     std::string feeStd = fee.toUtf8().constData();
     std::string chainStd = chain.toUtf8().constData();
 
     l_net_str = networkStd.c_str();
-    l_wallet_str = walletNameStd.c_str();
+    l_wallet_addr_str = walletAddrStd.c_str();
     l_tx_str = hashStd.c_str();
     l_chain_id_str = chainStd.c_str();
     l_value_fee_str = feeStd.c_str();
     l_url_str = urlStd.c_str();
-    l_wallet_path = walletPathStd.c_str();
 
-    json_object* l_json_obj = dap_cli_take_compose(l_net_str, l_chain_id_str, l_wallet_str, l_wallet_path, NULL, l_tx_str, /*l_tx_burning_str,*/ l_value_fee_str, l_url_str, l_port);
+    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
+
+    json_object* l_json_obj = dap_cli_take_compose(l_net_str, l_chain_id_str, l_wallet_addr, l_tx_str, l_value_fee_str, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

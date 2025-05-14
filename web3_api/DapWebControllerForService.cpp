@@ -172,7 +172,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             sendError("The wallet address for the network was not found.");
             return;
         }
-        paramsMap.insert(Dap::KeysParam::ADDR_FROM, address);
+        paramsMap.insert(Dap::KeysParam::WALLET_ADDRESS, address);
 
         if(isNode)
         {
@@ -560,7 +560,7 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         {
             addressFrom = item.value("addr_from").toString();
             QString inToken = item.value("token").toString();
-            result.insert(Dap::KeysParam::ADDR_FROM, addressFrom);
+            result.insert(Dap::KeysParam::WALLET_ADDRESS, addressFrom);
             result.insert(Dap::KeysParam::TOKEN_IN, inToken);
         }
         else if(type == "sign")
