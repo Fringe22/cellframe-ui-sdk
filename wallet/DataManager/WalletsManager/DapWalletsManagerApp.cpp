@@ -243,6 +243,8 @@ void DapWalletsManagerApp::updateInfoWallets(const QString &walletName)
     if(!walletName.isEmpty())
     {
         m_priorityWallet = walletName;
+        m_timerUpdateWallet->stop();
+        clearRequestData();
     }
     if(m_isRequestInfo)
     {
