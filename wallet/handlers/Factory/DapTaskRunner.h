@@ -1,5 +1,3 @@
-
-
 #pragma once
 
 #include <QObject>
@@ -8,10 +6,11 @@
 #include <QtConcurrent/qtconcurrentrun.h>
 #include <QMetaObject>
 #include <QSharedPointer>
+#include <QtCore/qmetaobject.h>
 #include <functional>
 #include <QDebug>
 #include <QCoreApplication>
-#include "handlers/Factory/DapWarkerFactory.h"
+
 
 class DapTaskRunner : public QObject
 {
@@ -38,12 +37,13 @@ public:
 
     static void run(const QString& className,
                     const QVariant& param,
-                    std::function<void(const QVariant&)> callback,
+                    std::function<void(const QVariant&)> callback = nullptr,
                     QObject* helper = nullptr)
     {
         DapTaskRunner* runner = new DapTaskRunner();
         runner->start(className, param, std::move(callback), helper);
     }
+
 private:
     explicit DapTaskRunner(QObject* parent = nullptr);
 

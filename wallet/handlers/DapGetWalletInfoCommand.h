@@ -7,34 +7,26 @@
 #include <QDataStream>
 #include <QBuffer>
 #include <QTextCodec>
+#include <QPointer>
 
 #include "DapWallet.h"
 #include "CommandType.h"
 #include "DapAbstractCommand.h"
-#include "node_globals/NodeGlobals.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 class DapGetWalletInfoCommand : public DapAbstractCommand
 {
 public:
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
-    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    /// @param asCliPath The path to cli nodes.
-    DapGetWalletInfoCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetWalletInfoCommand(const QString &asServicename, QObject *queueController = nullptr, QObject *parent = nullptr);
 public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
+
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
-    void queueDataUpdate(const QVariant& data);
 private:
-    bool getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
-                             QString& availableDatoshi, QString& availableCoins, const QString& nodeUrl);
+    bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
+                             QString& availableDatoshi, QString& availableCoins);
 private:
-    QVector<Command::QueueInfoConteiner> m_queueData;
+    QPointer<DapTransactionQueueController> m_queueController = nullptr;
 };
 
 #endif // DAPGETWALLETINFOCOMMAND_H

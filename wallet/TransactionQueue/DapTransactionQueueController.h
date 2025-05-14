@@ -50,22 +50,21 @@ public:
     QJsonObject tryRemoveTransactions(const QVariant &transactions);
 
     const QueueStack& getQueue() const {return m_queue;}
+    QJsonArray getHistoryInfo(const QString& addr);
+    QVector<Command::QueueInfoConteiner> getTransactionsInfo(const QString& addr);
 signals:
     void toCreateTransaction(const QString& nameCommand, const QVariantMap& paramCommand);
     ///                         networkName, hash
     void toGetTransactionData(const QVariant& args);
     ///                     walletName, networkName
     void toGetWalletInfo(const QVariant& args);
-    ///
-    void updateInfoForWallets(const QVariant& data);
 
-    void updateHistoryForWallet(const QVariant& data);
-    void newTransactionAdded(const QVariant& data);
+    void queueUpdated();
 public slots:
     void transactionDataReceived(const QVariant& requestData);
     void walletInfoReceived(const QVariant& requestData);
 
-    void updateInfoTransaction(const QVariant& requestData);
+    void updateInfoTransaction(const QString& walletAddr, const QString& hash, const QString& ladgerTs);
     void onInit();
 private slots:
     void updateInfoHash();
@@ -78,8 +77,8 @@ private:
     QJsonDocument getJsonQueue();
     void queueFromJson(const QJsonDocument& document);
     void tryUpdateInfo();
-    void updateWalletsInfo();
-    void updateHistoryInfo();
+
+
 
     bool isCurrentTransaction(const QString& walletAddr, const QString &hash) const;
 private:

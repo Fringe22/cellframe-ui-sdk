@@ -2,6 +2,7 @@
 #include "DapServiceControllerBase.h"
 #include "DataManager/DapDataManager.h"
 #include <QMap>
+#include "TransactionQueue/DapTransactionQueueController.h"
 #include "handlers/Factory/DapTaskRunner.h"
 
 DapWalletsManagerNode::DapWalletsManagerNode(DapDataManager *dataManager)
@@ -370,6 +371,6 @@ void DapWalletsManagerNode::requestWalletInfo(const QString& walletName, const Q
                            ,{Dap::KeysParam::NETWORK_NAME, network}
                            ,{Dap::KeysParam::WALLET_NAME, walletName}
                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
-
-    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo);
+    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo, controller ? controller : nullptr);
 }

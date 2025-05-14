@@ -11,7 +11,8 @@ DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString
 
 QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
 {
-    QString command = args.toString();
+    QVariantMap paramsMap = args.toMap();
+    QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
 
     if (!m_file->open(QIODevice::Append | QIODevice::ReadWrite))
         return QVariant();

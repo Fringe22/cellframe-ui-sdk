@@ -1,4 +1,5 @@
 #include "DapTaskRunner.h"
+#include "handlers/Factory/DapWarkerFactory.h"
 
 DapTaskRunner::DapTaskRunner(QObject *parent)
     : QObject(parent)
@@ -6,7 +7,7 @@ DapTaskRunner::DapTaskRunner(QObject *parent)
 
 void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, QObject *helper)
 {
-    DapAbstractCommand* task = DapWarkerFactory::instance()->createWorker(className, nullptr);
+    DapAbstractCommand* task = DapWarkerFactory::instance()->createWorker(className, helper);
 
     if (!task) {
         QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult]() {
@@ -20,8 +21,12 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
 
     connect(taskPtr.data(), &DapAbstractCommand::dataGetedSignal,
             this, [this, onResult](const QVariant& reply) {
-                QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult, reply]() {
-                    onResult(reply);
+                QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult, reply]()
+                {
+                    if(onResult)
+                    {
+                        onResult(reply);
+                    }
                 }, Qt::QueuedConnection);
                 this->deleteLater();
             });

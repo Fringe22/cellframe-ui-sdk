@@ -2,9 +2,14 @@
 #include "handlers/Factory/DapWarkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
-DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapGetWalletHistoryCommandBase(asServicename, parent, asCliPath)
+DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *queueController, QObject *parent)
+    : DapGetWalletHistoryCommandBase(asServicename)
+    , m_queueController(qobject_cast<DapTransactionQueueController*>(queueController))
 {
+    if(m_queueController)
+    {
+        connect(this, &DapGetWalletHistoryCommand::transactionMoved, m_queueController, &DapTransactionQueueController::updateInfoTransaction);
+    }
 }
 
 QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
@@ -78,62 +83,18 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     return result;
 }
 
-void DapGetWalletHistoryCommand::queueDataUpdate(const QVariant &data)
-{
-    m_queueObject = data.value<QMap<QString,QJsonArray>>();
-    emit queuedUpdated();
-}
-
 QJsonArray DapGetWalletHistoryCommand::getQueueTransactions(const QString& walletAddress)
 {
-    if(m_queueObject.contains(walletAddress))
+    if(m_queueController)
     {
-        return m_queueObject.value(walletAddress);
+        return m_queueController->getHistoryInfo(walletAddress);
     }
     return QJsonArray();
 }
 
-void DapGetWalletHistoryCommand::transactionFromQueudAdded(const QVariant& args)
-{
-
-    auto paramsMap = args.toMap();
-    /// wallet
-    /// hash
-    ///
-
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QPair<QString, bool> newHash = {hash, true};
-    if(m_transactionFromQueued.contains(walletAddr))
-    {
-        m_transactionFromQueued[walletAddr] = newHash;
-        return;
-    }
-    else
-    {
-        m_transactionFromQueued.insert(walletAddr, std::move(newHash));
-    }
-}
-
 void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs)
 {
-    if(m_transactionFromQueued.contains(walletAddr))
-    {
-        if(m_transactionFromQueued[walletAddr].first == hash)
-        {
-            if((ladgerTs.isEmpty() || ladgerTs == "DAP_LEDGER_TX_ALREADY_CACHED")
-                && m_transactionFromQueued[walletAddr].second)
-            {
-                qDebug() << "[Queue] [DapGetWalletHistoryCommand] reomove queue head." << walletAddr;
-                QVariantMap request = {
-                    {Dap::KeysParam::ADDR, walletAddr}
-                   ,{Dap::KeysParam::TX_HASH, hash}
-                };
-                emit transactionMoved(request);
-                m_transactionFromQueued[walletAddr].second = false;
-            }
-        }
-    }
+    emit transactionMoved(walletAddr, hash, ladgerTs);
 }
 
 static DapWorkerAutoRegistrar<DapGetWalletHistoryCommand> reg("DapGetWalletHistoryCommand");
