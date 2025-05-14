@@ -133,6 +133,26 @@ void DapWalletsManager::setWalletPaths(const QString &priorityPath, const QStrin
     if(m_walletsApp) m_walletsApp->setWalletPaths(priorityPath, migratePath, otherPath);
 }
 
+bool DapWalletsManager::walletIsLoad(const QString& walletName) const
+{
+    if(!m_walletsInfo.contains(walletName))
+    {
+        return false;
+    }
+    const auto& netList = m_walletsInfo[walletName].walletInfo;
+    if(netList.isEmpty())
+    {
+        return false;
+    }
+    int size = netList.size();
+    int count = 0;
+    for(const auto& netInfo: netList)
+    {
+        if(netInfo.isLoad) count++;
+    }
+    return count == size;
+}
+
 void DapWalletsManager::firstWalletListRespondSlot()
 {
     if(!isBaseDataRespond())
