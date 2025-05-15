@@ -30,7 +30,7 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     //    qDebug() << "[Test_build] [DapVersionController] manager init";
 
     //fisrt init
-    QtConcurrent::run([this]() {
+    (void)QtConcurrent::run([this]() {
         checkUpdate();
     });
 }
@@ -210,102 +210,6 @@ bool DapVersionController::compareVersion()
         return false;
 
     return false;
-}
-
-bool DapVersionController::installPack()
-{
-#ifdef Q_OS_LINUX
-    createInstallScript();
-    system("chmod 777 /opt/installScript.sh");
-    system("/opt/installScript.sh &");
-#elif defined Q_OS_WIN
-    QString name = s_lastVersion.toString();
-    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH;
-    path += name;
-    s_downloadFilePath = path;
-
-//    QNetworkRequest request;
-//    request.setUrl(QUrl(s_urlPath + "../" + name));
-
-//    s_downloadfile = new QFile(s_downloadFilePath);
-//    if(s_downloadfile->exists())
-//    {
-//        s_downloadfile->remove();
-//        s_downloadfile->deleteLater();
-//        s_downloadfile = new QFile(s_downloadFilePath);
-//    }
-//    s_downloadfile->open(QIODevice::ReadWrite | QIODevice::Append);
-//    QNetworkReply *reply = s_netManager->get(request);
-//    connect(reply, &QNetworkReply::finished,this, &DapVersionController::downloadPack);
-
-#endif
-
-    return true;
-}
-
-#ifdef Q_OS_WIN
-void DapVersionController::downloadPack()
-{
-    //    QNetworkReply *reply = qobject_cast<QNetworkReply *>(sender());
-    //    QVariant statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
-    //    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH;
-    //    QString pathPack = path + s_lastVersion.toString();
-
-    //    if (reply->error() == QNetworkReply::NoError ||
-    //        reply->error() == QNetworkReply::ContentNotFoundError)
-    //    {
-    //        s_downloadfile->write(reply->readAll());
-    //        s_downloadfile->close();
-    //    }
-    //    else
-    //        qWarning()<<"Download error";
-
-    //    qInfo()<<"Reply finished. Status code: " << statusCode.toInt();
-
-    //    reply->deleteLater();
-    //    s_downloadfile->deleteLater();
-
-    //    qInfo() << "Udpating wallet: "
-    //            << QProcess::startDetached("schtasks.exe",
-    //                                       QStringList({"/run", "/TN", pathPack}));
-}
-#endif
-
-void DapVersionController::createInstallScript()
-{
-    QString path = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "installScript.sh";
-    QFile* installScript = new QFile(path);
-
-    if(installScript->exists())
-    {
-        installScript->remove();
-        installScript->deleteLater();
-        installScript = new QFile(path);
-    }
-    if(installScript->open(QIODevice::ReadWrite | QIODevice::Append))
-    {
-        QTextStream out(installScript);
-        // out <<" tty -s || exec x-terminal-emulator -e /opt/installScript.sh" << endl;
-        // out <<"  I=$( wget -O cellframe-wallet.deb "+s_urlPath + "../" + s_lastVersion.toString()+ ")"<< endl;
-        // out <<" P='cellframe-wallet.deb'" << endl;
-        // out <<" sudo dpkg -i $P" << endl;
-        // out <<"J=`dpkg -s cellframe-wallet | grep \"/Status\"/ `"<< endl;
-        // out <<"if [ -n \"/$J\"/ ]"<< endl;
-        // out <<"then" << endl;
-        // out <<"    echo \"/==============================================================\"/"<< endl;
-        // out <<"    echo                            $J                                  "<< endl;
-        // out <<"    echo \"/==============================================================\"/"<< endl;
-        // out <<"else"<< endl;
-        // out <<"    echo \"/==============================================================\"/"<< endl;
-        // out <<"    echo                            $J                                  "<< endl;
-        // out <<"    echo \"/==============================================================\"/"<< endl;
-        // out <<"fi"<< endl;
-        // out <<"rm $P"<< endl;
-        // out <<"cd /opt/cellframe-wallet/bin/"<<endl;
-        // out <<"nohup  ./Cellframe-Wallet"<<endl;
-        installScript->close();
-    }
-    delete installScript;
 }
 
 static DapWorkerAutoRegistrar<DapVersionController> reg("DapVersionController");
