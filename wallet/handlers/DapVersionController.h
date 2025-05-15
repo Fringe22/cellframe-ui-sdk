@@ -35,10 +35,10 @@ public slots:
 
 private:
     bool s_hasUpdate;
-    QString s_urlPath;
-    QString s_downloadFilePath;
-    QVariant s_lastVersion;
-    QString s_numberVersion;
+    QString m_urlPath;
+    QString m_downloadFilePath;
+    QString m_lastVersion;
+    QString m_numberVersion;
 #ifdef Q_OS_WIN
     QFile* s_downloadfile = nullptr;
 #endif

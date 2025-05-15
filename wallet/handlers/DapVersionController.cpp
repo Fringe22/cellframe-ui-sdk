@@ -25,7 +25,7 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     os_name = "android";
 #endif
 
-    s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name, DAP_BRAND_LO);
+    m_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name, DAP_BRAND_LO);
 
     //    qDebug() << "[Test_build] [DapVersionController] manager init";
 
@@ -37,7 +37,6 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
 
 DapVersionController::~DapVersionController()
 {
-
 }
 
 QVariant DapVersionController::respondToClient(const QVariant &args)
@@ -83,10 +82,10 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
 
             if(error.isEmpty())
             {
-                data.insert(LAST_VERSION,QJsonValue(s_numberVersion));
+                data.insert(LAST_VERSION,QJsonValue(m_numberVersion));
                 data.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
                 data.insert(MESSAGE,QJsonValue("Reply version"));
-                data.insert(URL,QJsonValue(QString(s_urlPath + "../" + s_lastVersion.toString())));
+                data.insert(URL,QJsonValue(QString(m_urlPath + "../" + m_lastVersion)));
             }
             else
             {
@@ -159,7 +158,7 @@ QString DapVersionController::checkUpdate()
         QRegularExpressionMatch match = rw.match(location);
         if (match.hasMatch())
         {
-            s_lastVersion = match.captured(0);
+            m_lastVersion = match.captured(0);
             s_hasUpdate = compareVersion();
             return "";
         }
@@ -175,9 +174,9 @@ bool DapVersionController::compareVersion()
 {
     QString currVersion = DAP_VERSION;
 
-    s_numberVersion = s_lastVersion.toString().split("_").at(1).split("_").at(0);
-    QStringList ver = s_numberVersion.split(".");
-    s_numberVersion.replace(s_numberVersion.lastIndexOf('.'), 1, '-');
+    m_numberVersion = m_lastVersion.split("_").at(1).split("_").at(0);
+    QStringList ver = m_numberVersion.split(".");
+    m_numberVersion.replace(m_numberVersion.lastIndexOf('.'), 1, '-');
 
     //Test operator >
     //    return s_numberVersion > currVersion ? true : false;
