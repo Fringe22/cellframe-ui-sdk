@@ -503,3 +503,27 @@ extern "C" JNIEXPORT void JNICALL Java_startWorker(JNIEnv *env, jobject instance
 }
 #endif
 
+bool ChChainNetSrvVpn::addCdbRoute(const QString &cdbAddress)
+{
+    if (cdbAddress.isEmpty()) {
+        qWarning() << "CDB address is empty";
+        return false;
+    }
+
+    tun->addCdbRoute(cdbAddress);
+    return true;
+}
+
+ChChainNetSrvVpn::~ChChainNetSrvVpn()
+{
+    delForwardingAll();
+    if (tun) {
+        delete tun;
+        tun = nullptr;
+    }
+    if (m_fdListener) {
+        delete m_fdListener;
+        m_fdListener = nullptr;
+    }
+}
+

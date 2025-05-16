@@ -70,6 +70,11 @@ namespace Dap {
         {
             Q_OBJECT
         public:
+            explicit ChChainNetSrvVpn(DapStreamer *a_streamer, DapSession *a_session);
+            ~ChChainNetSrvVpn() override;
+
+            bool addCdbRoute(const QString &cdbAddress);
+
         private:
             static ChChainNetSrvVpn *_instance;
             // DATAS
@@ -109,7 +114,6 @@ namespace Dap {
             void sigNativeDestroy();
 
         public:
-            ChChainNetSrvVpn(DapStreamer * a_streamer, DapSession * mainDapSession);
             static ChChainNetSrvVpn *instance() {
                 return _instance;
             }
