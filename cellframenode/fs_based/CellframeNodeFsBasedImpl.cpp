@@ -1,5 +1,6 @@
 #include "CellframeNodeFsBasedImpl.h"
 
+#include <QProcess>
 #include <iostream>
 
 #include <filesystem>
@@ -7,7 +8,6 @@
 #include <regex>
 #include <sstream>
 #include <memory>
-#include <QProcess>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -101,6 +101,7 @@ std::string join(const std::vector<std::string>& strings, const std::string &del
 
 std::string callShellCommandForStdout(std::string bin, std::vector<std::string> params)
 {
+#ifndef Q_OS_IOS
     QProcess process;
     process.setProgram(QString::fromStdString(bin));
     process.setArguments(fromStdStringContainer(params.begin(), params.end()));
@@ -114,6 +115,8 @@ std::string callShellCommandForStdout(std::string bin, std::vector<std::string> 
 
     QByteArray res = process.readAllStandardOutput();
     return std::string(res.data(), res.size());
+#endif
+    return "";
 }
 
 std::string callNodeRPCCommand( std::vector<std::string> params, 
