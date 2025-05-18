@@ -57,6 +57,7 @@ public:
     using strCallback = std::function<QString()>;
     using walletInfoCallBack = std::function<const QMap<QString, CommonWallet::WalletInfo>&()>;
     using feeInfoCallback = std::function<const CommonWallet::FeeInfo&(const QString& network)>;
+    using addVariantMapCallback = std::function<void(QVariantMap& params)>;
 
     explicit DapWebControllerForService(QObject *parent = nullptr);
     void setCommandList(QMap<QString, DapAbstractCommand *> *commanList);
@@ -66,6 +67,7 @@ public:
     void setDataPathCallback(strCallback handler) { m_dataPathForTransaction = handler;}
     void setWalletInfoCallback(walletInfoCallBack handler) { m_walletInfoCallback = handler; }
     void setFeeInfoCallback(feeInfoCallback handler) {m_feeInfoCallback = handler;}
+    void setAddTransactionParamsCallBack(addVariantMapCallback handler) {m_addTransactionParamsCallback = handler;}
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
@@ -91,6 +93,7 @@ private:
     strCallback m_urlCallback = nullptr;
     strCallback m_nodeModeCallback = nullptr;
     strCallback m_dataPathForTransaction = nullptr;
+    addVariantMapCallback m_addTransactionParamsCallback = nullptr;
     walletInfoCallBack m_walletInfoCallback = nullptr;
     feeInfoCallback m_feeInfoCallback = nullptr;
 

@@ -9,18 +9,18 @@ DapCommandStackManager::DapCommandStackManager(const QString &asServicename, QOb
     , m_command(command)
 {
 
-    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-    connect(controller, &DapTransactionQueueController::toCreateTransaction, [this](const QString& nameCommand, const QVariantMap& paramCommand)
-            {
-                if(m_command->getName() == nameCommand)
-                {
-                    QString problem = "There are problems with " + m_command->getName();
-                    QVariantMap withNewParam = paramCommand;
-                    qDebug() << "[Queue] [DapCommandStackManager] Trying to create a transaction. Command: " << nameCommand << ", param list: " << paramCommand;
-                    withNewParam.insert(Dap::KeysParam::SELF_KEY, QString());
-                    respondToClient(std::move(withNewParam));
-                }
-            });
+    // DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    // connect(controller, &DapTransactionQueueController::toCreateTransaction, [this](const QString& nameCommand, const QVariantMap& paramCommand)
+    //         {
+    //             if(m_command->getName() == nameCommand)
+    //             {
+    //                 QString problem = "There are problems with " + m_command->getName();
+    //                 QVariantMap withNewParam = paramCommand;
+    //                 qDebug() << "[Queue] [DapCommandStackManager] Trying to create a transaction. Command: " << nameCommand << ", param list: " << paramCommand;
+    //                 withNewParam.insert(Dap::KeysParam::SELF_KEY, QString());
+    //                 respondToClient(std::move(withNewParam));
+    //             }
+    //         });
 }
 
 DapCommandStackManager::~DapCommandStackManager()

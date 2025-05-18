@@ -40,6 +40,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
 
         infoObject.insert("message", errorObject.value("message"));
+        resultObjectUpdate(infoObject, args.toMap());
         resultObject.insert(RESULT_KEY, infoObject);
         DEBUG << "The transaction has not been sent!";
         DEBUG << "message: " << errorObject.value("message").toString();
@@ -114,7 +115,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     {
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
     }
-
+    resultObjectUpdate(infoObject, paramsMap);
     QJsonObject resultObject;
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, infoObject);

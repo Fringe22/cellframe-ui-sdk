@@ -1,5 +1,5 @@
 #include "DapCreateVPNOrder.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
 
 DapCreateVPNOrder::DapCreateVPNOrder(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -47,5 +47,3 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapCreateVPNOrder> reg("DapCreateVPNOrder");

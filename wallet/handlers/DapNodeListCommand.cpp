@@ -1,5 +1,5 @@
 #include "DapNodeListCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
 DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -53,5 +53,3 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapNodeListCommand> reg("DapNodeListCommand");

@@ -1,5 +1,5 @@
 #include "DapGetListNetworkManager.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 DapGetListNetworkManager::DapGetListNetworkManager(const QString &asServicename, QObject *parent, DataManagerCallback handler)
     : DapBaseManagerCommand(asServicename, parent, handler)
@@ -25,5 +25,3 @@ QVariant DapGetListNetworkManager::respondToClient(const QVariant &args)
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetListNetworkManager> reg("DapGetListNetworkManager");

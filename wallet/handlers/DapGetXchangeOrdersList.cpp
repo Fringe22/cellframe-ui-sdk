@@ -1,5 +1,5 @@
 #include "DapGetXchangeOrdersList.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
@@ -93,5 +93,3 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetXchangeOrdersList> reg("DapGetXchangeOrdersList");

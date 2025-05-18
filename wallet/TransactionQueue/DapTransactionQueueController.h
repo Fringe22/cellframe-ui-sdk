@@ -44,7 +44,6 @@ public:
 
     void clearCurrentTransaction(const QString& walletAddr);
 
-
     void addCommandWithoutInfoWallet(const QString& commandName);
 
     QJsonObject tryRemoveTransactions(const QVariant &transactions);
@@ -53,11 +52,6 @@ public:
     QJsonArray getHistoryInfo(const QString& addr);
     QVector<Command::QueueInfoConteiner> getTransactionsInfo(const QString& addr);
 signals:
-    void toCreateTransaction(const QString& nameCommand, const QVariantMap& paramCommand);
-    ///                         networkName, hash
-    void toGetTransactionData(const QVariant& args);
-    ///                     walletName, networkName
-    void toGetWalletInfo(const QVariant& args);
 
     void queueUpdated();
 public slots:
@@ -66,6 +60,8 @@ public slots:
 
     void updateInfoTransaction(const QString& walletAddr, const QString& hash, const QString& ladgerTs);
     void onInit();
+
+    void createTransactionRespond(const QVariant& rcvData);
 private slots:
     void updateInfoHash();
     void createTransaction(const QString &walletAddr);

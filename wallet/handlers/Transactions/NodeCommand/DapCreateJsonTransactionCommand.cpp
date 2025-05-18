@@ -1,7 +1,7 @@
 #include "DapCreateJsonTransactionCommand.h"
 #include <QFile>
 #include "DapPathDefines.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapTxCreateJsonRequest.h"
 
 #ifdef Q_OS_WIN
@@ -42,7 +42,7 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
         {
             WARNING << "Result: " << QString(QByteArray(QJsonDocument(result).toJson()));
         }
-
+        resultObjectUpdate(resultObject, args.toMap());
         QJsonDocument resultDoc;
         resultDoc.setObject(resultObject);
         return resultDoc.toJson();
@@ -112,7 +112,7 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     {
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
     }
-
+    resultObjectUpdate(infoObject, args.toMap());
     QJsonObject resultObject;
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, infoObject);
@@ -121,5 +121,3 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapCreateJsonTransactionCommand> reg("DapCreateJsonTransactionCommand");

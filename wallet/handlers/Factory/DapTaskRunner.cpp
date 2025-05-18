@@ -1,5 +1,5 @@
 #include "DapTaskRunner.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 DapTaskRunner::DapTaskRunner(QObject *parent)
     : QObject(parent)
@@ -7,7 +7,7 @@ DapTaskRunner::DapTaskRunner(QObject *parent)
 
 void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, QObject *helper)
 {
-    DapAbstractCommand* task = DapWarkerFactory::instance()->createWorker(className, helper);
+    DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className, helper);
 
     if (!task) {
         QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult]() {

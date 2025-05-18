@@ -2,7 +2,7 @@
 #include "CellframeNode.h"
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapGetWalletOutputsCommand] "
 #define WARNING qWarning() << "[DapGetWalletOutputsCommand] "
@@ -213,5 +213,3 @@ QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray&
     QJsonDocument docResult(resultArray);
     return docResult.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetWalletOutputsCommand> reg("DapGetWalletOutputsCommand");

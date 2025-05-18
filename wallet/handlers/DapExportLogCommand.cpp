@@ -1,10 +1,6 @@
 #include "DapExportLogCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param apSocket Client connection socket with service.
-/// @param parent Parent.
 DapExportLogCommand::DapExportLogCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
 {
@@ -27,5 +23,3 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
 //    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, result}}));
 //    return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapExportLogCommand> reg("DapExportLogCommand");

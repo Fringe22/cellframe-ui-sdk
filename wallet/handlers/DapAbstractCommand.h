@@ -45,7 +45,7 @@ protected:
 
     virtual void initRegularRequestController() {}
     QString getParamsByKey(const QString& key, const  QStringList& params);
-    QString checkFeeInfo(QVariantMap& data);
+    static QString checkFeeInfo(QVariantMap& data);
 protected:
     /// Parent.
     QObject * m_parent {nullptr};

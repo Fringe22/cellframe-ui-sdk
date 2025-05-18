@@ -1,5 +1,5 @@
 #include "DapGetNetworkStatusCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
 #include <QRegularExpression>
@@ -40,5 +40,3 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetNetworkStatusCommand> reg("DapGetNetworkStatusCommand");

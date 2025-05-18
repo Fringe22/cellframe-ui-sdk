@@ -6,7 +6,7 @@
 #include "CertificateManager/DapCertificateOperation.h"
 
 #include "DapPathDefines.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asServicename, QObject *parent
                                                              , const QString &asCliPath, const QString &asToolPath)
@@ -234,5 +234,3 @@ QVariant DapCertificateManagerCommands::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapCertificateManagerCommands> reg("DapCertificateManagerCommands");

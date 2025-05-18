@@ -1,5 +1,5 @@
 #include "DapVoitingVoteCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Poll/DapPollVoteRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
@@ -84,7 +84,7 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
             }
         }
     }
-
+    resultObjectUpdate(transactionObj, args.toMap());
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, transactionObj);
     if(!errorMsg.isEmpty())
@@ -95,5 +95,3 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapVoitingVoteCommand> reg("DapVoitingVoteCommand");

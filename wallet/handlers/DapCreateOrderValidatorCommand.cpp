@@ -1,5 +1,5 @@
 #include "DapCreateOrderValidatorCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateValidatorRequest.h"
 
 DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -77,5 +77,3 @@ QVariant DapCreateOrderValidatorCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapCreateOrderValidatorCommand> reg("DapCreateOrderValidatorCommand");

@@ -1,5 +1,5 @@
 #include "DapNetworkGoToCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Net/DapNetGoRequest.h"
 
 #include <QRegularExpression>
@@ -45,5 +45,3 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapNetworkGoToCommand> reg("DapNetworkGoToCommand");

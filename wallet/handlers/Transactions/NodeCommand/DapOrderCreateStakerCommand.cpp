@@ -1,5 +1,5 @@
 #include "DapOrderCreateStakerCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateStakerRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
@@ -47,6 +47,7 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
             QJsonObject transactionObj;
             transactionObj.insert(SUCCESS,QJsonValue(false));
             transactionObj.insert(MESSAGE,QJsonValue(""));
+            resultObjectUpdate(transactionObj, args.toMap());
             errorObject.insert(RESULT_KEY, transactionObj);
             addWeb3Result(errorObject, args);
 
@@ -125,10 +126,9 @@ QVariant DapOrderCreateStakerCommand::respondToClient(const QVariant &args)
         resultObject.insert(ERROR_KEY, errorMsg);
     }
     addWeb3Result(resultObject, args);
+    resultObjectUpdate(transactionObj, args.toMap());
     resultObject.insert(RESULT_KEY, transactionObj);
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapOrderCreateStakerCommand> reg("DapOrderCreateStakerCommand");

@@ -1,5 +1,5 @@
 #include "DapGetListOrdersCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
 
 DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -149,5 +149,3 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetListOrdersCommand> reg("DapGetListOrdersCommand");

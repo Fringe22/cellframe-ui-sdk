@@ -35,4 +35,16 @@ QString DapTransactionBaseCommand::checkParams(QVariantMap &data)
     return "";
 }
 
+void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject, const QVariantMap &paramsMap)
+{
+    if(paramsMap.contains(Dap::KeysParam::HASH_QUEUE_KEY))
+    {
+        resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString());
+    }
+    if(paramsMap.contains(Dap::KeysParam::WALLET_ADDRESS))
+    {
+        resultObject.insert(Dap::KeysParam::WALLET_ADDRESS, paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString());
+    }
+}
+
 

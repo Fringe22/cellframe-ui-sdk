@@ -1,5 +1,5 @@
 #include "DapNodeDumpCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeDumpRequest.h"
 
 DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -32,5 +32,3 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapNodeDumpCommand> reg("DapNodeDumpCommand");

@@ -1,5 +1,5 @@
 #include "DapGetListKeysCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeListKeysRequest.h"
 
 DapGetListKeysCommand::DapGetListKeysCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -102,5 +102,3 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetListKeysCommand> reg("DapGetListKeysCommand");

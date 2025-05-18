@@ -1,7 +1,6 @@
 #pragma once
 
 #include <functional>
-#include <unordered_map>
 #include <QString>
 #include <QVariant>
 #include <QVariantList>
@@ -9,24 +8,30 @@
 #include <QScopedPointer>
 #include "handlers/DapAbstractCommand.h"
 
-class DapWarkerFactory: public QObject
+#define REGISTER_DAP_COMMAND(ClassName, ...) \
+namespace { \
+    static WorkerAutoRegistrar<ClassName, ##__VA_ARGS__> _auto_registrar_##ClassName; \
+}
+
+
+class DapWorkerFactory: public QObject
 {
 public:
     using Creator = std::function<DapAbstractCommand*(const QString&, QObject*, const QVariantList&)>;
 
-    static DapWarkerFactory* instance()
+    static DapWorkerFactory* instance()
     {
-        static QScopedPointer<DapWarkerFactory> instance(new DapWarkerFactory);
+        static QScopedPointer<DapWorkerFactory> instance(new DapWorkerFactory);
         return instance.data();
     }
 
     void registerWorker(const QString& name, Creator creator);
 
     DapAbstractCommand* createWorker(const QString& name, QObject* parent = nullptr, const QVariantList& extraArgs = {}) const;
-    ~DapWarkerFactory() override;
+    ~DapWorkerFactory() override;
 private:
-    std::unordered_map<QString, Creator> m_creators;
-    DapWarkerFactory() = default;
+    QMap<QString, Creator> m_creators;
+    DapWorkerFactory() = default;
 };
 
 template<typename T, typename... ExtraArgs>
@@ -34,7 +39,7 @@ class DapWorkerAutoRegistrar
 {
 public:
     DapWorkerAutoRegistrar(const QString& name) {
-        DapWarkerFactory::instance()->registerWorker(name, [&name](const QString& serviceName, QObject* parent, const QVariantList& args) -> DapAbstractCommand*
+        DapWorkerFactory::instance()->registerWorker(name, [&name](const QString& serviceName, QObject* parent, const QVariantList& args) -> DapAbstractCommand*
                                                  {
                                                      if (args.size() != sizeof...(ExtraArgs)) {
                                                          qWarning() << "Argument count mismatch for" << name << ": expected" << sizeof...(ExtraArgs) << ", got" << args.size();
@@ -56,3 +61,4 @@ private:
         return new T(serviceName, parent, args[I].value<std::decay_t<ExtraArgs>>()...);
     }
 };
+

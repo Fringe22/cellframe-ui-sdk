@@ -1,5 +1,5 @@
 #include "MempoolCheckCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Mempool/DapMempoolCheckRequest.h"
 
 MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -84,5 +84,3 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<MempoolCheckCommand> reg("MempoolCheckCommand");

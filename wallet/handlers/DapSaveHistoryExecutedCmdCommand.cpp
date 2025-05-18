@@ -1,5 +1,5 @@
 #include "DapSaveHistoryExecutedCmdCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include <QDateTime>
 
 DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -24,5 +24,3 @@ QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
     m_file->close();
     return QVariant();
 }
-
-static DapWorkerAutoRegistrar<DapSaveHistoryExecutedCmdCommand> reg("DapSaveHistoryExecutedCmdCommand");

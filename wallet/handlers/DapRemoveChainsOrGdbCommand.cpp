@@ -1,5 +1,5 @@
 #include "DapRemoveChainsOrGdbCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Remove/DapRemoveChainsRequest.h"
 #include "handlers/Requests/RequestValidator/Remove/DapRemoveGDBRequest.h"
 
@@ -37,5 +37,3 @@ QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, result}});
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapRemoveChainsOrGdbCommand> reg("DapRemoveChainsOrGdbCommand");

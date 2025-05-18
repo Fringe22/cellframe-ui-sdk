@@ -1,5 +1,5 @@
 #include "DapLedgerTxHashCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapLedgerInfoRequest.h"
 
 DapLedgerTxHashCommand::DapLedgerTxHashCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -71,5 +71,3 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapLedgerTxHashCommand> reg("DapLedgerTxHashCommand");

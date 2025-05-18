@@ -130,6 +130,11 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
 
     if(key == TRANSACTION_KEY)
     {
+        if(m_addTransactionParamsCallback)
+        {
+            m_addTransactionParamsCallback(paramsMap);
+        }
+
         QString walletError;
 
         QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -218,7 +223,7 @@ void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand
 
     for(auto& service: std::as_const(m_listCommand))
     {
-        Q_ASSERT_X(m_servicePool->contains(service),QString("[Web3] Service %1 not found").arg(service).toStdString().c_str(),"");
+        // Q_ASSERT_X(m_servicePool->contains(service),QString("[Web3] Service %1 not found").arg(service).toStdString().c_str(),"");
 
         DapAbstractCommand* command = (*m_servicePool)[service];
         connect(command, &DapAbstractCommand::dataGetedSignal, this, &DapWebControllerForService::respondFromService);

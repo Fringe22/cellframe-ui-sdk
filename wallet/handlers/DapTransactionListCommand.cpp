@@ -1,5 +1,5 @@
 #include "DapTransactionListCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapTransactionListCommand::DapTransactionListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
@@ -37,5 +37,3 @@ QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapTransactionListCommand> reg("DapTransactionListCommand");
