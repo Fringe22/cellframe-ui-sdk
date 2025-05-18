@@ -5,8 +5,8 @@
 const QString DapXchangeOrderPurchase::SUCCESS = "success";
 const QString DapXchangeOrderPurchase::MESSAGE = "message";
 
-DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 
 }

@@ -1,8 +1,8 @@
 #include "DapGetListNetworkManager.h"
 #include "handlers/Factory/DapWorkerFactory.h"
 
-DapGetListNetworkManager::DapGetListNetworkManager(const QString &asServicename, QObject *parent, DataManagerCallback handler)
-    : DapBaseManagerCommand(asServicename, parent, handler)
+DapGetListNetworkManager::DapGetListNetworkManager(const QString &asServicename, QObject *dataManager)
+    : DapBaseManagerCommand(asServicename, dataManager)
 {
 }
 

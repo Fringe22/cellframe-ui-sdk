@@ -3,8 +3,8 @@
 #include "handlers/Requests/RequestValidator/StakeLock/DapStakeLockTakeRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
-DapStakeLockTakeCommand::DapStakeLockTakeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapStakeLockTakeCommand::DapStakeLockTakeCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 

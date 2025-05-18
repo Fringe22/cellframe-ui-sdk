@@ -2,8 +2,8 @@
 #include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeDelegateRequest.h"
 
-DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {}
 
 QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)

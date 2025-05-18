@@ -21,7 +21,7 @@ private:
     const QString cmdHistory = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/cmd_history.ini";
 
 public:
-    DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent = nullptr);
 public slots:
 
     QVariant respondToClient(const QVariant &args = QVariant()) override;

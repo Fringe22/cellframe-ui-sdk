@@ -3,8 +3,8 @@
 #include "handlers/Requests/RequestValidator/Remove/DapRemoveChainsRequest.h"
 #include "handlers/Requests/RequestValidator/Remove/DapRemoveGDBRequest.h"
 
-DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

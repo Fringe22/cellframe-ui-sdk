@@ -1,8 +1,8 @@
 #include "DapTransactionBaseCommand.h"
 
 
-DapTransactionBaseCommand::DapTransactionBaseCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapTransactionBaseCommand::DapTransactionBaseCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

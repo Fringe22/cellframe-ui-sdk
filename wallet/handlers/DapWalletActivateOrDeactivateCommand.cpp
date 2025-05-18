@@ -2,8 +2,8 @@
 #include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Wallet/DapWalletAcitiveDeactiveRequest.h"
 
-DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

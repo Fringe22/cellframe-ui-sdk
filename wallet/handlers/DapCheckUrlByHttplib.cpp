@@ -7,8 +7,8 @@ using namespace httplib;
 #define DEBUG qDebug() << "[DapCheckUrlByHttplib] "
 #define WARNING qWarning() << "[DapCheckUrlByHttplib] "
 
-DapCheckUrlByHttplib::DapCheckUrlByHttplib(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapCheckUrlByHttplib::DapCheckUrlByHttplib(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

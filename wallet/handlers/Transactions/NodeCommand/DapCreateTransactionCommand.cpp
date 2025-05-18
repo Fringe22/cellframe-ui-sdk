@@ -19,8 +19,8 @@ const QString DapCreateTransactionCommand::HASH = "hash";
 const QString DapCreateTransactionCommand::STATE = "state";
 const QString DapCreateTransactionCommand::INCOME_TYPE = "income";
 
-DapCreateTransactionCommand::DapCreateTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapCreateTransactionCommand::DapCreateTransactionCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 

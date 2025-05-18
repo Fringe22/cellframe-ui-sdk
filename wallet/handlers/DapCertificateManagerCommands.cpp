@@ -8,9 +8,8 @@
 #include "DapPathDefines.h"
 #include "handlers/Factory/DapWorkerFactory.h"
 
-DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asServicename, QObject *parent
-                                                             , const QString &asCliPath, const QString &asToolPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath, asToolPath)
+DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }

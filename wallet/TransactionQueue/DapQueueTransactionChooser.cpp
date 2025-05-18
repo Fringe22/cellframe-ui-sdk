@@ -5,6 +5,7 @@
 #include <QJsonObject>
 #include <QVariantMap>
 #include "Helpers/DapHashGenerator.h"
+#include "handlers/DapAbstractCommand.h"
 
 #define DEBUG qDebug() << "[DapQueueTransactionChooser] "
 #define WARNING qWarning() << "[DapQueueTransactionChooser] "
@@ -49,8 +50,8 @@ bool DapQueueTransactionChooser::toQueueManager(const QString &transactionName, 
     QJsonDocument resultDoc;
     QJsonObject mainObject;
 
-    mainObject.insert("result", resultObj);
-
+    mainObject.insert(Dap::JsonKeys::RESULT_KEY, resultObj);
+    DapAbstractCommand::addWeb3Result(mainObject, paramsMap);
     resultDoc.setObject(mainObject);
 
     respond = std::move(resultDoc.toJson());

@@ -8,8 +8,8 @@ const QString DapNetworkGoToCommand::NETWORK_NAME = "name";
 const QString DapNetworkGoToCommand::STATE = "state";
 const QString DapNetworkGoToCommand::TARGET_STATE = "targetState";
 
-DapNetworkGoToCommand::DapNetworkGoToCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapNetworkGoToCommand::DapNetworkGoToCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }

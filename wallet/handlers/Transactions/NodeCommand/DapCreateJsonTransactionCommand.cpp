@@ -11,8 +11,8 @@
 #define DEBUG qDebug() << "[DapCreateJsonTransactionCommand] "
 #define WARNING qWarning() << "[DapCreateJsonTransactionCommand] "
 
-DapCreateJsonTransactionCommand::DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapCreateJsonTransactionCommand::DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 
 }

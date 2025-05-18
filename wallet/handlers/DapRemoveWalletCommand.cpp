@@ -21,8 +21,8 @@ QString DapRemoveWalletCommand::getWalletsDir()
     return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
 }
 
-DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
     WALLETS_PATH = getWalletsDir();
 }

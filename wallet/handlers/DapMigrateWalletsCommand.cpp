@@ -7,8 +7,8 @@
 #define DEBUG_L qDebug() << "[DapMigrateWalletsCommand] "
 #define WARNING qWarning() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
 
-DapMigrateWalletsCommand::DapMigrateWalletsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapMigrateWalletsCommand::DapMigrateWalletsCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

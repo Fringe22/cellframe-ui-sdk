@@ -7,8 +7,8 @@
 #define DEBUG qDebug() << "[DapGetWalletOutputsCommand] "
 #define WARNING qWarning() << "[DapGetWalletOutputsCommand] "
 
-DapGetWalletOutputsCommand::DapGetWalletOutputsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetWalletOutputsCommand::DapGetWalletOutputsCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

@@ -90,7 +90,6 @@
 #include "handlers/Web3Commands/DapGetListWalletManager.h"
 #include "handlers/Web3Commands/DapGetListNetworkManager.h"
 #include "handlers/Web3Commands/DapGetWalletOutputsCommand.h"
-#include "handlers/stackCommand/DapCommandStackManager.h"
 
 void DapCommandRegistrar::commandRegistrar()
 {
@@ -98,7 +97,6 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapAddNodeCommand>("DapAddNodeCommand");
     DapWorkerAutoRegistrar<DapCertificateManagerCommands>("DapCertificateManagerCommands");
     DapWorkerAutoRegistrar<DapCheckQueueTransactionCommand>("DapCheckQueueTransactionCommand");
-    DapWorkerAutoRegistrar<DapCommandStackManager>("DapCommandStackManager");
     DapWorkerAutoRegistrar<DapCreateJsonTransactionCommand>("DapCreateJsonTransactionCommand");
     DapWorkerAutoRegistrar<DapCreatePassForWallet>("DapCreatePassForWallet");
     DapWorkerAutoRegistrar<DapCreateStakeOrder>("DapCreateStakeOrder");

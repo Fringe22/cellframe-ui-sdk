@@ -15,8 +15,8 @@ const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
     { "UNDEFINED", "ERROR"}
 };
 
-DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

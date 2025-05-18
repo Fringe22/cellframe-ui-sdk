@@ -13,7 +13,7 @@ public:
     static const QString SIGNATURE_TYPE;
     static const QString USE_EXISTING;
 
-    explicit DapCreateWalletNodeCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapCreateWalletNodeCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

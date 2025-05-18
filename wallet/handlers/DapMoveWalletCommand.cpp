@@ -13,8 +13,8 @@
 #include "registry.h"
 #endif
 
-DapMoveWalletCommand::DapMoveWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapMoveWalletCommand::DapMoveWalletCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }

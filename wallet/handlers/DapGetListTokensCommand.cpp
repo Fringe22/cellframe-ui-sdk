@@ -3,8 +3,8 @@
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapListTokensResponse.h"
  
-DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

@@ -3,8 +3,8 @@
 #include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 
-DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

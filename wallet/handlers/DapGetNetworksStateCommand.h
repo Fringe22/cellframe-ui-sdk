@@ -15,7 +15,7 @@ class DapGetNetworksStateCommand : public DapAbstractCommand
 {
 public:
 
-    DapGetNetworksStateCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetNetworksStateCommand(const QString &asServicename, QObject *parent = nullptr);
 
     static const QMap<QString, QString> s_stateStrings;
 

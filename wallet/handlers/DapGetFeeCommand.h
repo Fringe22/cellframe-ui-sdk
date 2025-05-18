@@ -7,7 +7,7 @@
 class DapGetFeeCommand : public DapAbstractCommand
 {
 public:
-    DapGetFeeCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetFeeCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

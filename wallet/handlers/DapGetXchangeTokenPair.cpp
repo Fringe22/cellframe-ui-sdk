@@ -4,8 +4,8 @@
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 
-DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

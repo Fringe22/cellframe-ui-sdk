@@ -2,8 +2,8 @@
 #include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Poll/DapPollListRequest.h"
 
-DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }

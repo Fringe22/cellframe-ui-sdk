@@ -2,8 +2,8 @@
 #include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapTxCondCreateRequest.h"
 
-DapTXCondCreateCommand::DapTXCondCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapTXCondCreateCommand::DapTXCondCreateCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 

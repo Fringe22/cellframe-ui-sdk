@@ -8,11 +8,11 @@ void DapWorkerFactory::registerWorker(const QString &name, Creator creator)
     }
 }
 
-DapAbstractCommand *DapWorkerFactory::createWorker(const QString &name, QObject *parent, const QVariantList &extraArgs) const
+DapAbstractCommand *DapWorkerFactory::createWorker(const QString &name, QObject *helper) const
 {
     auto it = m_creators.find(name);
     if (it != m_creators.end()) {
-        return it.value()(name, parent, extraArgs);
+        return it.value()(name, helper);
     }
     Q_ASSERT_X(false, "DapWorkerFactory", QString("%1 not found").arg(name).toStdString().c_str());
     return nullptr;

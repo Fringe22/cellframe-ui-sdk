@@ -4,8 +4,8 @@
 #include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapVersionResponse.h"
 
-DapGetNodeVersionCommand::DapGetNodeVersionCommand(const QString &asServicename, QObject *parent, const QString &cliPath)
-    : DapAbstractCommand(asServicename, parent, cliPath)
+DapGetNodeVersionCommand::DapGetNodeVersionCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {}
 
 QVariant DapGetNodeVersionCommand::respondToClient(const QVariant &args)

@@ -24,7 +24,7 @@ private:
 
 public:
 
-    DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

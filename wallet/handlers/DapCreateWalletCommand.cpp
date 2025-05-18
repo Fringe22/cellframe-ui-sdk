@@ -11,8 +11,8 @@ const QString DapCreateWalletCommand::SIGNATURE_TYPE = "signatureType";
 const QString DapCreateWalletCommand::USE_EXISTING = "useExisting";
 
 
-DapCreateWalletCommand::DapCreateWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapCreateWalletCommand::DapCreateWalletCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

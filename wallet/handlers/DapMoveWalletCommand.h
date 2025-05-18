@@ -6,7 +6,7 @@ class DapMoveWalletCommand : public DapAbstractCommand
 {
 public:
 
-    explicit DapMoveWalletCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapMoveWalletCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

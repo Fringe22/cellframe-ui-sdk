@@ -2,8 +2,8 @@
 #include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
-DapTransactionListCommand::DapTransactionListCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapGetWalletHistoryCommandBase(asServicename, parent, asCliPath)
+DapTransactionListCommand::DapTransactionListCommand(const QString &asServicename, QObject *parent)
+    : DapGetWalletHistoryCommandBase(asServicename, parent)
 {
 }
 

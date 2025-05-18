@@ -4,8 +4,8 @@
 #include <dapconfigreader.h>
 #include <QFile>
 
-DapNodeRestart::DapNodeRestart(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapNodeRestart::DapNodeRestart(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

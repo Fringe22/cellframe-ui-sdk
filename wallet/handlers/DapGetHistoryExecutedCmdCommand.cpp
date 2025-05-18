@@ -1,8 +1,8 @@
 #include "DapGetHistoryExecutedCmdCommand.h"
 #include "handlers/Factory/DapWorkerFactory.h"
 
-DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
     QDir().mkpath(QFileInfo(cmdHistory).path());
     m_File = new QFile(cmdHistory, this);

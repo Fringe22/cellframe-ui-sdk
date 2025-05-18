@@ -7,7 +7,7 @@
 class DapGetNodeVersionCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetNodeVersionCommand(const QString &asServicename, QObject *parent = nullptr, const QString &cliPath = QString());
+    explicit DapGetNodeVersionCommand(const QString &asServicename, QObject *parent = nullptr);
 public slots:
 
     QVariant respondToClient(const QVariant &args = QVariant()) override;

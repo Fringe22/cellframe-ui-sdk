@@ -2,8 +2,8 @@
 #include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "handlers/Factory/DapWorkerFactory.h"
 
-DapGetListWalletManager::DapGetListWalletManager(const QString &asServicename, QObject *parent, DataManagerCallback handler)
-    : DapBaseManagerCommand(asServicename, parent, handler)
+DapGetListWalletManager::DapGetListWalletManager(const QString &asServicename, QObject *dataManager)
+    : DapBaseManagerCommand(asServicename, dataManager)
 {
 }
 

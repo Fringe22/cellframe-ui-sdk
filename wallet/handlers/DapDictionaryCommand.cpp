@@ -9,8 +9,8 @@
 #include <QDataStream>
 #include <QByteArray>
 
-DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand{asServiceName, parent, asCliPath}
+DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent)
+    : DapAbstractCommand{asServiceName, parent}
     , m_dictionary(new HelpDictionaryServiceController)
 {
     qDebug()<<"";
