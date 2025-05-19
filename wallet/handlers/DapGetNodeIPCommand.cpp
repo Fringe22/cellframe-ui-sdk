@@ -1,9 +1,9 @@
 #include "DapGetNodeIPCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
-DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -109,5 +109,3 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetNodeIPCommand> reg("DapGetNodeIPCommand");

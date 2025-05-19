@@ -16,7 +16,7 @@ class DapGetXchangeTokenPriceHistory : public DapAbstractCommand
 {
 
 public:
-    DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

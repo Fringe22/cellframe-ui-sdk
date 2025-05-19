@@ -1,9 +1,10 @@
 #include "DapGetWalletInfoCommand.h"
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapWalletInfoResponse.h"
+
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *queueController, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
     , m_queueController(qobject_cast<DapTransactionQueueController*>(queueController))
@@ -91,7 +92,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert(Dap::JsonKeys::NAME, walletName);
 
 
-        walletObj.insert("networks", networkArray);
+        walletObj.insert(Dap::JsonKeys::NETWORKS, networkArray);
 
     }
     else
@@ -161,5 +162,3 @@ bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletAddr, con
     availableCoins = res.toCoinsString();
     return true;
 }
-
-static DapWorkerAutoRegistrar<DapGetWalletInfoCommand> reg("DapGetWalletInfoCommand");

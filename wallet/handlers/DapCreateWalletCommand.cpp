@@ -1,6 +1,6 @@
 #include "DapCreateWalletCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "node_globals/NodeGlobals.h"
 
 const QString DapCreateWalletCommand::SUCCESS = "success";
@@ -11,8 +11,8 @@ const QString DapCreateWalletCommand::SIGNATURE_TYPE = "signatureType";
 const QString DapCreateWalletCommand::USE_EXISTING = "useExisting";
 
 
-DapCreateWalletCommand::DapCreateWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapCreateWalletCommand::DapCreateWalletCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -66,5 +66,3 @@ QVariant DapCreateWalletCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapCreateWalletCommand> reg("DapCreateWalletCommand");

@@ -1,8 +1,8 @@
 #include "DapSrvStakeRemove.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
-DapSrvStakeRemove::DapSrvStakeRemove(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapSrvStakeRemove::DapSrvStakeRemove(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -15,5 +15,3 @@ QVariant DapSrvStakeRemove::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapSrvStakeRemove> reg("DapSrvStakeRemove");

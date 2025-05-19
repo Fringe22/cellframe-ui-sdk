@@ -13,7 +13,7 @@
 class DapGetXchangeTokenPair : public DapAbstractCommand
 {
 public:
-    DapGetXchangeTokenPair(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetXchangeTokenPair(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

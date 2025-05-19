@@ -6,7 +6,7 @@
 class DapCreateOrderValidatorCommand : public DapAbstractCommand
 {
 public:
-    explicit DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

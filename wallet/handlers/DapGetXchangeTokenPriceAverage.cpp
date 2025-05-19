@@ -2,11 +2,11 @@
 #include <QRandomGenerator>
 #include <QPair>
 #include "../DapTypes/DapCoin.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapXchangeAverageResponse.h"
 
-DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }
@@ -80,5 +80,3 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetXchangeTokenPriceAverage> reg("DapGetXchangeTokenPriceAverage");

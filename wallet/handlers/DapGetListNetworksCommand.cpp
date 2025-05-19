@@ -1,10 +1,10 @@
 #include "DapGetListNetworksCommand.h"
 
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Net/DapListNetworksRequest.h"
 
-DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -40,5 +40,3 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 
     return QByteArray();
 }
-
-static DapWorkerAutoRegistrar<DapGetListNetworksCommand> reg("DapGetListNetworksCommand");

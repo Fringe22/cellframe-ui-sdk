@@ -5,7 +5,7 @@ class DapTransactionsInfoQueueCommand : public DapAbstractCommand
 {
 public:
 
-    explicit DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

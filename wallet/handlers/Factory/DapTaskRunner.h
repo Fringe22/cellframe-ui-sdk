@@ -21,12 +21,16 @@ public:
                     T* receiver, void (T::*method)(const QVariant&),
                     QObject* helper = nullptr)
     {
-        QPointer<T> safeReceiver(receiver); // безопасный указатель
+        QPointer<T> safeReceiver(receiver);
 
-        auto callback = [safeReceiver, method](const QVariant& result) {
-            if (safeReceiver) {
+        auto callback = [safeReceiver, method](const QVariant& result)
+        {
+            if (safeReceiver)
+            {
                 (safeReceiver->*method)(result);
-            } else {
+            }
+            else
+            {
                 qDebug() << "Receiver was already deleted before callback.";
             }
         };

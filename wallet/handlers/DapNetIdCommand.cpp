@@ -1,10 +1,9 @@
 #include "DapNetIdCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Net/DapNetworkIdRequest.h"
 
-
-DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -64,5 +63,3 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapNetIdCommand> reg("DapNetIdCommand");

@@ -9,7 +9,7 @@
 class DapWalletActivateOrDeactivateCommand : public DapAbstractCommand
 {
 public:
-    explicit DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

@@ -1,9 +1,9 @@
 #include "DapTXCondCreateCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapTxCondCreateRequest.h"
 
-DapTXCondCreateCommand::DapTXCondCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapTXCondCreateCommand::DapTXCondCreateCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -15,10 +15,16 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
 
     auto request = DapRequestBase::getJsonResult(DapTxCondCreateRequest().requestToNode(args.toMap()), "condTransaction");
 
-    auto getErrorResult = [this](const QJsonObject& errorObject) -> QVariant
+    auto getErrorResult = [this, &args](const QJsonObject& errorObject) -> QVariant
     {
         QJsonObject mainObj;
+
         mainObj.insert(ERROR_KEY, errorObject);
+        QJsonObject infoObject;
+        infoObject.insert(Dap::JsonKeys::SUCCESS, false);
+        infoObject.insert("message", errorObject.value("message"));
+        resultObjectUpdate(infoObject, args.toMap());
+        mainObj.insert(RESULT_KEY, infoObject);
         QJsonDocument resultDoc(mainObj);
         return resultDoc.toJson();
     };
@@ -68,6 +74,7 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
             resultObj.insert(SUCCESS,QJsonValue(false));
             resultObj.insert(MESSAGE,QJsonValue(request.result.toString().trimmed()));
         }
+        resultObjectUpdate(resultObj, args.toMap());
         QJsonObject mainObj;
         mainObj.insert(RESULT_KEY, resultObj);
         QJsonDocument resultDoc(mainObj);
@@ -77,5 +84,3 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
     qWarning() << "[DapTXCondCreateCommand] Unforeseen difficulties have arisen. ";
     return getErrorResult(QJsonObject({{"message", "The node output has been changed."}}));
 }
-
-static DapWorkerAutoRegistrar<DapTXCondCreateCommand> reg("DapTXCondCreateCommand");

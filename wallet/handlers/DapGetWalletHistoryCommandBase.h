@@ -30,7 +30,7 @@ public:
     };
 
 
-    DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent = nullptr);
 
     QString getHistory(const QString& net, const QString& walletName, QString &walletAddr,
                        const NetCommissionInfo &netInfo,

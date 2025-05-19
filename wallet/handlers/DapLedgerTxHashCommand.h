@@ -15,7 +15,7 @@
 class DapLedgerTxHashCommand : public DapAbstractCommand
 {
 public:
-    explicit DapLedgerTxHashCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapLedgerTxHashCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

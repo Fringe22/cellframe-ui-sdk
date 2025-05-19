@@ -16,7 +16,7 @@ public:
     static const QString LINKS_COUNT;
     static const QString NODE_ADDRESS;
     
-    DapGetNetworkStatusCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetNetworkStatusCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

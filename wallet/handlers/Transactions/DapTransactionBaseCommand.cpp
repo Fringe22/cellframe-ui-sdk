@@ -1,8 +1,8 @@
 #include "DapTransactionBaseCommand.h"
 
 
-DapTransactionBaseCommand::DapTransactionBaseCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapTransactionBaseCommand::DapTransactionBaseCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -33,6 +33,18 @@ QString DapTransactionBaseCommand::checkParams(QVariantMap &data)
         data.insert(Dap::KeysParam::ADDR_TO, data.value(Dap::KeysParam::ADDR).toString());
     }
     return "";
+}
+
+void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject, const QVariantMap &paramsMap)
+{
+    if(paramsMap.contains(Dap::KeysParam::HASH_QUEUE_KEY))
+    {
+        resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString());
+    }
+    if(paramsMap.contains(Dap::KeysParam::WALLET_ADDRESS))
+    {
+        resultObject.insert(Dap::KeysParam::WALLET_ADDRESS, paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString());
+    }
 }
 
 

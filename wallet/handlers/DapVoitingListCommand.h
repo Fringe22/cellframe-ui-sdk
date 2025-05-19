@@ -6,7 +6,7 @@
 class DapVoitingListCommand : public DapAbstractCommand
 {
 public:
-    explicit DapVoitingListCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapVoitingListCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

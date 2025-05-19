@@ -1,18 +1,12 @@
 #include "DapUpdateLogsCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
 DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject *parent, const QString &asLogFile)
     : DapAbstractCommand(asServiceName, parent), m_csLogFile(asLogFile)
 {
     qInfo() << "Initialization of DapUpdateLogsCommand...";
 }
 
-/// Process the notification from the client on the service side.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
 QVariant DapUpdateLogsCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -56,5 +50,3 @@ void DapUpdateLogsCommand::readLogFile()
     }
     dapLogFile.close();
 }
-
-static DapWorkerAutoRegistrar<DapUpdateLogsCommand> reg("DapUpdateLogsCommand");

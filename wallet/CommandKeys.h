@@ -148,6 +148,7 @@ struct KeysParam
 
     static const QString FLAG;
     static const QString TOTAL_SUPPLY;
+    static const QString DOMAIN_NAME;
 };
 
 struct CategoryCert
@@ -172,6 +173,7 @@ struct JsonKeys
     static const QString TTL;
     static const QString NAME;
     static const QString NETWORK;
+    static const QString NETWORKS;
     static const QString ADDRESS;
     static const QString TOKENS;
     static const QString TOKEN_NAME;
@@ -188,6 +190,8 @@ struct JsonKeys
 
     static const QString TX_HASH;
     static const QString SUCCESS;
+    static const QString MESSAGE;
+    static const QString LAST_VERSION;
 };
 
 struct WalletStatus

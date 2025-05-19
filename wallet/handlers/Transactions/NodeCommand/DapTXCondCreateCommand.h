@@ -7,7 +7,7 @@
 class DapTXCondCreateCommand : public DapTransactionBaseCommand
 {
 public:
-    DapTXCondCreateCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapTXCondCreateCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

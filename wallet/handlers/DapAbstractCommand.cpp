@@ -3,7 +3,7 @@
 #include "DapExpConvert.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
-DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath, const QString &asToolPath)
+DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent)
     : QObject()
     , m_parent(parent)
     , m_sName(asServiceName)
@@ -31,7 +31,7 @@ void DapAbstractCommand::addWeb3Result(QJsonObject& result, const QVariant &args
     QVariantMap paramsMap = args.toMap();
     if(paramsMap.contains(Dap::KeysParam::WEB3))
     {
-        result.insert(WEB3_KEY, paramsMap[Dap::KeysParam::WEB3].toString());
+        result.insert(Dap::KeysParam::WEB3, paramsMap[Dap::KeysParam::WEB3].toString());
     }
 }
 

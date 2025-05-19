@@ -1,10 +1,10 @@
 #include "DapStakeLockTakeCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/StakeLock/DapStakeLockTakeRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
-DapStakeLockTakeCommand::DapStakeLockTakeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapStakeLockTakeCommand::DapStakeLockTakeCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -51,6 +51,7 @@ QVariant DapStakeLockTakeCommand::respondToClient(const QVariant &args)
         mainResult.insert(MESSAGE,QJsonValue(result));
         resultObject.insert(ERROR_KEY, result);
     }
+    resultObjectUpdate(mainResult, args.toMap());
     resultObject.insert(RESULT_KEY, mainResult);
     addWeb3Result(resultObject, args);
     QJsonDocument resultDoc;
@@ -59,5 +60,3 @@ QVariant DapStakeLockTakeCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapStakeLockTakeCommand> reg("DapStakeLockTakeCommand");
