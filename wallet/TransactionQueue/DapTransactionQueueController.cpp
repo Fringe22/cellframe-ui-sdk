@@ -7,7 +7,6 @@
 #include "../DapTypes/DapCoin.h"
 #include "../DapTypes/DapExpConvert.h"
 #include "CommandKeys.h"
-#include "DapPathDefines.h"
 #include "handlers/Factory/DapTaskRunner.h"
 
 #define INFO qInfo() << "[Queue] "
@@ -20,7 +19,7 @@ DapTransactionQueueController::DapTransactionQueueController(QObject *parent)
     : QObject(parent)
     , m_requestTimer(new QTimer())
 {
-    loadFromFile();
+
 }
 
 DapTransactionQueueController::~DapTransactionQueueController()
@@ -207,10 +206,16 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
 
 void DapTransactionQueueController::saveToFile()
 {
+    if(m_pathToSave.isEmpty())
+    {
+        qDebug() << "File path ton found";
+        return;
+    }
+
     auto jsonDoc = getJsonQueue();
 
     QFile file;
-    QDir::setCurrent(Dap::UiSdkDefines::DEFAULT_DATA_PATH);
+    QDir::setCurrent(m_pathToSave);
     file.setFileName(FILE_NAME);
 
     if (!file.open(QIODevice::WriteOnly))
@@ -224,8 +229,13 @@ void DapTransactionQueueController::saveToFile()
 
 void DapTransactionQueueController::loadFromFile()
 {
+    if(m_pathToSave.isEmpty())
+    {
+        qDebug() << "File path ton found";
+        return;
+    }
     QFile file;
-    QDir::setCurrent(Dap::UiSdkDefines::DEFAULT_DATA_PATH);
+    QDir::setCurrent(m_pathToSave);
     file.setFileName(FILE_NAME);
 
     if (!file.open(QIODevice::ReadOnly))
@@ -312,7 +322,7 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
             QVector<DataTransaction> tmpVector = {std::move(tmpData)};
             m_queue.insert(walletAddr, std::move(tmpVector));
         }
-        tryUpdateInfo();
+        // tryUpdateInfo();
         saveToFile();
     }
 
@@ -756,6 +766,12 @@ QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransacti
 
     return result;
     // emit updateInfoForWallets(QVariant::fromValue(result));
+}
+
+void DapTransactionQueueController::setPathToSaves(const QString &path)
+{
+    m_pathToSave = path;
+    loadFromFile();
 }
 
 void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& commandName)

@@ -51,6 +51,8 @@ public:
     const QueueStack& getQueue() const {return m_queue;}
     QJsonArray getHistoryInfo(const QString& addr);
     QVector<Command::QueueInfoConteiner> getTransactionsInfo(const QString& addr);
+
+    void setPathToSaves(const QString& path);
 signals:
 
     void queueUpdated();
@@ -80,7 +82,7 @@ private:
 private:
     QTimer *m_requestTimer;
     QMutex m_mutex;
-
+    QString m_pathToSave = "";
     QStringList m_notChangeWalletInfoList;
 
     QueueStack m_queue;
