@@ -55,21 +55,20 @@ class DapWebControllerForService : public DapWebControll
     Q_OBJECT
 
 public:
-    using strCallback = std::function<QString()>;
-    using walletInfoCallBack = std::function<const QMap<QString, CommonWallet::WalletInfo>&()>;
-    using feeInfoCallback = std::function<const CommonWallet::FeeInfo&(const QString& network)>;
-    using addVariantMapCallback = std::function<void(QVariantMap& params)>;
+    using StrCallback = std::function<QString()>;
+    using AddVariantMapCallback = std::function<void(QVariantMap& params)>;
     using DataManagerCallback = std::function<DapDataManager*()>;
+    using CommandsFilterCallback = std::function<QSet<Commands>()>;
 
     explicit DapWebControllerForService(QObject *parent = nullptr);
 
-    void setUrlCallback(strCallback handler) { m_urlCallback = handler;}
-    void setNodeModeCallback(strCallback handler) { m_nodeModeCallback = handler;}
-    void setDataPathCallback(strCallback handler) { m_dataPathForTransaction = handler;}
+    void setCommandFilterCallback(CommandsFilterCallback handler) { m_commandsFilterCallback = handler;}
+
+    void setUrlCallback(StrCallback handler) { m_urlCallback = handler;}
+    void setNodeModeCallback(StrCallback handler) { m_nodeModeCallback = handler;}
+    void setDataPathCallback(StrCallback handler) { m_dataPathForTransaction = handler;}
     void setDataManagerCallback(DataManagerCallback handler) { m_datamanagerCallback = handler;}
-    // void setWalletInfoCallback(walletInfoCallBack handler) { m_walletInfoCallback = handler; }
-    // void setFeeInfoCallback(feeInfoCallback handler) {m_feeInfoCallback = handler;}
-    void setAddTransactionParamsCallBack(addVariantMapCallback handler) {m_addTransactionParamsCallback = handler;}
+    void setAddTransactionParamsCallBack(AddVariantMapCallback handler) {m_addTransactionParamsCallback = handler;}
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
@@ -89,12 +88,16 @@ private:
     const CommonWallet::FeeInfo getFeeInfo(const QString& network);
     DapDataManager* getDataManager() const;
     QVariantMap dispatchFromJson(const QUrlQuery& query, QString &method, QString &error);
+    QSet<Commands> getCommandFilter();
 private:
     DataManagerCallback m_datamanagerCallback = nullptr;
-    strCallback m_urlCallback = nullptr;
-    strCallback m_nodeModeCallback = nullptr;
-    strCallback m_dataPathForTransaction = nullptr;
-    addVariantMapCallback m_addTransactionParamsCallback = nullptr;
+    StrCallback m_urlCallback = nullptr;
+    StrCallback m_nodeModeCallback = nullptr;
+    StrCallback m_dataPathForTransaction = nullptr;
+    AddVariantMapCallback m_addTransactionParamsCallback = nullptr;
+    CommandsFilterCallback m_commandsFilterCallback = nullptr;
+
+    QSet<Commands> m_commandFilter = {};
 
     QVector<QString> m_commandListWithoutId = {"GetVersions"};
                                                //compose    command
@@ -102,7 +105,7 @@ private:
                                                    ,{"tx_create", "SendTransaction"}};
 
     ///                                         command                 type_command        variant instruction
-    QMap<QString, QPair<QString, QStringList>>
+    const QMap<QString, QPair<QString, QStringList>>
                             m_serviceSignals = {{"GetNetworks",         {DATA_MANAGERS,     {"DapGetListNetworkManager"}}}
                                                , {"GetWallets",         {DATA_MANAGERS,     {"DapGetListWalletManager"}}}
                                                , {"GetVersions",        {"",                {"DapGetNodeVersionCommand"}}}

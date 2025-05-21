@@ -294,31 +294,13 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                     _tcpServer->sendResponce(doc.toJson(), idUser);
                     return;
                 }
-                switch (methodInt)
-                {
-                // case CondTxCreate:
-                // case SendTransaction:
-                case CreateCertificate:
-                case CreateOrder:
-                case GetCertificates:
-                // case StakeLockHold:
-                // case StakeLockTake:
-                // case TxCreateJson:
-                case NodeAdd:
-                case GetServiceLimits:
-                // case VotingCreate:
-                // case VotingVote:
-                // case RemoveItemQueue:
-                // case DexOrderPurchase:
-                case CreateOrderValidator:
-                // case CreateOrderStaker:
+                QSet<Commands> commandsFilter = getCommandFilter();
+                if(commandsFilter.contains(static_cast<Commands>(methodInt)))
                 {
                     QString message = QString("Command: '" + method + "' is not supported. ");
                     doc = _cmdController->processingResult("bad", message);
                     _tcpServer->sendResponce(doc.toJson(), idUser);
                     return;
-                }
-                break;
                 }
             }
             QVariantMap paramsRequest;
@@ -670,6 +652,15 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
     }
     result.insert(Dap::KeysParam::JSON, value);
     return result;
+}
+
+QSet<DapWebControll::Commands> DapWebControllerForService::getCommandFilter()
+{
+    if(m_commandsFilterCallback)
+    {
+        return m_commandsFilterCallback();
+    }
+    return {};
 }
 
 bool DapWebControllerForService::isValidValue(const QString& value, const int idUser)
