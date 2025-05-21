@@ -5,7 +5,7 @@
 class DapGetListNetworkManager : public DapBaseManagerCommand
 {
 public:
-    DapGetListNetworkManager(const QString &asServicename, QObject* parent = nullptr,  DataManagerCallback handler = nullptr);
+    DapGetListNetworkManager(const QString &asServicename, QObject* dataManager = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

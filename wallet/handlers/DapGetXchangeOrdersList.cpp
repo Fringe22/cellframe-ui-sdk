@@ -1,11 +1,11 @@
 #include "DapGetXchangeOrdersList.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
 
-DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -93,5 +93,3 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetXchangeOrdersList> reg("DapGetXchangeOrdersList");

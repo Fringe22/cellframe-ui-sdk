@@ -24,6 +24,8 @@ class DapAbstractCommand : public QObject
     Q_OBJECT
 public:
     const QString& getName() const {return m_sName;}
+
+    static void addWeb3Result(QJsonObject& result, const QVariant& args);
 signals:
     /// This signal is for the case if we are working without a service
     /// and just need to get a response from the node
@@ -39,13 +41,11 @@ public slots:
     virtual QVariant respondToClient(const QVariant &args = QVariant());
 
 protected:
-    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
-
-    void addWeb3Result(QJsonObject& result, const QVariant& args);
+    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr);
 
     virtual void initRegularRequestController() {}
     QString getParamsByKey(const QString& key, const  QStringList& params);
-    QString checkFeeInfo(QVariantMap& data);
+    static QString checkFeeInfo(QVariantMap& data);
 protected:
     /// Parent.
     QObject * m_parent {nullptr};

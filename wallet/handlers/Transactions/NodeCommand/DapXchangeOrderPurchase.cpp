@@ -1,12 +1,12 @@
 #include "DapXchangeOrderPurchase.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangePurchaseRequest.h"
 
 const QString DapXchangeOrderPurchase::SUCCESS = "success";
 const QString DapXchangeOrderPurchase::MESSAGE = "message";
 
-DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapXchangeOrderPurchase::DapXchangeOrderPurchase(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 
 }
@@ -24,7 +24,7 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
         QJsonObject obj;
         obj.insert(SUCCESS,QJsonValue(false));
         obj.insert(MESSAGE,QJsonValue(result));
-
+        resultObjectUpdate(obj, args.toMap());
         QJsonObject resultObj;
         resultObj.insert(RESULT_KEY, obj);
         resultObj.insert(ERROR_KEY, result);
@@ -68,7 +68,7 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
     obj.insert(SUCCESS,QJsonValue(true));
     obj.insert(MESSAGE,QJsonValue("Exchange transaction has done"));
     obj.insert(HASH, QJsonValue(hash));
-
+    resultObjectUpdate(obj, args.toMap());
     QJsonObject resultObj;
     resultObj.insert(RESULT_KEY, obj);
     addWeb3Result(resultObj, args);
@@ -76,5 +76,3 @@ QVariant DapXchangeOrderPurchase::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapXchangeOrderPurchase> reg("DapXchangeOrderPurchase");

@@ -23,7 +23,7 @@ public:
     static const QString STATE;
     static const QString TARGET_STATE;
 
-    explicit DapNetworkGoToCommand(const QString &asServicename, QObject *parent, const QString &asCliPath = QString());
+    explicit DapNetworkGoToCommand(const QString &asServicename, QObject *parent);
 
 public slots:
 

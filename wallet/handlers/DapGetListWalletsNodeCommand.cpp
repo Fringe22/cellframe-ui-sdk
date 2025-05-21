@@ -1,10 +1,10 @@
 #include "DapGetListWalletsNodeCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 
-DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -32,5 +32,3 @@ QVariant DapGetListWalletsNodeCommand::respondToClient(const QVariant &args)
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetListWalletsNodeCommand> reg("DapGetListWalletsNodeCommand");

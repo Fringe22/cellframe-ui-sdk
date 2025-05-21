@@ -135,7 +135,10 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
             if(resultNode->children.contains(list[i]))
             {
                 resultNode = resultNode->children[list[i]];
-                addToCurrListAndFilterVariants(resultNode->name);
+                if(resultNode)
+                {
+                    addToCurrListAndFilterVariants(resultNode->name);
+                }
                 continue;
             }
             else if(!resultNode->data.isEmpty() && resultNode->children.isEmpty())
@@ -151,7 +154,10 @@ QStringList HelpDictionaryController::getListVariants(const QString& text)
                     if(resultNode->children.contains(list[i]))
                     {
                         resultNode = resultNode->children[list[i]];
-                        addToCurrListAndFilterVariants(resultNode->name);
+                        if(resultNode)
+                        {
+                            addToCurrListAndFilterVariants(resultNode->name);
+                        }
                     }
                     else
                     {

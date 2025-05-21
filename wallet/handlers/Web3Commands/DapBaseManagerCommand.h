@@ -6,13 +6,12 @@
 class DapBaseManagerCommand : public DapAbstractCommand
 {
 public:
-    using DataManagerCallback = std::function<DapDataManager*()>;
-    DapBaseManagerCommand(const QString &asServicename, QObject* parent = nullptr,  DataManagerCallback handler = nullptr);
+    DapBaseManagerCommand(const QString &asServicename, QObject* dataManager = nullptr);
 
 protected:
     DapDataManager* getDataManager();
 
 private:
-    DataManagerCallback m_dataManagerCallback = nullptr;
+    QPointer<DapDataManager> m_dataManager = nullptr;
 };
 

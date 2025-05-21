@@ -1,9 +1,9 @@
 #include "DapCreatePassForWallet.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Wallet/DapConvertWalletRequest.h"
 
-DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }
@@ -39,5 +39,3 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, isCreated ? QString("Success") :  QString("Error, password is not created")}}));
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapCreatePassForWallet> reg("DapCreatePassForWallet");

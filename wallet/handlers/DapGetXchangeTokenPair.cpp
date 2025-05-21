@@ -1,11 +1,11 @@
 #include "DapGetXchangeTokenPair.h"
 #include "../DapTypes/DapCoin.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 
-DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -96,5 +96,3 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetXchangeTokenPair> reg("DapGetXchangeTokenPair");

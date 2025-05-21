@@ -1,5 +1,5 @@
 #include "DapGetWalletHistoryCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *queueController, QObject *parent)
@@ -96,5 +96,3 @@ void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& walletAd
 {
     emit transactionMoved(walletAddr, hash, ladgerTs);
 }
-
-static DapWorkerAutoRegistrar<DapGetWalletHistoryCommand> reg("DapGetWalletHistoryCommand");

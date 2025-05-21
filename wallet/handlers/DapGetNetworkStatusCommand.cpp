@@ -1,5 +1,5 @@
 #include "DapGetNetworkStatusCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
 #include <QRegularExpression>
@@ -11,8 +11,8 @@ const QString DapGetNetworkStatusCommand::ACTIVE_LINKS_COUNT = "activeLinksCount
 const QString DapGetNetworkStatusCommand::LINKS_COUNT = "linksCount";
 const QString DapGetNetworkStatusCommand::NODE_ADDRESS = "nodeAddress";
 
-DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }
@@ -40,5 +40,3 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetNetworkStatusCommand> reg("DapGetNetworkStatusCommand");

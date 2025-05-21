@@ -8,7 +8,7 @@
 class DapCreatePassForWallet : public DapAbstractCommand
 {
 public:
-    DapCreatePassForWallet(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapCreatePassForWallet(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

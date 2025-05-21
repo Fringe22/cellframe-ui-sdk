@@ -12,7 +12,7 @@ public:
     static const QString SUCCESS;
     static const QString MESSAGE;
 
-    DapXchangeOrderPurchase(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapXchangeOrderPurchase(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

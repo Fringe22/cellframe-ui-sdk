@@ -3,6 +3,7 @@
 
 #include <QFile>
 #include <QHostInfo>
+#include "dap_chain_datum_tx_items.h"
 
 #define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
 #define WARNING qWarning() << "[DapAbstractTransactionCommand] "
@@ -40,6 +41,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
 
         infoObject.insert("message", errorObject.value("message"));
+        resultObjectUpdate(infoObject, args.toMap());
         resultObject.insert(RESULT_KEY, infoObject);
         DEBUG << "The transaction has not been sent!";
         DEBUG << "message: " << errorObject.value("message").toString();
@@ -114,7 +116,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     {
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
     }
-
+    resultObjectUpdate(infoObject, paramsMap);
     QJsonObject resultObject;
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, infoObject);
@@ -151,16 +153,21 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         && !paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray().isEmpty())
     {
         QJsonArray tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
-        for(const auto& tsdValue: tsdArray)
+        jsonTx = addTsdSection(jsonTx, tsdArray, errorMessage);
+        // for(const auto& tsdValue: tsdArray)
+        // {
+        //     QJsonObject tsdObject = tsdValue.toObject();
+        //     QJsonDocument jsonDocument(tsdObject);
+        //     QByteArray byteArray = jsonDocument.toJson();
+        //     struct json_object *s_json = json_tokener_parse(byteArray.data());
+        //     struct json_object *s_sourse_json = json_tokener_parse(jsonTx.data());
+        //     int resultInt = dap_tx_json_tsd_add(s_sourse_json, s_json);
+        //     if(resultInt) return getError("Couldn't add tsd section");
+        //     jsonTx = json_object_to_json_string(s_sourse_json);
+        // }
+        if(!errorMessage.isEmpty())
         {
-            QJsonObject tsdObject = tsdValue.toObject();
-            QJsonDocument jsonDocument(tsdObject);
-            QByteArray byteArray = jsonDocument.toJson();
-            struct json_object *s_json = json_tokener_parse(byteArray.data());
-            struct json_object *s_sourse_json = json_tokener_parse(jsonTx.data());
-            int resultInt = dap_tx_json_tsd_add(s_sourse_json, s_json);
-            if(resultInt) return getError("Couldn't add tsd section");
-            jsonTx = json_object_to_json_string(s_sourse_json);
+            return getError(errorMessage);
         }
         if(jsonTx.isEmpty()) return getError("Let Jason after adding tsd.");
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
@@ -183,6 +190,57 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 
     QJsonDocument doc(txStruct);
     return sendTx(doc.toJson(), nodeUrl);
+}
+
+QByteArray DapAbstractTransactionCommand::addTsdSection(const QByteArray &txJson, const QJsonArray &tsdArray, QString& errorMessage)
+{
+    dap_chain_datum_tx_t *s_tx = NULL;
+    struct json_object *s_json = json_tokener_parse(txJson.data());
+    json_object *l_jobj_errors = json_object_new_array();
+    if (dap_chain_net_tx_create_by_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
+        const char* l_errors = json_object_to_json_string(l_jobj_errors);
+        if(l_errors)
+        {
+            errorMessage = QString::fromUtf8(l_errors);
+            errorMessage.remove('[');
+            errorMessage.remove(']');
+            errorMessage.remove('"');
+            errorMessage = errorMessage.trimmed();
+            if(!errorMessage.isEmpty()) return QByteArray();
+        }
+        qInfo()<<"Successfully datum processing";
+    }
+    else
+    {
+        const char* l_errors = json_object_to_json_string(l_jobj_errors);
+        qWarning()<<"Can't create datum";
+        return QByteArray();
+    }
+
+    for(const auto& tsdValue: tsdArray)
+    {
+        QJsonObject tsdItem = tsdValue.toObject();
+        QString data = tsdItem.value("data").toString();
+        int typeTsd = tsdItem.value("type_tsd").toInt();
+
+        std::string dataStd = data.toUtf8().constData();
+        char* l_data = dataStd.data();
+        dap_chain_tx_tsd_t *l_tsd = dap_chain_datum_tx_item_tsd_create(l_data, typeTsd, strlen(l_data));
+        dap_chain_datum_tx_add_item(&s_tx, l_tsd);
+
+    }
+    json_object *s_out_json = json_object_new_object();
+    char *s_out = NULL;
+    if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
+    {
+        const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
+        s_out = dap_strdup(s_out_buf);
+        json_object_put(s_out_json);
+    }
+
+    dap_chain_datum_tx_delete(s_tx);
+
+    return s_out;
 }
 
 QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, const QString &network, QString& errorMessage)

@@ -21,7 +21,7 @@ public:
     static const QString SUCCESS;
     static const QString MESSAGE;
 
-    explicit DapRemoveWalletCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapRemoveWalletCommand(const QString &asServicename, QObject *parent = nullptr);
 
 private:
 

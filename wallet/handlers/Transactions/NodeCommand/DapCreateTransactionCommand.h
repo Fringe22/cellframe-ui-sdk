@@ -26,7 +26,7 @@ public:
     static const QString STATE;
     static const QString INCOME_TYPE;
 
-    DapCreateTransactionCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapCreateTransactionCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

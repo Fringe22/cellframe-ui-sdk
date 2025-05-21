@@ -16,7 +16,7 @@
 class DapGetServiceLimitsCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

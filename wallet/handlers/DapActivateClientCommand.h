@@ -22,7 +22,7 @@ public:
     /// @param asServiceName Service name.
     /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    DapActivateClientCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapActivateClientCommand(const QString &asServicename, QObject *parent = nullptr);
 };
 
 #endif // DAPACTIVATECLIENTCOMMAND_H

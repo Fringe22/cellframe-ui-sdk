@@ -62,6 +62,7 @@ const QString KeysParam::IS_NODE_WALLET   = "isNodeWallet";
 
 const QString KeysParam::TOTAL_SUPPLY     = "totalSupply";
 const QString KeysParam::RESULT_ARRAY     = "result_array";
+const QString KeysParam::DOMAIN_NAME      = "domain_name";
 
 const QString KeysParam::WALLET_ADDRESSES   = "walletAddreses";
 const QString KeysParam::TOKEN_1            = "token1";
@@ -153,6 +154,7 @@ const QString JsonKeys::PASSWORD            = "password";
 const QString JsonKeys::TTL                 = "ttl";
 const QString JsonKeys::NAME                = "name";
 const QString JsonKeys::NETWORK             = "network";
+const QString JsonKeys::NETWORKS            = "networks";
 const QString JsonKeys::ADDRESS             = "address";
 const QString JsonKeys::TOKENS              = "tokens";
 const QString JsonKeys::TOKEN_NAME          = "tokenName";
@@ -169,6 +171,8 @@ const QString JsonKeys::ERRORS_AS_NODE_KEY  = "errors";
 
 const QString JsonKeys::TX_HASH             = "tx_hash";
 const QString JsonKeys::SUCCESS             = "success";
+const QString JsonKeys::MESSAGE             = "message_key";
+const QString JsonKeys::LAST_VERSION        = "last_version";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";

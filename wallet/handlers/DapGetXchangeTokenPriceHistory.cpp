@@ -1,11 +1,11 @@
 #include "DapGetXchangeTokenPriceHistory.h"
 #include <QRandomGenerator>
 #include "../DapTypes/DapCoin.h"
-#include "handlers/Factory/DapWarkerFactory.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
 
-DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }
@@ -110,5 +110,3 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapGetXchangeTokenPriceHistory> reg("DapGetXchangeTokenPriceHistory");

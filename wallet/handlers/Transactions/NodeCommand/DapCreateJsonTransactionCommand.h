@@ -7,7 +7,7 @@
 class DapCreateJsonTransactionCommand : public DapTransactionBaseCommand
 {
 public:
-    DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapCreateJsonTransactionCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

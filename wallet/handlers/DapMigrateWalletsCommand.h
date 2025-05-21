@@ -9,7 +9,7 @@ class DapMigrateWalletsCommand : public DapAbstractCommand
 {
     Q_OBJECT
 public:
-    explicit DapMigrateWalletsCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapMigrateWalletsCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

@@ -6,7 +6,7 @@
 class DapRemoveChainsOrGdbCommand : public DapAbstractCommand
 {
 public:
-    DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 
