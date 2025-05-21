@@ -27,7 +27,7 @@ bool DapQueueTransactionChooser::toQueueManager(const QString &transactionName, 
     paramsMap.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
 
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-
+    controller->addNewTransaction(transactionName, paramsMap, walletAddr, "", queueHash);
     bool isReady = controller->isReady(walletAddr);
     if(isReady)
     {
@@ -39,7 +39,6 @@ bool DapQueueTransactionChooser::toQueueManager(const QString &transactionName, 
         qDebug() << "[Queue] [DapQueueTransactionChooser] Added a transaction to the queue";
     }
 
-    controller->addNewTransaction(transactionName, paramsMap, walletAddr, "", queueHash);
     QJsonObject resultObj;
 
     resultObj.insert("idQueue", queueHash);
