@@ -65,13 +65,32 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
             }
             else
             {
-                QJsonObject firstValue = result[0].toObject();
-                for(const QString& itemKey: firstValue.keys())
+                QJsonObject firstValue = result.first().toObject();
+                if(firstValue.contains("errors"))
                 {
-                    if(itemKey.contains("successfully"))
+                    QJsonArray errorArray = firstValue.value("errors").toArray();
+
+                    if(errorArray.isEmpty())
                     {
-                        isSuccess = true;
-                        hash = firstValue.value(itemKey).toString();
+                        errorMsg = "There have been changes in the response over the years.";
+                    }
+                    else
+                    {
+                        QJsonObject firstError = errorArray.first().toObject();
+                        QString code = QString::number(firstError.value("code").toInt());
+                        QString message = firstError.value("message").toString();
+                        errorMsg = QString("Code: %1 Message: %2").arg(code, message);
+                    }
+                }
+                else
+                {
+                    for(const QString& itemKey: firstValue.keys())
+                    {
+                        if(itemKey.contains("successfully"))
+                        {
+                            isSuccess = true;
+                            hash = firstValue.value(itemKey).toString();
+                        }
                     }
                 }
             }

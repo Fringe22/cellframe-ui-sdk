@@ -27,11 +27,11 @@ QMap<QString,QString> DapListWalletsResponse::getListWallets(const QVariantMap &
     {
         auto walletObject = item.toObject();
 
-        if(!walletObject.contains("Wallet"))
+        if(!walletObject.contains("wallet"))
         {
             continue;
         }
-        QString tmpName = walletObject["Wallet"].toString();
+        QString tmpName = walletObject["wallet"].toString();
         auto tmpList = tmpName.split(".");
         if(tmpList.size() != 2)
         {
