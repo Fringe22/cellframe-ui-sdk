@@ -1,6 +1,5 @@
 #include "DapMigrateWalletsCommand.h"
 #include "CellframeNode.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include <QDir>
 
 #define DEBUG qDebug() << "[DapMigrateWalletsCommand] [" << __func__ << "] "

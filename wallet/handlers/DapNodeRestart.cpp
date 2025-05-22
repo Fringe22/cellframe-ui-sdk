@@ -1,5 +1,4 @@
 #include "DapNodeRestart.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapExitRequest.h"
 #include <dapconfigreader.h>
 #include <QFile>

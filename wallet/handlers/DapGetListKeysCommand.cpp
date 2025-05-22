@@ -1,5 +1,4 @@
 #include "DapGetListKeysCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeListKeysRequest.h"
 
 DapGetListKeysCommand::DapGetListKeysCommand(const QString &asServicename, QObject *parent)
@@ -24,8 +23,8 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {
-        QJsonArray errArr = request["errors"].toArray();
-        QJsonObject errObj = errArr[0].toObject()["error"].toObject();
+        QJsonArray errArr = request.value("errors").toArray();
+        QJsonObject errObj = errArr.first().toObject().value("error").toObject();
         errorMsg = errObj["message"].toString();
         qDebug() << "[DapGetListKeysCommand] ERROR REQUEST: " << errorMsg;
     }

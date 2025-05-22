@@ -1,5 +1,4 @@
 #include "DapGetListOrdersCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
 
 DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent)

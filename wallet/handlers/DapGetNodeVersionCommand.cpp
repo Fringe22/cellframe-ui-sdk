@@ -1,7 +1,5 @@
 #include "DapGetNodeVersionCommand.h"
-#include "DapPathDefines.h"
 
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapVersionResponse.h"
 
 DapGetNodeVersionCommand::DapGetNodeVersionCommand(const QString &asServicename, QObject *parent)

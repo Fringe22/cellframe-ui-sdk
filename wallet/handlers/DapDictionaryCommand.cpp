@@ -1,5 +1,4 @@
 #include "DapDictionaryCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Net/DapNetListChainsRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapListTokensResponse.h"

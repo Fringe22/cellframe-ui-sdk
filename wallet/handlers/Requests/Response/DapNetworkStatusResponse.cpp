@@ -119,7 +119,7 @@ NetworkSpace::NetworkStatus DapNetworkStatusResponse::getNetworkStatus(const QVa
         {
             double mainPercent = getChainPercent(syncObj, "main");
             double zeroPercent = getChainPercent(syncObj, "zerochain");
-            summPercent = mainPercent * 0.45 + zeroPercent * 0.45;
+            summPercent = mainPercent * 0.5f + zeroPercent * 0.5f;
         }
         else
         {

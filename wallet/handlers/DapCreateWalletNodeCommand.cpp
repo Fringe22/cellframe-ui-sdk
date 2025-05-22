@@ -1,5 +1,4 @@
 #include "DapCreateWalletNodeCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Wallet/DapAddWalletRequest.h"
 
 const QString DapCreateWalletNodeCommand::SUCCESS = "success";
@@ -29,9 +28,6 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
     auto paramsMap = args.toMap();
 
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
-    QString sign = paramsMap[Dap::KeysParam::SIGN].toString();
-    QString hash = paramsMap[Dap::KeysParam::HASH].toString();
-    QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
 
     auto result = DapAddWalletRequest().requestToNode(paramsMap);
     QJsonObject txObject = result.toJsonDocument().object();
@@ -54,18 +50,18 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
 
     auto level1 = txObject.value("result").toArray();
 
-    if(!level1[0].isArray() || level1[0].toArray().isEmpty())
+    if(!level1.first().isArray() || level1.first().toArray().isEmpty())
     {
         return getError("the second result attachment has been changed.");
     }
-    auto level2 = level1[0].toArray();
+    auto level2 = level1.first().toArray();
 
-    if(!level2[0].isObject()) return getError("the second result level has been changed.");
+    if(!level2.first().isObject()) return getError("the second result level has been changed.");
 
-    QJsonObject resulObject = level2[0].toObject();
-    if(!resulObject.contains("Status")) return getError("Status not found.");
+    QJsonObject resulObject = level2.first().toObject();
+    if(!resulObject.contains("status")) return getError("Status not found.");
 
-    QString status = resulObject.value("Status").toString();
+    QString status = resulObject.value("status").toString();
     QJsonObject resultObj;
     if(status.contains("successfully created"))
     {

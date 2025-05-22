@@ -1,6 +1,5 @@
 #include "DapGetWalletAddressCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 
 DapGetWalletAddressCommand::DapGetWalletAddressCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)

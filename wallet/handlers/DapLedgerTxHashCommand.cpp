@@ -37,10 +37,10 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
         const QString msgsCode = "message";
         if (resultToCheck.contains(errsCode) && resultToCheck[errsCode].isArray())
         {
-            auto arr = resultToCheck[errsCode].toArray();
-            if (!arr.isEmpty() && arr[0].isObject())
+            auto arr = resultToCheck.value(errsCode).toArray();
+            if (!arr.isEmpty() && arr.first().isObject())
             {
-                auto msgsObj = arr[0].toObject();
+                auto msgsObj = arr.first().toObject();
                 if (msgsObj.contains(msgsCode) && msgsObj[msgsCode].isString())
                 {
                     return msgsObj[msgsCode].toString();

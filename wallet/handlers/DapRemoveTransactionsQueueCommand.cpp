@@ -1,6 +1,5 @@
 #include "DapRemoveTransactionsQueueCommand.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 
 DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)

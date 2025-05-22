@@ -1,5 +1,4 @@
 #include "DapGetXchangeTxList.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Xchange/DapXchangeTxListRequest.h"
 
 DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent)
@@ -20,7 +19,7 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     QStringList netList = walletAddresses.keys();
 
     QJsonArray resultArray;
-    for(const auto& net: netList)
+    for(const auto& net: std::as_const(netList))
     {
         QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS, walletAddresses[net].toString()}
                                 ,{Dap::KeysParam::NETWORK_NAME, net}
@@ -57,7 +56,7 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
         }
         QJsonArray transactions = resultObject.value("transactions").toArray();
 
-        for(const auto& itemValue: transactions)
+        for(const auto& itemValue: std::as_const(transactions))
         {
             QJsonObject item = itemValue.toObject();
             if(!item.contains("hash"))

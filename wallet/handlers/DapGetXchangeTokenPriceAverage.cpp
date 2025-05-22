@@ -2,7 +2,6 @@
 #include <QRandomGenerator>
 #include <QPair>
 #include "../DapTypes/DapCoin.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapXchangeAverageResponse.h"
 
 DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent)

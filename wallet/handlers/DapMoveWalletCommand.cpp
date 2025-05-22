@@ -3,7 +3,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include "DapPathDefines.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"

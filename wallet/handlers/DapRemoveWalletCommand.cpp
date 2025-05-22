@@ -2,8 +2,6 @@
 #include <QFile>
 #include <QDir>
 #include <QRegularExpression>
-#include "DapPathDefines.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
@@ -16,15 +14,10 @@
 const QString DapRemoveWalletCommand::SUCCESS = "success";
 const QString DapRemoveWalletCommand::MESSAGE = "message";
 
-QString DapRemoveWalletCommand::getWalletsDir()
-{
-    return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
-}
 
 DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
 {
-    WALLETS_PATH = getWalletsDir();
 }
 
 QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
@@ -40,11 +33,6 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
         for(const auto& wallet: walletsList.keys())
         {
             QString path = walletsList.value(wallet).toString();
-            if(path.isEmpty())
-            {
-                path = WALLETS_PATH;
-            }
-            QString filePath = path + wallet + ".dwallet";
 
             QDir directory(path);
             if (!directory.exists()) {
@@ -55,12 +43,12 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
                 QStringList files = directory.entryList(QDir::Files);
                 QStringList filesForRemove;
 
-                filesForRemove.append(QString("%1%2.dwallet").arg(path).arg(wallet));
+                filesForRemove.append(QString("%1%2.dwallet").arg(path,wallet));
 
                 // find backups
                 QRegularExpression regex;
                 regex.setPattern(QString("^%1_\\d*\\.backup$").arg(wallet));
-                for(const auto &fileName: files)
+                for(const auto &fileName: std::as_const(files))
                 {
                     QRegularExpressionMatch match = regex.match(fileName);
                     if(match.hasMatch())

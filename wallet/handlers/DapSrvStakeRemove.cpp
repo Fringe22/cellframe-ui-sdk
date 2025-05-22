@@ -1,5 +1,4 @@
 #include "DapSrvStakeRemove.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 
 DapSrvStakeRemove::DapSrvStakeRemove(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
