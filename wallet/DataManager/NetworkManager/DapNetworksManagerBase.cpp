@@ -1,5 +1,5 @@
 #include "DapNetworksManagerBase.h"
 
-DapNetworksManagerBase::DapNetworksManagerBase(DapServiceControllerBase *serviceController)
-    : DapAbstractDataManager(serviceController)
+DapNetworksManagerBase::DapNetworksManagerBase(DapDataManager *dataManager)
+    : DapAbstractDataManager(dataManager)
 {}

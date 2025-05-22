@@ -3,8 +3,8 @@
 #define DEBUG qDebug() << "[DapWalletsManager] "
 #define WARNING qWarning() << "[DapWalletsManager] "
 
-DapWalletsManager::DapWalletsManager(DapServiceControllerBase *serviceController)
-: DapAbstractDataManager(serviceController)
+DapWalletsManager::DapWalletsManager(DapDataManager *dataManager)
+: DapAbstractDataManager(dataManager)
 {
 }
 
@@ -14,9 +14,9 @@ DapWalletsManager::~DapWalletsManager()
     removeAppManager();
 }
 
-void DapWalletsManager::createNodeMager()
+void DapWalletsManager::createNodeManager()
 {
-    if(!m_walletsNode) m_walletsNode = new DapWalletsManagerNode(m_serviceController);
+    if(!m_walletsNode) m_walletsNode = new DapWalletsManagerNode(m_dataManager);
 
     connect(m_walletsNode, &DapWalletsManagerBase::firstWalletListRespond, this, &DapWalletsManager::firstWalletListRespondSlot);
     connect(m_walletsNode, &DapWalletsManagerBase::listWalletChanged, this, [this]
@@ -37,7 +37,7 @@ void DapWalletsManager::removeNodeManager()
 
 void DapWalletsManager::createAppManager(const QString& priorityPath, const QString &migratePath, const QStringList& otherPath)
 {
-    if(!m_walletsApp) m_walletsApp = new DapWalletsManagerApp(m_serviceController, priorityPath, migratePath, otherPath);
+    if(!m_walletsApp) m_walletsApp = new DapWalletsManagerApp(m_dataManager, priorityPath, migratePath, otherPath);
 
     connect(m_walletsApp, &DapWalletsManagerBase::firstWalletListRespond, this, &DapWalletsManager::firstWalletListRespondSlot);
     connect(m_walletsApp, &DapWalletsManagerBase::listWalletChanged, this, [this]
@@ -131,6 +131,26 @@ void DapWalletsManager::cleareAndUpdate()
 void DapWalletsManager::setWalletPaths(const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
 {
     if(m_walletsApp) m_walletsApp->setWalletPaths(priorityPath, migratePath, otherPath);
+}
+
+bool DapWalletsManager::walletIsLoad(const QString& walletName) const
+{
+    if(!m_walletsInfo.contains(walletName))
+    {
+        return false;
+    }
+    const auto& netList = m_walletsInfo[walletName].walletInfo;
+    if(netList.isEmpty())
+    {
+        return false;
+    }
+    int size = netList.size();
+    int count = 0;
+    for(const auto& netInfo: netList)
+    {
+        if(netInfo.isLoad) count++;
+    }
+    return count == size;
 }
 
 void DapWalletsManager::firstWalletListRespondSlot()

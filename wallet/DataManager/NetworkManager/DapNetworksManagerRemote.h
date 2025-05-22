@@ -8,7 +8,7 @@ class DapNetworksManagerRemote : public DapNetworksManagerBase
 {
     Q_OBJECT
 public:
-    DapNetworksManagerRemote(DapServiceControllerBase* serviceController);
+    DapNetworksManagerRemote(DapDataManager *dataManager);
 
 private slots:
     void clearAndUpdateDataSlot();

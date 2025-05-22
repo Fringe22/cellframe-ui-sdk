@@ -1,8 +1,9 @@
 #include "DapCreateStakeOrder.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateRequest.h"
 
-DapCreateStakeOrder::DapCreateStakeOrder(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapCreateStakeOrder::DapCreateStakeOrder(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }

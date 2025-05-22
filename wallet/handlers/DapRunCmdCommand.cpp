@@ -1,10 +1,10 @@
 #include "DapRunCmdCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/DapRunNodeCmdRequest.h"
 #include "handlers/Requests/RequestValidator/DapRunToolCmdRequest.h"
 
-DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath, const QString &asToolPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath, asToolPath)
-    , m_sToolPath(asToolPath)
+DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }

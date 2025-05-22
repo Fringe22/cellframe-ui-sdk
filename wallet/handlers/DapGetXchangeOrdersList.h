@@ -13,7 +13,7 @@
 class DapGetXchangeOrdersList : public DapAbstractCommand
 {
 public:
-    DapGetXchangeOrdersList(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetXchangeOrdersList(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

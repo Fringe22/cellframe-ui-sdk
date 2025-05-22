@@ -7,13 +7,13 @@ namespace Command
 {
     struct QueueInfoConteiner
     {
-        QString walletName = QString();
-        QString networkName = QString();
+        QString walletAddr = QString();
         QString ticker = QString();
+        QString nativeTiker = QString();
         QString value = QString();
         QString fee = QString();
+        QString netFee = QString();
     };
-
 }
     Q_DECLARE_METATYPE(Command::QueueInfoConteiner)
 

@@ -1,10 +1,11 @@
 #include "DapVoitingCreateCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Poll/DapPollCreateRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 
-DapVoitingCreateCommand::DapVoitingCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapVoitingCreateCommand::DapVoitingCreateCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -86,7 +87,7 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
             }
         }
     }
-
+    resultObjectUpdate(transactionObj, args.toMap());
     if(!errorMsg.isEmpty())
     {
         resultObject.insert(ERROR_KEY, errorMsg);

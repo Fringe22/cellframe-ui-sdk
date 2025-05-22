@@ -18,11 +18,14 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 
+
 class DapAbstractCommand : public QObject
 {
     Q_OBJECT
 public:
     const QString& getName() const {return m_sName;}
+
+    static void addWeb3Result(QJsonObject& result, const QVariant& args);
 signals:
     /// This signal is for the case if we are working without a service
     /// and just need to get a response from the node
@@ -31,21 +34,18 @@ signals:
     void dataGetedSignal(const QVariant& reply);
 
 public slots:
-    /// The slot is needed for multithreading so that all 
-    /// processing takes place in the service stream. 
+    /// The slot is needed for multithreading so that all
+    /// processing takes place in the service stream.
     void replyToClient(const QVariant &args);
 
     virtual QVariant respondToClient(const QVariant &args = QVariant());
 
-    QString requestToNode(QString cmd);
 protected:
-    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString(), const QString &asToolPath = QString());
-
-    void addWeb3Result(QJsonObject& result, const QVariant& args);
+    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr);
 
     virtual void initRegularRequestController() {}
     QString getParamsByKey(const QString& key, const  QStringList& params);
-    QString checkFeeInfo(QVariantMap& data);
+    static QString checkFeeInfo(QVariantMap& data);
 protected:
     /// Parent.
     QObject * m_parent {nullptr};

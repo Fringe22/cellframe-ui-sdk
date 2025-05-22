@@ -10,7 +10,7 @@
 class DapGetListWalletsAppCommand : public DapAbstractCommand
 {
 public:
-    DapGetListWalletsAppCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetListWalletsAppCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

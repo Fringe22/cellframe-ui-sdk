@@ -7,7 +7,7 @@
 class DapStakeLockTakeCommand : public DapTransactionBaseCommand
 {
 public:
-    DapStakeLockTakeCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapStakeLockTakeCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

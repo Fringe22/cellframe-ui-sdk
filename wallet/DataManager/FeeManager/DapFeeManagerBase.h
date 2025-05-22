@@ -7,7 +7,7 @@ class DapFeeManagerBase : public DapAbstractDataManager
 {
     Q_OBJECT
 public:
-    DapFeeManagerBase(DapServiceControllerBase *serviceController);
+    DapFeeManagerBase(DapDataManager *dataManager);
 
     const CommonWallet::FeeInfo& getFee(const QString& network);
     bool isFeeEmpty() { return m_feeInfo.isEmpty(); }

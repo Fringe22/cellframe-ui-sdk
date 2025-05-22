@@ -13,7 +13,7 @@
 class DapGetXchangeTxList : public DapAbstractCommand
 {
 public:
-    DapGetXchangeTxList(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetXchangeTxList(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

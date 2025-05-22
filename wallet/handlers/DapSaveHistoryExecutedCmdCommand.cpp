@@ -1,8 +1,9 @@
 #include "DapSaveHistoryExecutedCmdCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include <QDateTime>
 
-DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
     QDir().mkpath(QFileInfo(cmdHistory).path());
     m_file = new QFile(cmdHistory, this);
@@ -10,7 +11,8 @@ DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString
 
 QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
 {
-    QString command = args.toString();
+    QVariantMap paramsMap = args.toMap();
+    QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
 
     if (!m_file->open(QIODevice::Append | QIODevice::ReadWrite))
         return QVariant();
@@ -22,4 +24,3 @@ QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
     m_file->close();
     return QVariant();
 }
-

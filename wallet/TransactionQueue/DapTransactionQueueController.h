@@ -44,29 +44,26 @@ public:
 
     void clearCurrentTransaction(const QString& walletAddr);
 
-
     void addCommandWithoutInfoWallet(const QString& commandName);
 
     QJsonObject tryRemoveTransactions(const QVariant &transactions);
 
     const QueueStack& getQueue() const {return m_queue;}
-signals:
-    void toCreateTransaction(const QString& nameCommand, const QVariantMap& paramCommand);
-    ///                         networkName, hash
-    void toGetTransactionData(const QVariant& args);
-    ///                     walletName, networkName
-    void toGetWalletInfo(const QVariant& args);
-    ///
-    void updateInfoForWallets(const QVariant& data);
+    QJsonArray getHistoryInfo(const QString& addr);
+    QVector<Command::QueueInfoConteiner> getTransactionsInfo(const QString& addr);
 
-    void updateHistoryForWallet(const QVariant& data);
-    void newTransactionAdded(const QVariant& data);
+    void setPathToSaves(const QString& path);
+signals:
+
+    void queueUpdated();
 public slots:
     void transactionDataReceived(const QVariant& requestData);
     void walletInfoReceived(const QVariant& requestData);
 
-    void updateInfoTransaction(const QVariant& requestData);
+    void updateInfoTransaction(const QString& walletAddr, const QString& hash, const QString& ladgerTs);
     void onInit();
+
+    void createTransactionRespond(const QVariant& rcvData);
 private slots:
     void updateInfoHash();
     void createTransaction(const QString &walletAddr);
@@ -78,14 +75,14 @@ private:
     QJsonDocument getJsonQueue();
     void queueFromJson(const QJsonDocument& document);
     void tryUpdateInfo();
-    void updateWalletsInfo();
-    void updateHistoryInfo();
+
+
 
     bool isCurrentTransaction(const QString& walletAddr, const QString &hash) const;
 private:
     QTimer *m_requestTimer;
     QMutex m_mutex;
-
+    QString m_pathToSave = "";
     QStringList m_notChangeWalletInfoList;
 
     QueueStack m_queue;

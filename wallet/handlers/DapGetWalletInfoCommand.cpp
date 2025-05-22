@@ -1,13 +1,16 @@
 #include "DapGetWalletInfoCommand.h"
 #include "DapCoin.h"
 #include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapWalletInfoResponse.h"
-DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+
+DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *queueController, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
+    , m_queueController(qobject_cast<DapTransactionQueueController*>(queueController))
 {
 }
+
 QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -24,6 +27,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::NETWORK_NAME, network}
                                ,{Dap::KeysParam::NODE_URL, nodeUrl}};
         auto result = DapWalletInfoResponse().getWalletInfo(request);
+        QString walletAddr = walletAddress.isEmpty() ? result.address : walletAddress;
         QJsonArray tokenArray;
         for(const auto& token: result.tokenList)
         {
@@ -34,8 +38,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, "");
             tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
             QString availableDatoshi, availableCoins;
-            if(getAvailableBalance(walletName, token.datoshi, network,
-                                    token.token, availableDatoshi, availableCoins, nodeUrl))
+            if(getAvailableBalance(walletAddr, token.datoshi,
+                                    token.token, availableDatoshi, availableCoins))
             {
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, availableCoins);
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, availableDatoshi);
@@ -88,7 +92,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert(Dap::JsonKeys::NAME, walletName);
 
 
-        walletObj.insert("networks", networkArray);
+        walletObj.insert(Dap::JsonKeys::NETWORKS, networkArray);
 
     }
     else
@@ -118,36 +122,30 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-void DapGetWalletInfoCommand::queueDataUpdate(const QVariant &data)
+bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
+                                                  QString& availableDatoshi, QString& availableCoins)
 {
-    m_queueData = data.value<QVector<Command::QueueInfoConteiner>>();
-}
-
-bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletName, const QString& datoshi, const QString& networkName, const QString& ticker,
-                                                  QString& availableDatoshi, QString& availableCoins, const QString& nodeUrl)
-{
-    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, networkName}, {Dap::KeysParam::NODE_URL, nodeUrl}};
-    auto feeInfo = DapFeeResponse().getFee(request);
+    if(!m_queueController)
+    {
+        return false;
+    }
+    auto queueData = m_queueController->getTransactionsInfo(walletAddr);
 
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
     bool isHasDatoshi = false;
-    for(const auto& item: m_queueData)
+    for(const auto& item: queueData)
     {
-        if(walletName != item.walletName || item.networkName != networkName)
-        {
-            continue;
-        }
-        if(ticker == feeInfo.valTicker)
+
+        if(ticker == item.nativeTiker)
         {
             Dap::Coin value = dap_uint256_scan_uninteger(item.fee.toStdString().data());
             res = res - value;
             isHasDatoshi = true;
-        }
-        if(ticker == feeInfo.netTicker)
-        {
-            Dap::Coin value = feeInfo.netCoins;
-            res = res - value;
-            isHasDatoshi = true;
+            if(!item.netFee.isEmpty())
+            {
+                Dap::Coin value = item.netFee;
+                res = res - value;
+            }
         }
         if(ticker == item.ticker)
         {

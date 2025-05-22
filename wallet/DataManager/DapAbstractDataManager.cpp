@@ -2,10 +2,9 @@
 #include "DapServiceControllerBase.h"
 #include "DapDataManager.h"
 
-DapAbstractDataManager::DapAbstractDataManager(DapServiceControllerBase *serviceController)
+DapAbstractDataManager::DapAbstractDataManager(DapDataManager *dataManager)
     : QObject{}
-    , m_serviceController(serviceController)
-    , m_dataManager(m_serviceController->getDataManager())
+    , m_dataManager(dataManager)
 {
     connect(m_dataManager, &DapDataManager::networkListChanged, this, [this] {
         if(!m_isFirstNetSignal)

@@ -7,7 +7,7 @@ class DapWalletsManagerNode : public DapWalletsManagerBase
 {
     Q_OBJECT
 public:
-    DapWalletsManagerNode(DapServiceControllerBase *serviceController);
+    DapWalletsManagerNode(DapDataManager *dataManager);
 
     // void updateWalletList() override;
 

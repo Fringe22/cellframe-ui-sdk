@@ -1,7 +1,9 @@
 #include "DapGetListWalletManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
-DapGetListWalletManager::DapGetListWalletManager(const QString &asServicename, QObject *parent, DataManagerCallback handler)
-    : DapBaseManagerCommand(asServicename, parent, handler)
+#include "handlers/Factory/DapWorkerFactory.h"
+
+DapGetListWalletManager::DapGetListWalletManager(const QString &asServicename, QObject *dataManager)
+    : DapBaseManagerCommand(asServicename, dataManager)
 {
 }
 
@@ -31,4 +33,3 @@ QVariant DapGetListWalletManager::respondToClient(const QVariant &args)
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
-

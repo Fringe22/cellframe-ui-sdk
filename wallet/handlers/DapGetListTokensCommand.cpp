@@ -1,26 +1,16 @@
 #include "DapGetListTokensCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapListTokensResponse.h"
-
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
-DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+ 
+DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-
-    QStringList params = args.toStringList();
 
     QJsonArray array;
 
@@ -28,9 +18,6 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     /// LOCAL - default
     QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
     QStringList netlist = DapListNetworksResponse().getListNetworks(request);
-    QString tempResult;
-
-    bool update = params[0] == "update";
 
     for (const QString &net : std::as_const(netlist))
     {

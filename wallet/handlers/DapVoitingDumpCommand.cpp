@@ -1,8 +1,9 @@
 #include "DapVoitingDumpCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Poll/DapPollDumpRequest.h"
 
-DapVoitingDumpCommand::DapVoitingDumpCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapVoitingDumpCommand::DapVoitingDumpCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {}
 
 QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)

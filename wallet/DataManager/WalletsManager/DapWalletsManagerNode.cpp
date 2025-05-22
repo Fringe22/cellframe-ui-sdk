@@ -2,16 +2,16 @@
 #include "DapServiceControllerBase.h"
 #include "DataManager/DapDataManager.h"
 #include <QMap>
+#include "TransactionQueue/DapTransactionQueueController.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
-DapWalletsManagerNode::DapWalletsManagerNode(DapServiceControllerBase *serviceController)
-    : DapWalletsManagerBase(serviceController)
+DapWalletsManagerNode::DapWalletsManagerNode(DapDataManager *dataManager)
+    : DapWalletsManagerBase(dataManager)
     , m_walletsListTimer(new QTimer())
     , m_timerUpdateWallet(new QTimer())
     , m_timerFeeUpdateWallet(new QTimer())
 {
     connect(m_walletsListTimer, &QTimer::timeout, this, &DapWalletsManagerNode::updateListWallets, Qt::QueuedConnection);
-    connect(m_serviceController, &DapServiceControllerBase::listWalletsNodeReceived, this, &DapWalletsManagerNode::walletsListReceived, Qt::QueuedConnection);
-    connect(m_serviceController, &DapServiceControllerBase::walletReceived, this, &DapWalletsManagerNode::rcvWalletInfo, Qt::QueuedConnection);
     connect(m_timerUpdateWallet, &QTimer::timeout, this, [this]{
         updateInfoWallets();
     });
@@ -100,7 +100,7 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
 
 bool DapWalletsManagerNode::updateWalletModel()
 {
-    auto netList = m_serviceController->getDataManager()->getNetworkList();
+    auto netList = m_dataManager->getNetworkList();
     bool isUpdate = false;
     for(auto& wallet: m_walletsInfo)
     {
@@ -271,7 +271,7 @@ void DapWalletsManagerNode::updateInfoWallets(const QString &walletName)
         m_priorityWallet = walletName;
     }
     m_timerUpdateWallet->stop();
-    auto netList = m_serviceController->getDataManager()->getNetworkList();
+    auto netList = m_dataManager->getNetworkList();
     if(netList.isEmpty() || m_walletsInfo.isEmpty())
     {
         m_timerUpdateWallet->start(1000);
@@ -359,7 +359,8 @@ void DapWalletsManagerNode::updateListWallets()
 {
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE}
                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
-    m_serviceController->requestToService("DapGetListWalletsNodeCommand", request);
+
+    DapTaskRunner::run("DapGetListWalletsNodeCommand", request, this, &DapWalletsManagerNode::walletsListReceived);
 }
 
 void DapWalletsManagerNode::requestWalletInfo(const QString& walletName, const QString& network)
@@ -370,5 +371,6 @@ void DapWalletsManagerNode::requestWalletInfo(const QString& walletName, const Q
                            ,{Dap::KeysParam::NETWORK_NAME, network}
                            ,{Dap::KeysParam::WALLET_NAME, walletName}
                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
-    m_serviceController->requestToService("DapGetWalletInfoCommand", request);
+    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo, controller ? controller : nullptr);
 }

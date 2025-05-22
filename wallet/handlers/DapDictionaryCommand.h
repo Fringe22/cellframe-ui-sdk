@@ -10,7 +10,7 @@ class DapDictionaryCommand : public DapAbstractCommand
 {
     Q_OBJECT
 public:
-    explicit DapDictionaryCommand(const QString &asServiceName, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapDictionaryCommand(const QString &asServiceName, QObject *parent = nullptr);
 
     ~DapDictionaryCommand();
 public slots:

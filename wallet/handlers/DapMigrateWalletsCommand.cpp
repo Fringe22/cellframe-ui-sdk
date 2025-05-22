@@ -1,13 +1,14 @@
 #include "DapMigrateWalletsCommand.h"
 #include "CellframeNode.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include <QDir>
 
 #define DEBUG qDebug() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
 #define DEBUG_L qDebug() << "[DapMigrateWalletsCommand] "
 #define WARNING qWarning() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
 
-DapMigrateWalletsCommand::DapMigrateWalletsCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapMigrateWalletsCommand::DapMigrateWalletsCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 

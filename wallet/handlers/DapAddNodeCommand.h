@@ -11,17 +11,15 @@
 #include <QTimer>
 
 #include "DapAbstractCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 class DapAddNodeCommand : public DapAbstractCommand
 {
 public:
-    explicit DapAddNodeCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapAddNodeCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
+
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 };

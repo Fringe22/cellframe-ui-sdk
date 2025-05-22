@@ -1,16 +1,12 @@
 #include "DapGetNodeIPCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
-DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
-
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);

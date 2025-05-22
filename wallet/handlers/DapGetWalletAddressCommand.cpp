@@ -1,7 +1,9 @@
 #include "DapGetWalletAddressCommand.h"
 #include "SDKInterface/DapWalletInterface.h"
-DapGetWalletAddressCommand::DapGetWalletAddressCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+#include "handlers/Factory/DapWorkerFactory.h"
+
+DapGetWalletAddressCommand::DapGetWalletAddressCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -34,4 +36,3 @@ QVariant DapGetWalletAddressCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();
 }
-

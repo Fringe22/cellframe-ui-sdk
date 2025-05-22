@@ -23,16 +23,16 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
 
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
-        m_networksManager = new DapNetworksManagerLocal(serviceController);
+        m_networksManager = new DapNetworksManagerLocal(this);
     }
     else
     {
-        m_networksManager = new DapNetworksManagerRemote(serviceController);
+        m_networksManager = new DapNetworksManagerRemote(this);
     }
 
     if(!m_walletsManager)
     {
-        m_walletsManager = new DapWalletsManager(serviceController);
+        m_walletsManager = new DapWalletsManager(this);
     }
 
     m_walletsManager->removeNodeManager();
@@ -43,7 +43,7 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
     }
     else
     {
-        m_walletsManager->createNodeMager();
+        m_walletsManager->createNodeManager();
         m_walletsManager->createAppManager(priorityWalletPath, migrateWalletPath, otherWalletPath);
     }
 
@@ -51,7 +51,7 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
 
     if(!m_feeManager)
     {
-        m_feeManager = new DapFeeManager(serviceController);
+        m_feeManager = new DapFeeManager(this);
     }
 
     connect(m_networksManager, &DapNetworksManagerBase::networkListChanged, this, &DapDataManager::networkListChanged);

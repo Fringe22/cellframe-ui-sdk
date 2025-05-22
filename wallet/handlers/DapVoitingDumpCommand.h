@@ -5,7 +5,7 @@
 class DapVoitingDumpCommand : public DapAbstractCommand
 {
 public:
-    explicit DapVoitingDumpCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapVoitingDumpCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

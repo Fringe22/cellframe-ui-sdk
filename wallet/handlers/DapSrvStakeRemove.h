@@ -14,7 +14,7 @@
 class DapSrvStakeRemove : public DapAbstractCommand
 {
 public:
-    explicit DapSrvStakeRemove(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapSrvStakeRemove(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

@@ -1,4 +1,5 @@
 #include "DapGetNetworksStateCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
@@ -14,8 +15,8 @@ const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
     { "UNDEFINED", "ERROR"}
 };
 
-DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -122,4 +123,3 @@ QString DapGetNetworksStateCommand::convertState(const QString &state)
 
     return state;
 }
-

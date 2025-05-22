@@ -1,4 +1,5 @@
 #include "DapTxJson.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxJson] "
 #define WARNING qWarning() << "[DapTxJson] "

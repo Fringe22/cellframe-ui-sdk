@@ -1,4 +1,5 @@
 #include "DapDictionaryCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Net/DapNetListChainsRequest.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapListTokensResponse.h"
@@ -8,8 +9,8 @@
 #include <QDataStream>
 #include <QByteArray>
 
-DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand{asServiceName, parent, asCliPath}
+DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent)
+    : DapAbstractCommand{asServiceName, parent}
     , m_dictionary(new HelpDictionaryServiceController)
 {
     qDebug()<<"";
@@ -316,4 +317,3 @@ void DapDictionaryCommand::updateChains()
         m_chains = std::move(result);
     }
 }
-

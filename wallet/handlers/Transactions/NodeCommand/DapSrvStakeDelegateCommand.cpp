@@ -1,8 +1,9 @@
 #include "DapSrvStakeDelegateCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeDelegateRequest.h"
 
-DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {}
 
 QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)
@@ -95,6 +96,7 @@ QVariant DapSrvStakeDelegateCommand::respondToClient(const QVariant &args)
         mainResult.insert("message",QJsonValue(error));
         resultObject.insert(ERROR_KEY, QJsonValue(error));
     }
+    resultObjectUpdate(mainResult, args.toMap());
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);

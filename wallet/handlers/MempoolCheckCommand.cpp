@@ -1,8 +1,9 @@
 #include "MempoolCheckCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Mempool/DapMempoolCheckRequest.h"
 
-MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {}
 
 QVariant MempoolCheckCommand::respondToClient(const QVariant &args)

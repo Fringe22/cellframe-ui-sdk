@@ -7,7 +7,7 @@
 class DapNodeRestart : public DapAbstractCommand
 {
 public:
-    DapNodeRestart(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapNodeRestart(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

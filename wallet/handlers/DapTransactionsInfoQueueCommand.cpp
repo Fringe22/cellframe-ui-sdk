@@ -1,8 +1,9 @@
 #include "DapTransactionsInfoQueueCommand.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
-DapTransactionsInfoQueueCommand::DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapTransactionsInfoQueueCommand::DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -15,7 +16,7 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     QString error = "";
 
     QString idQueue = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
-    QString walletAddr = paramsMap.value(Dap::KeysParam::ADDR_FROM).toString();
+    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
     QJsonObject resultObject;
 
@@ -71,4 +72,3 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(mainObj);
     return resultDoc.toJson();
 }
-

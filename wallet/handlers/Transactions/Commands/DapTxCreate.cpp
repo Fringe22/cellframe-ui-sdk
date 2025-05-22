@@ -2,6 +2,7 @@
 #include "dap_common.h"
 #include <string>
 #include "dap_chain_tx_compose.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxCreate] "
 #define WARNING qWarning() << "[DapTxCreate] "
@@ -21,20 +22,18 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     const char *addr_base58_to = NULL;
     const char *l_val = NULL;
-    const char * l_from_wallet_name = NULL;
+    const char * l_wallet_addr_str = NULL;
     const char * l_token_ticker = NULL;
     const char * l_net_name = NULL;
     const char * l_chain_name = NULL;
     const char * l_url_str = NULL;
-    const char * l_wallet_path = NULL;
     const char * l_fee_str = NULL;
     uint16_t l_port = 0;
 
 
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletName      = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath      = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
     QString addrTo          = paramsMap.value(Dap::KeysParam::ADDR_TO).toString();
     QStringList addressesTo = paramsMap.value(Dap::KeysParam::ADDRESSES_TO).toStringList();
@@ -49,8 +48,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     if(sourceUrl.isEmpty()) return getError("DapTxCreate requires parameter -sourceUrl");
     if(network.isEmpty()) return getError("DapTxCreate requires parameter -network");
-    if(walletName.isEmpty()) return getError("DapTxCreate requires parameter -walletName");
-    if(walletPath.isEmpty()) return getError("DapTxCreate requires parameter -walletPath");
+    if(walletAddr.isEmpty()) return getError("DapTxCreate requires parameter -wallet address");
     if(ticker.isEmpty()) return getError("DapTxCreate requires parameter -ticker");
     if(fee.isEmpty()) return getError("DapTxCreate requires parameter -fee");
 
@@ -90,8 +88,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     std::string urlStd = url.toUtf8().constData();
     std::string networkStd = network.toUtf8().constData();
-    std::string walletNameStd = walletName.toUtf8().constData();
-    std::string walletPathStd = walletPath.toUtf8().constData();
+    std::string walletAddrStd = walletAddr.toUtf8().constData();
     std::string feeStd = fee.toUtf8().constData();
     std::string tickerStd = ticker.toUtf8().constData();
     std::string addrListToStd = addrListTo.toUtf8().constData();
@@ -99,14 +96,15 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     addr_base58_to = addrListToStd.c_str();
     l_val = valToStd.c_str();
-    l_from_wallet_name = walletNameStd.c_str();
+    l_wallet_addr_str = walletAddrStd.c_str();
     l_token_ticker = tickerStd.c_str();
     l_net_name = networkStd.c_str();
     l_url_str = urlStd.c_str();
-    l_wallet_path = walletPathStd.c_str();
     l_fee_str = feeStd.c_str();
 
-    json_object* l_json_obj = dap_tx_create_compose(l_net_name, l_token_ticker, l_val, l_fee_str, addr_base58_to, l_from_wallet_name, l_wallet_path, NULL, l_url_str, l_port);
+    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
+
+    json_object* l_json_obj = dap_tx_create_compose(l_net_name, l_token_ticker, l_val, l_fee_str, addr_base58_to, l_wallet_addr, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

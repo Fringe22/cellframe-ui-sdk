@@ -3,7 +3,7 @@
 #include <QDir>
 #include <QRegularExpression>
 #include "DapPathDefines.h"
-
+#include "handlers/Factory/DapWorkerFactory.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
@@ -21,8 +21,8 @@ QString DapRemoveWalletCommand::getWalletsDir()
     return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
 }
 
-DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
     WALLETS_PATH = getWalletsDir();
 }
@@ -100,5 +100,3 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
 }
-
-

@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include "DapPathDefines.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
@@ -12,8 +13,8 @@
 #include "registry.h"
 #endif
 
-DapMoveWalletCommand::DapMoveWalletCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapMoveWalletCommand::DapMoveWalletCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 
 }

@@ -40,6 +40,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
 
         infoObject.insert("message", errorObject.value("message"));
+        resultObjectUpdate(infoObject, args.toMap());
         resultObject.insert(RESULT_KEY, infoObject);
         DEBUG << "The transaction has not been sent!";
         DEBUG << "message: " << errorObject.value("message").toString();
@@ -114,7 +115,7 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     {
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
     }
-
+    resultObjectUpdate(infoObject, paramsMap);
     QJsonObject resultObject;
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, infoObject);
@@ -147,17 +148,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     if(jsonTx.isEmpty()) return getError(errorMessage);
     saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
 
-
-
-    errorMessage.clear();
-    QByteArray signedJsonTx = signTx(jsonTx, walletName, walletPath, networkName, errorMessage);
-    if(!errorMessage.isEmpty())
-    {
-        return getError(errorMessage);
-    }
-    if(signedJsonTx.isEmpty()) return getError("Let Jason do it after signing.");
-    saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
-
     if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY)
         && !paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray().isEmpty())
     {
@@ -168,17 +158,26 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
             QJsonDocument jsonDocument(tsdObject);
             QByteArray byteArray = jsonDocument.toJson();
             struct json_object *s_json = json_tokener_parse(byteArray.data());
-            struct json_object *s_sourse_json = json_tokener_parse(signedJsonTx.data());
+            struct json_object *s_sourse_json = json_tokener_parse(jsonTx.data());
             int resultInt = dap_tx_json_tsd_add(s_sourse_json, s_json);
             if(resultInt) return getError("Couldn't add tsd section");
-            signedJsonTx = json_object_to_json_string(s_sourse_json);
+            jsonTx = json_object_to_json_string(s_sourse_json);
         }
-        if(signedJsonTx.isEmpty()) return getError("Let Jason after adding tsd.");
-        saveJsonToFile(QJsonDocument::fromJson(signedJsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
+        if(jsonTx.isEmpty()) return getError("Let Jason after adding tsd.");
+        saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
     }
 
+    errorMessage.clear();
+    jsonTx = signTx(jsonTx, walletName, walletPath, networkName, errorMessage);
+    if(!errorMessage.isEmpty())
+    {
+        return getError(errorMessage);
+    }
+    if(jsonTx.isEmpty()) return getError("Let Jason do it after signing.");
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
+
     QJsonObject txStruct;
-    QJsonObject resultObject = QJsonDocument::fromJson(signedJsonTx).object();
+    QJsonObject resultObject = QJsonDocument::fromJson(jsonTx).object();
     txStruct.insert(Dap::KeysParam::CHAIN, "main");
     txStruct.insert(Dap::KeysParam::NET,    networkName);
     txStruct.insert("tx_obj", resultObject);
@@ -213,7 +212,10 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
             if(!errorMessage.isEmpty()) return QByteArray();
         }
         qInfo()<<"Successfully datum processing";
-    } else {
+    }
+    else
+    {
+        const char* l_errors = json_object_to_json_string(l_jobj_errors);
         qWarning()<<"Can't create datum";
         return QByteArray();
     }
@@ -225,7 +227,7 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
     //Convert signed datum to char
     json_object *s_out_json = json_object_new_object();
     char *s_out = NULL;
-    if(!dap_chain_net_tx_to_json(s_tx, s_out_json, network.toLatin1()))
+    if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
     {
         const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
         s_out = dap_strdup(s_out_buf);

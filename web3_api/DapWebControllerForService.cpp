@@ -2,17 +2,18 @@
 #include "handlers/DapAbstractCommand.h"
 #include <QMetaEnum>
 #include <QtConcurrent/QtConcurrent>
+#include "TransactionQueue/DapQueueTransactionChooser.h"
 
 #define DEBUG qDebug() << "[Web3] [" << __func__ << "] "
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "
 
 const QString DapWebControllerForService::TRANSACTION_KEY = "transaction";
 const QString DapWebControllerForService::WALLET_CHECK_KEY = "walletCheck";
+const QString DapWebControllerForService::DATA_MANAGERS = "dataManagers";
 
 DapWebControllerForService::DapWebControllerForService(QObject *parent)
     : DapWebControll{parent}
 {
-
 }
 
 void DapWebControllerForService::respondFromService(const QVariant& result)
@@ -73,12 +74,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         QJsonDocument doc = _cmdController->processingResult("bad", message);
         _tcpServer->sendResponce(doc.toJson(), idUser);
     };
-    if(!m_servicePool)
-    {
-        WARNING << " An error occurred while initializing the service";
-        sendError("An error occurred while initializing the service");
-        return;
-    }
+
     if(!m_serviceSignals.contains(commandName))
     {
         sendError("The command was not found.");
@@ -109,6 +105,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
                 return;
             }
             const auto& wallet = walletsInfo.value(walletName);
+
             if(wallet.status == Dap::WalletStatus::NON_ACTIVE_KEY ||
                 wallet.status == Dap::WalletStatus::INVALID_KEY)
             {
@@ -128,8 +125,20 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
     }
 
+    QObject* helper = nullptr;
+
+    if(key == DATA_MANAGERS)
+    {
+        helper = getDataManager();
+    }
+
     if(key == TRANSACTION_KEY)
     {
+        if(m_addTransactionParamsCallback)
+        {
+            m_addTransactionParamsCallback(paramsMap);
+        }
+
         QString walletError;
 
         QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -155,33 +164,8 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             return;
         }
 
-        QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-        if(network.isEmpty())
-        {
-            sendError("The network was not found in the list.");
-            return;
-        }
-        if(!wallet.walletInfo.contains(network))
-        {
-            sendError(QString("There is no data about the wallet balance for the %1 network.").arg(network));
-            return;
-        }
-        QString address = wallet.walletInfo.value(network).address;
-        if(address.isEmpty())
-        {
-            sendError("The wallet address for the network was not found.");
-            return;
-        }
-        paramsMap.insert(Dap::KeysParam::ADDR_FROM, address);
-
-        if(isNode)
-        {
-            serviceCommand = list.first();
-        }
-        else
-        {
-            serviceCommand = list[1];
-        }
+        /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+        DapQueueTransactionChooser::sendTx(list.first(), list[1], paramsMap, wallet, this, &DapWebControllerForService::respondFromService);
     }
     else
     {
@@ -191,37 +175,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             sendError(QString("There are no instructions for this command."));
             return;
         }
-        serviceCommand = list.first();
-    }
-    (void)QtConcurrent::run([this, serviceCommand, commandName, paramsMap]
-    {
-
-        for(auto& service: *m_servicePool)
-        {
-            if(serviceCommand != service->getName())
-            {
-                continue;
-            }
-            service->replyToClient(paramsMap);
-        }
-    });
-}
-
-void DapWebControllerForService::setCommandList(QMap<QString, DapAbstractCommand*>* commanList)
-{
-    m_servicePool = commanList;
-
-    if(m_servicePool->isEmpty())
-    {
-        WARNING << " An error occurred while initializing the service";
-    }
-
-    for(auto& service: std::as_const(m_listCommand))
-    {
-        Q_ASSERT_X(m_servicePool->contains(service),QString("[Web3] Service %1 not found").arg(service).toStdString().c_str(),"");
-
-        DapAbstractCommand* command = (*m_servicePool)[service];
-        connect(command, &DapAbstractCommand::dataGetedSignal, this, &DapWebControllerForService::respondFromService);
+        DapTaskRunner::run(list.first(), paramsMap, this, &DapWebControllerForService::respondFromService, helper);
     }
 }
 
@@ -501,16 +455,20 @@ QString DapWebControllerForService::getNodeMode()
     return m_nodeModeCallback();
 }
 
-const QMap<QString, CommonWallet::WalletInfo> &DapWebControllerForService::getWalletInfo() const
+QMap<QString, CommonWallet::WalletInfo> DapWebControllerForService::getWalletInfo() const
 {
-    Q_ASSERT_X(m_walletInfoCallback, "DapWebControllerForService", "no walletInfo added");
-    return m_walletInfoCallback();
+    return getDataManager()->getWalletManager()->getWalletsInfo();
 }
 
 const CommonWallet::FeeInfo DapWebControllerForService::getFeeInfo(const QString &network)
 {
-    Q_ASSERT_X(m_feeInfoCallback, "DapWebControllerForService", "no feeInfo added");
-    return m_feeInfoCallback(network);
+    return getDataManager()->getFee(network);
+}
+
+DapDataManager *DapWebControllerForService::getDataManager() const
+{
+    Q_ASSERT_X(m_datamanagerCallback, "DapWebControllerForService", "no data manager added");
+    return m_datamanagerCallback();
 }
 
 QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query, QString& method, QString& error)
@@ -560,7 +518,7 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         {
             addressFrom = item.value("addr_from").toString();
             QString inToken = item.value("token").toString();
-            result.insert(Dap::KeysParam::ADDR_FROM, addressFrom);
+            result.insert(Dap::KeysParam::WALLET_ADDRESS, addressFrom);
             result.insert(Dap::KeysParam::TOKEN_IN, inToken);
         }
         else if(type == "sign")

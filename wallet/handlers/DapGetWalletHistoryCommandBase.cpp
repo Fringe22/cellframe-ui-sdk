@@ -4,8 +4,8 @@
 #include "handlers/Requests/RequestValidator/DapTxHistoryRequest.h"
 #include <QElapsedTimer>
 
-DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {}
 
 QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString& walletAddr,

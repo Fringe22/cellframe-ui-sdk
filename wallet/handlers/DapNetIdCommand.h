@@ -9,7 +9,7 @@
 class DapNetIdCommand : public DapAbstractCommand
 {
 public:
-    explicit DapNetIdCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapNetIdCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

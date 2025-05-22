@@ -1,10 +1,11 @@
 #include "DapVoitingVoteCommand.h"
+#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Poll/DapPollVoteRequest.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 #include "handlers/Requests/Response/DapListWalletsResponse.h"
 
-DapVoitingVoteCommand::DapVoitingVoteCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapVoitingVoteCommand::DapVoitingVoteCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -83,7 +84,7 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
             }
         }
     }
-
+    resultObjectUpdate(transactionObj, args.toMap());
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, transactionObj);
     if(!errorMsg.isEmpty())
