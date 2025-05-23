@@ -1,9 +1,9 @@
 #include "DapWalletsManagerApp.h"
 #include "DapServiceControllerBase.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 #include <QMap>
-#include "TransactionQueue/DapTransactionQueueController.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapTransactionQueueController.h"
+#include "Factory/DapTaskRunner.h"
 
 DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
     : DapWalletsManagerBase(dataManager)

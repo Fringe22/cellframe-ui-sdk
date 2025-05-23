@@ -1,9 +1,9 @@
 #include "DapNetworksManagerRemote.h"
 #include "DapServiceControllerBase.h"
 #include "CommandKeys.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 #include <QJsonArray>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 
 DapNetworksManagerRemote::DapNetworksManagerRemote(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)

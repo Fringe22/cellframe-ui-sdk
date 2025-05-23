@@ -1,7 +1,6 @@
 #include "DapStakeLockHoldCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
-#include "handlers/Requests/RequestValidator/StakeLock/DapStakeLockHoldRequest.h"
+#include "Response/DapFeeResponse.h"
+#include "RequestValidator/StakeLock/DapStakeLockHoldRequest.h"
 
 DapStakeLockHoldCommand::DapStakeLockHoldCommand(const QString &asServicename, QObject *parent)
     : DapTransactionBaseCommand(asServicename, parent)

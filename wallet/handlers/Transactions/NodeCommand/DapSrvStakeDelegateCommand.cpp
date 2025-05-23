@@ -1,6 +1,6 @@
 #include "DapSrvStakeDelegateCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeDelegateRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/SrvStake/DapSrvStakeDelegateRequest.h"
 
 DapSrvStakeDelegateCommand::DapSrvStakeDelegateCommand(const QString &asServicename, QObject *parent)
     : DapTransactionBaseCommand(asServicename, parent)

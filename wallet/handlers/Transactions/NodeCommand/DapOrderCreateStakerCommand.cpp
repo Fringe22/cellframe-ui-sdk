@@ -1,8 +1,7 @@
 #include "DapOrderCreateStakerCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateStakerRequest.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
-#include "handlers/Requests/Response/DapListWalletsResponse.h"
+#include "RequestValidator/SrvStake/DapSrvStakeOrderCreateStakerRequest.h"
+#include "Response/DapFeeResponse.h"
+#include "Response/DapListWalletsResponse.h"
 
 DapOrderCreateStakerCommand::DapOrderCreateStakerCommand(const QString &asServicename, QObject *parent)
     : DapTransactionBaseCommand(asServicename, parent)

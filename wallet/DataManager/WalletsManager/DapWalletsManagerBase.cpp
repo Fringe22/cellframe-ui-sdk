@@ -1,5 +1,5 @@
 #include "DapWalletsManagerBase.h"
-#include "TransactionQueue/DapTransactionQueueController.h"
+#include "DapTransactionQueueController.h"
 
 DapWalletsManagerBase::DapWalletsManagerBase(DapDataManager *dataManager)
     : DapAbstractDataManager(dataManager)

@@ -6,9 +6,9 @@
 
 
 #include "DapCoin.h"
-#include "SDKInterface/DapWalletInterface.h"
+#include "DapWalletInterface.h"
 #include "dap_chain_net_tx.h"
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapAbstractTransactionCommand : public DapTransactionBaseCommand
 {

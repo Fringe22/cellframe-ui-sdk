@@ -1,6 +1,6 @@
 #include "DapCreateVPNOrder.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
 
 DapCreateVPNOrder::DapCreateVPNOrder(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)

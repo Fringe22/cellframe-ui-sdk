@@ -1,6 +1,6 @@
 #include "DapSrvStakeInvalidate.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeInvalidateRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/SrvStake/DapSrvStakeInvalidateRequest.h"
 
 DapSrvStakeInvalidate::DapSrvStakeInvalidate(const QString &asServicename, QObject *parent)
     : DapTransactionBaseCommand(asServicename, parent)

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapVoitingVoteCommand : public DapTransactionBaseCommand
 {
