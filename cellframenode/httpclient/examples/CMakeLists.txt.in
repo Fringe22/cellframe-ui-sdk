@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.10)
+project(httpclient_examples)
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+
+# Find Qt packages - добавляем путь поиска Qt
+set(CMAKE_PREFIX_PATH @CMAKE_PREFIX_PATH@)
+find_package(Qt6 COMPONENTS Core REQUIRED)
+
+# Define mocking flag
+add_definitions(-DDAP_CLIENT_HTTP_MOCK)
+
+# Copy SimpleExample.cpp from source
+configure_file(
+    @CMAKE_CURRENT_SOURCE_DIR@/examples/SimpleExample.cpp
+    ${CMAKE_CURRENT_BINARY_DIR}/SimpleExample.cpp
+    COPYONLY
+)
+
+# Create simple example executable
+add_executable(simple_example
+    ${CMAKE_CURRENT_BINARY_DIR}/SimpleExample.cpp
+)
+
+# Link with Qt
+target_link_libraries(simple_example
+    Qt6::Core
+) 

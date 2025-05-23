@@ -14,6 +14,8 @@ target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}) 
 
+add_subdirectory(httpclient ${CMAKE_BINARY_DIR}/cellframe-ui-sdk/cellframenode/httpclient)
+
 target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core
     Qt6::Gui
@@ -22,4 +24,5 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Qml
     dap-ui-fs
     cellframe-ui-wallet
+    httpclient
 )
