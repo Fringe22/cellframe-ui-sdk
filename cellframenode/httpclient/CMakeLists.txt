@@ -39,6 +39,4 @@ target_link_libraries(${PROJECT_NAME}
     dap_core
     dap_crypto
     dap_client
-    dap_net_client
-    dap_client_http
 )
