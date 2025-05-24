@@ -17,7 +17,7 @@
 #include <QTcpSocket>
 #include <QVariant>
 #include "CommandKeys.h"
-#include "CommandType.h"
+#include "../handlers/CommandType.h"
 
 namespace Dap
 {

@@ -73,7 +73,8 @@ void DapTransactionQueueController::tryStartTransactions()
 
         if(item.hash.isEmpty())
         {
-            createTransaction(walletAddr);
+            clearCurrentTransaction(walletAddr);
+            // createTransaction(walletAddr);
         }
     }
 }

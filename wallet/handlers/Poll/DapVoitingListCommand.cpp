@@ -4,9 +4,7 @@
 
 DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
-{
-
-}
+{}
 
 QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
 {
@@ -56,7 +54,7 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
     if(!level1Array.isEmpty())
     {
         QJsonArray resultArray;
-        QJsonArray voteArray = level1Array[0].toArray();
+        QJsonArray voteArray = level1Array.first().toArray();
         for(auto item: voteArray)
         {
             QJsonObject vote = item.toObject();
