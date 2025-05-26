@@ -14,20 +14,23 @@ function(get_test_sources TEST_FILE TEST_SOURCES_OUT)
     get_filename_component(TEST_NAME ${TEST_FILE} NAME_WE)
     string(REGEX REPLACE "^test_" "" BASE_NAME ${TEST_NAME})
     
-    file(GLOB_RECURSE SOURCES
-        *.cpp
-    )
-
-    file(GLOB_RECURSE HEADERS
-        *.h
+    # Find all source files in the test directory
+    file(GLOB_RECURSE ALL_SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/*.h
     )
     
-    string(REGEX REPLACE ".h$" ".cpp" TEST_SOURCE ${TEST_FILE})
-    if(EXISTS ${TEST_SOURCE})
-        list(APPEND IMPL_SOURCES ${TEST_SOURCE})
-    endif()
+    # Get the test directory path
+    get_filename_component(TEST_DIR ${TEST_FILE} DIRECTORY)
     
-    list(APPEND IMPL_SOURCES ${TEST_FILE})
+    # Find all source files in the test directory
+    file(GLOB_RECURSE DIR_SOURCES
+        ${TEST_DIR}/*.cpp
+        ${TEST_DIR}/*.h
+    )
+    
+    # Combine all sources
+    list(APPEND IMPL_SOURCES ${ALL_SOURCES} ${DIR_SOURCES})
     list(REMOVE_DUPLICATES IMPL_SOURCES)
     
     set(${TEST_SOURCES_OUT} ${IMPL_SOURCES} PARENT_SCOPE)
@@ -62,6 +65,9 @@ foreach(TEST_FILE ${TEST_FILES})
             dap_test_base
             dap-wallet-${TEST_MODULE_NAME}
             cellframe-sdk
+            cellframe-ui-types
+            dap-wallet-sdk-interface
+            cellframe-ui-cellframenode
         )
         
         # Get the test directory path relative to the current source directory

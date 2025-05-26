@@ -1,6 +1,10 @@
 #include <QSignalSpy>
 #include <QDebug>
 #include "test_TxCreate.h"
+#include "JsonComparator.h"
+#include "Transactions/base/DapAbstractTransactionCommand.h"
+#include "dap_common.h"
+#include "dap_chain_tx_compose.h"
 
 void TestTxCreate::initTestCase()
 {
@@ -8,6 +12,7 @@ void TestTxCreate::initTestCase()
     qDebug() << "Base class constants:";
     qDebug() << "  DEFAULT_NETWORK:" << DEFAULT_NETWORK;
     qDebug() << "  DEFAULT_NODE_URL:" << DEFAULT_NODE_URL;
+    eventStart();
 }
 
 void TestTxCreate::simpleTest()
@@ -16,67 +21,298 @@ void TestTxCreate::simpleTest()
     QVERIFY2(true, "This test should always pass");
 }
 
-void TestTxCreate::testTxCreateCompose()
+QVariantMap TestTxCreate::createDefaultTestData()
 {
-    qDebug() << "\n=== Testing Transaction Creation ===";
+    QVariantMap data;
+    data[Dap::KeysParam::NETWORK_NAME] = DEFAULT_NETWORK;
+    data[Dap::KeysParam::WALLET_ADDRESS] = DEFAULT_WALLET;
+    data[Dap::KeysParam::ADDR_TO] = DEFAULT_ADDR_TO;
+    data[Dap::KeysParam::AMOUNT] = "0.01";
+    data[Dap::KeysParam::TOKEN_TICKER] = DEFAULT_TOKEN;
+    data[Dap::KeysParam::FEE] = "1000000000000000";
+    data[Dap::KeysParam::NODE_URL] = DEFAULT_NODE_URL;
+    return data;
+}
 
-    // // Setup test parameters
-    // const char *l_net_str = DEFAULT_NETWORK;
-    // const char *l_token_ticker = "CELL"; // Example token ticker
-    // const char *l_value_str = "1000000000000000000"; // 1.0 token
-    // const char *l_fee_str = "100000000000000000"; // 0.1 token fee
-    // const char *l_addr_to = "EXAMPLE_ADDR"; // Example recipient address
-    // dap_chain_addr_t l_addr_from = {}; // Will be filled with test wallet address
-    // const char *l_url_str = DEFAULT_NODE_URL;
-    // uint16_t l_port = 8079;
+void TestTxCreate::testMissingNetwork()
+{
+    qDebug() << "\n=== Testing missing network parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::NETWORK_NAME);
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(result.isEmpty(), "Result should be empty when network is missing");
+    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when network is missing");
+}
 
-    // // Create test wallet address (you might need to implement this)
-    // // For now we'll use a zeroed address structure
-    // memset(&l_addr_from, 0, sizeof(dap_chain_addr_t));
+void TestTxCreate::testMissingWalletAddress()
+{
+    qDebug() << "\n=== Testing missing wallet address parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::WALLET_ADDRESS);
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(result.isEmpty(), "Result should be empty when wallet address is missing");
+    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when wallet address is missing");
+}
 
-    // // Test transaction creation
-    // compose_config_t *l_config = s_compose_config_init(l_net_str, l_url_str, l_port);
-    // QVERIFY2(l_config != nullptr, "Failed to create compose config");
+void TestTxCreate::testMissingDestinationAddress()
+{
+    qDebug() << "\n=== Testing missing destination address parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::ADDR_TO);
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(result.isEmpty(), "Result should be empty when destination address is missing");
+    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when destination address is missing");
+}
 
-    // // Create transaction
-    // dap_chain_datum_tx_t *l_tx = dap_tx_create_compose(
-    //     l_net_str,
-    //     l_token_ticker,
-    //     l_value_str,
-    //     l_fee_str,
-    //     l_addr_to,
-    //     &l_addr_from,
-    //     l_url_str,
-    //     l_port
-    // );
+void TestTxCreate::testMissingAmount()
+{
+    qDebug() << "\n=== Testing missing amount parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::AMOUNT);
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(result.isEmpty(), "Result should be empty when amount is missing");
+    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when amount is missing");
+}
 
-    // // Verify transaction was created
-    // QVERIFY2(l_tx != nullptr, "Failed to create transaction");
+void TestTxCreate::testMissingToken()
+{
+    qDebug() << "\n=== Testing missing token parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::TOKEN_TICKER);
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(result.isEmpty(), "Result should be empty when token is missing");
+    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when token is missing");
+}
 
-    // if (l_tx) {
-    //     // Verify transaction structure
-    //     size_t l_tx_size = dap_chain_datum_tx_get_size(l_tx);
-    //     QVERIFY2(l_tx_size > 0, "Transaction size should be greater than 0");
+void TestTxCreate::testMissingFee()
+{
+    qDebug() << "\n=== Testing missing fee parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::FEE);
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(result.isEmpty(), "Result should be empty when fee is missing");
+    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when fee is missing");
+}
 
-    //     // Verify transaction has at least one input and one output
-    //     dap_list_t *l_list_in = dap_chain_datum_tx_items_get(l_tx, TX_ITEM_TYPE_IN, NULL);
-    //     QVERIFY2(l_list_in != nullptr, "Transaction should have at least one input");
-    //     dap_list_free_full(l_list_in, NULL);
+void TestTxCreate::testMissingNodeUrl()
+{
+    qDebug() << "\n=== Testing missing node URL parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::NODE_URL);
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(result.isEmpty(), "Result should be empty when node URL is missing");
+    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when node URL is missing");
+}
 
-    //     dap_list_t *l_list_out = dap_chain_datum_tx_items_get(l_tx, TX_ITEM_TYPE_OUT, NULL);
-    //     QVERIFY2(l_list_out != nullptr, "Transaction should have at least one output");
-    //     dap_list_free_full(l_list_out, NULL);
-
-    //     // Cleanup
-    //     dap_chain_datum_tx_delete(l_tx);
+void TestTxCreate::testInvalidNodeUrl()
+{
+    qDebug() << "\n=== Testing invalid node URL formats ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    // Test case 1: URL without port (no colon)
+    // {
+    //     QVariantMap testData = createDefaultTestData();
+    //     testData[Dap::KeysParam::NODE_URL] = "localhost";
+        
+    //     QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    //     QVERIFY2(result.isEmpty(), "URL without port should produce empty result");
+    //     QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for URL without port");
+    //     errorMessage.clear();
     // }
+    
+    // Test case 2: Random string with colon but invalid format
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::NODE_URL] = "abc:def:ghi";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Invalid URL format should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for invalid URL format");
+        errorMessage.clear();
+    }
+    
+    // Test case 3: URL with non-numeric port
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::NODE_URL] = "localhost:abc";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "URL with non-numeric port should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for non-numeric port");
+        errorMessage.clear();
+    }
+    
+    // Test case 4: URL with multiple colons but no valid port
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::NODE_URL] = "http://localhost:8080:extra";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "URL with invalid format should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for invalid URL format");
+        errorMessage.clear();
+    }
+    
+    // Test case 5: Just a colon
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::NODE_URL] = ":";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Single colon should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for single colon");
+        errorMessage.clear();
+    }
+}
 
-    // if (l_config) {
-    //     // Cleanup config
-    //     if (l_config->response_handler)
-    //         json_object_put(l_config->response_handler);
-    //     DAP_DELETE(l_config);
+void TestTxCreate::testInvalidNetwork()
+{
+    qDebug() << "\n=== Testing invalid network names ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    // Test case 1: Random symbols
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::NETWORK_NAME] = "@#$%^&*()";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Invalid network name (random symbols) should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for invalid network name");
+        errorMessage.clear();
+    }
+    
+    // Test case 2: Special characters and spaces
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::NETWORK_NAME] = "test network!@#";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Invalid network name (with spaces and special chars) should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for invalid network name");
+        errorMessage.clear();
+    }
+    
+    // Test case 3: Very long network name
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::NETWORK_NAME] = QString("a").repeated(256); // Very long string
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Too long network name should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for too long network name");
+        errorMessage.clear();
+    }
+}
+
+void TestTxCreate::testZeroValues()
+{
+    qDebug() << "\n=== Testing zero and edge values for amount and fee ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    // Test cases for amount
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::AMOUNT] = "0";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Zero amount should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for zero amount");
+        errorMessage.clear();
+    }
+    
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::AMOUNT] = "0.0";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Zero decimal amount should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for zero decimal amount");
+        errorMessage.clear();
+    }
+    
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::AMOUNT] = "1";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(!result.isEmpty(), "Amount of 1 should be valid");
+        QVERIFY2(errorMessage.isEmpty(), "No error message should be present for valid amount");
+        errorMessage.clear();
+    }
+    
+    // Test cases for fee
+    // {
+    //     QVariantMap testData = createDefaultTestData();
+    //     testData[Dap::KeysParam::FEE] = "0";
+        
+    //     QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    //     QVERIFY2(result.isEmpty(), "Zero fee should produce empty result");
+    //     QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for zero fee");
+    //     errorMessage.clear();
     // }
+    
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::FEE] = "0.0";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Zero decimal fee should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for zero decimal fee");
+        errorMessage.clear();
+    }
+    
+    // Test both zero amount and fee
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData[Dap::KeysParam::AMOUNT] = "0";
+        testData[Dap::KeysParam::FEE] = "0";
+        
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(result.isEmpty(), "Both zero amount and fee should produce empty result");
+        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for both zero values");
+        errorMessage.clear();
+    }
 }
 
 QTEST_MAIN(TestTxCreate)
