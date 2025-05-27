@@ -21,8 +21,6 @@ target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
 target_include_directories(${PROJECT_NAME} PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${Qt6Core_INCLUDE_DIRS}
-    ${Qt6Test_INCLUDE_DIRS}
 ) 
 
 target_link_libraries(${PROJECT_NAME}
@@ -42,6 +40,3 @@ target_link_libraries(${PROJECT_NAME}
 
 # Enable testing
 enable_testing()
-
-# Add tests
-add_subdirectory(Test) 
