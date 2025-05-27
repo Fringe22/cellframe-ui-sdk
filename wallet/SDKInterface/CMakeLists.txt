@@ -12,6 +12,9 @@ file(GLOB_RECURSE HEADERS
     *.h
 )
 
+list(FILTER ALL_SOURCES EXCLUDE REGEX "Test/.*")
+list(FILTER ALL_HEADERS EXCLUDE REGEX "Test/.*")
+
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}) 
@@ -29,3 +32,5 @@ target_link_libraries(${PROJECT_NAME}
     cellframe-ui-appservice
     dap_compose
 ) 
+
+enable_testing()

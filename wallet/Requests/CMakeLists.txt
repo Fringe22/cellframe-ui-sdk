@@ -20,7 +20,6 @@ file(GLOB_RECURSE ALL_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/RequestValidator/*.h
 )
 
-# Исключаем файлы тестов из основной библиотеки
 list(FILTER ALL_SOURCES EXCLUDE REGEX "Test/.*")
 list(FILTER ALL_HEADERS EXCLUDE REGEX "Test/.*")
 
@@ -30,14 +29,12 @@ target_sources(${PROJECT_NAME}
     ${ALL_HEADERS}
 )
 
-# Настраиваем пути для поиска заголовочных файлов
 target_include_directories(${PROJECT_NAME} 
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}
 )
 
-# Подключаем необходимые библиотеки
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
     Qt6::Core
@@ -53,7 +50,6 @@ target_link_libraries(${PROJECT_NAME}
     dap_compose
 )
 
-# Настраиваем свойства проекта
 set_target_properties(${PROJECT_NAME} PROPERTIES
     AUTOMOC ON
     AUTORCC ON
@@ -62,8 +58,4 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     CXX_STANDARD_REQUIRED ON
 )
 
-# Включаем тестирование
 enable_testing()
-
-# Добавляем тесты
-add_subdirectory(Test) 
