@@ -1,5 +1,4 @@
 #include "DapGetWalletHistoryCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *queueController, QObject *parent)

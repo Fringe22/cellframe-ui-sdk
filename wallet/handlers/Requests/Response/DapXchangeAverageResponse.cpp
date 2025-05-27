@@ -35,15 +35,15 @@ QPair<qint64, QString> DapXchangeAverageResponse::getXchangeAverage(const QVaria
     {
         return resultPair;
     }
-    if(!pairObject.contains("Last rate") || !pairObject.contains("Last rate time"))
+    if(!pairObject.contains("last_rate") || !pairObject.contains("last_rate_time"))
     {
         qWarning() << "[getXchangeAverage] Either the structure or the names of the keys have changed.";
         return resultPair;
     }
-    QDateTime date = QDateTime::fromString(pairObject["Last rate time"].toString(), Qt::RFC2822Date).toLocalTime();
+    QDateTime date = QDateTime::fromString(pairObject["last_rate_time"].toString(), Qt::RFC2822Date).toLocalTime();
     date.setTimeSpec(Qt::LocalTime);
     qint64 dateToSecs = date.toSecsSinceEpoch();
     resultPair.first = dateToSecs;
-    resultPair.second = pairObject["Last rate"].toString();
+    resultPair.second = pairObject["last_rate"].toString();
     return resultPair;
 }

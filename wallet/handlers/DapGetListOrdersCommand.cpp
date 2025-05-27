@@ -1,5 +1,4 @@
 #include "DapGetListOrdersCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
 
 DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent)
@@ -62,6 +61,17 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
             continue;
         }
         QJsonObject ordersObject = level1[0].toObject();
+        if(ordersObject.contains("errors"))
+        {
+            QJsonArray errorsList = ordersObject.value("errors").toArray();
+            if(!errorsList.isEmpty())
+            {
+                QJsonObject firstObject = errorsList.first().toObject();
+                QString code = QString::number(firstObject.value("code").toInt());
+                QString message = firstObject.value("message").toString();
+                errMsg = QString("Code: %1 Message: %2").arg(code,message);
+            }
+        }
         if(!ordersObject.contains("orders"))
         {
             qWarning() << "[DapGetListOrdersCommand] orders not found.";
@@ -131,9 +141,8 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     {
         if(!errMsg.isEmpty())
             resultObj.insert(ERROR_KEY, errMsg);
-
-        if(objOrders.isEmpty())
-            resultObj.insert(ERROR_KEY, results.first());
+        else if(objOrders.isEmpty())
+            resultObj.insert(ERROR_KEY, "The list of orders is empty");
 
         resultObj.insert(RESULT_KEY, objOrders.value(paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString()).toArray());
         addWeb3Result(resultObj, args);

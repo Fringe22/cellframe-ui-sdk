@@ -1,5 +1,4 @@
 #include "DapRemoveChainsOrGdbCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Remove/DapRemoveChainsRequest.h"
 #include "handlers/Requests/RequestValidator/Remove/DapRemoveGDBRequest.h"
 

@@ -23,6 +23,7 @@ public:
     virtual QByteArray preparationJson(const QVariant& data,  QString& errorMessage) = 0;
     virtual QByteArray createTx(const QVariant& data);
 
+    QByteArray addTsdSection(const QByteArray& txJson, const QJsonArray& tsdArray, QString &errorMessage);
     QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath, const QString &network,  QString &errorMessage);
     QByteArray sendTx(const QByteArray& json, const QString& nodeUrl);
 

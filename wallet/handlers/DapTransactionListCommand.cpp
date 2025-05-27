@@ -1,5 +1,4 @@
 #include "DapTransactionListCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapTransactionListCommand::DapTransactionListCommand(const QString &asServicename, QObject *parent)

@@ -40,14 +40,14 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
         }
         else
         {
-            mempoolAnswer = resultValue[0].toObject();
+            mempoolAnswer = resultValue.first().toObject();
 
-            if(!mempoolAnswer["errors"].isNull())
+            if(!mempoolAnswer.value("errors").isNull())
             {
-                QJsonArray errArr = mempoolAnswer["errors"].toArray();
+                QJsonArray errArr = mempoolAnswer.value("errors").toArray();
                 if (!errArr.isEmpty())
                 {
-                    errorMsg = errArr[0].toObject()["message"].toString();
+                    errorMsg = errArr.first().toObject().value("message").toString();
                 }
             }
         }

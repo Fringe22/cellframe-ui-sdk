@@ -1,5 +1,4 @@
 #include "DapGetNetworksStateCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include "handlers/Requests/Response/DapNetworkStatusResponse.h"
 
@@ -69,9 +68,19 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         netOjb.insert("errorMessage", errorMsg);
         netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
         netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.activeLinks);
-        netOjb.insert("syncPercent", result.syncPercent);
+
         netOjb.insert("displayNetworkState", convertState(result.currantState));
         netOjb.insert("displayTargetState", convertState(result.targetState));
+        if(isWeb3)
+        {
+            netOjb.insert("syncPercent", result.syncPercent);
+        }
+        else
+        {
+            double percent = result.syncPercent.toInt();
+            percent *= 0.45f;
+            netOjb.insert("syncPercent", percent);
+        }
         netArr.append(netOjb);
 
         if(isWeb3)

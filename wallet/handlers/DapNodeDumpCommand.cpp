@@ -1,5 +1,4 @@
 #include "DapNodeDumpCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeDumpRequest.h"
 
 DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *parent)
@@ -19,7 +18,7 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
     QString result(resultArray);
 
     QJsonObject resultObj;
-    if(result.contains("Node addr"))
+    if(result.contains("node_addr"))
     {
         resultObj.insert(RESULT_KEY, result);
     }

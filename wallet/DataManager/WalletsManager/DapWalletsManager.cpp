@@ -1,4 +1,5 @@
 #include "DapWalletsManager.h"
+#include "DataManager/DapDataManager.h"
 
 #define DEBUG qDebug() << "[DapWalletsManager] "
 #define WARNING qWarning() << "[DapWalletsManager] "
@@ -6,6 +7,7 @@
 DapWalletsManager::DapWalletsManager(DapDataManager *dataManager)
 : DapAbstractDataManager(dataManager)
 {
+    connect(m_dataManager, &DapDataManager::networkListChanged, this, &DapWalletsManager::walletListChangedSlot);
 }
 
 DapWalletsManager::~DapWalletsManager()

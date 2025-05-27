@@ -1,5 +1,4 @@
 #include "DapNodeListCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeListRequest.h"
 
 DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *parent)

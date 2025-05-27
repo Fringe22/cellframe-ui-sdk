@@ -1,5 +1,4 @@
 #include "DapGetFeeCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/Response/DapFeeResponse.h"
 
 DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent)

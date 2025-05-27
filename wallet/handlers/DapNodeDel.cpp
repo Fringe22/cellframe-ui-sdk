@@ -1,5 +1,4 @@
 #include "DapNodeDel.h"
-#include "handlers/Factory/DapWorkerFactory.h"
 #include "handlers/Requests/RequestValidator/Node/DapNodeDelRequest.h"
 
 DapNodeDel::DapNodeDel(const QString &asServicename, QObject *parent)

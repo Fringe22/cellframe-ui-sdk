@@ -29,9 +29,9 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     qDebug() << "[DapCreateStakeOrder] result: " << request;
     if(!request["errors"].isNull())
     {
-        QJsonArray errArr = request["errors"].toArray();
-        QJsonObject errObj = errArr[0].toObject()["error"].toObject();
-        errorMsg = errObj["message"].toString();
+        QJsonArray errArr = request.value("errors").toArray();
+        QJsonObject errObj = errArr[0].toObject().value("error").toObject();
+        errorMsg = errObj.value("message").toString();
         qDebug() << "[DapCreateStakeOrder] ERROR REQUEST: " << errorMsg;
     }
     else if(!request.contains("result"))
@@ -41,7 +41,7 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     }
     else
     {
-        QJsonArray result = request["result"].toArray();
+        QJsonArray result = request.value("result").toArray();
 
         if(result.isEmpty())
         {
