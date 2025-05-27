@@ -59,12 +59,12 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
             continue;
         }
 
-        if(!pairObject.contains("TICKERS PAIR"))
+        if(!pairObject.contains("TICKERS_PAIR"))
         {
             continue;
         }
 
-        QJsonArray pairArray = pairObject["TICKERS PAIR"].toArray();
+        QJsonArray pairArray = pairObject["TICKERS_PAIR"].toArray();
 
         for(const auto& itemValue: pairArray)
         {
