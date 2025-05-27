@@ -1,3 +1,6 @@
 [submodule "thirdparty/submodule-B"]
 	path = thirdparty/submodule-B
 	url = https://gitlab.demlabs.net/cellframe/cpp-cellframe.git
+[submodule "cpp-cellframe"]
+	path = cpp-cellframe
+	url = https://gitlab.demlabs.net/cellframe/cpp-cellframe.git
