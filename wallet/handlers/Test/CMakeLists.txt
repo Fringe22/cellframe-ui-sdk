@@ -35,7 +35,7 @@ target_link_libraries(${TEST_LIB_NAME}
     dap_test_base
     cellframe-sdk
     dap-types
-    node-interface
+    cellframe-node-interface
     sdk-interface
     dap_core
     dap_crypto

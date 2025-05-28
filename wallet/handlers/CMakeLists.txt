@@ -29,7 +29,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core5Compat
     Qt6::Network
     dap-ui-fs
-    node-interface
+    cellframe-node-interface
     dap-types
     sdk-interface
 ) 
@@ -39,7 +39,7 @@ target_link_libraries(${PROJECT_NAME}
     Qt6::Test
     dap_core
     dap_crypto
-    node-interface
+    cellframe-node-interface
     dap-types
     cellframe-ui-appservice
     dap_compose

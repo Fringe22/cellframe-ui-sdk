@@ -26,7 +26,6 @@ add_subdirectory(wallet)
 add_subdirectory(web3_api)
 add_subdirectory(fs)
 add_subdirectory(zip)
-add_subdirectory(ui)
 add_subdirectory(stream)
 add_subdirectory(../cpp-cellframe/NodeInterface ${CMAKE_BINARY_DIR}/NodeInterface)
 add_subdirectory(../cpp-cellframe/DapTypes ${CMAKE_BINARY_DIR}/DapTypes)
@@ -61,9 +60,8 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
 target_link_libraries(${PROJECT_NAME} PUBLIC
     cellframe-ui-wallet
     cellframe-ui-web3-api
-    cellframe-ui-ui
     cellframe-ui-stream
-    node-interface
+    cellframe-node-interface
     dap-types
     dap-ui-fs
     cellframe-ui-appservice

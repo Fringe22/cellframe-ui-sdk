@@ -108,7 +108,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Network
 
     dap-ui-fs
-    node-interface
+    cellframe-node-interface
     dap-types
     sdk-interface
     cellframe-ui-appservice

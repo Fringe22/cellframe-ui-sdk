@@ -1,10 +1,4 @@
-/****************************************************************************
-**
-** This file is part of the libdap-qt-ui-chain-wallet library.
-** 
-** The class implements the functionality of creating a new wallet.
-**
-****************************************************************************/
+
 
 #ifndef DAPNETWORKGOTOCOMMAND_H
 #define DAPNETWORKGOTOCOMMAND_H

@@ -35,7 +35,7 @@ target_link_libraries(${TEST_LIB_NAME}
     dap_test_base
     cellframe-sdk
     dap-types
-    node-interface
+    cellframe-node-interface
 )
 
 target_include_directories(${TEST_LIB_NAME}
@@ -81,7 +81,7 @@ foreach(TEST_HEADER ${TEST_HEADERS})
             PRIVATE
             ${TEST_LIB_NAME}
             dap-types
-            node-interface
+            cellframe-node-interface
         )
 
         target_include_directories(${TEST_TARGET_NAME}

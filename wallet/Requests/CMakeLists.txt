@@ -44,7 +44,7 @@ target_link_libraries(${PROJECT_NAME}
     Qt6::Test
     dap_core
     dap_crypto
-    node-interface
+    cellframe-node-interface
     dap-types
     cellframe-ui-appservice
     dap_compose
