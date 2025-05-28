@@ -34,9 +34,8 @@ target_link_libraries(${TEST_LIB_NAME}
     Qt6::Core5Compat
     dap_test_base
     cellframe-sdk
-    cellframe-ui-types
-    dap-wallet-sdk-interface
-    cellframe-ui-cellframenode
+    dap-types
+    node-interface
 )
 
 target_include_directories(${TEST_LIB_NAME}
@@ -44,6 +43,9 @@ target_include_directories(${TEST_LIB_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${CMAKE_SOURCE_DIR}/../../cpp-cellframe/DapTypes
+    ${CMAKE_SOURCE_DIR}/../../cpp-cellframe/NodeInterface
+    ${CMAKE_SOURCE_DIR}/../../cpp-cellframe/SDKInterface
 )
 
 set_target_properties(${TEST_LIB_NAME} PROPERTIES
@@ -78,6 +80,8 @@ foreach(TEST_HEADER ${TEST_HEADERS})
         target_link_libraries(${TEST_TARGET_NAME}
             PRIVATE
             ${TEST_LIB_NAME}
+            dap-types
+            node-interface
         )
 
         target_include_directories(${TEST_TARGET_NAME}
@@ -85,6 +89,8 @@ foreach(TEST_HEADER ${TEST_HEADERS})
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_SOURCE_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}/..
+            ${CMAKE_SOURCE_DIR}/../../cpp-cellframe/DapTypes
+            ${CMAKE_SOURCE_DIR}/../../cpp-cellframe/NodeInterface
         )
 
         add_test(NAME "${CLEAN_TEST_NAME}" COMMAND ${TEST_TARGET_NAME})

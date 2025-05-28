@@ -34,9 +34,13 @@ target_link_libraries(${TEST_LIB_NAME}
     Qt6::Core5Compat
     dap_test_base
     cellframe-sdk
-    cellframe-ui-types
-    dap-wallet-sdk-interface
-    cellframe-ui-cellframenode
+    dap-types
+    node-interface
+    sdk-interface
+    dap_core
+    dap_crypto
+    cellframe-ui-appservice
+    dap_compose
 )
 
 target_include_directories(${TEST_LIB_NAME}

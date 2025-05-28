@@ -94,6 +94,13 @@ if(WALLET_TEST_ENABLED)
     endif()
 endif()
 
+target_include_directories(${PROJECT_NAME} PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../cpp-cellframe/NodeInterface
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../cpp-cellframe/SDKInterface
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../cpp-cellframe/DapTypes
+)
+
 target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core
     Qt6::Gui
@@ -101,8 +108,9 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Network
 
     dap-ui-fs
-    cellframe-ui-cellframenode
-    cellframe-ui-types
+    node-interface
+    dap-types
+    sdk-interface
     cellframe-ui-appservice
     dap_compose
 
@@ -113,7 +121,6 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     dap-wallet-transaction-queue
     dap-wallet-notify-controller
     dap-wallet-service-client
-    dap-wallet-sdk-interface
     dap-wallet-config-manager
     dap-wallet-autocomplete
     dap-wallet-transaction-assistent

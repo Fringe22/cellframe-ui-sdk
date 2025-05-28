@@ -23,17 +23,24 @@ target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 ) 
 
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE
+target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core
     Qt6::Gui
-    Qt6::Network
     Qt6::Core5Compat
+    Qt6::Network
+    dap-ui-fs
+    node-interface
+    dap-types
+    sdk-interface
+) 
+
+target_link_libraries(${PROJECT_NAME}
+    PRIVATE
     Qt6::Test
     dap_core
     dap_crypto
-    cellframe-ui-cellframenode
-    cellframe-ui-types
+    node-interface
+    dap-types
     cellframe-ui-appservice
     dap_compose
 ) 
