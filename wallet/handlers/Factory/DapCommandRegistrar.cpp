@@ -72,6 +72,7 @@
 #include "handlers/DapMigrateWalletsCommand.h"
 #include "handlers/DapGetNodeVersionCommand.h"
 #include "handlers/DapCheckUrlByHttplib.h"
+#include "handlers/DapCheckUrlWithHttpClient.h"
 
 #include "handlers/Transactions/Commands/DapTxCreate.h"
 #include "handlers/Transactions/Commands/DapTxDexOrderCreate.h"
@@ -177,8 +178,6 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<MempoolCheckCommand>("MempoolCheckCommand");
     DapWorkerAutoRegistrar<DapGetNodeVersionCommand>("DapGetNodeVersionCommand");
     DapWorkerAutoRegistrar<DapCheckUrlByHttplib>("DapCheckUrlByHttplib");
+    DapWorkerAutoRegistrar<DapCheckUrlWithHttpClient>("DapCheckUrlWithHttpClient");
     DapWorkerAutoRegistrar<DapUpdateLogsCommand>("DapUpdateLogsCommand");
 }
-
-
-
