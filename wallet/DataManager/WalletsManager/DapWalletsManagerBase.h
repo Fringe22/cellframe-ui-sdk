@@ -3,10 +3,10 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
-#include "CommandKeys.h"
-#include "DapCommonMethods.h"
-#include "DapAbstractDataManager.h"
-#include "WalletInfo.h"
+#include "Helpers/CommandKeys.h"
+#include "Helpers/DapCommonMethods.h"
+#include "DataManager/DapAbstractDataManager.h"
+#include "DataManager/WalletInfo.h"
 class DapWalletsManagerBase : public DapAbstractDataManager
 {
     Q_OBJECT

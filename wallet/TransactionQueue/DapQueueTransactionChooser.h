@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Factory/DapTaskRunner.h"
-#include "DapTransactionChooser.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "TransactionAssistent/DapTransactionChooser.h"
 #include "DapTransactionQueueController.h"
 
 class DapQueueTransactionChooser : public DapTransactionChooser
