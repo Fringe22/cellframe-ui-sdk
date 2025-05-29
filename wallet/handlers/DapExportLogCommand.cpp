@@ -1,5 +1,5 @@
 #include "DapExportLogCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 DapExportLogCommand::DapExportLogCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)

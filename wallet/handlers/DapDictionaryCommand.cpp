@@ -1,10 +1,10 @@
 #include "DapDictionaryCommand.h"
-#include "handlers/Requests/RequestValidator/Net/DapNetListChainsRequest.h"
-#include "handlers/Requests/Response/DapListNetworksResponse.h"
-#include "handlers/Requests/Response/DapListTokensResponse.h"
-#include "handlers/Requests/Response/DapListWalletsResponse.h"
-#include "handlers/Requests/Response/DapWalletInfoResponse.h"
-#include "handlers/Requests/Response/DapVersionResponse.h"
+#include "RequestValidator/Net/DapNetListChainsRequest.h"
+#include "Response/DapListNetworksResponse.h"
+#include "Response/DapListTokensResponse.h"
+#include "Response/DapListWalletsResponse.h"
+#include "Response/DapWalletInfoResponse.h"
+#include "Response/DapVersionResponse.h"
 #include <QDataStream>
 #include <QByteArray>
 

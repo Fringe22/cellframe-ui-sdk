@@ -319,11 +319,16 @@ QStringList DapAbstractTransactionCommand::getUrl(const QString &sourceUrl)
         int size = urlList.size();
         QString url = (size == 1 || size == 2) ? urlList.first() : "";
         QString port = "80"; //8081 - old
+        bool testNumber = false;
         if(size == 2)
+        {
+            urlList[1].toInt(&testNumber);
+        }
+        if(size == 2 && !url.isEmpty() && !urlList[1].isEmpty() && testNumber)
         {
             port = urlList[1];
         }
-        else if(size < 1 || size > 2)
+        else if(size < 1 || size > 2 || url.isEmpty() || (size == 2 && !testNumber))
         {
             return {"An unspecified url format"};
         }

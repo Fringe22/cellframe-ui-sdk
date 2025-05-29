@@ -1,7 +1,7 @@
 #include "DapTxStakeLock.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxStakeLock] "
 #define WARNING qWarning() << "[DapTxStakeLock] "

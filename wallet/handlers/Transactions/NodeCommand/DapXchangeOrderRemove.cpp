@@ -1,6 +1,5 @@
 #include "DapXchangeOrderRemove.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
+#include "RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
 
 const QString DapXchangeOrderRemove::SUCCESS = "success";
 const QString DapXchangeOrderRemove::MESSAGE = "message";

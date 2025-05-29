@@ -4,8 +4,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QVariantMap>
-#include "Helpers/DapHashGenerator.h"
-#include "handlers/DapAbstractCommand.h"
+#include "DapHashGenerator.h"
+#include "DapAbstractCommand.h"
 
 #define DEBUG qDebug() << "[DapQueueTransactionChooser] "
 #define WARNING qWarning() << "[DapQueueTransactionChooser] "

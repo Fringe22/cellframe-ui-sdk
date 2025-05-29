@@ -1,7 +1,7 @@
 #include "DapTxVoting.h"
 #include "dap_chain_net_srv_voting.h"
 #include "dap_chain_tx_compose.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxVoting] "
 #define WARNING qWarning() << "[DapTxVoting] "

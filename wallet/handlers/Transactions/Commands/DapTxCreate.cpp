@@ -2,7 +2,7 @@
 #include "dap_common.h"
 #include <string>
 #include "dap_chain_tx_compose.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxCreate] "
 #define WARNING qWarning() << "[DapTxCreate] "
@@ -33,7 +33,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
     QString addrTo          = paramsMap.value(Dap::KeysParam::ADDR_TO).toString();
     QStringList addressesTo = paramsMap.value(Dap::KeysParam::ADDRESSES_TO).toStringList();

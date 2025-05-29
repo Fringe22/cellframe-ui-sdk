@@ -1,6 +1,6 @@
 #include "DapTxOrderStaker.h"
 #include "dap_chain_tx_compose.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxOrderStaker] "
 #define WARNING qWarning() << "[DapTxOrderStaker] "

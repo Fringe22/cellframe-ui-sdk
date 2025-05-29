@@ -2,7 +2,7 @@
 
 #include <QString>
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapStakeLockHoldCommand : public DapTransactionBaseCommand
 {

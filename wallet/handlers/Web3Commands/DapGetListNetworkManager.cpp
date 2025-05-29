@@ -1,5 +1,5 @@
 #include "DapGetListNetworkManager.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 DapGetListNetworkManager::DapGetListNetworkManager(const QString &asServicename, QObject *dataManager)
     : DapBaseManagerCommand(asServicename, dataManager)

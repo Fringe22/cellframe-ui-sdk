@@ -1,8 +1,7 @@
 #include "DapVoitingVoteCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/Poll/DapPollVoteRequest.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
-#include "handlers/Requests/Response/DapListWalletsResponse.h"
+#include "RequestValidator/Poll/DapPollVoteRequest.h"
+#include "Response/DapFeeResponse.h"
+#include "Response/DapListWalletsResponse.h"
 
 DapVoitingVoteCommand::DapVoitingVoteCommand(const QString &asServicename, QObject *parent)
     : DapTransactionBaseCommand(asServicename, parent)
@@ -19,7 +18,6 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     if(!paramsMap.contains(Dap::KeysParam::FEE))
     {
         QString fee = "50000000000000000";
-        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
         auto docFee = DapFeeResponse().getFee(paramsMap);
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
