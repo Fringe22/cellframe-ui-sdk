@@ -1,7 +1,6 @@
 #include "DapGetXchangeOrdersList.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
-#include "handlers/Requests/Response/DapListNetworksResponse.h"
+#include "Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
+#include "Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
 
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent)
