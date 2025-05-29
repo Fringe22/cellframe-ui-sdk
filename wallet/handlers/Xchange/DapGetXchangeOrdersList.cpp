@@ -1,7 +1,7 @@
 #include "DapGetXchangeOrdersList.h"
-#include "Factory/DapWorkerFactory.h"
-#include "RequestValidator/Xchange/DapXchangeOrdersRequest.h"
-#include "Response/DapListNetworksResponse.h"
+#include "handlers/Factory/DapWorkerFactory.h"
+#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
+#include "handlers/Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
 
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent)
@@ -17,7 +17,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
-    QStringList netList;
+    QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
     if(!net.isEmpty())
     {
         netList.append(net);
@@ -25,10 +25,6 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     else if(netList.isEmpty())
     {
         netList = DapListNetworksResponse().getListNetworks(paramsMap);
-    }
-    else
-    {
-        netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
     }
 
     QJsonObject obj;
@@ -48,8 +44,20 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
             qWarning() << "[DapGetXchangeTokenPriceHistory] Unknow problem";
             continue;
         }
-
-        for(const auto& itemValue: result.toArray())
+        auto resaltArray = result.toArray();
+        if(resaltArray.isEmpty())
+        {
+            qWarning() << "[DapGetXchangeTokenPriceHistory] resaltArray.isEmpty()";
+            continue;
+        }
+        auto firstObject = resaltArray.first().toObject();
+        if(!firstObject.contains("ORDERS"))
+        {
+            qWarning() << "[DapGetXchangeTokenPriceHistory] !firstObject.contains(ORDERS)";
+            continue;
+        }
+        auto ordersArray = firstObject.value("ORDERS").toArray();
+        for(const auto& itemValue: ordersArray)
         {
             QJsonObject item = itemValue.toObject();
             if(!item.contains("token_buy") || !item.contains("token_sell"))
