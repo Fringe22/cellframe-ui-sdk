@@ -1,9 +1,9 @@
 #include "DapLedgerTxHashCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/RequestValidator/DapLedgerInfoRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/DapLedgerInfoRequest.h"
 
-DapLedgerTxHashCommand::DapLedgerTxHashCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+DapLedgerTxHashCommand::DapLedgerTxHashCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
@@ -37,10 +37,10 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
         const QString msgsCode = "message";
         if (resultToCheck.contains(errsCode) && resultToCheck[errsCode].isArray())
         {
-            auto arr = resultToCheck[errsCode].toArray();
-            if (!arr.isEmpty() && arr[0].isObject())
+            auto arr = resultToCheck.value(errsCode).toArray();
+            if (!arr.isEmpty() && arr.first().isObject())
             {
-                auto msgsObj = arr[0].toObject();
+                auto msgsObj = arr.first().toObject();
                 if (msgsObj.contains(msgsCode) && msgsObj[msgsCode].isString())
                 {
                     return msgsObj[msgsCode].toString();
@@ -71,5 +71,3 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapLedgerTxHashCommand> reg("DapLedgerTxHashCommand");

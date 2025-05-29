@@ -1,22 +1,12 @@
 #include "DapGetListTokensCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/Response/DapListNetworksResponse.h"
-#include "handlers/Requests/Response/DapListTokensResponse.h"
-
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-/// @param asCliPath The path to cli nodes.
-DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapAbstractCommand(asServicename, parent, asCliPath)
+#include "Response/DapListNetworksResponse.h"
+#include "Response/DapListTokensResponse.h"
+ 
+DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
 {
 }
 
-/// Send a response to the client.
-/// @details Performed on the service side.
-/// @param arg1...arg10 Parameters.
-/// @return Reply to client.
 QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
@@ -116,5 +106,3 @@ QString DapGetListTokensCommand::deleteZeros(QString balance)
 
     return balance;
 }
-
-static DapWorkerAutoRegistrar<DapGetListTokensCommand> reg("DapGetListTokensCommand");

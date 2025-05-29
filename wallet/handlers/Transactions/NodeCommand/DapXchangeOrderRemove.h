@@ -3,7 +3,7 @@
 
 #include <QString>
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapXchangeOrderRemove : public DapTransactionBaseCommand
 {
@@ -12,7 +12,7 @@ public:
     static const QString SUCCESS;
     static const QString MESSAGE;
 
-    DapXchangeOrderRemove(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapXchangeOrderRemove(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

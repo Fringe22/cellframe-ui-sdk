@@ -1,12 +1,11 @@
 #include "DapXchangeOrderRemove.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
+#include "RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
 
 const QString DapXchangeOrderRemove::SUCCESS = "success";
 const QString DapXchangeOrderRemove::MESSAGE = "message";
 
-DapXchangeOrderRemove::DapXchangeOrderRemove(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapXchangeOrderRemove::DapXchangeOrderRemove(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 
 }
@@ -21,11 +20,12 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapXchangeOrderRemove");
 
     auto result = resultStruct.result;
-    auto failTransaction = [&result, this]() -> QVariant
+    auto failTransaction = [&result, this, &args]() -> QVariant
     {
         QJsonObject resultObj;
         resultObj.insert(SUCCESS,QJsonValue(false));
         resultObj.insert(MESSAGE,QJsonValue(result));
+        resultObjectUpdate(resultObj, args.toMap());
         QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
         return resultDoc.toJson();
     };
@@ -63,9 +63,7 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
     resultObj.insert(SUCCESS,QJsonValue(true));
     resultObj.insert(MESSAGE,QJsonValue("Order successfully removed"));
     resultObj.insert(HASH, QJsonValue(hash));
-
+    resultObjectUpdate(resultObj, args.toMap());
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapXchangeOrderRemove> reg("DapXchangeOrderRemove");

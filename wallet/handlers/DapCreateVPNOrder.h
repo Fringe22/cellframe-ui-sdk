@@ -10,7 +10,7 @@ class DapCreateVPNOrder : public DapAbstractCommand
 {
 public:
 
-    explicit DapCreateVPNOrder(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapCreateVPNOrder(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

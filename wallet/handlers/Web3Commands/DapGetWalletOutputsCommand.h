@@ -1,11 +1,11 @@
 #pragma once
 
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 
 class DapGetWalletOutputsCommand : public DapAbstractCommand
 {
 public:
-    DapGetWalletOutputsCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetWalletOutputsCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

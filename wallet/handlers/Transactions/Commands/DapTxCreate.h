@@ -12,7 +12,7 @@ class DapTxCreate : public DapAbstractTransactionCommand
 public:
     explicit DapTxCreate(const QString &asServiceName, QObject *parent = nullptr);
 
-private:
+protected:
   void extracted();
   QByteArray preparationJson(const QVariant &data,
                              QString &errorMessage) override;

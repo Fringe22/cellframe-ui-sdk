@@ -1,10 +1,9 @@
 #include "DapStakeLockHoldCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
-#include "handlers/Requests/RequestValidator/StakeLock/DapStakeLockHoldRequest.h"
+#include "Response/DapFeeResponse.h"
+#include "RequestValidator/StakeLock/DapStakeLockHoldRequest.h"
 
-DapStakeLockHoldCommand::DapStakeLockHoldCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapStakeLockHoldCommand::DapStakeLockHoldCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -51,6 +50,7 @@ QVariant DapStakeLockHoldCommand::respondToClient(const QVariant &args)
         mainResult.insert(MESSAGE,QJsonValue(result));
         resultObject.insert(ERROR_KEY, result);
     }
+    resultObjectUpdate(mainResult, args.toMap());
     resultObject.insert(RESULT_KEY, mainResult);
     addWeb3Result(resultObject, args);
     QJsonDocument resultDoc;
@@ -59,5 +59,3 @@ QVariant DapStakeLockHoldCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapStakeLockHoldCommand> reg("DapStakeLockHoldCommand");

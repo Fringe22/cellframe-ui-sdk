@@ -1,6 +1,6 @@
 #include "DapFeeManager.h"
-#include "DataManager/DapDataManager.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "Factory/DapTaskRunner.h"
 
 DapFeeManager::DapFeeManager(DapDataManager *dataManager)
     : DapFeeManagerBase(dataManager)

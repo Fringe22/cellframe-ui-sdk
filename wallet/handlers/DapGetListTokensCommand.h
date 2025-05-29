@@ -18,7 +18,7 @@ class DapGetListTokensCommand : public DapAbstractCommand
 {
 public:
 
-    DapGetListTokensCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapGetListTokensCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

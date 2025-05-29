@@ -1,11 +1,11 @@
 #pragma once
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapVoitingCreateCommand : public DapTransactionBaseCommand
 {
 public:
-    explicit DapVoitingCreateCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    explicit DapVoitingCreateCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

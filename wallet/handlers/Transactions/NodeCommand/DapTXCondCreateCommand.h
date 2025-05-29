@@ -2,12 +2,12 @@
 
 #include <QString>
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapTXCondCreateCommand : public DapTransactionBaseCommand
 {
 public:
-    DapTXCondCreateCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapTXCondCreateCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

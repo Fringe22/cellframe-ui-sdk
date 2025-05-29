@@ -2,13 +2,15 @@
 
 #include <QString>
 
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 
 class DapTransactionBaseCommand : public DapAbstractCommand
 {
 public:
-    DapTransactionBaseCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapTransactionBaseCommand(const QString &asServicename, QObject *parent = nullptr);
 
-    QString checkParams(QVariantMap& data);
+    static QString checkParams(QVariantMap& data);
+protected:
+    void resultObjectUpdate(QJsonObject& resultObject, const QVariantMap& paramsMap);
 };
 

@@ -1,9 +1,9 @@
 #include "DapDataManager.h"
 
-#include "DataManager/NetworkManager/DapNetworksManagerLocal.h"
-#include "DataManager/NetworkManager/DapNetworksManagerRemote.h"
-#include "DataManager/WalletsManager/DapWalletsManager.h"
-#include "DataManager/FeeManager/DapFeeManager.h"
+#include "NetworkManager/DapNetworksManagerLocal.h"
+#include "NetworkManager/DapNetworksManagerRemote.h"
+#include "WalletsManager/DapWalletsManager.h"
+#include "FeeManager/DapFeeManager.h"
 
 DapDataManager::DapDataManager()
     : QObject()

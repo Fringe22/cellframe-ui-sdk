@@ -1,9 +1,8 @@
 #include "DapXchangeOrderCreate.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrderCreateRequest.h"
+#include "RequestValidator/Xchange/DapXchangeOrderCreateRequest.h"
 
-DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -18,11 +17,12 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
 
     auto result = resultStruct.result;
 
-    auto failTransaction = [&result, this]() -> QVariant
+    auto failTransaction = [&result, this, &args]() -> QVariant
     {
         QJsonObject resultObj;
         resultObj.insert(SUCCESS,QJsonValue(false));
         resultObj.insert(MESSAGE,QJsonValue(result));
+        resultObjectUpdate(resultObj, args.toMap());
         QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
         return resultDoc.toJson();
     };
@@ -60,9 +60,7 @@ QVariant DapXchangeOrderCreate::respondToClient(const QVariant &args)
     resultObj.insert(SUCCESS,QJsonValue(true));
     resultObj.insert(MESSAGE,QJsonValue("Successfully created order"));
     resultObj.insert(HASH, QJsonValue(hash));
-
+    resultObjectUpdate(resultObj, args.toMap());
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapXchangeOrderCreate> reg("DapXchangeOrderCreate");

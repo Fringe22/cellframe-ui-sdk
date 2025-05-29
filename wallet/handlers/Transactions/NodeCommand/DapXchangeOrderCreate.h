@@ -4,12 +4,12 @@
 #include <QProcess>
 #include <QString>
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapXchangeOrderCreate : public DapTransactionBaseCommand
 {
 public:
-    DapXchangeOrderCreate(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapXchangeOrderCreate(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
 

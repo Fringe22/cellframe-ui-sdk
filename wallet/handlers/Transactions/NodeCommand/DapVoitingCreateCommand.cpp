@@ -1,11 +1,10 @@
 #include "DapVoitingCreateCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/RequestValidator/Poll/DapPollCreateRequest.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
-#include "handlers/Requests/Response/DapListWalletsResponse.h"
+#include "RequestValidator/Poll/DapPollCreateRequest.h"
+#include "Response/DapFeeResponse.h"
+#include "Response/DapListWalletsResponse.h"
 
-DapVoitingCreateCommand::DapVoitingCreateCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapVoitingCreateCommand::DapVoitingCreateCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -14,11 +13,9 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QString errorMsg;
     QVariantMap paramsMap = args.toMap();
-    QString urlNode = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     if(!paramsMap.contains(Dap::KeysParam::FEE))
     {
         QString fee = "50000000000000000";
-        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
         auto docFee = DapFeeResponse().getFee(paramsMap);
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
@@ -87,7 +84,7 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
             }
         }
     }
-
+    resultObjectUpdate(transactionObj, args.toMap());
     if(!errorMsg.isEmpty())
     {
         resultObject.insert(ERROR_KEY, errorMsg);
@@ -98,5 +95,3 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapVoitingCreateCommand> reg("DapVoitingCreateCommand");

@@ -1,9 +1,9 @@
 #include "DapSrvStakeInvalidate.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/RequestValidator/SrvStake/DapSrvStakeInvalidateRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/SrvStake/DapSrvStakeInvalidateRequest.h"
 
-DapSrvStakeInvalidate::DapSrvStakeInvalidate(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapSrvStakeInvalidate::DapSrvStakeInvalidate(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -96,10 +96,9 @@ QVariant DapSrvStakeInvalidate::respondToClient(const QVariant &args)
         mainResult.insert("message",QJsonValue(error));
         resultObject.insert(ERROR_KEY, QJsonValue(error));
     }
+    resultObjectUpdate(mainResult, args.toMap());
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapSrvStakeInvalidate> reg("DapSrvStakeInvalidate");

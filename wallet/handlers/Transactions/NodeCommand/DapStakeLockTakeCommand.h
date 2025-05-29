@@ -2,12 +2,12 @@
 
 #include <QString>
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 class DapStakeLockTakeCommand : public DapTransactionBaseCommand
 {
 public:
-    DapStakeLockTakeCommand(const QString &asServicename, QObject *parent = nullptr, const QString &asCliPath = QString());
+    DapStakeLockTakeCommand(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     /// Send a response to the client.

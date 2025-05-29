@@ -14,8 +14,7 @@ class DapCertificateManagerCommands : public DapAbstractCommand
 {
     Q_OBJECT          //need
 public:
-    DapCertificateManagerCommands(const QString &asServicename, QObject *parent = nullptr
-                                  , const QString &asCliPath = QString(), const QString &asToolPat = QString());
+    DapCertificateManagerCommands(const QString &asServicename, QObject *parent = nullptr);
 
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;

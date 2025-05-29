@@ -1,11 +1,10 @@
 #include "DapVoitingVoteCommand.h"
-#include "handlers/Factory/DapWarkerFactory.h"
-#include "handlers/Requests/RequestValidator/Poll/DapPollVoteRequest.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
-#include "handlers/Requests/Response/DapListWalletsResponse.h"
+#include "RequestValidator/Poll/DapPollVoteRequest.h"
+#include "Response/DapFeeResponse.h"
+#include "Response/DapListWalletsResponse.h"
 
-DapVoitingVoteCommand::DapVoitingVoteCommand(const QString &asServicename, QObject *parent, const QString &asCliPath)
-    : DapTransactionBaseCommand(asServicename, parent, asCliPath)
+DapVoitingVoteCommand::DapVoitingVoteCommand(const QString &asServicename, QObject *parent)
+    : DapTransactionBaseCommand(asServicename, parent)
 {
 }
 
@@ -19,7 +18,6 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     if(!paramsMap.contains(Dap::KeysParam::FEE))
     {
         QString fee = "50000000000000000";
-        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
         auto docFee = DapFeeResponse().getFee(paramsMap);
         if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
             fee = docFee.validatorFeeList["median"].datoshi;
@@ -65,13 +63,32 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
             }
             else
             {
-                QJsonObject firstValue = result[0].toObject();
-                for(const QString& itemKey: firstValue.keys())
+                QJsonObject firstValue = result.first().toObject();
+                if(firstValue.contains("errors"))
                 {
-                    if(itemKey.contains("successfully"))
+                    QJsonArray errorArray = firstValue.value("errors").toArray();
+
+                    if(errorArray.isEmpty())
                     {
-                        isSuccess = true;
-                        hash = firstValue.value(itemKey).toString();
+                        errorMsg = "There have been changes in the response over the years.";
+                    }
+                    else
+                    {
+                        QJsonObject firstError = errorArray.first().toObject();
+                        QString code = QString::number(firstError.value("code").toInt());
+                        QString message = firstError.value("message").toString();
+                        errorMsg = QString("Code: %1 Message: %2").arg(code, message);
+                    }
+                }
+                else
+                {
+                    for(const QString& itemKey: firstValue.keys())
+                    {
+                        if(itemKey.contains("successfully"))
+                        {
+                            isSuccess = true;
+                            hash = firstValue.value(itemKey).toString();
+                        }
                     }
                 }
             }
@@ -84,7 +101,7 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
             }
         }
     }
-
+    resultObjectUpdate(transactionObj, args.toMap());
     addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, transactionObj);
     if(!errorMsg.isEmpty())
@@ -95,5 +112,3 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
-
-static DapWorkerAutoRegistrar<DapVoitingVoteCommand> reg("DapVoitingVoteCommand");
