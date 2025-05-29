@@ -1,5 +1,5 @@
 #include "DapWalletsManager.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 
 #define DEBUG qDebug() << "[DapWalletsManager] "
 #define WARNING qWarning() << "[DapWalletsManager] "

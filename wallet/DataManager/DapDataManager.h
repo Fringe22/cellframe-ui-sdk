@@ -1,11 +1,10 @@
 #pragma once
 
 #include <QObject>
-#include "node_globals/NodeGlobals.h"
-#include "DataManager/NetworkManager/DapNetworksManagerBase.h"
-#include "DataManager/WalletsManager/DapWalletsManager.h"
-#include "DataManager/FeeManager/DapFeeManagerBase.h"
-#include "NotifyController/DapNotifyController.h"
+#include "NetworkManager/DapNetworksManagerBase.h"
+#include "WalletsManager/DapWalletsManager.h"
+#include "FeeManager/DapFeeManagerBase.h"
+#include "DapNotifyController.h"
 
 class DapDataManager : public QObject
 {

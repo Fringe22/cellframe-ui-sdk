@@ -2,7 +2,7 @@
 
 #include <QString>
 
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 
 class DapTransactionBaseCommand : public DapAbstractCommand
 {

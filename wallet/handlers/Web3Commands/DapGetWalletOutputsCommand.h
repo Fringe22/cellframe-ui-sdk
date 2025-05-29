@@ -1,6 +1,6 @@
 #pragma once
 
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 
 class DapGetWalletOutputsCommand : public DapAbstractCommand
 {

@@ -3,7 +3,7 @@
 #include <QSet>
 #include <QStringList>
 #include "DapCommonMethods.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 
 DapNetworksManagerLocal::DapNetworksManagerLocal(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)

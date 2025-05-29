@@ -1,5 +1,5 @@
 #include "DapTaskRunner.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 DapTaskRunner::DapTaskRunner(QObject *parent)
     : QObject(parent)
