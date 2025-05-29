@@ -24,7 +24,7 @@ add_library(${PROJECT_NAME} STATIC)
 # Add subdirectories for components
 add_subdirectory(wallet)
 add_subdirectory(web3_api)
-add_subdirectory(../cpp-cellframe/fs)
+add_subdirectory(../cpp-cellframe/fs ${CMAKE_BINARY_DIR}/fs)
 add_subdirectory(zip)
 add_subdirectory(stream)
 add_subdirectory(../cpp-cellframe/NodeInterface ${CMAKE_BINARY_DIR}/NodeInterface)

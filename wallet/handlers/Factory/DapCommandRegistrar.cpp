@@ -53,28 +53,6 @@
 #include "Poll/DapVoitingListCommand.h"
 #include "Poll/DapVoitingDumpCommand.h"
 
-<<<<<<< HEAD
-#include "handlers/Transactions/NodeCommand/DapCreateTransactionCommand.h"
-#include "handlers/Transactions/NodeCommand/DapOrderCreateStakerCommand.h"
-#include "handlers/Transactions/NodeCommand/DapTXCondCreateCommand.h"
-#include "handlers/Transactions/NodeCommand/DapCreateJsonTransactionCommand.h"
-#include "handlers/Transactions/NodeCommand/DapSrvStakeDelegateCommand.h"
-#include "handlers/Transactions/NodeCommand/DapStakeLockHoldCommand.h"
-#include "handlers/Transactions/NodeCommand/DapStakeLockTakeCommand.h"
-#include "handlers/Transactions/NodeCommand/DapSrvStakeInvalidate.h"
-#include "handlers/Transactions/NodeCommand/DapVoitingCreateCommand.h"
-#include "handlers/Transactions/NodeCommand/DapVoitingVoteCommand.h"
-#include "handlers/Transactions/NodeCommand/DapXchangeOrderCreate.h"
-#include "handlers/Transactions/NodeCommand/DapXchangeOrderRemove.h"
-#include "handlers/Transactions/NodeCommand/DapXchangeOrderPurchase.h"
-#include "handlers/DapTransactionsInfoQueueCommand.h"
-#include "handlers/DapNodeDel.h"
-#include "handlers/DapSrvStakeRemove.h"
-#include "handlers/DapMigrateWalletsCommand.h"
-#include "handlers/DapGetNodeVersionCommand.h"
-#include "handlers/DapCheckUrlByHttplib.h"
-#include "handlers/DapCheckUrlWithHttpClient.h"
-=======
 #include "Transactions/NodeCommand/DapCreateTransactionCommand.h"
 #include "Transactions/NodeCommand/DapOrderCreateStakerCommand.h"
 #include "Transactions/NodeCommand/DapTXCondCreateCommand.h"
@@ -94,7 +72,7 @@
 #include "Wallet/DapMigrateWalletsCommand.h"
 #include "Node/DapGetNodeVersionCommand.h"
 #include "DapCheckUrlByHttplib.h"
->>>>>>> origin/release-4.0
+#include "DapCheckUrlWithHttpClient.h"
 
 #include "Transactions/Commands/DapTxCreate.h"
 #include "Transactions/Commands/DapTxDexOrderCreate.h"
