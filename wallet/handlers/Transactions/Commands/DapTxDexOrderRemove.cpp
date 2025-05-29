@@ -67,7 +67,7 @@ QByteArray DapTxDexOrderRemove::preparationJson(const QVariant& data,  QString& 
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object* l_json_obj = dap_cli_srv_stake_order_remove_compose(l_net_str, l_order_hash_str, l_fee_str, l_wallet_addr, l_url_str, l_port);
+    json_object* l_json_obj = dap_cli_xchange_order_remove_compose(l_net_str, l_order_hash_str, l_fee_str, l_wallet_addr, l_url_str, l_port);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {
