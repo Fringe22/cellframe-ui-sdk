@@ -1,6 +1,5 @@
 #include "DapXchangeOrderPurchase.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/Xchange/DapXchangePurchaseRequest.h"
+#include "RequestValidator/Xchange/DapXchangePurchaseRequest.h"
 
 const QString DapXchangeOrderPurchase::SUCCESS = "success";
 const QString DapXchangeOrderPurchase::MESSAGE = "message";

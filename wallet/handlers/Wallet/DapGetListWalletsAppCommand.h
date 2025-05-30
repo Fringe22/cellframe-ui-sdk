@@ -1,0 +1,21 @@
+#pragma once
+
+#include <QProcess>
+#include <QRegularExpression>
+#include <QByteArray>
+
+#include "DapAbstractCommand.h"
+
+class DapGetListWalletsAppCommand : public DapAbstractCommand
+{
+public:
+    DapGetListWalletsAppCommand(const QString &asServicename, QObject *parent = nullptr);
+
+public slots:
+    QVariant respondToClient(const QVariant &args = QVariant()) override;
+
+private:
+    const QString BACKUP = "Backup";
+    const QString REGULAR_WALLET_ACTIVE = R"(^Wallet: (\S+)( \((\S+)\))?)";
+};
+

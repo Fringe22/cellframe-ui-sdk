@@ -1,9 +1,9 @@
 #pragma once
 
 #include "DapWebControll.h"
-#include "DataManager/DapDataManager.h"
-#include "DataManager/WalletInfo.h"
-#include "handlers/DapAbstractCommand.h"
+#include "DapDataManager.h"
+#include "WalletInfo.h"
+#include "DapAbstractCommand.h"
 
 /*
 GetWallets: ()

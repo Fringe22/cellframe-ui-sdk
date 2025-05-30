@@ -1,9 +1,9 @@
 #include "DapWalletsManagerNode.h"
 #include "DapServiceControllerBase.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 #include <QMap>
-#include "TransactionQueue/DapTransactionQueueController.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapTransactionQueueController.h"
+#include "Factory/DapTaskRunner.h"
 
 DapWalletsManagerNode::DapWalletsManagerNode(DapDataManager *dataManager)
     : DapWalletsManagerBase(dataManager)

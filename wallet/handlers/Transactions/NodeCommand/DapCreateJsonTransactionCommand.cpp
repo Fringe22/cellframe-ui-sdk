@@ -1,8 +1,8 @@
 #include "DapCreateJsonTransactionCommand.h"
 #include <QFile>
 #include "DapPathDefines.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/DapTxCreateJsonRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/DapTxCreateJsonRequest.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"

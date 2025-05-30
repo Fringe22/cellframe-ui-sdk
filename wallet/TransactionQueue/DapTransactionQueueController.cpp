@@ -1,4 +1,4 @@
-#include "TransactionQueue/DapTransactionQueueController.h"
+#include "DapTransactionQueueController.h"
 #include <QVariant>
 #include <QFile>
 #include <QDateTime>
@@ -7,7 +7,7 @@
 #include "../DapTypes/DapCoin.h"
 #include "../DapTypes/DapExpConvert.h"
 #include "CommandKeys.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 
 #define INFO qInfo() << "[Queue] "
 #define DEBUG qDebug() << "[Queue] [DapTransactionQueueController] "
@@ -73,7 +73,8 @@ void DapTransactionQueueController::tryStartTransactions()
 
         if(item.hash.isEmpty())
         {
-            createTransaction(walletAddr);
+            clearCurrentTransaction(walletAddr);
+            // createTransaction(walletAddr);
         }
     }
 }

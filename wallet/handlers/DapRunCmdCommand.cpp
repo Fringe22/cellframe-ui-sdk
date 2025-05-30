@@ -1,7 +1,7 @@
 #include "DapRunCmdCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/DapRunNodeCmdRequest.h"
-#include "handlers/Requests/RequestValidator/DapRunToolCmdRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/DapRunNodeCmdRequest.h"
+#include "RequestValidator/DapRunToolCmdRequest.h"
 
 DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)

@@ -6,7 +6,7 @@
 #include <QVariantList>
 #include <QDebug>
 #include <QScopedPointer>
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 
 #define REGISTER_DAP_COMMAND(ClassName, ...) \
 namespace { \

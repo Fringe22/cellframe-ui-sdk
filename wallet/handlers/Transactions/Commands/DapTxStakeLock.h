@@ -12,7 +12,7 @@ class DapTxStakeLock : public DapAbstractTransactionCommand
 public:
     explicit DapTxStakeLock(const QString &asServiceName, QObject *parent = nullptr);
 
-private:
+protected:
 
     QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
 

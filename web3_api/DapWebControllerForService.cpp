@@ -1,8 +1,8 @@
 #include "DapWebControllerForService.h"
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 #include <QMetaEnum>
 #include <QtConcurrent/QtConcurrent>
-#include "TransactionQueue/DapQueueTransactionChooser.h"
+#include "DapQueueTransactionChooser.h"
 
 #define DEBUG qDebug() << "[Web3] [" << __func__ << "] "
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "

@@ -1,8 +1,8 @@
 #include "DapGetWalletOutputsCommand.h"
 #include "CellframeNode.h"
 #include "DapCoin.h"
-#include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "DapWalletInterface.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapGetWalletOutputsCommand] "
 #define WARNING qWarning() << "[DapGetWalletOutputsCommand] "
