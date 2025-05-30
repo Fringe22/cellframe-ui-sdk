@@ -25,6 +25,16 @@ add_library(${PROJECT_NAME} STATIC)
 add_subdirectory(wallet)
 add_subdirectory(web3_api)
 add_subdirectory(../cpp-cellframe/fs ${CMAKE_BINARY_DIR}/fs)
+
+# Add HttpClient test if enabled
+if(WALLET_TEST_ENABLED)
+    message(STATUS "Selected test groups: ${TEST_GROUPS}")
+    if("${TEST_GROUPS}" STREQUAL "all" OR "${TEST_GROUPS}" MATCHES "HttpClient")
+        message(STATUS "Adding HttpClient tests")
+        add_subdirectory(../cpp-cellframe/fs/httpclient/Test ${CMAKE_BINARY_DIR}/fs/httpclient/Test)
+    endif()
+endif()
+
 add_subdirectory(zip)
 add_subdirectory(stream)
 add_subdirectory(../cpp-cellframe/NodeInterface ${CMAKE_BINARY_DIR}/NodeInterface)
