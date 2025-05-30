@@ -27,6 +27,7 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include "DapStreamChChainVpnPacket.h"
 #include "DapStreamChChainNetSrvVpn.h"
 #include "DapServiceDataLocal.h"
+#include "DapCdbManager.h"
 
 #if defined(Q_OS_UNIX)
 #include <arpa/inet.h>
@@ -38,8 +39,6 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <sys/select.h>
-
-#include "DapCdbManager.h"
 
 #elif defined(Q_OS_MACOS)
 #elif defined (Q_OS_WIN)
