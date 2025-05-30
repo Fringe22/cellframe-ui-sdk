@@ -165,7 +165,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
 
         /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-        DapQueueTransactionChooser::sendTx(list.first(), list[1], paramsMap, wallet, this, &DapWebControllerForService::respondFromService);
+        DapQueueTransactionChooser::sendTx(isNode ? list.first() : list.last(), list[1], paramsMap, wallet, this, &DapWebControllerForService::respondFromService);
     }
     else
     {
