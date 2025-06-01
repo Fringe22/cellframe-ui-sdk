@@ -10,7 +10,7 @@ public:
     DapTransactionBaseCommand(const QString &asServicename, QObject *parent = nullptr);
 
     static QString checkParams(QVariantMap& data);
-protected:
-    void resultObjectUpdate(QJsonObject& resultObject, const QVariantMap& paramsMap);
+
+    static void resultObjectUpdate(QJsonObject& resultObject, const QVariantMap& paramsMap);
 };
 

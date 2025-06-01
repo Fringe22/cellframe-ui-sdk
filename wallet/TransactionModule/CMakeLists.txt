@@ -1,0 +1,37 @@
+# Enable Qt features
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+# Find Qt packages
+find_package(Qt6 COMPONENTS Core Widgets REQUIRED)
+
+# Find all source and header files recursively
+file(GLOB_RECURSE DAP_WALLET_TRANSACTION_MODULE_SOURCES
+    "*.cpp"
+)
+
+file(GLOB_RECURSE DAP_WALLET_TRANSACTION_MODULE_HEADERS
+    "*.h"
+    "*.hpp"
+)
+
+# Create library
+add_library(dap-wallet-transaction-module STATIC 
+    ${DAP_WALLET_TRANSACTION_MODULE_SOURCES}
+    ${DAP_WALLET_TRANSACTION_MODULE_HEADERS}
+)
+
+# Set include directories
+target_include_directories(dap-wallet-transaction-module
+    PUBLIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+# Link dependencies
+target_link_libraries(dap-wallet-transaction-module
+    PUBLIC
+        Qt6::Core
+        Qt6::Widgets
+        cellframe-ui-appservice
+) 
