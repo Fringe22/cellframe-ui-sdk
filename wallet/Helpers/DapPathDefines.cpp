@@ -12,14 +12,14 @@ namespace Dap {
 namespace UiSdkDefines {
 
 // Helper constants
-static const QString NODE_BASE = "cellframe-node";
-static const QString ETC_NET = "etc/network";
-static const QString ETC_DIR = "etc";
-static const QString VAR_WALLET = "var/lib/wallet/";
-static const QString VAR_CA = "var/lib/ca";
-static const QString SHARE_CA = "share/ca";
-static const QString VAR_LOG = "var/log";
-static const QString LOG_FILE_NAME = "cellframe-node.log";
+static const QString NODE_BASE        = "cellframe-node";
+static const QString ETC_NET          = "etc/network";
+static const QString ETC_DIR          = "etc";
+static const QString VAR_WALLET       = "var/lib/wallet/";
+static const QString VAR_CA           = "var/lib/ca";
+static const QString SHARE_CA         = "share/ca";
+static const QString VAR_LOG          = "var/log";
+static const QString LOG_FILE_NAME    = "cellframe-node.log";
 static const QString CONFIG_FILE_NAME = "cellframe-node.cfg";
 
 // Helper function for path building
@@ -74,18 +74,16 @@ QString getPathOnMACOS(const QString &suffixPath, const QString &fileName,
 }
 
 // macOS paths
-const QString CellframeNode::PUB_CERT_PATH = getPathOnMACOS(SHARE_CA);
-const QString CellframeNode::PRIV_CERT_PATH = getPathOnMACOS(VAR_CA);
-const QString CellframeNode::NETWORKS_PATH = getPathOnMACOS(ETC_NET);
-const QString CellframeNode::NODE_CONFIG_PATH =
-    getPathOnMACOS(ETC_DIR, CONFIG_FILE_NAME);
-const QString CellframeNode::WALLETS_DIR = getPathOnMACOS(VAR_WALLET, "", true);
-const QString CellframeNode::CONFIG_PATH =
-    getPathOnMACOS(ETC_DIR, CONFIG_FILE_NAME);
-const QString CellframeNode::DEFAULT_CA_DIR = getPathOnMACOS(VAR_CA);
-const QString CellframeNode::SHARE_CA_DIR = getPathOnMACOS(SHARE_CA);
-const QString CellframeNode::LOG_FILE = getPathOnMACOS(VAR_LOG, LOG_FILE_NAME);
-const QString CellframeNode::LOG_PATH = getPathOnMACOS(VAR_LOG);
+const QString CellframeNode::PUB_CERT_PATH    = getPathOnMACOS(SHARE_CA);
+const QString CellframeNode::PRIV_CERT_PATH   = getPathOnMACOS(VAR_CA);
+const QString CellframeNode::NETWORKS_PATH    = getPathOnMACOS(ETC_NET);
+const QString CellframeNode::NODE_CONFIG_PATH = getPathOnMACOS(ETC_DIR, CONFIG_FILE_NAME);
+const QString CellframeNode::WALLETS_DIR      = getPathOnMACOS(VAR_WALLET, "", true);
+const QString CellframeNode::CONFIG_PATH      = getPathOnMACOS(ETC_DIR, CONFIG_FILE_NAME);
+const QString CellframeNode::DEFAULT_CA_DIR   = getPathOnMACOS(VAR_CA);
+const QString CellframeNode::SHARE_CA_DIR     = getPathOnMACOS(SHARE_CA);
+const QString CellframeNode::LOG_FILE         = getPathOnMACOS(VAR_LOG, LOG_FILE_NAME);
+const QString CellframeNode::LOG_PATH         = getPathOnMACOS(VAR_LOG);
 
 const QString DEFAULT_DATA_PATH = QString("/tmp");
 
@@ -129,27 +127,25 @@ const QString DEFAULT_DATA_PATH =
 #elif defined(Q_OS_WIN)
 
 // Windows paths with registry
-const QString CellframeNode::PUB_CERT_PATH = QDir::toNativeSeparators(
+const QString CellframeNode::PUB_CERT_PATH    = QDir::toNativeSeparators(
     buildPath(QString::fromLocal8Bit(regGetUsrPath()), SHARE_CA));
-const QString CellframeNode::PRIV_CERT_PATH = QDir::toNativeSeparators(
+const QString CellframeNode::PRIV_CERT_PATH   = QDir::toNativeSeparators(
     buildPath(QString::fromLocal8Bit(regGetUsrPath()), VAR_CA));
-const QString CellframeNode::NETWORKS_PATH = QDir::toNativeSeparators(
+const QString CellframeNode::NETWORKS_PATH    = QDir::toNativeSeparators(
     buildPath(QString::fromLocal8Bit(regGetUsrPath()), ETC_NET));
 const QString CellframeNode::NODE_CONFIG_PATH = QDir::toNativeSeparators(
-    buildPath(QString::fromLocal8Bit(regGetUsrPath()),
-              QString("%1/%2").arg(ETC_DIR, CONFIG_FILE_NAME)));
-const QString CellframeNode::WALLETS_DIR = QDir::toNativeSeparators(
+    buildPath(QString::fromLocal8Bit(regGetUsrPath()), QString("%1/%2").arg(ETC_DIR, CONFIG_FILE_NAME)));
+const QString CellframeNode::WALLETS_DIR      = QDir::toNativeSeparators(
     buildPath(QString::fromWCharArray(regWGetUsrPath()), VAR_WALLET));
-const QString CellframeNode::CONFIG_PATH = QDir::toNativeSeparators(
+const QString CellframeNode::CONFIG_PATH      = QDir::toNativeSeparators(
     buildPath(QString::fromWCharArray(regWGetUsrPath()), ETC_DIR));
-const QString CellframeNode::DEFAULT_CA_DIR = QDir::toNativeSeparators(
+const QString CellframeNode::DEFAULT_CA_DIR   = QDir::toNativeSeparators(
     buildPath(QString::fromLocal8Bit(regGetUsrPath()), VAR_CA));
-const QString CellframeNode::SHARE_CA_DIR = QDir::toNativeSeparators(
+const QString CellframeNode::SHARE_CA_DIR     = QDir::toNativeSeparators(
     buildPath(QString::fromLocal8Bit(regGetUsrPath()), SHARE_CA));
-const QString CellframeNode::LOG_FILE = QDir::toNativeSeparators(
-    buildPath(QString::fromLocal8Bit(regGetUsrPath()),
-              QString("%1/%2").arg(VAR_LOG, LOG_FILE_NAME)));
-const QString CellframeNode::LOG_PATH = QDir::toNativeSeparators(
+const QString CellframeNode::LOG_FILE         = QDir::toNativeSeparators(
+    buildPath(QString::fromLocal8Bit(regGetUsrPath()), QString("%1/%2").arg(VAR_LOG, LOG_FILE_NAME)));
+const QString CellframeNode::LOG_PATH         = QDir::toNativeSeparators(
     buildPath(QString::fromLocal8Bit(regGetUsrPath()), VAR_LOG));
 
 const QString DEFAULT_DATA_PATH = QDir::toNativeSeparators(
@@ -158,37 +154,25 @@ const QString DEFAULT_DATA_PATH = QDir::toNativeSeparators(
 #elif defined(Q_OS_ANDROID)
 
 // Android paths
-const QString CellframeNode::PUB_CERT_PATH =
-    buildPath("/sdcard", SHARE_CA)
+const QString CellframeNode::PUB_CERT_PATH     = buildPath("/sdcard", SHARE_CA)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::PRIV_CERT_PATH =
-    buildPath("/sdcard", VAR_CA)
+const QString CellframeNode::PRIV_CERT_PATH    = buildPath("/sdcard", VAR_CA)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::NETWORKS_PATH =
-    buildPath("/sdcard", ETC_NET)
+const QString CellframeNode::NETWORKS_PATH     = buildPath("/sdcard", ETC_NET)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::NODE_CONFIG_PATH =
-    buildPath("/sdcard",
-              QString("%1/%2-node.cfg").arg(ETC_DIR).arg(DAP_BRAND_BASE_LO))
+const QString CellframeNode::NODE_CONFIG_PATH  = buildPath("/sdcard", QString("%1/%2-node.cfg").arg(ETC_DIR).arg(DAP_BRAND_BASE_LO))
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::WALLETS_DIR =
-    buildPath("/sdcard", VAR_WALLET)
+const QString CellframeNode::WALLETS_DIR       = buildPath("/sdcard", VAR_WALLET)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::CONFIG_PATH =
-    buildPath("/sdcard", ETC_DIR)
+const QString CellframeNode::CONFIG_PATH       = buildPath("/sdcard", ETC_DIR)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::DEFAULT_CA_DIR =
-    buildPath("/sdcard", VAR_CA)
+const QString CellframeNode::DEFAULT_CA_DIR    = buildPath("/sdcard", VAR_CA)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::SHARE_CA_DIR =
-    buildPath("/sdcard", SHARE_CA)
+const QString CellframeNode::SHARE_CA_DIR      = buildPath("/sdcard", SHARE_CA)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::LOG_FILE =
-    buildPath("/sdcard",
-              QString("%1/%2-node.log").arg(VAR_LOG).arg(DAP_BRAND_BASE_LO))
+const QString CellframeNode::LOG_FILE          = buildPath("/sdcard", QString("%1/%2-node.log").arg(VAR_LOG).arg(DAP_BRAND_BASE_LO))
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
-const QString CellframeNode::LOG_PATH =
-    buildPath("/sdcard", VAR_LOG)
+const QString CellframeNode::LOG_PATH          = buildPath("/sdcard", VAR_LOG)
         .replace("cellframe-node", QString("%1-node").arg(DAP_BRAND_BASE_LO));
 
 const QString DEFAULT_DATA_PATH = QString("/tmp");
