@@ -192,6 +192,7 @@ struct JsonKeys
     static const QString SUCCESS;
     static const QString MESSAGE;
     static const QString LAST_VERSION;
+    static const QString NUMBER_ERROR;
 };
 
 struct WalletStatus

@@ -173,6 +173,7 @@ const QString JsonKeys::TX_HASH             = "tx_hash";
 const QString JsonKeys::SUCCESS             = "success";
 const QString JsonKeys::MESSAGE             = "message_key";
 const QString JsonKeys::LAST_VERSION        = "last_version";
+const QString JsonKeys::NUMBER_ERROR        = "number_error";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";

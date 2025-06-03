@@ -25,7 +25,7 @@ public:
     explicit DapTransactionProcessor(QObject* parent = nullptr);
     virtual ~DapTransactionProcessor();
 
-    static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error);
+    static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
     virtual void updateTransactionData(DapDataManager* dataManager);
 
     // Process transaction with given commands and parameters
@@ -61,6 +61,7 @@ signals:
 
 protected:   
     virtual void handleTransactionResult(const QVariant& rcvData);
+    QJsonObject getBodyObject(const QString& name, const QString& info, const QString& add = "", bool isCopy = false);
 
     QString m_currentNodeTx;
     QString m_currentAppTx;
@@ -68,4 +69,20 @@ protected:
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback;
     bool m_isProcessing;
+
+    const QString WALLET_NAME_TEXT = tr("Wallet name:");
+    const QString WALLET_ADDRESS_TEXT = tr("Wallet address:");
+    const QString AMOUNT_TEXT = tr("Amount:");
+    const QString SEND_TO_TEXT = tr("Send to:");
+    const QString NETWORK_TEXT = tr("Network");
+    const QString FEE_VARIDATOR_TEXT = tr("Validator fee:");
+    const QString FEE_NET_TEXT = tr("Network fee");
+    const QString FEE_NETWORK_ADDRESS_TEXT = tr("Network addr:");
+
+    const QString HEAD_KEY = "head";
+    const QString BODY_KEY = "body";
+    const QString NAME_ITEM_KEY = "name";
+    const QString INFO_ITEM_KEY = "info";
+    const QString ADDITIONAL_ITEM_KEY = "additionalInfo";
+    const QString COPY_BUTTON_KEY = "copyButton";
 }; 
