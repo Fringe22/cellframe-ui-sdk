@@ -47,6 +47,7 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
 
     // Set up HttpClient
     HttpClient client(domainName, 80); // Using HTTP port 80
+    client.setAutoRedirect(false);     // Handle redirects manually to extract Location header
 
     // Set up variables for response
     QEventLoop eventLoop;
@@ -56,8 +57,8 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     bool hasError = false;
     bool requestCompleted = false;
 
-    // Response callback
-    auto responseCallback = [&](const void *data, size_t dataSize, int status)
+    // Response callback with headers support
+    auto responseCallback = [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int status)
     {
         statusCode = status;
 
@@ -65,6 +66,32 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
         if (status == 301 || status == 302 || status == 307 || status == 308)
         {
             DEBUG << "Received redirect status code:" << status;
+
+            // Extract Location header from response headers
+            if (headers.contains("Location"))
+            {
+                location = headers["Location"];
+                DEBUG << "Found Location header:" << location;
+            }
+            else if (headers.contains("location"))
+            {
+                location = headers["location"];
+                DEBUG << "Found location header:" << location;
+            }
+            else
+            {
+                DEBUG << "Location header not found in response";
+                // Fallback: try to extract from case-insensitive search
+                for (auto it = headers.begin(); it != headers.end(); ++it)
+                {
+                    if (it.key().toLower() == "location")
+                    {
+                        location = it.value();
+                        DEBUG << "Found location header (case-insensitive):" << location;
+                        break;
+                    }
+                }
+            }
         }
 
         if (data && dataSize > 0)
@@ -86,14 +113,14 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
         eventLoop.quit();
     };
 
-    // Prepare headers to get Location header
+    // Prepare headers
     QMap<QString, QString> headers;
     headers["Accept"] = "*/*";
     headers["User-Agent"] = "CellframeWallet/1.0";
 
-    // Send GET request
+    // Send GET request with headers support
     DEBUG << "Sending GET request to" << domainName << httpPath;
-    client.Get(httpPath, headers, responseCallback, errorCallback);
+    client.GetWithHeaders(httpPath, headers, responseCallback, errorCallback);
 
     // Set timeout
     QTimer::singleShot(10000, &eventLoop, [&]()
@@ -122,21 +149,11 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     // Process response
     QJsonObject resultObject;
 
-    // Try to find Location header in response
+    // Handle redirect or direct response
     if (statusCode == 301)
     {
-        // Extract location from response headers
-        // Note: We need to parse headers from response data since HttpClient doesn't provide direct access to response headers
-        QString responseStr = QString::fromUtf8(responseData);
-        QRegularExpression locationRegex("Location:\\s*([^\\r\\n]+)", QRegularExpression::CaseInsensitiveOption);
-        QRegularExpressionMatch locationMatch = locationRegex.match(responseStr);
-
-        if (locationMatch.hasMatch())
-        {
-            location = locationMatch.captured(1).trimmed();
-            DEBUG << "Found Location header:" << location;
-        }
-        else
+        // Location header should already be extracted from response headers
+        if (location.isEmpty())
         {
             return getError("Error: 'Location' header is missing");
         }
