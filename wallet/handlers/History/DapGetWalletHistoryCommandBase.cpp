@@ -585,7 +585,10 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 
         if(!typesInfo[MemoolTypes::SECTION_SRV_STAKE_LOCK].isEmpty())
         {
-
+            const auto& item = typesInfo[MemoolTypes::SECTION_SRV_STAKE_LOCK][0];
+            txHeader.insert(DIRECTION_KEY, "to");
+            txHeader.insert(VALUE_KEY, item.coins);
+            txHeader.insert(TOKEN_KEY, item.token);
         }
 
         if(!typesInfo[MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE].isEmpty())
