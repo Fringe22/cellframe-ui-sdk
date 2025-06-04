@@ -71,7 +71,6 @@
 #include "SrvStake/DapSrvStakeRemove.h"
 #include "Wallet/DapMigrateWalletsCommand.h"
 #include "Node/DapGetNodeVersionCommand.h"
-#include "DapCheckUrlByHttplib.h"
 #include "DapCheckUrlWithHttpClient.h"
 
 #include "Transactions/Commands/DapTxCreate.h"
@@ -177,7 +176,6 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetXchangeTxList>("DapGetXchangeTxList");
     DapWorkerAutoRegistrar<MempoolCheckCommand>("MempoolCheckCommand");
     DapWorkerAutoRegistrar<DapGetNodeVersionCommand>("DapGetNodeVersionCommand");
-    DapWorkerAutoRegistrar<DapCheckUrlByHttplib>("DapCheckUrlByHttplib");
     DapWorkerAutoRegistrar<DapCheckUrlWithHttpClient>("DapCheckUrlWithHttpClient");
     DapWorkerAutoRegistrar<DapUpdateLogsCommand>("DapUpdateLogsCommand");
 }

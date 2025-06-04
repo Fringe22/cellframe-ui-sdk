@@ -1,6 +1,6 @@
 #include "DapCheckUrlWithHttpClient.h"
 #include "handlers/Factory/DapWorkerFactory.h"
-#include "httpclient/HttpClient.h"
+#include "HttpClient.h"
 
 #include <QEventLoop>
 #include <QTimer>
@@ -16,28 +16,51 @@ DapCheckUrlWithHttpClient::DapCheckUrlWithHttpClient(const QString &asServicenam
 {
 }
 
+QVariant DapCheckUrlWithHttpClient::createSuccessResponse(const QString &version) const
+{
+    QJsonObject resultObject;
+    resultObject.insert(Dap::JsonKeys::LAST_VERSION, version);
+    
+    QJsonObject mainObject;
+    mainObject.insert(Dap::JsonKeys::RESULT_KEY, resultObject);
+    
+    QJsonDocument resultDoc(mainObject);
+    return resultDoc.toJson();
+}
+
+QVariant DapCheckUrlWithHttpClient::createErrorResponse(const QString &errorMessage) const
+{
+    QJsonObject mainObject;
+    mainObject.insert(Dap::JsonKeys::ERROR_KEY, QJsonObject{{Dap::JsonKeys::MESSAGE, errorMessage}});
+    WARNING << errorMessage;
+    
+    QJsonDocument resultDoc(mainObject);
+    return resultDoc.toJson();
+}
+
+QString DapCheckUrlWithHttpClient::extractVersionFromUrl(const QString &url) const
+{
+    QRegularExpression versionRegex(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
+    QRegularExpressionMatch versionMatch = versionRegex.match(url);
+    
+    if (versionMatch.hasMatch())
+    {
+        return versionMatch.captured(0);
+    }
+    
+    return QString();
+}
+
 QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap paramsMap = args.toMap();
-
     QString domainName = paramsMap.value(Dap::KeysParam::DOMAIN_NAME).toString();
     QString httpPath = paramsMap.value(Dap::KeysParam::PATH).toString();
 
-    auto getError = [](const QString &errorMessage) -> QVariant
-    {
-        QJsonObject mainObject;
-        mainObject.insert(Dap::JsonKeys::ERROR_KEY, QJsonObject{{Dap::JsonKeys::MESSAGE, errorMessage}});
-        WARNING << errorMessage;
-        QJsonDocument resultDoc;
-
-        resultDoc.setObject(mainObject);
-        return resultDoc.toJson();
-    };
-
     if (domainName.isEmpty())
-        return getError("The domain name is not specified");
+        return createErrorResponse("The domain name is not specified");
 
     // Remove protocol prefix if present
     if (domainName.startsWith("http://"))
@@ -45,26 +68,40 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     else if (domainName.startsWith("https://"))
         domainName.remove(0, 8);
 
-    // Set up HttpClient
+    // Set up HttpClient without auto-redirects to get Location header
     HttpClient client(domainName, 80); // Using HTTP port 80
-    // Note: dap-sdk handles redirects automatically, no need for manual handling
+    client.setAutoRedirect(false); // Disable auto-redirects to get Location header
 
     // Set up variables for response
     QEventLoop eventLoop;
     QByteArray responseData;
+    QString locationUrl;
     int statusCode = 0;
     bool hasError = false;
     bool requestCompleted = false;
 
-    // Response callback (simplified - no headers needed as dap-sdk handles redirects)
-    auto responseCallback = [&](const void *data, size_t dataSize, int status)
+    // Response callback with headers - receives everything in one place
+    auto responseCallback = [&](const void *data, size_t dataSize, 
+                                const QMap<QString, QString> &headers, int status)
     {
         statusCode = status;
+        DEBUG << "Response status code:" << status;
 
         if (data && dataSize > 0)
         {
             responseData = QByteArray(static_cast<const char *>(data), dataSize);
             DEBUG << "Response data size:" << dataSize;
+        }
+
+        // Extract Location header (case-insensitive)
+        for (auto it = headers.begin(); it != headers.end(); ++it)
+        {
+            if (it.key().toLower() == "location")
+            {
+                locationUrl = it.value();
+                DEBUG << "Found Location header:" << locationUrl;
+                break;
+            }
         }
 
         requestCompleted = true;
@@ -85,18 +122,11 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     headers["Accept"] = "*/*";
     headers["User-Agent"] = "CellframeWallet/1.0";
 
-    // Send GET request with headers support (using simplified method)
+    // Send GET request 
     DEBUG << "Sending GET request to" << domainName << httpPath;
     client.Get(httpPath, headers, responseCallback, errorCallback);
 
-    // Set timeout
-    QTimer::singleShot(10000, &eventLoop, [&]()
-                       {
-        if (!requestCompleted) {
-            WARNING << "Request timeout";
-            hasError = true;
-            eventLoop.quit();
-        } });
+    // No Qt timeout needed - HttpClient/SDK handles all timeouts properly
 
     // Wait for request to complete
     eventLoop.exec();
@@ -104,37 +134,43 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     // Check for errors
     if (hasError)
     {
-        return getError("Error occurred during request");
+        return createErrorResponse("Error occurred during request");
     }
 
-    // Check status code
-    if (statusCode != 200)
+    QString sourceUrl;
+    QString sourceType;
+
+    // Determine source URL based on response type
+    if (statusCode >= 301 && statusCode <= 308)
     {
-        return getError(QString("Bad status code: %1").arg(statusCode));
+        // Redirect response - use Location header
+        if (locationUrl.isEmpty())
+        {
+            return createErrorResponse("Redirect response but no Location header found");
+        }
+        sourceUrl = locationUrl;
+        sourceType = "Location header";
+        DEBUG << "Processing redirect URL:" << locationUrl;
     }
-
-    // Process response - try to extract version info directly from response
-    QString location = QString::fromUtf8(responseData);
-
-    // Extract version from response data
-    QRegularExpression versionRegex(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
-    QRegularExpressionMatch versionMatch = versionRegex.match(location);
-
-    QJsonObject resultObject;
-    if (versionMatch.hasMatch())
+    else if (statusCode == 200)
     {
-        resultObject.insert(Dap::JsonKeys::LAST_VERSION, versionMatch.captured(0));
-        DEBUG << "Found version:" << versionMatch.captured(0);
+        // Direct response - use response body
+        sourceUrl = QString::fromUtf8(responseData);
+        sourceType = "response body";
+        DEBUG << "Processing direct response";
     }
     else
     {
-        return getError("Invalid version format");
+        return createErrorResponse(QString("Unexpected status code: %1").arg(statusCode));
     }
 
-    // Return result
-    QJsonObject mainObject;
-    QJsonDocument resultDoc;
-    mainObject.insert(Dap::JsonKeys::RESULT_KEY, resultObject);
-    resultDoc.setObject(mainObject);
-    return resultDoc.toJson();
+    // Extract version from the source URL
+    QString version = extractVersionFromUrl(sourceUrl);
+    if (version.isEmpty())
+    {
+        return createErrorResponse(QString("Invalid version format in %1").arg(sourceType));
+    }
+
+    DEBUG << "Found version from" << sourceType << ":" << version;
+    return createSuccessResponse(version);
 }

@@ -24,4 +24,26 @@ public slots:
      * @return Response
      */
     QVariant respondToClient(const QVariant &args = QVariant()) override;
+
+private:
+    /**
+     * @brief Create success response with version
+     * @param version Version string
+     * @return JSON response
+     */
+    QVariant createSuccessResponse(const QString &version) const;
+
+    /**
+     * @brief Create error response
+     * @param errorMessage Error message
+     * @return JSON response
+     */
+    QVariant createErrorResponse(const QString &errorMessage) const;
+
+    /**
+     * @brief Extract version from URL
+     * @param url URL string
+     * @return Version string or empty if not found
+     */
+    QString extractVersionFromUrl(const QString &url) const;
 };

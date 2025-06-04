@@ -1,6 +1,8 @@
 #include "DapNodeInstallManager.h"
 #include <QPointer>
-#include "httplib.h"
+#include <QUrl>
+#include <QEventLoop>
+#include "HttpClient.h"
 
 DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     : QObject(parent)
@@ -84,36 +86,58 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
 
     (void)QtConcurrent::run([this, url]
     {
-        httplib::Client cli(PUB_URL.toStdString());
-        cli.enable_server_certificate_verification(false); //Disable ssl verify
+        // Parse PUB_URL to extract host and port
+        QUrl urlObj(PUB_URL);
+        QString host = urlObj.host();
+        int port = urlObj.port(urlObj.scheme() == "https" ? 443 : 80);
 
-        if (auto res = cli.Get(QString(m_os + PRODUCT + m_build).toStdString()))
-        {
-            if (res->status == httplib::StatusCode::OK_200 || res->status == httplib::StatusCode::MovedPermanently_301)
-            {
-                if(res->has_header("Location"))
-                {
-                    QString location = QString::fromStdString(res->get_header_value("Location"));
-                    if(!location.isEmpty())
-                    {
-                        qDebug() << "[Test url] Check url, no errors. URL: " << url;
-                        replySlot(location);
+        HttpClient cli(host, port);
+        cli.setAutoRedirect(false);    // Manual redirect to get Location header
+
+        QEventLoop eventLoop;
+        bool requestCompleted = false;
+        bool requestSuccess = false;
+        QString locationHeader;
+
+        QString requestPath = QString(m_os + PRODUCT + m_build);
+        
+        cli.Get(requestPath, QMap<QString, QString>(),
+            [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+                Q_UNUSED(data)
+                Q_UNUSED(dataSize)
+                
+                if (statusCode == 200 || statusCode == 301) {
+                    if (headers.contains("Location")) {
+                        locationHeader = headers["Location"];
+                        if (!locationHeader.isEmpty()) {
+                            qDebug() << "[Test url] Check url, no errors. URL: " << url;
+                            requestSuccess = true;
+                        } else {
+                            qDebug() << "[Test url] Check url, Have a error. URL: " << url;
+                            qWarning() << "Location is empty";
+                        }
+                    } else {
+                        qDebug() << "[Test url] Check url, no Location header found. URL: " << url;
                     }
-                    else
-                    {
-                        qDebug() << "[Test url] Check url, Have a error. URL: " << url;
-                        qWarning()<<"Location is empty";
-                        emit singnalReadyUpdateToNode(false);
-                        m_fileName = "";
-                    }
+                } else {
+                    qDebug() << "[Test url] Check url, unexpected status:" << statusCode << "URL:" << url;
                 }
-            }
-        }
-        else
-        {
-            auto err = res.error();
-            qDebug() << "[Test url] Check url, Have a error. URL: " << url;
-            qWarning()<<QString::fromStdString(httplib::to_string(err));
+                
+                requestCompleted = true;
+                eventLoop.quit();
+            },
+            [&](int errorCode, const QString &errorMsg) {
+                qDebug() << "[Test url] Check url, Have a error. URL: " << url;
+                qWarning() << "HttpClient error:" << errorCode << errorMsg;
+                requestCompleted = true;
+                eventLoop.quit();
+            });
+
+        eventLoop.exec();
+
+        if (requestSuccess) {
+            replySlot(locationHeader);
+        } else {
             m_fileName = "";
             emit singnalReadyUpdateToNode(false);
         }
@@ -125,6 +149,7 @@ void DapNodeInstallManager::timeoutSlot()
     qDebug() << "[Test url] [Timeout] Request timed out.";
     emit singnalReadyUpdateToNode(false);
 }
+
 void DapNodeInstallManager::replySlot(QString location)
 {
     m_requestTimer->stop();
