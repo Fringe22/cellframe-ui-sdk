@@ -47,52 +47,19 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
 
     // Set up HttpClient
     HttpClient client(domainName, 80); // Using HTTP port 80
-    client.setAutoRedirect(false);     // Handle redirects manually to extract Location header
+    // Note: dap-sdk handles redirects automatically, no need for manual handling
 
     // Set up variables for response
     QEventLoop eventLoop;
     QByteArray responseData;
     int statusCode = 0;
-    QString location;
     bool hasError = false;
     bool requestCompleted = false;
 
-    // Response callback with headers support
-    auto responseCallback = [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int status)
+    // Response callback (simplified - no headers needed as dap-sdk handles redirects)
+    auto responseCallback = [&](const void *data, size_t dataSize, int status)
     {
         statusCode = status;
-
-        // Check for redirect status codes
-        if (status == 301 || status == 302 || status == 307 || status == 308)
-        {
-            DEBUG << "Received redirect status code:" << status;
-
-            // Extract Location header from response headers
-            if (headers.contains("Location"))
-            {
-                location = headers["Location"];
-                DEBUG << "Found Location header:" << location;
-            }
-            else if (headers.contains("location"))
-            {
-                location = headers["location"];
-                DEBUG << "Found location header:" << location;
-            }
-            else
-            {
-                DEBUG << "Location header not found in response";
-                // Fallback: try to extract from case-insensitive search
-                for (auto it = headers.begin(); it != headers.end(); ++it)
-                {
-                    if (it.key().toLower() == "location")
-                    {
-                        location = it.value();
-                        DEBUG << "Found location header (case-insensitive):" << location;
-                        break;
-                    }
-                }
-            }
-        }
 
         if (data && dataSize > 0)
         {
@@ -118,9 +85,9 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     headers["Accept"] = "*/*";
     headers["User-Agent"] = "CellframeWallet/1.0";
 
-    // Send GET request with headers support
+    // Send GET request with headers support (using simplified method)
     DEBUG << "Sending GET request to" << domainName << httpPath;
-    client.GetWithHeaders(httpPath, headers, responseCallback, errorCallback);
+    client.Get(httpPath, headers, responseCallback, errorCallback);
 
     // Set timeout
     QTimer::singleShot(10000, &eventLoop, [&]()
@@ -141,33 +108,19 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     }
 
     // Check status code
-    if (statusCode != 200 && statusCode != 301)
+    if (statusCode != 200)
     {
         return getError(QString("Bad status code: %1").arg(statusCode));
     }
 
-    // Process response
-    QJsonObject resultObject;
+    // Process response - try to extract version info directly from response
+    QString location = QString::fromUtf8(responseData);
 
-    // Handle redirect or direct response
-    if (statusCode == 301)
-    {
-        // Location header should already be extracted from response headers
-        if (location.isEmpty())
-        {
-            return getError("Error: 'Location' header is missing");
-        }
-    }
-    else
-    {
-        // No redirect - try to extract version info directly from response
-        location = QString::fromUtf8(responseData);
-    }
-
-    // Extract version from location
+    // Extract version from response data
     QRegularExpression versionRegex(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
     QRegularExpressionMatch versionMatch = versionRegex.match(location);
 
+    QJsonObject resultObject;
     if (versionMatch.hasMatch())
     {
         resultObject.insert(Dap::JsonKeys::LAST_VERSION, versionMatch.captured(0));
