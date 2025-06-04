@@ -42,7 +42,7 @@ QVariantMap DapTxDexPurchaseProcessor::formatTransactionInfo()
     }
 
     QString amount = m_currentParams.value(Dap::KeysParam::AMOUNT).toString();
-    bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(), tokenSell));
+    bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(), tokenBuy));
 
     QString rate = m_currentParams.value(Dap::KeysParam::RATE).toString();
     if(!rate.isEmpty())

@@ -31,6 +31,38 @@ QVariantMap DapTxJsonProcessor::formatTransactionInfo()
     QString network = m_currentParams.value(Dap::KeysParam::NETWORK_NAME).toString();
     bodyArray.append(getBodyObject(NETWORK_TEXT, network));
 
+    if(m_currentParams.contains(Dap::KeysParam::ADDRESSES_TO))
+    {
+        QStringList addrToList = m_currentParams.value(Dap::KeysParam::ADDRESSES_TO).toStringList();
+        QStringList ammountList = m_currentParams.value(Dap::KeysParam::AMOUNT_LIST).toStringList();
+        QString tiker = m_currentParams.value(Dap::KeysParam::TOKEN_NAME).toString();
+        if(addrToList.size() == ammountList.size())
+        {
+            int size = addrToList.size();
+            for(int i = 0; i < size; i++)
+            {
+                bodyArray.append(getBodyObject(SEND_TO_TEXT, addrToList[i], "", true));
+
+                bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(ammountList[i]).toCoinsString(),tiker));
+            }
+        }
+    }
+
+    if(m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
+    {
+        QJsonArray tsdArray = m_currentParams.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
+        for(const auto& itemValue: tsdArray)
+        {
+            QJsonObject item = itemValue.toObject();
+            QString data = item.value("data").toString();
+            if(data == "BRIDGE")
+            {
+                head += "(BRIDGE)";
+                break;
+            }
+        }
+    }
+
     QString fee = m_currentParams.value(Dap::KeysParam::FEE).toString();
     QString feeNet = m_currentParams.value(Dap::KeysParam::FEE_NET).toString();
     QString tikerNative = m_currentParams.value(Dap::KeysParam::TOKEN_NATIVE).toString();

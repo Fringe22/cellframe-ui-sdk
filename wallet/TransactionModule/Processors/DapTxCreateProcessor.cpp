@@ -30,12 +30,13 @@ QVariantMap DapTxCreateProcessor::formatTransactionInfo()
     QString network = m_currentParams.value(Dap::KeysParam::NETWORK_NAME).toString();
     bodyArray.append(getBodyObject(NETWORK_TEXT, network));
 
+    QString addrTo = m_currentParams.value(Dap::KeysParam::ADDR).toString();
+    bodyArray.append(getBodyObject(SEND_TO_TEXT, addrTo, "", true));
+
     QString amount = m_currentParams.value(Dap::KeysParam::AMOUNT).toString();
     QString tiker = m_currentParams.value(Dap::KeysParam::TOKEN_NAME).toString();
     bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(),tiker));
 
-    QString addrTo = m_currentParams.value(Dap::KeysParam::ADDR).toString();
-    bodyArray.append(getBodyObject(SEND_TO_TEXT, addrTo, "", true));
     if(addrTo == "null")
     {
         head = tr("Burning of tokens.");

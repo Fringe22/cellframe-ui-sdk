@@ -629,7 +629,7 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         if(isNode)
         {
             result.insert(Dap::KeysParam::JSON, value);
-            return result;
+            // return result;
         }
 
         if(wallet.walletInfo.isEmpty())
