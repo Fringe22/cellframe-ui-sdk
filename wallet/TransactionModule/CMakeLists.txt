@@ -8,12 +8,11 @@ find_package(Qt6 COMPONENTS Core Widgets REQUIRED)
 
 # Find all source and header files recursively
 file(GLOB_RECURSE DAP_WALLET_TRANSACTION_MODULE_SOURCES
-    "*.cpp"
+    *.cpp
 )
 
 file(GLOB_RECURSE DAP_WALLET_TRANSACTION_MODULE_HEADERS
-    "*.h"
-    "*.hpp"
+    *.h
 )
 
 # Create library
@@ -34,4 +33,12 @@ target_link_libraries(dap-wallet-transaction-module
         Qt6::Core
         Qt6::Widgets
         cellframe-ui-appservice
+        dap_core
+        dap_crypto
+        dap-types
+        dap-wallet-helpers
+        dap-wallet-handlers
+        dap-wallet-transaction-assistent
+        dap-wallet-transaction-queue
+        dap-wallet-data-manager
 ) 

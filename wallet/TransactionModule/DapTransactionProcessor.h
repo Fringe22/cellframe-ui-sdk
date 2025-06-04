@@ -78,6 +78,11 @@ protected:
     const QString FEE_VARIDATOR_TEXT = tr("Validator fee:");
     const QString FEE_NET_TEXT = tr("Network fee");
     const QString FEE_NETWORK_ADDRESS_TEXT = tr("Network addr:");
+    const QString CERT_NAME_TEXT = tr("Certificate name:");
+    const QString PAIR_TEXT = tr("Pair:");
+    const QString RATE_TEXT = tr("Rate:");
+    const QString HASH_TEXT = tr("Hash:");
+    const QString RECEIVE_TEXT = tr("You will receive:");
 
     const QString HEAD_KEY = "head";
     const QString BODY_KEY = "body";

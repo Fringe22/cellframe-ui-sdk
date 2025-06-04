@@ -43,7 +43,7 @@ QVariantMap DapTxCreateProcessor::formatTransactionInfo()
 
     if(m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
     {
-        head = tr("Bridge transaction.");
+        head = tr("Bridge transaction or other custom transactions.");
     }
 
     QString fee = m_currentParams.value(Dap::KeysParam::FEE).toString();

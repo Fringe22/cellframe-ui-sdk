@@ -23,15 +23,12 @@ public:
     }
 
     // Create processor instance with callback
-    DapTransactionProcessor* createProcessor(DapDataManager* dataManager,
-                                           const QStringList& commands,
-                                           const QVariantMap& params,
-                                           std::function<void(const QVariant&)> callback = nullptr);
+    DapTransactionProcessor* createProcessor(const QStringList& commands, const QVariantMap& params,
+                                             std::function<void(const QVariant&)> callback = nullptr);
 
     // Create processor instance with class method
     template<typename T>
-    DapTransactionProcessor* createProcessor(DapDataManager* dataManager,
-                                           const QStringList& commands,
+    DapTransactionProcessor* createProcessor(const QStringList& commands,
                                            const QVariantMap& params,
                                            T* receiver,
                                            void (T::*method)(const QVariant&))
@@ -40,7 +37,7 @@ public:
             if (receiver)
                 (receiver->*method)(result);
         };
-        return createProcessor(dataManager, commands, params, callback);
+        return createProcessor(commands, params, callback);
     }
 
     // Registration method
@@ -49,7 +46,7 @@ public:
 
 private:
     explicit DapTransactionProcessorFactory(QObject* parent = nullptr);
-    DapTransactionProcessor* getProcessorByCommands(DapDataManager* dataManager, const QStringList& commands);
+    DapTransactionProcessor* getProcessorByCommands(const QStringList& commands);
 
     QMap<QStringList, ProcessorCreator> m_processorMap;
 };

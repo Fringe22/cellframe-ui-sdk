@@ -28,9 +28,7 @@ void DapTransactionProcessorFactory::registerProcessor(
     qDebug() << "Registered processor for commands:" << commands;
 }
 
-DapTransactionProcessor* DapTransactionProcessorFactory::getProcessorByCommands(
-    DapDataManager* dataManager,
-    const QStringList& commands)
+DapTransactionProcessor* DapTransactionProcessorFactory::getProcessorByCommands(const QStringList& commands)
 {
     qDebug() << "Looking for processor with commands:" << commands;
     qDebug() << "Available processors:" << m_processorMap.keys();
@@ -56,7 +54,6 @@ DapTransactionProcessor* DapTransactionProcessorFactory::getProcessorByCommands(
 }
 
 DapTransactionProcessor* DapTransactionProcessorFactory::createProcessor(
-    DapDataManager* dataManager,
     const QStringList& commands,
     const QVariantMap& params,
     std::function<void(const QVariant&)> callback)
@@ -67,7 +64,7 @@ DapTransactionProcessor* DapTransactionProcessorFactory::createProcessor(
         return nullptr;
     }
 
-    auto processor = getProcessorByCommands(dataManager, commands);
+    auto processor = getProcessorByCommands(commands);
     if (!processor)
         return nullptr;
 
