@@ -45,11 +45,13 @@ void DapTransactionUIManager::setProcessor(DapTransactionProcessor *processor)
 {
     if(!m_transactionProcessor)
     {
-        m_transactionProcessor = processor;
-        m_transactionProcessor->updateTransactionData(m_dataManager);
-        connect(m_transactionProcessor, &DapTransactionProcessor::finished, this, &DapTransactionUIManager::processFinished);
-        setWalletInfo();
-        sendDataToUI();
+        if(processor->updateTransactionData(m_dataManager))
+        {
+            m_transactionProcessor = std::move(processor);
+            connect(m_transactionProcessor, &DapTransactionProcessor::finished, this, &DapTransactionUIManager::processFinished);
+            setWalletInfo();
+            sendDataToUI();
+        }
     }
 }
 

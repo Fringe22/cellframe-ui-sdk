@@ -26,7 +26,7 @@ public:
     virtual ~DapTransactionProcessor();
 
     static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
-    virtual void updateTransactionData(DapDataManager* dataManager);
+    virtual bool updateTransactionData(DapDataManager* dataManager);
 
     // Process transaction with given commands and parameters
     virtual void processTransaction(const QString& nodeTx,
@@ -60,14 +60,14 @@ signals:
     void finished();
 
 protected:   
-    virtual void handleTransactionResult(const QVariant& rcvData);
     QJsonObject getBodyObject(const QString& name, const QString& info, const QString& add = "", bool isCopy = false);
-
+    void finishProcess(const QVariant& rcvData);
+protected:
     QString m_currentNodeTx;
     QString m_currentAppTx;
     QVariantMap m_currentParams;
     CommonWallet::WalletInfo m_walletInfo;
-    TransactionCallback m_currentCallback;
+    TransactionCallback m_currentCallback = nullptr;
     bool m_isProcessing;
 
     const QString WALLET_NAME_TEXT = tr("Wallet name:");
