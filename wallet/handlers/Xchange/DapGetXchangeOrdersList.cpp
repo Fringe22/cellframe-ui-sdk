@@ -40,22 +40,22 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         auto result = resultStruct.result;
         if(!result.isArray())
         {
-            qWarning() << "[DapGetXchangeTokenPriceHistory] Unknow problem";
+            qWarning() << "[DapGetXchangeOrdersList] Unknow problem";
             continue;
         }
         auto resaltArray = result.toArray();
         if(resaltArray.isEmpty())
         {
-            qWarning() << "[DapGetXchangeTokenPriceHistory] resaltArray.isEmpty()";
+            qWarning() << "[DapGetXchangeOrdersList] resaltArray.isEmpty()";
             continue;
         }
         auto firstObject = resaltArray.first().toObject();
-        if(!firstObject.contains("ORDERS"))
+        if(!firstObject.contains("orders"))
         {
-            qWarning() << "[DapGetXchangeTokenPriceHistory] !firstObject.contains(ORDERS)";
+            qWarning() << "[DapGetXchangeOrdersList] !firstObject.contains(ORDERS)";
             continue;
         }
-        auto ordersArray = firstObject.value("ORDERS").toArray();
+        auto ordersArray = firstObject.value("orders").toArray();
         for(const auto& itemValue: ordersArray)
         {
             QJsonObject item = itemValue.toObject();
