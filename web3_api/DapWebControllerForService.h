@@ -69,6 +69,9 @@ public:
     void setDataPathCallback(StrCallback handler) { m_dataPathForTransaction = handler;}
     void setDataManagerCallback(DataManagerCallback handler) { m_datamanagerCallback = handler;}
     void setAddTransactionParamsCallBack(AddVariantMapCallback handler) {m_addTransactionParamsCallback = handler;}
+
+signals:
+    void transactionsSuccessSignal(bool isSuccess);
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 

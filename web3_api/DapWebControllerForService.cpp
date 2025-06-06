@@ -27,6 +27,19 @@ void DapWebControllerForService::respondFromService(const QVariant& result)
     }
     QString strId = replyObj[Dap::KeysParam::WEB3].toString();
     int id = strId.toInt();
+    auto trunsuctionSignal = [this, &replyObj]
+    {
+        if(replyObj.contains(RESULT_KEY))
+        {
+            QJsonObject result = replyObj.value(RESULT_KEY).toObject();
+            if(result.contains(Dap::JsonKeys::SUCCESS))
+            {
+                bool success = result.value(Dap::JsonKeys::SUCCESS).toBool();
+                emit transactionsSuccessSignal(success);
+            }
+        }
+    };
+
     QJsonDocument doc;
     if(replyObj.contains(ERROR_KEY))
     {
@@ -44,6 +57,7 @@ void DapWebControllerForService::respondFromService(const QVariant& result)
             DEBUG << " message: " << errorObject;
             doc = _cmdController->processingResult("bad", "", errorObject);
         }
+        trunsuctionSignal();
     }
     else if(replyObj[RESULT_KEY].isArray())
     {
@@ -60,7 +74,7 @@ void DapWebControllerForService::respondFromService(const QVariant& result)
         DEBUG << " Status OK id: " << strId;
         doc = _cmdController->processingResult("ok", "", replyObj[RESULT_KEY].toString());
     }
-
+    trunsuctionSignal();
     _tcpServer->sendResponce(doc.toJson(), id);
 }
 
