@@ -16,6 +16,9 @@ public:
     void setWalletPaths(const QString& priorityPath, const QString &migratePath, const QStringList& otherPath);
 public slots:
     void updateListWallets() override;
+
+protected slots:
+    void netListChangedSlot() override;
 private slots:
     void clearAndUpdateDataSlot();
     void walletsListReceived(const QVariant &rcvData);
@@ -27,6 +30,7 @@ private slots:
     void requestWalletAddress(const QString& walletName, const QString &path, const QStringList &netList);
     void alarmTimerSlot();
 
+    void updateInfoWalletPriority();
 private:
     void updateAddressWallets();
 
@@ -44,7 +48,7 @@ private:
     QByteArray m_walletListCash;
 
     QStringList m_requestInfoWalletsName;
-    QString m_lastRequestInfoNetworkName = "";
+    QStringList m_lastRequestInfoNetworkName;
 
     bool m_isRequestInfo = false;
 

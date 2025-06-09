@@ -21,6 +21,8 @@ public:
 
     virtual void updateInfoWallets(const QString &walletName = "") {}
 
+    void cleareWalletPriority() { m_priorityWallet.clear(); }
+    bool isFirstRespond() { return m_isFirstRespond; }
 public slots:
     virtual void updateListWallets() {}
 

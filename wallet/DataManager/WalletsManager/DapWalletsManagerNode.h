@@ -25,6 +25,7 @@ private slots:
 
     void requestWalletInfo(const QString &walletName, const QString &network);
 
+    void updateInfoWalletPriority();
 private:
     inline bool updateWalletModel();
 private:
@@ -32,10 +33,10 @@ private:
     QTimer* m_timerUpdateWallet = nullptr;
     QTimer* m_timerFeeUpdateWallet = nullptr;
 
-    QByteArray walletListCash;
+    QByteArray m_walletListCash;
 
     QStringList m_requestInfoWallets = {};
-    QString m_lastRequestInfoNetworkName = "";
+    QStringList m_lastRequestInfoNetworkName = {};
     bool m_isRequestInfo = false;
 
     const int TIME_WALLET_LIST_UPDATE = 3000;

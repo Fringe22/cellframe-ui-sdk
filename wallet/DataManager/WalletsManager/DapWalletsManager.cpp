@@ -97,10 +97,12 @@ void DapWalletsManager::updateWalletInfo()
     if(m_walletsInfo.value(currentWalletName).isNodeWallet)
     {
         if(m_walletsNode) m_walletsNode->updateInfoWallets(currentWalletName);
+        if(m_walletsApp) m_walletsApp->cleareWalletPriority();
     }
     else
     {
         if(m_walletsApp) m_walletsApp->updateInfoWallets(currentWalletName);
+        if(m_walletsNode) m_walletsNode->cleareWalletPriority();
     }
 }
 
@@ -120,6 +122,8 @@ void DapWalletsManager::cleareData()
 {
     if(m_walletsNode) m_walletsNode->cleareData();
     if(m_walletsApp) m_walletsApp->cleareData();
+    m_walletsInfo.clear();
+    emit walletListChanged();
 }
 
 void DapWalletsManager::cleareAndUpdate()
@@ -190,20 +194,24 @@ void DapWalletsManager::walletListChangedSlot()
                     doubleWallet.insert("walletPath", wallet.path);
                     duplicateWallets.append(doubleWallet);
                 }
+                walletList.remove(wallet.walletName);
                 walletList.insert(wallet.walletName, wallet);
             }
         }
         m_walletsInfo = std::move(walletList);
         emit walletListChanged();
-    }
 
-    if(!getCurrentWallet().second.isEmpty() && !m_walletsInfo.contains(getCurrentWallet().second))
-    {
-        if(!m_walletsInfo.isEmpty())
+        QString walletName = getCurrentWallet().second;
+        if(!walletName.isEmpty() && !m_walletsInfo.isEmpty() && m_walletsInfo.contains(walletName))
         {
             setCurrentWallet({0, m_walletsInfo.firstKey()});
         }
+        else
+        {
+            updateWalletInfo();
+        }
     }
+
 }
 
 void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& info, const QString& networkName)
@@ -228,8 +236,24 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
 
 bool DapWalletsManager::isBaseDataRespond()
 {
-    int count = 0;
-    if(m_walletsNode) count++;
-    if(m_walletsApp) count++;
-    return m_firstRespondCounter == count;
+    bool nodeResult = false;
+    bool appResult = false;
+    if(m_walletsNode)
+    {
+        nodeResult = m_walletsNode->isFirstRespond();
+    }
+    else
+    {
+        nodeResult = true;
+    }
+    if(m_walletsApp)
+    {
+        appResult = m_walletsApp->isFirstRespond();
+
+    }
+    else
+    {
+        appResult = true;
+    }
+    return nodeResult && appResult;
 }

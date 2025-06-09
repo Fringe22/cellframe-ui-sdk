@@ -12,6 +12,9 @@ public:
     explicit DapAbstractDataManager(DapDataManager* dataManager);
     virtual void updateData() {};
     virtual void cleareData() {};
+
+protected slots:
+    virtual void netListChangedSlot();
 protected:
     virtual void initManager();
 protected:
