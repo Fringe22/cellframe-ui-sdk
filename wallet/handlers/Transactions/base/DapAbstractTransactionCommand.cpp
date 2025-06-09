@@ -300,7 +300,7 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
 QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeUrl)
 {
     QVariantMap mapReq;
-    mapReq.insert("method", "json_datum_mempool_put");
+    mapReq.insert("method", "mempool_add");
     mapReq.insert("arguments", json);
 
     auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
