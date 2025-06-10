@@ -21,6 +21,7 @@ public:
 
     virtual void updateInfoWallets(const QString &walletName = "") {}
 
+    const QString& getWalletPriority() const { return m_priorityWallet; }
     void cleareWalletPriority() { m_priorityWallet.clear(); }
     bool isFirstRespond() { return m_isFirstRespond; }
 public slots:

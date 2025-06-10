@@ -30,7 +30,7 @@ private slots:
     void requestWalletAddress(const QString& walletName, const QString &path, const QStringList &netList);
     void alarmTimerSlot();
 
-    void updateInfoWalletPriority();
+    void updateCurrentWallet();
 private:
     void updateAddressWallets();
 
@@ -47,7 +47,7 @@ private:
 
     QByteArray m_walletListCash;
 
-    QStringList m_requestInfoWalletsName;
+    // QStringList m_requestInfoWalletsName;
     QStringList m_lastRequestInfoNetworkName;
 
     bool m_isRequestInfo = false;

@@ -19,13 +19,16 @@ public slots:
 
 protected:
     void initManager() override;
+
+protected slots:
+    void netListChangedSlot() override;
 private slots:
     void walletsListReceived(const QVariant &rcvData);
     void rcvWalletInfo(const QVariant &rcvData);
 
     void requestWalletInfo(const QString &walletName, const QString &network);
 
-    void updateInfoWalletPriority();
+    void updateCurrentWallet();
 private:
     inline bool updateWalletModel();
 private:
@@ -35,7 +38,7 @@ private:
 
     QByteArray m_walletListCash;
 
-    QStringList m_requestInfoWallets = {};
+    // QStringList m_requestInfoWallets = {};
     QStringList m_lastRequestInfoNetworkName = {};
     bool m_isRequestInfo = false;
 

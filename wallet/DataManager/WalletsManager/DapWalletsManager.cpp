@@ -202,7 +202,10 @@ void DapWalletsManager::walletListChangedSlot()
         emit walletListChanged();
 
         QString walletName = getCurrentWallet().second;
-        if(!walletName.isEmpty() && !m_walletsInfo.isEmpty() && m_walletsInfo.contains(walletName))
+        QString managersWallet = getCurrentWalletManagers();
+        if(!walletName.isEmpty() && !m_walletsInfo.isEmpty()
+            && m_walletsInfo.contains(walletName)
+            && (managersWallet.isEmpty() || managersWallet != walletName ))
         {
             setCurrentWallet({0, m_walletsInfo.firstKey()});
         }
@@ -256,4 +259,27 @@ bool DapWalletsManager::isBaseDataRespond()
         appResult = true;
     }
     return nodeResult && appResult;
+}
+
+const QString DapWalletsManager::getCurrentWalletManagers()
+{
+    QString appWallet, nodeWallet;
+    if(m_walletsNode)
+    {
+        nodeWallet = m_walletsNode->getWalletPriority();
+    }
+    if(m_walletsApp)
+    {
+        appWallet = m_walletsApp->getWalletPriority();
+    }
+
+    if(!nodeWallet.isEmpty())
+    {
+        return nodeWallet;
+    }
+    else if(!appWallet.isEmpty())
+    {
+        return appWallet;
+    }
+    return QString();
 }
