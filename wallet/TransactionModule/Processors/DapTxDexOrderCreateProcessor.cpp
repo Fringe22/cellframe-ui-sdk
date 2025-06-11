@@ -20,7 +20,7 @@ QVariantMap DapTxDexOrderCreateProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for DEX order creation transaction
-    QString head = tr("DEX order creation transaction.");
+    QString head = tr("DEX order creation transaction");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

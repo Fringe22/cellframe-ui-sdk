@@ -20,7 +20,7 @@ QVariantMap DapTxStakeTakeProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for stake take transaction
-    QString head = tr("Stake take transaction.");
+    QString head = tr("Stake take transaction");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

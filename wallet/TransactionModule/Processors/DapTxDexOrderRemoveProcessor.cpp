@@ -20,7 +20,7 @@ QVariantMap DapTxDexOrderRemoveProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for DEX order removal transaction
-    QString head = tr("DEX order removal transaction.");
+    QString head = tr("DEX order removal transaction");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

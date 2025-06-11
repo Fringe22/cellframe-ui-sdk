@@ -20,7 +20,7 @@ QVariantMap DapTxOrderStakerProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for staker order creation
-    QString head = tr("Staker order creation transaction.");
+    QString head = tr("Staker order creation transaction");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

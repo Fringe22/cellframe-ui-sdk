@@ -20,7 +20,7 @@ QVariantMap DapTxStakeLockProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for stake lock transaction
-    QString head = tr("Stake lock transaction.");
+    QString head = tr("Stake lock transaction");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

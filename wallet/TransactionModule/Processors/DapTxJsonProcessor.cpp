@@ -20,7 +20,7 @@ QVariantMap DapTxJsonProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for JSON transaction
-    QString head = tr("JSON transaction creation.");
+    QString head = tr("JSON transaction creation");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

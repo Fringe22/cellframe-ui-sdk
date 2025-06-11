@@ -20,7 +20,7 @@ QVariantMap DapTxCondProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for conditional transaction
-    QString head = tr("Conditional transaction creation.");
+    QString head = tr("Conditional transaction creation");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

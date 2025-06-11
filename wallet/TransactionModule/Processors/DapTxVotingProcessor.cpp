@@ -20,7 +20,7 @@ QVariantMap DapTxVotingProcessor::formatTransactionInfo()
     QJsonArray bodyArray;
 
     // Head for voting creation
-    QString head = tr("Voting creation transaction.");
+    QString head = tr("Voting creation transaction");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));

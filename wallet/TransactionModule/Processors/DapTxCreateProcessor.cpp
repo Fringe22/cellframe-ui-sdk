@@ -19,7 +19,7 @@ QVariantMap DapTxCreateProcessor::formatTransactionInfo()
 
     QJsonArray bodyArray;
 
-    QString head = tr("Transfer of tokens to another wallet.");
+    QString head = tr("Transfer of tokens to another wallet");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     bodyArray.append(getBodyObject(WALLET_NAME_TEXT, walletName));
