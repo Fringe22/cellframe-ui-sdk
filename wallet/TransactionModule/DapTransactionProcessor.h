@@ -71,14 +71,14 @@ protected:
     bool m_isProcessing;
 
     const QString WALLET_NAME_TEXT = tr("Wallet name:");
-    const QString WALLET_ADDRESS_TEXT = tr("Wallet address:");
+    const QString WALLET_ADDRESS_TEXT = tr("Wallet addr.:");
     const QString AMOUNT_TEXT = tr("Amount:");
     const QString SEND_TO_TEXT = tr("Send to:");
     const QString NETWORK_TEXT = tr("Network:");
     const QString FEE_VARIDATOR_TEXT = tr("Validator fee:");
     const QString FEE_NET_TEXT = tr("Network fee:");
     const QString FEE_NETWORK_ADDRESS_TEXT = tr("Network addr:");
-    const QString CERT_NAME_TEXT = tr("Certificate name:");
+    const QString CERT_NAME_TEXT = tr("Certificate:");
     const QString PAIR_TEXT = tr("Pair:");
     const QString RATE_TEXT = tr("Rate:");
     const QString HASH_TEXT = tr("Hash:");
