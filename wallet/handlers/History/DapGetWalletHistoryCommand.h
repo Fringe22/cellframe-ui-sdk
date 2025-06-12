@@ -10,9 +10,8 @@ class DapGetWalletHistoryCommand : public DapGetWalletHistoryCommandBase
     Q_OBJECT
 
 public:
-    DapGetWalletHistoryCommand(const QString &asServicename, QObject *queueController = nullptr, QObject *parent = nullptr);
+    DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent = nullptr);
 
-    QJsonArray getQueueTransactions(const QString& walletName);
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 

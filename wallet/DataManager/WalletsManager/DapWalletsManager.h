@@ -22,6 +22,8 @@ public:
     const CommonWallet::WalletInfo getCurrentWalletInfo() const {return m_walletsInfo.value(m_currentWallet.second);}
     const CommonWallet::WalletInfo getWalletInfo(QString walletName) const {return m_walletsInfo.value(walletName);}
 
+    QString getWalletNameByAddr(const QString& addr);
+
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 
     void setCurrentWallet(const QPair<int,QString>& wallet);

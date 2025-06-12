@@ -294,7 +294,7 @@ bool DapTransactionQueueController::isReady(const QString& walletAddr)
 
 void DapTransactionQueueController::addNewTransaction(const QString& nameCommand, const QVariantMap& paramCommand,
                                                       const QString &walletAddr, const QString& hash
-                                                      , const QString& queueHash)
+                                                      ,const QString& queueHash, bool signalUpdate)
 {
     m_mutex.lock();
 
@@ -323,8 +323,12 @@ void DapTransactionQueueController::addNewTransaction(const QString& nameCommand
             QVector<DataTransaction> tmpVector = {std::move(tmpData)};
             m_queue.insert(walletAddr, std::move(tmpVector));
         }
-        // tryUpdateInfo();
+
         saveToFile();
+        if(signalUpdate)
+        {
+            tryUpdateInfo(walletAddr);
+        }
     }
 
     m_mutex.unlock();
@@ -361,7 +365,7 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &walle
     {
 
             m_queue[walletAddr].removeFirst();
-            tryUpdateInfo();
+
             if(m_queue[walletAddr].isEmpty())
             {
                 m_queue.remove(walletAddr);
@@ -376,7 +380,7 @@ void DapTransactionQueueController::clearCurrentTransaction(const QString &walle
 //            {
 //                m_requestTimer->stop();
 //            }
-            tryUpdateInfo();
+            tryUpdateInfo(walletAddr);
 
     }
     else
@@ -425,9 +429,9 @@ void DapTransactionQueueController::createTransactionRespond(const QVariant &rcv
     }
 }
 
-void DapTransactionQueueController::tryUpdateInfo()
+void DapTransactionQueueController::tryUpdateInfo(const QString &addr)
 {
-    emit queueUpdated();
+    emit queueUpdated(addr);
 }
 
 QJsonArray DapTransactionQueueController::getHistoryInfo(const QString &addr)
@@ -832,7 +836,7 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactions(const QVariant 
                 m_queue.remove(walletAddr);
             }
             saveToFile();
-            tryUpdateInfo();
+            tryUpdateInfo(walletAddr);
             if(i == 0 && !walletQueue.isEmpty())
             {
                 createTransaction(walletAddr);
@@ -862,7 +866,7 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactions(const QVariant 
             resultObject.insert("message", message);
         }
         saveToFile();
-        tryUpdateInfo();
+        tryUpdateInfo(walletAddr);
     }
 
     resultObject.insert(Dap::JsonKeys::RESULT_KEY,"The transaction has been deleted.");

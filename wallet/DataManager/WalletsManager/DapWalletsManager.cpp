@@ -58,6 +58,21 @@ void DapWalletsManager::removeAppManager()
     }
 }
 
+QString DapWalletsManager::getWalletNameByAddr(const QString &addr)
+{
+    for(const auto& wallet: m_walletsInfo.keys())
+    {
+        for(const auto& netInfo: m_walletsInfo[wallet].walletInfo)
+        {
+            if(netInfo.address == addr)
+            {
+                return wallet;
+            }
+        }
+    }
+    return QString();
+}
+
 void DapWalletsManager::setCurrentWallet(const QPair<int, QString> &wallet)
 {
     if(m_currentWallet == wallet)
