@@ -50,6 +50,7 @@ private slots:
     void walletInfoChangedSlot(const CommonWallet::WalletInfo &info, const QString &networkName);
 private:
     bool isBaseDataRespond();
+    const QString getCurrentWalletManagers();
 private:
     DapWalletsManagerApp* m_walletsApp = nullptr;
     DapWalletsManagerNode* m_walletsNode = nullptr;
