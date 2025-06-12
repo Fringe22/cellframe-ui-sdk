@@ -30,11 +30,14 @@ DapServiceError DapServiceClientNativeLinux::serviceRestart()
 {
     qDebug() << "Restart service name" << m_cmdTemplate.arg("restart").toLatin1().data();
 
+#ifndef Q_OS_IOS
     int retCode = ::system(m_cmdTemplate.arg("restart").toLatin1().data());
     qDebug() << "Restart result code:" << retCode;
     if(retCode != 0) {
         return DapServiceError::USER_COMMAND_ABORT;
     }
+
+#endif
 
     return DapServiceError::NO_ERRORS;
 }
@@ -44,6 +47,7 @@ DapServiceError DapServiceClientNativeLinux::serviceRestart()
  */
 DapServiceError DapServiceClientNativeLinux::serviceStart()
 {
+    #ifndef Q_OS_IOS
     // yes better use restart
     int ret = ::system(m_cmdTemplate.arg("restart").toLatin1().data());
     qDebug() << "serviceStart Result: " << ret;
@@ -51,7 +55,7 @@ DapServiceError DapServiceClientNativeLinux::serviceStart()
     if(ret != 0) {
         return DapServiceError::USER_COMMAND_ABORT;
     }
-
+#endif
     return DapServiceError::NO_ERRORS;
 }
 
@@ -60,11 +64,13 @@ DapServiceError DapServiceClientNativeLinux::serviceStart()
  */
 DapServiceError DapServiceClientNativeLinux::serviceStop()
 {
+    #ifndef Q_OS_IOS
     int ret = ::system(m_cmdTemplate.arg("stop").toLatin1().data());
     qDebug() << "serviceStop result:" << ret;
     if(ret != 0) {
         return DapServiceError::USER_COMMAND_ABORT;
     }
+#endif
     return DapServiceError::NO_ERRORS;
 }
 /**
