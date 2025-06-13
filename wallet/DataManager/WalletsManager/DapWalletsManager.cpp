@@ -174,6 +174,26 @@ bool DapWalletsManager::walletIsLoad(const QString& walletName) const
     return count == size;
 }
 
+void DapWalletsManager::updateAllWallets()
+{
+    QStringList appWallets;
+    QStringList nodeWallets;
+    for(const auto& wallet: m_walletsInfo)
+    {
+        if(wallet.isNodeWallet)
+        {
+            nodeWallets.append(wallet.walletName);
+        }
+        else
+        {
+            appWallets.append(wallet.walletName);
+        }
+    }
+
+    if(m_walletsNode && !nodeWallets.isEmpty()) m_walletsNode->startBackgroundUpdate(nodeWallets);
+    if(m_walletsApp && !appWallets.isEmpty()) m_walletsApp->startBackgroundUpdate(appWallets);
+}
+
 void DapWalletsManager::firstWalletListRespondSlot()
 {
     if(!isBaseDataRespond())

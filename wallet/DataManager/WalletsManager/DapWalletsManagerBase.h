@@ -24,6 +24,8 @@ public:
     const QString& getWalletPriority() const { return m_priorityWallet; }
     void cleareWalletPriority() { m_priorityWallet.clear(); }
     bool isFirstRespond() { return m_isFirstRespond; }
+
+    virtual void startBackgroundUpdate(const QStringList& walletsList) { m_walletsForUpdate = walletsList; }
 public slots:
     virtual void updateListWallets() {}
 
@@ -34,11 +36,18 @@ signals:
 protected:
     void sendWalletListChanged();
     void sendIsFirstUpdate();
+
+    QStringList getActiveWalletList();
 protected:
+    QTimer* m_fullUpdate = nullptr;
     QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
+    QStringList m_walletsForUpdate;
+    QStringList m_walletsQueued;
 
     QVariantList m_duplicateWallets;
     QString m_priorityWallet = "";
+
+    const int FULL_TIMEOUT_UPDATE = 60000;
 
     bool m_isFirstRespond = false;
 };

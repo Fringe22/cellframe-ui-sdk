@@ -14,6 +14,7 @@ public:
     void updateData() override;
 
     void setWalletPaths(const QString& priorityPath, const QString &migratePath, const QStringList& otherPath);
+    void startBackgroundUpdate(const QStringList& walletsList) override;
 public slots:
     void updateListWallets() override;
 
@@ -31,11 +32,12 @@ private slots:
     void alarmTimerSlot();
 
     void updateCurrentWallet();
+    void fullUpdate();
 private:
     void updateAddressWallets();
 
     void setIsLoad(CommonWallet::WalletInfo& wallet, bool isLoad);
-    QStringList getActiveWalletList();
+
     void clearRequestData();
 
     inline void updateWalletModel();
@@ -44,10 +46,9 @@ private:
     QTimer* m_timerUpdateWallet = nullptr;
     QTimer* m_timerAlarmUpdateWallet = nullptr;
 
-
     QByteArray m_walletListCash;
 
-    // QStringList m_requestInfoWalletsName;
+    QStringList m_requestInfoWalletsName;
     QStringList m_lastRequestInfoNetworkName;
 
     bool m_isRequestInfo = false;

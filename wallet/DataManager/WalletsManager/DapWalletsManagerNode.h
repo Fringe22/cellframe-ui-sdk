@@ -14,6 +14,8 @@ public:
     void updateInfoWallets(const QString &walletName = "") override;
     void cleareData() override;
     void updateData() override;
+
+    void startBackgroundUpdate(const QStringList& walletsList) override;
 public slots:
     void updateListWallets() override;
 
@@ -29,6 +31,8 @@ private slots:
     void requestWalletInfo(const QString &walletName, const QString &network);
 
     void updateCurrentWallet();
+
+    void fullUpdate();
 private:
     inline bool updateWalletModel();
 private:
@@ -38,7 +42,7 @@ private:
 
     QByteArray m_walletListCash;
 
-    // QStringList m_requestInfoWallets = {};
+    QStringList m_requestInfoWalletsName = {};
     QStringList m_lastRequestInfoNetworkName = {};
     bool m_isRequestInfo = false;
 

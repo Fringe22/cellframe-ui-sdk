@@ -27,3 +27,21 @@ void DapWalletsManagerBase::sendIsFirstUpdate()
         emit firstWalletListRespond();
     }
 }
+
+QStringList DapWalletsManagerBase::getActiveWalletList()
+{
+    QStringList walletList = m_walletsInfo.keys();
+
+    auto iterator = walletList.begin();
+    while (iterator != walletList.end()) {
+        if (m_walletsInfo.value(*iterator).status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            iterator = walletList.erase(iterator);
+        }
+        else
+        {
+            ++iterator;
+        }
+    }
+    return walletList;
+}

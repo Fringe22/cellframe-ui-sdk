@@ -40,6 +40,8 @@ public:
     void setWalletPaths(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
 
     bool walletIsLoad(const QString &walletName) const;
+
+    void updateAllWallets();
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();
