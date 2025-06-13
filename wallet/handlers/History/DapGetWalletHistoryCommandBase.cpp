@@ -464,7 +464,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
     bool hasAddressSelf = false;
     bool isAnstake = false;
 
-    QString addressWalletFrom, tx_hash, timeStamp, time, service;
+    QString addressWalletFrom, tx_hash, timeStamp, time, service, mainTiker;
     QMap<MemoolTypes, QList<MempoolItem>> typesInfo;
 
     auto getTicker = [](const QString& tiker) -> QString
@@ -634,6 +634,21 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 }
             }
         }
+        else if(service == "pos_delegate" && typesInfo[MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE].isEmpty())
+        {
+            if(!typesInfo[MemoolTypes::SECTION_CHANGE].isEmpty())
+            {
+                for(const auto& item: typesInfo[MemoolTypes::SECTION_CHANGE])
+                {
+                    if(item.token == mainTiker)
+                    {
+                        txHeader.insert(VALUE_KEY, item.coins);
+                        txHeader.insert(TOKEN_KEY, item.token);
+                        txHeader.insert(DIRECTION_KEY, "from");
+                    }
+                }
+            }
+        }
 
         txHistory.append(std::move(txHeader));
 
@@ -686,7 +701,8 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 
         tx_hash = hash;
         QString type = item.value(TYPE_MEMPOOL).toString();
-        service = item.value(SERVICE_KEY).toString();
+        service = item.value(SERVICE_MEMPOOL).toString();
+        mainTiker = item.value(MAIN_TIKER_MEMPOOL).toString();
 
         if(type != "DATUM_TX")
         {

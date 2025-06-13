@@ -111,6 +111,7 @@ protected:
     const QString TYPE_MEMPOOL = "type";
     const QString HASH_MEMPOOL = "hash";
     const QString SERVICE_MEMPOOL = "service";
+    const QString MAIN_TIKER_MEMPOOL = "main_ticker";
     const QString SECTION_TO_MEMPOOL = "to";
     const QString SECTION_CHANGE_MEMPOOL = "change";
     const QString SECTION_FEE_MEMPOOL = "fee";
