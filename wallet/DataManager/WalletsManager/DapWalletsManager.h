@@ -65,6 +65,6 @@ private:
 
     QVariantList m_duplicateWallets;
 
-    int m_firstRespondCounter = 0;
+    bool m_isBackGroundUpdate = false;
 };
 

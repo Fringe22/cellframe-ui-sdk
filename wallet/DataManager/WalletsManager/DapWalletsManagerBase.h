@@ -11,6 +11,12 @@ class DapWalletsManagerBase : public DapAbstractDataManager
 {
     Q_OBJECT
 public:
+    enum UpdateType
+    {
+        SINGLE = 0,
+        All
+    };
+
     DapWalletsManagerBase(DapDataManager *dataManager);
      
     void setCurrentNetwork(const QString& network);
@@ -19,13 +25,14 @@ public:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const {return m_walletsInfo; }
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 
-    virtual void updateInfoWallets(const QString &walletName = "") {}
+    virtual void updateInfoWallets(const QString &walletName = "");
 
     const QString& getWalletPriority() const { return m_priorityWallet; }
     void cleareWalletPriority() { m_priorityWallet.clear(); }
     bool isFirstRespond() { return m_isFirstRespond; }
 
-    virtual void startBackgroundUpdate(const QStringList& walletsList) { m_walletsForUpdate = walletsList; }
+    void startBackgroundUpdate();
+    void setBackgroundUpdateKey();
 public slots:
     virtual void updateListWallets() {}
 
@@ -33,22 +40,36 @@ signals:
     void walletInfoChanged(const CommonWallet::WalletInfo& info, const QString& networkName = "");
     void listWalletChanged();
     void firstWalletListRespond();
+protected slots:
+    void fullUpdate();
+    void updateCurrentWallet();
 protected:
     void sendWalletListChanged();
     void sendIsFirstUpdate();
 
     QStringList getActiveWalletList();
+    virtual void clearRequestData() {}
+    virtual void walletsUpdated();
+    virtual void requestWalletInfo(const QString &walletName, const QString &network) {}
 protected:
-    QTimer* m_fullUpdate = nullptr;
+    QTimer* m_fullUpdateTimer = nullptr;
+    QTimer* m_timerUpdateWallet = nullptr;
     QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
-    QStringList m_walletsForUpdate;
-    QStringList m_walletsQueued;
+    QStringList m_requestInfoWalletsName = {};
+    QStringList m_lastRequestInfoNetworkName = {};
 
     QVariantList m_duplicateWallets;
     QString m_priorityWallet = "";
 
-    const int FULL_TIMEOUT_UPDATE = 60000;
+    const int FULL_TIMEOUT_UPDATE = 300000;
 
     bool m_isFirstRespond = false;
+    bool m_isFullWalletsUpdate = false;
+    bool m_isRequestInfo = false;
+
+    const int TIME_WALLET_INFO_UPDATE = 30000;
+    const int TIME_WALLET_LIST_UPDATE = 3000;
+
+    UpdateType m_updateType = UpdateType::SINGLE;
 };
 
