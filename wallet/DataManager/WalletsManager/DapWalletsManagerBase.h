@@ -71,5 +71,7 @@ protected:
     const int TIME_WALLET_LIST_UPDATE = 3000;
 
     UpdateType m_updateType = UpdateType::SINGLE;
+
+    virtual void rcvWalletInfoBase(const QVariant &rcvData);
 };
 

@@ -262,3 +262,121 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
 
     requestWalletInfo(m_requestInfoWalletsName.last(), m_lastRequestInfoNetworkName.last());
 }
+
+void DapWalletsManagerBase::rcvWalletInfoBase(const QVariant &rcvData)
+{
+    if(!m_isRequestInfo)
+    {
+        return;
+    }
+
+    auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
+    QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
+    m_isRequestInfo = false;
+    if(document.isNull() || document.isEmpty())
+    {
+        return;
+    }
+
+    QJsonObject inObject = document.object();
+
+    QString walletName = inObject.value(Dap::JsonKeys::WALLET_NAME).toString();
+    QString networkName = inObject.value(Dap::JsonKeys::NETWORK_NAME).toString();
+
+    QJsonObject netObject = inObject.value(Dap::JsonKeys::NETWORK).toObject();
+    QString netWalletAddress = netObject.value(Dap::JsonKeys::ADDRESS).toString();
+
+    QJsonArray tokens = netObject.value(Dap::JsonKeys::TOKENS).toArray();
+    CommonWallet::WalletNetworkInfo netInfo;
+    netInfo.network = networkName;
+    netInfo.address = netWalletAddress;
+    for(const auto& value: tokens)
+    {
+        auto object = value.toObject();
+        CommonWallet::WalletTokensInfo token;
+        token.tokenName = object.value(Dap::JsonKeys::TOKEN_NAME).toString();
+        token.value = object.value(Dap::JsonKeys::BALANCE).toString();
+        token.availableCoins = object.value(Dap::JsonKeys::AVAILABLE_COINS).toString();
+        token.availableDatoshi = object.value(Dap::JsonKeys::AVAILABLE_DATOSHI).toString();
+        token.datoshi = object.value(Dap::JsonKeys::DATOSHI).toString();
+        token.ticker = object.value(Dap::JsonKeys::TOKEN_NAME).toString();
+        token.network = networkName;
+        token.isLoad = true;
+        netInfo.networkInfo.append(std::move(token));
+    }
+    netInfo.isLoad = true;
+
+    if(!m_walletsInfo.contains(walletName))
+    {
+        qWarning() << "[DapWalletsManagerBase] The list does not contain a wallet with the name " << walletName;
+        return;
+    }
+
+    auto& wallet = m_walletsInfo[walletName];
+    if(!wallet.walletInfo.contains(networkName))
+    {
+        wallet.isLoad = true;
+        wallet.walletInfo.insert(networkName, netInfo);
+        emit walletInfoChanged(m_walletsInfo.value(walletName), networkName);
+    }
+    else
+    {
+        bool isUpdateNetwork = false;
+        auto& network = wallet.walletInfo[networkName];
+        auto getListToken = [](const QList<CommonWallet::WalletTokensInfo>& list) -> QStringList
+        {
+            QStringList result;
+            for(auto& item: list)
+            {
+                result.append(item.tokenName);
+            }
+            return result;
+        };
+        QStringList newItem = getListToken(netInfo.networkInfo);
+        QStringList currItem = getListToken(network.networkInfo);
+
+        QStringList toAppToken = DapCommonMethods::getDifference(newItem, currItem);
+
+        for(auto& newItem: netInfo.networkInfo)
+        {
+            if(toAppToken.contains(newItem.tokenName))
+            {
+                network.networkInfo.append(newItem);
+                isUpdateNetwork = true;
+                continue;
+            }
+            for(auto& item: network.networkInfo)
+            {
+                if(newItem.tokenName != item.tokenName)
+                {
+                    continue;
+                }
+                if(item.datoshi != newItem.datoshi ||
+                    item.availableDatoshi != newItem.availableDatoshi)
+                {
+                    item = newItem;
+                    isUpdateNetwork = true;
+                }
+            }
+        }
+
+        if(netInfo.isLoad != network.isLoad)
+        {
+            wallet.walletInfo[networkName].isLoad = netInfo.isLoad;
+            isUpdateNetwork = true;
+        }
+
+        if(wallet.walletInfo[networkName].address.isEmpty())
+        {
+            wallet.isLoad = true;
+            wallet.walletInfo.insert(networkName, netInfo);
+            isUpdateNetwork = true;
+        }
+
+        if(isUpdateNetwork)
+        {        
+            emit walletInfoChanged(m_walletsInfo.value(walletName), networkName);
+        }
+    }
+    updateInfoWallets();
+}
