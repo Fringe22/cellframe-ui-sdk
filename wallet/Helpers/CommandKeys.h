@@ -229,4 +229,10 @@ struct FeeKeys
     static const QString MEDIAN_FEE_DATOSHI;
 };
 
+struct HistoryKeys
+{
+    static const QString POLL_VOTING;
+    static const QString POLL_VOTE;
+};
+
 }
