@@ -468,6 +468,7 @@ QJsonArray DapTransactionQueueController::getHistoryInfo(const QString &addr)
         uint256_t value_fee = dap_uint256_scan_uninteger(paramCommand.value(Dap::KeysParam::FEE).toString().toStdString().data());
         QString valueFee = QString(dap_chain_balance_to_coins(value_fee));
         QString direction = "to";
+        const QVariantMap& itemParams = item.paramCommand;
 
         QJsonObject itemObject;
         itemObject.insert("network", network);
@@ -486,6 +487,14 @@ QJsonArray DapTransactionQueueController::getHistoryInfo(const QString &addr)
         itemObject.insert("status", "Queued");
         itemObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, item.queueHash);
         itemObject.insert(Dap::JsonKeys::WALLET_ADDRESS, addr);
+        if(itemParams.contains(Dap::KeysParam::FEE_NET))
+        {
+            itemObject.insert(Dap::KeysParam::FEE_NET, Dap::Coin(itemParams.value(Dap::KeysParam::FEE_NET).toString()).toCoinsString());
+        }
+        if(itemParams.contains(Dap::KeysParam::TOKEN_NATIVE))
+        {
+            itemObject.insert("fee_token", itemParams.value(Dap::KeysParam::TOKEN_NATIVE).toString());
+        }
         result.append(std::move(itemObject));
     }
 
