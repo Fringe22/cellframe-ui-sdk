@@ -1,6 +1,7 @@
 project(cellframe-ui-wallet)
 add_library(${PROJECT_NAME} STATIC)
 
+
 # Add all subdirectories first (without tests)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Helpers")
     add_subdirectory(Helpers)
@@ -39,61 +40,63 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/TransactionModule")
     add_subdirectory(TransactionModule)
 endif()
 
-# Then add test directories based on TEST_GROUPS
-if(WALLET_TEST_ENABLED)
-    message(STATUS "Adding wallet test directories...")
-    message(STATUS "Selected test groups: ${TEST_GROUPS}")
-    
-    # Add base test library first
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Test")
-        message(STATUS "Adding base test directory")
-        add_subdirectory(Test Test_build)
-    endif()
-    
-    # Then add module-specific tests based on TEST_GROUPS
-    if("${TEST_GROUPS}" STREQUAL "all")
-        set(ENABLE_HELPERS ON)
-        set(ENABLE_HANDLERS ON)
-        set(ENABLE_REQUESTS ON)
-        set(ENABLE_SDKINTERFACE ON)
-    else()
-        string(FIND "${TEST_GROUPS}" "Helpers" HELPERS_FOUND)
-        string(FIND "${TEST_GROUPS}" "handlers" HANDLERS_FOUND)
-        string(FIND "${TEST_GROUPS}" "Requests" REQUESTS_FOUND)
-        string(FIND "${TEST_GROUPS}" "SDKInterface" SDKINTERFACE_FOUND)
-        
-        if(NOT ${HELPERS_FOUND} EQUAL -1)
+if(NOT IOS)
+    # Then add test directories based on TEST_GROUPS
+    if(WALLET_TEST_ENABLED)
+        message(STATUS "Adding wallet test directories...")
+        message(STATUS "Selected test groups: ${TEST_GROUPS}")
+
+        # Add base test library first
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Test")
+            message(STATUS "Adding base test directory")
+            add_subdirectory(Test Test_build)
+        endif()
+
+        # Then add module-specific tests based on TEST_GROUPS
+        if("${TEST_GROUPS}" STREQUAL "all")
             set(ENABLE_HELPERS ON)
-        endif()
-        if(NOT ${HANDLERS_FOUND} EQUAL -1)
             set(ENABLE_HANDLERS ON)
-        endif()
-        if(NOT ${REQUESTS_FOUND} EQUAL -1)
             set(ENABLE_REQUESTS ON)
-        endif()
-        if(NOT ${SDKINTERFACE_FOUND} EQUAL -1)
             set(ENABLE_SDKINTERFACE ON)
+        else()
+            string(FIND "${TEST_GROUPS}" "Helpers" HELPERS_FOUND)
+            string(FIND "${TEST_GROUPS}" "handlers" HANDLERS_FOUND)
+            string(FIND "${TEST_GROUPS}" "Requests" REQUESTS_FOUND)
+            string(FIND "${TEST_GROUPS}" "SDKInterface" SDKINTERFACE_FOUND)
+
+            if(NOT ${HELPERS_FOUND} EQUAL -1)
+                set(ENABLE_HELPERS ON)
+            endif()
+            if(NOT ${HANDLERS_FOUND} EQUAL -1)
+                set(ENABLE_HANDLERS ON)
+            endif()
+            if(NOT ${REQUESTS_FOUND} EQUAL -1)
+                set(ENABLE_REQUESTS ON)
+            endif()
+            if(NOT ${SDKINTERFACE_FOUND} EQUAL -1)
+                set(ENABLE_SDKINTERFACE ON)
+            endif()
         endif()
-    endif()
-    
-    if(ENABLE_HELPERS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Helpers/Test")
-        message(STATUS "Adding Helpers tests")
-        add_subdirectory(Helpers/Test Helpers_Test_build)
-    endif()
-    
-    if(ENABLE_HANDLERS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/handlers/Test")
-        message(STATUS "Adding handlers tests")
-        add_subdirectory(handlers/Test handlers_Test_build)
-    endif()
-    
-    if(ENABLE_REQUESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Requests/Test")
-        message(STATUS "Adding Requests tests")
-        add_subdirectory(Requests/Test Requests_Test_build)
-    endif()
-    
-    if(ENABLE_SDKINTERFACE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/SDKInterface/Test")
-        message(STATUS "Adding SDKInterface tests")
-        add_subdirectory(SDKInterface/Test SDKInterface_Test_build)
+
+        if(ENABLE_HELPERS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Helpers/Test")
+            message(STATUS "Adding Helpers tests")
+            add_subdirectory(Helpers/Test Helpers_Test_build)
+        endif()
+
+        if(ENABLE_HANDLERS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/handlers/Test")
+            message(STATUS "Adding handlers tests")
+            add_subdirectory(handlers/Test handlers_Test_build)
+        endif()
+
+        if(ENABLE_REQUESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Requests/Test")
+            message(STATUS "Adding Requests tests")
+            add_subdirectory(Requests/Test Requests_Test_build)
+        endif()
+
+        if(ENABLE_SDKINTERFACE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/SDKInterface/Test")
+            message(STATUS "Adding SDKInterface tests")
+            add_subdirectory(SDKInterface/Test SDKInterface_Test_build)
+        endif()
     endif()
 endif()
 

@@ -76,10 +76,11 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         }
         else
         {
+            unsigned int res = 0;
             walletObj.insert(Dap::JsonKeys::PATH, path);
             for(const auto &net: netlist)
             {
-                QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
+                QString address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
                 if(address.isEmpty())
                 {
                     continue;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "DapAbstractDataManager.h"
+#include "DataManager/DapAbstractDataManager.h"
 #include "DapNetworksTypes.h"
 #include <QMap>
 

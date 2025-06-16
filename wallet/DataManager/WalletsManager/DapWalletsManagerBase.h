@@ -3,10 +3,10 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
-#include "CommandKeys.h"
-#include "DapCommonMethods.h"
-#include "DapAbstractDataManager.h"
-#include "WalletInfo.h"
+#include "Helpers/CommandKeys.h"
+#include "Helpers/DapCommonMethods.h"
+#include "DataManager/DapAbstractDataManager.h"
+#include "DataManager/WalletInfo.h"
 class DapWalletsManagerBase : public DapAbstractDataManager
 {
     Q_OBJECT
@@ -21,6 +21,9 @@ public:
 
     virtual void updateInfoWallets(const QString &walletName = "") {}
 
+    const QString& getWalletPriority() const { return m_priorityWallet; }
+    void cleareWalletPriority() { m_priorityWallet.clear(); }
+    bool isFirstRespond() { return m_isFirstRespond; }
 public slots:
     virtual void updateListWallets() {}
 

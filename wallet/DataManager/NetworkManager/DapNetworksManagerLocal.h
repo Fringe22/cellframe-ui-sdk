@@ -2,7 +2,7 @@
 
 #include <QObject>
 #include "DapNetworksManagerBase.h"
-#include "DapNotifyController.h"
+#include "NotifyController/DapNotifyController.h"
 
 class DapNetworksManagerLocal : public DapNetworksManagerBase
 {
