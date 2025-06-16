@@ -619,18 +619,18 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     for(const auto& itemValue: tokensArray)
     {
         QJsonObject item = itemValue.toObject();
-        if(!item.contains("name"))
+        if(!item.contains("tokenName"))
         {
             qWarning() << "[Queue] [DapTransactionQueueController] the token name was not found in the input block." << item;
             continue;
         }
-        if(!item.contains("coins"))
+        if(!item.contains("balance"))
         {
             qWarning() << "[Queue] [DapTransactionQueueController] the coins block was not found. " << item;
             return;
         }
-        QString coin = item["coins"].toString();
-        tokenConteiner.insert(item["name"].toString(), {coin, Dap::Coin(coin)});
+        QString coin = item["balance"].toString();
+        tokenConteiner.insert(item["tokenName"].toString(), {coin, Dap::Coin(coin)});
     }
 
     Dap::Coin test = QString("0.0");

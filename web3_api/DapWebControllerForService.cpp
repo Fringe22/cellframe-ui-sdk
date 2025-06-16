@@ -1,8 +1,8 @@
 #include "DapWebControllerForService.h"
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 #include <QMetaEnum>
 #include <QtConcurrent/QtConcurrent>
-#include "TransactionQueue/DapQueueTransactionChooser.h"
+#include "DapTransactionRunner.h"
 
 #define DEBUG qDebug() << "[Web3] [" << __func__ << "] "
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "
@@ -149,11 +149,11 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             sendError(QString("Wallet %1 is not available").arg(walletName));
             return;
         }
-        const auto& wallet = walletsInfo.value(walletName);
+
 
         const auto& list = commandValue.second;
 
-        if(list.size() < 2 && !isNode)
+        if(list.size() < 2)
         {
             sendError(QString("This type of transaction is not supported for wallets located outside the node directory."));
             return;
@@ -164,8 +164,16 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             return;
         }
 
-        /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-        DapQueueTransactionChooser::sendTx(isNode ? list.first() : list.last(), list[1], paramsMap, wallet, this, &DapWebControllerForService::respondFromService);
+        // const auto& wallet = walletsInfo.value(walletName);
+        // /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+        // DapQueueTransactionChooser::sendTx(isNode ? list.first() : list.last(), list[1], paramsMap, wallet, this, &DapWebControllerForService::respondFromService);
+
+        DapTransactionRunner::run(
+            {list.first(), list.last()},
+            paramsMap,
+            this,
+            &DapWebControllerForService::respondFromService
+            );
     }
     else
     {
@@ -620,7 +628,7 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         if(isNode)
         {
             result.insert(Dap::KeysParam::JSON, value);
-            return result;
+            // return result;
         }
 
         if(wallet.walletInfo.isEmpty())

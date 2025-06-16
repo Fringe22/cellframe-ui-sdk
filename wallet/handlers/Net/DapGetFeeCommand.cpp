@@ -26,12 +26,12 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
         if(isWeb3) objRes.insert("network", network);
 
-        objNet.insert("fee_coins", result.netCoins);
-        objNet.insert("fee_datoshi", result.netDatoshi);
-        objNet.insert("fee_ticker", result.netTicker);
-        objNet.insert("fee_addr", result.netAddr);
+        objNet.insert(Dap::FeeKeys::FEE_COINS, result.netCoins);
+        objNet.insert(Dap::FeeKeys::FEE_DATOSHI, result.netDatoshi);
+        objNet.insert(Dap::FeeKeys::FEE_TICKER, result.netTicker);
+        objNet.insert(Dap::FeeKeys::FEE_ADDR, result.netAddr);
 
-        objRes.insert("network_fee", objNet);
+        objRes.insert(Dap::FeeKeys::NETWORK_FEE, objNet);
 
         QJsonObject objValidator;
 
@@ -43,21 +43,21 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
         else
         {
             const auto& valList = result.validatorFeeList;
-            objValidator.insert("min_fee_coins", valList["min"].coin);
-            objValidator.insert("min_fee_datoshi", valList["min"].datoshi);
-            objValidator.insert("max_fee_coins", valList["max"].coin);
-            objValidator.insert("max_fee_datoshi", valList["max"].datoshi);
+            objValidator.insert(Dap::FeeKeys::MIN_FEE_COINS, valList["min"].coin);
+            objValidator.insert(Dap::FeeKeys::MIN_FEE_DATOSHI, valList["min"].datoshi);
+            objValidator.insert(Dap::FeeKeys::MAX_FEE_COINS, valList["max"].coin);
+            objValidator.insert(Dap::FeeKeys::MAX_FEE_DATOSHI, valList["max"].datoshi);
 
             QString average_fee_coins = valList["average"].coin;
-            objValidator.insert("average_fee_coins", average_fee_coins == "0.0" ? "0.05" : average_fee_coins);
-            objValidator.insert("average_fee_datoshi", average_fee_coins == "0.0" ? "50000000000000000" : valList["average"].datoshi);
+            objValidator.insert(Dap::FeeKeys::AVERAGE_FEE_COINS, average_fee_coins == "0.0" ? "0.05" : average_fee_coins);
+            objValidator.insert(Dap::FeeKeys::AVERAGE_FEE_DATOSHI, average_fee_coins == "0.0" ? "50000000000000000" : valList["average"].datoshi);
 
             QString median_fee_coins = valList["median"].coin;
-            objValidator.insert("median_fee_coins", median_fee_coins == "0.0" ? "0.05" : median_fee_coins);
-            objValidator.insert("median_fee_datoshi", median_fee_coins == "0.0" ? "50000000000000000" : valList["median"].datoshi);
+            objValidator.insert(Dap::FeeKeys::MEDIAN_FEE_COINS, median_fee_coins == "0.0" ? "0.05" : median_fee_coins);
+            objValidator.insert(Dap::FeeKeys::MEDIAN_FEE_DATOSHI, median_fee_coins == "0.0" ? "50000000000000000" : valList["median"].datoshi);
 
-            objValidator.insert("fee_ticker", result.valTicker);
-            objRes.insert("validator_fee", objValidator);
+            objValidator.insert(Dap::FeeKeys::FEE_TICKER, result.valTicker);
+            objRes.insert(Dap::FeeKeys::VALIDATOR_FEE, objValidator);
 
             feeNetworks.insert(network, objRes);
         }

@@ -20,7 +20,7 @@ public:
 
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const {return m_walletsInfo; }
     const CommonWallet::WalletInfo getCurrentWalletInfo() const {return m_walletsInfo.value(m_currentWallet.second);}
-    const CommonWallet::WalletInfo getWalletInfo(QString walletName) const {return m_walletsInfo.value(walletName);}
+    const CommonWallet::WalletInfo getWalletInfo(const QString& walletName) const {return m_walletsInfo.value(walletName);}
 
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 

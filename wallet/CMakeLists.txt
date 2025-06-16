@@ -36,6 +36,9 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/DataManager")
     add_subdirectory(DataManager)
 endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/TransactionModule")
+    add_subdirectory(TransactionModule)
+endif()
 
 if(NOT IOS)
     # Then add test directories based on TEST_GROUPS
@@ -128,4 +131,5 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     dap-wallet-autocomplete
     dap-wallet-transaction-assistent
     dap-wallet-data-manager
+    dap-wallet-transaction-module
 )
