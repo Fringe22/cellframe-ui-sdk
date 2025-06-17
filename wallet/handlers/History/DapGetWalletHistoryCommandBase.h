@@ -159,6 +159,7 @@ protected:
     const QString FEE_NET_KEY = "fee_net";              // - commission for network
     const QString NETWORK_KEY = "network";
     const QString SERVICE_KEY = "service";
+    const QString ACTION_KEY = "action";
 
     enum typeHistoryData
     {
