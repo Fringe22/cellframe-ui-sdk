@@ -40,7 +40,7 @@ public:
 
     bool isReady(const QString& walletAddr);
     void addTransactionHash(const QString& walletAddr, const QString& hash);
-    void addNewTransaction(const QString& nameCommand, const QVariantMap &paramCommand, const QString& walletAddr, const QString &hash ="", const QString &queueHash = "");
+    void addNewTransaction(const QString& nameCommand, const QVariantMap &paramCommand, const QString& walletAddr, const QString &hash ="", const QString &queueHash = "", bool signalUpdate = false);
 
     void clearCurrentTransaction(const QString& walletAddr);
 
@@ -55,7 +55,7 @@ public:
     void setPathToSaves(const QString& path);
 signals:
 
-    void queueUpdated();
+    void queueUpdated(const QString& addr);
 public slots:
     void transactionDataReceived(const QVariant& requestData);
     void walletInfoReceived(const QVariant& requestData);
@@ -74,9 +74,7 @@ private:
 
     QJsonDocument getJsonQueue();
     void queueFromJson(const QJsonDocument& document);
-    void tryUpdateInfo();
-
-
+    void tryUpdateInfo(const QString& addr = "");
 
     bool isCurrentTransaction(const QString& walletAddr, const QString &hash) const;
 private:

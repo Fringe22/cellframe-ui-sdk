@@ -1,6 +1,7 @@
 #include "DapSrvStakeInvalidate.h"
 #include "Factory/DapWorkerFactory.h"
 #include "RequestValidator/SrvStake/DapSrvStakeInvalidateRequest.h"
+#include "Response/DapFeeResponse.h"
 
 DapSrvStakeInvalidate::DapSrvStakeInvalidate(const QString &asServicename, QObject *parent)
     : DapTransactionBaseCommand(asServicename, parent)
@@ -10,8 +11,19 @@ DapSrvStakeInvalidate::DapSrvStakeInvalidate(const QString &asServicename, QObje
 QVariant DapSrvStakeInvalidate::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
+    QVariantMap paramsMap = args.toMap();
 
-    auto request = DapRequestBase::getJsonResult(DapSrvStakeInvalidateRequest().requestToNode(args.toMap()), "DapSrvStakeInvalidate");
+    if(!paramsMap.contains(Dap::KeysParam::FEE))
+    {
+        QString fee = "50000000000000000";
+        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+        auto docFee = DapFeeResponse().getFee(paramsMap);
+        if(!docFee.validatorFeeList["median"].datoshi.isEmpty())
+            fee = docFee.validatorFeeList["median"].datoshi;
+        paramsMap.insert(Dap::KeysParam::FEE, fee);
+    }
+
+    auto request = DapRequestBase::getJsonResult(DapSrvStakeInvalidateRequest().requestToNode(paramsMap), "DapSrvStakeInvalidate");
     QString error = QString();
 
     if(!error.isEmpty())
@@ -96,6 +108,7 @@ QVariant DapSrvStakeInvalidate::respondToClient(const QVariant &args)
         mainResult.insert("message",QJsonValue(error));
         resultObject.insert(ERROR_KEY, QJsonValue(error));
     }
+    addWeb3Result(resultObject, args);
     resultObjectUpdate(mainResult, args.toMap());
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc;

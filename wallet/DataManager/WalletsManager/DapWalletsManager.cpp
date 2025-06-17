@@ -58,6 +58,21 @@ void DapWalletsManager::removeAppManager()
     }
 }
 
+QString DapWalletsManager::getWalletNameByAddr(const QString &addr)
+{
+    for(const auto& wallet: m_walletsInfo.keys())
+    {
+        for(const auto& netInfo: m_walletsInfo[wallet].walletInfo)
+        {
+            if(netInfo.address == addr)
+            {
+                return wallet;
+            }
+        }
+    }
+    return QString();
+}
+
 void DapWalletsManager::setCurrentWallet(const QPair<int, QString> &wallet)
 {
     if(m_currentWallet == wallet)
@@ -94,6 +109,9 @@ void DapWalletsManager::updateWalletInfo()
     {
         return;
     }
+    if(m_walletsNode && m_isBackGroundUpdate) m_walletsNode->setBackgroundUpdateKey();
+    if(m_walletsApp && m_isBackGroundUpdate) m_walletsApp->setBackgroundUpdateKey();
+
     if(m_walletsInfo.value(currentWalletName).isNodeWallet)
     {
         if(m_walletsNode) m_walletsNode->updateInfoWallets(currentWalletName);
@@ -129,7 +147,6 @@ void DapWalletsManager::cleareData()
 void DapWalletsManager::cleareAndUpdate()
 {
     m_walletsInfo.clear();
-    m_firstRespondCounter = 0;
     cleareData();
     updateData();
 }
@@ -159,13 +176,15 @@ bool DapWalletsManager::walletIsLoad(const QString& walletName) const
     return count == size;
 }
 
+void DapWalletsManager::updateAllWallets()
+{
+    if(m_walletsNode) m_walletsNode->startBackgroundUpdate();
+    if(m_walletsApp) m_walletsApp->startBackgroundUpdate();
+    m_isBackGroundUpdate = true;
+}
+
 void DapWalletsManager::firstWalletListRespondSlot()
 {
-    if(!isBaseDataRespond())
-    {
-        m_firstRespondCounter++;
-    }
-
     if(isBaseDataRespond())
     {
         walletListChangedSlot();

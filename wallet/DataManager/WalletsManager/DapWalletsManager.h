@@ -22,6 +22,8 @@ public:
     const CommonWallet::WalletInfo getCurrentWalletInfo() const {return m_walletsInfo.value(m_currentWallet.second);}
     const CommonWallet::WalletInfo getWalletInfo(const QString& walletName) const {return m_walletsInfo.value(walletName);}
 
+    QString getWalletNameByAddr(const QString& addr);
+
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 
     void setCurrentWallet(const QPair<int,QString>& wallet);
@@ -38,6 +40,8 @@ public:
     void setWalletPaths(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
 
     bool walletIsLoad(const QString &walletName) const;
+
+    void updateAllWallets();
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();
@@ -61,6 +65,6 @@ private:
 
     QVariantList m_duplicateWallets;
 
-    int m_firstRespondCounter = 0;
+    bool m_isBackGroundUpdate = false;
 };
 
