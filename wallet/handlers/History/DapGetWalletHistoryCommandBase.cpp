@@ -196,6 +196,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                     }
 
                     QString service = txHeader.value(SERVICE_KEY).toString();
+                    QString action = txHeader.value(ACTION_KEY).toString();
                     if(service == "xchange")
                     {
                         if(isValidator)
@@ -227,6 +228,21 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                 }
                                 txHeader.insert(valueKey,value.toCoinsString());
                             }
+                        }
+                    }
+                    else if(service == "poll")
+                    {
+                        if(action == "voting")
+                        {
+                            txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTING);
+                        }
+                        else if(action == "vote")
+                        {
+                            txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTE);
+                        }
+                        else
+                        {
+                            qWarning() << "[getHistory] There is a new conclusion, probably the information is incomplete.";
                         }
                     }
 
@@ -303,6 +319,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                 txHeader.insert(SERVICE_KEY, service);
 
                 QString action = txObj["action"].toString();
+                txHeader.insert(ACTION_KEY , action);
 
                 QJsonArray txItemsArray = txObj["data"].toArray();
                 for(const auto &arrVal: txItemsArray)

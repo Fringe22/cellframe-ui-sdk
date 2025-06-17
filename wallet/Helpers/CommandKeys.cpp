@@ -200,4 +200,9 @@ const QString FeeKeys::AVERAGE_FEE_COINS   = "average_fee_coins";
 const QString FeeKeys::AVERAGE_FEE_DATOSHI = "average_fee_datoshi";
 const QString FeeKeys::MEDIAN_FEE_COINS    = "median_fee_coins";
 const QString FeeKeys::MEDIAN_FEE_DATOSHI  = "median_fee_datoshi";
+
+
+const QString HistoryKeys::POLL_VOTING     = "Poll Create";
+const QString HistoryKeys::POLL_VOTE       = "Poll Vote";
+
 }
