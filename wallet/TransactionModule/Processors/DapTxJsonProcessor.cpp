@@ -51,7 +51,7 @@ QVariantMap DapTxJsonProcessor::formatTransactionInfo()
     if(m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
     {
         QJsonArray tsdArray = m_currentParams.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
-        for(const auto& itemValue: tsdArray)
+        for(const auto& itemValue: std::as_const(tsdArray))
         {
             QJsonObject item = itemValue.toObject();
             QString data = item.value("data").toString();
