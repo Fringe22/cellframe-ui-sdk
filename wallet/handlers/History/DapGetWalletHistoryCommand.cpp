@@ -1,9 +1,8 @@
 #include "DapGetWalletHistoryCommand.h"
 #include "Response/DapFeeResponse.h"
 
-DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *queueController, QObject *parent)
+DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent)
     : DapGetWalletHistoryCommandBase(asServicename)
-    , m_queueController(qobject_cast<DapTransactionQueueController*>(queueController))
 {
     if(m_queueController)
     {
@@ -38,31 +37,6 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QSet<QString> hashSet;
 
-    {
-        QJsonArray arrayQueue = getQueueTransactions(walletAddress);
-        QMap<QString, NetCommissionInfo> comissions;
-
-        if(!arrayQueue.isEmpty())
-        {
-            for(const QJsonValue &item: std::as_const(arrayQueue))
-            {
-                QJsonObject itemObject = item.toObject();
-                QString net = itemObject[Dap::KeysParam::NETWORK_NAME].toString();
-                if(networkName != net)
-                {
-                    continue;
-                }
-                if(!comissions.contains(net))
-                {
-                    comissions.insert(net, netInfo);
-                }
-                itemObject.insert(FEE_NET_KEY, comissions[net].value);
-                itemObject.insert(FEE_TOKEN_KEY, comissions[net].tokenName);
-                txHistory.append(std::move(itemObject));
-            }
-        }
-    }
-
     if (!walletName.isEmpty())
     {
         QString historyResult = getHistory(networkName, walletName, walletAddress, netInfo,  hashSet, txHistory, paramsMap);
@@ -88,15 +62,6 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     docResult.setObject(resultObject);
     QByteArray result = docResult.toJson();
     return result;
-}
-
-QJsonArray DapGetWalletHistoryCommand::getQueueTransactions(const QString& walletAddress)
-{
-    if(m_queueController)
-    {
-        return m_queueController->getHistoryInfo(walletAddress);
-    }
-    return QJsonArray();
 }
 
 void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs)

@@ -13,7 +13,6 @@ public:
     
     /// Force stop all background operations immediately (called during shutdown)
     void forceStopAllOperations() override;
-protected:
-    void resultObjectUpdate(QJsonObject& resultObject, const QVariantMap& paramsMap);
-};
 
+    static void resultObjectUpdate(QJsonObject& resultObject, const QVariantMap& paramsMap);
+};

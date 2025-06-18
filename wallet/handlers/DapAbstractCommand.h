@@ -5,7 +5,7 @@
 #include <QVariant>
 #include <QRegularExpression>
 
-#include "CommandKeys.h"
+#include "Helpers/CommandKeys.h"
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
@@ -64,4 +64,3 @@ protected:
 };
 
 #endif // DAPABSTRACTCOMMAND_H
-

@@ -173,6 +173,7 @@ const QString JsonKeys::TX_HASH             = "tx_hash";
 const QString JsonKeys::SUCCESS             = "success";
 const QString JsonKeys::MESSAGE             = "message_key";
 const QString JsonKeys::LAST_VERSION        = "last_version";
+const QString JsonKeys::NUMBER_ERROR        = "number_error";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";
@@ -181,4 +182,27 @@ const QString WalletStatus::NON_PROTECT_KEY = "";
 
 
 const QString CommonKeys::DEFAULT           = "default";
+
+// Network fee keys
+const QString FeeKeys::NETWORK_FEE         = "network_fee";
+const QString FeeKeys::FEE_COINS           = "fee_coins";
+const QString FeeKeys::FEE_DATOSHI         = "fee_datoshi";
+const QString FeeKeys::FEE_TICKER          = "fee_ticker";
+const QString FeeKeys::FEE_ADDR            = "fee_addr";
+
+// Validator fee keys
+const QString FeeKeys::VALIDATOR_FEE       = "validator_fee";
+const QString FeeKeys::MIN_FEE_COINS       = "min_fee_coins";
+const QString FeeKeys::MIN_FEE_DATOSHI     = "min_fee_datoshi";
+const QString FeeKeys::MAX_FEE_COINS       = "max_fee_coins";
+const QString FeeKeys::MAX_FEE_DATOSHI     = "max_fee_datoshi";
+const QString FeeKeys::AVERAGE_FEE_COINS   = "average_fee_coins";
+const QString FeeKeys::AVERAGE_FEE_DATOSHI = "average_fee_datoshi";
+const QString FeeKeys::MEDIAN_FEE_COINS    = "median_fee_coins";
+const QString FeeKeys::MEDIAN_FEE_DATOSHI  = "median_fee_datoshi";
+
+
+const QString HistoryKeys::POLL_VOTING     = "Poll Create";
+const QString HistoryKeys::POLL_VOTE       = "Poll Vote";
+
 }

@@ -31,6 +31,7 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
     Q_UNUSED(certName)
     Q_UNUSED(s_toolPath)
 
+#ifndef Q_OS_IOS
     auto iterator = metaData.constBegin();
     while (iterator != metaData.constEnd()) {
         QString value = iterator.value().toString();
@@ -53,7 +54,7 @@ bool DapCertificateOperation::addMetaDataToCert(const QString &certName, const Q
         ++iterator;
     }
 
-
+#endif
     return true;
 }
 

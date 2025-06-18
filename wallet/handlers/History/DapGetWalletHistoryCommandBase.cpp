@@ -13,14 +13,6 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                                       QSet<QString>& hashSet,
                                                    QJsonArray& txHistory, const QVariantMap& params)
 {
-    // Check if shutting down before starting any operations
-    if (isShuttingDown()) {
-        qWarning() << "[" << getName() << "] Aborting getHistory - application is shutting down";
-        return QString("ABORTED: Application shutting down");
-    }
-    
-    auto startTime = QTime::currentTime();
-
     ///TODO: history request time test
     QElapsedTimer timer;
     timer.start();
@@ -204,6 +196,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                     }
 
                     QString service = txHeader.value(SERVICE_KEY).toString();
+                    QString action = txHeader.value(ACTION_KEY).toString();
                     if(service == "xchange")
                     {
                         if(isValidator)
@@ -235,6 +228,21 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                 }
                                 txHeader.insert(valueKey,value.toCoinsString());
                             }
+                        }
+                    }
+                    else if(service == "poll")
+                    {
+                        if(action == "voting")
+                        {
+                            txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTING);
+                        }
+                        else if(action == "vote")
+                        {
+                            txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTE);
+                        }
+                        else
+                        {
+                            qWarning() << "[getHistory] There is a new conclusion, probably the information is incomplete.";
                         }
                     }
 
@@ -311,6 +319,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                 txHeader.insert(SERVICE_KEY, service);
 
                 QString action = txObj["action"].toString();
+                txHeader.insert(ACTION_KEY , action);
 
                 QJsonArray txItemsArray = txObj["data"].toArray();
                 for(const auto &arrVal: txItemsArray)
@@ -412,13 +421,6 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                                                    QSet<QString> &hashSet,
                                                    QJsonArray &txHistory, const QVariantMap &params)
 {
-    // Check if shutting down before starting any operations
-    if (isShuttingDown()) {
-        qWarning() << "[" << getName() << "] Aborting getMempool - application is shutting down";
-        return QString("ABORTED: Application shutting down");
-    }
-    
-    auto startTime = QTime::currentTime();
 
     QVariant mempoolVariant = DapMempoolListRequest().requestToNode(params);
 
@@ -479,7 +481,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
     bool hasAddressSelf = false;
     bool isAnstake = false;
 
-    QString addressWalletFrom, tx_hash, timeStamp, time, service;
+    QString addressWalletFrom, tx_hash, timeStamp, time, service, mainTiker;
     QMap<MemoolTypes, QList<MempoolItem>> typesInfo;
 
     auto getTicker = [](const QString& tiker) -> QString
@@ -649,6 +651,21 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 }
             }
         }
+        else if(service == "pos_delegate" && typesInfo[MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE].isEmpty())
+        {
+            if(!typesInfo[MemoolTypes::SECTION_CHANGE].isEmpty())
+            {
+                for(const auto& item: typesInfo[MemoolTypes::SECTION_CHANGE])
+                {
+                    if(item.token == mainTiker)
+                    {
+                        txHeader.insert(VALUE_KEY, item.coins);
+                        txHeader.insert(TOKEN_KEY, item.token);
+                        txHeader.insert(DIRECTION_KEY, "from");
+                    }
+                }
+            }
+        }
 
         txHistory.append(std::move(txHeader));
 
@@ -701,7 +718,8 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 
         tx_hash = hash;
         QString type = item.value(TYPE_MEMPOOL).toString();
-        service = item.value(SERVICE_KEY).toString();
+        service = item.value(SERVICE_MEMPOOL).toString();
+        mainTiker = item.value(MAIN_TIKER_MEMPOOL).toString();
 
         if(type != "DATUM_TX")
         {
@@ -768,11 +786,6 @@ DapGetWalletHistoryCommandBase::HistoryData::HistoryData(const QString& status, 
 
 void DapGetWalletHistoryCommandBase::forceStopAllOperations()
 {
-    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping wallet history operations";
-    
-    // Set shutdown flag to prevent new operations
-    m_shuttingDown = true;
-    
-    // Note: History operations use HTTP requests to node which are handled by CellframeNodeHttpClient
-    // The actual abort mechanism is handled at the HTTP client level via forceAbortAllOperations()
+    // Force stop all background operations immediately during shutdown
+    DapAbstractCommand::forceStopAllOperations();
 }

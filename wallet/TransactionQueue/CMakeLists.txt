@@ -6,15 +6,21 @@ add_library(${PROJECT_NAME} STATIC)
 
 file(GLOB_RECURSE SOURCES
     *.cpp
+    ../Helpers/DapHashGenerator.cpp
 )
 
 file(GLOB_RECURSE HEADERS
     *.h
+    ../Helpers/DapHashGenerator.h
 )
 
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}) 
+target_include_directories(${PROJECT_NAME} 
+    PUBLIC 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Helpers
+) 
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
@@ -28,4 +34,6 @@ target_link_libraries(${PROJECT_NAME}
     dap-types
     cellframe-ui-appservice
     dap_compose
+    PUBLIC
+    dap-wallet-helpers
 ) 

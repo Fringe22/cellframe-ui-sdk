@@ -84,10 +84,11 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         }
         else
         {
+            unsigned int res = 0;
             walletObj.insert(Dap::JsonKeys::PATH, path);
             for(const auto &net: netlist)
             {
-                QString address = DapWalletInterface::getWalletAddress(walletName, path, net);
+                QString address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
                 if(address.isEmpty())
                 {
                     continue;
@@ -172,11 +173,6 @@ bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletAddr, con
 
 void DapGetWalletInfoCommand::forceStopAllOperations()
 {
-    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping wallet info request";
-    
-    // Set shutdown flag to prevent new operations
-    m_shuttingDown = true;
-    
-    // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
-    // The actual timeout handling is done at the HTTP client level
+    // Force stop all background operations immediately during shutdown
+    DapAbstractCommand::forceStopAllOperations();
 }
