@@ -13,6 +13,14 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                                       QSet<QString>& hashSet,
                                                    QJsonArray& txHistory, const QVariantMap& params)
 {
+    // Check if shutting down before starting any operations
+    if (isShuttingDown()) {
+        qWarning() << "[" << getName() << "] Aborting getHistory - application is shutting down";
+        return QString("ABORTED: Application shutting down");
+    }
+    
+    auto startTime = QTime::currentTime();
+
     ///TODO: history request time test
     QElapsedTimer timer;
     timer.start();
@@ -404,6 +412,13 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                                                    QSet<QString> &hashSet,
                                                    QJsonArray &txHistory, const QVariantMap &params)
 {
+    // Check if shutting down before starting any operations
+    if (isShuttingDown()) {
+        qWarning() << "[" << getName() << "] Aborting getMempool - application is shutting down";
+        return QString("ABORTED: Application shutting down");
+    }
+    
+    auto startTime = QTime::currentTime();
 
     QVariant mempoolVariant = DapMempoolListRequest().requestToNode(params);
 
@@ -750,3 +765,14 @@ DapGetWalletHistoryCommandBase::NetCommissionInfo DapGetWalletHistoryCommandBase
 DapGetWalletHistoryCommandBase::HistoryData::HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address)
     : status(status), value(value), value_datoshi(value_datoshi), token(token), direction(direction), address(address)
 {}
+
+void DapGetWalletHistoryCommandBase::forceStopAllOperations()
+{
+    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping wallet history operations";
+    
+    // Set shutdown flag to prevent new operations
+    m_shuttingDown = true;
+    
+    // Note: History operations use HTTP requests to node which are handled by CellframeNodeHttpClient
+    // The actual abort mechanism is handled at the HTTP client level via forceAbortAllOperations()
+}

@@ -17,8 +17,11 @@ class DapGetWalletInfoCommand : public DapAbstractCommand
 {
 public:
     DapGetWalletInfoCommand(const QString &asServicename, QObject *queueController = nullptr, QObject *parent = nullptr);
+    
+    /// Force stop all background operations immediately (called during shutdown)
+    void forceStopAllOperations() override;
+    
 public slots:
-
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 private:
