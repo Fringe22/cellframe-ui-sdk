@@ -27,14 +27,7 @@ add_subdirectory(web3_api)
 add_subdirectory(../cpp-cellframe/fs ${CMAKE_BINARY_DIR}/fs)
 add_subdirectory(../cpp-cellframe/httpclient ${CMAKE_BINARY_DIR}/httpclient)
 
-# Add HttpClient test if enabled
-if(WALLET_TEST_ENABLED)
-    message(STATUS "Selected test groups: ${TEST_GROUPS}")
-    if("${TEST_GROUPS}" STREQUAL "all" OR "${TEST_GROUPS}" MATCHES "HttpClient")
-        message(STATUS "Adding HttpClient tests")
-        add_subdirectory(../cpp-cellframe/httpclient/Test ${CMAKE_BINARY_DIR}/httpclient/Test)
-    endif()
-endif()
+# HttpClient tests are already included via httpclient module
 
 add_subdirectory(zip)
 add_subdirectory(stream)
