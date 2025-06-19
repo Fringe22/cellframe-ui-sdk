@@ -8,6 +8,9 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/handlers")
     add_subdirectory(handlers)
 endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/models")
+    add_subdirectory(models)
+endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Requests")
     add_subdirectory(Requests)
 endif()
@@ -53,11 +56,13 @@ if(WALLET_TEST_ENABLED)
         set(ENABLE_HANDLERS ON)
         set(ENABLE_REQUESTS ON)
         set(ENABLE_SDKINTERFACE ON)
+        set(ENABLE_MODELS ON)
     else()
         string(FIND "${TEST_GROUPS}" "Helpers" HELPERS_FOUND)
         string(FIND "${TEST_GROUPS}" "handlers" HANDLERS_FOUND)
         string(FIND "${TEST_GROUPS}" "Requests" REQUESTS_FOUND)
         string(FIND "${TEST_GROUPS}" "SDKInterface" SDKINTERFACE_FOUND)
+        string(FIND "${TEST_GROUPS}" "models" MODELS_FOUND)
         
         if(NOT ${HELPERS_FOUND} EQUAL -1)
             set(ENABLE_HELPERS ON)
@@ -70,6 +75,9 @@ if(WALLET_TEST_ENABLED)
         endif()
         if(NOT ${SDKINTERFACE_FOUND} EQUAL -1)
             set(ENABLE_SDKINTERFACE ON)
+        endif()
+        if(NOT ${MODELS_FOUND} EQUAL -1)
+            set(ENABLE_MODELS ON)
         endif()
     endif()
     
@@ -91,6 +99,11 @@ if(WALLET_TEST_ENABLED)
     if(ENABLE_SDKINTERFACE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/SDKInterface/Test")
         message(STATUS "Adding SDKInterface tests")
         add_subdirectory(SDKInterface/Test SDKInterface_Test_build)
+    endif()
+    
+    if(ENABLE_MODELS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/models/Test")
+        message(STATUS "Adding models tests")
+        add_subdirectory(models/Test models_Test_build)
     endif()
 endif()
 
@@ -117,6 +130,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     # Add all submodules
     dap-wallet-helpers
     dap-wallet-handlers
+    dap-wallet-models
     dap-wallet-requests
     dap-wallet-transaction-queue
     dap-wallet-notify-controller
