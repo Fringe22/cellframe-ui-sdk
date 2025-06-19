@@ -1,7 +1,7 @@
 #pragma once
 
-#include "DapAbstractDataManager.h"
-#include "WalletInfo.h"
+#include "DataManager/DapAbstractDataManager.h"
+#include "DataManager/WalletInfo.h"
 
 class DapFeeManagerBase : public DapAbstractDataManager
 {

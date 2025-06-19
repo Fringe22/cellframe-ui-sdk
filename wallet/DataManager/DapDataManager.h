@@ -4,7 +4,7 @@
 #include "NetworkManager/DapNetworksManagerBase.h"
 #include "WalletsManager/DapWalletsManager.h"
 #include "FeeManager/DapFeeManagerBase.h"
-#include "DapNotifyController.h"
+#include "NotifyController/DapNotifyController.h"
 
 class DapDataManager : public QObject
 {

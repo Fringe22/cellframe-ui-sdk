@@ -196,6 +196,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                     }
 
                     QString service = txHeader.value(SERVICE_KEY).toString();
+                    QString action = txHeader.value(ACTION_KEY).toString();
                     if(service == "xchange")
                     {
                         if(isValidator)
@@ -210,7 +211,11 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                 currentTiker = txHeader.value(XCHANGE_TOKEN_KEY).toString();
                                 valueKey = XCHANGE_VALUE_KEY;
                             }
-                            if(validatorTiker == currentTiker)
+                            if(action == "open")
+                            {
+
+                            }
+                            else if(validatorTiker == currentTiker && action == "close")
                             {
 
                                 QString validatorCoin = dataTransaction[typeHistoryData::VALIDATOR].value;
@@ -227,6 +232,21 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                 }
                                 txHeader.insert(valueKey,value.toCoinsString());
                             }
+                        }
+                    }
+                    else if(service == "poll")
+                    {
+                        if(action == "voting")
+                        {
+                            txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTING);
+                        }
+                        else if(action == "vote")
+                        {
+                            txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTE);
+                        }
+                        else
+                        {
+                            qWarning() << "[getHistory] There is a new conclusion, probably the information is incomplete.";
                         }
                     }
 
@@ -303,6 +323,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                 txHeader.insert(SERVICE_KEY, service);
 
                 QString action = txObj["action"].toString();
+                txHeader.insert(ACTION_KEY , action);
 
                 QJsonArray txItemsArray = txObj["data"].toArray();
                 for(const auto &arrVal: txItemsArray)
@@ -464,7 +485,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
     bool hasAddressSelf = false;
     bool isAnstake = false;
 
-    QString addressWalletFrom, tx_hash, timeStamp, time, service;
+    QString addressWalletFrom, tx_hash, timeStamp, time, service, action,  mainTiker;
     QMap<MemoolTypes, QList<MempoolItem>> typesInfo;
 
     auto getTicker = [](const QString& tiker) -> QString
@@ -610,7 +631,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             }
         }
 
-        if(service == "xchange")
+        if(service == "xchange" && action == "close")
         {
             if(!typesInfo[MemoolTypes::SECTION_FEE].isEmpty() && direction)
             {
@@ -631,6 +652,21 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                     }
                     txHeader.insert(VALUE_KEY, valueCoin);
                     txHeader.insert(DIRECTION_KEY, "from");
+                }
+            }
+        }
+        else if(service == "pos_delegate" && typesInfo[MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE].isEmpty())
+        {
+            if(!typesInfo[MemoolTypes::SECTION_CHANGE].isEmpty())
+            {
+                for(const auto& item: typesInfo[MemoolTypes::SECTION_CHANGE])
+                {
+                    if(item.token == mainTiker)
+                    {
+                        txHeader.insert(VALUE_KEY, item.coins);
+                        txHeader.insert(TOKEN_KEY, item.token);
+                        txHeader.insert(DIRECTION_KEY, "from");
+                    }
                 }
             }
         }
@@ -686,7 +722,9 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 
         tx_hash = hash;
         QString type = item.value(TYPE_MEMPOOL).toString();
-        service = item.value(SERVICE_KEY).toString();
+        service = item.value(SERVICE_MEMPOOL).toString();
+        action = item.value(ACTION_KEY).toString();
+        mainTiker = item.value(MAIN_TIKER_MEMPOOL).toString();
 
         if(type != "DATUM_TX")
         {

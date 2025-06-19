@@ -192,6 +192,7 @@ struct JsonKeys
     static const QString SUCCESS;
     static const QString MESSAGE;
     static const QString LAST_VERSION;
+    static const QString NUMBER_ERROR;
 };
 
 struct WalletStatus
@@ -205,6 +206,33 @@ struct WalletStatus
 struct CommonKeys
 {
     static const QString DEFAULT;
+};
+
+struct FeeKeys
+{
+    // Network fee keys
+    static const QString NETWORK_FEE;
+    static const QString FEE_COINS;
+    static const QString FEE_DATOSHI;
+    static const QString FEE_TICKER;
+    static const QString FEE_ADDR;
+
+    // Validator fee keys
+    static const QString VALIDATOR_FEE;
+    static const QString MIN_FEE_COINS;
+    static const QString MIN_FEE_DATOSHI;
+    static const QString MAX_FEE_COINS;
+    static const QString MAX_FEE_DATOSHI;
+    static const QString AVERAGE_FEE_COINS;
+    static const QString AVERAGE_FEE_DATOSHI;
+    static const QString MEDIAN_FEE_COINS;
+    static const QString MEDIAN_FEE_DATOSHI;
+};
+
+struct HistoryKeys
+{
+    static const QString POLL_VOTING;
+    static const QString POLL_VOTE;
 };
 
 }

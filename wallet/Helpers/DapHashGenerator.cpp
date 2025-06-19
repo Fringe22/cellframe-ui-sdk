@@ -1,6 +1,7 @@
 #include "DapHashGenerator.h"
 #include <QRandomGenerator>
 #include <dap_hash.h>
+#include <dap_common.h>
 
 QString DapHashGenerator::getHash()
 {

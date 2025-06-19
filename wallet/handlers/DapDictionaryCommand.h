@@ -4,7 +4,7 @@
 #include "DapAbstractCommand.h"
 #include "../autocomplete/HelpDictionaryServiceController.h"
 
-#include "DapPathDefines.h"
+#include "Helpers/DapPathDefines.h"
 
 class DapDictionaryCommand : public DapAbstractCommand
 {
