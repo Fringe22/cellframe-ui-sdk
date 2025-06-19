@@ -31,9 +31,25 @@ QVariantMap DapTxCreateProcessor::formatTransactionInfo()
     bodyArray.append(getBodyObject(NETWORK_TEXT, network));
 
     QString addrTo = m_currentParams.value(Dap::KeysParam::ADDR).toString();
+    if(addrTo.isEmpty())
+    {
+        QJsonArray addrArray = m_currentParams.value(Dap::KeysParam::ADDRESSES_TO).toJsonArray();
+        if(!addrArray.isEmpty())
+        {
+            addrTo = addrArray.first().toString();
+        }
+    }
     bodyArray.append(getBodyObject(SEND_TO_TEXT, addrTo, "", true));
 
     QString amount = m_currentParams.value(Dap::KeysParam::AMOUNT).toString();
+    if(amount.isEmpty())
+    {
+        QJsonArray amountArray = m_currentParams.value(Dap::KeysParam::AMOUNT_LIST).toJsonArray();
+        if(!amountArray.isEmpty())
+        {
+            amount = amountArray.first().toString();
+        }
+    }
     QString tiker = m_currentParams.value(Dap::KeysParam::TOKEN_NAME).toString();
     bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(),tiker));
 
