@@ -1,0 +1,12 @@
+set(HISTORY_MANAGER_SOURCES
+    DapHistoryManager.cpp
+)
+
+set(HISTORY_MANAGER_HEADERS
+    DapHistoryManager.h
+)
+
+target_sources(${PROJECT_NAME} PRIVATE
+    ${HISTORY_MANAGER_SOURCES}
+    ${HISTORY_MANAGER_HEADERS}
+) 
