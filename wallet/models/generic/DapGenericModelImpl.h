@@ -133,6 +133,24 @@ void DapGenericModel<ItemStruct>::clear()
 }
 
 template<typename ItemStruct>
+bool DapGenericModel<ItemStruct>::isEmpty() const
+{
+    return m_items.isEmpty();
+}
+
+template<typename ItemStruct>
+int DapGenericModel<ItemStruct>::size() const
+{
+    return m_items.size();
+}
+
+template<typename ItemStruct>
+int DapGenericModel<ItemStruct>::count() const
+{
+    return m_items.size();
+}
+
+template<typename ItemStruct>
 bool DapGenericModel<ItemStruct>::updateModel(const QList<Item>& newItems)
 {
     beginResetModel();
@@ -167,6 +185,48 @@ void DapGenericModel<ItemStruct>::insert(int index, const Item& item)
 }
 
 template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::insertAtBeginning(const Item& item)
+{
+    insert(0, item);
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::insertAtEnd(const Item& item)
+{
+    insert(m_items.size(), item);
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::insertBefore(const Item& item, const Item& beforeItem)
+{
+    int index = indexOf(beforeItem);
+    if (index >= 0)
+    {
+        insert(index, item);
+    }
+    else
+    {
+        // If beforeItem not found, insert at the end
+        insertAtEnd(item);
+    }
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::insertAfter(const Item& item, const Item& afterItem)
+{
+    int index = indexOf(afterItem);
+    if (index >= 0)
+    {
+        insert(index + 1, item);
+    }
+    else
+    {
+        // If afterItem not found, insert at the end
+        insertAtEnd(item);
+    }
+}
+
+template<typename ItemStruct>
 void DapGenericModel<ItemStruct>::remove(int index)
 {
     if (index < 0 || index >= m_items.size())
@@ -176,6 +236,127 @@ void DapGenericModel<ItemStruct>::remove(int index)
     m_items.removeAt(index);
     endRemoveRows();
     emit sizeChanged();
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::removeRange(int first, int last)
+{
+    if (first < 0 || last >= m_items.size() || first > last)
+        return;
+        
+    int count = last - first + 1;
+    beginRemoveRows(QModelIndex(), first, last);
+    
+    // Remove items in reverse order to maintain indices
+    for (int i = last; i >= first; --i)
+    {
+        m_items.removeAt(i);
+    }
+    
+    endRemoveRows();
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::removeItems(const QList<int>& indices)
+{
+    if (indices.isEmpty())
+        return;
+        
+    // Sort indices in descending order to remove from end to beginning
+    QList<int> sortedIndices = indices;
+    std::sort(sortedIndices.begin(), sortedIndices.end(), std::greater<int>());
+    
+    // Remove duplicates
+    sortedIndices.erase(std::unique(sortedIndices.begin(), sortedIndices.end()), sortedIndices.end());
+    
+    // Validate indices
+    for (int index : sortedIndices)
+    {
+        if (index < 0 || index >= m_items.size())
+            return;
+    }
+    
+    // Use reset model for multiple removals to avoid complex index management
+    beginResetModel();
+    
+    for (int index : sortedIndices)
+    {
+        m_items.removeAt(index);
+    }
+    
+    endResetModel();
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::removeItemsByCondition(std::function<bool(const Item&)> condition)
+{
+    if (!condition)
+        return;
+        
+    QList<int> indicesToRemove;
+    
+    // Find indices of items that match the condition
+    for (int i = 0; i < m_items.size(); ++i)
+    {
+        if (condition(m_items.at(i)))
+        {
+            indicesToRemove.append(i);
+        }
+    }
+    
+    // Remove items using the existing method
+    removeItems(indicesToRemove);
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::removeItemsByField(const QString& fieldName, const QVariant& value)
+{
+    auto condition = [fieldName, value](const Item& item) -> bool
+    {
+        return item.getFieldValue(fieldName) == value;
+    };
+    
+    removeItemsByCondition(condition);
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::setItems(const QList<Item>& items)
+{
+    beginResetModel();
+    m_items = items;
+    endResetModel();
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::modifyItem(int index, std::function<void(Item&)> modifier)
+{
+    if (index < 0 || index >= m_items.size() || !modifier)
+        return;
+        
+    modifier(m_items[index]);
+    
+    QModelIndex modelIndex = this->index(index, 0);
+    emit dataChanged(modelIndex, modelIndex);
+    emit sigItemChanged(index);
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::modifyItems(std::function<void(QList<Item>&)> modifier)
+{
+    if (!modifier)
+        return;
+        
+    beginResetModel();
+    modifier(m_items);
+    endResetModel();
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
 }
 
 template<typename ItemStruct>
@@ -197,21 +378,34 @@ QVariant DapGenericModel<ItemStruct>::get(int index)
 {
     if (index < 0 || index >= m_items.size())
         return QVariant();
-
-    Bridge* bridge = new Bridge();
-    bridge->d->item = m_items.at(index);
-    return QVariant::fromValue(bridge);
+        
+    const Item& item = m_items.at(index);
+    return QVariant::fromValue(item);
 }
 
 template<typename ItemStruct>
-const QVariant DapGenericModel<ItemStruct>::get(int index) const
+QVariant DapGenericModel<ItemStruct>::get(int index) const
 {
     if (index < 0 || index >= m_items.size())
         return QVariant();
+        
+    const Item& item = m_items.at(index);
+    return QVariant::fromValue(item);
+}
 
-    Bridge* bridge = new Bridge();
-    bridge->d->item = m_items.at(index);
-    return QVariant::fromValue(bridge);
+template<typename ItemStruct>
+QVariantMap DapGenericModel<ItemStruct>::getObject(int index) const
+{
+    if (index < 0 || index >= m_items.size())
+        return QVariantMap();
+        
+    const Item& item = m_items.at(index);
+    QVariantMap result;
+    
+    // Extract fields to QVariantMap using the item's field metadata
+    extractFieldsToMap(item, item.fields(), result);
+    
+    return result;
 }
 
 template<typename ItemStruct>
@@ -312,6 +506,21 @@ QString DapGenericModel<ItemStruct>::getFieldNameByIndexHelper(const auto& field
     return result;
 }
 
+template<typename ItemStruct>
+template<size_t... I>
+void DapGenericModel<ItemStruct>::extractFieldsToMap(const Item& item, const auto& fields, QVariantMap& result, std::index_sequence<I...>) const
+{
+    // Extract each field using the field extraction system
+    ((result[QString(std::get<I>(fields).first)] = item.getFieldValue(std::get<I>(fields).first)), ...);
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::extractFieldsToMap(const Item& item, const auto& fields, QVariantMap& result) const
+{
+    extractFieldsToMap(item, fields, result, 
+                      std::make_index_sequence<std::tuple_size_v<std::remove_reference_t<std::remove_const_t<decltype(fields)>>>>{});
+}
+
 // Template specialization for Bridge methods - generic implementation
 template<typename ItemStruct>
 QVariant DapGenericBridge<ItemStruct>::getFieldValue(const ItemStruct& item, const QString& fieldName)
@@ -323,4 +532,209 @@ template<typename ItemStruct>
 bool DapGenericBridge<ItemStruct>::setFieldValue(ItemStruct& item, const QString& fieldName, const QVariant& value)
 {
     return item.setFieldValue(fieldName, value);
+}
+
+template<typename ItemStruct>
+QList<int> DapGenericModel<ItemStruct>::findIndicesByField(const QString& fieldName, const QVariant& value) const
+{
+    QList<int> indices;
+    
+    for (int i = 0; i < m_items.size(); ++i)
+    {
+        if (m_items.at(i).getFieldValue(fieldName) == value)
+        {
+            indices.append(i);
+        }
+    }
+    
+    return indices;
+}
+
+template<typename ItemStruct>
+QList<int> DapGenericModel<ItemStruct>::findIndicesByCondition(std::function<bool(const Item&)> condition) const
+{
+    QList<int> indices;
+    
+    if (!condition)
+        return indices;
+        
+    for (int i = 0; i < m_items.size(); ++i)
+    {
+        if (condition(m_items.at(i)))
+        {
+            indices.append(i);
+        }
+    }
+    
+    return indices;
+}
+
+template<typename ItemStruct>
+bool DapGenericModel<ItemStruct>::containsItem(const Item& item) const
+{
+    return m_items.contains(item);
+}
+
+template<typename ItemStruct>
+int DapGenericModel<ItemStruct>::countByField(const QString& fieldName, const QVariant& value) const
+{
+    int count = 0;
+    
+    for (const auto& item : m_items)
+    {
+        if (item.getFieldValue(fieldName) == value)
+        {
+            ++count;
+        }
+    }
+    
+    return count;
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::sort(std::function<bool(const Item&, const Item&)> comparator)
+{
+    if (!comparator)
+        return;
+        
+    beginResetModel();
+    std::sort(m_items.begin(), m_items.end(), comparator);
+    endResetModel();
+    emit dataChanged(index(0, 0), index(m_items.size() - 1, 0));
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::filter(std::function<bool(const Item&)> predicate)
+{
+    if (!predicate)
+        return;
+        
+    beginResetModel();
+    
+    QList<Item> filteredItems;
+    for (const auto& item : m_items)
+    {
+        if (predicate(item))
+        {
+            filteredItems.append(item);
+        }
+    }
+    
+    m_items = filteredItems;
+    endResetModel();
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::addItems(const QList<Item>& items)
+{
+    if (items.isEmpty())
+        return;
+        
+    int startIndex = m_items.size();
+    int endIndex = startIndex + items.size() - 1;
+    
+    beginInsertRows(QModelIndex(), startIndex, endIndex);
+    m_items.append(items);
+    endInsertRows();
+    
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+    
+    // Emit individual item added signals
+    for (int i = startIndex; i <= endIndex; ++i)
+    {
+        emit sigItemAdded(i);
+    }
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::insertItems(int index, const QList<Item>& items)
+{
+    if (items.isEmpty() || index < 0 || index > m_items.size())
+        return;
+        
+    int endIndex = index + items.size() - 1;
+    
+    beginInsertRows(QModelIndex(), index, endIndex);
+    
+    // Insert items in reverse order to maintain indices
+    for (int i = items.size() - 1; i >= 0; --i)
+    {
+        m_items.insert(index, items.at(i));
+    }
+    
+    endInsertRows();
+    
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+    
+    // Emit individual item added signals
+    for (int i = index; i <= endIndex; ++i)
+    {
+        emit sigItemAdded(i);
+    }
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::replaceItems(int index, int count, const QList<Item>& newItems)
+{
+    if (index < 0 || count < 0 || index + count > m_items.size())
+        return;
+        
+    // Remove old items
+    if (count > 0)
+    {
+        beginRemoveRows(QModelIndex(), index, index + count - 1);
+        for (int i = 0; i < count; ++i)
+        {
+            m_items.removeAt(index);
+        }
+        endRemoveRows();
+    }
+    
+    // Insert new items
+    if (!newItems.isEmpty())
+    {
+        int endIndex = index + newItems.size() - 1;
+        beginInsertRows(QModelIndex(), index, endIndex);
+        
+        for (int i = newItems.size() - 1; i >= 0; --i)
+        {
+            m_items.insert(index, newItems.at(i));
+        }
+        
+        endInsertRows();
+    }
+    
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+}
+
+template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::updateItems(const QList<std::pair<int, Item>>& updates)
+{
+    if (updates.isEmpty())
+        return;
+        
+    // Validate all indices first
+    for (const auto& update : updates)
+    {
+        if (update.first < 0 || update.first >= m_items.size())
+            return;
+    }
+    
+    // Apply updates
+    for (const auto& update : updates)
+    {
+        int index = update.first;
+        const Item& newItem = update.second;
+        
+        m_items[index] = newItem;
+        
+        QModelIndex modelIndex = this->index(index, 0);
+        emit dataChanged(modelIndex, modelIndex);
+        emit sigItemChanged(index);
+    }
 } 

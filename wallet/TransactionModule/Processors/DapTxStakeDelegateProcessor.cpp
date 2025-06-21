@@ -33,7 +33,7 @@ QVariantMap DapTxStakeDelegateProcessor::formatTransactionInfo()
 
     QString amount = m_currentParams.value(Dap::KeysParam::AMOUNT).toString();
     QString tikerNative = m_currentParams.value(Dap::KeysParam::TOKEN_NATIVE).toString();
-    bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(), tikerNative));
+    bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(), QString("m%1").arg(tikerNative)));
 
     QString certName = m_currentParams.value(Dap::KeysParam::CERT_NAME).toString();
     bodyArray.append(getBodyObject(CERT_NAME_TEXT, certName));

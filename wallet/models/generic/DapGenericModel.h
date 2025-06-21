@@ -9,6 +9,7 @@
 #include <QMetaType>
 #include <type_traits>
 #include <tuple>
+#include <functional>
 
 // Helper function to get field ID by name
 template<size_t... I>
@@ -69,12 +70,6 @@ public:
     {
         invalid = -1,
     };
-    
-    typedef typename QList<Item>::Iterator Iterator;
-    typedef typename QList<Item>::ConstIterator ConstIterator;
-
-    Q_PROPERTY(int size READ size NOTIFY sizeChanged)
-    Q_PROPERTY(int count READ size NOTIFY sizeChanged)
 
 public:
     explicit DapGenericModel(QObject* a_parent = nullptr);
@@ -85,32 +80,58 @@ public:
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    Q_INVOKABLE int size() const { return m_items.size(); }
-    Q_INVOKABLE bool isEmpty() const { return m_items.isEmpty(); }
+    // Override virtual methods from base class for QML access
+    void clear() override;
+    bool isEmpty() const override;
+    int size() const override;
+    int count() const override;
+    QVariantMap getObject(int index) const override;
+    QVariant get(int index) override;
+    QVariant get(int index) const override;
 
-    Q_INVOKABLE void clear();
-    Q_INVOKABLE bool updateModel(const QList<Item>& newItems);
-    Q_INVOKABLE int add(const Item& item);
-    Q_INVOKABLE void insert(int index, const Item& item);
-    Q_INVOKABLE void remove(int index);
-    Q_INVOKABLE const Item& at(int index) const;
-    Q_INVOKABLE Item value(int index) const;
-    Q_INVOKABLE QVariant get(int index);
-    Q_INVOKABLE const QVariant get(int index) const;
-    Q_INVOKABLE void set(int index, const Item& item);
-    Q_INVOKABLE int indexOf(const Item& item) const;
-    Q_INVOKABLE int fieldId(const QString& fieldName) const;
+    bool updateModel(const QList<Item>& newItems);
+    int add(const Item& item);
+    void insert(int index, const Item& item);
+    void insertAtBeginning(const Item& item);
+    void insertAtEnd(const Item& item);
+    void insertBefore(const Item& item, const Item& beforeItem);
+    void insertAfter(const Item& item, const Item& afterItem);
+    void remove(int index);
+    void removeRange(int first, int last);
+    void removeItems(const QList<int>& indices);
+    void removeItemsByCondition(std::function<bool(const Item&)> condition);
+    void removeItemsByField(const QString& fieldName, const QVariant& value);
+    const Item& at(int index) const;
+    Item value(int index) const;
+    void set(int index, const Item& item);
+    int indexOf(const Item& item) const;
+    int fieldId(const QString& fieldName) const;
     
     const Item& getItem(int index) const;
 
-    Iterator begin() { return m_items.begin(); }
-    ConstIterator cbegin() const { return m_items.cbegin(); }
-    Iterator end() { return m_items.end(); }
-    ConstIterator cend() const { return m_items.cend(); }
+    // Public access methods for external classes (SAFER APPROACH)
+    const QList<Item>& getItems() const { return m_items; }
+    QList<Item> getItemsCopy() const { return m_items; }
+    void setItems(const QList<Item>& items);
+    void modifyItem(int index, std::function<void(Item&)> modifier);
+    void modifyItems(std::function<void(QList<Item>&)> modifier);
+    
+    // Batch operations for safe external modifications
+    void addItems(const QList<Item>& items);
+    void insertItems(int index, const QList<Item>& items);
+    void replaceItems(int index, int count, const QList<Item>& newItems);
+    void updateItems(const QList<std::pair<int, Item>>& updates);
 
-public:
-    Q_INVOKABLE QVariant operator[](int index) { return get(index); }
-    Q_INVOKABLE const QVariant operator[](int index) const { return get(index); }
+    // Additional utility methods
+    QList<int> findIndicesByField(const QString& fieldName, const QVariant& value) const;
+    QList<int> findIndicesByCondition(std::function<bool(const Item&)> condition) const;
+    bool containsItem(const Item& item) const;
+    int countByField(const QString& fieldName, const QVariant& value) const;
+    void sort(std::function<bool(const Item&, const Item&)> comparator);
+    void filter(std::function<bool(const Item&)> predicate);
+
+    QVariant operator[](int index) { return get(index); }
+    const QVariant operator[](int index) const { return get(index); }
 
 protected:
     QList<Item> m_items;
@@ -129,6 +150,11 @@ private:
     
     template<size_t... I>
     QString getFieldNameByIndexHelper(const auto& fields, int index, std::index_sequence<I...>) const;
+    
+    // Helper method to extract fields to QVariantMap
+    template<size_t... I>
+    void extractFieldsToMap(const Item& item, const auto& fields, QVariantMap& result, std::index_sequence<I...>) const;
+    void extractFieldsToMap(const Item& item, const auto& fields, QVariantMap& result) const;
 };
 
 #endif // DAPGENERICMODEL_H 
