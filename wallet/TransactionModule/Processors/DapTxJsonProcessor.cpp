@@ -51,7 +51,7 @@ QVariantMap DapTxJsonProcessor::formatTransactionInfo()
     if(m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
     {
         QJsonArray tsdArray = m_currentParams.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
-        for(const auto& itemValue: tsdArray)
+        for(const auto& itemValue: std::as_const(tsdArray))
         {
             QJsonObject item = itemValue.toObject();
             QString data = item.value("data").toString();
@@ -68,9 +68,6 @@ QVariantMap DapTxJsonProcessor::formatTransactionInfo()
     QString tikerNative = m_currentParams.value(Dap::KeysParam::TOKEN_NATIVE).toString();
     if(!fee.isEmpty())bodyArray.append(getBodyObject(FEE_VARIDATOR_TEXT, Dap::Coin(fee).toCoinsString(),tikerNative));
     if(!feeNet.isEmpty())bodyArray.append(getBodyObject(FEE_NET_TEXT, Dap::Coin(feeNet).toCoinsString(),tikerNative));
-
-    QString netAddr = m_currentParams.value(Dap::KeysParam::FEE_NET_ADDR).toString();
-    if(!netAddr.isEmpty())bodyArray.append(getBodyObject(FEE_NETWORK_ADDRESS_TEXT, netAddr,"", true));
 
     formattedInfo.insert(HEAD_KEY, head);
     formattedInfo.insert(BODY_KEY, bodyArray);

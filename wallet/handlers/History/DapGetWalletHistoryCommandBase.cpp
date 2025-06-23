@@ -211,7 +211,11 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                 currentTiker = txHeader.value(XCHANGE_TOKEN_KEY).toString();
                                 valueKey = XCHANGE_VALUE_KEY;
                             }
-                            if(validatorTiker == currentTiker)
+                            if(action == "open")
+                            {
+
+                            }
+                            else if(validatorTiker == currentTiker && action == "close")
                             {
 
                                 QString validatorCoin = dataTransaction[typeHistoryData::VALIDATOR].value;
@@ -481,7 +485,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
     bool hasAddressSelf = false;
     bool isAnstake = false;
 
-    QString addressWalletFrom, tx_hash, timeStamp, time, service, mainTiker;
+    QString addressWalletFrom, tx_hash, timeStamp, time, service, action,  mainTiker;
     QMap<MemoolTypes, QList<MempoolItem>> typesInfo;
 
     auto getTicker = [](const QString& tiker) -> QString
@@ -627,7 +631,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             }
         }
 
-        if(service == "xchange")
+        if(service == "xchange" && action == "close")
         {
             if(!typesInfo[MemoolTypes::SECTION_FEE].isEmpty() && direction)
             {
@@ -719,6 +723,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         tx_hash = hash;
         QString type = item.value(TYPE_MEMPOOL).toString();
         service = item.value(SERVICE_MEMPOOL).toString();
+        action = item.value(ACTION_KEY).toString();
         mainTiker = item.value(MAIN_TIKER_MEMPOOL).toString();
 
         if(type != "DATUM_TX")

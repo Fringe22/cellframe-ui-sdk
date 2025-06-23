@@ -242,7 +242,6 @@ void DapWalletsManagerApp::updateAddressWallets()
 
 void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 {
-    qDebug()<<"DapWalletsManagerApp::rcvWalletAddress start";
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
 
