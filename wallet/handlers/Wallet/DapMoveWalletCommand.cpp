@@ -22,7 +22,6 @@ QVariant DapMoveWalletCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     auto paramsMap = args.toMap();
-    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString currWalletAddr = paramsMap.value(Dap::KeysParam::PATH_WALLETS_FROM).toString();
     auto walletAddr = paramsMap.value(Dap::KeysParam::PATH_WALLETS_TO).toString();
 
@@ -41,8 +40,6 @@ QVariant DapMoveWalletCommand::respondToClient(const QVariant &args)
 
         if (sourceFile.exists())
         {
-            QDir destinationDir(destinationDirPath);
-
             if (QFile::copy(sourceFilePath, destinationDirPath + "/" + list.back())) {
                 qDebug() << "[DapMoveWalletCommand] Wallet copyed.";
                 return true;
