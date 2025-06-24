@@ -13,12 +13,6 @@
 
 class DapSaveHistoryExecutedCmdCommand : public DapAbstractCommand
 {
-    /// Command history file.
-    QFile * m_file{nullptr};
-
-private:
-
-    const QString cmdHistory = Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/cmd_history.ini";
 
 public:
     DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent = nullptr);
