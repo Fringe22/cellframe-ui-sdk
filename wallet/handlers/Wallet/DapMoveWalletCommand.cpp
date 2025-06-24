@@ -21,10 +21,10 @@ DapMoveWalletCommand::DapMoveWalletCommand(const QString &asServicename, QObject
 QVariant DapMoveWalletCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto params = args.toStringList();
-    QString walletName = params[0];
-    QString currWalletAddr = params[1];
-    auto walletAddr = getWalletsDir();
+    auto paramsMap = args.toMap();
+    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString currWalletAddr = paramsMap.value(Dap::KeysParam::PATH_WALLETS_FROM).toString();
+    auto walletAddr = paramsMap.value(Dap::KeysParam::PATH_WALLETS_TO).toString();
 
     auto moveFile = [&](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
     {
