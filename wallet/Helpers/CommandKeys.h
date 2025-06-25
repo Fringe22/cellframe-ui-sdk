@@ -193,6 +193,29 @@ struct JsonKeys
     static const QString MESSAGE;
     static const QString LAST_VERSION;
     static const QString NUMBER_ERROR;
+
+    // ========================================
+    // Stake and Validator Keys
+    // ========================================
+    
+    // Total stake information keys
+    static const QString TOTAL_KEYS;
+    static const QString TOTAL_WEIGHT_COINS;
+    static const QString TOTAL_WEIGHT_STR;
+    static const QString TOTAL_EFFECTIVE_WEIGHT_COINS;
+    static const QString TOTAL_EFFECTIVE_WEIGHT;
+    static const QString KEY_DELEGATING_MIN_VALUE;
+    static const QString KEY_DELEGATING_MIN_VALUE_TICKER;
+    static const QString EACH_VALIDATOR_MAX_RELATED_WEIGHT;
+    
+    // Individual stake key information
+    static const QString PKEY_HASH;
+    static const QString STAKE_VALUE;
+    static const QString EFFECTIVE_VALUE;
+    static const QString RELATED_WEIGHT;
+    static const QString NODE_ADDR;
+    static const QString SOVEREIGN_ADDR;
+    static const QString SOVEREIGN_TAX;
 };
 
 struct WalletStatus

@@ -175,6 +175,29 @@ const QString JsonKeys::MESSAGE             = "message_key";
 const QString JsonKeys::LAST_VERSION        = "last_version";
 const QString JsonKeys::NUMBER_ERROR        = "number_error";
 
+// ========================================
+// Stake and Validator Keys Definitions
+// ========================================
+
+// Total stake information keys
+const QString JsonKeys::TOTAL_KEYS                          = "total keys";
+const QString JsonKeys::TOTAL_WEIGHT_COINS                  = "total weight coins";
+const QString JsonKeys::TOTAL_WEIGHT_STR                    = "total weight str";
+const QString JsonKeys::TOTAL_EFFECTIVE_WEIGHT_COINS        = "total effective weight coins";
+const QString JsonKeys::TOTAL_EFFECTIVE_WEIGHT              = "total effective weight";
+const QString JsonKeys::KEY_DELEGATING_MIN_VALUE            = "key delegating min value";
+const QString JsonKeys::KEY_DELEGATING_MIN_VALUE_TICKER     = "key delegating min value ticker";
+const QString JsonKeys::EACH_VALIDATOR_MAX_RELATED_WEIGHT   = "each validator max related weight";
+
+// Individual stake key information
+const QString JsonKeys::PKEY_HASH                           = "pKey hash";
+const QString JsonKeys::STAKE_VALUE                         = "stake value";
+const QString JsonKeys::EFFECTIVE_VALUE                     = "effective value";
+const QString JsonKeys::RELATED_WEIGHT                      = "related weight";
+const QString JsonKeys::NODE_ADDR                           = "node addr";
+const QString JsonKeys::SOVEREIGN_ADDR                      = "sovereign addr";
+const QString JsonKeys::SOVEREIGN_TAX                       = "sovereign tax";
+
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";
 const QString WalletStatus::INVALID_KEY     = "Invalid";

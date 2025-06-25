@@ -12,6 +12,7 @@ public:
 
     const QStringList& getNetworkList() const { return m_netList; }
     const QMap<QString, NetworkLoadProgress>& getNetworkLoadProgress() const {return m_netsLoadProgress; }
+    const QList<NetworkInfo>& getNetsInfo() const { return m_netsInfo; }
 signals:
     void deleteNetworksSignal(const QStringList& list);
     void networkListChanged();
@@ -22,8 +23,12 @@ signals:
     void isConnectedChanged(bool isConnected);
 
 protected:
+    void updateNetsInfo(const NetworkInfo &info);
+
+protected:
     QStringList m_netList = QStringList();
 
     QMap<QString, NetworkLoadProgress> m_netsLoadProgress;
+    QList<NetworkInfo> m_netsInfo = {};
 };
 
