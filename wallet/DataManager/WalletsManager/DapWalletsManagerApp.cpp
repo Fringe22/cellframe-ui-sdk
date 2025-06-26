@@ -120,6 +120,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
                     walletInfo.walletInfo.clear();
                 }
                 isListUpdate = true;
+                emit walletStatusChanged(walletName);
                 emit walletInfoChanged(walletInfo);
             }
         }
