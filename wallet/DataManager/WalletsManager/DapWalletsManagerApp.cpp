@@ -119,11 +119,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
                 {
                     walletInfo.walletInfo.clear();
                 }
-                else if(walletInfo.status != Dap::WalletStatus::NON_ACTIVE_KEY && walletInfo.walletInfo.isEmpty())
-                {
-
-                    isListUpdate = true;
-                }
+                isListUpdate = true;
                 emit walletInfoChanged(walletInfo);
             }
         }

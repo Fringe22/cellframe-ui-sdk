@@ -32,13 +32,13 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     m_os = "/macos";
     m_suffix =  QString(".pkg");
     m_labelUrlFile = "-amd64-signed";
-    m_baseUrl = QString("https://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
+            m_baseUrl = QString("http://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_WIN)
     m_os = "/windows";
     m_suffix =  QString(".exe");
     m_labelUrlFile = "-installer";
-    m_baseUrl = QString("https://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
+            m_baseUrl = QString("http://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
 
 #elif defined Q_OS_ANDROID
     m_url = QUrl("");
