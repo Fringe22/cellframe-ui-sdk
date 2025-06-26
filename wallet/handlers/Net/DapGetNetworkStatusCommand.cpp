@@ -18,6 +18,14 @@ DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const QString &asServicen
 
 QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 {
+    // Check if shutting down before starting any operations
+    if (isShuttingDown()) {
+        qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
+        QJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, QString("Network status request aborted - application shutting down"));
+        return QJsonDocument(errorObj).toJson();
+    }
+
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap paramsMap = args.toMap();
@@ -38,4 +46,15 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
+}
+
+void DapGetNetworkStatusCommand::forceStopAllOperations()
+{
+    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping network status request";
+    
+    // Set shutdown flag to prevent new operations
+    m_shuttingDown = true;
+    
+    // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
+    // The actual timeout handling is done at the HTTP client level
 }

@@ -12,6 +12,14 @@ DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, Q
 
 QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 {
+    // Check if shutting down before starting any operations
+    if (isShuttingDown()) {
+        qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
+        QJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, QString("Wallet info request aborted - application shutting down"));
+        return QJsonDocument(errorObj).toJson();
+    }
+
     DapAbstractCommand::respondToClient(args);
     QVariantMap params = args.toMap();
     bool isWeb3 = params.contains(Dap::KeysParam::WEB3);
@@ -161,4 +169,10 @@ bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletAddr, con
     availableDatoshi = res.toDatoshiString();
     availableCoins = res.toCoinsString();
     return true;
+}
+
+void DapGetWalletInfoCommand::forceStopAllOperations()
+{
+    // Force stop all background operations immediately during shutdown
+    DapAbstractCommand::forceStopAllOperations();
 }

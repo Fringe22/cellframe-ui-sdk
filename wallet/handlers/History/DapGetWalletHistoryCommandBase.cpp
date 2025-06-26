@@ -788,3 +788,9 @@ DapGetWalletHistoryCommandBase::NetCommissionInfo DapGetWalletHistoryCommandBase
 DapGetWalletHistoryCommandBase::HistoryData::HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address)
     : status(status), value(value), value_datoshi(value_datoshi), token(token), direction(direction), address(address)
 {}
+
+void DapGetWalletHistoryCommandBase::forceStopAllOperations()
+{
+    // Force stop all background operations immediately during shutdown
+    DapAbstractCommand::forceStopAllOperations();
+}

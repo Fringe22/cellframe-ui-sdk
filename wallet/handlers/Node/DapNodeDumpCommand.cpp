@@ -8,6 +8,14 @@ DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *pa
 
 QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
 {
+    // Check if shutting down before starting any operations
+    if (isShuttingDown()) {
+        qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
+        QJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, QString("Node dump operation aborted - application shutting down"));
+        return QJsonDocument(errorObj).toJson();
+    }
+
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap paramsMap = args.toMap();
@@ -30,4 +38,15 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
     addWeb3Result(resultObj, args);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
+}
+
+void DapNodeDumpCommand::forceStopAllOperations()
+{
+    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping node dump operation";
+    
+    // Set shutdown flag to prevent new operations
+    m_shuttingDown = true;
+    
+    // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
+    // The actual timeout handling is done at the HTTP client level
 }

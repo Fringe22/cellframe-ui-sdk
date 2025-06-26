@@ -45,6 +45,10 @@ public:
 
     NetCommissionInfo parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee);
 
+public:
+    /// Force stop all background operations immediately (called during shutdown)  
+    void forceStopAllOperations() override;
+
 signals:
     void queuedUpdated();
 
