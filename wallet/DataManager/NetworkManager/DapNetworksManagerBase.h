@@ -22,8 +22,12 @@ signals:
     void isConnectedChanged(bool isConnected);
 
 protected:
-    QStringList m_netList = QStringList();
-
+    void setNetList(const QStringList& list);
+    void netListClear();
+protected:
     QMap<QString, NetworkLoadProgress> m_netsLoadProgress;
+
+private:
+    QStringList m_netList = QStringList();
 };
 
