@@ -40,6 +40,7 @@ signals:
     void walletInfoChanged(const CommonWallet::WalletInfo& info, const QString& networkName = "");
     void listWalletChanged();
     void firstWalletListRespond();
+    void walletStatusChanged(const QString& wallet);
 protected slots:
     void fullUpdate();
     void updateCurrentWallet();

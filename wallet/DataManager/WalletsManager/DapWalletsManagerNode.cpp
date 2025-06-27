@@ -77,6 +77,7 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
                 {
                     m_walletsInfo[walletName].status = tmpObject[Dap::JsonKeys::STATUS].toString();
                     emit walletInfoChanged(m_walletsInfo.value(walletName));
+                    emit walletStatusChanged(walletName);
                     // sendWalletListChanged();
                     isUpdateWallet = true;
                 }
