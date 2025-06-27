@@ -87,7 +87,7 @@ QByteArray DapTxCond::preparationJson(const QVariant& data,  QString& errorMessa
     std::string valuePerUnitMaxStr = "50000000000000";
     const char* l_value_per_unit_max_str = valuePerUnitMaxStr.c_str();
 
-    json_object* l_json_obj = dap_tx_cond_create_compose(l_net_name, l_token_ticker, l_wallet_addr, l_cert_str, l_value_datoshi_str, l_value_fee_str, l_unit_str, l_value_per_unit_max_str, l_srv_uid_str, l_url_str, l_port);
+    json_object* l_json_obj = dap_tx_cond_create_compose(l_net_name, l_token_ticker, l_wallet_addr, l_cert_str, l_value_datoshi_str, l_value_fee_str, l_unit_str, l_value_per_unit_max_str, l_srv_uid_str, l_url_str, l_port, NULL);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

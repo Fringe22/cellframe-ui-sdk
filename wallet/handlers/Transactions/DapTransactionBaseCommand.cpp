@@ -47,4 +47,16 @@ void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject, co
     }
 }
 
+void DapTransactionBaseCommand::forceStopAllOperations()
+{
+    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping transaction operation";
+    
+    // Set shutdown flag to prevent new operations
+    m_shuttingDown = true;
+    
+    // Note: Transaction commands typically make HTTP requests to node through CellframeNodeHttpClient
+    // The actual timeout handling is done at the HTTP client level
+    // Child classes should check isShuttingDown() before starting any operations
+}
+
 

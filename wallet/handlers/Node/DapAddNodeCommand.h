@@ -18,8 +18,10 @@ class DapAddNodeCommand : public DapAbstractCommand
 public:
     explicit DapAddNodeCommand(const QString &asServicename, QObject *parent = nullptr);
 
-public slots:
+    /// Force stop all background operations immediately (called during shutdown)
+    void forceStopAllOperations() override;
 
+public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 };

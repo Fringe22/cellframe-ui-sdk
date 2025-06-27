@@ -32,7 +32,10 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
             });
 
 
-    (void)QtConcurrent::run([taskPtr, param, onResult]() {
-        taskPtr->replyToClient(param);
+    // Create a deep copy of param to avoid shared data issues in QtConcurrent
+    QVariant paramCopy = param;
+    
+    (void)QtConcurrent::run([taskPtr, paramCopy, onResult]() {
+        taskPtr->replyToClient(paramCopy);
     });
 }
