@@ -29,7 +29,7 @@ class DapLogger : public QObject
 {
     Q_OBJECT
 public:
-    explicit DapLogger(QObject *parent = nullptr, QString appType = "", size_t prefix_width = 10, TypeLogCleaning typeClean = TypeLogCleaning::TWO_DAYS, QString customLogPath = "");
+    explicit DapLogger(QObject *parent = nullptr, QString appType = "", size_t prefix_width = 10, TypeLogCleaning typeClean = TypeLogCleaning::TWO_DAYS, QString customLogPath = "", QString brandName = "");
     ~DapLogger();
 
     static DapLogger* instance();
@@ -68,6 +68,7 @@ private:
     static QString m_pathToFile;
     QString m_currentLogName = "";
     QString m_appType = "";
+    QString m_brandName = "";
     QString m_day = "";
     QString systemInfo();
     bool isLoggerStarted{false};
