@@ -47,9 +47,6 @@ QVariantMap DapTxStakeLockProcessor::formatTransactionInfo()
     if(!fee.isEmpty())bodyArray.append(getBodyObject(FEE_VARIDATOR_TEXT, Dap::Coin(fee).toCoinsString(),tikerNative));
     if(!feeNet.isEmpty())bodyArray.append(getBodyObject(FEE_NET_TEXT, Dap::Coin(feeNet).toCoinsString(),tikerNative));
 
-    QString netAddr = m_currentParams.value(Dap::KeysParam::FEE_NET_ADDR).toString();
-    if(!netAddr.isEmpty())bodyArray.append(getBodyObject(FEE_NETWORK_ADDRESS_TEXT, netAddr,"", true));
-
     formattedInfo.insert(HEAD_KEY, head);
     formattedInfo.insert(BODY_KEY, bodyArray);
 

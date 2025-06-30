@@ -13,7 +13,7 @@ static DapLogger* m_instance = nullptr;
 QString DapLogger::m_pathToLog = "";
 QString DapLogger::m_pathToFile = "";
 
-DapLogger::DapLogger(QObject *parent, QString appType, size_t prefix_width, TypeLogCleaning typeClean, QString customLogPath)
+DapLogger::DapLogger(QObject *parent, QString appType, size_t prefix_width, TypeLogCleaning typeClean, QString customLogPath, QString brandName)
     : QObject(parent)
     , m_day(QDateTime::currentDateTime().toString("dd"))
     , m_typeLogCleaning(typeClean)
@@ -31,6 +31,7 @@ DapLogger::DapLogger(QObject *parent, QString appType, size_t prefix_width, Type
     dap_set_log_tag_width(prefix_width);
     qInstallMessageHandler(messageHandler);
     m_appType = appType;
+    m_brandName = brandName.isEmpty() ? DAP_BRAND : brandName;
     qDebug() << "App: " DAP_BRAND " " DAP_VERSION " " + appType;
     qDebug() << systemInfo();
 
@@ -40,7 +41,7 @@ DapLogger::DapLogger(QObject *parent, QString appType, size_t prefix_width, Type
     }
     else
     {
-        setPathToLog(defaultLogPath(DAP_BRAND));
+        setPathToLog(defaultLogPath(m_brandName));
     }
 
     QDir dir(m_pathToLog);
@@ -201,7 +202,7 @@ void DapLogger::updateCurrentLogName()
     {
         updateActualIndex();
     }
-    m_currentLogName = DapLogger::currentLogFileName(DAP_BRAND, m_appType);
+    m_currentLogName = DapLogger::currentLogFileName(m_brandName, m_appType);
 }
 
 void DapLogger::clearOldLogs()
@@ -376,7 +377,7 @@ void DapLogger::updateActualIndex()
     }
     QDir dir(m_pathToLog);
     QStringList files;
-    QString baseFileName = QString("%1%2_%3").arg(DAP_BRAND).arg(m_appType).arg(getCurrentDate());
+    QString baseFileName = QString("%1%2_%3").arg(m_brandName).arg(m_appType).arg(getCurrentDate());
     foreach (QFileInfo fileInfo, dir.entryInfoList(QStringList() <<
                                                        QString("*%1*").arg(baseFileName), QDir::Files))
     {

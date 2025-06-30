@@ -12,6 +12,14 @@ DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicen
 
 QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 {
+    // Check if shutting down before starting any operations
+    if (isShuttingDown()) {
+        qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
+        QJsonObject errorObj;
+        errorObj.insert("error", QString("History request aborted - application shutting down"));
+        return QJsonDocument(errorObj).toJson();
+    }
+    
     DapAbstractCommand::respondToClient(args);
 
     auto paramsMap = args.toMap();
@@ -59,4 +67,18 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs)
 {
     emit transactionMoved(walletAddr, hash, ladgerTs);
+}
+
+void DapGetWalletHistoryCommand::forceStopAllOperations()
+{
+    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping wallet history command";
+    
+    // Call parent implementation first
+    DapGetWalletHistoryCommandBase::forceStopAllOperations();
+    
+    // Disconnect from queue controller to prevent further signal processing
+    if (m_queueController) {
+        disconnect(this, &DapGetWalletHistoryCommand::transactionMoved, 
+                  m_queueController, &DapTransactionQueueController::updateInfoTransaction);
+    }
 }

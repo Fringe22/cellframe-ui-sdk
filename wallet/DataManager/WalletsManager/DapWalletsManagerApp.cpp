@@ -119,11 +119,8 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
                 {
                     walletInfo.walletInfo.clear();
                 }
-                else if(walletInfo.status != Dap::WalletStatus::NON_ACTIVE_KEY && walletInfo.walletInfo.isEmpty())
-                {
-
-                    isListUpdate = true;
-                }
+                isListUpdate = true;
+                emit walletStatusChanged(walletName);
                 emit walletInfoChanged(walletInfo);
             }
         }
@@ -242,7 +239,6 @@ void DapWalletsManagerApp::updateAddressWallets()
 
 void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 {
-    qDebug()<<"DapWalletsManagerApp::rcvWalletAddress start";
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
 

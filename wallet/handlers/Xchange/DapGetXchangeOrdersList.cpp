@@ -52,7 +52,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         auto firstObject = resaltArray.first().toObject();
         if(!firstObject.contains("orders"))
         {
-            qWarning() << "[DapGetXchangeOrdersList] !firstObject.contains(ORDERS)";
+            qWarning() << "[DapGetXchangeTokenPriceHistory] !firstObject.contains(orders)";
             continue;
         }
         auto ordersArray = firstObject.value("orders").toArray();
