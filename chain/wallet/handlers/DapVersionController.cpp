@@ -31,10 +31,7 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     os_name = "android";
     s_suffix =  QString(".apk");
 #endif
-    if(DAP_BRAND_LO == "cellframe-wallet")
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/main/latest/").arg(os_name).arg(DAP_BRAND_LO);
-    else
-        s_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest.amd64/").arg(os_name).arg(DAP_BRAND_LO);
+    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-wallet/release-4.0/latest.amd64").arg(os_name).arg(DAP_BRAND_LO);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
@@ -89,7 +86,9 @@ QVariant DapVersionController::respondToClient(const QVariant &args)
                 data.insert(LAST_VERSION,QJsonValue(s_numberVersion));
                 data.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
                 data.insert(MESSAGE,QJsonValue("Reply version"));
-                data.insert(URL,QJsonValue(QString(s_urlPath + "../" + s_lastVersion.toString())));
+                QString baseUrl = s_urlPath;
+                baseUrl.replace("/latest.amd64", "");
+                data.insert(URL,QJsonValue(QString(baseUrl + "/" + s_lastVersion.toString())));
             }
             else
             {
@@ -146,9 +145,25 @@ void DapVersionController::checkUpdate()
 
         s_error = "";
         qDebug() << "[Test_build] [DapVersionController] rcv";
-        if (reply->error() == QNetworkReply::NoError ||
+        
+        // Check for redirect and get Location header
+        QByteArray locationHeader = reply->rawHeader("Location");
+        if (!locationHeader.isEmpty()) {
+            QString redirectUrl = QString::fromUtf8(locationHeader);
+            qDebug() << "[Test_build] [DapVersionController] Redirect URL:" << redirectUrl;
+            
+            // Extract filename from redirect URL
+            QUrl url(redirectUrl);
+            QString fileName = url.fileName();
+            if (!fileName.isEmpty()) {
+                s_lastVersion = fileName;
+                s_hasUpdate = compareVersion();
+                qDebug() << "[Test_build] [DapVersionController] Extracted filename:" << fileName;
+            }
+        } else if (reply->error() == QNetworkReply::NoError ||
             reply->error() == QNetworkReply::ContentNotFoundError)
-            {
+        {
+            // Fallback to original parsing method if no redirect
             QByteArray content= reply->readAll();
             QTextCodec *codec = QTextCodec::codecForName("utf8");
             QString str = codec->toUnicode(content.data());
@@ -162,7 +177,7 @@ void DapVersionController::checkUpdate()
                 s_hasUpdate = compareVersion();
                 //            installPack(); FOR DEBUG WIN
             }
-        }else{
+        } else {
             qWarning()<<reply->errorString();
             s_error = reply->errorString();
         }
