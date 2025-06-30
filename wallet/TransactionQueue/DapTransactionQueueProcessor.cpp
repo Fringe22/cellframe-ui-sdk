@@ -14,6 +14,10 @@ static bool initializeProcessors()
     
     map["DapXchangeOrderRemove"] = DapTransactionQueueProcessor::processOrderRemove;
     map["DapTxDexOrderRemove"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapSrvStakeDelegateCommand"] = DapTransactionQueueProcessor::processStakeDelegate;
+    map["DapTxStakeDelegate"] = DapTransactionQueueProcessor::processStakeDelegate;
+    map["DapSrvStakeInvalidate"] = DapTransactionQueueProcessor::processStakeDelegate;
+    map["DapTxStakeInvalidate"] = DapTransactionQueueProcessor::processStakeDelegate;
     
     qDebug() << "[Queue] [DapTransactionQueueProcessor] Default processors initialized";
     return true;
@@ -30,7 +34,12 @@ void DapTransactionQueueProcessor::process(QJsonObject& obj, const QVariantMap& 
 
 void DapTransactionQueueProcessor::processOrderRemove(QJsonObject& obj, const QVariantMap& params)
 {
-    qDebug() << "[Queue] [DapTransactionQueueProcessor] Processing order remove transaction";
     QString tokenSell = params.value(Dap::KeysParam::TOKEN_SELL).toString();
     obj.insert("token", tokenSell);
+}
+
+void DapTransactionQueueProcessor::processStakeDelegate(QJsonObject &obj, const QVariantMap &params)
+{
+    QString tikerNative = params.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    if(!tikerNative.isEmpty()) obj.insert("token", QString("m%1").arg(tikerNative));
 }

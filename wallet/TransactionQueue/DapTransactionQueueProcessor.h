@@ -12,6 +12,7 @@ public:
     static void process(QJsonObject& obj, const QVariantMap &params, const QString& command);
 
     static void processOrderRemove(QJsonObject& obj, const QVariantMap &params);
+    static void processStakeDelegate(QJsonObject& obj, const QVariantMap &params);
 
     static QMap<QString, void (*)(QJsonObject &, const QVariantMap &)> &processors();
 
