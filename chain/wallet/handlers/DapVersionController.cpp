@@ -9,29 +9,33 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     : DapAbstractCommand(asServicename, parent, cliPath)
 {
     QString os_name;
+    QString latestStr = "latest.amd64";
 #ifdef Q_OS_WIN
 #define DOWNLOAD_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
 #define SCRIPT_PATH QString("C:/Users/Public/Documents/Cellframe-Dashboard/data/")
     os_name = "windows";
     s_suffix =  QString(".exe");
+    latestStr = "latest.amd64";
 
 #elif defined Q_OS_LINUX
 #define DOWNLOAD_PATH QString("/opt/")
 #define SCRIPT_PATH QString("/opt/")
     os_name = "linux";
     s_suffix =  QString(".deb");
+    latestStr = "latest.amd64";
 
 #elif defined Q_OS_MAC
 #define DOWNLOAD_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
 #define SCRIPT_PATH QString("/Users/%1/Applications/").arg(getenv("USER"))
     os_name = "macos";
     s_suffix =  QString(".pkg");
+    latestStr = "latest.universal";
 
 #elif defined Q_OS_ANDROID
     os_name = "android";
     s_suffix =  QString(".apk");
 #endif
-    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-wallet/master/latest.amd64").arg(os_name).arg(DAP_BRAND_LO);
+    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-wallet/master/%2").arg(os_name).arg(latestStr);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
