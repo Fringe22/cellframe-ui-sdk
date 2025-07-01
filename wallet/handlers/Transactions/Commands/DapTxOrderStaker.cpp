@@ -1,6 +1,6 @@
 #include "DapTxOrderStaker.h"
 #include "dap_chain_tx_compose.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxOrderStaker] "
 #define WARNING qWarning() << "[DapTxOrderStaker] "
@@ -71,7 +71,7 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant& data,  QString& err
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object* l_json_obj = dap_cli_srv_stake_order_create_staker_compose(l_net_str, l_value_str, l_fee_str, l_tax_str, l_addr_str, l_wallet_addr, l_url_str, l_port);
+    json_object* l_json_obj = dap_cli_srv_stake_order_create_staker_compose(l_net_str, l_value_str, l_fee_str, l_tax_str, l_addr_str, l_wallet_addr, l_url_str, l_port, NULL);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

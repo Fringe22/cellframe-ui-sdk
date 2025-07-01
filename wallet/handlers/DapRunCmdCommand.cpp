@@ -1,7 +1,7 @@
 #include "DapRunCmdCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/DapRunNodeCmdRequest.h"
-#include "handlers/Requests/RequestValidator/DapRunToolCmdRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/DapRunNodeCmdRequest.h"
+#include "RequestValidator/DapRunToolCmdRequest.h"
 
 DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -74,4 +74,16 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     response.append(QJsonValue(result));
 
     return response;
+}
+
+void DapRunCmdCommand::forceStopAllOperations() 
+{
+    // Stop all console command operations during shutdown
+    qDebug() << "[DapRunCmdCommand] Force stopping all operations due to shutdown";
+    
+    // Set shutdown flag from base class
+    DapAbstractCommand::forceStopAllOperations();
+    
+    // Additional cleanup specific to console commands if needed
+    // For now, just ensure we don't start new operations
 }

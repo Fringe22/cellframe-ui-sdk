@@ -1,9 +1,9 @@
 #include "DapNetworksManagerRemote.h"
 #include "DapServiceControllerBase.h"
 #include "CommandKeys.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 #include <QJsonArray>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 
 DapNetworksManagerRemote::DapNetworksManagerRemote(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)
@@ -34,7 +34,7 @@ void DapNetworksManagerRemote::requestNetworskInfo()
     QString nodeMade = Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                             ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
-                           ,{Dap::KeysParam::NETWORK_LIST, m_netList}};
+                           ,{Dap::KeysParam::NETWORK_LIST, getNetworkList()}};
 
     DapTaskRunner::run("DapGetNetworksStateCommand", request, this, &DapNetworksManagerRemote::networksStatesRespond);
 }
@@ -49,9 +49,9 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
     // m_netListTimer->stop();
     if(resultArr.isEmpty())
     {
-        if(!m_netList.isEmpty())
+        if(!getNetworkList().isEmpty())
         {
-            m_netList.clear();
+            netListClear();
             emit networkListChanged();
         }
         else
@@ -61,19 +61,19 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
         return;
     }
     QStringList netList;
-    for(const auto& itemValue: resultArr)
+    for(const auto& itemValue: std::as_const(resultArr))
     {
         QString network = itemValue.toString();
         netList.append(network);
     }
-    if(m_netList != netList)
+    if(!DapCommonMethods::isEqualStringList(getNetworkList(), netList))
     {
-        QStringList toRemoveList = DapCommonMethods::getDifference(m_netList, netList);
+        QStringList toRemoveList = DapCommonMethods::getDifference(getNetworkList(), netList);
         if(!toRemoveList.isEmpty())
         {
             emit deleteNetworksSignal(toRemoveList);
         }
-        m_netList = netList;
+        setNetList(netList);
         emit networkListChanged();
 
         for(const QString& network: std::as_const(netList))
@@ -92,7 +92,7 @@ void DapNetworksManagerRemote::networksStatesRespond(const QVariant &rcvData)
     QJsonObject obj = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     QJsonArray arr = obj[Dap::CommandParamKeys::RESULT_KEY].toArray();
 
-    for(auto item : arr)
+    for(auto item : std::as_const(arr))
     {
         NetworkInfo netInfo;
         QJsonObject netObj = item.toObject();
@@ -116,8 +116,9 @@ void DapNetworksManagerRemote::networksStatesRespond(const QVariant &rcvData)
 
 void DapNetworksManagerRemote::clearAndUpdateDataSlot()
 {
+    m_newtworksInfo.clear();
     m_netListTimer->stop();
-    m_netList.clear();
+    netListClear();
     m_netsLoadProgress.clear();
     isSendRequest = false;
     requestNetworkList();

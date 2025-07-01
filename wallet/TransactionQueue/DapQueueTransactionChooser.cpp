@@ -4,8 +4,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QVariantMap>
-#include "Helpers/DapHashGenerator.h"
-#include "handlers/DapAbstractCommand.h"
+#include "DapHashGenerator.h"
+#include "DapAbstractCommand.h"
 
 #define DEBUG qDebug() << "[DapQueueTransactionChooser] "
 #define WARNING qWarning() << "[DapQueueTransactionChooser] "
@@ -27,8 +27,8 @@ bool DapQueueTransactionChooser::toQueueManager(const QString &transactionName, 
     paramsMap.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
 
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    controller->addNewTransaction(transactionName, paramsMap, walletAddr, "", queueHash);
     bool isReady = controller->isReady(walletAddr);
+    controller->addNewTransaction(transactionName, paramsMap, walletAddr, "", queueHash, !isReady);
     if(isReady)
     {
         qDebug() << "[Queue] [DapQueueTransactionChooser] isReady";

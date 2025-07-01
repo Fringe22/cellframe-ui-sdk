@@ -1,7 +1,7 @@
 #include "DapAbstractCommand.h"
 #include "DapCoin.h"
 #include "DapExpConvert.h"
-#include "handlers/Requests/Response/DapFeeResponse.h"
+#include "Response/DapFeeResponse.h"
 
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent)
     : QObject()

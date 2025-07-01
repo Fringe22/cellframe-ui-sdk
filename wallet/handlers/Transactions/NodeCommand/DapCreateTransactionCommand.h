@@ -2,7 +2,7 @@
 #define DAPCREATETRANSACTIONCOMMAND_H
 
 #include <QProcess>
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 #include <QDateTime>
 #include "DapErrors.h"
 

@@ -1,6 +1,5 @@
 #include "DapXchangeOrderRemove.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
+#include "RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
 
 const QString DapXchangeOrderRemove::SUCCESS = "success";
 const QString DapXchangeOrderRemove::MESSAGE = "message";
@@ -46,14 +45,14 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
 
     QJsonObject infoTransactions = level1[0].toObject();
 
-    if(!infoTransactions.contains("Created inactivate tx with hash") || !infoTransactions.contains("status"))
+    QString hash = infoTransactions.value("created_inactivate_tx_with_hash").toString();
+    QString status = infoTransactions.value("status").toString();
+
+    if(status.isEmpty())
     {
-        qDebug() << "[DapXchangeOrderCreate] Jason's structure has changed. Or the transaction is rejected";
+        qWarning() << "[DapXchangeOrderCreate] The status string is empty.";
         return failTransaction();
     }
-
-    QString hash = infoTransactions.value("Created inactivate tx with hash").toString();
-    QString status = infoTransactions.value("status").toString();
 
     if(hash.isEmpty())
     {

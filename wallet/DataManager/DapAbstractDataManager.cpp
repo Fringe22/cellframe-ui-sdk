@@ -6,13 +6,16 @@ DapAbstractDataManager::DapAbstractDataManager(DapDataManager *dataManager)
     : QObject{}
     , m_dataManager(dataManager)
 {
-    connect(m_dataManager, &DapDataManager::networkListChanged, this, [this] {
-        if(!m_isFirstNetSignal)
-        {
-            m_isFirstNetSignal = true;
-            initManager();
-        }
-    });
+    connect(m_dataManager, &DapDataManager::networkListChanged, this, &DapAbstractDataManager::netListChangedSlot);
+}
+
+void DapAbstractDataManager::netListChangedSlot()
+{
+    if(!m_isFirstNetSignal)
+    {
+        m_isFirstNetSignal = true;
+        initManager();
+    }
 }
 
 void DapAbstractDataManager::initManager() {}

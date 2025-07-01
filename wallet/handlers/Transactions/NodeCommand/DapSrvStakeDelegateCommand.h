@@ -1,7 +1,7 @@
 #ifndef DAPSRVSTAKEDELEGATECOMMAND_H
 #define DAPSRVSTAKEDELEGATECOMMAND_H
 
-#include "handlers/Transactions/DapTransactionBaseCommand.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 #include <QRegularExpression>
 #include <QString>
 

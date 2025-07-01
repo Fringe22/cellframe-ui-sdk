@@ -1,6 +1,6 @@
 #include "DapCreateTransactionCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/DapTxCreateRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/DapTxCreateRequest.h"
 
 const QString DapCreateTransactionCommand::SUCCESS = "success";
 const QString DapCreateTransactionCommand::TO_QUEUE = "toQueue";

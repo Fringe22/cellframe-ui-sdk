@@ -1,8 +1,8 @@
 #include "DapGetWalletOutputsCommand.h"
 #include "CellframeNode.h"
 #include "DapCoin.h"
-#include "SDKInterface/DapWalletInterface.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "DapWalletInterface.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapGetWalletOutputsCommand] "
 #define WARNING qWarning() << "[DapGetWalletOutputsCommand] "
@@ -40,8 +40,8 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
     if(walletPath.isEmpty()) return getErrorResult(QString("The %1 wallet is not supported.").arg(walletName));
     if(network.isEmpty()) return getErrorResult("The network is specified");
     if(nodeUrl.isEmpty()) return getErrorResult("The nodeUrl is specified");
-
-    if(QString address = DapWalletInterface::getWalletAddress(walletName, walletPath, network); !address.isEmpty())
+    unsigned int res = 0;
+    if(QString address = DapWalletInterface::getWalletAddress(walletName, walletPath, network, res); !address.isEmpty())
     {
         paramsMap.insert(Dap::KeysParam::WALLET_ADDRESS, address);
     }

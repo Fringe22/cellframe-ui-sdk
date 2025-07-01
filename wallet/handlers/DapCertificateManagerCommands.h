@@ -7,7 +7,7 @@
 #include "DapAbstractCommand.h"
 #include "CertificateManager/DapCertificateCommands.h"
 #include "CertificateManager/DapCertificateType.h"
-#include "CellframeNodeConfig.h"
+#include "Helpers/CellframeNodeConfig.h"
 
 
 class DapCertificateManagerCommands : public DapAbstractCommand

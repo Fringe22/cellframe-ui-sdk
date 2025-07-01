@@ -2,7 +2,7 @@
 
 #include "handlers/Factory/DapTaskRunner.h"
 #include "TransactionAssistent/DapTransactionChooser.h"
-#include "TransactionQueue/DapTransactionQueueController.h"
+#include "DapTransactionQueueController.h"
 
 class DapQueueTransactionChooser : public DapTransactionChooser
 {

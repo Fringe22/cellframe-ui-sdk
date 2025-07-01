@@ -154,17 +154,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     {
         QJsonArray tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
         jsonTx = addTsdSection(jsonTx, tsdArray, errorMessage);
-        // for(const auto& tsdValue: tsdArray)
-        // {
-        //     QJsonObject tsdObject = tsdValue.toObject();
-        //     QJsonDocument jsonDocument(tsdObject);
-        //     QByteArray byteArray = jsonDocument.toJson();
-        //     struct json_object *s_json = json_tokener_parse(byteArray.data());
-        //     struct json_object *s_sourse_json = json_tokener_parse(jsonTx.data());
-        //     int resultInt = dap_tx_json_tsd_add(s_sourse_json, s_json);
-        //     if(resultInt) return getError("Couldn't add tsd section");
-        //     jsonTx = json_object_to_json_string(s_sourse_json);
-        // }
+
         if(!errorMessage.isEmpty())
         {
             return getError(errorMessage);
@@ -197,7 +187,7 @@ QByteArray DapAbstractTransactionCommand::addTsdSection(const QByteArray &txJson
     dap_chain_datum_tx_t *s_tx = NULL;
     struct json_object *s_json = json_tokener_parse(txJson.data());
     json_object *l_jobj_errors = json_object_new_array();
-    if (dap_chain_net_tx_create_by_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
+    if (dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
         const char* l_errors = json_object_to_json_string(l_jobj_errors);
         if(l_errors)
         {
@@ -257,7 +247,7 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
     //Datum ptocessing
     struct json_object *s_json = json_tokener_parse(txJson.data());
     json_object *l_jobj_errors = json_object_new_array();
-    if (dap_chain_net_tx_create_by_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
+    if (dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
         const char* l_errors = json_object_to_json_string(l_jobj_errors);
         if(l_errors)
         {
@@ -300,7 +290,7 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
 QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeUrl)
 {
     QVariantMap mapReq;
-    mapReq.insert("method", "tx_create_json");
+    mapReq.insert("method", "mempool_add");
     mapReq.insert("arguments", json);
 
     auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
@@ -319,11 +309,16 @@ QStringList DapAbstractTransactionCommand::getUrl(const QString &sourceUrl)
         int size = urlList.size();
         QString url = (size == 1 || size == 2) ? urlList.first() : "";
         QString port = "80"; //8081 - old
+        bool testNumber = false;
         if(size == 2)
+        {
+            urlList[1].toInt(&testNumber);
+        }
+        if(size == 2 && !url.isEmpty() && !urlList[1].isEmpty() && testNumber)
         {
             port = urlList[1];
         }
-        else if(size < 1 || size > 2)
+        else if(size < 1 || size > 2 || url.isEmpty() || (size == 2 && !testNumber))
         {
             return {"An unspecified url format"};
         }

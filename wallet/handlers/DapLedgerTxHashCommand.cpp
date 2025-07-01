@@ -1,6 +1,6 @@
 #include "DapLedgerTxHashCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/DapLedgerInfoRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/DapLedgerInfoRequest.h"
 
 DapLedgerTxHashCommand::DapLedgerTxHashCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)

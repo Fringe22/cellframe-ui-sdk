@@ -1,7 +1,7 @@
 #include "DapTxStakeLock.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxStakeLock] "
 #define WARNING qWarning() << "[DapTxStakeLock] "
@@ -85,7 +85,7 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant& data,  QString& error
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object* l_json_obj = dap_cli_hold_compose(l_net_name, l_chain_id_str, l_ticker_str, l_wallet_addr, l_coins_str, l_time_staking_str, l_cert_str, l_value_fee_str, l_reinvest_percent_str, l_url_str, l_port);
+    json_object* l_json_obj = dap_cli_hold_compose(l_net_name, l_chain_id_str, l_ticker_str, l_wallet_addr, l_coins_str, l_time_staking_str, l_cert_str, l_value_fee_str, l_reinvest_percent_str, l_url_str, l_port, NULL);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

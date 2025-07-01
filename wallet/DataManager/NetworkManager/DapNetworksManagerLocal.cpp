@@ -3,7 +3,7 @@
 #include <QSet>
 #include <QStringList>
 #include "DapCommonMethods.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 
 DapNetworksManagerLocal::DapNetworksManagerLocal(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)
@@ -39,14 +39,12 @@ void DapNetworksManagerLocal::slotRcvNotifyNetList(const QJsonDocument& doc)
 
 void DapNetworksManagerLocal::updateNetworkList(const QStringList& list)
 {
-    if(!DapCommonMethods::isEqualStringList(m_netList, list))
+    if(!DapCommonMethods::isEqualStringList(getNetworkList(), list))
     {
-        QStringList diffForDelete = DapCommonMethods::getDifference(m_netList, list);
-        // TODO: If new networks need to be identified.
-        // QStringList diffForNew = getDifference(list, m_netList);
+        QStringList diffForDelete = DapCommonMethods::getDifference(getNetworkList(), list);
 
-        m_netList = list;
-        qDebug()<<"[DapNetworksManagerLocal] Change net list: " << m_netList;
+        setNetList(list);
+        qDebug()<<"[DapNetworksManagerLocal] Change net list: " << getNetworkList();
 
         if(!diffForDelete.isEmpty())
         {
@@ -111,7 +109,7 @@ void DapNetworksManagerLocal::clearAll()
 {
     m_netsLoadProgress.clear();
     {
-        m_netList.clear();
+        netListClear();
         emit networkListChanged();
     }
 }

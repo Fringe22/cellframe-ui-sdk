@@ -1,7 +1,7 @@
 #pragma once
 
-#include "handlers/DapAbstractCommand.h"
-#include "DataManager/DapDataManager.h"
+#include "DapAbstractCommand.h"
+#include "DapDataManager.h"
 
 class DapBaseManagerCommand : public DapAbstractCommand
 {

@@ -1,0 +1,27 @@
+
+
+#ifndef DAPNETWORKGOTOCOMMAND_H
+#define DAPNETWORKGOTOCOMMAND_H
+
+#include <QProcess>
+#include <QString>
+
+#include "DapAbstractCommand.h"
+
+
+class DapNetworkGoToCommand : public DapAbstractCommand
+{
+public:
+    static const QString NETWORK_NAME;
+    static const QString STATE;
+    static const QString TARGET_STATE;
+
+    explicit DapNetworkGoToCommand(const QString &asServicename, QObject *parent);
+
+public slots:
+
+    QVariant respondToClient(const QVariant &args = QVariant()) override;
+
+    };
+
+#endif // DAPNETWORKGOTOCOMMAND_H

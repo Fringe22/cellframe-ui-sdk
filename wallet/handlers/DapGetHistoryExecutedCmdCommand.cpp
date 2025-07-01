@@ -1,30 +1,39 @@
 #include "DapGetHistoryExecutedCmdCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
 {
-    QDir().mkpath(QFileInfo(cmdHistory).path());
-    m_File = new QFile(cmdHistory, this);
 }
 
 QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
 {
-    DapAbstractCommand::respondToClient(args);
+    // DapAbstractCommand::respondToClient(args);
 
     QJsonArray historyExecutedCmd;
-
-    if(!m_File->open(QIODevice::ReadOnly | QIODevice::Text))
+    QVariantMap paramsMap = args.toMap();
+    QString filePath = paramsMap.value(Dap::KeysParam::PATH).toString();
+    if(filePath.isEmpty())
     {
+        qWarning() << "[DapGetHistoryExecutedCmdCommand] path not found";
         QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
         return resultDoc.toJson();
     }
 
-    while (!m_File->atEnd())
+    QFile file(filePath, this);
+
+    if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
-        historyExecutedCmd.append(QJsonValue(QString::fromLatin1(m_File->readLine()).trimmed()));
+        qWarning() << "[DapGetHistoryExecutedCmdCommand] file is not open";
+        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
+        return resultDoc.toJson();
     }
-    m_File->close();
+
+    while (!file.atEnd())
+    {
+        historyExecutedCmd.append(QJsonValue(QString::fromLatin1(file.readLine()).trimmed()));
+    }
+    file.close();
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
     return resultDoc.toJson();

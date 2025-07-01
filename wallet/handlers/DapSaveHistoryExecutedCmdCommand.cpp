@@ -1,12 +1,10 @@
 #include "DapSaveHistoryExecutedCmdCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 #include <QDateTime>
 
 DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
 {
-    QDir().mkpath(QFileInfo(cmdHistory).path());
-    m_file = new QFile(cmdHistory, this);
 }
 
 QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
@@ -14,13 +12,21 @@ QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
     QVariantMap paramsMap = args.toMap();
     QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
 
-    if (!m_file->open(QIODevice::Append | QIODevice::ReadWrite))
+    QString filePath = paramsMap.value(Dap::KeysParam::PATH).toString();
+    if(filePath.isEmpty())
+    {
+        qWarning() << "[DapGetHistoryExecutedCmdCommand] path not found";
+        return QVariant();
+    }
+
+    QFile file(filePath, this);
+    if (!file.open(QIODevice::Append | QIODevice::ReadWrite))
         return QVariant();
 
     QDateTime currentDateTime = QDateTime::currentDateTime();
     QString formattedDateTime = currentDateTime.toString("dd.MM.yy - hh:mm:ss");
 
-    m_file->write('[' + formattedDateTime.toUtf8() + "] " + command.toUtf8() + '\n');
-    m_file->close();
+    file.write('[' + formattedDateTime.toUtf8() + "] " + command.toUtf8() + '\n');
+    file.close();
     return QVariant();
 }

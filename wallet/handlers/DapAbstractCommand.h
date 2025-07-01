@@ -1,11 +1,3 @@
-/****************************************************************************
-**
-** This file is part of the libdap-qt-ui-chain-wallet library.
-**
-** The class implements the command interface.
-**
-****************************************************************************/
-
 #ifndef DAPABSTRACTCOMMAND_H
 #define DAPABSTRACTCOMMAND_H
 
@@ -13,7 +5,7 @@
 #include <QVariant>
 #include <QRegularExpression>
 
-#include "CommandKeys.h"
+#include "Helpers/CommandKeys.h"
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
@@ -40,6 +32,15 @@ public slots:
 
     virtual QVariant respondToClient(const QVariant &args = QVariant());
 
+    /// Force stop all background operations immediately (called during shutdown)
+    virtual void forceStopAllOperations() {
+        qDebug() << "[" << getName() << "] forceStopAllOperations() called - default implementation (no operations to stop)";
+        m_shuttingDown = true;
+    }
+
+    /// Check if application is shutting down (handlers should abort operations)
+    bool isShuttingDown() const { return m_shuttingDown; }
+
 protected:
     explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr);
 
@@ -59,7 +60,7 @@ protected:
     const QString WALLET_NON_ACTIVE_KEY = "non-Active";
 
     QString m_sName;
+    bool m_shuttingDown = false; /// Flag to indicate if application is shutting down
 };
 
 #endif // DAPABSTRACTCOMMAND_H
-

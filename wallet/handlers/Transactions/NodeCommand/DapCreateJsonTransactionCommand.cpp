@@ -1,8 +1,8 @@
 #include "DapCreateJsonTransactionCommand.h"
 #include <QFile>
 #include "DapPathDefines.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/DapTxCreateJsonRequest.h"
+#include "Factory/DapWorkerFactory.h"
+#include "RequestValidator/DapTxCreateJsonRequest.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"
@@ -33,7 +33,10 @@ QVariant DapCreateJsonTransactionCommand::respondToClient(const QVariant &args)
         QJsonObject infoObject;
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
 
+        QVariantMap paramsMap = args.toMap();
         infoObject.insert("message", errorObject.value("message"));
+        infoObject.insert(Dap::KeysParam::WALLET_ADDRESS, paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString());
+
         resultObject.insert(RESULT_KEY, infoObject);
         DEBUG << "The transaction has not been sent!";
         DEBUG << "message: " << errorObject.value("message").toString();

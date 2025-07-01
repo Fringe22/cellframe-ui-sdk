@@ -1,6 +1,6 @@
 #include "DapTxDexOrderCreate.h"
 #include "dap_chain_tx_compose.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxDexOrderCreate] "
 #define WARNING qWarning() << "[DapTxDexOrderCreate] "
@@ -76,7 +76,7 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant& data,  QString& 
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object* l_json_obj = dap_tx_create_xchange_compose(l_net_name, l_token_buy, l_token_sell, l_wallet_addr, l_value_str, l_rate_str, l_fee_str, l_url_str, l_port);
+    json_object* l_json_obj = dap_tx_create_xchange_compose(l_net_name, l_token_buy, l_token_sell, l_wallet_addr, l_value_str, l_rate_str, l_fee_str, l_url_str, l_port, NULL);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

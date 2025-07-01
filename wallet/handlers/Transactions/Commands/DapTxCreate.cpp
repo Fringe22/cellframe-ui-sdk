@@ -2,7 +2,7 @@
 #include "dap_common.h"
 #include <string>
 #include "dap_chain_tx_compose.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxCreate] "
 #define WARNING qWarning() << "[DapTxCreate] "
@@ -33,7 +33,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     QVariantMap paramsMap = data.toMap();
     QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
     QString addrTo          = paramsMap.value(Dap::KeysParam::ADDR_TO).toString();
     QStringList addressesTo = paramsMap.value(Dap::KeysParam::ADDRESSES_TO).toStringList();
@@ -104,7 +104,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object* l_json_obj = dap_tx_create_compose(l_net_name, l_token_ticker, l_val, l_fee_str, addr_base58_to, l_wallet_addr, l_url_str, l_port);
+    json_object* l_json_obj = dap_tx_create_compose(l_net_name, l_token_ticker, l_val, l_fee_str, addr_base58_to, l_wallet_addr, l_url_str, l_port, NULL);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

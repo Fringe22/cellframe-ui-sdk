@@ -1,5 +1,5 @@
 #include "DapUpdateLogsCommand.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject *parent, const QString &asLogFile)
     : DapAbstractCommand(asServiceName, parent), m_csLogFile(asLogFile)

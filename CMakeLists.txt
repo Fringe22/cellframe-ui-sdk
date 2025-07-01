@@ -24,11 +24,17 @@ add_library(${PROJECT_NAME} STATIC)
 # Add subdirectories for components
 add_subdirectory(wallet)
 add_subdirectory(web3_api)
-add_subdirectory(ui)
+add_subdirectory(../cpp-cellframe/fs ${CMAKE_BINARY_DIR}/fs)
+add_subdirectory(../cpp-cellframe/httpclient ${CMAKE_BINARY_DIR}/httpclient)
+
+# HttpClient tests are already included via httpclient module
+
+add_subdirectory(zip)
 add_subdirectory(stream)
-add_subdirectory(cellframenode)
-add_subdirectory(DapTypes)
+add_subdirectory(../cpp-cellframe/NodeInterface ${CMAKE_BINARY_DIR}/NodeInterface)
+add_subdirectory(../cpp-cellframe/DapTypes ${CMAKE_BINARY_DIR}/DapTypes)
 add_subdirectory(appservice)
+add_subdirectory(Core)
 
 # Set include directories
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -37,8 +43,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/web3_api
     ${CMAKE_CURRENT_SOURCE_DIR}/ui
     ${CMAKE_CURRENT_SOURCE_DIR}/stream
-    ${CMAKE_CURRENT_SOURCE_DIR}/cellframenode
-    ${CMAKE_CURRENT_SOURCE_DIR}/DapTypes
+    ${CMAKE_CURRENT_SOURCE_DIR}/../cpp-cellframe/NodeInterface
+    ${CMAKE_CURRENT_SOURCE_DIR}/../cpp-cellframe/DapTypes
+    ${CMAKE_CURRENT_SOURCE_DIR}/../cpp-cellframe/httpclient
     ${CMAKE_CURRENT_SOURCE_DIR}/appservice
 )
 
@@ -58,10 +65,9 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
 target_link_libraries(${PROJECT_NAME} PUBLIC
     cellframe-ui-wallet
     cellframe-ui-web3-api
-    cellframe-ui-ui
     cellframe-ui-stream
-    cellframe-ui-cellframenode
-    cellframe-ui-types
+    cellframe-node-interface
+    dap-types
     dap-ui-fs
     cellframe-ui-appservice
 )

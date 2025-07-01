@@ -6,7 +6,7 @@
 #include "CertificateManager/DapCertificateOperation.h"
 
 #include "DapPathDefines.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/DapWorkerFactory.h"
 
 DapCertificateManagerCommands::DapCertificateManagerCommands(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)

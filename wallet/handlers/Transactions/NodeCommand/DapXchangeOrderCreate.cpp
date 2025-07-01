@@ -1,6 +1,5 @@
 #include "DapXchangeOrderCreate.h"
-#include "handlers/Factory/DapWorkerFactory.h"
-#include "handlers/Requests/RequestValidator/Xchange/DapXchangeOrderCreateRequest.h"
+#include "RequestValidator/Xchange/DapXchangeOrderCreateRequest.h"
 
 DapXchangeOrderCreate::DapXchangeOrderCreate(const QString &asServicename, QObject *parent)
     : DapTransactionBaseCommand(asServicename, parent)
