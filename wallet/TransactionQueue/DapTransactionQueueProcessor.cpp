@@ -1,0 +1,50 @@
+#include "DapTransactionQueueProcessor.h"
+#include <QDebug>
+#include "CommandKeys.h"
+
+QMap<QString, void (*)(QJsonObject&, const QVariantMap&)>& DapTransactionQueueProcessor::processors()
+{
+    static QMap<QString, void (*)(QJsonObject&, const QVariantMap&)> map;
+    return map;
+}
+
+static bool initializeProcessors()
+{
+    auto& map = DapTransactionQueueProcessor::processors();
+    
+    map["DapXchangeOrderRemove"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapTxDexOrderRemove"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapXchangeOrderCreate"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapTxDexOrderCreate"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapOrderCreateStakerCommand"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapTxOrderStaker"] = DapTransactionQueueProcessor::processOrderRemove;
+
+    map["DapSrvStakeDelegateCommand"] = DapTransactionQueueProcessor::processStakeDelegate;
+    map["DapTxStakeDelegate"] = DapTransactionQueueProcessor::processStakeDelegate;
+    map["DapSrvStakeInvalidate"] = DapTransactionQueueProcessor::processStakeDelegate;
+    map["DapTxStakeInvalidate"] = DapTransactionQueueProcessor::processStakeDelegate;
+    
+    qDebug() << "[Queue] [DapTransactionQueueProcessor] Default processors initialized";
+    return true;
+}
+
+static bool s_processorsInitialized = initializeProcessors();
+
+void DapTransactionQueueProcessor::process(QJsonObject& obj, const QVariantMap& params, const QString& command)
+{
+    auto& map = processors();
+    if(map.contains(command))
+        map[command](obj, params);
+}
+
+void DapTransactionQueueProcessor::processOrderRemove(QJsonObject& obj, const QVariantMap& params)
+{
+    QString tokenSell = params.value(Dap::KeysParam::TOKEN_SELL).toString();
+    obj.insert("token", tokenSell);
+}
+
+void DapTransactionQueueProcessor::processStakeDelegate(QJsonObject &obj, const QVariantMap &params)
+{
+    QString tikerNative = params.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    if(!tikerNative.isEmpty()) obj.insert("token", QString("m%1").arg(tikerNative));
+}
