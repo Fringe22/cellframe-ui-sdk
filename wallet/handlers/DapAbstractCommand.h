@@ -1,0 +1,66 @@
+#ifndef DAPABSTRACTCOMMAND_H
+#define DAPABSTRACTCOMMAND_H
+
+#include <QObject>
+#include <QVariant>
+#include <QRegularExpression>
+
+#include "Helpers/CommandKeys.h"
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
+
+
+class DapAbstractCommand : public QObject
+{
+    Q_OBJECT
+public:
+    const QString& getName() const {return m_sName;}
+
+    static void addWeb3Result(QJsonObject& result, const QVariant& args);
+signals:
+    /// This signal is for the case if we are working without a service
+    /// and just need to get a response from the node
+    void toDataSignal(const QVariant &args);
+    /// A signal sending a response from the node and converted in the right way
+    void dataGetedSignal(const QVariant& reply);
+
+public slots:
+    /// The slot is needed for multithreading so that all
+    /// processing takes place in the service stream.
+    void replyToClient(const QVariant &args);
+
+    virtual QVariant respondToClient(const QVariant &args = QVariant());
+
+    /// Force stop all background operations immediately (called during shutdown)
+    virtual void forceStopAllOperations() {
+        qDebug() << "[" << getName() << "] forceStopAllOperations() called - default implementation (no operations to stop)";
+        m_shuttingDown = true;
+    }
+
+    /// Check if application is shutting down (handlers should abort operations)
+    bool isShuttingDown() const { return m_shuttingDown; }
+
+protected:
+    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr);
+
+    virtual void initRegularRequestController() {}
+    QString getParamsByKey(const QString& key, const  QStringList& params);
+    static QString checkFeeInfo(QVariantMap& data);
+protected:
+    /// Parent.
+    QObject * m_parent {nullptr};
+
+    /// Common result key for json-rpc
+    const QString RESULT_KEY = "result";
+
+    const QString WEB3_KEY = "web3";
+
+    const QString ERROR_KEY = "error";
+    const QString WALLET_NON_ACTIVE_KEY = "non-Active";
+
+    QString m_sName;
+    bool m_shuttingDown = false; /// Flag to indicate if application is shutting down
+};
+
+#endif // DAPABSTRACTCOMMAND_H

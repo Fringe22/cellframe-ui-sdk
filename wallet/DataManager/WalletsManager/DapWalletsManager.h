@@ -1,0 +1,70 @@
+#pragma once
+
+#include "DapWalletsManagerApp.h"
+#include "DapWalletsManagerNode.h"
+
+class DapWalletsManager : public DapAbstractDataManager
+{
+    Q_OBJECT
+public:
+    DapWalletsManager(DapDataManager *dataManager);
+    ~DapWalletsManager();
+
+    void createNodeManager();
+    void removeNodeManager();
+    void createAppManager(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
+    void removeAppManager();
+
+    const QPair<int,QString>& getCurrentWallet() const { return m_currentWallet; }
+    const QString& getCurrentNetwork() const { return m_currentNetwork; }
+
+    const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const {return m_walletsInfo; }
+    const CommonWallet::WalletInfo getCurrentWalletInfo() const {return m_walletsInfo.value(m_currentWallet.second);}
+    const CommonWallet::WalletInfo getWalletInfo(const QString& walletName) const {return m_walletsInfo.value(walletName);}
+
+    QString getWalletNameByAddr(const QString& addr);
+
+    const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
+
+    void setCurrentWallet(const QPair<int,QString>& wallet);
+    void setCurrentNetwork(const QString& network);
+    void removeWallet(const QString &walletName);
+
+    void updateWalletInfo();
+    void updateListWallets();
+
+    void updateData() override;
+    void cleareData() override;
+
+    void cleareAndUpdate();
+    void setWalletPaths(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
+
+    bool walletIsLoad(const QString &walletName) const;
+
+    void updateAllWallets();
+signals:
+    void currentNetworkChanged();
+    void currentWalletChanged();
+    void walletListChanged();
+    void walletInfoChanged(const QString& walletName, const QString& networkName = "");
+    void walletStatusChanged(const QString& wallet);
+private slots:
+    void firstWalletListRespondSlot();
+    void walletListChangedSlot();
+    void walletInfoChangedSlot(const CommonWallet::WalletInfo &info, const QString &networkName);
+private:
+    bool isBaseDataRespond();
+    const QString getCurrentWalletManagers();
+private:
+    DapWalletsManagerApp* m_walletsApp = nullptr;
+    DapWalletsManagerNode* m_walletsNode = nullptr;
+
+    QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
+    QPair<int,QString> m_currentWallet = {-1, ""};
+    QString m_currentNetwork{""};
+
+    QVariantList m_duplicateWallets;
+
+    bool m_isBackGroundUpdate = false;
+};
+

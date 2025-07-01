@@ -1,0 +1,31 @@
+#include "DapTxCreateJsonRequest.h"
+#include "CellframeNode.h"
+
+DapTxCreateJsonRequest::DapTxCreateJsonRequest(QObject *parent)
+    : DapRequestBase(parent)
+{}
+
+QVariant DapTxCreateJsonRequest::requestToNode(const QVariantMap& a_params)
+{
+    QByteArray json = a_params.value(Dap::KeysParam::JSON).toByteArray();
+    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString chain   = a_params.value(Dap::KeysParam::CHAIN).toString();
+
+
+    QJsonDocument jsonCommand = QJsonDocument::fromJson(a_params.value(Dap::KeysParam::JSON).toString().toUtf8());
+    if(json.isEmpty())return getError(QString("The json is not specified"));
+    if(nodeUrl.isEmpty())return getError(QString("The node url is not specified."));
+    QJsonObject txStruct;
+    txStruct.insert(Dap::KeysParam::CHAIN, chain);
+    txStruct.insert(Dap::KeysParam::NET,    network);
+    txStruct.insert("tx_obj", jsonCommand.object());
+
+    QJsonDocument doc(txStruct);
+    QVariantMap mapReq;
+    mapReq.insert("method", "tx_create_json");
+    mapReq.insert("arguments", doc.toJson());
+
+    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
+    return result.toUtf8();
+}

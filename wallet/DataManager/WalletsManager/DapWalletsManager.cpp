@@ -1,0 +1,320 @@
+#include "DapWalletsManager.h"
+#include "DapDataManager.h"
+
+#define DEBUG qDebug() << "[DapWalletsManager] "
+#define WARNING qWarning() << "[DapWalletsManager] "
+
+DapWalletsManager::DapWalletsManager(DapDataManager *dataManager)
+: DapAbstractDataManager(dataManager)
+{
+    connect(m_dataManager, &DapDataManager::networkListChanged, this, &DapWalletsManager::walletListChangedSlot);
+}
+
+DapWalletsManager::~DapWalletsManager()
+{
+    removeNodeManager();
+    removeAppManager();
+}
+
+void DapWalletsManager::createNodeManager()
+{
+    if(!m_walletsNode) m_walletsNode = new DapWalletsManagerNode(m_dataManager);
+
+    connect(m_walletsNode, &DapWalletsManagerBase::firstWalletListRespond, this, &DapWalletsManager::firstWalletListRespondSlot);
+    connect(m_walletsNode, &DapWalletsManagerBase::walletStatusChanged, this, [this] (const QString& walletName)
+            {
+                if(m_walletsInfo.contains(walletName) && m_walletsNode && m_walletsInfo.value(walletName).isNodeWallet)
+                {
+                    m_walletsInfo[walletName].status = m_walletsNode->getWalletsInfo().value(walletName).status;
+                    emit walletStatusChanged(walletName);
+                }
+            });
+    connect(m_walletsNode, &DapWalletsManagerBase::listWalletChanged, this, [this]
+    {
+        walletListChangedSlot();
+    });
+    connect(m_walletsNode, &DapWalletsManagerBase::walletInfoChanged, this, &DapWalletsManager::walletInfoChangedSlot);
+}
+
+void DapWalletsManager::removeNodeManager()
+{
+    if(m_walletsNode)
+    {
+        delete m_walletsNode;
+        m_walletsNode = nullptr;
+    }
+}
+
+void DapWalletsManager::createAppManager(const QString& priorityPath, const QString &migratePath, const QStringList& otherPath)
+{
+    if(!m_walletsApp) m_walletsApp = new DapWalletsManagerApp(m_dataManager, priorityPath, migratePath, otherPath);
+
+    connect(m_walletsApp, &DapWalletsManagerBase::firstWalletListRespond, this, &DapWalletsManager::firstWalletListRespondSlot);
+    connect(m_walletsApp, &DapWalletsManagerBase::walletStatusChanged, this, [this] (const QString& walletName)
+            {
+                if(m_walletsInfo.contains(walletName) && m_walletsApp && !m_walletsInfo.value(walletName).isNodeWallet)
+                {
+                    m_walletsInfo[walletName].status = m_walletsApp->getWalletsInfo().value(walletName).status;
+                    emit walletStatusChanged(walletName);
+                }
+            });
+    connect(m_walletsApp, &DapWalletsManagerBase::listWalletChanged, this, [this]
+    {
+        walletListChangedSlot();
+    });
+    connect(m_walletsApp, &DapWalletsManagerBase::walletInfoChanged, this, &DapWalletsManager::walletInfoChangedSlot);
+}
+
+void DapWalletsManager::removeAppManager()
+{
+    if(m_walletsApp)
+    {
+        delete m_walletsApp;
+        m_walletsApp = nullptr;
+    }
+}
+
+QString DapWalletsManager::getWalletNameByAddr(const QString &addr)
+{
+    for(const auto& wallet: m_walletsInfo.keys())
+    {
+        for(const auto& netInfo: m_walletsInfo[wallet].walletInfo)
+        {
+            if(netInfo.address == addr)
+            {
+                return wallet;
+            }
+        }
+    }
+    return QString();
+}
+
+void DapWalletsManager::setCurrentWallet(const QPair<int, QString> &wallet)
+{
+    if(m_currentWallet == wallet)
+    {
+        return;
+    }
+    m_currentWallet = wallet;
+    updateWalletInfo();
+    emit currentWalletChanged();
+}
+
+void DapWalletsManager::setCurrentNetwork(const QString &network)
+{
+    if(m_currentNetwork == network)
+    {
+        return;
+    }
+    m_currentNetwork = network;
+    emit currentNetworkChanged();
+}
+
+void DapWalletsManager::removeWallet(const QString &walletName)
+{
+    if(m_walletsInfo.contains(walletName))
+    {
+        m_walletsInfo.remove(walletName);
+    }
+}
+
+void DapWalletsManager::updateWalletInfo()
+{
+    QString currentWalletName = m_currentWallet.second;
+    if(!m_walletsInfo.contains(currentWalletName))
+    {
+        return;
+    }
+    if(m_walletsNode && m_isBackGroundUpdate) m_walletsNode->setBackgroundUpdateKey();
+    if(m_walletsApp && m_isBackGroundUpdate) m_walletsApp->setBackgroundUpdateKey();
+
+    if(m_walletsInfo.value(currentWalletName).isNodeWallet)
+    {
+        if(m_walletsNode) m_walletsNode->updateInfoWallets(currentWalletName);
+        if(m_walletsApp) m_walletsApp->cleareWalletPriority();
+    }
+    else
+    {
+        if(m_walletsApp) m_walletsApp->updateInfoWallets(currentWalletName);
+        if(m_walletsNode) m_walletsNode->cleareWalletPriority();
+    }
+}
+
+void DapWalletsManager::updateListWallets()
+{
+    if(m_walletsNode) m_walletsNode->updateListWallets();
+    if(m_walletsApp) m_walletsApp->updateListWallets();
+}
+
+void DapWalletsManager::updateData()
+{
+    if(m_walletsNode) m_walletsNode->updateData();
+    if(m_walletsApp) m_walletsApp->updateData();
+}
+
+void DapWalletsManager::cleareData()
+{
+    if(m_walletsNode) m_walletsNode->cleareData();
+    if(m_walletsApp) m_walletsApp->cleareData();
+    m_walletsInfo.clear();
+    emit walletListChanged();
+}
+
+void DapWalletsManager::cleareAndUpdate()
+{
+    m_walletsInfo.clear();
+    cleareData();
+    updateData();
+}
+
+void DapWalletsManager::setWalletPaths(const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
+{
+    if(m_walletsApp) m_walletsApp->setWalletPaths(priorityPath, migratePath, otherPath);
+}
+
+bool DapWalletsManager::walletIsLoad(const QString& walletName) const
+{
+    if(!m_walletsInfo.contains(walletName))
+    {
+        return false;
+    }
+    const auto& netList = m_walletsInfo[walletName].walletInfo;
+    if(netList.isEmpty())
+    {
+        return false;
+    }
+    int size = netList.size();
+    int count = 0;
+    for(const auto& netInfo: netList)
+    {
+        if(netInfo.isLoad) count++;
+    }
+    return count == size;
+}
+
+void DapWalletsManager::updateAllWallets()
+{
+    if(m_walletsNode) m_walletsNode->startBackgroundUpdate();
+    if(m_walletsApp) m_walletsApp->startBackgroundUpdate();
+    m_isBackGroundUpdate = true;
+}
+
+void DapWalletsManager::firstWalletListRespondSlot()
+{
+    if(isBaseDataRespond())
+    {
+        walletListChangedSlot();
+    }
+}
+
+void DapWalletsManager::walletListChangedSlot()
+{
+    QVariantList duplicateWallets;
+    if(isBaseDataRespond())
+    {
+        QMap<QString, CommonWallet::WalletInfo> walletList;
+        if(m_walletsApp)
+        {
+            walletList = m_walletsApp->getWalletsInfo();
+        }
+        if(m_walletsNode)
+        {
+            const auto&  walletListNode = m_walletsNode->getWalletsInfo();
+            for(const auto& wallet: walletListNode)
+            {
+                if(walletList.contains(wallet.walletName))
+                {
+                    QJsonObject doubleWallet;
+                    doubleWallet.insert("walletName", wallet.walletName);
+                    doubleWallet.insert("walletPath", wallet.path);
+                    duplicateWallets.append(doubleWallet);
+                }
+                walletList.remove(wallet.walletName);
+                walletList.insert(wallet.walletName, wallet);
+            }
+        }
+        m_walletsInfo = std::move(walletList);
+        emit walletListChanged();
+
+        QString walletName = getCurrentWallet().second;
+        QString managersWallet = getCurrentWalletManagers();
+        if(!walletName.isEmpty() && !m_walletsInfo.isEmpty()
+            && m_walletsInfo.contains(walletName)
+            && (managersWallet.isEmpty() || managersWallet != walletName ))
+        {
+            setCurrentWallet({0, m_walletsInfo.firstKey()});
+        }
+        else
+        {
+            updateWalletInfo();
+        }
+    }
+
+}
+
+void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& info, const QString& networkName)
+{
+    QString walletName = info.walletName;
+    if(walletName.isEmpty())
+    {
+        return;
+    }
+    if(!m_walletsInfo.contains(walletName))
+    {
+        WARNING << QString("The list does not contain the %1 wallet.").arg(walletName);
+        return;
+    }
+    if(m_walletsInfo.value(walletName).isNodeWallet != info.isNodeWallet)
+    {
+        return;
+    }
+    m_walletsInfo.insert(walletName, info);
+    emit walletInfoChanged(walletName, networkName);
+}
+
+bool DapWalletsManager::isBaseDataRespond()
+{
+    bool nodeResult = false;
+    bool appResult = false;
+    if(m_walletsNode)
+    {
+        nodeResult = m_walletsNode->isFirstRespond();
+    }
+    else
+    {
+        nodeResult = true;
+    }
+    if(m_walletsApp)
+    {
+        appResult = m_walletsApp->isFirstRespond();
+
+    }
+    else
+    {
+        appResult = true;
+    }
+    return nodeResult && appResult;
+}
+
+const QString DapWalletsManager::getCurrentWalletManagers()
+{
+    QString appWallet, nodeWallet;
+    if(m_walletsNode)
+    {
+        nodeWallet = m_walletsNode->getWalletPriority();
+    }
+    if(m_walletsApp)
+    {
+        appWallet = m_walletsApp->getWalletPriority();
+    }
+
+    if(!nodeWallet.isEmpty())
+    {
+        return nodeWallet;
+    }
+    else if(!appWallet.isEmpty())
+    {
+        return appWallet;
+    }
+    return QString();
+}
