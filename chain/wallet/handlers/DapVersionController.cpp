@@ -31,7 +31,7 @@ DapVersionController::DapVersionController(const QString &asServicename, QObject
     os_name = "android";
     s_suffix =  QString(".apk");
 #endif
-    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-wallet/release-4.0/latest.amd64").arg(os_name).arg(DAP_BRAND_LO);
+    s_urlPath = QString("https://pub.cellframe.net/%1/cellframe-wallet/master/latest.amd64").arg(os_name).arg(DAP_BRAND_LO);
 
     s_netManager = new QNetworkAccessManager(this);
     checkUpdate();
