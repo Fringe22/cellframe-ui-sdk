@@ -12,6 +12,7 @@ DapWebControll::DapWebControll(QObject *parent)
 
     _tcpServer = new DapWebServerController();
     connect(_tcpServer, &DapWebServerController::rcvClientRequest, this, &DapWebControll::clientRequest);
+    connect(_tcpServer, &DapWebServerController::web3ServerStartError, this, &DapWebControll::onWeb3ServerStartError);
 
 //    QJsonArray arr;
 //    arr.append("C236::9C05::3396::36EA");
@@ -194,4 +195,10 @@ void DapWebControll::rcvNodeStatus(QVariant nodeStatus)
         }
     }
     _cmdController->s_nodeStatus = s_nodeStatus;
+}
+
+void DapWebControll::onWeb3ServerStartError(QString errorMessage)
+{
+    qWarning() << "Web3 server start error:" << errorMessage;
+    emit web3ServerStartError(errorMessage);
 }

@@ -21,6 +21,7 @@ public:
 
 signals:
     void rcvClientRequest(QString req, int clientIndex);
+    void web3ServerStartError(QString errorMessage);
 
 private slots:
     void startServer();
