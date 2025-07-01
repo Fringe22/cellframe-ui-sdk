@@ -14,6 +14,11 @@ static bool initializeProcessors()
     
     map["DapXchangeOrderRemove"] = DapTransactionQueueProcessor::processOrderRemove;
     map["DapTxDexOrderRemove"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapXchangeOrderCreate"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapTxDexOrderCreate"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapOrderCreateStakerCommand"] = DapTransactionQueueProcessor::processOrderRemove;
+    map["DapTxOrderStaker"] = DapTransactionQueueProcessor::processOrderRemove;
+
     map["DapSrvStakeDelegateCommand"] = DapTransactionQueueProcessor::processStakeDelegate;
     map["DapTxStakeDelegate"] = DapTransactionQueueProcessor::processStakeDelegate;
     map["DapSrvStakeInvalidate"] = DapTransactionQueueProcessor::processStakeDelegate;

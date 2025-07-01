@@ -497,7 +497,6 @@ QJsonArray DapTransactionQueueController::getHistoryInfo(const QString &addr)
             itemObject.insert("fee_token", itemParams.value(Dap::KeysParam::TOKEN_NATIVE).toString());
         }
         
-        // Process itemObject based on command name
         DapTransactionQueueProcessor::process(itemObject, item.paramCommand, item.nameCommand);
         
         result.append(std::move(itemObject));
