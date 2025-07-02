@@ -25,6 +25,7 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
         infoObject.insert("message", errorObject.value("message"));
         resultObjectUpdate(infoObject, args.toMap());
         mainObj.insert(RESULT_KEY, infoObject);
+        addWeb3Result(mainObj, args);
         QJsonDocument resultDoc(mainObj);
         return resultDoc.toJson();
     };
@@ -76,6 +77,7 @@ QVariant DapTXCondCreateCommand::respondToClient(const QVariant &args)
         }
         resultObjectUpdate(resultObj, args.toMap());
         QJsonObject mainObj;
+        addWeb3Result(mainObj, args);
         mainObj.insert(RESULT_KEY, resultObj);
         QJsonDocument resultDoc(mainObj);
         return resultDoc.toJson();
