@@ -572,7 +572,10 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
         else if(isBraceClose)
         {
             tmpStr +=str[i];
-            fig.pop();
+            if(!fig.isEmpty())
+            {
+                fig.pop();
+            }
             if(fig.isEmpty())
             {
                 addStrToList();

@@ -183,6 +183,22 @@ void DapWalletsManager::updateAllWallets()
     m_isBackGroundUpdate = true;
 }
 
+int DapWalletsManager::getIndexWallet(const QString &walletName) const
+{
+    auto& walletsInfo = getWalletsInfo();
+    QStringList walletsList = walletsInfo.keys();
+    int index = -1;
+    for(int i = 0; i < walletsList.size(); i++)
+    {
+        if(walletName == walletsList[i])
+        {
+            index = i;
+            break;
+        }
+    }
+    return index;
+}
+
 void DapWalletsManager::firstWalletListRespondSlot()
 {
     if(isBaseDataRespond())

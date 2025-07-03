@@ -42,6 +42,7 @@ public:
     bool walletIsLoad(const QString &walletName) const;
 
     void updateAllWallets();
+    int getIndexWallet(const QString& walletName) const;
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();
