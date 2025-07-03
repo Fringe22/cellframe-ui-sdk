@@ -294,8 +294,6 @@ bool DapWalletsManager::isBaseDataRespond()
     {
         appResult = true;
     }
-    qDebug() << "[TEST] isBaseDataRespond nodeResult: " << nodeResult;
-    qDebug() << "[TEST] isBaseDataRespond appResult: " << appResult;
     return nodeResult && appResult;
 }
 
