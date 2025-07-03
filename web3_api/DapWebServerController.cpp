@@ -26,8 +26,10 @@ void DapWebServerController::startServer()
         s_timer_restart->start(5000);
 
         qWarning()<<"Unable start Web3 API server" << errorString();
+        emit web3ServerStartError(errorString());
     }
     else{
+        s_timer_restart->stop();
         connect(this, &QTcpServer::newConnection,
                 this, &DapWebServerController::onNewConnection,
                 Qt::QueuedConnection);

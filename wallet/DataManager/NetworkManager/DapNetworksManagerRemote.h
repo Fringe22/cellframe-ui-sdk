@@ -22,5 +22,7 @@ private:
 private:
     QTimer* m_netListTimer = nullptr;
     bool isSendRequest{false};
+
+    QMap<QString, NetworkInfo> m_newtworksInfo;
 };
 

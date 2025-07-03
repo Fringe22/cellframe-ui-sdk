@@ -454,11 +454,26 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
                                   , int layer
                                   , int orCount)
 {
+    // Additional safety check for empty or invalid strings
+    if(str.isEmpty()) {
+        return;
+    }
+    
     if(str.count('<') != str.count('>')
         || str.count('[') != str.count(']')
         || str.count('{') != str.count('}'))
     {
         qWarning() << "String: " << str << " has problem";
+        // Try to fix unbalanced brackets by removing problematic parts
+        if(str.count('<') > str.count('>')) {
+            str.remove(str.lastIndexOf('<'), 1);
+        }
+        if(str.count('[') > str.count(']')) {
+            str.remove(str.lastIndexOf('['), 1);
+        }
+        if(str.count('{') > str.count('}')) {
+            str.remove(str.lastIndexOf('{'), 1);
+        }
     }
 
     QVector<QString> list;
@@ -513,8 +528,10 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
             if(!rect.isEmpty())
             {
                 rect.pop();
+                if(startSq >= 0) {
                 indexesForDel.append({startSq, i-startSq + 1});
                 startSq = -1;
+                }
             }
         }
         else if(!rect.empty())
@@ -552,7 +569,7 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
         else if(isTriangeClose && fig.empty())
         {
             tmpStr +=str[i];
-            if(triangl.length())
+            if(triangl.length() > 0)
                 triangl.pop();
 
             if(triangl.empty())
@@ -573,9 +590,7 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
         {
             tmpStr +=str[i];
             if(!fig.isEmpty())
-            {
-                fig.pop();
-            }
+            fig.pop();
             if(fig.isEmpty())
             {
                 addStrToList();
@@ -593,9 +608,16 @@ void HelpDictionaryServiceController::mainParamParce(QString& str, QStringList& 
         {
             while(!indexesForDel.isEmpty())
             {
+                // Additional safety check to prevent ASSERT failure
+                if(indexesForDel.isEmpty()) {
+                    break;
+                }
                 auto item = indexesForDel.pop();
+                // Additional check for valid item
+                if(item.first >= 0 && item.second > 0 && item.first + item.second <= str.size()) {
                 nonDelList.append(str.mid(item.first, item.second));
                 str.remove(item.first, item.second);
+                }
             }
         }
     };

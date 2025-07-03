@@ -85,7 +85,7 @@ QByteArray DapTxVoting::preparationJson(const QVariant& data,  QString& errorMes
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
     json_object* l_json_obj = dap_cli_voting_compose(l_net_str, l_question_str, l_options_list_str, l_voting_expire_str, l_max_votes_count_str,
-                                                     l_fee_str, l_is_delegated_key, l_is_vote_changing_allowed, l_wallet_addr, l_token_str, l_url_str, l_port);
+                                                     l_fee_str, l_is_delegated_key, l_is_vote_changing_allowed, l_wallet_addr, l_token_str, l_url_str, l_port, NULL);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
     {

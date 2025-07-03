@@ -75,3 +75,15 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 
     return response;
 }
+
+void DapRunCmdCommand::forceStopAllOperations() 
+{
+    // Stop all console command operations during shutdown
+    qDebug() << "[DapRunCmdCommand] Force stopping all operations due to shutdown";
+    
+    // Set shutdown flag from base class
+    DapAbstractCommand::forceStopAllOperations();
+    
+    // Additional cleanup specific to console commands if needed
+    // For now, just ensure we don't start new operations
+}

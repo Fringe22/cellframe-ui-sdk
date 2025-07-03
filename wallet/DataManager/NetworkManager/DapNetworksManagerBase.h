@@ -30,5 +30,8 @@ protected:
 
     QMap<QString, NetworkLoadProgress> m_netsLoadProgress;
     QList<NetworkInfo> m_netsInfo = {};
+    void setNetList(const QStringList& list);
+    void netListClear();
+
 };
 
