@@ -15,6 +15,7 @@
 #include "DapExportLogCommand.h"
 #include "Wallet/DapGetWalletAddressCommand.h"
 #include "History/DapGetWalletHistoryCommand.h"
+#include "History/DapGetTxHistoryByTx.h"
 #include "DapRunCmdCommand.h"
 #include "DapGetHistoryExecutedCmdCommand.h"
 #include "DapSaveHistoryExecutedCmdCommand.h"
@@ -122,6 +123,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetServiceLimitsCommand>("DapGetServiceLimitsCommand");
     DapWorkerAutoRegistrar<DapGetWalletAddressCommand>("DapGetWalletAddressCommand");
     DapWorkerAutoRegistrar<DapGetWalletHistoryCommand>("DapGetWalletHistoryCommand");
+    DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");    
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");

@@ -65,7 +65,7 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
         {
             QJsonObject itemObject = itemValue.toObject();
 
-            if(itemObject.contains(Dap::JsonKeys::TOTAL_KEYS))
+            if(itemObject.contains("total_keys"))
             {
                 data.insert(Dap::JsonKeys::TOTAL_KEYS,                        itemObject.value("total_keys").toInt());
                 data.insert(Dap::JsonKeys::TOTAL_WEIGHT_COINS,                itemObject.value("total_weight_coins").toString());

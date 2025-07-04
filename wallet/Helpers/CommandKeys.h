@@ -216,6 +216,20 @@ struct JsonKeys
     static const QString NODE_ADDR;
     static const QString SOVEREIGN_ADDR;
     static const QString SOVEREIGN_TAX;
+    
+    // Transaction history keys
+    static const QString TX_CREATED;
+    static const QString TOKEN_TICKER;
+    static const QString FIRST_TRANSACTION;
+    static const QString RET_CODE_STR;
+    static const QString RET_CODE;
+    static const QString ACTION;
+    static const QString COINS;
+    static const QString SIGNER_NODE_ADDR;
+    static const QString SIGNING_ADDR;
+    static const QString PUBLIC_KEY_HASH;
+    static const QString SENDER_ADDR;
+    static const QString SIGN_TYPE;
 };
 
 struct WalletStatus

@@ -198,6 +198,20 @@ const QString JsonKeys::NODE_ADDR                           = "node addr";
 const QString JsonKeys::SOVEREIGN_ADDR                      = "sovereign addr";
 const QString JsonKeys::SOVEREIGN_TAX                       = "sovereign tax";
 
+// Transaction history keys
+const QString JsonKeys::TX_CREATED                          = "tx_created";
+const QString JsonKeys::TOKEN_TICKER                        = "token_ticker";
+const QString JsonKeys::FIRST_TRANSACTION                   = "first_transaction";
+const QString JsonKeys::RET_CODE_STR                        = "ret_code_str";
+const QString JsonKeys::RET_CODE                            = "ret_code";
+const QString JsonKeys::ACTION                              = "action";
+const QString JsonKeys::COINS                               = "coins";
+const QString JsonKeys::SIGNER_NODE_ADDR                    = "signer_node_addr";
+const QString JsonKeys::SIGNING_ADDR                        = "signing_addr";
+const QString JsonKeys::PUBLIC_KEY_HASH                     = "public_key_hash";
+const QString JsonKeys::SENDER_ADDR                         = "sender_addr";
+const QString JsonKeys::SIGN_TYPE                           = "sign_type";
+
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";
 const QString WalletStatus::INVALID_KEY     = "Invalid";
