@@ -110,7 +110,6 @@ void DapNetworksManagerLocal::clearAll()
     m_netsLoadProgress.clear();
     {
         netListClear();
-        emit networkListChanged();
     }
 }
 

@@ -11,6 +11,11 @@ DapDataManager::DapDataManager()
     qRegisterMetaType<NetworkInfo>();
 }
 
+void DapDataManager::updateManagersByUrl()
+{
+    m_networksManager->netListClearAndUpdate();
+}
+
 void DapDataManager::configureManagers(const QString& nodeMode, DapServiceControllerBase* serviceController
                                        , const QString& priorityWalletPath, const QString &migrateWalletPath, const QStringList& otherWalletPath)
 {

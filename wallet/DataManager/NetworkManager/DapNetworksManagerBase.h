@@ -9,7 +9,7 @@ class DapNetworksManagerBase : public DapAbstractDataManager
     Q_OBJECT
 public:
     DapNetworksManagerBase(DapDataManager *dataManager);
-
+    virtual void netListClearAndUpdate() {}
     const QStringList& getNetworkList() const { return m_netList; }
     const QMap<QString, NetworkLoadProgress>& getNetworkLoadProgress() const {return m_netsLoadProgress; }
 signals:
@@ -29,5 +29,7 @@ protected:
 
 private:
     QStringList m_netList = QStringList();
+
+
 };
 
