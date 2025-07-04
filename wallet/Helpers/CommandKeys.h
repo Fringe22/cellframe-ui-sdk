@@ -230,6 +230,17 @@ struct JsonKeys
     static const QString PUBLIC_KEY_HASH;
     static const QString SENDER_ADDR;
     static const QString SIGN_TYPE;
+    
+    // SrvStake check keys
+    static const QString SRV_STAKE_AUTO_ONLINE;
+    static const QString SRV_STAKE_AUTO_PROC;
+    static const QString SRV_STAKE_AUTO_UPDATE;
+    static const QString SRV_STAKE_DATA_SIGNED;
+    static const QString SRV_STAKE_FOUND_CERT;
+    static const QString SRV_STAKE_ORDER;
+    static const QString SRV_STAKE_SIGN_CORRECT;
+    static const QString SRV_STAKE_SUMMARY;
+    static const QString SRV_STAKE_VERSION;
 };
 
 struct WalletStatus

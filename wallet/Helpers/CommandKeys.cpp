@@ -212,6 +212,17 @@ const QString JsonKeys::PUBLIC_KEY_HASH                     = "public_key_hash";
 const QString JsonKeys::SENDER_ADDR                         = "sender_addr";
 const QString JsonKeys::SIGN_TYPE                           = "sign_type";
 
+// SrvStake check keys
+const QString JsonKeys::SRV_STAKE_AUTO_ONLINE               = "auto_online";
+const QString JsonKeys::SRV_STAKE_AUTO_PROC                 = "auto_proc";
+const QString JsonKeys::SRV_STAKE_AUTO_UPDATE               = "auto_update";
+const QString JsonKeys::SRV_STAKE_DATA_SIGNED               = "data_signed";
+const QString JsonKeys::SRV_STAKE_FOUND_CERT                = "found_cert";
+const QString JsonKeys::SRV_STAKE_ORDER                     = "order";
+const QString JsonKeys::SRV_STAKE_SIGN_CORRECT              = "sign_correct";
+const QString JsonKeys::SRV_STAKE_SUMMARY                   = "summary";
+const QString JsonKeys::SRV_STAKE_VERSION                   = "version";
+
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";
 const QString WalletStatus::INVALID_KEY     = "Invalid";
