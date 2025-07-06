@@ -217,7 +217,8 @@ struct JsonKeys
     static const QString NODE_IP;
     static const QString SOVEREIGN_ADDR;
     static const QString SOVEREIGN_TAX;
-    
+    static const QString ACTIVE;
+
     // Transaction history keys
     static const QString TX_CREATED;
     static const QString TOKEN_TICKER;
@@ -242,6 +243,9 @@ struct JsonKeys
     static const QString SRV_STAKE_SIGN_CORRECT;
     static const QString SRV_STAKE_SUMMARY;
     static const QString SRV_STAKE_VERSION;
+
+    // Block count keys
+    static const QString BLOCKS_COUNT;
 };
 
 struct WalletStatus

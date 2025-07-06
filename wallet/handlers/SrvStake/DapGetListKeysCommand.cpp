@@ -87,6 +87,7 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
                 object.insert(Dap::JsonKeys::NODE_ADDR,       itemObject.value("node_addr").toString());
                 object.insert(Dap::JsonKeys::SOVEREIGN_ADDR,  itemObject.value("sovereign_addr").toString());
                 object.insert(Dap::JsonKeys::SOVEREIGN_TAX,   itemObject.value("sovereign_tax").toString());
+                object.insert(Dap::JsonKeys::ACTIVE,          itemObject.value("active").toString());
                 keyArray.append(object);
             }
         }

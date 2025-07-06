@@ -49,6 +49,7 @@
 #include "Mempool/DapMempoolListCommand.h"
 #include "History/DapTransactionListCommand.h"
 #include "DapLedgerTxHashCommand.h"
+#include "DapBlockCountCommand.h"
 #include "Node/DapNodeDumpCommand.h"
 #include "Node/DapGetNodeIPCommand.h"
 #include "NetSrv/DapGetServiceLimitsCommand.h"
@@ -129,6 +130,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");
+    DapWorkerAutoRegistrar<DapBlockCountCommand>("DapBlockCountCommand");
     DapWorkerAutoRegistrar<DapMempoolListCommand>("DapMempoolListCommand");
     DapWorkerAutoRegistrar<DapMigrateWalletsCommand>("DapMigrateWalletsCommand");
     DapWorkerAutoRegistrar<DapMoveWalletCommand>("DapMoveWalletCommand");

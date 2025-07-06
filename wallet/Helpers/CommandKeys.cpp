@@ -198,6 +198,7 @@ const QString JsonKeys::NODE_ADDR                           = "node addr";
 const QString JsonKeys::NODE_IP                             = "nodeIp";
 const QString JsonKeys::SOVEREIGN_ADDR                      = "sovereign addr";
 const QString JsonKeys::SOVEREIGN_TAX                       = "sovereign tax";
+const QString JsonKeys::ACTIVE                              = "active";
 
 // Transaction history keys
 const QString JsonKeys::TX_CREATED                          = "tx_created";
@@ -223,6 +224,9 @@ const QString JsonKeys::SRV_STAKE_ORDER                     = "order";
 const QString JsonKeys::SRV_STAKE_SIGN_CORRECT              = "sign_correct";
 const QString JsonKeys::SRV_STAKE_SUMMARY                   = "summary";
 const QString JsonKeys::SRV_STAKE_VERSION                   = "version";
+
+// Block count keys
+const QString JsonKeys::BLOCKS_COUNT                         = "blocksCount";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";
