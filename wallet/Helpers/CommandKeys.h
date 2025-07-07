@@ -253,6 +253,14 @@ struct JsonKeys
     static const QString BLOCK_NUMBER;
     static const QString TS_CREATE;
     static const QString TOTAL_BLOCKS;
+    
+    // Rewards keys
+    static const QString VALIDATOR_ADDR;
+    static const QString REWARDS_COINS_TX_OUT;
+    static const QString REWARDS_VALUE_TX_OUT;
+    static const QString REWARDS_COINS_TOTAL;
+    static const QString REWARDS_VALUE_TOTAL;
+    static const QString REWARD_LIST;
 };
 
 struct WalletStatus

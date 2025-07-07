@@ -43,6 +43,7 @@
 #include "Mempool/MempoolCheckCommand.h"
 #include "SrvStake/DapCreateStakeOrder.h"
 #include "SrvStake/DapGetListKeysCommand.h"
+#include "SrvStake/DapGetRewardCommand.h"
 #include "SrvStake/DapGetSrvStakeCheck.h"
 #include "Wallet/DapMoveWalletCommand.h"
 #include "Net/DapNetIdCommand.h"
@@ -113,6 +114,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetFeeCommand>("DapGetFeeCommand");
     DapWorkerAutoRegistrar<DapGetHistoryExecutedCmdCommand>("DapGetHistoryExecutedCmdCommand");
     DapWorkerAutoRegistrar<DapGetListKeysCommand>("DapGetListKeysCommand");
+    DapWorkerAutoRegistrar<DapGetRewardCommand>("DapGetRewardCommand");
     DapWorkerAutoRegistrar<DapGetSrvStakeCheck>("DapGetSrvStakeCheck");
     DapWorkerAutoRegistrar<DapGetListNetworksCommand>("DapGetListNetworksCommand");
     DapWorkerAutoRegistrar<DapGetListOrdersCommand>("DapGetListOrdersCommand");
