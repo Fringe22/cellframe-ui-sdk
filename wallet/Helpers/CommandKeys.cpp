@@ -74,6 +74,7 @@ const QString KeysParam::TX_HASH            = "tx_hash";
 const QString KeysParam::PR_HASH            = "pr_hash";
 const QString KeysParam::CL_HASH            = "cl_hash";
 const QString KeysParam::HASH               = "hash";
+const QString KeysParam::PKEY_HASH          = "pkey_hash";
 const QString KeysParam::SIGN               = "sign";
 const QString KeysParam::SIGN_TOTAL         = "signTotal";
 const QString KeysParam::SIGN_EMISSION      = "signEmission";
@@ -227,6 +228,12 @@ const QString JsonKeys::SRV_STAKE_VERSION                   = "version";
 
 // Block count keys
 const QString JsonKeys::BLOCKS_COUNT                         = "blocksCount";
+
+// Block list keys
+const QString JsonKeys::BLOCK_LIST                           = "blockList";
+const QString JsonKeys::BLOCK_NUMBER                         = "block_number";
+const QString JsonKeys::TS_CREATE                            = "ts_create";
+const QString JsonKeys::TOTAL_BLOCKS                         = "totalBlocks";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";

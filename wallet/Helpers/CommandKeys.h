@@ -76,6 +76,7 @@ struct KeysParam
     static const QString PR_HASH;
     static const QString CL_HASH;
     static const QString HASH;
+    static const QString PKEY_HASH;
     static const QString SIGN;
     static const QString SIGN_TOTAL;
     static const QString SIGN_EMISSION;
@@ -246,6 +247,12 @@ struct JsonKeys
 
     // Block count keys
     static const QString BLOCKS_COUNT;
+    
+    // Block list keys
+    static const QString BLOCK_LIST;
+    static const QString BLOCK_NUMBER;
+    static const QString TS_CREATE;
+    static const QString TOTAL_BLOCKS;
 };
 
 struct WalletStatus

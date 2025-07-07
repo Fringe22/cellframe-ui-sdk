@@ -1,6 +1,9 @@
 #pragma once
 
+#include <QObject>
 #include <QString>
+#include <QVariant>
+#include <QVariantMap>
 
 #include "DapRequestBase.h"
 
