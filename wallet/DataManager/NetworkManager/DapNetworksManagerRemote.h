@@ -9,7 +9,7 @@ class DapNetworksManagerRemote : public DapNetworksManagerBase
     Q_OBJECT
 public:
     DapNetworksManagerRemote(DapDataManager *dataManager);
-
+    void netListClearAndUpdate() override;
 private slots:
     void clearAndUpdateDataSlot();
     void networkListRespond(const QVariant &rcvData);
@@ -24,5 +24,6 @@ private:
     bool isSendRequest{false};
 
     QMap<QString, NetworkInfo> m_newtworksInfo;
+
 };
 
