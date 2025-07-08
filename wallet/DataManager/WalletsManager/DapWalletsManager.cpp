@@ -261,6 +261,7 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
     }
     if(!m_walletsInfo.contains(walletName))
     {
+        walletListChangedSlot();
         WARNING << QString("The list does not contain the %1 wallet.").arg(walletName);
         return;
     }

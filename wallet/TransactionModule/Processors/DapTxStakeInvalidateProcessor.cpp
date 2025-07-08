@@ -19,7 +19,6 @@ QVariantMap DapTxStakeInvalidateProcessor::formatTransactionInfo()
 
     QJsonArray bodyArray;
 
-    // Head for stake invalidate transaction
     QString head = tr("Stake invalidate transaction");
 
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
