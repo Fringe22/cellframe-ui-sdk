@@ -77,6 +77,7 @@ struct KeysParam
     static const QString CL_HASH;
     static const QString HASH;
     static const QString SIGN;
+    static const QString SIGNATURES;
     static const QString SIGN_TOTAL;
     static const QString SIGN_EMISSION;
     static const QString DECIMAL;

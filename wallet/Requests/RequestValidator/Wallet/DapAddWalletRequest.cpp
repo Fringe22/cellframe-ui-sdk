@@ -10,10 +10,32 @@ QVariant DapAddWalletRequest::requestToNode(const QVariantMap& a_params)
     if(walletName.isEmpty()) return getError(QString("The wallet name is not specified."));
 
     QString sign = a_params.value(Dap::KeysParam::SIGN).toString();
-    if(sign.isEmpty()) return getError(QString("The sign is not specified."));
-
-    auto command = QString("wallet new -w %1 -sign %2")
-                       .arg(walletName, sign); // sign
+    QString signatures = a_params.value(Dap::KeysParam::SIGNATURES).toString();
+    
+    QString command;
+    
+    // Check if this is a multi-signature request
+    if (!signatures.isEmpty())
+    {
+        // Multi-signature wallet creation
+        command = QString("wallet new -w %1 -sign sig_multi_chained")
+                      .arg(walletName);
+        
+        // Add signatures as arguments after sig_multi_chained
+        QStringList sigList = signatures.split(",", Qt::SkipEmptyParts);
+        for (const QString &sig : sigList)
+        {
+            command += " " + sig.trimmed();
+        }
+    }
+    else
+    {
+        // Single signature wallet creation
+        if(sign.isEmpty()) return getError(QString("The sign is not specified."));
+        
+        command = QString("wallet new -w %1 -sign %2")
+                      .arg(walletName, sign);
+    }
 
     QString hash = a_params.value(Dap::KeysParam::HASH).toString();
     if (!hash.isEmpty())

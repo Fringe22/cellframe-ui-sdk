@@ -75,6 +75,7 @@ const QString KeysParam::PR_HASH            = "pr_hash";
 const QString KeysParam::CL_HASH            = "cl_hash";
 const QString KeysParam::HASH               = "hash";
 const QString KeysParam::SIGN               = "sign";
+const QString KeysParam::SIGNATURES         = "signatures";
 const QString KeysParam::SIGN_TOTAL         = "signTotal";
 const QString KeysParam::SIGN_EMISSION      = "signEmission";
 const QString KeysParam::DECIMAL            = "decimal";
