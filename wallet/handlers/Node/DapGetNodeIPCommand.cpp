@@ -39,6 +39,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
         QString result(resultArray);
 
         QMap<QString,QString> dumpInfo;
+        QMap<QString, QString> dumpPorts;
         QRegularExpression regular(
             R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))", QRegularExpression::MultilineOption);
         QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
@@ -49,6 +50,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
             {
                 QRegularExpressionMatch match = matchItr.next();
                 dumpInfo.insert(match.captured(1), match.captured(4));
+                dumpPorts.insert(match.captured(1), match.captured(7));
             }
         }
 
@@ -68,7 +70,9 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
             {
                 if(dumpInfo.contains(nodeAddr))
                 {
-                    resultObj.insert(RESULT_KEY, QJsonObject({{nodeAddr, dumpInfo[nodeAddr]}}));
+                    QJsonObject object = QJsonObject({{nodeAddr, dumpInfo[nodeAddr]}});
+                    object.insert("port", dumpPorts.value(nodeAddr));
+                    resultObj.insert(RESULT_KEY, object);
                 }
                 else
                 {
@@ -84,7 +88,9 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
                 QString item = value.toString();
                 if(dumpInfo.contains(item))
                 {
-                    arrResult.append(QJsonObject({{item, dumpInfo[item]}}));
+                    QJsonObject object = QJsonObject({{item, dumpInfo[item]}});
+                    object.insert("port", dumpPorts.value(item));
+                    arrResult.append(object);
                 }
                 else
                 {

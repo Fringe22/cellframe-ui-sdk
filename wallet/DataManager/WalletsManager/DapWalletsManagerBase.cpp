@@ -57,7 +57,6 @@ void DapWalletsManagerBase::walletsUpdated()
 
 void DapWalletsManagerBase::setBackgroundUpdateKey()
 {
-    m_isFullWalletsUpdate = true;
     if(m_fullUpdateTimer)
     {
         delete m_fullUpdateTimer;
@@ -78,7 +77,6 @@ void DapWalletsManagerBase::fullUpdate()
 
 void DapWalletsManagerBase::startBackgroundUpdate()
 {
-    m_isFullWalletsUpdate = true;
     if(m_fullUpdateTimer)
     {
         m_fullUpdateTimer->stop();
@@ -107,7 +105,7 @@ void DapWalletsManagerBase::updateCurrentWallet()
             return;
         }
 
-        if(m_walletsInfo.value(m_priorityWallet).walletInfo.isEmpty() && m_isFullWalletsUpdate)
+        if(m_walletsInfo.value(m_priorityWallet).walletInfo.isEmpty())
         {
             m_requestInfoWalletsName.append(m_priorityWallet);
         }

@@ -65,7 +65,6 @@ protected:
     const int FULL_TIMEOUT_UPDATE = 300000;
 
     bool m_isFirstRespond = false;
-    bool m_isFullWalletsUpdate = false;
     bool m_isRequestInfo = false;
 
     const int TIME_WALLET_INFO_UPDATE = 30000;

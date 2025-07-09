@@ -197,6 +197,7 @@ const QString JsonKeys::EFFECTIVE_VALUE                     = "effective value";
 const QString JsonKeys::RELATED_WEIGHT                      = "related weight";
 const QString JsonKeys::NODE_ADDR                           = "node addr";
 const QString JsonKeys::NODE_IP                             = "nodeIp";
+const QString JsonKeys::NODE_PORT                           = "nodePort";
 const QString JsonKeys::SOVEREIGN_ADDR                      = "sovereign addr";
 const QString JsonKeys::SOVEREIGN_TAX                       = "sovereign tax";
 const QString JsonKeys::ACTIVE                              = "active";

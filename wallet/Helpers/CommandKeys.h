@@ -216,6 +216,7 @@ struct JsonKeys
     static const QString RELATED_WEIGHT;
     static const QString NODE_ADDR;
     static const QString NODE_IP;
+    static const QString NODE_PORT;
     static const QString SOVEREIGN_ADDR;
     static const QString SOVEREIGN_TAX;
     static const QString ACTIVE;
