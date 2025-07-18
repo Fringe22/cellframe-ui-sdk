@@ -30,7 +30,7 @@ void DapWalletsManagerBase::sendIsFirstUpdate()
     }
 }
 
-QStringList DapWalletsManagerBase::getActiveWalletList()
+const QStringList DapWalletsManagerBase::getActiveWalletList() const
 {
     QStringList walletList = m_walletsInfo.keys();
 
@@ -51,8 +51,28 @@ QStringList DapWalletsManagerBase::getActiveWalletList()
 void DapWalletsManagerBase::walletsUpdated()
 {
     clearRequestData();
+    
+    // Check if we need to emit allWalletsInfoUpdated signal
+    if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+    {
+        m_updateType = UpdateType::SINGLE; // Change type before emitting signal
+        emit allWalletsInfoUpdated();
+    }
+    
     m_timerUpdateWallet->start(TIME_WALLET_INFO_UPDATE);
     m_updateType = UpdateType::SINGLE;
+}
+
+void DapWalletsManagerBase::updateAllWalletsInfo()
+{   
+    if(m_walletsInfo.isEmpty())
+    {
+        return;
+    }
+    
+    clearRequestData();
+    m_updateType = UpdateType::SINGLE_INFO_UPDATE;
+    updateInfoWallets();
 }
 
 void DapWalletsManagerBase::setBackgroundUpdateKey()
@@ -165,7 +185,24 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
                 return;
             }
         }
-        else
+        else if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+        {
+            // For SINGLE_INFO_UPDATE, process all active wallets
+            for(const auto& wallet: walletList)
+            {
+                if(!m_requestInfoWalletsName.contains(wallet))
+                {
+                    m_requestInfoWalletsName.append(wallet);
+                    break;
+                }
+            }
+            if(m_requestInfoWalletsName.isEmpty())
+            {
+                walletsUpdated();
+                return;
+            }
+        }
+        else // All type
         {
             for(const auto& wallet: m_walletsInfo.keys())
             {
@@ -217,7 +254,30 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
                 walletsUpdated();
                 return;
             }
-            else
+            else if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+            {
+                m_lastRequestInfoNetworkName.clear();
+                m_lastRequestInfoNetworkName.append(netList[0]);
+
+                // For SINGLE_INFO_UPDATE, check if we have processed all active wallets
+                if(m_requestInfoWalletsName.size() < walletList.size())
+                {
+                    for(const auto& wallet: walletList)
+                    {
+                        if(!m_requestInfoWalletsName.contains(wallet))
+                        {
+                            m_requestInfoWalletsName.append(wallet);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    walletsUpdated();
+                    return;
+                }
+            }
+            else // All type
             {
                 m_lastRequestInfoNetworkName.clear();
                 m_lastRequestInfoNetworkName.append(netList[0]);

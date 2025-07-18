@@ -14,7 +14,8 @@ public:
     enum UpdateType
     {
         SINGLE = 0,
-        All
+        All,
+        SINGLE_INFO_UPDATE
     };
 
     DapWalletsManagerBase(DapDataManager *dataManager);
@@ -26,10 +27,13 @@ public:
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 
     virtual void updateInfoWallets(const QString &walletName = "");
+    virtual void updateAllWalletsInfo();
 
     const QString& getWalletPriority() const { return m_priorityWallet; }
     void cleareWalletPriority() { m_priorityWallet.clear(); }
     bool isFirstRespond() { return m_isFirstRespond; }
+
+    UpdateType getUpdateType() const { return m_updateType; }
 
     void startBackgroundUpdate();
     void setBackgroundUpdateKey();
@@ -41,6 +45,7 @@ signals:
     void listWalletChanged();
     void firstWalletListRespond();
     void walletStatusChanged(const QString& wallet);
+    void allWalletsInfoUpdated();
 protected slots:
     void fullUpdate();
     void updateCurrentWallet();
@@ -48,7 +53,7 @@ protected:
     void sendWalletListChanged();
     void sendIsFirstUpdate();
 
-    QStringList getActiveWalletList();
+    const QStringList getActiveWalletList() const;
     virtual void clearRequestData() {}
     virtual void walletsUpdated();
     virtual void requestWalletInfo(const QString &walletName, const QString &network) {}

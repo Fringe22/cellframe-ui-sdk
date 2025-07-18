@@ -42,6 +42,7 @@ public:
     bool walletIsLoad(const QString &walletName) const;
 
     void updateAllWallets();
+    void updateAllWalletsInfo();
     int getIndexWallet(const QString& walletName) const;
 signals:
     void currentNetworkChanged();
@@ -49,10 +50,12 @@ signals:
     void walletListChanged();
     void walletInfoChanged(const QString& walletName, const QString& networkName = "");
     void walletStatusChanged(const QString& wallet);
+    void allWalletsInfoUpdated();
 private slots:
     void firstWalletListRespondSlot();
     void walletListChangedSlot();
     void walletInfoChangedSlot(const CommonWallet::WalletInfo &info, const QString &networkName);
+    void onSubManagerAllWalletsInfoUpdated();
 private:
     bool isBaseDataRespond();
     const QString getCurrentWalletManagers();
