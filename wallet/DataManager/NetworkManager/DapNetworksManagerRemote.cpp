@@ -52,7 +52,6 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
         if(!getNetworkList().isEmpty())
         {
             netListClear();
-            emit networkListChanged();
         }
         else
         {
@@ -74,7 +73,6 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
             emit deleteNetworksSignal(toRemoveList);
         }
         setNetList(netList);
-        emit networkListChanged();
 
         for(const QString& network: std::as_const(netList))
         {
@@ -124,4 +122,10 @@ void DapNetworksManagerRemote::clearAndUpdateDataSlot()
     isSendRequest = false;
     requestNetworkList();
     m_netListTimer->start(10000);
+}
+
+
+void DapNetworksManagerRemote::netListClearAndUpdate()
+{
+    clearAndUpdateDataSlot();
 }

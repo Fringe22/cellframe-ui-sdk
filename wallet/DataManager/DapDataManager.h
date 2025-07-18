@@ -15,6 +15,7 @@ public:
     DapDataManager();
     void setNotifyController(DapNotifyController* notify) { m_notifyController = notify; }
     DapNotifyController* getNotify() { return m_notifyController; }
+    void updateManagersByUrl();
     void configureManagers(const QString &nodeMode, DapServiceControllerBase *serviceController,
                            const QString& priorityWalletPath, const QString &migrateWalletPath = "", const QStringList& otherWalletPath = {});
 
