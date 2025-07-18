@@ -52,10 +52,9 @@ void DapWalletsManagerBase::walletsUpdated()
 {
     clearRequestData();
     
-    // Check if we need to emit allWalletsInfoUpdated signal
     if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
     {
-        m_updateType = UpdateType::SINGLE; // Change type before emitting signal
+        m_updateType = UpdateType::SINGLE;
         emit allWalletsInfoUpdated();
     }
     
