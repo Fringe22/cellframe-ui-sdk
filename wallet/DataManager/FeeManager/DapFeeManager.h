@@ -12,9 +12,10 @@ public:
 
 protected:
     void initManager() override;
-
+protected slots:
+    void updateFee() override;
 private slots:
-    void updateFee();
+
     void requestFee(const QString &network);
     void rcvFee(const QVariant &rcvData);
     void slotRcvFeeTimeout();
