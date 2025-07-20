@@ -64,11 +64,11 @@ QVariant DapGetRewardCommand::respondToClient(const QVariant &args)
                         validatorAddr = item.value(Dap::JsonKeys::VALIDATOR_ADDR).toString();
                     }
                     
-                    else if (item.contains(Dap::JsonKeys::REWARDS_COINS_TOTAL) && 
-                             item.contains(Dap::JsonKeys::REWARDS_VALUE_TOTAL))
+                    else if (item.contains("reward_coins_total") &&
+                             item.contains("reward_value_total"))
                     {
-                        rewardsCoinsTotal = item.value(Dap::JsonKeys::REWARDS_COINS_TOTAL).toString();
-                        rewardsValueTotal = item.value(Dap::JsonKeys::REWARDS_VALUE_TOTAL).toString();
+                        rewardsCoinsTotal = item.value("reward_coins_total").toString();
+                        rewardsValueTotal = item.value("reward_value_total").toString();
                     }
                     
                     else if (item.contains(Dap::JsonKeys::TX_HASH))
@@ -79,13 +79,13 @@ QVariant DapGetRewardCommand::respondToClient(const QVariant &args)
                         if (i + 1 < rewardData.size())
                         {
                             QJsonObject nextItem = rewardData[i + 1].toObject();
-                            if (nextItem.contains(Dap::JsonKeys::REWARDS_COINS_TX_OUT) && 
-                                nextItem.contains(Dap::JsonKeys::REWARDS_VALUE_TX_OUT))
+                            if (nextItem.contains("reward_coins_tx_out") &&
+                                nextItem.contains("reward_value_tx_out"))
                             {
-                                rewardEntry.insert(Dap::JsonKeys::REWARDS_COINS_TX_OUT, 
-                                                 nextItem.value(Dap::JsonKeys::REWARDS_COINS_TX_OUT).toString());
-                                rewardEntry.insert(Dap::JsonKeys::REWARDS_VALUE_TX_OUT, 
-                                                 nextItem.value(Dap::JsonKeys::REWARDS_VALUE_TX_OUT).toString());
+                                rewardEntry.insert(Dap::JsonKeys::REWARD_COINS_TX_OUT,
+                                                 nextItem.value("reward_coins_tx_out").toString());
+                                rewardEntry.insert(Dap::JsonKeys::REWARD_VALUE_TX_OUT,
+                                                 nextItem.value("reward_value_tx_out").toString());
                                 i++;
                             }
                         }
@@ -94,8 +94,8 @@ QVariant DapGetRewardCommand::respondToClient(const QVariant &args)
                 }
                 
                 data.insert(Dap::JsonKeys::VALIDATOR_ADDR, validatorAddr);
-                data.insert(Dap::JsonKeys::REWARDS_COINS_TOTAL, rewardsCoinsTotal);
-                data.insert(Dap::JsonKeys::REWARDS_VALUE_TOTAL, rewardsValueTotal);
+                data.insert(Dap::JsonKeys::REWARD_COINS_TOTAL, rewardsCoinsTotal);
+                data.insert(Dap::JsonKeys::REWARD_VALUE_TOTAL, rewardsValueTotal);
                 data.insert(Dap::JsonKeys::REWARD_LIST, rewardList);
             }
             else

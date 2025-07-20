@@ -39,13 +39,13 @@ QVariant DapGetSrvStakeCheck::respondToClient(const QVariant &args)
             {
                 QJsonObject srvStakeData = resultArray[0].toObject();
                 
-                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE, srvStakeData["auto_online"].toString());
-                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_PROC, srvStakeData["auto_proc"].toString());
-                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE, srvStakeData["auto_update"].toString());
-                data.insert(Dap::JsonKeys::SRV_STAKE_DATA_SIGNED, srvStakeData["data_signed"].toString());
-                data.insert(Dap::JsonKeys::SRV_STAKE_FOUND_CERT, srvStakeData["found_cert"].toString());
-                data.insert(Dap::JsonKeys::SRV_STAKE_ORDER, srvStakeData["order"].toString());
-                data.insert(Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT, srvStakeData["sign_correct"].toString());
+                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE, srvStakeData["auto_online"].toBool());
+                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_PROC, srvStakeData["auto_proc"].toBool());
+                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE, srvStakeData["auto_update"].toBool());
+                data.insert(Dap::JsonKeys::SRV_STAKE_DATA_SIGNED, srvStakeData["data_signed"].toBool());
+                data.insert(Dap::JsonKeys::SRV_STAKE_FOUND_CERT, srvStakeData["found_cert"].toBool());
+                data.insert(Dap::JsonKeys::SRV_STAKE_ORDER, srvStakeData["order"].toBool());
+                data.insert(Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT, srvStakeData["sign_correct"].toBool());
                 data.insert(Dap::JsonKeys::SRV_STAKE_SUMMARY, srvStakeData["summary"].toString());
                 data.insert(Dap::JsonKeys::SRV_STAKE_VERSION, srvStakeData["version"].toString());
                 

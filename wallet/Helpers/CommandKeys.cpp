@@ -238,10 +238,10 @@ const QString JsonKeys::TOTAL_BLOCKS                         = "totalBlocks";
 
 // Rewards keys
 const QString JsonKeys::VALIDATOR_ADDR                       = "validator_addr";
-const QString JsonKeys::REWARDS_COINS_TX_OUT                 = "rewards_coins_tx_out";
-const QString JsonKeys::REWARDS_VALUE_TX_OUT                 = "rewards_value_tx_out";
-const QString JsonKeys::REWARDS_COINS_TOTAL                  = "rewards_coins_total";
-const QString JsonKeys::REWARDS_VALUE_TOTAL                  = "rewards_value_total";
+const QString JsonKeys::REWARD_COINS_TX_OUT                 = "reward_coins_tx_out";
+const QString JsonKeys::REWARD_VALUE_TX_OUT                 = "reward_value_tx_out";
+const QString JsonKeys::REWARD_COINS_TOTAL                  = "reward_coins_total";
+const QString JsonKeys::REWARD_VALUE_TOTAL                  = "reward_value_total";
 const QString JsonKeys::REWARD_LIST                          = "reward_list";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";

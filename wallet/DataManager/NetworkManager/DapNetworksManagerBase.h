@@ -33,9 +33,5 @@ protected:
     void setNetList(const QStringList& list);
     void netListClear();
 
-private:
-    QStringList m_netList = QStringList();
-
-
 };
 

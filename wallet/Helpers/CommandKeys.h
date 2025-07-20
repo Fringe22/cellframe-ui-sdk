@@ -257,10 +257,10 @@ struct JsonKeys
     
     // Rewards keys
     static const QString VALIDATOR_ADDR;
-    static const QString REWARDS_COINS_TX_OUT;
-    static const QString REWARDS_VALUE_TX_OUT;
-    static const QString REWARDS_COINS_TOTAL;
-    static const QString REWARDS_VALUE_TOTAL;
+    static const QString REWARD_COINS_TX_OUT;
+    static const QString REWARD_VALUE_TX_OUT;
+    static const QString REWARD_COINS_TOTAL;
+    static const QString REWARD_VALUE_TOTAL;
     static const QString REWARD_LIST;
 };
 
