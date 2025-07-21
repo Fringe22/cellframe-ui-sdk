@@ -121,6 +121,41 @@ void DapWalletsManagerBase::updateCurrentWallet()
         requestWalletInfo(m_requestInfoWalletsName.last(), m_lastRequestInfoNetworkName.last());
     }
 }
+
+void DapWalletsManagerBase::netListChangedSlot()
+{
+    DapAbstractDataManager::netListChangedSlot();
+    const QStringList currentNetworkList = m_dataManager->getNetworkList();
+    
+    bool hasChanges = false;
+    
+    for (auto walletIt = m_walletsInfo.begin(); walletIt != m_walletsInfo.end(); ++walletIt)
+    {
+        const QString& walletName = walletIt.key();
+        CommonWallet::WalletInfo& walletInfo = walletIt.value();
+        
+        QStringList walletNetworks = walletInfo.walletInfo.keys();
+        
+        for (const QString& networkName : walletNetworks)
+        {
+            if (!currentNetworkList.contains(networkName))
+            {
+                walletInfo.walletInfo.remove(networkName);
+                hasChanges = true;
+                
+                qDebug() << "[DapWalletsManagerBase] Removed network" << networkName 
+                         << "from wallet" << walletName << "as it no longer exists in network list";
+            }
+        }
+    }
+    
+    if (hasChanges)
+    {
+        sendWalletListChanged();
+        qDebug() << "[DapWalletsManagerBase] Wallet networks synchronized with current network list";
+    }
+}
+
 void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
 {
     if(!walletName.isEmpty() && walletName != m_priorityWallet)

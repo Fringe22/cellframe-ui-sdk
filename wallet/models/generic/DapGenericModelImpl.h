@@ -604,6 +604,61 @@ void DapGenericModel<ItemStruct>::sort(std::function<bool(const Item&, const Ite
 }
 
 template<typename ItemStruct>
+void DapGenericModel<ItemStruct>::sortByField(const QString& fieldName, bool ascending)
+{
+    if (m_items.isEmpty())
+        return;
+        
+    beginResetModel();
+    
+    std::sort(m_items.begin(), m_items.end(), 
+        [fieldName, ascending](const Item& a, const Item& b) {
+            QVariant valueA = DapGenericBridge<ItemStruct>::getFieldValue(a, fieldName);
+            QVariant valueB = DapGenericBridge<ItemStruct>::getFieldValue(b, fieldName);
+            
+            // Handle string comparison (case-insensitive for names)
+            if (valueA.typeId() == QMetaType::QString && valueB.typeId() == QMetaType::QString)
+            {
+                QString strA = valueA.toString().toLower();
+                QString strB = valueB.toString().toLower();
+                return ascending ? (strA < strB) : (strB < strA);
+            }
+            
+            // Handle numeric types
+            if (valueA.canConvert<double>() && valueB.canConvert<double>())
+            {
+                double numA = valueA.toDouble();
+                double numB = valueB.toDouble();
+                return ascending ? (numA < numB) : (numB < numA);
+            }
+            
+            // Handle integer types
+            if (valueA.canConvert<qint64>() && valueB.canConvert<qint64>())
+            {
+                qint64 intA = valueA.toLongLong();
+                qint64 intB = valueB.toLongLong();
+                return ascending ? (intA < intB) : (intB < intA);
+            }
+            
+            // Handle boolean types
+            if (valueA.canConvert<bool>() && valueB.canConvert<bool>())
+            {
+                bool boolA = valueA.toBool();
+                bool boolB = valueB.toBool();
+                return ascending ? (boolA < boolB) : (boolB < boolA);
+            }
+            
+            // Default: convert to string and compare
+            QString strA = valueA.toString().toLower();
+            QString strB = valueB.toString().toLower();
+            return ascending ? (strA < strB) : (strB < strA);
+        });
+    
+    endResetModel();
+    emit dataChanged(index(0, 0), index(m_items.size() - 1, 0));
+}
+
+template<typename ItemStruct>
 void DapGenericModel<ItemStruct>::filter(std::function<bool(const Item&)> predicate)
 {
     if (!predicate)
