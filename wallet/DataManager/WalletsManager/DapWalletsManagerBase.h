@@ -49,6 +49,7 @@ signals:
 protected slots:
     void fullUpdate();
     void updateCurrentWallet();
+    void netListChangedSlot() override;
 protected:
     void sendWalletListChanged();
     void sendIsFirstUpdate();

@@ -128,6 +128,7 @@ public:
     bool containsItem(const Item& item) const;
     int countByField(const QString& fieldName, const QVariant& value) const;
     void sort(std::function<bool(const Item&, const Item&)> comparator);
+    void sortByField(const QString& fieldName, bool ascending = true);
     void filter(std::function<bool(const Item&)> predicate);
 
     QVariant operator[](int index) { return get(index); }
