@@ -3,6 +3,7 @@
 
 #include <QAbstractTableModel>
 #include <QObject>
+#include <QMetaType>
 
 // Base Bridge class for Q_OBJECT support (MOC doesn't support template classes)
 class DapGenericBridgeBase : public QObject
