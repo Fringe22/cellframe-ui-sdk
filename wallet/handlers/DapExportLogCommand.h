@@ -2,6 +2,8 @@
 #define DAPSAVELOGCOMMAND_H
 
 #include <QFile>
+#include <QFileInfo>
+#include <QDir>
 
 #include "DapAbstractCommand.h"
 
