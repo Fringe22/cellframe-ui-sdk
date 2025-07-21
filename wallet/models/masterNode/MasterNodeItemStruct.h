@@ -13,6 +13,7 @@ struct MasterNodeItem : public DapGenericItem
     bool isMaster = false;
     bool isRegNode = false;
     bool isOffline = false;
+    bool nodeNotFound = false;
     QString publicKey;
     QString nodeAddress;
     QString nodeIP;
@@ -82,6 +83,7 @@ struct MasterNodeItem : public DapGenericItem
             std::make_pair("isMaster", &MasterNodeItem::isMaster),
             std::make_pair("isRegNode", &MasterNodeItem::isRegNode),
             std::make_pair("isOffline", &MasterNodeItem::isOffline),
+            std::make_pair("nodeNotFound", &MasterNodeItem::nodeNotFound),
             std::make_pair("publicKey", &MasterNodeItem::publicKey),
             std::make_pair("nodeAddress", &MasterNodeItem::nodeAddress),
             std::make_pair("nodeIP", &MasterNodeItem::nodeIP),
