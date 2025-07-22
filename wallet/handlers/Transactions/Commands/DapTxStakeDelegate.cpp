@@ -46,6 +46,13 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
+    QString pathCert        = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
+
+    if(!pathCert.isEmpty())
+    {
+        cert = pathCert + "/" + cert;
+    }
+
     if(sourceUrl.isEmpty())     return getError("DapTxStakeDelegate requires parameter -sourceUrl");
     if(network.isEmpty())       return getError("DapTxStakeDelegate requires parameter -network");
     if(walletAddr.isEmpty())    return getError("DapTxStakeDelegate requires parameter -wallet address");
