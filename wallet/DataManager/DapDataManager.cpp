@@ -58,6 +58,10 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
     {
         m_feeManager = new DapFeeManager(this);
     }
+    else
+    {
+        m_feeManager->clearAndUpdateFee();
+    }
 
     connect(m_networksManager, &DapNetworksManagerBase::networkListChanged, this, &DapDataManager::networkListChanged);
     connect(m_networksManager, &DapNetworksManagerBase::sigUpdateItemNetLoad, this, &DapDataManager::sigUpdateItemNetLoad);
