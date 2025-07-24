@@ -57,25 +57,25 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
     for (const QJsonValue& itemValue : items)
     {
         QJsonObject item = itemValue.toObject();
-        QString itemType = item.value("type").toString();
+        QString itemType = item.value("item_type").toString();
         
         if (itemType == "out_cond")
         {
             if (item.contains("coins"))
                 coins = item.value("coins").toString();
-            if (item.contains("signer_node_addr"))
-                signerNodeAddr = item.value("signer_node_addr").toString();
-            if (item.contains("signing_addr"))
-                signingAddr = item.value("signing_addr").toString();
+            if (item.contains("sig_node_addr"))
+                signerNodeAddr = item.value("sig_node_addr").toString();
+            if (item.contains("sig_addr"))
+                signingAddr = item.value("sig_addr").toString();
         }
-        else if (itemType == "SIG")
+        else if (itemType == "sign")
         {
-            if (item.contains("public_key_hash"))
-                publicKeyHash = item.value("public_key_hash").toString();
+            if (item.contains("pkey_hash"))
+                publicKeyHash = item.value("pkey_hash").toString();
             if (item.contains("sender_addr"))
                 senderAddr = item.value("sender_addr").toString();
-            if (item.contains("sign_type"))
-                signType = item.value("sign_type").toString();
+            if (item.contains("sig_type"))
+                signType = item.value("sig_type").toString();
         }
     }
     
