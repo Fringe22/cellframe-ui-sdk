@@ -87,6 +87,15 @@ QVariant DapVoitingVoteCommand::respondToClient(const QVariant &args)
                         isSuccess = true;
                         hash = firstValue.value("tx_hash").toString();
                     }
+                    else
+                    {
+                        for(const QString& itemKey: firstValue.keys())
+                            if(itemKey.contains("successfully"))
+                            {
+                                isSuccess = true;
+                                hash = firstValue.value(itemKey).toString();
+                            }
+                    }
                 }
             }
 
