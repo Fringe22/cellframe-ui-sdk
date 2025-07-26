@@ -65,7 +65,7 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
 
             data.insert("chain", mempoolAnswer["chain"].toString());
             data.insert("find", mempoolAnswer["find"].toBool());
-            data.insert("hash", mempoolAnswer["hash"].toString());
+            data.insert("hash", mempoolAnswer["datum_hash"].toString());
             data.insert("net", mempoolAnswer["net"].toString());
             data.insert("source", mempoolAnswer["source"].toString());
 

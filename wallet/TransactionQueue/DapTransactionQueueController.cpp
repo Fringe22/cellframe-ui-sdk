@@ -511,13 +511,13 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
     QJsonObject replyObj = replyDoc.object();
     QJsonObject result = replyObj["result"].toObject();
 
-    if(!result.contains("hash") || !result.contains("net"))
+    if(!result.contains("datum_hash") || !result.contains("net"))
     {
         qWarning() << "[Queue] [DapTransactionQueueController]Incorrect data.";
         return;
     }
     QString networkName = result["net"].toString();
-    QString hash = result["hash"].toString();
+    QString hash = result["datum_hash"].toString();
     QString source;
     if(result.contains("source"))
     {
