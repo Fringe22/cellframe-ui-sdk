@@ -133,14 +133,21 @@ QJsonDocument DapTransactionQueueController::getJsonQueue()
             for(const auto& key: item.paramCommand.keys())
             {
                 QString resultString;
-                if(key == Dap::CommandParamKeys::DATA_KEY)
+                QVariant value = item.paramCommand.value(key);
+                
+                if(value.canConvert<QJsonObject>())
                 {
-                    QJsonDocument document(item.paramCommand.value(key).toJsonObject());
+                    QJsonDocument document(value.toJsonObject());
+                    resultString = document.toJson(QJsonDocument::Compact);
+                }
+                else if(value.canConvert<QJsonArray>())
+                {
+                    QJsonDocument document(value.toJsonArray());
                     resultString = document.toJson(QJsonDocument::Compact);
                 }
                 else
                 {
-                    resultString = item.paramCommand.value(key).toString();
+                    resultString = value.toString();
                 }
                 object.insert(key, resultString);
             }
@@ -191,13 +198,29 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
             auto paramObject = transactionObject["paramCommand"].toObject();
             for(const auto& key: paramObject.keys())
             {
-                if(key == Dap::CommandParamKeys::DATA_KEY)
+                QString stringValue = paramObject.value(key).toString();
+                
+                QJsonParseError parseError;
+                QJsonDocument document = QJsonDocument::fromJson(stringValue.toUtf8(), &parseError);
+                
+                if(parseError.error == QJsonParseError::NoError)
                 {
-                    tmpTransaction.paramCommand.insert(key, QJsonDocument::fromJson(paramObject.value(key).toString().toUtf8()).object());
+                    if(document.isObject())
+                    {
+                        tmpTransaction.paramCommand.insert(key, document.object());
+                    }
+                    else if(document.isArray())
+                    {
+                        tmpTransaction.paramCommand.insert(key, document.array());
+                    }
+                    else
+                    {
+                        tmpTransaction.paramCommand.insert(key, stringValue);
+                    }
                 }
                 else
                 {
-                    tmpTransaction.paramCommand.insert(key, paramObject.value(key).toString());
+                    tmpTransaction.paramCommand.insert(key, stringValue);
                 }
             }
             tmpValue.append(std::move(tmpTransaction));

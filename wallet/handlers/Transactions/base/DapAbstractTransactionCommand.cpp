@@ -167,7 +167,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     {
         QJsonObject json = QJsonDocument::fromJson(jsonTx).object();
         
-        // Check if JSON contains "items" field
         if(!json.contains("items"))
         {
             return getError("JSON structure validation failed: missing 'items' field");
@@ -179,7 +178,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
             return getError("JSON structure validation failed: 'items' array is empty");
         }
         
-        // Count "data" type sections in items
         int dataTypeCount = 0;
         for(const auto& item : itemsArray)
         {
@@ -190,7 +188,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
             }
         }
         
-        // Check if data type count matches TSD array count
         QJsonArray tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
         if(dataTypeCount != tsdArray.size())
         {
