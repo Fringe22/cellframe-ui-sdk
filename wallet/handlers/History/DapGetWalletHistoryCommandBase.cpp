@@ -713,7 +713,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
     for(const auto& itemValue: std::as_const(datumsArray))
     {
         QJsonObject item = itemValue.toObject();
-        QString hash = item.value(HASH_MEMPOOL).toString();
+        QString hash = item.contains(HASH_MEMPOOL) ? item.value(HASH_MEMPOOL).toString() : item.value("hash").toString();
         if(hashSet.contains(hash))
         {
             mempoolTransactionMoved(net, walletName, hash);
@@ -721,7 +721,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         }
 
         tx_hash = hash;
-        QString type = item.value(TYPE_MEMPOOL).toString();
+        QString type = item.contains(TYPE_MEMPOOL) ? item.value(TYPE_MEMPOOL).toString() : item.value("type").toString();
         service = item.value(SERVICE_MEMPOOL).toString();
         action = item.value(ACTION_KEY).toString();
         mainTiker = item.value(MAIN_TIKER_MEMPOOL).toString();

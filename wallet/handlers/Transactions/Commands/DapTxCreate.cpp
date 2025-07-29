@@ -36,10 +36,29 @@ QByteArray DapTxCreate::preparationJson(const QVariant& data,  QString& errorMes
     QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
     QString addrTo          = paramsMap.value(Dap::KeysParam::ADDR_TO).toString();
-    QStringList addressesTo = paramsMap.value(Dap::KeysParam::ADDRESSES_TO).toStringList();
+    
+    auto variantToStringList = [](const QVariant& variant) -> QStringList
+    {
+        QStringList result;
+        if(variant.canConvert<QStringList>())
+        {
+            result = variant.toStringList();
+        }
+        else if(variant.canConvert<QJsonArray>())
+        {
+            QJsonArray jsonArray = variant.toJsonArray();
+            for(const QJsonValue& value : jsonArray)
+            {
+                result.append(value.toString());
+            }
+        }
+        return result;
+    };
+
+    QStringList addressesTo = variantToStringList(paramsMap.value(Dap::KeysParam::ADDRESSES_TO));
 
     QString amount          = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
-    QStringList amountList  = paramsMap.value(Dap::KeysParam::AMOUNT_LIST).toStringList();
+    QStringList amountList  = variantToStringList(paramsMap.value(Dap::KeysParam::AMOUNT_LIST));
 
     QString ticker          = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
