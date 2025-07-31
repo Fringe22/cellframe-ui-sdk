@@ -72,6 +72,7 @@
 #include "Wallet/DapMigrateWalletsCommand.h"
 #include "Node/DapGetNodeVersionCommand.h"
 #include "DapCheckUrlWithHttpClient.h"
+#include "DapCreateOrderValidatorCommand.h"
 
 #include "Transactions/Commands/DapTxCreate.h"
 #include "Transactions/Commands/DapTxDexOrderCreate.h"
@@ -178,4 +179,5 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetNodeVersionCommand>("DapGetNodeVersionCommand");
     DapWorkerAutoRegistrar<DapCheckUrlWithHttpClient>("DapCheckUrlWithHttpClient");
     DapWorkerAutoRegistrar<DapUpdateLogsCommand>("DapUpdateLogsCommand");
+    DapWorkerAutoRegistrar<DapCreateOrderValidatorCommand>("DapCreateOrderValidatorCommand");
 }
