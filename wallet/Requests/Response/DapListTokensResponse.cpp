@@ -22,20 +22,47 @@ QMap<QString, LedgerSpace::TokensData> DapListTokensResponse::getListTokens(cons
         {
             QJsonObject tokenObj = token.toObject();
             LedgerSpace::TokensData tokenData;
-
-            for(auto sign : tokenObj.value("signatures_public_keys").toArray())
+            QString key = "sig_pkeys";
+            if(tokenObj.contains("signatures_public_keys") )
+            {
+                key = "signatures_public_keys";
+            }
+            for(auto sign : tokenObj.value(key).toArray())
             {
                 QJsonObject signObj = sign.toObject();
                 LedgerSpace::StatusToken status;
-                status.bytes    = QString::number(signObj["bytes"].toInt());
-                status.hash     = signObj.value("hash").toString();
+                {
+                    QString size = "pkey_size";
+                    if(tokenObj.contains("bytes") )
+                    {
+                        size = "bytes";
+                    }
+                    status.bytes    = QString::number(signObj.value(size).toInt());
+                }
+                {
+                    QString hash = "pkey_hash";
+                    if(tokenObj.contains("hash") )
+                    {
+                        hash = "hash";
+                    }
+                    status.hash    = QString::number(signObj.value(hash).toInt());
+                }
+
                 status.signType = signObj.value("pkey_type").toString();
 
                 tokenData.statusList.append(std::move(status));
             }
 
             tokenData.tokenName       = tokenObj.value("token_name").toString();
-            tokenData.type            = tokenObj.value("type").toString();
+            {
+                QString key = "type";
+                if(tokenObj.contains("subtype") )
+                {
+                    key = "subtype";
+                }
+                tokenData.type            = tokenObj.value(key).toString();
+            }
+
             tokenData.flags           = tokenObj.value("flags").toString();
             tokenData.supplyCurrent   = tokenObj.value("supply_current").toString();
             tokenData.supplyTotal     = tokenObj.value("supply_total").toString();
@@ -43,8 +70,23 @@ QMap<QString, LedgerSpace::TokensData> DapListTokensResponse::getListTokens(cons
             tokenData.tickerTokenFrom = tokenObj.value("ticker_token_from").toString(); // does's contains in reply
             tokenData.emissionRate    = tokenObj.value("emission_rate").toString();     // does's contains in reply
             tokenData.totalEmission   = QString::number(tokenObj.value("total_emissions").toInt());
-            tokenData.authValid       = QString::number(tokenObj.value("auth_signs_valid").toInt());
-            tokenData.authTotal       = QString::number(tokenObj.value("auth_signs_total").toInt());
+            {
+                QString key = "auth_sig_valid";
+                if(tokenObj.contains("auth_signs_valid") )
+                {
+                    key = "auth_signs_valid";
+                }
+                tokenData.authValid       = QString::number(tokenObj.value(key).toInt());
+            }
+            {
+                QString key = "auth_sig_total";
+                if(tokenObj.contains("auth_signs_total") )
+                {
+                    key = "auth_signs_total";
+                }
+                tokenData.authTotal       = QString::number(tokenObj.value(key).toInt());
+            }
+
             tokenData.descriprion     = tokenObj.value("description").toString();
 
             result.insert(tokenData.tokenName, tokenData);
