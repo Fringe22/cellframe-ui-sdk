@@ -273,7 +273,6 @@ void DapWalletsManager::walletListChangedSlot()
             updateWalletInfo();
         }
     }
-
 }
 
 void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& info, const QString& networkName)
@@ -293,8 +292,30 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
     {
         return;
     }
+    
+    CommonWallet::WalletInfo oldWalletInfo = m_walletsInfo.value(walletName);
+    QStringList networkList = m_dataManager->getNetworkList();
+    auto hasAllAddresses = [&networkList](const CommonWallet::WalletInfo& walletInfo) -> bool
+    {
+        return std::all_of(networkList.begin(), networkList.end(), 
+            [&walletInfo](const QString& network)
+            {
+                return walletInfo.walletInfo.contains(network) && 
+                       !walletInfo.walletInfo[network].address.isEmpty();
+            });
+    };
+
+    bool oldWalletHadAllAddresses = hasAllAddresses(oldWalletInfo);
+    bool newWalletHasAllAddresses = hasAllAddresses(info);
+    
     m_walletsInfo.insert(walletName, info);
     emit walletInfoChanged(walletName, networkName);
+
+    if (newWalletHasAllAddresses && !oldWalletHadAllAddresses)
+    {
+        emit walletAllAddressesAssigned(walletName);
+        qDebug() << QString("[DapWalletsManager] All addresses assigned for wallet: %1").arg(walletName);
+    }
 }
 
 bool DapWalletsManager::isBaseDataRespond()

@@ -51,6 +51,7 @@ signals:
     void walletInfoChanged(const QString& walletName, const QString& networkName = "");
     void walletStatusChanged(const QString& wallet);
     void allWalletsInfoUpdated();
+    void walletAllAddressesAssigned(const QString& walletName);
 private slots:
     void firstWalletListRespondSlot();
     void walletListChangedSlot();
