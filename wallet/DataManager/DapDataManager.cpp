@@ -89,6 +89,12 @@ bool DapDataManager::isFeeEmpty()
     return m_feeManager->isFeeEmpty();
 }
 
+bool DapDataManager::isFeeNetEmpty(const QString &net)
+{
+    Q_ASSERT_X(m_feeManager, "DapDataManager", "FeeManager not found");
+    return m_feeManager->isFeeNetEmpty(net);
+}
+
 const QPair<int,QString>& DapDataManager::getCurrentWallet() const
 {
     Q_ASSERT_X(m_walletsManager, "DapDataManager", "WalletManager not found");
