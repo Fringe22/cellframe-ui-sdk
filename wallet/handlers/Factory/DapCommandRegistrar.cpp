@@ -3,7 +3,20 @@
 #include "Factory/DapWorkerFactory.h"
 
 #include "DapActivateClientCommand.h"
-#include "DapCertificateManagerCommands.h"
+
+// New Certificate Commands
+#include "Certificate/GetCertificateListCommand.h"
+#include "Certificate/CreateCertificateCommand.h"
+#include "Certificate/DumpCertificateCommand.h"
+#include "Certificate/ImportCertificateCommand.h"
+#include "Certificate/ExportPublicCertificateToFileCommand.h"
+#include "Certificate/ExportPublicCertificateToMempoolCommand.h"
+#include "Certificate/AddSignatureToCertificateCommand.h"
+#include "Certificate/DeleteCertificateCommand.h"
+#include "Certificate/UpdateCertificateListCommand.h"
+#include "Certificate/PkeyShowCommand.h"
+#include "Certificate/MoveCertificateCommand.h"
+
 #include "DapUpdateLogsCommand.h"
 #include "Wallet/DapCreateWalletCommand.h"
 #include "Wallet/DapCreateWalletNodeCommand.h"
@@ -95,7 +108,20 @@ void DapCommandRegistrar::commandRegistrar()
 {
     DapWorkerAutoRegistrar<DapActivateClientCommand>("DapActivateClientCommand");
     DapWorkerAutoRegistrar<DapAddNodeCommand>("DapAddNodeCommand");
-    DapWorkerAutoRegistrar<DapCertificateManagerCommands>("DapCertificateManagerCommands");
+    
+    // New Certificate Commands - Individual Commands
+    DapWorkerAutoRegistrar<AddSignatureToCertificateCommand>("AddSignatureToCertificateCommand");
+    DapWorkerAutoRegistrar<CreateCertificateCommand>("CreateCertificateCommand");
+    DapWorkerAutoRegistrar<DeleteCertificateCommand>("DeleteCertificateCommand");
+    DapWorkerAutoRegistrar<DumpCertificateCommand>("DumpCertificateCommand");
+    DapWorkerAutoRegistrar<ExportPublicCertificateToFileCommand>("ExportPublicCertificateToFileCommand");
+    DapWorkerAutoRegistrar<ExportPublicCertificateToMempoolCommand>("ExportPublicCertificateToMempoolCommand");
+    DapWorkerAutoRegistrar<GetCertificateListCommand>("GetCertificateListCommand");
+    DapWorkerAutoRegistrar<ImportCertificateCommand>("ImportCertificateCommand");
+    DapWorkerAutoRegistrar<MoveCertificateCommand>("MoveCertificateCommand");
+    DapWorkerAutoRegistrar<PkeyShowCommand>("PkeyShowCommand");
+    DapWorkerAutoRegistrar<UpdateCertificateListCommand>("UpdateCertificateListCommand");
+    
     DapWorkerAutoRegistrar<DapCheckQueueTransactionCommand>("DapCheckQueueTransactionCommand");
     DapWorkerAutoRegistrar<DapCreateJsonTransactionCommand>("DapCreateJsonTransactionCommand");
     DapWorkerAutoRegistrar<DapCreatePassForWallet>("DapCreatePassForWallet");

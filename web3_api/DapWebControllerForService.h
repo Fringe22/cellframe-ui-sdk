@@ -120,11 +120,11 @@ private:
                                                , {"CondTxCreate",       {TRANSACTION_KEY,   {"DapTXCondCreateCommand", "DapTxCond"}}}
                                                , {"SendTransaction",    {TRANSACTION_KEY,   {"DapCreateTransactionCommand", "DapTxCreate"}}}
                                                , {"GetLedgerTxHash",    {"",                {"DapLedgerTxHashCommand"}}}
-                                               , {"CreateCertificate",  {"",                {"DapCertificateManagerCommands"}}}
+                                               , {"CreateCertificate",  {"",                {"CreateCertificateCommand"}}}
                                                , {"CreateOrder",        {"",                {"DapCreateVPNOrder"}}}
                                                , {"GetMempoolTxHash",   {"",                {"MempoolCheckCommand"}}}
                                                , {"GetOrdersList",      {"",                {"DapGetListOrdersCommand"}}}
-                                               , {"GetCertificates",    {"",                {"DapCertificateManagerCommands"}}}
+                                               , {"GetCertificates",    {"",                {"GetCertificateListCommand"}}}
                                                , {"StakeLockHold",      {TRANSACTION_KEY,   {"DapStakeLockHoldCommand", "DapTxStakeLock"}}}
                                                , {"GetListKeys",        {"",                {"DapGetListKeysCommand"}}}
                                                , {"NodeDump",           {"",                {"DapNodeDumpCommand"}}}
