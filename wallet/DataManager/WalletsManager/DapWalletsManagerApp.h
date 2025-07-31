@@ -14,6 +14,8 @@ public:
 
     void setWalletPaths(const QString& priorityPath, const QString &migratePath, const QStringList& otherPath);
 
+    void updateAllWalletsInfo() override;
+
 public slots:
     void updateListWallets() override;
 
@@ -23,6 +25,7 @@ protected slots:
     void requestWalletInfo(const QString &walletName, const QString &network) override;
 protected:
     void clearRequestData() override;
+    void walletsUpdated() override;
 private slots:
     void clearAndUpdateDataSlot();
     void walletsListReceived(const QVariant &rcvData);
@@ -38,6 +41,7 @@ private:
     void setIsLoad(CommonWallet::WalletInfo& wallet, bool isLoad);
 
     inline void updateWalletModel();
+    bool areAllActiveWalletsAddressesLoaded() const;
 private:
     QTimer* m_walletsListTimer = nullptr;
 
@@ -50,5 +54,7 @@ private:
     QStringList m_otherPaths;
 
     const int TIME_ALARM_REQUEST = 30000;
+    
+    bool m_isSingleInfoUpdateAddressPhase = false;
 };
 

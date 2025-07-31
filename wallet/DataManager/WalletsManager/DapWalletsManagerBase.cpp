@@ -30,7 +30,7 @@ void DapWalletsManagerBase::sendIsFirstUpdate()
     }
 }
 
-QStringList DapWalletsManagerBase::getActiveWalletList()
+const QStringList DapWalletsManagerBase::getActiveWalletList() const
 {
     QStringList walletList = m_walletsInfo.keys();
 
@@ -51,13 +51,31 @@ QStringList DapWalletsManagerBase::getActiveWalletList()
 void DapWalletsManagerBase::walletsUpdated()
 {
     clearRequestData();
+    
+    if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+    {
+        m_updateType = UpdateType::SINGLE;
+        emit allWalletsInfoUpdated();
+    }
+    
     m_timerUpdateWallet->start(TIME_WALLET_INFO_UPDATE);
     m_updateType = UpdateType::SINGLE;
 }
 
+void DapWalletsManagerBase::updateAllWalletsInfo()
+{   
+    if(m_walletsInfo.isEmpty())
+    {
+        return;
+    }
+    
+    clearRequestData();
+    m_updateType = UpdateType::SINGLE_INFO_UPDATE;
+    updateInfoWallets();
+}
+
 void DapWalletsManagerBase::setBackgroundUpdateKey()
 {
-    m_isFullWalletsUpdate = true;
     if(m_fullUpdateTimer)
     {
         delete m_fullUpdateTimer;
@@ -78,7 +96,6 @@ void DapWalletsManagerBase::fullUpdate()
 
 void DapWalletsManagerBase::startBackgroundUpdate()
 {
-    m_isFullWalletsUpdate = true;
     if(m_fullUpdateTimer)
     {
         m_fullUpdateTimer->stop();
@@ -107,7 +124,7 @@ void DapWalletsManagerBase::updateCurrentWallet()
             return;
         }
 
-        if(m_walletsInfo.value(m_priorityWallet).walletInfo.isEmpty() && m_isFullWalletsUpdate)
+        if(m_walletsInfo.value(m_priorityWallet).walletInfo.isEmpty())
         {
             m_requestInfoWalletsName.append(m_priorityWallet);
         }
@@ -202,7 +219,24 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
                 return;
             }
         }
-        else
+        else if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+        {
+            // For SINGLE_INFO_UPDATE, process all active wallets
+            for(const auto& wallet: walletList)
+            {
+                if(!m_requestInfoWalletsName.contains(wallet))
+                {
+                    m_requestInfoWalletsName.append(wallet);
+                    break;
+                }
+            }
+            if(m_requestInfoWalletsName.isEmpty())
+            {
+                walletsUpdated();
+                return;
+            }
+        }
+        else // All type
         {
             for(const auto& wallet: m_walletsInfo.keys())
             {
@@ -254,7 +288,30 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
                 walletsUpdated();
                 return;
             }
-            else
+            else if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+            {
+                m_lastRequestInfoNetworkName.clear();
+                m_lastRequestInfoNetworkName.append(netList[0]);
+
+                // For SINGLE_INFO_UPDATE, check if we have processed all active wallets
+                if(m_requestInfoWalletsName.size() < walletList.size())
+                {
+                    for(const auto& wallet: walletList)
+                    {
+                        if(!m_requestInfoWalletsName.contains(wallet))
+                        {
+                            m_requestInfoWalletsName.append(wallet);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    walletsUpdated();
+                    return;
+                }
+            }
+            else // All type
             {
                 m_lastRequestInfoNetworkName.clear();
                 m_lastRequestInfoNetworkName.append(netList[0]);

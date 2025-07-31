@@ -15,6 +15,7 @@
 #include "DapExportLogCommand.h"
 #include "Wallet/DapGetWalletAddressCommand.h"
 #include "History/DapGetWalletHistoryCommand.h"
+#include "History/DapGetTxHistoryByTx.h"
 #include "DapRunCmdCommand.h"
 #include "DapGetHistoryExecutedCmdCommand.h"
 #include "DapSaveHistoryExecutedCmdCommand.h"
@@ -42,11 +43,15 @@
 #include "Mempool/MempoolCheckCommand.h"
 #include "SrvStake/DapCreateStakeOrder.h"
 #include "SrvStake/DapGetListKeysCommand.h"
+#include "SrvStake/DapGetRewardCommand.h"
+#include "SrvStake/DapGetSrvStakeCheck.h"
 #include "Wallet/DapMoveWalletCommand.h"
 #include "Net/DapNetIdCommand.h"
 #include "Mempool/DapMempoolListCommand.h"
 #include "History/DapTransactionListCommand.h"
 #include "DapLedgerTxHashCommand.h"
+#include "DapBlockCountCommand.h"
+#include "DapBlockListSignedCommand.h"
 #include "Node/DapNodeDumpCommand.h"
 #include "Node/DapGetNodeIPCommand.h"
 #include "NetSrv/DapGetServiceLimitsCommand.h"
@@ -110,6 +115,8 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetFeeCommand>("DapGetFeeCommand");
     DapWorkerAutoRegistrar<DapGetHistoryExecutedCmdCommand>("DapGetHistoryExecutedCmdCommand");
     DapWorkerAutoRegistrar<DapGetListKeysCommand>("DapGetListKeysCommand");
+    DapWorkerAutoRegistrar<DapGetRewardCommand>("DapGetRewardCommand");
+    DapWorkerAutoRegistrar<DapGetSrvStakeCheck>("DapGetSrvStakeCheck");
     DapWorkerAutoRegistrar<DapGetListNetworksCommand>("DapGetListNetworksCommand");
     DapWorkerAutoRegistrar<DapGetListOrdersCommand>("DapGetListOrdersCommand");
     DapWorkerAutoRegistrar<DapGetListTokensCommand>("DapGetListTokensCommand");
@@ -123,9 +130,12 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetServiceLimitsCommand>("DapGetServiceLimitsCommand");
     DapWorkerAutoRegistrar<DapGetWalletAddressCommand>("DapGetWalletAddressCommand");
     DapWorkerAutoRegistrar<DapGetWalletHistoryCommand>("DapGetWalletHistoryCommand");
+    DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");    
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");
+    DapWorkerAutoRegistrar<DapBlockCountCommand>("DapBlockCountCommand");
+    DapWorkerAutoRegistrar<DapBlockListSignedCommand>("DapBlockListSignedCommand");
     DapWorkerAutoRegistrar<DapMempoolListCommand>("DapMempoolListCommand");
     DapWorkerAutoRegistrar<DapMigrateWalletsCommand>("DapMigrateWalletsCommand");
     DapWorkerAutoRegistrar<DapMoveWalletCommand>("DapMoveWalletCommand");

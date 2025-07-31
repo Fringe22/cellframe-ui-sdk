@@ -34,6 +34,7 @@ void DapWalletsManager::createNodeManager()
         walletListChangedSlot();
     });
     connect(m_walletsNode, &DapWalletsManagerBase::walletInfoChanged, this, &DapWalletsManager::walletInfoChangedSlot);
+    connect(m_walletsNode, &DapWalletsManagerBase::allWalletsInfoUpdated, this, &DapWalletsManager::onSubManagerAllWalletsInfoUpdated);
 }
 
 void DapWalletsManager::removeNodeManager()
@@ -63,6 +64,7 @@ void DapWalletsManager::createAppManager(const QString& priorityPath, const QStr
         walletListChangedSlot();
     });
     connect(m_walletsApp, &DapWalletsManagerBase::walletInfoChanged, this, &DapWalletsManager::walletInfoChangedSlot);
+    connect(m_walletsApp, &DapWalletsManagerBase::allWalletsInfoUpdated, this, &DapWalletsManager::onSubManagerAllWalletsInfoUpdated);
 }
 
 void DapWalletsManager::removeAppManager()
@@ -197,6 +199,28 @@ void DapWalletsManager::updateAllWallets()
     if(m_walletsNode) m_walletsNode->startBackgroundUpdate();
     if(m_walletsApp) m_walletsApp->startBackgroundUpdate();
     m_isBackGroundUpdate = true;
+}
+
+void DapWalletsManager::updateAllWalletsInfo()
+{
+    if(m_walletsNode) m_walletsNode->updateAllWalletsInfo();
+    if(m_walletsApp) m_walletsApp->updateAllWalletsInfo();
+}
+
+int DapWalletsManager::getIndexWallet(const QString &walletName) const
+{
+    auto& walletsInfo = getWalletsInfo();
+    QStringList walletsList = walletsInfo.keys();
+    int index = -1;
+    for(int i = 0; i < walletsList.size(); i++)
+    {
+        if(walletName == walletsList[i])
+        {
+            index = i;
+            break;
+        }
+    }
+    return index;
 }
 
 void DapWalletsManager::firstWalletListRespondSlot()
@@ -339,4 +363,15 @@ const QString DapWalletsManager::getCurrentWalletManagers()
         return appWallet;
     }
     return QString();
+}
+
+void DapWalletsManager::onSubManagerAllWalletsInfoUpdated()
+{
+    bool nodeFinished = !m_walletsNode || m_walletsNode->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
+    bool appFinished = !m_walletsApp || m_walletsApp->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
+    
+    if(nodeFinished && appFinished)
+    {
+        emit allWalletsInfoUpdated();
+    }
 }
