@@ -74,6 +74,7 @@ void DapNetworksManagerLocal::slotRcvNotifyNetInfo(const QJsonDocument &doc)
 
     m_netsLoadProgress.insert(netLoadItm.name,netLoadItm);
     emit sigUpdateItemNetLoad();
+    updateNetsInfo(networkItem);
 }
 
 void DapNetworksManagerLocal::slotRcvNotifyNetsInfo(const QJsonDocument &doc)
@@ -97,6 +98,7 @@ void DapNetworksManagerLocal::slotRcvNotifyNetsInfo(const QJsonDocument &doc)
         netsLoadList.append(netLoadItm);
 
         emit updateNetworkInfoSignal(networkItem);
+        updateNetsInfo(networkItem);
     }
 
     for(const auto &item : netsLoadList)

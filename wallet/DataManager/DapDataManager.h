@@ -25,6 +25,7 @@ public:
     const QStringList &getNetworkList() const;
     const CommonWallet::FeeInfo& getFee(const QString& network);
     bool isFeeEmpty();
+    bool isFeeNetEmpty(const QString &net);
 
     const QPair<int,QString>& getCurrentWallet() const;
     const QString& getCurrentNetwork() const;

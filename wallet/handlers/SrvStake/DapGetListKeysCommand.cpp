@@ -1,5 +1,6 @@
 #include "DapGetListKeysCommand.h"
 #include "RequestValidator/SrvStake/DapSrvStakeListKeysRequest.h"
+#include "Helpers/CommandKeys.h"
 
 DapGetListKeysCommand::DapGetListKeysCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -66,26 +67,27 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
 
             if(itemObject.contains("total_keys"))
             {
-                data.insert("total keys",                        itemObject.value("total_keys").toInt());
-                data.insert("total weight coins",                itemObject.value("total_weight_coins").toString());
-                data.insert("total weight str",                  itemObject.value("total_weight_str").toString());
-                data.insert("total effective weight coins",      itemObject.value("total_effective_weight_coins").toString());
-                data.insert("total effective weight",            itemObject.value("total_effective_weight").toString());
-                data.insert("key delegating min value",          itemObject.value("key_delegating_min_value").toString());
-                data.insert("key delegating min value ticker",   itemObject.value("key_delegating_min_value_ticker").toString());
-                data.insert("each validator max related weight", itemObject.value("each_validator_max_related_weight").toString());
+                data.insert(Dap::JsonKeys::TOTAL_KEYS,                        itemObject.value("total_keys").toInt());
+                data.insert(Dap::JsonKeys::TOTAL_WEIGHT_COINS,                itemObject.value("total_weight_coins").toString());
+                data.insert(Dap::JsonKeys::TOTAL_WEIGHT_STR,                  itemObject.value("total_weight_str").toString());
+                data.insert(Dap::JsonKeys::TOTAL_EFFECTIVE_WEIGHT_COINS,      itemObject.value("total_effective_weight_coins").toString());
+                data.insert(Dap::JsonKeys::TOTAL_EFFECTIVE_WEIGHT,            itemObject.value("total_effective_weight").toString());
+                data.insert(Dap::JsonKeys::KEY_DELEGATING_MIN_VALUE,          itemObject.value("key_delegating_min_value").toString());
+                data.insert(Dap::JsonKeys::KEY_DELEGATING_MIN_VALUE_TICKER,   itemObject.value("key_delegating_min_value_ticker").toString());
+                data.insert(Dap::JsonKeys::EACH_VALIDATOR_MAX_RELATED_WEIGHT, itemObject.value("each_validator_max_related_weight").toString());
             }
             else
             {
                 QJsonObject object;
-                object.insert("pKey hash",       itemObject.value("pkey_hash").toString());
-                object.insert("stake value",     itemObject.value("stake_value").toString());
-                object.insert("effective value", itemObject.value("effective_value").toString());
-                object.insert("related weight",  itemObject.value("related_weight").toString());
-                object.insert("tx hash",         itemObject.value("tx_hash").toString());
-                object.insert("node addr",       itemObject.value("node_addr").toString());
-                object.insert("sovereign addr",  itemObject.value("sovereign_addr").toString());
-                object.insert("sovereign tax",   itemObject.value("sovereign_tax").toString());
+                object.insert(Dap::JsonKeys::PKEY_HASH,       itemObject.value("pkey_hash").toString());
+                object.insert(Dap::JsonKeys::STAKE_VALUE,     itemObject.value("stake_value").toString());
+                object.insert(Dap::JsonKeys::EFFECTIVE_VALUE, itemObject.value("effective_value").toString());
+                object.insert(Dap::JsonKeys::RELATED_WEIGHT,  itemObject.value("related_weight").toString());
+                object.insert(Dap::JsonKeys::TX_HASH,         itemObject.value("tx_hash").toString());
+                object.insert(Dap::JsonKeys::NODE_ADDR,       itemObject.value("node_addr").toString());
+                object.insert(Dap::JsonKeys::SOVEREIGN_ADDR,  itemObject.value("sovereign_addr").toString());
+                object.insert(Dap::JsonKeys::SOVEREIGN_TAX,   itemObject.value("sovereign_tax").toString());
+                object.insert(Dap::JsonKeys::ACTIVE,          itemObject.value("active").toString());
                 keyArray.append(object);
             }
         }
