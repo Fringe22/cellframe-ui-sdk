@@ -93,13 +93,31 @@ QString DapWalletsManager::getWalletNameByAddr(const QString &addr)
 
 void DapWalletsManager::setCurrentWallet(const QPair<int, QString> &wallet)
 {
-    if(m_currentWallet == wallet)
+    QString currentWalletName = m_currentWallet.second;
+    QString newWalletName = wallet.second;
+
+    if(currentWalletName == newWalletName)
     {
+        if(wallet.first != m_currentWallet.first)
+        {
+            // Update only index, keep the same wallet name
+            m_currentWallet.first = wallet.first;
+            emit currentWalletChanged();
+        }
         return;
     }
+    
+    // Wallet name changed
     m_currentWallet = wallet;
     updateWalletInfo();
     emit currentWalletChanged();
+    
+    // Emit signals for configuration save and model updates
+    if (!newWalletName.isEmpty())
+    {
+        emit walletConfigSaveRequired(newWalletName);
+        emit walletModelUpdateRequired(newWalletName, m_currentNetwork);
+    }
 }
 
 void DapWalletsManager::setCurrentNetwork(const QString &network)
@@ -110,6 +128,50 @@ void DapWalletsManager::setCurrentNetwork(const QString &network)
     }
     m_currentNetwork = network;
     emit currentNetworkChanged();
+}
+
+void DapWalletsManager::setCurrentWallet(int index)
+{
+    QPair<int,QString> newWallet;
+    auto& walletsInfo = getWalletsInfo();
+    if(index == -1 || walletsInfo.isEmpty())
+    {
+        newWallet = {-1, ""};
+    }
+    else if(walletsInfo.size() > index)
+    {
+        QStringList list = walletsInfo.keys();
+        newWallet = {index, list[index]};
+    }
+    else
+    {
+        newWallet = {0, walletsInfo.first().walletName};
+    }
+    setCurrentWallet(std::move(newWallet));
+}
+
+void DapWalletsManager::setCurrentWallet(const QString& walletName)
+{
+    QPair<int,QString> newWallet;
+    auto& walletsInfo = getWalletsInfo();
+    if(walletsInfo.isEmpty())
+    {
+        newWallet = {-1, ""};
+    }
+    else if(walletName.isEmpty() || walletName.trimmed().isEmpty())
+    {
+        newWallet = {0, walletsInfo.first().walletName};
+    }
+    else if(walletsInfo.contains(walletName))
+    {
+        int index = getIndexWallet(walletName);
+        newWallet = {index, walletName};
+    }
+    else
+    {
+        newWallet = {0, walletsInfo.first().walletName};
+    }
+    setCurrentWallet(std::move(newWallet));
 }
 
 void DapWalletsManager::removeWallet(const QString &walletName)
