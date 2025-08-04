@@ -45,7 +45,7 @@ QMap<QString, LedgerSpace::TokensData> DapListTokensResponse::getListTokens(cons
                     {
                         hash = "hash";
                     }
-                    status.hash    = QString::number(signObj.value(hash).toInt());
+                    status.hash    = signObj.value(hash).toString();
                 }
 
                 status.signType = signObj.value("pkey_type").toString();
