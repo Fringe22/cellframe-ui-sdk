@@ -15,6 +15,8 @@
 #include "Certificate/DeleteCertificateCommand.h"
 #include "Certificate/UpdateCertificateListCommand.h"
 #include "Certificate/PkeyShowCommand.h"
+#include "Certificate/DapPkeyShowDirectCommand.h"
+#include "Certificate/CreateCertificateDirectCommand.h"
 #include "Certificate/MoveCertificateCommand.h"
 
 #include "DapUpdateLogsCommand.h"
@@ -112,6 +114,7 @@ void DapCommandRegistrar::commandRegistrar()
     // New Certificate Commands - Individual Commands
     DapWorkerAutoRegistrar<AddSignatureToCertificateCommand>("AddSignatureToCertificateCommand");
     DapWorkerAutoRegistrar<CreateCertificateCommand>("CreateCertificateCommand");
+    DapWorkerAutoRegistrar<CreateCertificateDirectCommand>("CreateCertificateDirectCommand");
     DapWorkerAutoRegistrar<DeleteCertificateCommand>("DeleteCertificateCommand");
     DapWorkerAutoRegistrar<DumpCertificateCommand>("DumpCertificateCommand");
     DapWorkerAutoRegistrar<ExportPublicCertificateToFileCommand>("ExportPublicCertificateToFileCommand");
@@ -120,6 +123,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<ImportCertificateCommand>("ImportCertificateCommand");
     DapWorkerAutoRegistrar<MoveCertificateCommand>("MoveCertificateCommand");
     DapWorkerAutoRegistrar<PkeyShowCommand>("PkeyShowCommand");
+    DapWorkerAutoRegistrar<DapPkeyShowDirectCommand>("DapPkeyShowDirectCommand");
     DapWorkerAutoRegistrar<UpdateCertificateListCommand>("UpdateCertificateListCommand");
     
     DapWorkerAutoRegistrar<DapCheckQueueTransactionCommand>("DapCheckQueueTransactionCommand");

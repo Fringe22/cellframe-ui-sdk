@@ -12,7 +12,6 @@ PkeyShowCommand::PkeyShowCommand(const QString &asServiceName, QObject *parent)
 
 QVariant PkeyShowCommand::respondToClient(const QVariant &args)
 {
-    // Call parent implementation
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
@@ -20,21 +19,17 @@ QVariant PkeyShowCommand::respondToClient(const QVariant &args)
     
     QString status = statusOK();
     QString errorMessage;
-    
-    // Extract parameters
+
     QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    QString newCertName = paramsMap.value(Dap::KeysParam::CERT_NAME_NEW).toString();
     
-    // Validate certificate name
-    if (!isValidCertName(certName))
+    if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
         QJsonObject failObj = createErrorResult(errorMessage);
         QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
         return resultDoc.toJson();
     }
-    
-    // Execute command - show private key (inline implementation)
+
     qDebug() << "[PkeyShowCommand] Showing private key for certificate:" << certName;
     
     QString command = QString("cert pkey show %1").arg(certName);
@@ -60,14 +55,12 @@ QVariant PkeyShowCommand::respondToClient(const QVariant &args)
         
         result = QJsonObject({{"fileName", certName }});
     }
-    
-    // Prepare response
+
     QJsonObject resultObj;
     
-    if (isWeb3)
+    if(isWeb3)
     {
-        // Web3 response format
-        if (status == statusOK())
+        if(status == statusOK())
         {
             resultObj = createWeb3Result(result, paramsMap);
         }
@@ -79,8 +72,7 @@ QVariant PkeyShowCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        // Standard response format
-        if (status == statusOK())
+        if(status == statusOK())
         {
             resultObj = createSuccessResult(result);
         }
@@ -89,13 +81,12 @@ QVariant PkeyShowCommand::respondToClient(const QVariant &args)
             resultObj = createErrorResult(errorMessage);
         }
         
-        // Wrap in result object
         QJsonObject resultWrapper;
         resultWrapper.insert(RESULT_KEY, resultObj);
         resultObj = resultWrapper;
     }
     
-    if (status == statusFAIL())
+    if(status == statusFAIL())
     {
         qWarning() << "[PkeyShowCommand] Failed to show private key:" << errorMessage;
     }
