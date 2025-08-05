@@ -127,34 +127,4 @@ QString DapPkeyShowDirectCommand::getPublicKeyDirect(const QString &certPath)
     
     qDebug() << "[DapPkeyShowDirectCommand] Successfully extracted public key for certificate:" << certPath;
     return result;
-}
-
-bool DapPkeyShowDirectCommand::isFilePath(const QString &input)
-{
-    // Use pure C++ interface for path detection
-    std::string stdInput = input.toStdString();
-    return DapCertificateInterface::isFilePath(stdInput);
-}
-
-dap_cert_t* DapPkeyShowDirectCommand::loadCertificate(const QString &certPath, bool &isLoadedFromFile)
-{
-    // Convert QString to std::string for interface call
-    std::string stdCertPath = certPath.toStdString();
-    
-    qDebug() << "[DapPkeyShowDirectCommand] Loading certificate using DapCertificateInterface for:" << certPath;
-    
-    // Use pure C++ interface to load certificate
-    auto result = DapCertificateInterface::loadCertificate(stdCertPath, isLoadedFromFile);
-    
-    if(!result.success)
-    {
-        qWarning() << "[DapPkeyShowDirectCommand] Failed to load certificate:" << certPath
-                   << "Error:" << QString::fromStdString(result.errorMessage);
-        return nullptr;
-    }
-    
-    qDebug() << "[DapPkeyShowDirectCommand] Successfully loaded certificate:" << certPath 
-             << "From file:" << (isLoadedFromFile ? "Yes" : "No");
-    
-    return result.certificate;
 } 

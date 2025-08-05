@@ -15,10 +15,7 @@ public:
     QVariant respondToClient(const QVariant &args) override;
 
 private:
-
     QString getPublicKeyDirect(const QString &certNameOrPath);
-    bool isFilePath(const QString &input);
-    dap_cert_t* loadCertificate(const QString &certNameOrPath, bool &isLoadedFromFile);
 };
 
 #endif // DAPPKEYSHOWDIRECTCOMMAND_H 
