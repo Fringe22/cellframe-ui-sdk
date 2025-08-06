@@ -63,13 +63,19 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
             else
             {
                 QJsonObject firstValue = result[0].toObject();
-                for(const QString& itemKey: firstValue.keys())
+                if(firstValue.contains("tx_hash"))
                 {
-                    if(itemKey.contains("successfully"))
-                    {
-                        isSuccess = true;
-                        hash = firstValue.value(itemKey).toString();
-                    }
+                    isSuccess = true;
+                    hash = firstValue.value("tx_hash").toString();
+                }
+                else
+                {
+                    for(const QString& itemKey: firstValue.keys())
+                        if(itemKey.contains("successfully"))
+                        {
+                            isSuccess = true;
+                            hash = firstValue.value(itemKey).toString();
+                        }
                 }
             }
 

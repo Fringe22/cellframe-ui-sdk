@@ -159,8 +159,41 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty()) return getError("Let Jason after adding tsd.");
+        if(jsonTx.isEmpty()) return getError("Let Json after adding tsd.");
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
+    }
+
+    if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY))
+    {
+        QJsonObject json = QJsonDocument::fromJson(jsonTx).object();
+        
+        if(!json.contains("items"))
+        {
+            return getError("JSON structure validation failed: missing 'items' field");
+        }
+        
+        QJsonArray itemsArray = json.value("items").toArray();
+        if(itemsArray.isEmpty())
+        {
+            return getError("JSON structure validation failed: 'items' array is empty");
+        }
+        
+        int dataTypeCount = 0;
+        for(const auto& item : itemsArray)
+        {
+            QJsonObject itemObj = item.toObject();
+            if(itemObj.value("type").toString() == "data")
+            {
+                dataTypeCount++;
+            }
+        }
+        
+        QJsonArray tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
+        if(dataTypeCount != tsdArray.size())
+        {
+            return getError(QString("TSD section creation failed: expected %1 data sections, but found %2")
+                          .arg(QString::number(tsdArray.size()), QString::number(dataTypeCount)));
+        }
     }
 
     errorMessage.clear();

@@ -170,6 +170,35 @@ void DapWalletsManagerApp::clearRequestData()
     m_isRequestInfo = false;
 }
 
+void DapWalletsManagerApp::walletsUpdated()
+{
+    m_isSingleInfoUpdateAddressPhase = false;
+    DapWalletsManagerBase::walletsUpdated();
+}
+
+bool DapWalletsManagerApp::areAllActiveWalletsAddressesLoaded() const
+{
+    const auto walletList = getActiveWalletList();
+    auto netList = m_dataManager->getNetworkList();
+    
+    for(const auto& walletName: walletList)
+    {
+        if(!m_walletsInfo.contains(walletName))
+        {
+            continue;
+        }
+        for(const auto& network: netList)
+        {
+            if(!m_walletsInfo[walletName].walletInfo.contains(network) ||
+               m_walletsInfo[walletName].walletInfo[network].address.isEmpty())
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 void DapWalletsManagerApp::updateAddressWallets()
 {
     QString currWallet = m_priorityWallet;
@@ -303,6 +332,17 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
     }
 
     updateAddressWallets();
+    
+    // For SINGLE_INFO_UPDATE, check if all active wallets have addresses loaded
+    if(m_updateType == UpdateType::SINGLE_INFO_UPDATE && !m_isSingleInfoUpdateAddressPhase)
+    {
+        if(areAllActiveWalletsAddressesLoaded())
+        {
+            m_isSingleInfoUpdateAddressPhase = true;
+            clearRequestData();
+            updateInfoWallets();
+        }
+    }
 }
 
 void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
@@ -361,6 +401,26 @@ void DapWalletsManagerApp::updateWalletModel()
         {
             emit walletInfoChanged(wallet);
         }
+    }
+}
+
+void DapWalletsManagerApp::updateAllWalletsInfo()
+{
+    if(m_walletsInfo.isEmpty())
+    {
+        return;
+    }
+    
+    clearRequestData();
+    m_updateType = UpdateType::SINGLE_INFO_UPDATE;
+    
+    if(areAllActiveWalletsAddressesLoaded())
+    {
+        updateInfoWallets();
+    }
+    else
+    {
+        updateAddressWallets();
     }
 }
 

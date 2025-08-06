@@ -112,8 +112,8 @@ protected:
     const QString FROM_MEMPOOL = "from";
     const QString TIME_MEMPOOL = "time_stamp";
     const QString CREATED_MEMPOOL = "created";
-    const QString TYPE_MEMPOOL = "type";
-    const QString HASH_MEMPOOL = "hash";
+    const QString TYPE_MEMPOOL = "datum_type";
+    const QString HASH_MEMPOOL = "datum_hash";
     const QString SERVICE_MEMPOOL = "service";
     const QString MAIN_TIKER_MEMPOOL = "main_ticker";
     const QString SECTION_TO_MEMPOOL = "to";

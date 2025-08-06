@@ -45,7 +45,7 @@ QVariant DapXchangeOrderRemove::respondToClient(const QVariant &args)
 
     QJsonObject infoTransactions = level1[0].toObject();
 
-    QString hash = infoTransactions.value("created_inactivate_tx_with_hash").toString();
+    QString hash = infoTransactions.contains("tx_hash") ? infoTransactions.value("tx_hash").toString() : infoTransactions.value("created_inactivate_tx_with_hash").toString();
     QString status = infoTransactions.value("status").toString();
 
     if(status.isEmpty())
