@@ -84,7 +84,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
     json_object* l_json_obj = dap_cli_srv_stake_delegate_compose(l_net_str, l_wallet_addr, l_cert_str, l_pkey_full_str,
-                                                                 l_sign_type_str, l_value_str, l_node_addr_str, l_order_hash_str,
+                                                                 l_value_str, l_node_addr_str, l_order_hash_str,
                                                                  l_url_str, l_port, NULL, l_sovereign_addr_str, l_fee_str);
     QByteArray result(json_object_to_json_string(l_json_obj));
     if(QString error = getJsonErrors(result); !error.isEmpty())
