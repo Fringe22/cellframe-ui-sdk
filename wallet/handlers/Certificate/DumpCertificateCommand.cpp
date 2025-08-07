@@ -17,7 +17,6 @@ DumpCertificateCommand::DumpCertificateCommand(const QString &asServiceName, QOb
 
 QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
 {
-    // Call parent implementation
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
@@ -26,12 +25,10 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
     QString status = statusOK();
     QString errorMessage;
     
-    // Extract parameters
     QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
     QString categoryCert = paramsMap.value(Dap::KeysParam::CATEGORY_CERT).toString();
     
-    // Validate certificate name
     if (!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
@@ -40,33 +37,31 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
         return resultDoc.toJson();
     }
     
-    // Resolve certificate path based on category
     QString resolvedPath = resolveCertificatePath(certName, certPath, categoryCert);
-    
-    // Execute command - dump certificate (inline implementation)
+
     qDebug() << "[DumpCertificateCommand] Dumping certificate:" << certName << "from path:" << resolvedPath;
     
     QJsonObject result;
-    result.insert("filePath", resolvedPath);
-    
+    result.insert(Dap::CertKeys::FILE_PATH, resolvedPath);
+    result.insert(Dap::CertKeys::DIRECTORY, paramsMap.value(Dap::KeysParam::DIRECTORY).toString());
+
     dap_cert_t* certFile = dap_cert_file_load(qPrintable(resolvedPath));
     
     if (certFile == nullptr) {
         status = statusFAIL();
         errorMessage = "Certificate does not exist";
-        result.insert("name", certName);
+        result.insert(Dap::CertKeys::NAME, certName);
     }
     else
     {
-        // Parse certificate file
-        result.insert("name", QJsonValue::fromVariant(QString(certFile->name)));
-        result.insert("signature", QJsonValue::fromVariant(QString(dap_sign_type_to_str( dap_sign_type_from_key_type(certFile->enc_key->type) ))));
-        result.insert("privateKeySize", QJsonValue::fromVariant(QVariant::fromValue(certFile->enc_key->priv_key_data_size)));
-        result.insert("publicKeySize", QJsonValue::fromVariant(QVariant::fromValue(certFile->enc_key->pub_key_data_size)));
+        result.insert(Dap::CertKeys::NAME, QJsonValue::fromVariant(QString(certFile->name)));
+        result.insert(Dap::CertKeys::SIGNATURE, QJsonValue::fromVariant(QString(dap_sign_type_to_str( dap_sign_type_from_key_type(certFile->enc_key->type) ))));
+        result.insert(Dap::CertKeys::PRIVATE_KEY_SIZE, QJsonValue::fromVariant(QVariant::fromValue(certFile->enc_key->priv_key_data_size)));
+        result.insert(Dap::CertKeys::PUBLIC_KEY_SIZE, QJsonValue::fromVariant(QVariant::fromValue(certFile->enc_key->pub_key_data_size)));
         
         size_t l_meta_items_cnt = dap_binary_tree_count(certFile->metadata);
-        result.insert("metaSectionCount", QJsonValue::fromVariant(QVariant::fromValue(l_meta_items_cnt)));
-        result.insert("signatureChainSize", QJsonValue::fromVariant(QVariant::fromValue(dap_cert_count_cert_sign (certFile))));
+        result.insert(Dap::CertKeys::META_SECTION_COUNT, QJsonValue::fromVariant(QVariant::fromValue(l_meta_items_cnt)));
+        result.insert(Dap::CertKeys::SIGNATURE_CHAIN_SIZE, QJsonValue::fromVariant(QVariant::fromValue(dap_cert_count_cert_sign (certFile))));
         
         QJsonArray metadata;
         
@@ -107,10 +102,10 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
                 }
                 
                 metadata.append(QJsonObject({
-                    { "key", key },
-                    { "type", type },
-                    { "length", length },
-                    { "value", value }
+                    { Dap::CertKeys::METADATA_KEY, key },
+                    { Dap::CertKeys::METADATA_TYPE, type },
+                    { Dap::CertKeys::METADATA_LENGTH, length },
+                    { Dap::CertKeys::METADATA_VALUE, value }
                 }));
                 
                 l_meta_list_item = l_meta_list_item->next;
@@ -118,17 +113,15 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
             dap_list_free(l_meta_list);
         }
         
-        result.insert("metadata", metadata);
+        result.insert(Dap::CertKeys::METADATA, metadata);
         
         dap_cert_delete(certFile);
     }
     
-    // Prepare response
     QJsonObject resultObj;
     
     if (isWeb3)
     {
-        // Web3 response format
         if (status == statusOK())
         {
             resultObj = createWeb3Result(result, paramsMap);
@@ -141,7 +134,6 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        // Standard response format
         if (status == statusOK())
         {
             resultObj = createSuccessResult(result);
@@ -150,8 +142,7 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
         {
             resultObj = createErrorResult(errorMessage);
         }
-        
-        // Wrap in result object
+
         QJsonObject resultWrapper;
         resultWrapper.insert(RESULT_KEY, resultObj);
         resultObj = resultWrapper;
@@ -191,7 +182,6 @@ QString DumpCertificateCommand::resolveCertificatePath(const QString &certName, 
     }
     else
     {
-        // Default behavior - try standard certificate paths
         if (!certPath.isEmpty())
         {
             path = certPath;

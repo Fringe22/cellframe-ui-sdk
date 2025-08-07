@@ -3,6 +3,7 @@
 #include "CellframeNodeConfig.h"
 #include "Helpers/CommandKeys.h"
 #include "dap_cert_file.h"
+#include "DapCertificateInterface.h"
 
 #include <QDebug>
 #include <QJsonDocument>
@@ -31,8 +32,8 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     
     QJsonArray result;
     
-    // Lambda to parse directory
-    auto parseDir = [&result, this](const QString& dirPath, const DapCertificateType::DirType& dirType) -> bool
+    // Lambda to parse directory - simplified without DirType
+    auto parseDir = [&result, this](const QString& dirPath) -> bool
     {
         QDir dir(dirPath);
         
@@ -48,7 +49,7 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
         
         foreach (const QFileInfo& info, list) {
             if (info.suffix() == "dcert") {
-                result.append(getSimpleCertificateInfo(info, dirType));
+                result.append(getSimpleCertificateInfo(info));
             }
         }
         
@@ -59,35 +60,27 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     QString privateCa = CellframeNodeConfig::instance()->getDefaultCADir();
     QString publicCa = CellframeNodeConfig::instance()->getShareCADir();
     
-    parseDir(privateCa, DapCertificateType::DefaultDir);
-    parseDir(publicCa, DapCertificateType::ShareDir);
+    // Process standard directories
+    parseDir(privateCa);
+    parseDir(publicCa);
     
     qDebug() << "[CellframeNodeConfig::instance()->getDefaultCADir()] " << privateCa;
     qDebug() << "[CellframeNodeConfig::instance()->getShareCADir()] " << publicCa;
     
-    // Remove duplicates (private certificate overrides public)
-    for(int i = 0; i < result.count(); i++)
-    {
-        for(int j = 0; j < result.count(); j++)
-        {
-            if(result.at(i).toObject().value("fileName").toString() == result.at(j).toObject().value("fileName").toString())
-            {
-                if(result.at(i).toObject().value("dirType").toInt() != result.at(j).toObject().value("dirType").toInt())
-                {
-                    if(result.at(i).toObject().value("dirType").toInt())
-                        result.removeAt(i);
-                    else
-                        result.removeAt(j);
-                    
-                    i--;
-                    j--;
-                    break;
-                }
+    // Process custom paths if provided
+    if (paramsMap.contains(Dap::KeysParam::CUSTOM_PATHS)) {
+        QVariantList customPaths = paramsMap.value(Dap::KeysParam::CUSTOM_PATHS).toList();
+        qDebug() << "[GetCertificateListCommand] Processing" << customPaths.size() << "custom paths";
+        
+        foreach (const QVariant& pathVariant, customPaths) {
+            QString customPath = pathVariant.toString();
+            if (!customPath.isEmpty()) {
+                qDebug() << "[GetCertificateListCommand] Processing custom path:" << customPath;
+                parseDir(customPath);
             }
         }
     }
     
-    // Prepare response
     QJsonObject resultObj;
     
     if (isWeb3)
@@ -134,45 +127,33 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-QJsonObject GetCertificateListCommand::getSimpleCertificateInfo(const QFileInfo &info, const DapCertificateType::DirType& dirType)
+QJsonObject GetCertificateListCommand::getSimpleCertificateInfo(const QFileInfo &info)
 {
     return QJsonObject({
-        { "fileName", info.fileName() },
-        { "completeBaseName", info.completeBaseName() },
-        { "filePath", info.filePath() },
-        { "dirType", dirType },
-        { "accessKeyType", getAccessKeyType(info.filePath()) }
+        { Dap::CertKeys::FILE_NAME, info.fileName() },
+        { Dap::CertKeys::COMPLETE_BASE_NAME, info.completeBaseName() },
+        { Dap::CertKeys::FILE_PATH, info.filePath() },
+        { Dap::CertKeys::DIRECTORY, info.path() },
+        { Dap::CertKeys::ACCESS_KEY_TYPE, getAccessKeyType(info.filePath()) }
     });
+}
+
+DapCertificateType::AccessKeyType GetCertificateListCommand::convertAccessKeyType(DapCertificateInterface::AccessKeyType sdkType)
+{
+    switch (sdkType) {
+        case DapCertificateInterface::AccessKeyType::Public:
+            return DapCertificateType::Public;
+        case DapCertificateInterface::AccessKeyType::PublicAndPrivate:
+            return DapCertificateType::PublicAndPrivate;
+        case DapCertificateInterface::AccessKeyType::Error:
+        default:
+            return DapCertificateType::Error;
+    }
 }
 
 DapCertificateType::AccessKeyType GetCertificateListCommand::getAccessKeyType(const QString &certFilePath)
 {
-    dap_cert_t* certFile = dap_cert_file_load(qPrintable(certFilePath));
-    if (certFile == nullptr) {
-        qCritical() << "file not open" << certFilePath;
-        return DapCertificateType::Error;
-    }
-    
-    int privateKeySize = certFile->enc_key->priv_key_data_size;
-    int publicKeySize = certFile->enc_key->pub_key_data_size;
-    
-    qDebug() << "GetCertificateListCommand::getAccessKeyType"
-             << "name" << certFile->name
-             << "privateKeySize" << privateKeySize
-             << "publicKeySize" << publicKeySize;
-    
-    DapCertificateType::AccessKeyType result;
-    if (privateKeySize == 0 && publicKeySize > 0)
-        result = DapCertificateType::Public;
-    else if (privateKeySize > 0 && publicKeySize > 0)
-        result = DapCertificateType::PublicAndPrivate;
-    else
-    {
-        qWarning() << "Wrong Certificate!" << "privateKeySize" << privateKeySize
-                   << "publicKeySize" << publicKeySize;
-        result = DapCertificateType::Error;
-    }
-    
-    dap_cert_delete(certFile);
-    return result;
+    // Use SDK interface method and convert result
+    auto sdkResult = DapCertificateInterface::getAccessKeyType(certFilePath.toStdString());
+    return convertAccessKeyType(sdkResult);
 } 

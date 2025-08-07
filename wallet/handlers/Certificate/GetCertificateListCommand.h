@@ -3,6 +3,7 @@
 
 #include "DapAbstractCertificateCommand.h"
 #include "CertificateManager/DapCertificateType.h"
+#include "DapCertificateInterface.h"
 
 #include <QFileInfo>
 
@@ -11,6 +12,7 @@
  * 
  * This command retrieves all certificates from the system.
  * It corresponds to DapCertificateCommands::GetCertificateList.
+ * Supports custom paths parameter for additional certificate directories.
  */
 class GetCertificateListCommand : public DapAbstractCertificateCommand
 {
@@ -24,8 +26,9 @@ public:
 
 private:
     // Helper methods for certificate processing
-    QJsonObject getSimpleCertificateInfo(const QFileInfo &info, const DapCertificateType::DirType& dirType);
+    QJsonObject getSimpleCertificateInfo(const QFileInfo &info);
     DapCertificateType::AccessKeyType getAccessKeyType(const QString &certFilePath);
+    DapCertificateType::AccessKeyType convertAccessKeyType(DapCertificateInterface::AccessKeyType sdkType);
 };
 
 #endif // GETCERTIFICATELISTCOMMAND_H 
