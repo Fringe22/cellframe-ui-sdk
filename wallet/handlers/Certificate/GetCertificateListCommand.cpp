@@ -18,7 +18,6 @@ GetCertificateListCommand::GetCertificateListCommand(const QString &asServiceNam
 
 QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
 {
-    // Call parent implementation
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
@@ -27,17 +26,15 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     QString status = statusOK();
     QString errorMessage;
     
-    // Execute command - get certificate list (inline implementation)
     qDebug() << "[GetCertificateListCommand] Executing get certificate list command";
     
     QJsonArray result;
     
-    // Lambda to parse directory - simplified without DirType
     auto parseDir = [&result, this](const QString& dirPath) -> bool
     {
         QDir dir(dirPath);
         
-        if (!dir.exists()) {
+        if(!dir.exists()) {
             qWarning() << "The directory does not exist:" << dirPath;
             return false;
         }
@@ -47,7 +44,7 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
         
         QFileInfoList list = dir.entryInfoList();
         
-        foreach (const QFileInfo& info, list) {
+        foreach(const QFileInfo& info, list) {
             if (info.suffix() == "dcert") {
                 result.append(getSimpleCertificateInfo(info));
             }
@@ -56,19 +53,7 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
         return true;
     };
     
-    // Get certificate directories
-    QString privateCa = CellframeNodeConfig::instance()->getDefaultCADir();
-    QString publicCa = CellframeNodeConfig::instance()->getShareCADir();
-    
-    // Process standard directories
-    parseDir(privateCa);
-    parseDir(publicCa);
-    
-    qDebug() << "[CellframeNodeConfig::instance()->getDefaultCADir()] " << privateCa;
-    qDebug() << "[CellframeNodeConfig::instance()->getShareCADir()] " << publicCa;
-    
-    // Process custom paths if provided
-    if (paramsMap.contains(Dap::KeysParam::CUSTOM_PATHS)) {
+    if(paramsMap.contains(Dap::KeysParam::CUSTOM_PATHS)) {
         QVariantList customPaths = paramsMap.value(Dap::KeysParam::CUSTOM_PATHS).toList();
         qDebug() << "[GetCertificateListCommand] Processing" << customPaths.size() << "custom paths";
         
@@ -80,12 +65,21 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
             }
         }
     }
+    else
+    {
+        QString privateCa = CellframeNodeConfig::instance()->getDefaultCADir();
+        QString publicCa = CellframeNodeConfig::instance()->getShareCADir();
+        parseDir(privateCa);
+        parseDir(publicCa);
+
+        qDebug() << "[GetCertificateListCommand] " << privateCa;
+        qDebug() << "[GetCertificateListCommand] " << publicCa;
+    }
     
     QJsonObject resultObj;
     
-    if (isWeb3)
+    if(isWeb3)
     {
-        // Web3 response format
         if (status == statusOK())
         {
             resultObj = createWeb3Result(result, paramsMap);
@@ -98,7 +92,6 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        // Standard response format
         if (status == statusOK())
         {
             resultObj = createSuccessResult(result);
@@ -108,13 +101,12 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
             resultObj = createErrorResult(errorMessage);
         }
         
-        // Wrap in result object
         QJsonObject resultWrapper;
         resultWrapper.insert(RESULT_KEY, resultObj);
         resultObj = resultWrapper;
     }
     
-    if (status == statusFAIL())
+    if(status == statusFAIL())
     {
         qWarning() << "[GetCertificateListCommand] Failed to get certificate list:" << errorMessage;
     }
@@ -140,7 +132,7 @@ QJsonObject GetCertificateListCommand::getSimpleCertificateInfo(const QFileInfo 
 
 DapCertificateType::AccessKeyType GetCertificateListCommand::convertAccessKeyType(DapCertificateInterface::AccessKeyType sdkType)
 {
-    switch (sdkType) {
+    switch(sdkType) {
         case DapCertificateInterface::AccessKeyType::Public:
             return DapCertificateType::Public;
         case DapCertificateInterface::AccessKeyType::PublicAndPrivate:
@@ -153,7 +145,6 @@ DapCertificateType::AccessKeyType GetCertificateListCommand::convertAccessKeyTyp
 
 DapCertificateType::AccessKeyType GetCertificateListCommand::getAccessKeyType(const QString &certFilePath)
 {
-    // Use SDK interface method and convert result
     auto sdkResult = DapCertificateInterface::getAccessKeyType(certFilePath.toStdString());
     return convertAccessKeyType(sdkResult);
 } 
