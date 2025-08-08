@@ -45,7 +45,7 @@ GetDexPairRate: (net, tokenFrom, tokenTo)
 CreateOrderValidator: (net, valueMin, valueMax, tax, certName)
 CreateOrderStaker: (net, walletName, value, tax)
 GetWalletOutputs: (net, walletName, value, tokenName)
-SrvStakeDelegate: (net, walletName, certName, value)
+SrvStakeDelegate: (net, walletName, certName, value, nodeAddr)
 SrvStakeInvalidate: (net, walletName, hashTx)
  */
 
