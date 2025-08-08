@@ -10,10 +10,14 @@ QVariant DapAddWalletRequest::requestToNode(const QVariantMap& a_params)
     if(walletName.isEmpty()) return getError(QString("The wallet name is not specified."));
 
     QString sign = a_params.value(Dap::KeysParam::SIGN).toString();
+    
+    QString command;
+    
     if(sign.isEmpty()) return getError(QString("The sign is not specified."));
 
-    auto command = QString("wallet new -w %1 -sign %2")
-                       .arg(walletName, sign); // sign
+    command = QString("wallet new -w %1 -sign %2")
+                  .arg(walletName, sign);
+
 
     QString hash = a_params.value(Dap::KeysParam::HASH).toString();
     if (!hash.isEmpty())

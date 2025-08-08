@@ -24,6 +24,10 @@ QVariant DapCreateWalletCommand::respondToClient(const QVariant &args)
         {
             logMap[Dap::KeysParam::WALLET_PASSWORD] = "****";
         }
+        if(logMap.contains(Dap::KeysParam::HASH))
+        {
+            logMap[Dap::KeysParam::HASH] = "0x****...****";
+        }
 
         qDebug() << "[" << this->getName() << "] [respondToClient] " << logMap;
     }

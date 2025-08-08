@@ -39,6 +39,7 @@ struct KeysParam
 
     static const QString NODE_URL;
     static const QString IS_NODE_WALLET;
+    static const QString NODE_ADDR;
     //Wallet
     static const QString WALLET_NAME;
     static const QString WALLET_ADDRESS;
@@ -78,6 +79,7 @@ struct KeysParam
     static const QString HASH;
     static const QString PKEY_HASH;
     static const QString SIGN;
+    static const QString SIGNATURES;
     static const QString SIGN_TOTAL;
     static const QString SIGN_EMISSION;
     static const QString DECIMAL;

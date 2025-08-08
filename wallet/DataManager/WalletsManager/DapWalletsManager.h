@@ -27,6 +27,8 @@ public:
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 
     void setCurrentWallet(const QPair<int,QString>& wallet);
+    void setCurrentWallet(int index);
+    void setCurrentWallet(const QString& walletName);
     void setCurrentNetwork(const QString& network);
     void removeWallet(const QString &walletName);
 
@@ -52,6 +54,8 @@ signals:
     void walletStatusChanged(const QString& wallet);
     void allWalletsInfoUpdated();
     void walletAllAddressesAssigned(const QString& walletName);
+    void walletModelUpdateRequired(const QString& walletName, const QString& networkName);
+    void walletConfigSaveRequired(const QString& walletName);
 private slots:
     void firstWalletListRespondSlot();
     void walletListChangedSlot();

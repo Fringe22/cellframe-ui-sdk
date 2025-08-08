@@ -59,6 +59,8 @@ const QString KeysParam::NETWORK_LIST     = "network_list";
 const QString KeysParam::NETWORK_ACTIVE_TYPE = "network_active_type";
 const QString KeysParam::NODE_URL         = "nodeUrl";
 const QString KeysParam::IS_NODE_WALLET   = "isNodeWallet";
+const QString KeysParam::NODE_ADDR        = "nodeAddr";
+
 
 const QString KeysParam::TOTAL_SUPPLY     = "totalSupply";
 const QString KeysParam::RESULT_ARRAY     = "result_array";
@@ -76,6 +78,7 @@ const QString KeysParam::CL_HASH            = "cl_hash";
 const QString KeysParam::HASH               = "hash";
 const QString KeysParam::PKEY_HASH          = "pkey_hash";
 const QString KeysParam::SIGN               = "sign";
+const QString KeysParam::SIGNATURES         = "signatures";
 const QString KeysParam::SIGN_TOTAL         = "signTotal";
 const QString KeysParam::SIGN_EMISSION      = "signEmission";
 const QString KeysParam::DECIMAL            = "decimal";
