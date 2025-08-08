@@ -30,7 +30,6 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     const char *l_wallet_addr_str = NULL;       //-addr
     const char *l_cert_str = NULL;              // -cert
     const char *l_pkey_full_str = NULL;         // -pkey_full
-    const char *l_sign_type_str = NULL;         // -sign_type
     const char *l_value_str = NULL;             // -value
     const char *l_fee_str = NULL;               // -fee
     const char *l_node_addr_str = NULL;         // -node_addr
@@ -45,6 +44,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeAddr        = paramsMap.value(Dap::KeysParam::NODE_ADDR).toString();
 
     QString pathCert        = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
 
@@ -59,6 +59,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     if(cert.isEmpty())          return getError("DapTxStakeDelegate requires parameter -cert");
     if(value.isEmpty())         return getError("DapTxStakeDelegate requires parameter -value");
     if(fee.isEmpty())           return getError("DapTxStakeDelegate requires parameter -fee");
+    if(nodeAddr.isEmpty())      return getError("DapTxStakeDelegate requires parameter -nodeAddr");
 
     QStringList urlList = getUrl(sourceUrl);
     if(urlList.size() == 1) return getError(urlList[0]);
@@ -73,6 +74,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     std::string certStd = cert.toUtf8().constData();
     std::string valueStd = value.toUtf8().constData();
     std::string feeStd = fee.toUtf8().constData();
+    std::string nodeAddrStd = nodeAddr.toUtf8().constData();
 
     l_url_str = urlStd.c_str();
     l_net_str = networkStd.c_str();
@@ -80,6 +82,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant& data,  QString& e
     l_cert_str = certStd.c_str();
     l_value_str = valueStd.c_str();
     l_fee_str = feeStd.c_str();
+    l_node_addr_str = nodeAddrStd.c_str();
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
