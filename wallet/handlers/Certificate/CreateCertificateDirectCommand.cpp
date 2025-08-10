@@ -45,7 +45,7 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
              << "with signature type:" << certSign << "in directory:" << path;
     
     QJsonObject data;
-    QString certPath = path + certName + ".dcert";
+    QString certPath = path + QDir::separator() + certName + ".dcert";
     QFileInfo info(certPath);
 
     if(info.exists())
