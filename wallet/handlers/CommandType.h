@@ -33,6 +33,7 @@ struct WalletInfoType
     QString address = "";
     QString networkName = "";
     QList<BalanceType> tokenList;
+    QString walletSignType = "";
 };
 }
 

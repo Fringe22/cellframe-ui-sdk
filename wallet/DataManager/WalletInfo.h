@@ -7,6 +7,11 @@
 
 namespace CommonWallet
 {
+    struct WalletSignInfo
+    {
+        QString sign = QString();
+        bool isDeprecated = false;
+    };
     struct WalletTokensInfo
     {
         bool isLoad = false;
@@ -40,6 +45,7 @@ namespace CommonWallet
         bool isLoad = false;
         // networkName info
         QMap<QString, WalletNetworkInfo> walletInfo;
+        QMap<QString, WalletSignInfo> walletSignInfo;
     };
 
     struct FeeInfo

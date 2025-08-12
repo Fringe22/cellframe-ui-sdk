@@ -5,7 +5,7 @@ DapWalletInfoResponse::DapWalletInfoResponse(QObject *parent)
     : DapWalletInfoRequest(parent)
 {}
 
-DapWalletSpace::WalletInfoType DapWalletInfoResponse::getWalletInfo(const QVariantMap &a_params)
+DapWalletSpace::WalletInfoType DapWalletInfoResponse::getWalletInfo(const QVariantMap &a_params)//here
 {
     DapWalletSpace::WalletInfoType result;
     DapWalletSpace::BalanceType token;
@@ -29,6 +29,7 @@ DapWalletSpace::WalletInfoType DapWalletInfoResponse::getWalletInfo(const QVaria
     result.walletName = resultObject.value("wallet").toString();
     result.address = resultObject.value("addr").toString();
     result.networkName = resultObject.value("network").toString();
+    result.walletSignType = resultObject.value("signs").toString();
 
     auto tokensArray = resultObject["tokens"].toArray();
     for(auto item: std::as_const(tokensArray))
