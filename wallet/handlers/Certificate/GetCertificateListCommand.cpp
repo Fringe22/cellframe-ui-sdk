@@ -44,16 +44,38 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
         
         QFileInfoList list = dir.entryInfoList();
         
-        foreach(const QFileInfo& info, list) {
-            if (info.suffix() == "dcert") {
-                result.append(getSimpleCertificateInfo(info));
+        foreach(const QFileInfo& info, list)
+        {
+            if(info.suffix() == "dcert") 
+            {
+                bool duplicateFound = false;
+                QString currentFileName = info.fileName();
+                
+                for(int i = 0; i < result.size(); i++)
+                {
+                    QJsonObject existingCert = result.at(i).toObject();
+                    QString existingFileName = existingCert.value(Dap::CertKeys::FILE_NAME).toString();
+                    
+                    if(currentFileName == existingFileName)
+                    {
+                        duplicateFound = true;
+                        qDebug() << "[GetCertificateListCommand] Duplicate certificate found, skipping:" << currentFileName;
+                        break;
+                    }
+                }
+                
+                if(!duplicateFound)
+                {
+                    result.append(getSimpleCertificateInfo(info));
+                }
             }
         }
         
         return true;
     };
     
-    if(paramsMap.contains(Dap::KeysParam::CUSTOM_PATHS)) {
+    if(paramsMap.contains(Dap::KeysParam::CUSTOM_PATHS)) 
+    {
         QVariantList customPaths = paramsMap.value(Dap::KeysParam::CUSTOM_PATHS).toList();
         qDebug() << "[GetCertificateListCommand] Processing" << customPaths.size() << "custom paths";
         

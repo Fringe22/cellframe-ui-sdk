@@ -97,6 +97,7 @@ struct KeysParam
     static const QString CERT_NAME_NEW;
     static const QString CERT_COMAND_NAMBER;
     static const QString PATH_CERT;
+    static const QString PATH_CERT_DIST;
     static const QString SIGN_CERT;
 
 

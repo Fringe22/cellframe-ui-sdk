@@ -8,16 +8,14 @@
 #include "Certificate/GetCertificateListCommand.h"
 #include "Certificate/CreateCertificateCommand.h"
 #include "Certificate/DumpCertificateCommand.h"
-#include "Certificate/ImportCertificateCommand.h"
 #include "Certificate/ExportPublicCertificateToFileCommand.h"
 #include "Certificate/ExportPublicCertificateToMempoolCommand.h"
 #include "Certificate/AddSignatureToCertificateCommand.h"
 #include "Certificate/DeleteCertificateCommand.h"
-#include "Certificate/UpdateCertificateListCommand.h"
 #include "Certificate/PkeyShowCommand.h"
 #include "Certificate/DapPkeyShowDirectCommand.h"
 #include "Certificate/CreateCertificateDirectCommand.h"
-#include "Certificate/MoveCertificateCommand.h"
+#include "Certificate/CopyCertificateCommand.h"
 
 #include "DapUpdateLogsCommand.h"
 #include "Wallet/DapCreateWalletCommand.h"
@@ -120,11 +118,9 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<ExportPublicCertificateToFileCommand>("ExportPublicCertificateToFileCommand");
     DapWorkerAutoRegistrar<ExportPublicCertificateToMempoolCommand>("ExportPublicCertificateToMempoolCommand");
     DapWorkerAutoRegistrar<GetCertificateListCommand>("GetCertificateListCommand");
-    DapWorkerAutoRegistrar<ImportCertificateCommand>("ImportCertificateCommand");
-    DapWorkerAutoRegistrar<MoveCertificateCommand>("MoveCertificateCommand");
+    DapWorkerAutoRegistrar<CopyCertificateCommand>("CopyCertificateCommand");
     DapWorkerAutoRegistrar<PkeyShowCommand>("PkeyShowCommand");
     DapWorkerAutoRegistrar<DapPkeyShowDirectCommand>("DapPkeyShowDirectCommand");
-    DapWorkerAutoRegistrar<UpdateCertificateListCommand>("UpdateCertificateListCommand");
     
     DapWorkerAutoRegistrar<DapCheckQueueTransactionCommand>("DapCheckQueueTransactionCommand");
     DapWorkerAutoRegistrar<DapCreateJsonTransactionCommand>("DapCreateJsonTransactionCommand");

@@ -1,20 +1,20 @@
-#include "MoveCertificateCommand.h"
+#include "CopyCertificateCommand.h"
 #include "Helpers/CommandKeys.h"
 #include "DapPathDefines.h"
 
 #include <QDebug>
 #include <QJsonDocument>
 #include <QFile>
+#include <QDir>
 
-MoveCertificateCommand::MoveCertificateCommand(const QString &asServiceName, QObject *parent)
+CopyCertificateCommand::CopyCertificateCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
 {
-    qDebug() << "[MoveCertificateCommand] Initialized with service name:" << asServiceName;
+    qDebug() << "[CopyCertificateCommand] Initialized with service name:" << asServiceName;
 }
 
-QVariant MoveCertificateCommand::respondToClient(const QVariant &args)
+QVariant CopyCertificateCommand::respondToClient(const QVariant &args)
 {
-    // Call parent implementation
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
@@ -22,14 +22,12 @@ QVariant MoveCertificateCommand::respondToClient(const QVariant &args)
     
     QString status = statusOK();
     QString errorMessage;
-    
-    // Extract parameters
+
     QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString newCertName = paramsMap.value(Dap::KeysParam::CERT_NAME_NEW).toString();
     QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
-    
-    // Validate parameters
-    if (!isValidCertName(certName))
+
+    if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
         QJsonObject failObj = createErrorResult(errorMessage);
@@ -37,43 +35,64 @@ QVariant MoveCertificateCommand::respondToClient(const QVariant &args)
         return resultDoc.toJson();
     }
     
-    // Execute command - move certificate (inline implementation)
-    qDebug() << "[MoveCertificateCommand] Moving certificate:" << certName << "from:" << certPath;
+    qDebug() << "[CopyCertificateCommand] Copying certificate:" << certName << "from:" << certPath;
     
     QString error;
-    auto moveFile = [&error](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
+    auto copyFile = [&error](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
     {
+        QDir destinationDir(destinationDirPath);
+        if(!destinationDir.exists())
+        {
+            qDebug() << "[CopyCertificateCommand] Destination directory does not exist, creating:" << destinationDirPath;
+            if(!destinationDir.mkpath(destinationDirPath))
+            {
+                error = "Failed to create destination directory: " + destinationDirPath;
+                qDebug() << "[CopyCertificateCommand] Failed to create destination directory:" << destinationDirPath;
+                return false;
+            }
+            qDebug() << "[CopyCertificateCommand] Successfully created destination directory:" << destinationDirPath;
+        }
+        
         auto list = sourceFilePath.split('/');
         QString destPath = destinationDirPath + "/" + list.back();
         QFile destFile(destPath);
         if(destFile.exists())
         {
-            qDebug() << "[MoveCertificateCommand] The file already exists.";
+            qDebug() << "[CopyCertificateCommand] The file already exists.";
             return true;
         }
         
         QFile sourceFile(sourceFilePath);
-        if (sourceFile.exists())
+        if(sourceFile.exists())
         {
-            if (QFile::copy(sourceFilePath, destPath)) {
-                qDebug() << "[MoveCertificateCommand] Certificate copied.";
+            if(QFile::copy(sourceFilePath, destPath))
+            {
+                qDebug() << "[CopyCertificateCommand] Certificate copied.";
                 return true;
-            } else {
+            }
+            else
+            {
                 error = "Certificate not copied.";
-                qDebug() << "[MoveCertificateCommand] Certificate not copied.";
+                qDebug() << "[CopyCertificateCommand] Certificate not copied.";
                 return false;
             }
         }
         else
         {
             error = "File not found.";
-            qDebug() << "[MoveCertificateCommand] File not found.";
+            qDebug() << "[CopyCertificateCommand] File not found.";
             return false;
         }
         return false;
     };
     
-    if(moveFile(certPath, Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR))
+    QString destinationPath = paramsMap.value(Dap::KeysParam::PATH_CERT_DIST).toString();
+    if(destinationPath.isEmpty())
+    {
+        destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
+    }
+
+    if(copyFile(certPath, destinationPath))
     {
         status = statusOK();
     }
@@ -83,7 +102,7 @@ QVariant MoveCertificateCommand::respondToClient(const QVariant &args)
         
         if(error.isEmpty())
         {
-            errorMessage = "The certificate could not be transferred";
+            errorMessage = "The certificate could not be copied";
         }
         else
         {
@@ -92,14 +111,12 @@ QVariant MoveCertificateCommand::respondToClient(const QVariant &args)
     }
     
     QJsonObject result = QJsonObject({{"fileName", certName }});
-    
-    // Prepare response
+
     QJsonObject resultObj;
     
-    if (isWeb3)
+    if(isWeb3)
     {
-        // Web3 response format
-        if (status == statusOK())
+        if(status == statusOK())
         {
             resultObj = createWeb3Result(result, paramsMap);
         }
@@ -111,8 +128,7 @@ QVariant MoveCertificateCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        // Standard response format
-        if (status == statusOK())
+        if(status == statusOK())
         {
             resultObj = createSuccessResult(result);
         }
@@ -121,49 +137,47 @@ QVariant MoveCertificateCommand::respondToClient(const QVariant &args)
             resultObj = createErrorResult(errorMessage);
         }
         
-        // Wrap in result object
         QJsonObject resultWrapper;
         resultWrapper.insert(RESULT_KEY, resultObj);
         resultObj = resultWrapper;
     }
     
-    if (status == statusFAIL())
+    if(status == statusFAIL())
     {
-        qWarning() << "[MoveCertificateCommand] Failed to move certificate:" << errorMessage;
+        qWarning() << "[CopyCertificateCommand] Failed to copy certificate:" << errorMessage;
     }
     else
     {
-        qDebug() << "[MoveCertificateCommand] Successfully moved certificate:" << certName;
+        qDebug() << "[CopyCertificateCommand] Successfully copied certificate:" << certName;
     }
     
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
 
-bool MoveCertificateCommand::validateMoveParams(const QVariantMap &params, QString &errorMessage)
+bool CopyCertificateCommand::validateCopyParams(const QVariantMap &params, QString &errorMessage)
 {
     QString certName = params.value("certName").toString();
     QString certPath = params.value("certPath").toString();
     
-    if (!isValidCertName(certName))
+    if(!isValidCertName(certName))
     {
-        errorMessage = "Invalid certificate name for move operation";
+        errorMessage = "Invalid certificate name for copy operation";
         return false;
     }
     
-    if (certPath.isEmpty())
+    if(certPath.isEmpty())
     {
-        errorMessage = "Destination path is required for move operation";
+        errorMessage = "Destination path is required for copy operation";
         return false;
     }
     
-    // Basic path validation
-    if (certPath.contains(".."))
+    if(certPath.contains(".."))
     {
         errorMessage = "Invalid destination path - path traversal not allowed";
         return false;
     }
     
-    qDebug() << "[MoveCertificateCommand] Parameters validated successfully";
+    qDebug() << "[CopyCertificateCommand] Parameters validated successfully";
     return true;
 } 

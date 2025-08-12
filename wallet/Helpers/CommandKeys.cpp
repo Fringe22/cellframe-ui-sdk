@@ -122,6 +122,7 @@ const QString KeysParam::ADD_PARAM          = "addParam";
 const QString KeysParam::WEB3_METHOD        = "method";
 const QString KeysParam::CERT_COMAND_NAMBER = "certCommandNumber";
 const QString KeysParam::PATH_CERT          = "pathCert";
+const QString KeysParam::PATH_CERT_DIST     = "distPathCert";
 const QString KeysParam::SIGN_CERT          = "signCert";
 const QString KeysParam::RATE               = "rate";
 const QString KeysParam::FROM               = "from";
