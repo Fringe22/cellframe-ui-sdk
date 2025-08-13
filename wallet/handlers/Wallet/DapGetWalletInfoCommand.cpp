@@ -58,6 +58,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         networkObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
         networkObj.insert(Dap::JsonKeys::ADDRESS, result.address);
         networkObj.insert(Dap::JsonKeys::NETWORK, network);
+        networkObj.insert(Dap::JsonKeys::SIGN_TYPE, result.walletSignType);
         return networkObj;
     };
     QJsonArray networkArray;
