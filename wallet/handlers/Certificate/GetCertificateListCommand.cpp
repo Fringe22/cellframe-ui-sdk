@@ -48,26 +48,15 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
         {
             if(info.suffix() == "dcert") 
             {
-                bool duplicateFound = false;
                 QString currentFileName = info.fileName();
                 
                 for(int i = 0; i < result.size(); i++)
                 {
                     QJsonObject existingCert = result.at(i).toObject();
                     QString existingFileName = existingCert.value(Dap::CertKeys::FILE_NAME).toString();
-                    
-                    if(currentFileName == existingFileName)
-                    {
-                        duplicateFound = true;
-                        qDebug() << "[GetCertificateListCommand] Duplicate certificate found, skipping:" << currentFileName;
-                        break;
-                    }
                 }
                 
-                if(!duplicateFound)
-                {
-                    result.append(getSimpleCertificateInfo(info));
-                }
+                result.append(getSimpleCertificateInfo(info));
             }
         }
         

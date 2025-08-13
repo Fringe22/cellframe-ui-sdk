@@ -8,12 +8,10 @@
 DeleteCertificateCommand::DeleteCertificateCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
 {
-    qDebug() << "[DeleteCertificateCommand] Initialized with service name:" << asServiceName;
 }
 
 QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
 {
-    // Call parent implementation
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
@@ -22,11 +20,9 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
     
     QString status = statusOK();
     
-    // Extract parameters
     QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
     
-    // Validate certificate name
     if (!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
@@ -34,8 +30,7 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
         QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
         return resultDoc.toJson();
     }
-    
-    // Execute command - delete certificate (inline implementation)
+
     qDebug() << "[DeleteCertificateCommand] Deleting certificate:" << certName << "at path:" << certPath;
     
     QJsonObject result;
@@ -66,12 +61,10 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
         { "deletedFilePath", certPath }
     });
     
-    // Prepare response
     QJsonObject resultObj;
     
     if (isWeb3)
     {
-        // Web3 response format
         if (status == statusOK())
         {
             resultObj = createWeb3Result(result, paramsMap);
@@ -84,7 +77,6 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        // Standard response format
         if (status == statusOK())
         {
             resultObj = createSuccessResult(result);
@@ -94,7 +86,6 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
             resultObj = createErrorResult(errorMessage);
         }
         
-        // Wrap in result object
         QJsonObject resultWrapper;
         resultWrapper.insert(RESULT_KEY, resultObj);
         resultObj = resultWrapper;
