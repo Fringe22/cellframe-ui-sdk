@@ -4,10 +4,6 @@
 #include <QObject>
 
 
-//one instance class in qml
-//with enum commands and service name
-
-
 class DapCertificateCommands : public QObject
 {
     Q_OBJECT
@@ -22,19 +18,19 @@ public:
         UnknownCommand = 0,                //return by default and in error case
         GetSertificateList,
         CreateCertificate,
-        DumpCertifiacate,                  //получение информации о сертификате
+        DumpCertifiacate,        
         ImportCertificate,
         ExportPublicCertificateToFile,
+        ExportPublicCertificateToFileDirect,
         ExportPublicCertificateToMempool,
-        AddSignatureToCertificate,      //WARNING нереализовано
+        AddSignatureToCertificate,  
         DeleteCertificate,
-        UpdateCertificateList,           //уведомление только если изменяется папка сертификатов вручную
+        UpdateCertificateList,      
         PkeyShow,
         MoveCertificate
     };
     Q_ENUM(Commands)
 
-    //возвращает строковоe представление перечисления
     Q_INVOKABLE QString commandToString(Commands command);
 
     //for access serviceName in qml
@@ -48,14 +44,8 @@ public:
     static QString statusOK() { return QString("OK"); }
     static QString statusFAIL() { return QString("FAIL"); }
 
-
-
 protected:
     explicit DapCertificateCommands() {  }
-
 };
-
-
-
 
 #endif // DAPCERTIFICATECOMMANDS_H

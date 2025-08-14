@@ -15,6 +15,7 @@
 #include "Certificate/PkeyShowCommand.h"
 #include "Certificate/DapPkeyShowDirectCommand.h"
 #include "Certificate/CreateCertificateDirectCommand.h"
+#include "Certificate/ExportPublicCertificateToFileDirectCommand.h"
 #include "Certificate/CopyCertificateCommand.h"
 
 #include "DapUpdateLogsCommand.h"
@@ -116,6 +117,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DeleteCertificateCommand>("DeleteCertificateCommand");
     DapWorkerAutoRegistrar<DumpCertificateCommand>("DumpCertificateCommand");
     DapWorkerAutoRegistrar<ExportPublicCertificateToFileCommand>("ExportPublicCertificateToFileCommand");
+    DapWorkerAutoRegistrar<ExportPublicCertificateToFileDirectCommand>("ExportPublicCertificateToFileDirectCommand");
     DapWorkerAutoRegistrar<ExportPublicCertificateToMempoolCommand>("ExportPublicCertificateToMempoolCommand");
     DapWorkerAutoRegistrar<GetCertificateListCommand>("GetCertificateListCommand");
     DapWorkerAutoRegistrar<CopyCertificateCommand>("CopyCertificateCommand");
