@@ -60,38 +60,18 @@ QVariant DapPkeyShowDirectCommand::respondToClient(const QVariant &args)
         result = QJsonObject({{"fileName", certPath }});
     }
     
-    // Prepare response (identical format to original PkeyShowCommand)
     QJsonObject resultObj;
     
-    if(isWeb3)
+    if(status == statusOK())
     {
-        // Web3 response format
-        if(status == statusOK())
-        {
-            resultObj = createWeb3Result(result, paramsMap);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-        }
+        resultObj.insert(RESULT_KEY, createSuccessResult(result));
     }
     else
     {
-        // Standard response format
-        if(status == statusOK())
-        {
-            resultObj = createSuccessResult(result);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-        }
-        
-        // Wrap in result object
-        QJsonObject resultWrapper;
-        resultWrapper.insert(RESULT_KEY, resultObj);
-        resultObj = resultWrapper;
+        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
+
+    addWeb3Result(resultObj, paramsMap);
     
     if(status == statusFAIL())
     {

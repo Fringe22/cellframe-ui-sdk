@@ -166,37 +166,18 @@ QVariant ExportPublicCertificateToFileDirectCommand::respondToClient(const QVari
         qWarning() << "[ExportPublicCertificateToFileDirectCommand] Failed to export certificate:" << errorMessage;
     }
 
-    // Prepare response
     QJsonObject resultObj;
-
-    if(isWeb3)
+    
+    if(status == statusOK())
     {
-        // Web3 response format
-        if(status == statusOK())
-        {
-            resultObj = createWeb3Result(result, paramsMap);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-            addWeb3Result(resultObj, paramsMap);
-        }
+        resultObj.insert(RESULT_KEY, createSuccessResult(result));
     }
     else
     {
-        if(status == statusOK())
-        {
-            resultObj = createSuccessResult(result);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-        }
-
-        QJsonObject resultWrapper;
-        resultWrapper.insert(RESULT_KEY, resultObj);
-        resultObj = resultWrapper;
+        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
+
+    addWeb3Result(resultObj, paramsMap);
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
