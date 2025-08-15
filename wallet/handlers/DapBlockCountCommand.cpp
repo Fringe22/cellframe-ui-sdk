@@ -1,0 +1,87 @@
+#include "DapBlockCountCommand.h"
+#include "RequestValidator/DapBlockCountInfoRequest.h"
+
+DapBlockCountCommand::DapBlockCountCommand(const QString &asServicename, QObject *parent)
+    : DapAbstractCommand(asServicename, parent)
+{
+}
+
+QVariant DapBlockCountCommand::respondToClient(const QVariant &args)
+{
+    DapAbstractCommand::respondToClient(args);
+
+    QVariantMap paramsMap = args.toMap();
+
+    QString errorMsg;
+
+    auto respond = DapBlockCountInfoRequest().requestToNode(paramsMap);
+    auto respondStruct = DapRequestBase::getJsonResult(respond, "block count");
+
+    QJsonObject processedResult;
+
+    if(respondStruct.result.isNull())
+    {
+        errorMsg = "Error: result is null";
+    }
+    else if(!respondStruct.result.isArray())
+    {
+        errorMsg = "Error: result is not an array";
+    }
+    else
+    {
+        QJsonArray resultArray = respondStruct.result.toArray();
+        if(resultArray.isEmpty())
+        {
+            errorMsg = "Error: result array is empty";
+        }
+        else if(!resultArray.first().isObject())
+        {
+            errorMsg = "Error: first element is not an object";
+        }
+        else
+        {
+            QJsonObject result = resultArray.first().toObject();
+            
+            QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+            int blockCount = 0;
+            bool foundBlockCount = false;
+            
+            for (auto it = result.begin(); it != result.end(); ++it)
+            {
+                if (it.key().contains("has blocks"))
+                {
+                    blockCount = it.value().toInt();
+                    foundBlockCount = true;
+                    break;
+                }
+            }
+            
+            if (foundBlockCount)
+            {
+                processedResult.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
+                processedResult.insert(Dap::JsonKeys::BLOCKS_COUNT, blockCount);
+            }
+            else
+            {
+                processedResult = result;
+                processedResult.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
+            }
+        }
+    }
+
+    QJsonObject resultObj;
+    QJsonDocument resultDoc;
+
+    if(errorMsg.isEmpty())
+    {
+        resultObj.insert(RESULT_KEY, processedResult);
+    }
+    else
+    {
+        resultObj.insert(ERROR_KEY, errorMsg);
+    }
+
+    addWeb3Result(resultObj, args);
+    resultDoc.setObject(resultObj);
+    return resultDoc.toJson();
+}

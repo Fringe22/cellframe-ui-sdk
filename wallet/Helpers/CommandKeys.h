@@ -39,6 +39,7 @@ struct KeysParam
 
     static const QString NODE_URL;
     static const QString IS_NODE_WALLET;
+    static const QString NODE_ADDR;
     //Wallet
     static const QString WALLET_NAME;
     static const QString WALLET_ADDRESS;
@@ -76,7 +77,9 @@ struct KeysParam
     static const QString PR_HASH;
     static const QString CL_HASH;
     static const QString HASH;
+    static const QString PKEY_HASH;
     static const QString SIGN;
+    static const QString SIGNATURES;
     static const QString SIGN_TOTAL;
     static const QString SIGN_EMISSION;
     static const QString DECIMAL;
@@ -222,6 +225,74 @@ struct JsonKeys
     static const QString MESSAGE;
     static const QString LAST_VERSION;
     static const QString NUMBER_ERROR;
+
+    // ========================================
+    // Stake and Validator Keys
+    // ========================================
+    
+    // Total stake information keys
+    static const QString TOTAL_KEYS;
+    static const QString TOTAL_WEIGHT_COINS;
+    static const QString TOTAL_WEIGHT_STR;
+    static const QString TOTAL_EFFECTIVE_WEIGHT_COINS;
+    static const QString TOTAL_EFFECTIVE_WEIGHT;
+    static const QString KEY_DELEGATING_MIN_VALUE;
+    static const QString KEY_DELEGATING_MIN_VALUE_TICKER;
+    static const QString EACH_VALIDATOR_MAX_RELATED_WEIGHT;
+    
+    // Individual stake key information
+    static const QString PKEY_HASH;
+    static const QString STAKE_VALUE;
+    static const QString EFFECTIVE_VALUE;
+    static const QString RELATED_WEIGHT;
+    static const QString NODE_ADDR;
+    static const QString NODE_IP;
+    static const QString NODE_PORT;
+    static const QString SOVEREIGN_ADDR;
+    static const QString SOVEREIGN_TAX;
+    static const QString ACTIVE;
+
+    // Transaction history keys
+    static const QString TX_CREATED;
+    static const QString TOKEN_TICKER;
+    static const QString FIRST_TRANSACTION;
+    static const QString RET_CODE_STR;
+    static const QString RET_CODE;
+    static const QString ACTION;
+    static const QString COINS;
+    static const QString SIGNER_NODE_ADDR;
+    static const QString SIGNING_ADDR;
+    static const QString PUBLIC_KEY_HASH;
+    static const QString SENDER_ADDR;
+    static const QString SIGN_TYPE;
+    
+    // SrvStake check keys
+    static const QString SRV_STAKE_AUTO_ONLINE;
+    static const QString SRV_STAKE_AUTO_PROC;
+    static const QString SRV_STAKE_AUTO_UPDATE;
+    static const QString SRV_STAKE_DATA_SIGNED;
+    static const QString SRV_STAKE_FOUND_CERT;
+    static const QString SRV_STAKE_ORDER;
+    static const QString SRV_STAKE_SIGN_CORRECT;
+    static const QString SRV_STAKE_SUMMARY;
+    static const QString SRV_STAKE_VERSION;
+
+    // Block count keys
+    static const QString BLOCKS_COUNT;
+    
+    // Block list keys
+    static const QString BLOCK_LIST;
+    static const QString BLOCK_NUMBER;
+    static const QString TS_CREATE;
+    static const QString TOTAL_BLOCKS;
+    
+    // Rewards keys
+    static const QString VALIDATOR_ADDR;
+    static const QString REWARD_COINS_TX_OUT;
+    static const QString REWARD_VALUE_TX_OUT;
+    static const QString REWARD_COINS_TOTAL;
+    static const QString REWARD_VALUE_TOTAL;
+    static const QString REWARD_LIST;
 };
 
 struct WalletStatus

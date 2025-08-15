@@ -109,6 +109,7 @@ void DapNetworksManagerRemote::networksStatesRespond(const QVariant &rcvData)
         netInfo.displayTargetState  = netObj["displayTargetState"].toString();
 
         emit updateNetworkInfoSignal(netInfo);
+        updateNetsInfo(netInfo);
     }
 }
 

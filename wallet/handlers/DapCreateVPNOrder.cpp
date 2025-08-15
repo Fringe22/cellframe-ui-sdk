@@ -12,7 +12,6 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QVariant v_res = DapNetSrvOrderCreateRequest().requestToNode(args.toMap());
     QJsonObject resultObject;
 
     QByteArray resultArray(DapNetSrvOrderCreateRequest().requestToNode(args.toMap()).toJsonDocument().toJson());

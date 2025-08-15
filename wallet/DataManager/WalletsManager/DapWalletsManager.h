@@ -27,6 +27,8 @@ public:
     const QVariantList& getDuplicateWallets() const {return m_duplicateWallets; }
 
     void setCurrentWallet(const QPair<int,QString>& wallet);
+    void setCurrentWallet(int index);
+    void setCurrentWallet(const QString& walletName);
     void setCurrentNetwork(const QString& network);
     void removeWallet(const QString &walletName);
 
@@ -42,16 +44,23 @@ public:
     bool walletIsLoad(const QString &walletName) const;
 
     void updateAllWallets();
+    void updateAllWalletsInfo();
+    int getIndexWallet(const QString& walletName) const;
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();
     void walletListChanged();
     void walletInfoChanged(const QString& walletName, const QString& networkName = "");
     void walletStatusChanged(const QString& wallet);
+    void allWalletsInfoUpdated();
+    void walletAllAddressesAssigned(const QString& walletName);
+    void walletModelUpdateRequired(const QString& walletName, const QString& networkName);
+    void walletConfigSaveRequired(const QString& walletName);
 private slots:
     void firstWalletListRespondSlot();
     void walletListChangedSlot();
     void walletInfoChangedSlot(const CommonWallet::WalletInfo &info, const QString &networkName);
+    void onSubManagerAllWalletsInfoUpdated();
 private:
     bool isBaseDataRespond();
     const QString getCurrentWalletManagers();

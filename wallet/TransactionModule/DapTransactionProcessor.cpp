@@ -113,6 +113,10 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
                 finishProcess(rcvData);
                 return false;
             }
+            if(fee == "0" || fee == "0.0")
+            {
+                fee = Dap::Coin("0.05").toDatoshiString();
+            }
             m_currentParams.insert(Dap::KeysParam::FEE, std::move(fee));
         }
         else

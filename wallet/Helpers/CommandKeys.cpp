@@ -59,6 +59,8 @@ const QString KeysParam::NETWORK_LIST     = "network_list";
 const QString KeysParam::NETWORK_ACTIVE_TYPE = "network_active_type";
 const QString KeysParam::NODE_URL         = "nodeUrl";
 const QString KeysParam::IS_NODE_WALLET   = "isNodeWallet";
+const QString KeysParam::NODE_ADDR        = "nodeAddr";
+
 
 const QString KeysParam::TOTAL_SUPPLY     = "totalSupply";
 const QString KeysParam::RESULT_ARRAY     = "result_array";
@@ -74,7 +76,9 @@ const QString KeysParam::TX_HASH            = "tx_hash";
 const QString KeysParam::PR_HASH            = "pr_hash";
 const QString KeysParam::CL_HASH            = "cl_hash";
 const QString KeysParam::HASH               = "hash";
+const QString KeysParam::PKEY_HASH          = "pkey_hash";
 const QString KeysParam::SIGN               = "sign";
+const QString KeysParam::SIGNATURES         = "signatures";
 const QString KeysParam::SIGN_TOTAL         = "signTotal";
 const QString KeysParam::SIGN_EMISSION      = "signEmission";
 const QString KeysParam::DECIMAL            = "decimal";
@@ -198,6 +202,74 @@ const QString JsonKeys::SUCCESS             = "success";
 const QString JsonKeys::MESSAGE             = "message_key";
 const QString JsonKeys::LAST_VERSION        = "last_version";
 const QString JsonKeys::NUMBER_ERROR        = "number_error";
+
+// ========================================
+// Stake and Validator Keys Definitions
+// ========================================
+
+// Total stake information keys
+const QString JsonKeys::TOTAL_KEYS                          = "total keys";
+const QString JsonKeys::TOTAL_WEIGHT_COINS                  = "total weight coins";
+const QString JsonKeys::TOTAL_WEIGHT_STR                    = "total weight str";
+const QString JsonKeys::TOTAL_EFFECTIVE_WEIGHT_COINS        = "total effective weight coins";
+const QString JsonKeys::TOTAL_EFFECTIVE_WEIGHT              = "total effective weight";
+const QString JsonKeys::KEY_DELEGATING_MIN_VALUE            = "key delegating min value";
+const QString JsonKeys::KEY_DELEGATING_MIN_VALUE_TICKER     = "key delegating min value ticker";
+const QString JsonKeys::EACH_VALIDATOR_MAX_RELATED_WEIGHT   = "each validator max related weight";
+
+// Individual stake key information
+const QString JsonKeys::PKEY_HASH                           = "pKey hash";
+const QString JsonKeys::STAKE_VALUE                         = "stake value";
+const QString JsonKeys::EFFECTIVE_VALUE                     = "effective value";
+const QString JsonKeys::RELATED_WEIGHT                      = "related weight";
+const QString JsonKeys::NODE_ADDR                           = "node addr";
+const QString JsonKeys::NODE_IP                             = "nodeIp";
+const QString JsonKeys::NODE_PORT                           = "nodePort";
+const QString JsonKeys::SOVEREIGN_ADDR                      = "sovereign addr";
+const QString JsonKeys::SOVEREIGN_TAX                       = "sovereign tax";
+const QString JsonKeys::ACTIVE                              = "active";
+
+// Transaction history keys
+const QString JsonKeys::TX_CREATED                          = "tx_created";
+const QString JsonKeys::TOKEN_TICKER                        = "token_ticker";
+const QString JsonKeys::FIRST_TRANSACTION                   = "first_transaction";
+const QString JsonKeys::RET_CODE_STR                        = "ret_code_str";
+const QString JsonKeys::RET_CODE                            = "ret_code";
+const QString JsonKeys::ACTION                              = "action";
+const QString JsonKeys::COINS                               = "coins";
+const QString JsonKeys::SIGNER_NODE_ADDR                    = "signer_node_addr";
+const QString JsonKeys::SIGNING_ADDR                        = "signing_addr";
+const QString JsonKeys::PUBLIC_KEY_HASH                     = "public_key_hash";
+const QString JsonKeys::SENDER_ADDR                         = "sender_addr";
+const QString JsonKeys::SIGN_TYPE                           = "sign_type";
+
+// SrvStake check keys
+const QString JsonKeys::SRV_STAKE_AUTO_ONLINE               = "auto_online";
+const QString JsonKeys::SRV_STAKE_AUTO_PROC                 = "auto_proc";
+const QString JsonKeys::SRV_STAKE_AUTO_UPDATE               = "auto_update";
+const QString JsonKeys::SRV_STAKE_DATA_SIGNED               = "data_signed";
+const QString JsonKeys::SRV_STAKE_FOUND_CERT                = "found_cert";
+const QString JsonKeys::SRV_STAKE_ORDER                     = "order";
+const QString JsonKeys::SRV_STAKE_SIGN_CORRECT              = "sign_correct";
+const QString JsonKeys::SRV_STAKE_SUMMARY                   = "summary";
+const QString JsonKeys::SRV_STAKE_VERSION                   = "version";
+
+// Block count keys
+const QString JsonKeys::BLOCKS_COUNT                         = "blocksCount";
+
+// Block list keys
+const QString JsonKeys::BLOCK_LIST                           = "blockList";
+const QString JsonKeys::BLOCK_NUMBER                         = "block_number";
+const QString JsonKeys::TS_CREATE                            = "ts_create";
+const QString JsonKeys::TOTAL_BLOCKS                         = "totalBlocks";
+
+// Rewards keys
+const QString JsonKeys::VALIDATOR_ADDR                       = "validator_addr";
+const QString JsonKeys::REWARD_COINS_TX_OUT                 = "reward_coins_tx_out";
+const QString JsonKeys::REWARD_VALUE_TX_OUT                 = "reward_value_tx_out";
+const QString JsonKeys::REWARD_COINS_TOTAL                  = "reward_coins_total";
+const QString JsonKeys::REWARD_VALUE_TOTAL                  = "reward_value_total";
+const QString JsonKeys::REWARD_LIST                          = "reward_list";
 
 const QString WalletStatus::NON_ACTIVE_KEY  = "non-Active";
 const QString WalletStatus::ACTIVE_KEY      = "Active";

@@ -22,6 +22,10 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
         {
             logMap[Dap::KeysParam::WALLET_PASSWORD] = "****";
         }
+        if(logMap.contains(Dap::KeysParam::HASH))
+        {
+            logMap[Dap::KeysParam::HASH] = "0x****...****";
+        }
 
         qDebug() << "[" << this->getName() << "] [respondToClient] " << logMap;
     }
@@ -63,7 +67,7 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
 
     QString status = resulObject.value("status").toString();
     QJsonObject resultObj;
-    if(status.contains("successfully created"))
+    if(status.contains("successfully created") || status.contains("success"))
     {
         resultObj.insert(SUCCESS,QJsonValue(true));
         resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));

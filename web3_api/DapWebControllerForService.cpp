@@ -465,6 +465,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("type", Dap::KeysParam::TYPE);
     addQueryValue("pathWallet", Dap::KeysParam::TYPE);
     addQueryValue("storage", Dap::KeysParam::STORAGE_KEY);
+    addQueryValue("nodeAddr", Dap::KeysParam::NODE_ADDR);
 
     addQueryValue("valueMin", Dap::KeysParam::VALUE_MIN);
     addQueryValue("valueMax", Dap::KeysParam::VALUE_MAX);
