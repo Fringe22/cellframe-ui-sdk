@@ -27,7 +27,6 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
-    //QString walletSignature = params.value(Dap::KeysParam::SIGN).toString();
     auto getNetworkObject = [this, &nodeUrl](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
     {
         QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}
@@ -110,7 +109,6 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         walletObj.insert(Dap::JsonKeys::WALLET_NAME, walletName);
         walletObj.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
         walletObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
-
         auto networkObj = getNetworkObject(walletName, walletAddr, network);
         walletObj.insert(Dap::JsonKeys::NETWORK, networkObj);
     }

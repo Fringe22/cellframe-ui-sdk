@@ -204,7 +204,7 @@ void DapWalletsManager::updateWalletInfo()
     }
 }
 
-void DapWalletsManager::updateListWallets()//here
+void DapWalletsManager::updateListWallets()
 {
     if(m_walletsNode) m_walletsNode->updateListWallets();
     if(m_walletsApp) m_walletsApp->updateListWallets();

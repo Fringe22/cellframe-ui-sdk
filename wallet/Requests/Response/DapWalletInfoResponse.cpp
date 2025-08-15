@@ -5,7 +5,7 @@ DapWalletInfoResponse::DapWalletInfoResponse(QObject *parent)
     : DapWalletInfoRequest(parent)
 {}
 
-DapWalletSpace::WalletInfoType DapWalletInfoResponse::getWalletInfo(const QVariantMap &a_params)//here
+DapWalletSpace::WalletInfoType DapWalletInfoResponse::getWalletInfo(const QVariantMap &a_params)
 {
     DapWalletSpace::WalletInfoType result;
     DapWalletSpace::BalanceType token;
