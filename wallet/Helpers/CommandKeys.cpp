@@ -109,6 +109,7 @@ const QString KeysParam::PORT               = "port";
 const QString KeysParam::DATE_SEC           = "date_to_secs";
 const QString KeysParam::DATA_PATH          = "dataPath";
 const QString KeysParam::TSD_ARRAY          = "tsdArray";
+const QString KeysParam::STORAGE_KEY        = "storegeKey";
 
 const QString KeysParam::PATH               = "filePath";
 const QString KeysParam::QUESTION           = "question";

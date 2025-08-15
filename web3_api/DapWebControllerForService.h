@@ -21,11 +21,11 @@ GetNodeNetState:(net)
 CondTxCreate: (net, tokenName, walletName, certName, value, unit, srv_uid)
 SendTransaction: (net, walletName, addr, tokenName, value)
 GetLedgerTxHash: (net, hashTx)
-CreateCertificate: ( "2", certName, certType, categoryCert)
+CreateCertificate: (certName, certType, categoryCert)
 CreateOrder: (net, direction, srv_uid, value, unit, tokenName, units, addr, certName, region, continent, ext, expires, hashTx)
 GetMempoolTxHash:(net, hashTx)
 GetOrdersList: (net, direction, srv_uid, unit, tokenName, price_min, price_max)
-GetCertificates: ("9" , categoryCert)
+GetCertificates: (categoryCert)
 StakeLockHold: (net, walletName, timeStaking, tokenName, value, reinvest)
 GetNodeIP: (net, addr, jsonArray)
 GetNodeStatus: ()
@@ -59,6 +59,8 @@ public:
     using AddVariantMapCallback = std::function<void(QVariantMap& params)>;
     using DataManagerCallback = std::function<DapDataManager*()>;
     using CommandsFilterCallback = std::function<QSet<Commands>()>;
+    using CreateCertificateCallback = std::function<void(const QString&, QVariantMap&, QStringList&)>;
+    using CertificateDirectoriesCallback = std::function<QStringList()>;
 
     explicit DapWebControllerForService(QObject *parent = nullptr);
 
@@ -69,6 +71,8 @@ public:
     void setDataPathCallback(StrCallback handler) { m_dataPathForTransaction = handler;}
     void setDataManagerCallback(DataManagerCallback handler) { m_datamanagerCallback = handler;}
     void setAddTransactionParamsCallBack(AddVariantMapCallback handler) {m_addTransactionParamsCallback = handler;}
+    void setCreateCertificateCallback(CreateCertificateCallback handler) { m_createCertificateCallback = handler;}
+    void setCertificateDirectoriesCallback(CertificateDirectoriesCallback handler) { m_certificateDirectoriesCallback = handler;}
 
 signals:
     void transactionsSuccessSignal(bool isSuccess);
@@ -92,6 +96,8 @@ private:
     DapDataManager* getDataManager() const;
     QVariantMap dispatchFromJson(const QUrlQuery& query, QString &method, QString &error);
     QSet<Commands> getCommandFilter();
+    void createCertificate(const QString& storage, QVariantMap& params, QStringList& commands) const;
+    QStringList getCertificateDirectories() const;
 private:
     DataManagerCallback m_datamanagerCallback = nullptr;
     StrCallback m_urlCallback = nullptr;
@@ -99,6 +105,8 @@ private:
     StrCallback m_dataPathForTransaction = nullptr;
     AddVariantMapCallback m_addTransactionParamsCallback = nullptr;
     CommandsFilterCallback m_commandsFilterCallback = nullptr;
+    CreateCertificateCallback m_createCertificateCallback = nullptr;
+    CertificateDirectoriesCallback m_certificateDirectoriesCallback = nullptr;
 
     QSet<Commands> m_commandFilter = {};
 
@@ -120,11 +128,11 @@ private:
                                                , {"CondTxCreate",       {TRANSACTION_KEY,   {"DapTXCondCreateCommand", "DapTxCond"}}}
                                                , {"SendTransaction",    {TRANSACTION_KEY,   {"DapCreateTransactionCommand", "DapTxCreate"}}}
                                                , {"GetLedgerTxHash",    {"",                {"DapLedgerTxHashCommand"}}}
-                                               , {"CreateCertificate",  {"",                {"CreateCertificateCommand"}}}
+                                               , {"CreateCertificate",  {CERTIFICATE_KEY,   {"CreateCertificateCommand", "CreateCertificateDirectCommand"}}}
                                                , {"CreateOrder",        {"",                {"DapCreateVPNOrder"}}}
                                                , {"GetMempoolTxHash",   {"",                {"MempoolCheckCommand"}}}
                                                , {"GetOrdersList",      {"",                {"DapGetListOrdersCommand"}}}
-                                               , {"GetCertificates",    {"",                {"GetCertificateListCommand"}}}
+                                               , {"GetCertificates",    {CERTIFICATE_KEY,   {"GetCertificateListCommand"}}}
                                                , {"StakeLockHold",      {TRANSACTION_KEY,   {"DapStakeLockHoldCommand", "DapTxStakeLock"}}}
                                                , {"GetListKeys",        {"",                {"DapGetListKeysCommand"}}}
                                                , {"NodeDump",           {"",                {"DapNodeDumpCommand"}}}
@@ -157,6 +165,7 @@ private:
 
     const QString ERROR_KEY = "error";
     static const QString TRANSACTION_KEY;
+    static const QString CERTIFICATE_KEY;
     static const QString WALLET_CHECK_KEY;
     static const QString DATA_MANAGERS;
 };

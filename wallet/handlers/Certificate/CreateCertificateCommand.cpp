@@ -89,34 +89,16 @@ QVariant CreateCertificateCommand::respondToClient(const QVariant &args)
     
     QJsonObject resultObj;
     
-    if(isWeb3)
+    if(status == statusOK())
     {
-        if(status == statusOK())
-        {
-            resultObj = createWeb3Result(data, paramsMap);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-            addWeb3Result(resultObj, paramsMap);
-        }
+        resultObj.insert(RESULT_KEY, createSuccessResult(data));
     }
     else
     {
-        if(status == statusOK())
-        {
-            resultObj = createSuccessResult(data);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-        }
-        
-        QJsonObject resultWrapper;
-        resultWrapper.insert(RESULT_KEY, resultObj);
-        resultObj = resultWrapper;
+        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
-    
+
+    addWeb3Result(resultObj, paramsMap);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }

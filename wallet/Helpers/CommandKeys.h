@@ -124,6 +124,7 @@ struct KeysParam
     static const QString DATA_PATH;
     static const QString TSD_ARRAY;
     static const QString PATH;
+    static const QString STORAGE_KEY;
 
     static const QString QUESTION;
     static const QString VOTE_OPTIONS;

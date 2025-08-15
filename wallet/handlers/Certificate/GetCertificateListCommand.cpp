@@ -27,10 +27,13 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     QString errorMessage;
     
     qDebug() << "[GetCertificateListCommand] Executing get certificate list command";
+
+    QString categoryFilter = paramsMap.value(Dap::KeysParam::CATEGORY_CERT).toString();
+    qDebug() << "[GetCertificateListCommand] categoryFilter:" << categoryFilter;
     
     QJsonArray result;
     
-    auto parseDir = [&result, this](const QString& dirPath) -> bool
+    auto parseDir = [&result, &categoryFilter, this](const QString& dirPath) -> bool
     {
         QDir dir(dirPath);
         
@@ -56,7 +59,22 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
                     QString existingFileName = existingCert.value(Dap::CertKeys::FILE_NAME).toString();
                 }
                 
-                result.append(getSimpleCertificateInfo(info));
+                QJsonObject certInfo = getSimpleCertificateInfo(info);
+
+                bool shouldAddCertificate = true;
+                if (!categoryFilter.isEmpty()) {
+                    int accessType = certInfo.value(Dap::CertKeys::ACCESS_KEY_TYPE).toInt();
+                    
+                    if (categoryFilter == "private") {
+                        shouldAddCertificate = (accessType == DapCertificateType::PublicAndPrivate);
+                    } else if (categoryFilter == "public") {
+                        shouldAddCertificate = (accessType == DapCertificateType::Public);
+                    }
+                }
+                
+                if (shouldAddCertificate) {
+                    result.append(certInfo);
+                }
             }
         }
         
@@ -98,8 +116,8 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
         else
         {
             resultObj = createErrorResult(errorMessage);
-            addWeb3Result(resultObj, paramsMap);
         }
+        addWeb3Result(resultObj, paramsMap);
     }
     else
     {
@@ -111,7 +129,7 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
         {
             resultObj = createErrorResult(errorMessage);
         }
-        
+
         QJsonObject resultWrapper;
         resultWrapper.insert(RESULT_KEY, resultObj);
         resultObj = resultWrapper;
@@ -125,7 +143,7 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     {
         qDebug() << "[GetCertificateListCommand] Successfully retrieved" << result.size() << "certificates";
     }
-    
+
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
