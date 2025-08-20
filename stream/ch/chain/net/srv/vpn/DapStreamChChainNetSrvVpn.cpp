@@ -42,8 +42,10 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include "DapCdbManager.h"
 
 #elif defined(Q_OS_MACOS)
+#include "DapCdbManager.h"
 #elif defined (Q_OS_WIN)
 #include <winsock2.h>
+#include "DapCdbManager.h"
 #endif
 
 #ifdef Q_OS_ANDROID
