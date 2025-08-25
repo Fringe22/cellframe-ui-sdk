@@ -22,9 +22,22 @@ QByteArray DapTxSharedHold::preparationJson(const QVariant &data, QString &error
     };
 
     QVariantMap paramsMap = data.toMap();
+
+    const char *l_net_name = NULL;          //-net
+    const char *l_url_str = NULL;           //-url
+    const char *l_wallet_addr_str = NULL;   //-addr
+    const char *l_ticker_str = NULL;        //-token
+    const char *l_value_str = NULL;         //-value
+    const char *l_fee_str = NULL;           //-fee
+    const char *l_signs_minimum_str = NULL; //-signs_minimum
+    const char *l_pkey_hashes_str = NULL;   //-pkey_hashes
+    const char *l_tag_str = NULL;           //-tag
+
+    uint16_t l_port = 0;
+
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString tokenTicker = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    QString ticker = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString signsMinimum = paramsMap.value(Dap::KeysParam::SIGNS_MINIMUM).toString();
@@ -38,7 +51,7 @@ QByteArray DapTxSharedHold::preparationJson(const QVariant &data, QString &error
         return getError("DapTxSharedHold requires parameter -network");
     if (walletAddr.isEmpty())
         return getError("DapTxSharedHold requires parameter -wallet address");
-    if (tokenTicker.isEmpty())
+    if (ticker.isEmpty())
         return getError("DapTxSharedHold requires parameter -token");
     if (value.isEmpty())
         return getError("DapTxSharedHold requires parameter -value");
@@ -55,40 +68,59 @@ QByteArray DapTxSharedHold::preparationJson(const QVariant &data, QString &error
     else if (urlList.isEmpty())
         return getError("The node url is not specified.");
 
-    uint16_t port = urlList[1].toInt();
+    l_port = urlList[1].toInt();
     QString url = resolveIpFromName(urlList[0]);
 
-    // Convert QString to std::string for SDK
-    std::string networkStd = network.toStdString();
-    std::string walletAddrStd = walletAddr.toStdString();
-    std::string tokenTickerStd = tokenTicker.toStdString();
-    std::string valueStd = value.toStdString();
-    std::string feeStd = fee.toStdString();
-    std::string signsMinimumStd = signsMinimum.toStdString();
-    std::string pkeyHashesStd = pkeyHashes.toStdString();
-    std::string tagStd = tag.toStdString();
-    std::string urlStd = url.toStdString();
+    std::string urlStd = url.toUtf8().constData();
+    std::string networkStd = network.toUtf8().constData();
+    std::string walletAddrStd = walletAddr.toUtf8().constData();
+    std::string tickerStd = ticker.toUtf8().constData();
+    std::string valueStd = value.toUtf8().constData();
+    std::string feeStd = fee.toUtf8().constData();
+    std::string signsMinimumStd = signsMinimum.toUtf8().constData();
+    std::string pkeyHashesStd = pkeyHashes.toUtf8().constData();
+    std::string tagStd = tag.toUtf8().constData();
+
+    l_net_name = networkStd.c_str();
+    l_url_str = urlStd.c_str();
+    l_wallet_addr_str = walletAddrStd.c_str();
+    l_ticker_str = tickerStd.c_str();
+    l_value_str = valueStd.c_str();
+    l_fee_str = feeStd.c_str();
+    l_signs_minimum_str = signsMinimumStd.c_str();
+    l_pkey_hashes_str = pkeyHashesStd.c_str();
+    l_tag_str = tagStd.c_str();
+
+    dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
+    const char *l_native_ticker = m_netMap.value(network).second;
 
     // Convert wallet address string to dap_chain_addr_t
-    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(walletAddrStd.c_str());
+    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
     // Certificate path for encryption (NULL for unencrypted connection)
     const char *l_cert_path = NULL;
 
     // Call SDK compose function
-    json_object *json_obj = dap_wallet_shared_funds_hold_compose(
-        networkStd.c_str(), l_wallet_addr,
-        tokenTickerStd.c_str(), valueStd.c_str(),
-        feeStd.c_str(), signsMinimumStd.c_str(),
-        pkeyHashesStd.c_str(), tagStd.c_str(),
-        urlStd.c_str(), port, l_cert_path);
+    json_object *l_json_obj = dap_chain_tx_compose_wallet_shared_hold(l_net_id,
+                                                                      l_net_name,
+                                                                      l_native_ticker,
+                                                                      l_url_str,
+                                                                      l_port,
+                                                                      l_cert_path,
+                                                                      l_wallet_addr,
+                                                                      l_ticker_str,
+                                                                      l_value_str,
+                                                                      l_fee_str,
+                                                                      l_signs_minimum_str,
+                                                                      l_pkey_hashes_str,
+                                                                      l_tag_str);
 
-    if (!json_obj)
+    if (!l_json_obj)
     {
         return getError("Failed to create shared hold transaction");
     }
 
-    QByteArray result(json_object_to_json_string(json_obj));
-    json_object_put(json_obj);
+    QByteArray result(json_object_to_json_string(l_json_obj));
+    json_object_put(l_json_obj);
     return result;
 }
