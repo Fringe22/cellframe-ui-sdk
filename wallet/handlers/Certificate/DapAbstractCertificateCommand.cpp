@@ -69,6 +69,50 @@ bool DapAbstractCertificateCommand::isValidCertName(const QString &certName)
     return !certName.isEmpty() && !certName.contains("..");
 }
 
+bool DapAbstractCertificateCommand::validateCreateParams(const QVariantMap &params, QString &errorMessage)
+{
+    // Support both parameter naming conventions
+    QString certName = params.value("certName").toString();
+    if(certName.isEmpty())
+    {
+        certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    }
+    
+    QString certSign = params.value("signCert").toString();
+    if(certSign.isEmpty())
+    {
+        certSign = params.value(Dap::KeysParam::SIGN_CERT).toString();
+    }
+
+    if(!isValidCertName(certName))
+    {
+        errorMessage = "Invalid certificate name. Name cannot be empty or contain '..'";
+        return false;
+    }
+
+    if(certSign.isEmpty())
+    {
+        errorMessage = "Signature type is required for certificate creation";
+        return false;
+    }
+
+    QStringList supportedSignatures = {
+        "sig_dil",
+        "sig_falcon",
+        "sig_sphincs"
+    };
+
+    if(!supportedSignatures.contains(certSign))
+    {
+        errorMessage = QString("Unsupported signature type: %1. Supported types: %2")
+                      .arg(certSign, supportedSignatures.join(", "));
+        return false;
+    }
+
+    qDebug() << "[DapAbstractCertificateCommand] Parameters validated successfully";
+    return true;
+}
+
 QString DapAbstractCertificateCommand::requestToNode(const QString& command)
 {
     return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->toolCommand(command.toStdString()));

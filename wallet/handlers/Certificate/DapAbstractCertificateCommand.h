@@ -27,6 +27,7 @@ protected:
     
     // Validation methods
     bool isValidCertName(const QString &certName);
+    bool validateCreateParams(const QVariantMap &params, QString &errorMessage);
     QString getToolsPath() const 
     { 
         return QString(); // Tools path ignored per current implementation

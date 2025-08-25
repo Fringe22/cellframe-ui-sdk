@@ -102,9 +102,6 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
                     errorMessage = QString("Certificate not created");
                     status = statusFAIL();
                     data.insert("fileName", certName);
-                    
-                    // Cleanup on failure
-                    cleanupCertificate(cert);
                 }
             }
         }
@@ -135,38 +132,7 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-bool CreateCertificateDirectCommand::validateCreateParams(const QVariantMap &params, QString &errorMessage)
-{
-    QString certName = params.value(Dap::KeysParam::CERT_NAME).toString();
-    QString certSign = params.value(Dap::KeysParam::SIGN_CERT).toString();
 
-    if(!isValidCertName(certName))
-    {
-        errorMessage = "Invalid certificate name. Name cannot be empty or contain '..'";
-        return false;
-    }
-
-    if(certSign.isEmpty())
-    {
-        errorMessage = "Signature type is required for certificate creation";
-        return false;
-    }
-
-    QStringList supportedSignatures = {
-        "sig_dil",
-        "sig_falcon"
-    };
-
-    if(!supportedSignatures.contains(certSign))
-    {
-        errorMessage = QString("Unsupported signature type: %1. Supported types: %2")
-                      .arg(certSign, supportedSignatures.join(", "));
-        return false;
-    }
-
-    qDebug() << "[CreateCertificateDirectCommand] Parameters validated successfully";
-    return true;
-}
 
 dap_cert_t* CreateCertificateDirectCommand::createCertificateDirect(const QString &certName, dap_enc_key_type_t keyType)
 {
@@ -287,20 +253,15 @@ dap_enc_key_type_t CreateCertificateDirectCommand::signTypeToKeyType(const QStri
     {
         return DAP_ENC_KEY_TYPE_SIG_FALCON;
     }
+    else if(signType == "sig_sphincs")
+    {
+        return DAP_ENC_KEY_TYPE_SIG_SPHINCSPLUS;
+    }
     else
     {
         qWarning() << "[CreateCertificateDirectCommand] Unknown signature type:" << signType;
         return DAP_ENC_KEY_TYPE_INVALID;
     }
-}
-
-void CreateCertificateDirectCommand::cleanupCertificate(dap_cert_t *cert)
-{
-    // Note: For certificates created in memory (not loaded from files),
-    // cleanup is typically handled by the SDK automatically.
-    // No explicit cleanup needed here.
-    Q_UNUSED(cert)
-    qDebug() << "[CreateCertificateDirectCommand] Certificate cleanup not needed for memory-created certificates";
 }
 
 DapCertificateInterface::MetadataMap CreateCertificateDirectCommand::qtMapToStdMap(const QVariantMap &qtMap)

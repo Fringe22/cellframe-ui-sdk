@@ -136,38 +136,7 @@ QVariantMap CreateCertificateCommand::prepareMetadata(const QVariantMap &params)
     return metaData;
 }
 
-bool CreateCertificateCommand::validateCreateParams(const QVariantMap &params, QString &errorMessage)
-{
-    QString certName = params.value("certName").toString();
-    QString certSign = params.value("signCert").toString();
 
-    if(!isValidCertName(certName))
-    {
-        errorMessage = "Invalid certificate name. Name cannot be empty or contain '..'";
-        return false;
-    }
-
-    if(certSign.isEmpty())
-    {
-        errorMessage = "Signature type is required for certificate creation";
-        return false;
-    }
-
-    QStringList supportedSignatures = {
-                                       "sig_dil",
-                                       "sig_falcon"
-    };
-
-    if(!supportedSignatures.contains(certSign))
-    {
-        errorMessage = QString("Unsupported signature type: %1. Supported types: %2")
-                      .arg(certSign, supportedSignatures.join(", "));
-        return false;
-    }
-
-    qDebug() << "[CreateCertificateCommand] Parameters validated successfully";
-    return true;
-}
 
 bool CreateCertificateCommand::addMetaDataToCert(const QString &certName, const QVariantMap& metaData)
 {
