@@ -39,6 +39,7 @@ namespace Dap
 
         static const QString NODE_URL;
         static const QString IS_NODE_WALLET;
+        static const QString NODE_ADDR;
         // Wallet
         static const QString WALLET_NAME;
         static const QString WALLET_ADDRESS;
