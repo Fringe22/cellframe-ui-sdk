@@ -3,7 +3,7 @@
 #include "DapWebControll.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletInfo.h"
-#include "handlers/DapAbstractCommand.h"
+#include "DapWebSecurityManager.h"
 
 /*
 GetWallets: ()
@@ -65,6 +65,7 @@ public:
     explicit DapWebControllerForService(QObject *parent = nullptr);
 
     void setCommandFilterCallback(CommandsFilterCallback handler) { m_commandsFilterCallback = handler;}
+    void userHandshake(bool isOk, const QString &id);
 
     void setUrlCallback(StrCallback handler) { m_urlCallback = handler;}
     void setNodeModeCallback(StrCallback handler) { m_nodeModeCallback = handler;}
@@ -76,6 +77,8 @@ public:
 
 signals:
     void transactionsSuccessSignal(bool isSuccess);
+
+    void handshakeUserRequest(const QJsonObject& response);
 protected slots:
     void clientRequest(QString req, int clientIndex) override;
 
@@ -98,7 +101,11 @@ private:
     QSet<Commands> getCommandFilter();
     void createCertificate(const QString& storage, QVariantMap& params, QStringList& commands) const;
     QStringList getCertificateDirectories() const;
+
+    void createSecurityManager();
 private:
+    QPointer<DapWebSecurityManager> m_securityManager = nullptr;
+
     DataManagerCallback m_datamanagerCallback = nullptr;
     StrCallback m_urlCallback = nullptr;
     StrCallback m_nodeModeCallback = nullptr;

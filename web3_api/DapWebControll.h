@@ -65,7 +65,9 @@ public:
         CreateOrderValidator,
         GetWalletOutputs,
         SrvStakeDelegate,
-        SrvStakeInvalidate
+        SrvStakeInvalidate,
+        Handshake,
+        ConfirmHandshake
     };
 
 public slots:

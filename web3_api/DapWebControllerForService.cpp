@@ -3,6 +3,7 @@
 #include <QMetaEnum>
 #include <QtConcurrent/QtConcurrent>
 #include "DapTransactionRunner.h"
+#include "DapWebSecurityManager.h"
 
 #define DEBUG qDebug() << "[Web3] [" << __func__ << "] "
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "
@@ -15,6 +16,19 @@ const QString DapWebControllerForService::DATA_MANAGERS = "dataManagers";
 DapWebControllerForService::DapWebControllerForService(QObject *parent)
     : DapWebControll{parent}
 {
+    DapWebSecurityManager manager;
+}
+
+void DapWebControllerForService::userHandshake(bool isOk, const QString &id)
+{
+    if(m_securityManager)
+    {
+        m_securityManager->userHandshake(isOk, id);
+    }
+    else
+    {
+        WARNING << "The response from the user was not transmitted.";
+    }
 }
 
 void DapWebControllerForService::respondFromService(const QVariant& result)
@@ -325,7 +339,32 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
         else
         {
             QString nodeMode = getNodeMode();
+
             int methodInt = MetaEnum.keyToValue(method.toUtf8());
+
+            if(methodInt == Handshake)
+            {
+                if(!m_securityManager)
+                {
+                    createSecurityManager();
+                }
+                QString errorMessage;
+                if(m_securityManager->processHandshakeRequest(query, idUser, errorMessage))
+                {
+                    return;
+                }
+                else
+                {
+                    doc = _cmdController->processingResult("bad", errorMessage);
+                    _tcpServer->sendResponce(doc.toJson(), idUser);
+                    return;
+                }
+            }
+            else if(methodInt == ConfirmHandshake)
+            {
+
+            }
+
             {
                 if(methodInt == GetNodeStatus)
                 {
@@ -351,7 +390,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
                 }
             }
             QVariantMap paramsRequest;
-            if(method == "TxCreateJson")
+            if(methodInt == TxCreateJson)
             {
                 QString error;
                 paramsRequest = dispatchFromJson(query, method, error);
@@ -722,6 +761,29 @@ QStringList DapWebControllerForService::getCertificateDirectories() const
 {
     Q_ASSERT_X(m_certificateDirectoriesCallback, "DapWebControllerForService", "no certificate directories callback added");
     return m_certificateDirectoriesCallback();
+}
+
+void DapWebControllerForService::createSecurityManager()
+{
+    if(!m_securityManager)
+    {
+        m_securityManager = new DapWebSecurityManager();
+        m_securityManager->setClientRequestCallback([this] (const QJsonObject& response, int idUser)
+                                                    {
+
+                                                    });
+
+        m_securityManager->setHandshakeUserRequestCallback([this] (const QJsonObject& response, int idUser)
+        {
+            emit handshakeUserRequest(response);
+        });
+
+        m_securityManager->setHandshakeUserRespondCallback([this] (const QJsonObject& response, int idUser)
+        {
+            QJsonDocument doc = _cmdController->processingResult(response.value("success").isBool() ? "ok" : "bad", "", response);
+            _tcpServer->sendResponce(doc.toJson(), idUser);
+        });
+    }
 }
 
 bool DapWebControllerForService::isValidValue(const QString& value, const int idUser)
