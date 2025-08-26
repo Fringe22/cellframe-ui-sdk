@@ -8,6 +8,7 @@
 #define WARNING qWarning() << "[Web3] [" << __func__ << "] "
 
 const QString DapWebControllerForService::TRANSACTION_KEY = "transaction";
+const QString DapWebControllerForService::CERTIFICATE_KEY = "certificate";
 const QString DapWebControllerForService::WALLET_CHECK_KEY = "walletCheck";
 const QString DapWebControllerForService::DATA_MANAGERS = "dataManagers";
 
@@ -187,6 +188,31 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
             this,
             &DapWebControllerForService::respondFromService
             );
+    }
+    else if(key == CERTIFICATE_KEY)
+    {
+        QStringList list = commandValue.second;
+        if(list.size() == 1)
+        {
+            QStringList directories = getCertificateDirectories();
+            if(directories.isEmpty())
+            {
+                sendError(QString("There are no certificate directories."));
+                return;
+            }
+            paramsMap.insert(Dap::KeysParam::CUSTOM_PATHS, directories);
+        }
+        else if(list.size() == 2)
+        {
+            QString storage = paramsMap.value(Dap::KeysParam::STORAGE_KEY).toString();
+            createCertificate(storage, paramsMap, list);
+        }
+        if(list.isEmpty())
+        {
+            sendError(QString("There are no instructions for this command."));
+            return;
+        }
+        DapTaskRunner::run(list.first(), paramsMap, this, &DapWebControllerForService::respondFromService, helper);
     }
     else
     {
@@ -438,6 +464,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("addParam", Dap::KeysParam::ADD_PARAM);
     addQueryValue("type", Dap::KeysParam::TYPE);
     addQueryValue("pathWallet", Dap::KeysParam::TYPE);
+    addQueryValue("storage", Dap::KeysParam::STORAGE_KEY);
     addQueryValue("nodeAddr", Dap::KeysParam::NODE_ADDR);
 
     addQueryValue("valueMin", Dap::KeysParam::VALUE_MIN);
@@ -683,6 +710,18 @@ QSet<DapWebControll::Commands> DapWebControllerForService::getCommandFilter()
         return m_commandsFilterCallback();
     }
     return {};
+}
+
+void DapWebControllerForService::createCertificate(const QString& storage, QVariantMap& params, QStringList& commands) const
+{
+    Q_ASSERT_X(m_createCertificateCallback, "DapWebControllerForService", "no create certificate callback added");
+    m_createCertificateCallback(storage, params, commands);
+}
+
+QStringList DapWebControllerForService::getCertificateDirectories() const
+{
+    Q_ASSERT_X(m_certificateDirectoriesCallback, "DapWebControllerForService", "no certificate directories callback added");
+    return m_certificateDirectoriesCallback();
 }
 
 bool DapWebControllerForService::isValidValue(const QString& value, const int idUser)

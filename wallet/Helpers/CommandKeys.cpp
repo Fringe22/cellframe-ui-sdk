@@ -87,6 +87,7 @@ const QString KeysParam::PATH_WALLETS_FROM  = "pathWalletsFrom";
 const QString KeysParam::PATH_WALLETS_TO    = "pathWalletsTo";
 const QString KeysParam::PATH_WALLET        = "pathWallet";
 const QString KeysParam::PATH_LIST          = "pathList";
+const QString KeysParam::CUSTOM_PATHS       = "customPaths";
 const QString KeysParam::CERT_TYPE          = "certType";
 const QString KeysParam::CERT_NAME          = "certName";
 const QString KeysParam::CERT_NAME_NEW      = "newCertName";
@@ -112,6 +113,7 @@ const QString KeysParam::PORT               = "port";
 const QString KeysParam::DATE_SEC           = "date_to_secs";
 const QString KeysParam::DATA_PATH          = "dataPath";
 const QString KeysParam::TSD_ARRAY          = "tsdArray";
+const QString KeysParam::STORAGE_KEY        = "storegeKey";
 
 const QString KeysParam::PATH               = "filePath";
 const QString KeysParam::QUESTION           = "question";
@@ -125,6 +127,7 @@ const QString KeysParam::ADD_PARAM          = "addParam";
 const QString KeysParam::WEB3_METHOD        = "method";
 const QString KeysParam::CERT_COMAND_NAMBER = "certCommandNumber";
 const QString KeysParam::PATH_CERT          = "pathCert";
+const QString KeysParam::PATH_CERT_DIST     = "distPathCert";
 const QString KeysParam::SIGN_CERT          = "signCert";
 const QString KeysParam::RATE               = "rate";
 const QString KeysParam::FROM               = "from";
@@ -141,12 +144,33 @@ const QString KeysParam::IS_CONSOLE_KEY     = "isConsole";
 const QString KeysParam::CONSOLE_MODE_KEY   = "consoleMode";
 
 const QString KeysParam::TEST_EXPENSES     = "testExpenses";
-const QString KeysParam::FLAG               = "flag";
-
+const QString KeysParam::FLAG              = "flag";
+const QString KeysParam::DIRECTORY         = "directory";
 
 const QString CategoryCert::PRIVATE         = "private";
 const QString CategoryCert::PUBLIC          = "public";
 const QString CategoryCert::USER_CERT       = "user";
+
+const QString CertKeys::FILE_NAME            = "fileName";
+const QString CertKeys::COMPLETE_BASE_NAME   = "completeBaseName";
+const QString CertKeys::FILE_PATH            = "filePath";
+const QString CertKeys::DIRECTORY            = "directory";
+const QString CertKeys::ACCESS_KEY_TYPE      = "accessKeyType";
+
+// Keys from DumpCertificateCommand
+const QString CertKeys::NAME                 = "name";
+const QString CertKeys::SIGNATURE            = "signature";
+const QString CertKeys::PRIVATE_KEY_SIZE     = "privateKeySize";
+const QString CertKeys::PUBLIC_KEY_SIZE      = "publicKeySize";
+const QString CertKeys::META_SECTION_COUNT   = "metaSectionCount";
+const QString CertKeys::SIGNATURE_CHAIN_SIZE = "signatureChainSize";
+const QString CertKeys::METADATA             = "metadata";
+
+// Metadata object keys
+const QString CertKeys::METADATA_KEY         = "key";
+const QString CertKeys::METADATA_TYPE        = "type";
+const QString CertKeys::METADATA_LENGTH      = "length";
+const QString CertKeys::METADATA_VALUE       = "value";
 
 const QString TypeVersionKeys::GUI_VERSION  = "version";
 const QString TypeVersionKeys::NODE_VERSION = "version node";
