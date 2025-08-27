@@ -110,7 +110,11 @@ const QString KeysParam::PORT                             = "port";
 const QString KeysParam::DATE_SEC                         = "date_to_secs";
 const QString KeysParam::DATA_PATH                        = "dataPath";
 const QString KeysParam::TSD_ARRAY                        = "tsdArray";
+const QString KeysParam::CUSTOM_PATHS                     = "customPaths";
+const QString KeysParam::STORAGE_KEY                      = "storegeKey";
 
+const QString KeysParam::CERT_COMAND_NAMBER               = "certCommandNumber";
+const QString KeysParam::PATH_CERT_DIST                   = "distPathCert";
 const QString KeysParam::PATH                             = "filePath";
 const QString KeysParam::QUESTION                         = "question";
 const QString KeysParam::VOTE_OPTIONS                     = "voteOptions";
@@ -133,6 +137,7 @@ const QString KeysParam::TAX                              = "tax";
 
 const QString KeysParam::HASH_QUEUE_KEY                   = "queueHash";
 const QString KeysParam::SELF_KEY                         = "self";
+
 
 const QString KeysParam::COMMAND_KEY                      = "commandKey";
 const QString KeysParam::IS_CONSOLE_KEY                   = "isConsole";
@@ -175,6 +180,28 @@ const QString JsonKeys::SUCCESS                           = "success";
 const QString JsonKeys::MESSAGE                           = "message_key";
 const QString JsonKeys::LAST_VERSION                      = "last_version";
 const QString JsonKeys::NUMBER_ERROR                      = "number_error";
+
+const QString CertKeys::FILE_NAME            = "fileName";
+const QString CertKeys::COMPLETE_BASE_NAME   = "completeBaseName";
+const QString CertKeys::FILE_PATH            = "filePath";
+const QString CertKeys::DIRECTORY            = "directory";
+const QString CertKeys::ACCESS_KEY_TYPE      = "accessKeyType";
+
+// Keys from DumpCertificateCommand
+const QString CertKeys::NAME                 = "name";
+const QString CertKeys::SIGNATURE            = "signature";
+const QString CertKeys::PRIVATE_KEY_SIZE     = "privateKeySize";
+const QString CertKeys::PUBLIC_KEY_SIZE      = "publicKeySize";
+const QString CertKeys::META_SECTION_COUNT   = "metaSectionCount";
+const QString CertKeys::SIGNATURE_CHAIN_SIZE = "signatureChainSize";
+const QString CertKeys::METADATA             = "metadata";
+
+// Metadata object keys
+const QString CertKeys::METADATA_KEY         = "key";
+const QString CertKeys::METADATA_TYPE        = "type";
+const QString CertKeys::METADATA_LENGTH      = "length";
+const QString CertKeys::METADATA_VALUE       = "value";
+
 
 // ========================================
 // Stake and Validator Keys Definitions

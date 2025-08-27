@@ -93,6 +93,7 @@ namespace Dap
         static const QString PATH_WALLETS_TO;
         static const QString PATH_WALLET;
         static const QString PATH_LIST;
+        static const QString CUSTOM_PATHS;
 
         static const QString CERT_TYPE;
         static const QString CERT_NAME;
@@ -100,6 +101,7 @@ namespace Dap
         static const QString CERT_COMAND_NAMBER;
         static const QString PATH_CERT;
         static const QString SIGN_CERT;
+        static const QString PATH_CERT_DIST;
 
         static const QString TIME_STAKING;
         static const QString REINVEST;
@@ -124,6 +126,7 @@ namespace Dap
         static const QString DATA_PATH;
         static const QString TSD_ARRAY;
         static const QString PATH;
+        static const QString STORAGE_KEY;
 
         static const QString QUESTION;
         static const QString VOTE_OPTIONS;
@@ -151,6 +154,7 @@ namespace Dap
         static const QString FLAG;
         static const QString TOTAL_SUPPLY;
         static const QString DOMAIN_NAME;
+        static const QString DIRECTORY;
 
         // Shared Funds keys
         static const QString SIGNS_MINIMUM;
@@ -172,6 +176,32 @@ namespace Dap
         static const QString GUI_VERSION;
         static const QString NODE_VERSION;
     };
+
+    struct CertKeys
+    {
+        // Keys from GetCertificateListCommand
+        static const QString FILE_NAME;
+        static const QString COMPLETE_BASE_NAME;
+        static const QString FILE_PATH;
+        static const QString DIRECTORY;
+        static const QString ACCESS_KEY_TYPE;
+
+        // Keys from DumpCertificateCommand
+        static const QString NAME;
+        static const QString SIGNATURE;
+        static const QString PRIVATE_KEY_SIZE;
+        static const QString PUBLIC_KEY_SIZE;
+        static const QString META_SECTION_COUNT;
+        static const QString SIGNATURE_CHAIN_SIZE;
+        static const QString METADATA;
+
+        // Metadata object keys
+        static const QString METADATA_KEY;
+        static const QString METADATA_TYPE;
+        static const QString METADATA_LENGTH;
+        static const QString METADATA_VALUE;
+    };
+
 
     struct JsonKeys
     {
