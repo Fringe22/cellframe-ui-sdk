@@ -99,6 +99,11 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
                 int count = 1;
                 for(const auto& itemValue: arrayValue)
                 {
+                    if(itemValue.isObject() && itemValue.toObject().contains("message"))
+                    {
+                        message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toObject()["message"].toString());
+                        continue;
+                    }
                     message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toString());
                 }
             }

@@ -40,7 +40,7 @@ QVariantMap DapTxSharedHoldProcessor::formatTransactionInfo()
     QString pkeyHashes = m_currentParams.value(Dap::KeysParam::PKEY_HASHES).toString();
     if (!pkeyHashes.isEmpty())
     {
-        bodyArray.append(getBodyObject(tr("Public key hashes:"), pkeyHashes));
+        bodyArray.append(getBodyObject(tr("pKey hashes:"), pkeyHashes));
     }
 
     QString tag = m_currentParams.value(Dap::KeysParam::TAG).toString();

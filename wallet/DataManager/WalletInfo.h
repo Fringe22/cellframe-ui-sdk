@@ -33,6 +33,7 @@ namespace CommonWallet
         QString walletName = QString();
         QString status = QString();
         QString path = QString();
+        QString publicKeyHash = QString();
         /// Does the wallet belong to node
         bool isNodeWallet = false;
 

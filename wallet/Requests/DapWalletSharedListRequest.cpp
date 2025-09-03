@@ -60,5 +60,5 @@ QVariant DapWalletSharedListRequest::requestToNode(const QVariantMap &params)
     }
 
     // Send command to node
-    return requestToNodeCLI(command, nodeUrl);
+    return requestToNodeJSON(command, nodeUrl);
 }

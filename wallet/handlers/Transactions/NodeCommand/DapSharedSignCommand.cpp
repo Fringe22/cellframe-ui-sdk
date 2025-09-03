@@ -1,5 +1,6 @@
 #include "DapSharedSignCommand.h"
 #include "Factory/DapWorkerFactory.h"
+#include "Requests/DapSharedSignRequest.h"
 #include "Response/DapFeeResponse.h"
 
 DapSharedSignCommand::DapSharedSignCommand(const QString &asServicename, QObject *parent)
@@ -15,22 +16,11 @@ QVariant DapSharedSignCommand::respondToClient(const QVariant &args)
     // Build CLI command
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString hashFormat = paramsMap.value(Dap::KeysParam::HASH_FORMAT).toString();
 
-    QString command = QString("wallet shared sign -net %1 -tx %2")
-                          .arg(network, txHash);
-
-    if (!walletName.isEmpty())
-    {
-        command += QString(" -w %1").arg(walletName);
-    }
-
-    if (!certName.isEmpty())
-    {
-        command += QString(" -cert %1").arg(certName);
-    }
+    QString command = QString("wallet shared sign -net %1 -w %2 -tx %3")
+                          .arg(network, walletName, txHash);
 
     if (!hashFormat.isEmpty())
     {

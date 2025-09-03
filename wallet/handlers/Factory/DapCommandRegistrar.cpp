@@ -127,7 +127,7 @@ void DapCommandRegistrar::commandRegistrar()
 {
     DapWorkerAutoRegistrar<DapActivateClientCommand>("DapActivateClientCommand");
     DapWorkerAutoRegistrar<DapAddNodeCommand>("DapAddNodeCommand");
-    
+
     // New Certificate Commands - Individual Commands
     DapWorkerAutoRegistrar<AddSignatureToCertificateCommand>("AddSignatureToCertificateCommand");
     DapWorkerAutoRegistrar<CreateCertificateCommand>("CreateCertificateCommand");
@@ -141,7 +141,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<CopyCertificateCommand>("CopyCertificateCommand");
     DapWorkerAutoRegistrar<PkeyShowCommand>("PkeyShowCommand");
     DapWorkerAutoRegistrar<DapPkeyShowDirectCommand>("DapPkeyShowDirectCommand");
-    
+
     DapWorkerAutoRegistrar<DapCheckQueueTransactionCommand>("DapCheckQueueTransactionCommand");
     DapWorkerAutoRegistrar<DapCreateJsonTransactionCommand>("DapCreateJsonTransactionCommand");
     DapWorkerAutoRegistrar<DapCreatePassForWallet>("DapCreatePassForWallet");
