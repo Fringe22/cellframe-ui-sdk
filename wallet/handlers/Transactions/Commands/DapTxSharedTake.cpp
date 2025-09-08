@@ -36,7 +36,7 @@ QByteArray DapTxSharedTake::preparationJson(const QVariant &data, QString &error
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString toAddr = paramsMap.value(Dap::KeysParam::ADDR_TO).toString();
+    QString toAddr = paramsMap.value(Dap::KeysParam::ADDR).toString();
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();

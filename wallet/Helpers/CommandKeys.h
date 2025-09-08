@@ -202,7 +202,6 @@ namespace Dap
         static const QString METADATA_VALUE;
     };
 
-
     struct JsonKeys
     {
         static const QString WALLET_NAME;

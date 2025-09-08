@@ -28,6 +28,7 @@ QVariant DapSharedTakeCommand::respondToClient(const QVariant &args)
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString toAddr = paramsMap.value(Dap::KeysParam::ADDR).toString();
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString hashFormat = paramsMap.value(Dap::KeysParam::HASH_FORMAT).toString();
 
