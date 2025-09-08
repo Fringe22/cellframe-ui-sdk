@@ -48,6 +48,8 @@ target_include_directories(${TEST_LIB_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands
+    ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface
 )
 
 set_target_properties(${TEST_LIB_NAME} PROPERTIES
@@ -57,7 +59,10 @@ set_target_properties(${TEST_LIB_NAME} PROPERTIES
 )
 
 # Create test executables
-file(GLOB TEST_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/TestComposer/test_*.h)
+file(GLOB_RECURSE TEST_HEADERS 
+    ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands/test_*.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface/test_*.h
+)
 
 foreach(TEST_HEADER ${TEST_HEADERS})
     get_filename_component(TEST_NAME ${TEST_HEADER} NAME_WE)
@@ -89,6 +94,8 @@ foreach(TEST_HEADER ${TEST_HEADERS})
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_SOURCE_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}/..
+            ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands
+            ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface
         )
         
         add_test(NAME "${CLEAN_TEST_NAME}" COMMAND ${TEST_TARGET_NAME})
