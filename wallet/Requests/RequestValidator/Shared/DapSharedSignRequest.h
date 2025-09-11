@@ -1,7 +1,7 @@
 #ifndef DAPSHAREDSIGNREQUEST_H
 #define DAPSHAREDSIGNREQUEST_H
 
-#include "DapRequestBase.h"
+#include "../../DapRequestBase.h"
 
 class DapSharedSignRequest : public DapRequestBase
 {

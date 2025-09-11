@@ -1,6 +1,4 @@
 #include "DapSharedSignRequest.h"
-#include "DapRequestBase.h"
-#include "CommandKeys.h"
 
 DapSharedSignRequest::DapSharedSignRequest(QObject *parent)
     : DapRequestBase(parent)
@@ -11,7 +9,7 @@ QVariant DapSharedSignRequest::requestToNode(const QVariantMap &params)
 {
     QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
     if (nodeUrl.isEmpty())
-        return getError(QString("The node url is not specified."));
+        nodeUrl = "local"; // Default to LOCAL_MODE if not specified
 
     QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -32,7 +30,6 @@ QVariant DapSharedSignRequest::requestToNode(const QVariantMap &params)
         return getError(QString("DapSharedSignRequest requires parameter -w or -cert"));
     }
 
-    // Build CLI command
     QString command = QString("wallet shared sign -net %1 -tx %2").arg(network, txHash);
 
     if (!walletName.isEmpty())
@@ -50,6 +47,5 @@ QVariant DapSharedSignRequest::requestToNode(const QVariantMap &params)
         command += QString(" -H %1").arg(hashFormat);
     }
 
-    // Send command to node
-    return requestToNodeCLI(command, nodeUrl);
+    return requestToNodeJSON(command, nodeUrl);
 }
