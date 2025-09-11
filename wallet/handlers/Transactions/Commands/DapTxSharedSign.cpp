@@ -74,7 +74,7 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
     l_wallet_name_str = walletNameStd.c_str();
     l_wallet_path_str = walletPathStd.c_str();
     l_wallet_pass_str = walletPassStd.c_str();
-    l_cert_name_str = certNameStd.c_str();
+    l_cert_name_str   = certNameStd == "" ? NULL : certNameStd.c_str();
     l_tx_hash_str = txHashStd.c_str();
 
     dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
