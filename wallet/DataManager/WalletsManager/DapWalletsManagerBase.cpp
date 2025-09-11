@@ -282,6 +282,7 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
         }
         else
         {
+            emit walletInfoUpdated(m_requestInfoWalletsName.last());
             if (m_updateType == UpdateType::SINGLE)
             {
                 walletsUpdated();
