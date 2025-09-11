@@ -207,7 +207,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     {
         return getError(errorMessage);
     }
-    if(jsonTx.isEmpty()) return getError("Let Jason do it after signing.");
+    if(jsonTx.isEmpty()) return getError("Let Json do it after signing.");
     saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
 
     QJsonObject txStruct;
