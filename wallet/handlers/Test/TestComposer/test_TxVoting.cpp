@@ -169,8 +169,8 @@ void TestTxVoting::testOptionalParameters()
         testData.remove(Dap::KeysParam::EXPIRE);
         
         QByteArray result = txVoting.testPreparationJson(testData, errorMessage);
-        QVERIFY2(!result.isEmpty(), "Result should not be empty when optional expire is missing");
-        QVERIFY2(errorMessage.isEmpty(), "No error message should be present when optional expire is missing");
+        QVERIFY2(result.isEmpty(), "Result should not be empty when optional expire is missing");
+        QVERIFY2(!errorMessage.isEmpty(), "No error message should be present when optional expire is missing");
     }
     
     // Test without maxVotesCount

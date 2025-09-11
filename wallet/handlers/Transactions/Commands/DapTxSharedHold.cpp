@@ -121,6 +121,10 @@ QByteArray DapTxSharedHold::preparationJson(const QVariant &data, QString &error
     }
 
     QByteArray result(json_object_to_json_string(l_json_obj));
-    json_object_put(l_json_obj);
+    if (QString error = getJsonErrors(result); !error.isEmpty())
+    {
+        return getError(error);
+    }
+
     return result;
 }

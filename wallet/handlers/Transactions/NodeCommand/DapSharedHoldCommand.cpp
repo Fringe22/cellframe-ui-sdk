@@ -1,6 +1,6 @@
 #include "DapSharedHoldCommand.h"
 #include "Factory/DapWorkerFactory.h"
-#include "DapWalletSharedInfoRequest.h"
+#include "RequestValidator/Shared/DapSharedHoldRequest.h"
 #include "Response/DapFeeResponse.h"
 
 DapSharedHoldCommand::DapSharedHoldCommand(const QString &asServicename, QObject *parent)
@@ -23,105 +23,91 @@ QVariant DapSharedHoldCommand::respondToClient(const QVariant &args)
         paramsMap.insert(Dap::KeysParam::FEE, fee);
     }
 
-    // Build CLI command
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString token = paramsMap.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString signsMinimum = paramsMap.value(Dap::KeysParam::SIGNS_MINIMUM).toString();
-    QString pkeyHashes = paramsMap.value(Dap::KeysParam::PKEY_HASHES).toString();
-    QString tag = paramsMap.value(Dap::KeysParam::TAG).toString();
-    QString hashFormat = paramsMap.value(Dap::KeysParam::HASH_FORMAT).toString();
-
-    QString command = QString("wallet shared hold -net %1 -w %2 -token %3 -value %4 -fee %5 -signs_minimum %6 -pkey_hashes %7")
-                          .arg(network, walletName, token, value, fee, signsMinimum, pkeyHashes);
-
-    if (!tag.isEmpty())
-    {
-        command += QString(" -tag \"%1\"").arg(tag);
-    }
-
-    if (!hashFormat.isEmpty())
-    {
-        command += QString(" -H %1").arg(hashFormat);
-    }
-
-    auto request = DapRequestBase::getJsonResult(command, "SharedHold");
+    auto requestResult = DapSharedHoldRequest().requestToNode(paramsMap);
+    
     QString error = QString();
-
-    if (!error.isEmpty())
-    {
-        error = request.error.toString();
-    }
     QString hash = QString();
     QString status = QString();
-    if (error.isEmpty())
+    
+    QVariantMap resultMap = requestResult.toMap();
+    if (resultMap.contains("error"))
     {
-        if (DapRequestBase::testJsonBlock(request.result.isNull(), "the result block was not found", "DapSharedHoldCommand"))
-        {
-            auto tmpArray = request.result.toArray();
-            if (!DapRequestBase::testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapSharedHoldCommand"))
-            {
-                error = "result is not an array";
-            }
-            else
-            {
-                auto tmpFObject = tmpArray[0].toObject();
-                if (!DapRequestBase::testJsonBlock(!tmpFObject.contains("tx_hash"), "the error tx_hash block is missing", "DapSharedHoldCommand"))
-                {
-                    error = "The output of the node has changed. Hash not found";
-                }
-                else
-                {
-                    hash = tmpFObject["tx_hash"].toString();
-                }
-                if (!DapRequestBase::testJsonBlock(!tmpFObject.contains("status"), "the error status block is missing", "DapSharedHoldCommand"))
-                {
-                    error = "The output of the node has changed. Status not found";
-                }
-                else
-                {
-                    status = tmpFObject["status"].toString();
-                }
-            }
-        }
+        error = resultMap["error"].toString();
     }
     else
     {
-        if (DapRequestBase::testJsonBlock(request.error.isNull(), "the error block was not found", "DapSharedHoldCommand"))
+        auto jsonResult = DapRequestBase::getJsonResult(requestResult, "SharedHold");
+        
+        bool hasError = !jsonResult.error.isNull() && !jsonResult.error.toString().isEmpty();
+        
+        if (!hasError)
         {
-            auto tmpArray = request.error.toArray();
-            if (!DapRequestBase::testJsonBlock(tmpArray.isEmpty(), "the array is empty", "DapSharedHoldCommand"))
+            if (!jsonResult.result.isNull())
             {
-                error = "result is not an array";
+                auto resultArray = jsonResult.result.toArray();
+                if (!resultArray.isEmpty())
+                {
+                    auto resultObject = resultArray[0].toObject();
+                    
+                    // Check if result contains errors
+                    if (resultObject.contains("errors"))
+                    {
+                        auto errorsArray = resultObject["errors"].toArray();
+                        if (!errorsArray.isEmpty())
+                        {
+                            auto errorObject = errorsArray[0].toObject();
+                            QString code = errorObject["code"].toString();
+                            QString message = errorObject["message"].toString();
+                            error = QString("Error code: %1, message: %2").arg(code, message);
+                        }
+                        else
+                        {
+                            error = "Empty errors array in response";
+                        }
+                    }
+                    else
+                    {
+                        // Normal success response
+                        if (resultObject.contains("tx_hash"))
+                        {
+                            hash = resultObject["tx_hash"].toString();
+                        }
+                        if (resultObject.contains("status"))
+                        {
+                            status = resultObject["status"].toString();
+                        }
+                        
+                        if (hash.isEmpty())
+                        {
+                            error = "Transaction hash not found in response";
+                        }
+                    }
+                }
+                else
+                {
+                    error = "Empty result array from node";
+                }
             }
             else
             {
-                auto tmpFObject = tmpArray[0].toObject();
-                if (!DapRequestBase::testJsonBlock(!tmpFObject.contains("code"), "the code hash block is missing", "DapSharedHoldCommand"))
-                {
-                    error = "The output of the node has changed. No error code";
-                }
-                else
-                {
-                    error = "Error code: " + tmpFObject["code"].toString();
-                }
-                if (!DapRequestBase::testJsonBlock(!tmpFObject.contains("message"), "the error message block is missing", "DapSharedHoldCommand"))
-                {
-                    error += "The output of the node has changed. No error message";
-                }
-                else
-                {
-                    error += " messge: " + tmpFObject["message"].toString();
-                }
+                error = "No result data from node";
             }
+        }
+        else
+        {
+            // Unexpected error format - convert entire JSON to string
+            QJsonDocument errorDoc;
+            QJsonObject fullResponse;
+            fullResponse["error"] = jsonResult.error;
+            fullResponse["result"] = jsonResult.result;
+            errorDoc.setObject(fullResponse);
+            error = QString("Unexpected error format: %1").arg(QString::fromUtf8(errorDoc.toJson(QJsonDocument::Compact)));
         }
     }
 
     QJsonObject resultObject;
     QJsonObject mainResult;
-    if (!hash.isEmpty())
+    if(!hash.isEmpty())
     {
         mainResult.insert("success", QJsonValue(true));
         mainResult.insert("message", QJsonValue("Shared funds hold transaction successfully created"));
