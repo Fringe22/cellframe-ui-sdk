@@ -135,7 +135,8 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
 void DapTransactionProcessor::processTransaction(const QString& nodeTx,
                                                const QString& appTx,
                                                const QVariantMap& params,
-                                               TransactionCallback callback)
+                                               TransactionCallback callback,
+                                               bool isNoQueue)
 {
     // Store current transaction info
     m_currentNodeTx = nodeTx;
@@ -143,6 +144,7 @@ void DapTransactionProcessor::processTransaction(const QString& nodeTx,
     m_currentParams = params;
     m_currentCallback = callback;
     m_isProcessing = true;
+    m_isNoQueue = isNoQueue;
 }
 
 QString DapTransactionProcessor::getWalletName()
@@ -167,7 +169,15 @@ void DapTransactionProcessor::handleUserConfirmation(bool approved)
         finishProcess(rcvData);
     };
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
+    if(!m_isNoQueue)
+    {
+        DapQueueTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
+    }
+    else
+    {
+        DapTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
+    }
+
 }
 
 QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QString &info, const QString &add, bool isCopy)

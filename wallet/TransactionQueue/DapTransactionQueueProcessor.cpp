@@ -23,7 +23,12 @@ static bool initializeProcessors()
     map["DapTxStakeDelegate"] = DapTransactionQueueProcessor::processStakeDelegate;
     map["DapSrvStakeInvalidate"] = DapTransactionQueueProcessor::processStakeDelegate;
     map["DapTxStakeInvalidate"] = DapTransactionQueueProcessor::processStakeDelegate;
-    
+
+    map["DapSharedHoldCommand"] = DapTransactionQueueProcessor::processSharedHold;
+    map["DapTxSharedHold"] = DapTransactionQueueProcessor::processSharedHold;
+    map["DapSharedTakeCommand"] = DapTransactionQueueProcessor::processSharedTake;
+    map["DapTxSharedTake"] = DapTransactionQueueProcessor::processSharedTake;
+
     qDebug() << "[Queue] [DapTransactionQueueProcessor] Default processors initialized";
     return true;
 }
@@ -47,4 +52,18 @@ void DapTransactionQueueProcessor::processStakeDelegate(QJsonObject &obj, const 
 {
     QString tikerNative = params.value(Dap::KeysParam::TOKEN_NATIVE).toString();
     if(!tikerNative.isEmpty()) obj.insert("token", QString("m%1").arg(tikerNative));
+}
+
+void DapTransactionQueueProcessor::processSharedHold(QJsonObject &obj, const QVariantMap &params)
+{
+    QString token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    obj.insert("token", token);
+    obj.insert("address", "account");
+}
+
+void DapTransactionQueueProcessor::processSharedTake(QJsonObject &obj, const QVariantMap &params)
+{
+    QString token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    obj.insert("token", token);
+    obj.insert("wallet_name", "account");
 }

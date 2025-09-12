@@ -30,9 +30,9 @@ public:
 
     // Process transaction with given commands and parameters
     virtual void processTransaction(const QString& nodeTx,
-                                  const QString& appTx,
-                                  const QVariantMap& params,
-                                  TransactionCallback callback = nullptr);
+                                    const QString& appTx,
+                                    const QVariantMap& params,
+                                    TransactionCallback callback = nullptr, bool isNoQueue = false);
 
     // Process transaction with class method
     template<typename T>
@@ -68,6 +68,7 @@ protected:
     QVariantMap m_currentParams;
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback = nullptr;
+    bool m_isNoQueue = false;
     bool m_isProcessing;
 
     const QString WALLET_NAME_TEXT = tr("Wallet name:");

@@ -24,20 +24,20 @@ public:
 
     // Create processor instance with callback
     DapTransactionProcessor* createProcessor(const QStringList& commands, const QVariantMap& params,
-                                             std::function<void(const QVariant&)> callback = nullptr);
+                                             std::function<void(const QVariant&)> callback = nullptr, bool isNoQueue = false);
 
     // Create processor instance with class method
     template<typename T>
     DapTransactionProcessor* createProcessor(const QStringList& commands,
                                            const QVariantMap& params,
                                            T* receiver,
-                                           void (T::*method)(const QVariant&))
+                                           void (T::*method)(const QVariant&), bool isNoQueue = false)
     {
         auto callback = [receiver, method](const QVariant& result) {
             if (receiver)
                 (receiver->*method)(result);
         };
-        return createProcessor(commands, params, callback);
+        return createProcessor(commands, params, callback, isNoQueue);
     }
 
     // Registration method
