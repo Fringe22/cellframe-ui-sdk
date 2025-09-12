@@ -38,11 +38,10 @@ QVariantMap DapTxSharedRefillProcessor::formatTransactionInfo()
     }
 
     QString fee = m_currentParams.value(Dap::KeysParam::FEE).toString();
-    QString tokenNative = m_currentParams.value(Dap::KeysParam::TOKEN_NATIVE).toString();
-    if (!fee.isEmpty())
-    {
-        bodyArray.append(getBodyObject(FEE_VARIDATOR_TEXT, Dap::Coin(fee).toCoinsString(), tokenNative));
-    }
+    QString feeNet = m_currentParams.value(Dap::KeysParam::FEE_NET).toString();
+    QString tikerNative = m_currentParams.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    if(!fee.isEmpty())bodyArray.append(getBodyObject(FEE_VARIDATOR_TEXT, Dap::Coin(fee).toCoinsString(),tikerNative));
+    if(!feeNet.isEmpty())bodyArray.append(getBodyObject(FEE_NET_TEXT, Dap::Coin(feeNet).toCoinsString(),tikerNative));
 
     formattedInfo.insert(HEAD_KEY, head);
     formattedInfo.insert(BODY_KEY, bodyArray);
