@@ -26,6 +26,8 @@ static bool initializeProcessors()
 
     map["DapSharedHoldCommand"] = DapTransactionQueueProcessor::processSharedHold;
     map["DapTxSharedHold"] = DapTransactionQueueProcessor::processSharedHold;
+    map["DapSharedRefillCommand"] = DapTransactionQueueProcessor::processSharedHold;
+    map["DapTxSharedRefill"] = DapTransactionQueueProcessor::processSharedHold;
     map["DapSharedTakeCommand"] = DapTransactionQueueProcessor::processSharedTake;
     map["DapTxSharedTake"] = DapTransactionQueueProcessor::processSharedTake;
 

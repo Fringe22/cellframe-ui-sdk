@@ -61,6 +61,7 @@ signals:
 
 protected:   
     QJsonObject getBodyObject(const QString& name, const QString& info, const QString& add = "", bool isCopy = false);
+    QJsonObject getBodyObject(const QString& name, const QStringList& info, const QString& add = "", bool isCopy = false);
     void finishProcess(const QVariant& rcvData);
 protected:
     QString m_currentNodeTx;

@@ -105,10 +105,25 @@ QVariant DapSharedRefillCommand::respondToClient(const QVariant &args)
         }
     }
 
-    QVariantMap result;
-    result["error"] = error;
-    result["hash"] = hash;
-    result["status"] = status;
+    QJsonObject resultObject;
+    QJsonObject mainResult;
+    if(!hash.isEmpty())
+    {
+        mainResult.insert("success", QJsonValue(true));
+        mainResult.insert("message", QJsonValue("Shared funds hold transaction successfully created"));
+        mainResult.insert("tx_hash", QJsonValue(hash));
+    }
+    else
+    {
+        mainResult.insert("success", QJsonValue(false));
+        mainResult.insert("message", QJsonValue(error));
+        resultObject.insert(ERROR_KEY, QJsonValue(error));
+    }
+    addWeb3Result(resultObject, args);
+    resultObjectUpdate(mainResult, args.toMap());
+    resultObject.insert(RESULT_KEY, mainResult);
+    QJsonDocument resultDoc;
+    resultDoc.setObject(resultObject);
 
-    return result;
+    return resultDoc.toJson();
 }

@@ -200,6 +200,28 @@ QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QS
     return result;
 }
 
+QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QStringList &info, const QString &add, bool isCopy)
+{
+    QJsonObject result;
+    if(!name.isEmpty())
+    {
+        result.insert(NAME_ITEM_KEY, name);
+    }
+    if(!info.isEmpty())
+    {
+        QJsonArray infoArray;
+        for (const auto& item : info) infoArray.append(item);
+        result.insert(INFO_ITEM_KEY, infoArray);
+    }
+    if(!add.isEmpty())
+    {
+        result.insert(ADDITIONAL_ITEM_KEY, add);
+    }
+    result.insert(COPY_BUTTON_KEY, isCopy);
+
+    return result;
+}
+
 void DapTransactionProcessor::finishProcess(const QVariant &rcvData)
 {
     if(m_currentCallback)
