@@ -44,6 +44,12 @@ Item
             italic: false,
             pixelSize: 15 * dapFactor
         })
+        property font bold16: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.Bold,
+            italic: false,
+            pixelSize: 16 * dapFactor
+        })
         property font bold17: Qt.font({
             family: dapFonts.dapProjectFonts[0].name,
             weight: Font.Bold,
