@@ -348,8 +348,13 @@ void ChChainNetSrvVpn::tunCreate(const QString &a_addr, const QString &a_gw, boo
     }
 
 #ifndef ANDROID
+#ifdef Q_OS_DARWIN
+    // macOS: NetworkExtension handles packet processing, skip legacy worker
+    qInfo() << "[ChChainNetSrvVpn] macOS: skip workerStart(); NetworkExtension handles packet processing";
+#else
     // Start the tunnel worker (not needed for Android)
     tun->workerStart();
+#endif
 #endif
 }
 
@@ -378,7 +383,12 @@ void ChChainNetSrvVpn::workerStart(int a_tunSocket)
 {
     qDebug() << "set tun socket: " << a_tunSocket;
     tun->setTunSocket(a_tunSocket);
+#ifdef Q_OS_DARWIN
+    // macOS: NetworkExtension handles packet processing, skip legacy worker
+    qInfo() << "[ChChainNetSrvVpn] macOS: skip workerStart() in workerStart(int); NetworkExtension handles packet processing";
+#else
     tun->workerStart(); // start loop
+#endif
 }
 
 int ChChainNetSrvVpn::tunSocket() {
