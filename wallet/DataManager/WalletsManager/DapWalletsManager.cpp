@@ -35,6 +35,13 @@ void DapWalletsManager::createNodeManager()
     });
     connect(m_walletsNode, &DapWalletsManagerBase::walletInfoChanged, this, &DapWalletsManager::walletInfoChangedSlot);
     connect(m_walletsNode, &DapWalletsManagerBase::allWalletsInfoUpdated, this, &DapWalletsManager::onSubManagerAllWalletsInfoUpdated);
+    connect(m_walletsNode, &DapWalletsManagerBase::walletInfoUpdated, this, [this] (const QString& walletName)
+            {
+                if(m_walletsInfo.contains(walletName) && m_walletsNode && m_walletsInfo.value(walletName).isNodeWallet)
+                {
+                    emit walletInfoUpdated(walletName);
+                }
+            });
 }
 
 void DapWalletsManager::removeNodeManager()
@@ -65,6 +72,13 @@ void DapWalletsManager::createAppManager(const QString& priorityPath, const QStr
     });
     connect(m_walletsApp, &DapWalletsManagerBase::walletInfoChanged, this, &DapWalletsManager::walletInfoChangedSlot);
     connect(m_walletsApp, &DapWalletsManagerBase::allWalletsInfoUpdated, this, &DapWalletsManager::onSubManagerAllWalletsInfoUpdated);
+    connect(m_walletsApp, &DapWalletsManagerBase::walletInfoUpdated, this, [this] (const QString& walletName)
+            {
+                if(m_walletsInfo.contains(walletName) && m_walletsApp && !m_walletsInfo.value(walletName).isNodeWallet)
+                {
+                    emit walletInfoUpdated(walletName);
+                }
+            });
 }
 
 void DapWalletsManager::removeAppManager()
@@ -182,24 +196,24 @@ void DapWalletsManager::removeWallet(const QString &walletName)
     }
 }
 
-void DapWalletsManager::updateWalletInfo()
+void DapWalletsManager::updateWalletInfo(const QString& walletName)
 {
-    QString currentWalletName = m_currentWallet.second;
-    if(!m_walletsInfo.contains(currentWalletName))
+    QString updateWalletName = walletName.isEmpty() ? m_currentWallet.second : walletName;
+    if(!m_walletsInfo.contains(updateWalletName))
     {
         return;
     }
     if(m_walletsNode && m_isBackGroundUpdate) m_walletsNode->setBackgroundUpdateKey();
     if(m_walletsApp && m_isBackGroundUpdate) m_walletsApp->setBackgroundUpdateKey();
 
-    if(m_walletsInfo.value(currentWalletName).isNodeWallet)
+    if(m_walletsInfo.value(updateWalletName).isNodeWallet)
     {
-        if(m_walletsNode) m_walletsNode->updateInfoWallets(currentWalletName);
+        if(m_walletsNode) m_walletsNode->updateInfoWallets(updateWalletName);
         if(m_walletsApp) m_walletsApp->cleareWalletPriority();
     }
     else
     {
-        if(m_walletsApp) m_walletsApp->updateInfoWallets(currentWalletName);
+        if(m_walletsApp) m_walletsApp->updateInfoWallets(updateWalletName);
         if(m_walletsNode) m_walletsNode->cleareWalletPriority();
     }
 }

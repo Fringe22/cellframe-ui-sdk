@@ -56,7 +56,7 @@ DapTransactionProcessor* DapTransactionProcessorFactory::getProcessorByCommands(
 DapTransactionProcessor* DapTransactionProcessorFactory::createProcessor(
     const QStringList& commands,
     const QVariantMap& params,
-    std::function<void(const QVariant&)> callback)
+    std::function<void(const QVariant&)> callback, bool isNoQueue)
 {
     if (commands.size() != 2)
     {
@@ -68,7 +68,7 @@ DapTransactionProcessor* DapTransactionProcessorFactory::createProcessor(
     if (!processor)
         return nullptr;
 
-    processor->processTransaction(commands[0], commands[1], params, callback);
+    processor->processTransaction(commands[0], commands[1], params, callback, isNoQueue);
     return processor;
 }
 

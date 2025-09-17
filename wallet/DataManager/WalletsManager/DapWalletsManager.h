@@ -32,7 +32,7 @@ public:
     void setCurrentNetwork(const QString& network);
     void removeWallet(const QString &walletName);
 
-    void updateWalletInfo();
+    void updateWalletInfo(const QString &walletName = "");
     void updateListWallets();
 
     void updateData() override;
@@ -56,6 +56,7 @@ signals:
     void walletAllAddressesAssigned(const QString& walletName);
     void walletModelUpdateRequired(const QString& walletName, const QString& networkName);
     void walletConfigSaveRequired(const QString& walletName);
+    void walletInfoUpdated(const QString& walletName);
 private slots:
     void firstWalletListRespondSlot();
     void walletListChangedSlot();

@@ -44,21 +44,58 @@ Item
             italic: false,
             pixelSize: 15 * dapFactor
         })
-        property font bold16: Qt.font({
-            family: dapFonts.dapProjectFonts[0].name,
-            weight: Font.Bold,
-            italic: false,
-            pixelSize: 16 * dapFactor
-        })
         property font bold17: Qt.font({
             family: dapFonts.dapProjectFonts[0].name,
             weight: Font.Bold,
             italic: false,
             pixelSize: 17 * dapFactor
         })
+        property font bold18: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.Bold,
+            italic: false,
+            pixelSize: 18 * dapFactor
+        })
         property font bold20: Qt.font({
             family: dapFonts.dapProjectFonts[0].name,
             weight: Font.Bold,
+            italic: false,
+            pixelSize: 20 * dapFactor
+        })
+
+        property font semiBold12: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 12 * dapFactor
+        })
+        property font semiBold14: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 14 * dapFactor
+        })
+        property font semiBold15: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 15 * dapFactor
+        })
+        property font semiBold17: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 17 * dapFactor
+        })
+        property font semiBold18: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 18 * dapFactor
+        })
+        property font semiBold20: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
             italic: false,
             pixelSize: 20 * dapFactor
         })

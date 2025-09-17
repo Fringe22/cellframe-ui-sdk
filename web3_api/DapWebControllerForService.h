@@ -98,6 +98,7 @@ private:
     QSet<Commands> getCommandFilter();
     void createCertificate(const QString& storage, QVariantMap& params, QStringList& commands) const;
     QStringList getCertificateDirectories() const;
+
 private:
     DataManagerCallback m_datamanagerCallback = nullptr;
     StrCallback m_urlCallback = nullptr;

@@ -48,6 +48,7 @@ target_include_directories(${TEST_LIB_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${CMAKE_CURRENT_SOURCE_DIR}/TestComposer
     ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands
     ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface
 )
@@ -62,6 +63,7 @@ set_target_properties(${TEST_LIB_NAME} PROPERTIES
 file(GLOB_RECURSE TEST_HEADERS 
     ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands/test_*.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface/test_*.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TestComposer/test_*.h
 )
 
 foreach(TEST_HEADER ${TEST_HEADERS})
@@ -94,6 +96,7 @@ foreach(TEST_HEADER ${TEST_HEADERS})
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_SOURCE_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}/..
+            ${CMAKE_CURRENT_SOURCE_DIR}/TestComposer
             ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands
             ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface
         )
