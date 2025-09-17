@@ -55,6 +55,13 @@ QVariant CreateCertificateCommand::respondToClient(const QVariant &args)
     else
     {
         QString createCommand = QString("cert create %1 %2").arg(certName, certSign);
+        QString seed = paramsMap.value(Dap::KeysParam::SEED).toString();
+
+        if(!seed.isEmpty())
+        {
+            createCommand += QString(" -seed %1").arg(seed);
+        }
+
         qInfo() << "[CreateCertificateCommand] command:" << createCommand;
         
         QString result = requestToNode(createCommand);

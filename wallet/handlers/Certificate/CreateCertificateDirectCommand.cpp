@@ -65,7 +65,19 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
         }
         else
         {
-            dap_cert_t *cert = createCertificateDirect(certName, keyType);
+            // Check if seed is provided for certificate creation with seed
+            QString seed = paramsMap.value(Dap::KeysParam::SEED).toString();
+            dap_cert_t *cert = nullptr;
+            
+            if(!seed.isEmpty())
+            {
+                cert = createCertificateDirectWithSeed(certName, keyType, seed);
+            }
+            else
+            {
+                cert = createCertificateDirect(certName, keyType);
+            }
+            
             if(!cert)
             {
                 errorMessage = QString("Failed to create certificate");
@@ -132,18 +144,10 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-
-
 dap_cert_t* CreateCertificateDirectCommand::createCertificateDirect(const QString &certName, dap_enc_key_type_t keyType)
 {
     std::string stdCertName = certName.toStdString();
     
-    if(keyType == DAP_ENC_KEY_TYPE_INVALID)
-    {
-        qWarning() << "[CreateCertificateDirectCommand] Invalid key type:" << keyType;
-        return nullptr;
-    }
-
     auto result = DapCertificateInterface::createCertificate(stdCertName, keyType);
     
     if(!result.success)
@@ -154,6 +158,24 @@ dap_cert_t* CreateCertificateDirectCommand::createCertificateDirect(const QStrin
     }
     
     qDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate in memory:" << certName;
+    return result.certificate;
+}
+
+dap_cert_t* CreateCertificateDirectCommand::createCertificateDirectWithSeed(const QString &certName, dap_enc_key_type_t keyType, const QString &seed)
+{
+    std::string stdCertName = certName.toStdString();
+    std::string stdSeed = seed.toStdString();
+       
+    auto result = DapCertificateInterface::createCertificateWithSeed(stdCertName, keyType, stdSeed);
+    
+    if(!result.success)
+    {
+        qWarning() << "[CreateCertificateDirectCommand] Failed to generate certificate with seed:" << certName 
+                   << "Error:" << QString::fromStdString(result.errorMessage);
+        return nullptr;
+    }
+    
+    qDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate with seed:" << certName;
     return result.certificate;
 }
 
@@ -193,12 +215,14 @@ QVariantMap CreateCertificateDirectCommand::prepareMetadata(const QVariantMap &p
         Dap::KeysParam::CATEGORY_CERT,
         Dap::KeysParam::NODE_URL,
         Dap::KeysParam::WEB3_METHOD,
+        Dap::KeysParam::SEED,
         "certName",
         "newCertName",
         "certPath",
         "certSign",
         "categoryCert",
-        "network"
+        "network",
+        "seed"
     };
 
     for (const QString &param : systemParams)

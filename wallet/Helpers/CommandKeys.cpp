@@ -129,6 +129,7 @@ const QString KeysParam::CERT_COMAND_NAMBER = "certCommandNumber";
 const QString KeysParam::PATH_CERT          = "pathCert";
 const QString KeysParam::PATH_CERT_DIST     = "distPathCert";
 const QString KeysParam::SIGN_CERT          = "signCert";
+const QString KeysParam::SEED               = "seed";
 const QString KeysParam::RATE               = "rate";
 const QString KeysParam::FROM               = "from";
 
@@ -160,6 +161,7 @@ const QString CertKeys::ACCESS_KEY_TYPE      = "accessKeyType";
 // Keys from DumpCertificateCommand
 const QString CertKeys::NAME                 = "name";
 const QString CertKeys::SIGNATURE            = "signature";
+const QString CertKeys::PUBLIC_KEY           = "publicKey";
 const QString CertKeys::PRIVATE_KEY_SIZE     = "privateKeySize";
 const QString CertKeys::PUBLIC_KEY_SIZE      = "publicKeySize";
 const QString CertKeys::META_SECTION_COUNT   = "metaSectionCount";

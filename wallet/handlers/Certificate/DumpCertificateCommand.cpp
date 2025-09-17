@@ -4,6 +4,7 @@
 #include "dap_cert_file.h"
 #include "dap_binary_tree.h"
 #include "dap_strfuncs.h"
+#include "DapCertificateInterface.h"
 
 #include <QDebug>
 #include <QJsonDocument>
@@ -54,6 +55,12 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
     }
     else
     {
+        auto publicKey = DapCertificateInterface::getPublicKey(certFile);
+        if(publicKey.first)
+        {
+            result.insert(Dap::CertKeys::PUBLIC_KEY, QString::fromStdString(publicKey.second));
+        }
+
         result.insert(Dap::CertKeys::NAME, QJsonValue::fromVariant(QString(certFile->name)));
         result.insert(Dap::CertKeys::SIGNATURE, QJsonValue::fromVariant(QString(dap_sign_type_to_str( dap_sign_type_from_key_type(certFile->enc_key->type) ))));
         result.insert(Dap::CertKeys::PRIVATE_KEY_SIZE, QJsonValue::fromVariant(QVariant::fromValue(certFile->enc_key->priv_key_data_size)));

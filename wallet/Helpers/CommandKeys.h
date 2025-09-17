@@ -102,6 +102,7 @@ struct KeysParam
     static const QString PATH_CERT;
     static const QString PATH_CERT_DIST;
     static const QString SIGN_CERT;
+    static const QString SEED;
 
 
     static const QString TIME_STAKING;
@@ -177,6 +178,7 @@ struct CertKeys
     // Keys from DumpCertificateCommand
     static const QString NAME;
     static const QString SIGNATURE;
+    static const QString PUBLIC_KEY;
     static const QString PRIVATE_KEY_SIZE;
     static const QString PUBLIC_KEY_SIZE;
     static const QString META_SECTION_COUNT;
