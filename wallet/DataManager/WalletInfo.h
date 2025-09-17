@@ -23,6 +23,7 @@ namespace CommonWallet
     {
         QString network = QString();
         QString address = QString();
+        QString walletSign = QString();
         bool isLoad = false;
         // tokenName  info
         QList<WalletTokensInfo> networkInfo;
