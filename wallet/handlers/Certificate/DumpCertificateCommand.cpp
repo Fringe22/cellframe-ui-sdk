@@ -55,10 +55,10 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        auto publicKey = DapCertificateInterface::getPublicKey(certFile);
-        if(publicKey.first)
+        auto publicKey = DapCertificateInterface::getPublicKeyHash(certFile);
+        if(!publicKey.empty())
         {
-            result.insert(Dap::CertKeys::PUBLIC_KEY, QString::fromStdString(publicKey.second));
+            result.insert(Dap::CertKeys::PUBLIC_KEY, QString::fromStdString(publicKey));
         }
 
         result.insert(Dap::CertKeys::NAME, QJsonValue::fromVariant(QString(certFile->name)));
@@ -77,34 +77,66 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
             dap_list_t *l_meta_list_item = dap_list_first(l_meta_list);
             while (l_meta_list_item) {
                 dap_cert_metadata_t *l_meta_item = (dap_cert_metadata_t *)l_meta_list_item->data;
-                char *l_str;
+                char *l_str = nullptr;
                 QString key, value;
                 int type = l_meta_item->type;
                 int length = 0;
                 
                 switch (l_meta_item->type) {
                     case DAP_CERT_META_STRING:
-                        l_str = strndup((char *)l_meta_item->value, l_meta_item->length);
-                        
-                        key = l_meta_item->key;
+                        if(l_meta_item->value && l_meta_item->length > 0) 
+                        {
+                            l_str = strndup((char *)l_meta_item->value, l_meta_item->length);
+                            value = QString::fromUtf8(l_str);
+                            free(l_str);
+                            l_str = nullptr;
+                        }
+                        else 
+                        {
+                            value = QString();
+                        }
+                        key = l_meta_item->key ? QString::fromUtf8(l_meta_item->key) : QString();
                         length = l_meta_item->length;
-                        value = l_str;
-                        
-                        free(l_str);
                         break;
                     case DAP_CERT_META_INT:
                     case DAP_CERT_META_BOOL:
-                        key = l_meta_item->key;
+                        key = l_meta_item->key ? QString::fromUtf8(l_meta_item->key) : QString();
                         length = l_meta_item->length;
-                        value = l_str;
+                        if(l_meta_item->value && l_meta_item->length > 0) 
+                        {
+                            // Interpret as little-endian integer stored in metadata
+                            qint64 intVal = 0;
+                            int copySize = qMin<int>(static_cast<int>(l_meta_item->length), static_cast<int>(sizeof(intVal)));
+                            memcpy(&intVal, l_meta_item->value, copySize);
+                            if(l_meta_item->type == DAP_CERT_META_BOOL) 
+                            {
+                                value = (intVal != 0) ? QStringLiteral("true") : QStringLiteral("false");
+                            } 
+                            else 
+                            {
+                                value = QString::number(intVal);
+                            }
+                        } 
+                        else 
+                        {
+                            value = QString();
+                        }
                         break;
                     default:
-                        l_str = l_meta_item->length ? DAP_NEW_Z_SIZE(char, l_meta_item->length * 2 + 1) : NULL;
-                        dap_bin2hex(l_str, l_meta_item->value, l_meta_item->length);
-                        key = l_meta_item->key;
+                        if(l_meta_item->value && l_meta_item->length > 0) 
+                        {
+                            l_str = DAP_NEW_Z_SIZE(char, l_meta_item->length * 2 + 1);
+                            dap_bin2hex(l_str, l_meta_item->value, l_meta_item->length);
+                            value = QString::fromLatin1(l_str);
+                            DAP_DELETE(l_str);
+                            l_str = nullptr;
+                        } 
+                        else 
+                        {
+                            value = QString();
+                        }
+                        key = l_meta_item->key ? QString::fromUtf8(l_meta_item->key) : QString();
                         length = l_meta_item->length;
-                        value = l_str;
-                        DAP_DELETE(l_str);
                         break;
                 }
                 

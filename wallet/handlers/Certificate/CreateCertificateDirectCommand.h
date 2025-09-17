@@ -23,7 +23,6 @@ private:
     dap_cert_t* createCertificateDirectWithSeed(const QString &certName, dap_enc_key_type_t keyType, const QString &seed);
 
     bool addMetadataDirect(dap_cert_t *cert, const QVariantMap &metadata);
-    QVariantMap prepareMetadata(const QVariantMap &params);
     
     bool saveCertificateDirect(dap_cert_t *cert, const QString &certName, const QString &certDir);
 

@@ -88,7 +88,7 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
             {
                 qDebug() << "[CreateCertificateDirectCommand] Certificate created in memory, adding metadata...";
                 
-                QVariantMap metaData = prepareMetadata(paramsMap);
+                QVariantMap metaData = paramsMap.value("metaData").toMap();
                 if(!metaData.isEmpty())
                 {
                     if(!addMetadataDirect(cert, metaData))
@@ -201,40 +201,6 @@ bool CreateCertificateDirectCommand::addMetadataDirect(dap_cert_t *cert, const Q
     
     qDebug() << "[CreateCertificateDirectCommand] Successfully added all metadata";
     return true;
-}
-
-QVariantMap CreateCertificateDirectCommand::prepareMetadata(const QVariantMap &params)
-{
-    QVariantMap metaData = params;
-
-    QStringList systemParams = {
-        Dap::KeysParam::WEB3,
-        Dap::KeysParam::CERT_NAME,
-        Dap::KeysParam::PATH_CERT,
-        Dap::KeysParam::SIGN_CERT,
-        Dap::KeysParam::CATEGORY_CERT,
-        Dap::KeysParam::NODE_URL,
-        Dap::KeysParam::WEB3_METHOD,
-        Dap::KeysParam::SEED,
-        "certName",
-        "newCertName",
-        "certPath",
-        "certSign",
-        "categoryCert",
-        "network",
-        "seed"
-    };
-
-    for (const QString &param : systemParams)
-    {
-        if(metaData.contains(param))
-        {
-            metaData.remove(param);
-        }
-    }
-
-    qDebug() << "[CreateCertificateDirectCommand] Prepared metadata with" << metaData.size() << "parameters";
-    return metaData;
 }
 
 bool CreateCertificateDirectCommand::saveCertificateDirect(dap_cert_t *cert, const QString &certName, const QString &certDir)

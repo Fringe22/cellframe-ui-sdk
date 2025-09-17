@@ -41,7 +41,7 @@ QVariant CreateCertificateCommand::respondToClient(const QVariant &args)
     QString status = statusOK();
     QJsonObject data;
     
-    QVariantMap metaData = prepareMetadata(paramsMap);
+    QVariantMap metaData = paramsMap.value("metaData").toMap();
 
     QString certPath = QString("%1/%2.dcert").arg(CellframeNodeConfig::instance()->getDefaultCADir(), certName);
     QFileInfo info(certPath);
@@ -109,41 +109,6 @@ QVariant CreateCertificateCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
-
-QVariantMap CreateCertificateCommand::prepareMetadata(const QVariantMap &params)
-{
-    QVariantMap metaData = params;
-
-    QStringList systemParams = {
-        Dap::KeysParam::WEB3,
-        Dap::KeysParam::CERT_NAME,
-        Dap::KeysParam::PATH_CERT,
-        Dap::KeysParam::SIGN_CERT,
-        Dap::KeysParam::CATEGORY_CERT,
-        Dap::KeysParam::NODE_URL,
-        Dap::KeysParam::WEB3_METHOD,
-        "certName",
-        "newCertName",
-        "certPath",
-        "certSign",
-        "categoryCert",
-        "network"
-    };
-
-    for (const QString &param : systemParams)
-    {
-        if(metaData.contains(param))
-        {
-            metaData.remove(param);
-        }
-    }
-
-    qDebug() << "[CreateCertificateCommand] Prepared metadata with" << metaData.size() << "parameters";
-
-    return metaData;
-}
-
-
 
 bool CreateCertificateCommand::addMetaDataToCert(const QString &certName, const QVariantMap& metaData)
 {
