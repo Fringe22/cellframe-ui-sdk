@@ -172,31 +172,6 @@ namespace Dap
         static const QString USER_CERT;
     };
 
-struct CertKeys
-{
-    // Keys from GetCertificateListCommand
-    static const QString FILE_NAME;
-    static const QString COMPLETE_BASE_NAME;
-    static const QString FILE_PATH;
-    static const QString DIRECTORY;
-    static const QString ACCESS_KEY_TYPE;
-    
-    // Keys from DumpCertificateCommand
-    static const QString NAME;
-    static const QString SIGNATURE;
-    static const QString PUBLIC_KEY;
-    static const QString PRIVATE_KEY_SIZE;
-    static const QString PUBLIC_KEY_SIZE;
-    static const QString META_SECTION_COUNT;
-    static const QString SIGNATURE_CHAIN_SIZE;
-    static const QString METADATA;
-    
-    // Metadata object keys
-    static const QString METADATA_KEY;
-    static const QString METADATA_TYPE;
-    static const QString METADATA_LENGTH;
-    static const QString METADATA_VALUE;
-};
     struct TypeVersionKeys
     {
         static const QString GUI_VERSION;
@@ -217,6 +192,7 @@ struct CertKeys
         static const QString SIGNATURE;
         static const QString PRIVATE_KEY_SIZE;
         static const QString PUBLIC_KEY_SIZE;
+        static const QString PUBLIC_KEY;
         static const QString META_SECTION_COUNT;
         static const QString SIGNATURE_CHAIN_SIZE;
         static const QString METADATA;

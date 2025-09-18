@@ -134,23 +134,8 @@ const QString KeysParam::VALUE_MIN                        = "valueMin";
 const QString KeysParam::VALUE_MAX                        = "valueMax";
 const QString KeysParam::TAX                              = "tax";
 
-const QString KeysParam::PATH               = "filePath";
-const QString KeysParam::QUESTION           = "question";
-const QString KeysParam::VOTE_OPTIONS       = "voteOptions";
-const QString KeysParam::MAX_VOTES_COUNT    = "maxVotesCount";
-const QString KeysParam::DELEGATED_KEY_REQUIRED    = "delegatedKeyRequired";
-const QString KeysParam::VOTE_CHANGING_ALLOWED    = "voteChangingAllowed";
-const QString KeysParam::OPTION_IDX         = "optionIdx";
-const QString KeysParam::ID_QUEUE           = "idQueue";
-const QString KeysParam::ADD_PARAM          = "addParam";
-const QString KeysParam::WEB3_METHOD        = "method";
-const QString KeysParam::CERT_COMAND_NAMBER = "certCommandNumber";
-const QString KeysParam::PATH_CERT          = "pathCert";
-const QString KeysParam::PATH_CERT_DIST     = "distPathCert";
-const QString KeysParam::SIGN_CERT          = "signCert";
-const QString KeysParam::SEED               = "seed";
-const QString KeysParam::RATE               = "rate";
-const QString KeysParam::FROM               = "from";
+const QString KeysParam::SEED                             = "seed";
+
 const QString KeysParam::HASH_QUEUE_KEY                   = "queueHash";
 const QString KeysParam::SELF_KEY                         = "self";
 
@@ -208,6 +193,7 @@ const QString CertKeys::NAME                              = "name";
 const QString CertKeys::SIGNATURE                         = "signature";
 const QString CertKeys::PRIVATE_KEY_SIZE                  = "privateKeySize";
 const QString CertKeys::PUBLIC_KEY_SIZE                   = "publicKeySize";
+const QString CertKeys::PUBLIC_KEY                        = "publicKey";
 const QString CertKeys::META_SECTION_COUNT                = "metaSectionCount";
 const QString CertKeys::SIGNATURE_CHAIN_SIZE              = "signatureChainSize";
 const QString CertKeys::METADATA                          = "metadata";
