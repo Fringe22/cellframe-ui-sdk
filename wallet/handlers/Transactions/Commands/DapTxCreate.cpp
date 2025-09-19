@@ -138,9 +138,10 @@ QByteArray DapTxCreate::preparationJson(const QVariant &data, QString &errorMess
                                                              l_native_ticker,
                                                              l_url_str,
                                                              l_port,
-                                                             NULL,
+                                                             NULL,//cert encrypt
                                                              l_token_ticker,
                                                              l_val,
+                                                             NULL,//time unlock
                                                              l_fee_str,
                                                              addr_base58_to,
                                                              l_wallet_addr);
