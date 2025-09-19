@@ -113,6 +113,10 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
                 finishProcess(rcvData);
                 return false;
             }
+            if(fee == "0" || fee == "0.0")
+            {
+                fee = Dap::Coin("0.05").toDatoshiString();
+            }
             m_currentParams.insert(Dap::KeysParam::FEE, std::move(fee));
         }
         else
@@ -131,7 +135,8 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
 void DapTransactionProcessor::processTransaction(const QString& nodeTx,
                                                const QString& appTx,
                                                const QVariantMap& params,
-                                               TransactionCallback callback)
+                                               TransactionCallback callback,
+                                               bool isNoQueue)
 {
     // Store current transaction info
     m_currentNodeTx = nodeTx;
@@ -139,6 +144,7 @@ void DapTransactionProcessor::processTransaction(const QString& nodeTx,
     m_currentParams = params;
     m_currentCallback = callback;
     m_isProcessing = true;
+    m_isNoQueue = isNoQueue;
 }
 
 QString DapTransactionProcessor::getWalletName()
@@ -163,7 +169,15 @@ void DapTransactionProcessor::handleUserConfirmation(bool approved)
         finishProcess(rcvData);
     };
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
+    if(!m_isNoQueue)
+    {
+        DapQueueTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
+    }
+    else
+    {
+        DapTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
+    }
+
 }
 
 QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QString &info, const QString &add, bool isCopy)
@@ -176,6 +190,28 @@ QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QS
     if(!info.isEmpty())
     {
         result.insert(INFO_ITEM_KEY, info);
+    }
+    if(!add.isEmpty())
+    {
+        result.insert(ADDITIONAL_ITEM_KEY, add);
+    }
+    result.insert(COPY_BUTTON_KEY, isCopy);
+
+    return result;
+}
+
+QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QStringList &info, const QString &add, bool isCopy)
+{
+    QJsonObject result;
+    if(!name.isEmpty())
+    {
+        result.insert(NAME_ITEM_KEY, name);
+    }
+    if(!info.isEmpty())
+    {
+        QJsonArray infoArray;
+        for (const auto& item : info) infoArray.append(item);
+        result.insert(INFO_ITEM_KEY, infoArray);
     }
     if(!add.isEmpty())
     {

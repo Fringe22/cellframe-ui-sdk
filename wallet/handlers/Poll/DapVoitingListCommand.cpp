@@ -1,5 +1,4 @@
 #include "DapVoitingListCommand.h"
-#include "Factory/DapWorkerFactory.h"
 #include "RequestValidator/Poll/DapPollListRequest.h"
 
 DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent)
@@ -40,7 +39,7 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
         resultDoc.setObject(resultObject);
         return resultDoc.toJson();
     }
-    if(!result.isArray() || !result.toArray().first().isArray())
+    if(!result.isArray())
     {
         resultObject.insert(ERROR_KEY, "Error. Answer is does't array.");
         addWeb3Result(resultObject, args);
@@ -49,13 +48,21 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
         resultDoc.setObject(resultObject);
         return resultDoc.toJson();
     }
+    QJsonArray level1Array;
 
-    QJsonArray level1Array = result.toArray();
+    for(const auto& item: result.toArray())
+    {
+        if(item.isArray())
+        {
+            level1Array = item.toArray();
+            break;
+        }
+    }
+
     if(!level1Array.isEmpty())
     {
         QJsonArray resultArray;
-        QJsonArray voteArray = level1Array.first().toArray();
-        for(auto item: voteArray)
+        for(auto item: std::as_const(level1Array))
         {
             QJsonObject vote = item.toObject();
 

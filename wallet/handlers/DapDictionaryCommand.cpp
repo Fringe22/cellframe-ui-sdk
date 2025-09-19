@@ -118,7 +118,7 @@ QJsonDocument DapDictionaryCommand::getData()
     QJsonObject data;
     QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
 
-    data["wallets"] = stringListToJson(DapListWalletsResponse().getListWallets(request).keys());
+    data["wallets"] = stringListToJson(DapListWalletsResponse().getListWallets_depricated(request).keys());
     /// TODO: to refactor
     /// LOCAL - default
 
@@ -204,7 +204,7 @@ void DapDictionaryCommand::updateTokens()
     /// TODO: to refactor
     /// LOCAL - default
     QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
-    walletList = DapListWalletsResponse().getListWallets(request).keys();
+    walletList = DapListWalletsResponse().getListWallets_depricated(request).keys();
 
     QStringList netList = DapListNetworksResponse().getListNetworks(request);
 

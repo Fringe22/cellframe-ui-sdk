@@ -7,7 +7,7 @@
 DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     : QObject(parent)
 {
-    QString branch = "feature-16264";
+    QString branch = "master";
 
     QString latest;
 #if defined (Q_OS_MACOS)

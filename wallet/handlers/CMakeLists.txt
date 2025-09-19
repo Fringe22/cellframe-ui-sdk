@@ -3,7 +3,8 @@ project(dap-wallet-handlers)
 # Use the same Qt that was found by the root CMakeLists.txt
 find_package(Qt6 COMPONENTS Core Gui Network Core5Compat Test REQUIRED)
 
-add_library(${PROJECT_NAME} STATIC)
+add_library(${PROJECT_NAME} STATIC
+    Wallet/DapWalletSharedInfoCommand.cpp)
 
 file(GLOB_RECURSE SOURCES
     *.cpp

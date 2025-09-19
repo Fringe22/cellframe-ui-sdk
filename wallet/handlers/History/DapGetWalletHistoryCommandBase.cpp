@@ -84,6 +84,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                     bool isRewardFee = dataTransaction.contains(typeHistoryData::FEE_REWARD);
                     bool isXChange = dataTransaction.contains(typeHistoryData::XCHANGE);
                     bool isVote = dataTransaction.contains(typeHistoryData::VOTE);
+                    bool isShared = dataTransaction.contains(typeHistoryData::SHARED);
 
                     if(isReward)
                     {
@@ -193,6 +194,15 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         txHeader.insert(XCHANGE_TOKEN_KEY, dataTransaction[typeHistoryData::XCHANGE].token);
                         txHeader.insert(XCHANGE_DIRECTION_KEY, dataTransaction[typeHistoryData::XCHANGE].direction);
                         txHeader.insert(STATUS_KEY, "Exchange");
+                    }
+
+                    if(isShared)
+                    {
+                        txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::SHARED].value);
+                        txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::SHARED].token);
+                        txHeader.insert(STATUS_KEY, getStatus(dataTransaction[typeHistoryData::SHARED].status));
+                        txHeader.insert(DIRECTION_KEY, dataTransaction[typeHistoryData::SHARED].direction);
+                        txHeader.insert(ADDRESS_KEY, "account");
                     }
 
                     QString service = txHeader.value(SERVICE_KEY).toString();
@@ -365,6 +375,14 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         {
 
                             dataTransaction.insert(typeHistoryData::STATE_LOCK, data);
+                        }
+                    }
+                    else if (data.address == TYPE_WALLET_SHARED)
+                    {
+                        if(!dataTransaction.contains(typeHistoryData::SHARED))
+                        {
+
+                            dataTransaction.insert(typeHistoryData::SHARED, data);
                         }
                     }
                     else if (data.address.contains(REGULAR_WALLET_ADDRESS))
@@ -628,6 +646,31 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 txHeader.insert(M_VALUE_KEY, item.coins);
                 txHeader.insert(M_TOKEN, item.token);
                 txHeader.insert(M_DIRECTION_KEY, "from");
+            }
+        }
+
+        if(!typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE].isEmpty())
+        {
+            if(action == "hold")
+            {
+                const auto& item = typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE][0];
+                // txHeader.insert(DIRECTION_KEY, "to");
+                txHeader.insert(ADDRESS_KEY, walletName);
+                txHeader.insert(WALLET_NAME_KEY, "account");
+                txHeader.insert(VALUE_KEY, item.coins);
+                txHeader.insert(TOKEN_KEY, item.token);
+            }
+            else if(action == "take")
+            {
+                if(!typesInfo[MemoolTypes::SECTION_TO].isEmpty())
+                {
+                    const auto& item = typesInfo[MemoolTypes::SECTION_TO][0];
+                    // txHeader.insert(DIRECTION_KEY, "to");
+                    txHeader.insert(ADDRESS_KEY, "account");
+                    txHeader.insert(WALLET_NAME_KEY, item.addr);
+                    txHeader.insert(VALUE_KEY, item.coins);
+                    txHeader.insert(TOKEN_KEY, item.token);
+                }
             }
         }
 

@@ -75,8 +75,8 @@ void TestTxCreate::testMissingDestinationAddress()
     testData.remove(Dap::KeysParam::ADDR_TO);
     
     QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
-    QVERIFY2(result.isEmpty(), "Result should be empty when destination address is missing");
-    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when destination address is missing");
+    // For missing destination: SDK returns JSON with "destination address is invalid"
+    validateJsonErrorResponse(result, errorMessage, "destination address");
 }
 
 void TestTxCreate::testMissingAmount()
@@ -90,8 +90,8 @@ void TestTxCreate::testMissingAmount()
     testData.remove(Dap::KeysParam::AMOUNT);
     
     QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
-    QVERIFY2(result.isEmpty(), "Result should be empty when amount is missing");
-    QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when amount is missing");
+    // For missing amount: SDK returns JSON with "requires parameter '-value' to be valid uint256"
+    validateJsonErrorResponse(result, errorMessage, "value");
 }
 
 void TestTxCreate::testMissingToken()
@@ -256,8 +256,7 @@ void TestTxCreate::testZeroValues()
         testData[Dap::KeysParam::AMOUNT] = "0";
         
         QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
-        QVERIFY2(result.isEmpty(), "Zero amount should produce empty result");
-        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for zero amount");
+        validateJsonErrorResponse(result, errorMessage);
         errorMessage.clear();
     }
     
@@ -266,8 +265,7 @@ void TestTxCreate::testZeroValues()
         testData[Dap::KeysParam::AMOUNT] = "0.0";
         
         QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
-        QVERIFY2(result.isEmpty(), "Zero decimal amount should produce empty result");
-        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for zero decimal amount");
+        validateJsonErrorResponse(result, errorMessage);
         errorMessage.clear();
     }
     
@@ -297,8 +295,7 @@ void TestTxCreate::testZeroValues()
         testData[Dap::KeysParam::FEE] = "0.0";
         
         QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
-        QVERIFY2(result.isEmpty(), "Zero decimal fee should produce empty result");
-        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for zero decimal fee");
+        validateJsonErrorResponse(result, errorMessage);
         errorMessage.clear();
     }
     
@@ -309,8 +306,7 @@ void TestTxCreate::testZeroValues()
         testData[Dap::KeysParam::FEE] = "0";
         
         QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
-        QVERIFY2(result.isEmpty(), "Both zero amount and fee should produce empty result");
-        QVERIFY2(!errorMessage.isEmpty(), "Error message should be present for both zero values");
+        validateJsonErrorResponse(result, errorMessage);
         errorMessage.clear();
     }
 }
