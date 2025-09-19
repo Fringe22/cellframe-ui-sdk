@@ -50,6 +50,8 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
         QString status = "";
         QString path = "";
         QString publicKeyHash = "";
+        QString walletSign = "";
+        bool isSignDeprecated = false;
     };
 
     bool isListUpdate = false;
@@ -73,11 +75,13 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
         QString path = tmpObject.value(Dap::JsonKeys::PATH).toString();
         QString status = tmpObject.value(Dap::JsonKeys::STATUS).toString();
         QString publicKeyHash = tmpObject.value("publicKeyHash").toString();
+        QString walletSign = tmpObject.value(Dap::JsonKeys::SIGNS).toString();
+        bool isSignDeprecated = tmpObject.value(Dap::JsonKeys::SIGN_DEPRICATED).toBool();
         if (newListWallet.contains(walletName))
         {
             if (path == m_priorityPath)
             {
-                newListWallet.insert(walletName, {status, path, publicKeyHash});
+                newListWallet.insert(walletName, {status, path, publicKeyHash, walletSign, isSignDeprecated});
             }
             else
             {
@@ -89,17 +93,19 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
         }
         else
         {
-            newListWallet.insert(walletName, {status, path, publicKeyHash});
+            newListWallet.insert(walletName, {status, path, publicKeyHash, walletSign, isSignDeprecated});
         }
     }
 
-    auto addNewWallet = [this](const QString &walletName, const QString &status, const QString &path, const QString &publicKeyHash = QString())
+    auto addNewWallet = [this](const QString &walletName, const QString &status, const QString &path, const QString &publicKeyHash, const QString &walletSign, bool isSignDeprecated)
     {
         CommonWallet::WalletInfo tmpWallet;
         tmpWallet.walletName = walletName;
         tmpWallet.path = path;
         tmpWallet.status = status;
         tmpWallet.publicKeyHash = publicKeyHash;
+        tmpWallet.walletSign = walletSign;
+        tmpWallet.isSignDeprecated = isSignDeprecated;
         tmpWallet.isMigrate = (tmpWallet.path == m_migratePath);
         m_walletsInfo.insert(walletName, std::move(tmpWallet));
     };
@@ -111,7 +117,9 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
             if (newListWallet.value(walletName).path != walletInfo.path)
             {
                 m_walletsInfo.remove(walletName);
-                addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path, newListWallet.value(walletName).publicKeyHash);
+                addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path,
+                             newListWallet.value(walletName).publicKeyHash, newListWallet.value(walletName).walletSign
+                             ,newListWallet.value(walletName).isSignDeprecated);
                 isListUpdate = true;
                 continue;
             }
@@ -129,7 +137,9 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
         }
         else
         {
-            addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path, newListWallet.value(walletName).publicKeyHash);
+            addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path,
+                         newListWallet.value(walletName).publicKeyHash, newListWallet.value(walletName).walletSign
+                         ,newListWallet.value(walletName).isSignDeprecated);
             isListUpdate = true;
         }
     }

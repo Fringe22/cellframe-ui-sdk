@@ -88,6 +88,8 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
                 tmpWallet.walletName = walletName;
                 tmpWallet.isNodeWallet = true;
                 tmpWallet.status = tmpObject[Dap::JsonKeys::STATUS].toString();
+                tmpWallet.walletSign = tmpObject.value(Dap::JsonKeys::SIGNS).toString();
+                tmpWallet.isSignDeprecated = tmpObject.value(Dap::JsonKeys::SIGN_DEPRICATED).toBool();
                 // TODO: Extract publicKeyHash from node CLI response when available
                 tmpWallet.publicKeyHash = QString(); // Empty for now
                 m_walletsInfo.insert(walletName, std::move(tmpWallet));

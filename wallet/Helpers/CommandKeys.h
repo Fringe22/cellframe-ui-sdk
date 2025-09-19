@@ -223,6 +223,8 @@ namespace Dap
         static const QString AVAILABLE_DATOSHI;
         static const QString PATH;
         static const QString STATUS;
+        static const QString SIGNS;
+        static const QString SIGN_DEPRICATED;
 
         static const QString RESULT_KEY;
         static const QString ERROR_KEY;

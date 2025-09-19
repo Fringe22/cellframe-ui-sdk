@@ -377,13 +377,11 @@ void DapWalletsManagerBase::rcvWalletInfoBase(const QVariant &rcvData)
 
     QJsonObject netObject = inObject.value(Dap::JsonKeys::NETWORK).toObject();
     QString netWalletAddress = netObject.value(Dap::JsonKeys::ADDRESS).toString();
-    QString netWalletSign = netObject.value(Dap::JsonKeys::SIGN_TYPE).toString();
 
     QJsonArray tokens = netObject.value(Dap::JsonKeys::TOKENS).toArray();
     CommonWallet::WalletNetworkInfo netInfo;
     netInfo.network = networkName;
     netInfo.address = netWalletAddress;
-    netInfo.walletSign = netWalletSign;
     for(const auto& value: tokens)
     {
         auto object = value.toObject();
@@ -479,8 +477,6 @@ void DapWalletsManagerBase::rcvWalletInfoBase(const QVariant &rcvData)
             wallet.walletInfo.insert(networkName, netInfo);
             isUpdateNetwork = true;
         }
-
-        network.walletSign = netInfo.walletSign;
 
         if(isUpdateNetwork)
         {        

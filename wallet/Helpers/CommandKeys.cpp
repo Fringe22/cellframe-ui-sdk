@@ -171,6 +171,8 @@ const QString JsonKeys::AVAILABLE_COINS                   = "availableCoins";
 const QString JsonKeys::AVAILABLE_DATOSHI                 = "availableDatoshi";
 const QString JsonKeys::PATH                              = "path";
 const QString JsonKeys::STATUS                            = "status";
+const QString JsonKeys::SIGNS                             = "signs";
+const QString JsonKeys::SIGN_DEPRICATED                   = "signDeprecated";
 
 const QString JsonKeys::RESULT_KEY                        = "result";
 const QString JsonKeys::ERROR_KEY                         = "error";

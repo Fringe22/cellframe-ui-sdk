@@ -23,7 +23,6 @@ namespace CommonWallet
     {
         QString network = QString();
         QString address = QString();
-        QString walletSign = QString();
         bool isLoad = false;
         // tokenName  info
         QList<WalletTokensInfo> networkInfo;
@@ -35,6 +34,8 @@ namespace CommonWallet
         QString status = QString();
         QString path = QString();
         QString publicKeyHash = QString();
+        QString walletSign = QString();
+        bool isSignDeprecated = false;
         /// Does the wallet belong to node
         bool isNodeWallet = false;
 
