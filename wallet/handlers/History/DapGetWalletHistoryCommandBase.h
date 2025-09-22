@@ -94,7 +94,8 @@ protected:
         SECTION_SRV_XCHANGE,
         SECTION_SRV_STAKE_LOCK,
         SECTION_FROM_EMMISSION,
-        SECTION_SRV_STAKE_POS_DELEGATE
+        SECTION_SRV_STAKE_POS_DELEGATE,
+        SECTION_SRV_EMIT_DELEGATE
     };
     QVariant m_argsCash;
 
@@ -124,6 +125,7 @@ protected:
     const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock";
     const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission";
     const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate";
+    const QString SECTION_SRV_EMIT_DELEGATE_MEMPOOL = "srv_emit_delegate";
 
     const QMap<QString, MemoolTypes> MATCHING_TYPE_MEMPOOL = {{SECTION_TO_MEMPOOL, MemoolTypes::SECTION_TO}
                                                              ,{SECTION_CHANGE_MEMPOOL, MemoolTypes::SECTION_CHANGE}
@@ -132,12 +134,14 @@ protected:
                                                              ,{SECTION_SRV_XCHANGE_MEMPOOL, MemoolTypes::SECTION_SRV_XCHANGE}
                                                              ,{SECTION_SRV_STAKE_LOCK_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_LOCK}
                                                              ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}
+                                                             ,{SECTION_SRV_EMIT_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_EMIT_DELEGATE}
                                                              ,{SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE}};
 
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";
     const QString REWARD_HISTORY = "reward collecting";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
+    const QString TYPE_WALLET_SHARED = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED";
     const QMap<QString, QString> TYPES_SERVICE_TRANSACTION = {{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_POS_DELEGATE", " Service stake pos delegate"}
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_PAY", "Service pay"}};
@@ -179,7 +183,8 @@ protected:
         FEE_REWARD,
         XCHANGE,
         SRV_PAY,
-        VOTE
+        VOTE,
+        SHARED
     };
 };
 

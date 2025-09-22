@@ -42,6 +42,8 @@ public slots:
 
 signals:
     void walletInfoChanged(const CommonWallet::WalletInfo& info, const QString& networkName = "");
+    void walletInfoUpdated(const QString& walletName);
+
     void listWalletChanged();
     void firstWalletListRespond();
     void walletStatusChanged(const QString& wallet);

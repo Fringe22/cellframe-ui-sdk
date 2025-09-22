@@ -99,6 +99,11 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
                 int count = 1;
                 for(const auto& itemValue: arrayValue)
                 {
+                    if(itemValue.isObject() && itemValue.toObject().contains("message"))
+                    {
+                        message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toObject()["message"].toString());
+                        continue;
+                    }
                     message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toString());
                 }
             }
@@ -202,7 +207,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     {
         return getError(errorMessage);
     }
-    if(jsonTx.isEmpty()) return getError("Let Jason do it after signing.");
+    if(jsonTx.isEmpty()) return getError("Let Json do it after signing.");
     saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
 
     QJsonObject txStruct;

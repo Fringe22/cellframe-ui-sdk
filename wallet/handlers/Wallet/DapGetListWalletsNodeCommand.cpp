@@ -10,18 +10,9 @@ QVariant DapGetListWalletsNodeCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    QJsonArray walletsArray;
     QVariantMap paramsMap = args.toMap();
     QJsonObject resultObject;
-    auto listWallet = DapListWalletsResponse().getListWallets(paramsMap);
-
-    for(const auto &key: listWallet.keys())
-    {
-        QJsonObject walletObj;
-        walletObj.insert(Dap::JsonKeys::NAME, key);
-        walletObj.insert(Dap::JsonKeys::STATUS, listWallet.value(key));
-        walletsArray.append(walletObj);
-    }
+    QJsonArray walletsArray = DapListWalletsResponse().getListWallets(paramsMap);
 
     QJsonDocument walletsDoc;
 

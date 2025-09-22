@@ -30,9 +30,9 @@ public:
 
     // Process transaction with given commands and parameters
     virtual void processTransaction(const QString& nodeTx,
-                                  const QString& appTx,
-                                  const QVariantMap& params,
-                                  TransactionCallback callback = nullptr);
+                                    const QString& appTx,
+                                    const QVariantMap& params,
+                                    TransactionCallback callback = nullptr, bool isNoQueue = false);
 
     // Process transaction with class method
     template<typename T>
@@ -61,6 +61,7 @@ signals:
 
 protected:   
     QJsonObject getBodyObject(const QString& name, const QString& info, const QString& add = "", bool isCopy = false);
+    QJsonObject getBodyObject(const QString& name, const QStringList& info, const QString& add = "", bool isCopy = false);
     void finishProcess(const QVariant& rcvData);
 protected:
     QString m_currentNodeTx;
@@ -68,6 +69,7 @@ protected:
     QVariantMap m_currentParams;
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback = nullptr;
+    bool m_isNoQueue = false;
     bool m_isProcessing;
 
     const QString WALLET_NAME_TEXT = tr("Wallet name:");

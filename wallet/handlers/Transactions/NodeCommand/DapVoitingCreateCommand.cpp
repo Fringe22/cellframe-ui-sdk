@@ -28,7 +28,7 @@ QVariant DapVoitingCreateCommand::respondToClient(const QVariant &args)
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     if(!walletName.isEmpty())
     {
-        auto wallets = DapListWalletsResponse().getListWallets(paramsMap);
+        auto wallets = DapListWalletsResponse().getListWallets_depricated(paramsMap);
         if(wallets.contains(walletName) && wallets[walletName] == Dap::WalletStatus::NON_ACTIVE_KEY)
         {
             resultObject.insert(ERROR_KEY, "The wallet is blocked.");

@@ -3,7 +3,21 @@
 #include "Factory/DapWorkerFactory.h"
 
 #include "DapActivateClientCommand.h"
-#include "DapCertificateManagerCommands.h"
+
+// New Certificate Commands
+#include "Certificate/GetCertificateListCommand.h"
+#include "Certificate/CreateCertificateCommand.h"
+#include "Certificate/DumpCertificateCommand.h"
+#include "Certificate/ExportPublicCertificateToFileCommand.h"
+#include "Certificate/ExportPublicCertificateToMempoolCommand.h"
+#include "Certificate/AddSignatureToCertificateCommand.h"
+#include "Certificate/DeleteCertificateCommand.h"
+#include "Certificate/PkeyShowCommand.h"
+#include "Certificate/DapPkeyShowDirectCommand.h"
+#include "Certificate/CreateCertificateDirectCommand.h"
+#include "Certificate/ExportPublicCertificateToFileDirectCommand.h"
+#include "Certificate/CopyCertificateCommand.h"
+
 #include "DapUpdateLogsCommand.h"
 #include "Wallet/DapCreateWalletCommand.h"
 #include "Wallet/DapCreateWalletNodeCommand.h"
@@ -93,6 +107,18 @@
 #include "Transactions/Commands/DapTxDexOrderRemove.h"
 #include "Transactions/Commands/DapTxOrderStaker.h"
 
+// Shared Funds Commands
+#include "Transactions/Commands/DapTxSharedHold.h"
+#include "Transactions/Commands/DapTxSharedRefill.h"
+#include "Transactions/Commands/DapTxSharedTake.h"
+#include "Transactions/Commands/DapTxSharedSign.h"
+#include "Transactions/NodeCommand/DapSharedHoldCommand.h"
+#include "Transactions/NodeCommand/DapSharedRefillCommand.h"
+#include "Transactions/NodeCommand/DapSharedTakeCommand.h"
+#include "Transactions/NodeCommand/DapSharedSignCommand.h"
+#include "Wallet/DapWalletSharedInfoCommand.h"
+#include "Wallet/DapWalletSharedListCommand.h"
+
 #include "Web3Commands/DapGetListWalletManager.h"
 #include "Web3Commands/DapGetListNetworkManager.h"
 #include "Web3Commands/DapGetWalletOutputsCommand.h"
@@ -101,7 +127,21 @@ void DapCommandRegistrar::commandRegistrar()
 {
     DapWorkerAutoRegistrar<DapActivateClientCommand>("DapActivateClientCommand");
     DapWorkerAutoRegistrar<DapAddNodeCommand>("DapAddNodeCommand");
-    DapWorkerAutoRegistrar<DapCertificateManagerCommands>("DapCertificateManagerCommands");
+
+    // New Certificate Commands - Individual Commands
+    DapWorkerAutoRegistrar<AddSignatureToCertificateCommand>("AddSignatureToCertificateCommand");
+    DapWorkerAutoRegistrar<CreateCertificateCommand>("CreateCertificateCommand");
+    DapWorkerAutoRegistrar<CreateCertificateDirectCommand>("CreateCertificateDirectCommand");
+    DapWorkerAutoRegistrar<DeleteCertificateCommand>("DeleteCertificateCommand");
+    DapWorkerAutoRegistrar<DumpCertificateCommand>("DumpCertificateCommand");
+    DapWorkerAutoRegistrar<ExportPublicCertificateToFileCommand>("ExportPublicCertificateToFileCommand");
+    DapWorkerAutoRegistrar<ExportPublicCertificateToFileDirectCommand>("ExportPublicCertificateToFileDirectCommand");
+    DapWorkerAutoRegistrar<ExportPublicCertificateToMempoolCommand>("ExportPublicCertificateToMempoolCommand");
+    DapWorkerAutoRegistrar<GetCertificateListCommand>("GetCertificateListCommand");
+    DapWorkerAutoRegistrar<CopyCertificateCommand>("CopyCertificateCommand");
+    DapWorkerAutoRegistrar<PkeyShowCommand>("PkeyShowCommand");
+    DapWorkerAutoRegistrar<DapPkeyShowDirectCommand>("DapPkeyShowDirectCommand");
+
     DapWorkerAutoRegistrar<DapCheckQueueTransactionCommand>("DapCheckQueueTransactionCommand");
     DapWorkerAutoRegistrar<DapCreateJsonTransactionCommand>("DapCreateJsonTransactionCommand");
     DapWorkerAutoRegistrar<DapCreatePassForWallet>("DapCreatePassForWallet");
@@ -130,7 +170,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetServiceLimitsCommand>("DapGetServiceLimitsCommand");
     DapWorkerAutoRegistrar<DapGetWalletAddressCommand>("DapGetWalletAddressCommand");
     DapWorkerAutoRegistrar<DapGetWalletHistoryCommand>("DapGetWalletHistoryCommand");
-    DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");    
+    DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");
@@ -190,4 +230,16 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapCheckUrlWithHttpClient>("DapCheckUrlWithHttpClient");
     DapWorkerAutoRegistrar<DapUpdateLogsCommand>("DapUpdateLogsCommand");
     DapWorkerAutoRegistrar<DapCreateOrderValidatorCommand>("DapCreateOrderValidatorCommand");
+
+    // Shared Funds Commands Registration
+    DapWorkerAutoRegistrar<DapTxSharedHold>("DapTxSharedHold");
+    DapWorkerAutoRegistrar<DapTxSharedRefill>("DapTxSharedRefill");
+    DapWorkerAutoRegistrar<DapTxSharedTake>("DapTxSharedTake");
+    DapWorkerAutoRegistrar<DapTxSharedSign>("DapTxSharedSign");
+    DapWorkerAutoRegistrar<DapSharedHoldCommand>("DapSharedHoldCommand");
+    DapWorkerAutoRegistrar<DapSharedRefillCommand>("DapSharedRefillCommand");
+    DapWorkerAutoRegistrar<DapSharedTakeCommand>("DapSharedTakeCommand");
+    DapWorkerAutoRegistrar<DapSharedSignCommand>("DapSharedSignCommand");
+    DapWorkerAutoRegistrar<DapWalletSharedInfoCommand>("DapWalletSharedInfoCommand");
+    DapWorkerAutoRegistrar<DapWalletSharedListCommand>("DapWalletSharedListCommand");
 }
