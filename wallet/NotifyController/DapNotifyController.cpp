@@ -88,15 +88,15 @@ void DapNotifyController::rcvData(QVariant data)
     {
         QString className = resObj["class"].toString();
         //----old----//
-        if(className == "Wallet")
+        if(className == "Wallet" || className == "wallet")
         {
         }
-        else if(className == "NetStates")
+        else if(className == "NetStates" || className == "net_states")
         {
             emit netStates(resObj.toVariantMap());
         }
         //----new----//
-        else if(className ==  "NetList")
+        else if(className ==  "NetList" || className ==  "net_list")
         {
             QJsonDocument result = parseData(className, resObj, "networks", true);
 
@@ -106,31 +106,31 @@ void DapNotifyController::rcvData(QVariant data)
                 emit sigNotifyRcvNetList(result);
             }
         }
-        else if(className ==  "NetsInfo")
+        else if(className ==  "NetsInfo" || className ==  "nets_info")
         {
             QJsonDocument result = parseData(className, resObj, "networks", false);
             if(!result.isEmpty())
                 emit sigNotifyRcvNetsInfo(result);
         }
-        else if(className ==  "WalletList")
+        else if(className ==  "WalletList" || className ==  "wallet_list")
         {
             QJsonDocument result = parseData(className, resObj, "wallets", true);
             if(!result.isEmpty())
                 emit sigNotifyRcvWalletList(result);
         }
-        else if(className ==  "WalletsInfo")
+        else if(className ==  "WalletsInfo" || className ==  "wallets_info")
         {
             QJsonDocument result = parseData(className, resObj, "wallets", false);
             if(!result.isEmpty())
                 emit sigNotifyRcvWalletsInfo(result);
         }
-        else if(className ==  "NetInfo")
+        else if(className ==  "NetInfo" || className ==  "net_info")
         {
             QJsonDocument result = parseData(className, resObj, "", false);
             if(!result.isEmpty())
                 emit sigNotifyRcvNetInfo(result);
         }
-        else if(className ==  "WalletInfo")
+        else if(className ==  "WalletInfo" || className ==  "wallet_info")
         {
             QJsonDocument result = parseData(className, resObj, "", false);
             if(!result.isEmpty())
