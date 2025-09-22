@@ -198,10 +198,20 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
 
                     if(isShared)
                     {
-                        txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::SHARED].value);
+                        if(dataTransaction[typeHistoryData::SHARED].address == TX_OUT_COND_SUBTYPE_WALLET_SHARED_KEY)
+                        {
+                            txHeader.insert(DIRECTION_KEY, "to");
+                            txHeader.insert(VALUE_KEY, "0.0");
+                            txHeader.insert(STATUS_KEY, getStatus("send"));
+                        }
+                        else
+                        {
+                            txHeader.insert(DIRECTION_KEY, dataTransaction[typeHistoryData::SHARED].direction);
+                            txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::SHARED].value);
+                            txHeader.insert(STATUS_KEY, getStatus(dataTransaction[typeHistoryData::SHARED].status));
+                        }
                         txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::SHARED].token);
-                        txHeader.insert(STATUS_KEY, getStatus(dataTransaction[typeHistoryData::SHARED].status));
-                        txHeader.insert(DIRECTION_KEY, dataTransaction[typeHistoryData::SHARED].direction);
+
                         txHeader.insert(ADDRESS_KEY, "account");
                     }
 
@@ -668,7 +678,14 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                     // txHeader.insert(DIRECTION_KEY, "to");
                     txHeader.insert(ADDRESS_KEY, "account");
                     txHeader.insert(WALLET_NAME_KEY, item.addr);
-                    txHeader.insert(VALUE_KEY, item.coins);
+                    if(txHeader.value(DIRECTION_KEY).toString() == "from")
+                    {
+                        txHeader.insert(VALUE_KEY, item.coins);
+                    }
+                    else
+                    {
+                        txHeader.insert(VALUE_KEY, "0.0");
+                    }
                     txHeader.insert(TOKEN_KEY, item.token);
                 }
             }

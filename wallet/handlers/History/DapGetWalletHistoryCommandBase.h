@@ -146,6 +146,8 @@ protected:
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE", "Service exchange,"}
                                                               ,{"DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_PAY", "Service pay"}};
 
+    const QString TX_OUT_COND_SUBTYPE_WALLET_SHARED_KEY = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED";
+
     const QString DATA_KEY = "date";                    // - date transaction
     const QString DATE_TO_SECS_KEY = "date_to_secs";    // - time transaction
     const QString TX_HASH_KEY = "tx_hash";
