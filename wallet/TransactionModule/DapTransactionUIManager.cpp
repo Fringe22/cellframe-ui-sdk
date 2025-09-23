@@ -45,7 +45,7 @@ void DapTransactionUIManager::setProcessor(DapTransactionProcessor *processor)
 {
     if(!m_transactionProcessor)
     {
-        if(processor->updateTransactionData(m_dataManager))
+        if(processor->validateTsdUsage(m_dataManager, processor) && processor->updateTransactionData(m_dataManager))
         {
             m_transactionProcessor = std::move(processor);
             connect(m_transactionProcessor, &DapTransactionProcessor::finished, this, &DapTransactionUIManager::processFinished);

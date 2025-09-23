@@ -132,6 +132,35 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
     return true;
 }
 
+bool DapTransactionProcessor::validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor)
+{
+    Q_ASSERT_X(dataManager, "DapTransactionProcessor", "Data manager not found");
+    Q_ASSERT_X(processor, "DapTransactionProcessor", "Processor not found");
+
+    auto walletManager = dataManager->getWalletManager();
+    Q_ASSERT_X(walletManager, "DapTransactionProcessor", "Wallet manager not found");
+
+    QString walletName = processor->m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
+    CommonWallet::WalletInfo walletInfo = walletManager->getWalletInfo(walletName);
+    bool isNode = walletInfo.isNodeWallet;
+
+    const QString nodeTx = processor->m_currentNodeTx;
+    const QString appTx = processor->m_currentAppTx;
+
+    if(processor->m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
+    {
+        if(isNode && nodeTx != "DapCreateJsonTransactionCommand")
+        {
+            QString error = QString("The wallet belongs to node. %1 does not support tsd data yet").arg(nodeTx);
+            QVariant rcvData = getErrorTransaction(processor->m_currentParams, error, 8);
+            processor->finishProcess(rcvData);
+            return false;
+        }
+    }
+
+    return true;
+}
+
 void DapTransactionProcessor::processTransaction(const QString& nodeTx,
                                                const QString& appTx,
                                                const QVariantMap& params,

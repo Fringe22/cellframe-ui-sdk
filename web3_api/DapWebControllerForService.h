@@ -47,6 +47,10 @@ CreateOrderStaker: (net, walletName, value, tax)
 GetWalletOutputs: (net, walletName, value, tokenName)
 SrvStakeDelegate: (net, walletName, certName, value, nodeAddr)
 SrvStakeInvalidate: (net, walletName, hashTx)
+TxSharedHold(net, walletName, tokenName, value, pKeyHashes, signMinimum, tag, fee)
+TxSharedTake(net, walletName, hashTx, tokenName, addr, value, fee)
+TxSharedRefill(net, walletName, hashTx, tokenName, value, fee, tsdArray)
+TxSharedSign(net, walletName, hashTx, certName)
  */
 
 
@@ -159,6 +163,10 @@ private:
                                                , {"GetWalletOutputs",   {WALLET_CHECK_KEY,  {"DapGetWalletOutputsCommand"}}}
                                                , {"SrvStakeDelegate",   {TRANSACTION_KEY,   {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"}}}
                                                , {"SrvStakeInvalidate", {TRANSACTION_KEY,   {"DapSrvStakeInvalidate", "DapTxStakeInvalidate"}}}
+                                               , {"TxSharedHold",       {TRANSACTION_KEY,   {"DapSharedHoldCommand", "DapTxSharedHold"}}}
+                                               , {"TxSharedTake",       {TRANSACTION_KEY,   {"DapSharedTakeCommand", "DapTxSharedTake"}}}
+                                               , {"TxSharedRefill",     {TRANSACTION_KEY,   {"DapSharedRefillCommand", "DapTxSharedRefill"}}}
+                                               , {"TxSharedSign",       {TRANSACTION_KEY,   {"DapSharedSignCommand", "DapTxSharedSign"}}}
                                                };
 
 
