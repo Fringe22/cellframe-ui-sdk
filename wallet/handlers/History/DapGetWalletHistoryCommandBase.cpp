@@ -666,7 +666,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             if(action == "hold")
             {
                 const auto& item = typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE][0];
-                // txHeader.insert(DIRECTION_KEY, "to");
+                txHeader.insert(DIRECTION_KEY, "to");
                 txHeader.insert(ADDRESS_KEY, walletName);
                 txHeader.insert(WALLET_NAME_KEY, "account");
                 txHeader.insert(VALUE_KEY, item.coins);
