@@ -52,9 +52,14 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
 
     for(const auto& item: result.toArray())
     {
-        if(item.isArray())
+        if(item.isObject())
         {
-            level1Array = item.toArray();
+            QJsonObject object = item.toObject();
+            if(!object.contains("polls"))
+            {
+                continue;
+            }
+            level1Array = object.value("polls").toArray();
             break;
         }
     }

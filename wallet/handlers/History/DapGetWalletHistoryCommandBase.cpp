@@ -86,6 +86,9 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                     bool isVote = dataTransaction.contains(typeHistoryData::VOTE);
                     bool isShared = dataTransaction.contains(typeHistoryData::SHARED);
 
+                    QString service = txHeader.value(SERVICE_KEY).toString();
+                    QString action = txHeader.value(ACTION_KEY).toString();
+
                     if(isReward)
                     {
                         txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::REWARD].value);
@@ -198,7 +201,8 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
 
                     if(isShared)
                     {
-                        if(dataTransaction[typeHistoryData::SHARED].address == TX_OUT_COND_SUBTYPE_WALLET_SHARED_KEY)
+                        if(dataTransaction[typeHistoryData::SHARED].address == TX_OUT_COND_SUBTYPE_WALLET_SHARED_KEY
+                                && action == "take")
                         {
                             txHeader.insert(DIRECTION_KEY, "to");
                             txHeader.insert(VALUE_KEY, "0.0");
@@ -215,8 +219,6 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         txHeader.insert(ADDRESS_KEY, "account");
                     }
 
-                    QString service = txHeader.value(SERVICE_KEY).toString();
-                    QString action = txHeader.value(ACTION_KEY).toString();
                     if(service == "xchange")
                     {
                         if(isValidator)
@@ -664,7 +666,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             if(action == "hold")
             {
                 const auto& item = typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE][0];
-                // txHeader.insert(DIRECTION_KEY, "to");
+                txHeader.insert(DIRECTION_KEY, "to");
                 txHeader.insert(ADDRESS_KEY, walletName);
                 txHeader.insert(WALLET_NAME_KEY, "account");
                 txHeader.insert(VALUE_KEY, item.coins);
