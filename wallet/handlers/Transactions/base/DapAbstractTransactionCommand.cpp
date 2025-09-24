@@ -154,10 +154,48 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     if(jsonTx.isEmpty()) return getError(errorMessage);
     saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
 
-    if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY)
-        && !paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray().isEmpty())
+    if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY))
     {
-        QJsonArray tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
+        QJsonArray tsdArray;
+        tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
+        if(tsdArray.isEmpty())
+        {
+            auto doc = QJsonDocument::fromJson(paramsMap.value(Dap::KeysParam::TSD_ARRAY).toString().toUtf8());
+            if(doc.isNull())
+            {
+                return getError(QString("TSD section creation failed, doc is null"));
+            }
+            tsdArray = doc.array();
+
+            if(tsdArray.isEmpty())
+            {
+                return getError(QString("TSD section creation failed"));
+            }
+        }
+
+        auto countDataItems = [](const QByteArray& json)->int
+        {
+            QJsonObject obj = QJsonDocument::fromJson(json).object();
+            if(!obj.contains("items")) return -1;
+            QJsonArray items = obj.value("items").toArray();
+            int count = 0;
+            for(const auto& it: items)
+            {
+                QJsonObject itemObj = it.toObject();
+                if(itemObj.value("type").toString() == "data")
+                {
+                    count++;
+                }
+            }
+            return count;
+        };
+
+        int beforeDataCount = countDataItems(jsonTx);
+        if(beforeDataCount < 0)
+        {
+            return getError("JSON structure validation failed: missing 'items' field");
+        }
+
         jsonTx = addTsdSection(jsonTx, tsdArray, errorMessage);
 
         if(!errorMessage.isEmpty())
@@ -166,38 +204,21 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
         if(jsonTx.isEmpty()) return getError("Let Json after adding tsd.");
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
-    }
 
-    if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY))
-    {
-        QJsonObject json = QJsonDocument::fromJson(jsonTx).object();
-        
-        if(!json.contains("items"))
+        int afterDataCount = countDataItems(jsonTx);
+        if(afterDataCount < 0)
         {
             return getError("JSON structure validation failed: missing 'items' field");
         }
-        
-        QJsonArray itemsArray = json.value("items").toArray();
-        if(itemsArray.isEmpty())
+
+        int diffCount = afterDataCount - beforeDataCount;
+        if(diffCount != tsdArray.size())
         {
-            return getError("JSON structure validation failed: 'items' array is empty");
-        }
-        
-        int dataTypeCount = 0;
-        for(const auto& item : itemsArray)
-        {
-            QJsonObject itemObj = item.toObject();
-            if(itemObj.value("type").toString() == "data")
-            {
-                dataTypeCount++;
-            }
-        }
-        
-        QJsonArray tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
-        if(dataTypeCount != tsdArray.size())
-        {
-            return getError(QString("TSD section creation failed: expected %1 data sections, but found %2")
-                          .arg(QString::number(tsdArray.size()), QString::number(dataTypeCount)));
+            return getError(QString("TSD section creation failed: expected to add %1 data sections, but added %2 (before %3, after %4)")
+                            .arg(QString::number(tsdArray.size()),
+                                 QString::number(diffCount),
+                                 QString::number(beforeDataCount),
+                                 QString::number(afterDataCount)));
         }
     }
 

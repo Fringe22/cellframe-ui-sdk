@@ -27,6 +27,7 @@ public:
 
     static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
     virtual bool updateTransactionData(DapDataManager* dataManager);
+    bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
     // Process transaction with given commands and parameters
     virtual void processTransaction(const QString& nodeTx,
