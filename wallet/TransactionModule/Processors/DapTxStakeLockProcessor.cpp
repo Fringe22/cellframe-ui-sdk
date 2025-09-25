@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxStakeLockProcessor, "DapStakeLockHoldCommand", "DapTxStakeLock")
+REGISTER_PROCESSOR(DapTxStakeLockProcessor, "DapTxStakeLock")
 
 DapTxStakeLockProcessor::DapTxStakeLockProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

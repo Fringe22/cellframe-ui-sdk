@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxSharedRefillProcessor, "DapSharedRefillCommand", "DapTxSharedRefill")
+REGISTER_PROCESSOR(DapTxSharedRefillProcessor, "DapTxSharedRefill")
 
 DapTxSharedRefillProcessor::DapTxSharedRefillProcessor(QObject *parent)
     : DapTransactionProcessor(parent)

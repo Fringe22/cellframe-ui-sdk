@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxDexPurchaseProcessor, "DapXchangeOrderPurchase", "DapTxDexPurchase")
+REGISTER_PROCESSOR(DapTxDexPurchaseProcessor, "DapTxDexPurchase")
 
 DapTxDexPurchaseProcessor::DapTxDexPurchaseProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

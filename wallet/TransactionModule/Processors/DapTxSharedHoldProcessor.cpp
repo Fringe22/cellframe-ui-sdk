@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxSharedHoldProcessor, "DapSharedHoldCommand", "DapTxSharedHold")
+REGISTER_PROCESSOR(DapTxSharedHoldProcessor, "DapTxSharedHold")
 
 DapTxSharedHoldProcessor::DapTxSharedHoldProcessor(QObject *parent)
     : DapTransactionProcessor(parent)

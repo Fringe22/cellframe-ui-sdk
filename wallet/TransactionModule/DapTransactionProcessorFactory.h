@@ -23,12 +23,12 @@ public:
     }
 
     // Create processor instance with callback
-    DapTransactionProcessor* createProcessor(const QStringList& commands, const QVariantMap& params,
+    DapTransactionProcessor* createProcessor(const QString &command, const QVariantMap& params,
                                              std::function<void(const QVariant&)> callback = nullptr, bool isNoQueue = false);
 
     // Create processor instance with class method
     template<typename T>
-    DapTransactionProcessor* createProcessor(const QStringList& commands,
+    DapTransactionProcessor* createProcessor(const QString& command,
                                            const QVariantMap& params,
                                            T* receiver,
                                            void (T::*method)(const QVariant&), bool isNoQueue = false)
@@ -37,18 +37,18 @@ public:
             if (receiver)
                 (receiver->*method)(result);
         };
-        return createProcessor(commands, params, callback, isNoQueue);
+        return createProcessor(command, params, callback, isNoQueue);
     }
 
     // Registration method
-    void registerProcessor(const QStringList& commands,
-                         std::function<DapTransactionProcessor*()> creator);
+    void registerProcessor(const QString &command,
+                           std::function<DapTransactionProcessor*()> creator);
 
 private:
     explicit DapTransactionProcessorFactory(QObject* parent = nullptr);
-    DapTransactionProcessor* getProcessorByCommands(const QStringList& commands);
+    DapTransactionProcessor* getProcessorByCommand(const QString &command);
 
-    QMap<QStringList, ProcessorCreator> m_processorMap;
+    QMap<QString, ProcessorCreator> m_processorMap;
 };
 
 // Auto-registrar class for processors
@@ -56,7 +56,7 @@ template<typename T>
 class DapTransactionProcessorAutoRegistrar
 {
 public:
-    DapTransactionProcessorAutoRegistrar(const QStringList& commands)
+    DapTransactionProcessorAutoRegistrar(const QString& commands)
     {
         DapTransactionProcessorFactory::instance()->registerProcessor(
             commands,
@@ -66,7 +66,7 @@ public:
 };
 
 // Macro for easy processor registration
-#define REGISTER_PROCESSOR(ProcessorClass, cmd1, cmd2) \
+#define REGISTER_PROCESSOR(ProcessorClass, cmd) \
 namespace { \
-    static DapTransactionProcessorAutoRegistrar<ProcessorClass> _auto_registrar_##ProcessorClass(QStringList{cmd1, cmd2}); \
+    static DapTransactionProcessorAutoRegistrar<ProcessorClass> _auto_registrar_##ProcessorClass(QString(cmd)); \
 } 
