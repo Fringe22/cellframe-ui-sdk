@@ -37,6 +37,8 @@ public:
 
     void startBackgroundUpdate();
     void setBackgroundUpdateKey();
+
+    void setAuthtorizedList(QStringList list);
 public slots:
     virtual void updateListWallets() {}
 
@@ -66,6 +68,8 @@ protected:
     QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
     QStringList m_requestInfoWalletsName = {};
     QStringList m_lastRequestInfoNetworkName = {};
+
+    QStringList m_authtorizedList = {};
 
     QVariantList m_duplicateWallets;
     QString m_priorityWallet = "";

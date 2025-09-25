@@ -16,6 +16,7 @@ DapCreateWalletNodeCommand::DapCreateWalletNodeCommand(const QString &asServicen
 
 QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     {
         QVariantMap logMap = args.toMap();
         if(logMap.contains(Dap::KeysParam::WALLET_PASSWORD))

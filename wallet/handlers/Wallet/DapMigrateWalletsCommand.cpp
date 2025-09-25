@@ -13,6 +13,7 @@ DapMigrateWalletsCommand::DapMigrateWalletsCommand(const QString &asServicename,
 
 QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QVariantMap argsMap = args.toMap();
     QString fromPathValue = argsMap[Dap::KeysParam::PATH_WALLETS_FROM].toString();
     QString toPathValue = argsMap[Dap::KeysParam::PATH_WALLETS_TO].toString();

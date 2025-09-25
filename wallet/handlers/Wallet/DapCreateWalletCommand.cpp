@@ -18,6 +18,7 @@ DapCreateWalletCommand::DapCreateWalletCommand(const QString &asServicename, QOb
 
 QVariant DapCreateWalletCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     {
         QVariantMap logMap = args.toMap();
         if(logMap.contains(Dap::KeysParam::WALLET_PASSWORD))

@@ -334,6 +334,8 @@ void DapWalletsManager::walletListChangedSlot()
             }
         }
         m_walletsInfo = std::move(walletList);
+
+        propagateAuthorizedWalletLists();
         emit walletListChanged();
 
         QString walletName = getCurrentWallet().second;
@@ -348,6 +350,34 @@ void DapWalletsManager::walletListChangedSlot()
         {
             updateWalletInfo();
         }
+    }
+}
+
+void DapWalletsManager::propagateAuthorizedWalletLists()
+{
+    QStringList nodeWallets;
+    QStringList appWallets;
+
+    for(const auto &walletName : m_walletsInfo.keys())
+    {
+        const auto &info = m_walletsInfo.value(walletName);
+        if(info.isNodeWallet)
+        {
+            nodeWallets.append(walletName);
+        }
+        else
+        {
+            appWallets.append(walletName);
+        }
+    }
+
+    if(m_walletsNode)
+    {
+        m_walletsNode->setAuthtorizedList(nodeWallets);
+    }
+    if(m_walletsApp)
+    {
+        m_walletsApp->setAuthtorizedList(appWallets);
     }
 }
 

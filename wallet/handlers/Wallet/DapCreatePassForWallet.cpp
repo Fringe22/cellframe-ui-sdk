@@ -10,6 +10,7 @@ DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QOb
 
 QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     qDebug() << "[" << this->getName() << "] [respondToClient]";
     auto paramsMap = args.toMap();
 
