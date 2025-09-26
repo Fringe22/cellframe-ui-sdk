@@ -127,7 +127,7 @@ protected:
     const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission";
     const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate";
     const QString SECTION_SRV_EMIT_DELEGATE_MEMPOOL = "srv_emit_delegate";
-    const QString SECTION_SRV_WALLET_SHARED_MEMPOOL = "srv_wallet_shared ";
+    const QString SECTION_SRV_WALLET_SHARED_MEMPOOL = "srv_wallet_shared";
 
     const QMap<QString, MemoolTypes> MATCHING_TYPE_MEMPOOL = {{SECTION_TO_MEMPOOL, MemoolTypes::SECTION_TO}
                                                              ,{SECTION_CHANGE_MEMPOOL, MemoolTypes::SECTION_CHANGE}
