@@ -428,6 +428,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("value", Dap::KeysParam::AMOUNT);
     addQueryValue("fee", Dap::KeysParam::FEE);
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_NAME);
+    addQueryValue("tokenName", Dap::KeysParam::TOKEN_TICKER);
     addQueryValue("hashTx", Dap::KeysParam::TX_HASH);
     addQueryValue("hash", Dap::KeysParam::HASH);
     addQueryValue("certType", Dap::KeysParam::SIGN_CERT);
@@ -466,6 +467,10 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("pathWallet", Dap::KeysParam::TYPE);
     addQueryValue("storage", Dap::KeysParam::STORAGE_KEY);
     addQueryValue("nodeAddr", Dap::KeysParam::NODE_ADDR);
+    addQueryValue("pKeyHashes", Dap::KeysParam::PKEY_HASHES);
+    addQueryValue("signMinimum", Dap::KeysParam::SIGNS_MINIMUM);
+    addQueryValue("tsdArray", Dap::KeysParam::TSD_ARRAY);
+    addQueryValue("tag", Dap::KeysParam::TAG);
 
     addQueryValue("valueMin", Dap::KeysParam::VALUE_MIN);
     addQueryValue("valueMax", Dap::KeysParam::VALUE_MAX);
