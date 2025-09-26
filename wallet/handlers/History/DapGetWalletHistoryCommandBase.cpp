@@ -661,7 +661,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             }
         }
 
-        if(!typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE].isEmpty())
+        if(!typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE].isEmpty() || !typesInfo[MemoolTypes::SECTION_SRV_WALLET_SHARED].isEmpty())
         {
             if(action == "hold")
             {

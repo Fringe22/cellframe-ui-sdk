@@ -63,11 +63,29 @@ Item
             pixelSize: 20 * dapFactor
         })
 
+        property font semiBold10: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 10 * dapFactor
+        })
+        property font semiBold11: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 11 * dapFactor
+        })
         property font semiBold12: Qt.font({
             family: dapFonts.dapProjectFonts[0].name,
             weight: Font.DemiBold,
             italic: false,
             pixelSize: 12 * dapFactor
+        })
+        property font semiBold13: Qt.font({
+            family: dapFonts.dapProjectFonts[0].name,
+            weight: Font.DemiBold,
+            italic: false,
+            pixelSize: 13 * dapFactor
         })
         property font semiBold14: Qt.font({
             family: dapFonts.dapProjectFonts[0].name,
