@@ -65,6 +65,7 @@ private slots:
 private:
     bool isBaseDataRespond();
     const QString getCurrentWalletManagers();
+    void propagateAuthorizedWalletLists();
 private:
     DapWalletsManagerApp* m_walletsApp = nullptr;
     DapWalletsManagerNode* m_walletsNode = nullptr;

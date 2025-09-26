@@ -8,7 +8,7 @@ DapGetWalletAddressCommand::DapGetWalletAddressCommand(const QString &asServicen
 
 QVariant DapGetWalletAddressCommand::respondToClient(const QVariant &args)
 {
-    // DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::respondToClient(args);
 
     QVariantMap params = args.toMap();
 
