@@ -29,6 +29,7 @@ DapAbstractTransactionCommand::~DapAbstractTransactionCommand()
 
 QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
     QString message = checkParams(paramsMap);
 

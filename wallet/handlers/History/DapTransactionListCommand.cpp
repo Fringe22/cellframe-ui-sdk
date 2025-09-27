@@ -8,6 +8,7 @@ DapTransactionListCommand::DapTransactionListCommand(const QString &asServicenam
 
 QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QVariantMap params = args.toMap();
 
     qInfo() << "Get transaction list" << params;

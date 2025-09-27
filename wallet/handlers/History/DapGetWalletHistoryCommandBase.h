@@ -95,7 +95,9 @@ protected:
         SECTION_SRV_STAKE_LOCK,
         SECTION_FROM_EMMISSION,
         SECTION_SRV_STAKE_POS_DELEGATE,
-        SECTION_SRV_EMIT_DELEGATE
+        SECTION_SRV_EMIT_DELEGATE,
+        SECTION_SRV_WALLET_SHARED,
+        SECTION_OPERATION
     };
     QVariant m_argsCash;
 
@@ -126,6 +128,8 @@ protected:
     const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission";
     const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate";
     const QString SECTION_SRV_EMIT_DELEGATE_MEMPOOL = "srv_emit_delegate";
+    const QString SECTION_SRV_WALLET_SHARED_MEMPOOL = "srv_wallet_shared";
+    const QString SECTION_OPERATION_MEMPOOL = "operation";
 
     const QMap<QString, MemoolTypes> MATCHING_TYPE_MEMPOOL = {{SECTION_TO_MEMPOOL, MemoolTypes::SECTION_TO}
                                                              ,{SECTION_CHANGE_MEMPOOL, MemoolTypes::SECTION_CHANGE}
@@ -135,7 +139,9 @@ protected:
                                                              ,{SECTION_SRV_STAKE_LOCK_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_LOCK}
                                                              ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}
                                                              ,{SECTION_SRV_EMIT_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_EMIT_DELEGATE}
-                                                             ,{SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE}};
+                                                             ,{SECTION_SRV_WALLET_SHARED_MEMPOOL, MemoolTypes::SECTION_SRV_WALLET_SHARED}
+                                                             ,{SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_POS_DELEGATE}
+                                                             ,{SECTION_OPERATION_MEMPOOL, MemoolTypes::SECTION_OPERATION}};
 
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";

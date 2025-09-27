@@ -30,7 +30,7 @@ void DapWalletsManagerBase::sendIsFirstUpdate()
 
 const QStringList DapWalletsManagerBase::getActiveWalletList() const
 {
-    QStringList walletList = m_walletsInfo.keys();
+    QStringList walletList = m_authtorizedList;
 
     auto iterator = walletList.begin();
     while (iterator != walletList.end())
@@ -82,6 +82,11 @@ void DapWalletsManagerBase::setBackgroundUpdateKey()
     m_fullUpdateTimer = new QTimer();
     connect(m_fullUpdateTimer, &QTimer::timeout, this, &DapWalletsManagerBase::fullUpdate);
     m_fullUpdateTimer->start(FULL_TIMEOUT_UPDATE);
+}
+
+void DapWalletsManagerBase::setAuthtorizedList(QStringList list)
+{
+    m_authtorizedList = list;
 }
 
 void DapWalletsManagerBase::fullUpdate()
@@ -237,7 +242,7 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
         }
         else // All type
         {
-            for (const auto &wallet : m_walletsInfo.keys())
+            for (const auto &wallet : m_authtorizedList)
             {
                 if (!walletList.contains(wallet))
                 {
@@ -316,9 +321,9 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
                 m_lastRequestInfoNetworkName.clear();
                 m_lastRequestInfoNetworkName.append(netList[0]);
 
-                if (m_requestInfoWalletsName.size() < m_walletsInfo.size())
+                if (m_requestInfoWalletsName.size() < m_authtorizedList.size())
                 {
-                    for (const auto &wallet : m_walletsInfo.keys())
+                    for (const auto &wallet : m_authtorizedList)
                     {
                         if (!walletList.contains(wallet))
                         {
@@ -337,7 +342,7 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
                             break;
                         }
                     }
-                    if (m_requestInfoWalletsName.size() <= m_walletsInfo.size() && !walletList.contains(m_requestInfoWalletsName.last()))
+                    if (m_requestInfoWalletsName.size() <= m_authtorizedList.size() && !walletList.contains(m_requestInfoWalletsName.last()))
                     {
                         walletsUpdated();
                         return;

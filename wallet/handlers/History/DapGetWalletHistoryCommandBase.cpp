@@ -661,7 +661,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             }
         }
 
-        if(!typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE].isEmpty())
+        if(!typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE].isEmpty() || !typesInfo[MemoolTypes::SECTION_SRV_WALLET_SHARED].isEmpty())
         {
             if(action == "hold")
             {
@@ -690,6 +690,16 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                     }
                     txHeader.insert(TOKEN_KEY, item.token);
                 }
+            }
+        }
+
+        if(!typesInfo[MemoolTypes::SECTION_OPERATION].isEmpty())
+        {
+            const auto& item = typesInfo[MemoolTypes::SECTION_OPERATION][0];
+            if(action == "refill")
+            {
+                txHeader.insert(VALUE_KEY, item.coins);
+                txHeader.insert(TOKEN_KEY, item.token);
             }
         }
 

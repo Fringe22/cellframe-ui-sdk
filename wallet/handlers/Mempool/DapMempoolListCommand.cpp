@@ -8,6 +8,7 @@ DapMempoolListCommand::DapMempoolListCommand(const QString &asServicename, QObje
 
 QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QVariantMap params = args.toMap();
 
     qInfo() << "Get mempool list" << params;
