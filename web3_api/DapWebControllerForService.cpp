@@ -165,7 +165,7 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
 
 
-        const QString& command = commandValue.first;
+        const QString& command = commandValue.second.first();
 
         if(command.isEmpty())
         {
