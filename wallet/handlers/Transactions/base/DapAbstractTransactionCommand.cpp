@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QHostInfo>
 #include "dap_chain_datum_tx_items.h"
+#include "CellframeNode.h"
 
 #define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
 #define WARNING qWarning() << "[DapAbstractTransactionCommand] "

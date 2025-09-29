@@ -7,9 +7,11 @@
 #include <QByteArray>
 #include <QStringList>
 
-// Cellframe SDK includes (using stubs for standalone compilation)
+// Forward declarations to avoid hard SDK dependency here
 extern "C" {
-    #include "dap_stubs.h"
+    typedef struct dap_sign dap_sign_t;
+    typedef struct dap_sign_hdr dap_sign_hdr_t;
+    typedef struct dap_pkey dap_pkey_t;
 }
 
 /**

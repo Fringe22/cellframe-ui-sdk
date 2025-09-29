@@ -362,7 +362,7 @@ void DapWebControllerForService::clientRequest(QString req, int idUser)
             }
             else if(methodInt == ConfirmHandshake)
             {
-
+                bool a =0;
             }
 
             {

@@ -15,12 +15,12 @@
 // Base class
 #include "DapWebSecurityBase.h"
 
-// Use DapCertificateInterface for certificate operations
-#include "DapCertificateInterface.h"
+// Forward declare interface to avoid pulling SDK headers into MOC
+class DapCertificateInterface;
 
-// DAP SDK types (using stubs for standalone compilation)
+// DAP SDK forward declarations only
 extern "C" {
-    #include "dap_stubs.h"
+    typedef struct dap_enc_key dap_enc_key_t;
 }
 
 /**
@@ -67,6 +67,7 @@ public:
     void setKeyProvider(IDapWeb3ClientKeyProvider* keyProvider);
     void setServerUrl(const QString& url);
     void setClientId(const QString& clientId);
+    void setCertificatePath(const QString& certificatePath);
     
     // Connection management
     void connectToServer();
@@ -95,7 +96,7 @@ signals:
     void disconnected(const QString& reason);
 
 private slots:
-    void onNetworkReplyFinished();
+    void onNetworkReplyFinished(QNetworkReply* reply);
     void onSslErrors(const QList<QSslError>& errors);
     void onRequestTimeout();
 
@@ -103,6 +104,8 @@ private:
     // Handshake protocol
     void sendHandshakeRequest();
     void processHandshakeResponse(const QJsonObject& response);
+    void sendConfirmHandshakeRequest(const QString& nonce, int idUser);
+    void processConfirmHandshakeResponse(const QJsonObject& response);
     bool verifyServerResponse(const QJsonObject& response);
     
     // Request creation
@@ -134,6 +137,10 @@ private:
     QString m_clientId;              // Client ID для handshake запросов
     QString m_sessionToken;
     QString m_serverPublicKey;
+    
+    // Certificate and commands data
+    QString m_certificatePath;       // Path to certificate file for signing
+    QStringList m_allowedCommands;   // Commands sent in handshake for ConfirmHandshake signing
     
     // Security tracking
     QSet<QString> m_usedNonces;

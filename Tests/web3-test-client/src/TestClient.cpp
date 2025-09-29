@@ -19,7 +19,10 @@ TestClient::TestClient(QObject *parent)
     
     // Setup test timer for sequenced testing
     m_testTimer->setSingleShot(true);
-    connect(m_testTimer, &QTimer::timeout, this, &TestClient::testHandshakeFlow);
+    connect(m_testTimer, &QTimer::timeout, this, [this]() {
+        qDebug() << "[TestClient] Timer fired - calling testHandshakeFlow";
+        this->testHandshakeFlow();
+    });
     
     qDebug() << "[TestClient] Initialized with server URL:" << m_serverUrl;
 }
@@ -207,6 +210,11 @@ void TestClient::setupSecureClient()
         // Устанавливаем Client ID, полученный из Connect ответа
         m_secureClient->setClientId(m_clientId);
         qDebug() << "[TestClient] Client ID set for handshake:" << m_clientId;
+        
+        // Устанавливаем путь к сертификату для подписи ConfirmHandshake
+        QString certificatePath = "test_client_certificate";  // Имя тестового сертификата
+        m_secureClient->setCertificatePath(certificatePath);
+        qDebug() << "[TestClient] Certificate path set:" << certificatePath;
         
     } else {
         qWarning() << "[TestClient] Failed to initialize DapWebSecureClient";
