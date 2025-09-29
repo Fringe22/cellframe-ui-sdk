@@ -79,7 +79,6 @@ void DapWalletsManagerNode::walletsListReceived(const QVariant &rcvData)
                     emit walletInfoChanged(m_walletsInfo.value(walletName));
                     emit walletStatusChanged(walletName);
                     // sendWalletListChanged();
-                    isUpdateWallet = true;
                 }
             }
             else
