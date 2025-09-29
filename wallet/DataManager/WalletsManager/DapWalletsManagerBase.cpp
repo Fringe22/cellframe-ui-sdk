@@ -255,7 +255,8 @@ void DapWalletsManagerBase::updateInfoWallets(const QString &walletName)
                     break;
                 }
             }
-            if (m_requestInfoWalletsName.size() <= m_walletsInfo.size() && !walletList.contains(m_requestInfoWalletsName.last()))
+            if (m_requestInfoWalletsName.isEmpty() ||
+                (m_requestInfoWalletsName.size() <= m_walletsInfo.size() && !walletList.contains(m_requestInfoWalletsName.last())))
             {
                 clearRequestData();
                 m_timerUpdateWallet->start(TIME_WALLET_INFO_UPDATE);
