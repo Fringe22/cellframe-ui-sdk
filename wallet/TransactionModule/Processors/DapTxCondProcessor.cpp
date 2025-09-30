@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxCondProcessor, "DapTXCondCreateCommand", "DapTxCond")
+REGISTER_PROCESSOR(DapTxCondProcessor, "DapTxCond")
 
 DapTxCondProcessor::DapTxCondProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

@@ -51,6 +51,8 @@ const QString KeysParam::WALLET_NAME                      = "wallet";
 const QString KeysParam::WALLET_PATH                      = "wallet_path";
 const QString KeysParam::WALLET_PASSWORD                  = "wallet_password";
 
+const QString KeysParam::NEED_SIGN_KEY                    = "isNeedSign";
+
 const QString KeysParam::NETWORK_ADDRESS                  = "network_address";
 const QString KeysParam::NETWORK_NAME                     = "network";
 const QString KeysParam::NET                              = "net";

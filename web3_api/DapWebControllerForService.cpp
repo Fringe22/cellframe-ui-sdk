@@ -165,29 +165,15 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
 
 
-        const auto& list = commandValue.second;
+        const QString& command = commandValue.second.first();
 
-        if(list.size() < 2)
-        {
-            sendError(QString("This type of transaction is not supported for wallets located outside the node directory."));
-            return;
-        }
-        if(list.isEmpty())
+        if(command.isEmpty())
         {
             sendError(QString("There are no instructions for this type of transaction."));
             return;
         }
 
-        // const auto& wallet = walletsInfo.value(walletName);
-        // /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-        // DapQueueTransactionChooser::sendTx(isNode ? list.first() : list.last(), list[1], paramsMap, wallet, this, &DapWebControllerForService::respondFromService);
-
-        DapTransactionRunner::run(
-            {list.first(), list.last()},
-            paramsMap,
-            this,
-            &DapWebControllerForService::respondFromService
-            );
+        DapTransactionRunner::run(command, paramsMap, this, &DapWebControllerForService::respondFromService);
     }
     else if(key == CERTIFICATE_KEY)
     {
@@ -634,7 +620,6 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
     if(!walletName.isEmpty())
     {
         QString walletError;
-        bool isNode;// = isNodeWallet(result, walletError);
 
         const auto& walletsInfo = getWalletInfo();
         if(!walletsInfo.contains(walletName))
@@ -652,29 +637,19 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             return {};
         }
 
-        isNode = wallet.isNodeWallet;
-        if(!isNode)
+        result.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+        if(m_dataPathForTransaction)
         {
-            result.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
-            if(m_dataPathForTransaction)
-            {
-                result.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
-            }
-            if(COMPOSE_TX_TYPE.contains(composeType))
-            {
-                if(composeType == "direct")
-                {
-                    result.insert(Dap::KeysParam::JSON, value);
-                    return result;
-                }
-                method = COMPOSE_TX_TYPE.value(composeType);
-            }
+            result.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
         }
-
-        if(isNode)
+        if(COMPOSE_TX_TYPE.contains(composeType))
         {
-            result.insert(Dap::KeysParam::JSON, value);
-            // return result;
+            if(composeType == "direct")
+            {
+                result.insert(Dap::KeysParam::JSON, value);
+                return result;
+            }
+            method = COMPOSE_TX_TYPE.value(composeType);
         }
 
         if(wallet.walletInfo.isEmpty())

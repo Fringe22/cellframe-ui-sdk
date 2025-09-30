@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxStakeDelegateProcessor, "DapSrvStakeDelegateCommand", "DapTxStakeDelegate")
+REGISTER_PROCESSOR(DapTxStakeDelegateProcessor, "DapTxStakeDelegate")
 
 DapTxStakeDelegateProcessor::DapTxStakeDelegateProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

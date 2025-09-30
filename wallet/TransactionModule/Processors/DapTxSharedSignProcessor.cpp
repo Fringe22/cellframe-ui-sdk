@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxSharedSignProcessor, "DapSharedSignCommand", "DapTxSharedSign")
+REGISTER_PROCESSOR(DapTxSharedSignProcessor, "DapTxSharedSign")
 
 DapTxSharedSignProcessor::DapTxSharedSignProcessor(QObject *parent)
     : DapTransactionProcessor(parent)

@@ -11,29 +11,23 @@ public:
     DapTransactionChooser();
 
     template <typename T>
-    static void sendTx(const QString& nodeTx, const QString& appTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
+    static void sendTx(const QString& commandTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
                        T* receiver, void (T::*method)(const QVariant&))
     {
         QVariantMap requestMod = request;
-        QString transactionsName = getTransactionNameAndUpdateParams(nodeTx, appTx, requestMod, walletInfo);
-        if(transactionsName.isEmpty())
-        {
-            return;
-        }
-        DapTaskRunner::run(transactionsName, requestMod, receiver, method);
+        bool isUpdate = updateParams(commandTx, requestMod, walletInfo);
+
+        DapTaskRunner::run(commandTx, requestMod, receiver, method);
     }
 
-    static void sendTx(const QString& nodeTx, const QString& appTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
+    static void sendTx(const QString& commandTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
                        std::function<void(const QVariant&)> callback = nullptr)
     {
         QVariantMap requestMod = request;
-        QString transactionsName = getTransactionNameAndUpdateParams(nodeTx, appTx, requestMod, walletInfo);
-        if(transactionsName.isEmpty())
-        {
-            return;
-        }
-        DapTaskRunner::run(transactionsName, requestMod, callback);
+        bool isUpdate = updateParams(commandTx, requestMod, walletInfo);
+
+        DapTaskRunner::run(commandTx, requestMod, callback);
     }
 protected:
-    static QString getTransactionNameAndUpdateParams(const QString& nodeTx, const QString& appTx, QVariantMap &request, const CommonWallet::WalletInfo &walletInfo);
+    static bool updateParams(const QString& commandTx, QVariantMap &request, const CommonWallet::WalletInfo &walletInfo);
 };

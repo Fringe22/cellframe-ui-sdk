@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxStakeInvalidateProcessor, "DapSrvStakeInvalidate", "DapTxStakeInvalidate")
+REGISTER_PROCESSOR(DapTxStakeInvalidateProcessor, "DapTxStakeInvalidate")
 
 DapTxStakeInvalidateProcessor::DapTxStakeInvalidateProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

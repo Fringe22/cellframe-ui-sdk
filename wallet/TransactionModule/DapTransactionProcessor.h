@@ -5,7 +5,6 @@
 #include <QVariantMap>
 #include <QPointer>
 #include <functional>
-#include "DapTransactionChooser.h"
 #include "DapQueueTransactionChooser.h"
 #include "DapDataManager.h"
 
@@ -27,18 +26,15 @@ public:
 
     static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
     virtual bool updateTransactionData(DapDataManager* dataManager);
-    bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
     // Process transaction with given commands and parameters
-    virtual void processTransaction(const QString& nodeTx,
-                                    const QString& appTx,
+    virtual void processTransaction(const QString& commandTx,
                                     const QVariantMap& params,
                                     TransactionCallback callback = nullptr, bool isNoQueue = false);
 
     // Process transaction with class method
     template<typename T>
-    void processTransaction(const QString& nodeTx,
-                          const QString& appTx,
+    void processTransaction(const QString& commandTx,
                           const QVariantMap& params,
                           T* receiver,
                           void (T::*method)(const QVariant&))
@@ -47,7 +43,7 @@ public:
             if (receiver)
                 (receiver->*method)(result);
         };
-        processTransaction(nodeTx, appTx, params, callback);
+        processTransaction(commandTx, params, callback);
     }
 
     virtual QVariantMap formatTransactionInfo() = 0;
@@ -65,8 +61,7 @@ protected:
     QJsonObject getBodyObject(const QString& name, const QStringList& info, const QString& add = "", bool isCopy = false);
     void finishProcess(const QVariant& rcvData);
 protected:
-    QString m_currentNodeTx;
-    QString m_currentAppTx;
+    QString m_commandTx;
     QVariantMap m_currentParams;
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback = nullptr;

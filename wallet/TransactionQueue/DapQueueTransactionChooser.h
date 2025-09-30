@@ -4,23 +4,20 @@
 #include "TransactionAssistent/DapTransactionChooser.h"
 #include "DapTransactionQueueController.h"
 
-class DapQueueTransactionChooser : public DapTransactionChooser
+class DapQueueTransactionChooser : public QObject
 {
 public:
     DapQueueTransactionChooser();
 
     template <typename T>
-    static void sendTx(const QString& nodeTx, const QString& appTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
+    static void sendTx(const QString& commandTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
                        T* receiver, void (T::*method)(const QVariant&))
     {
         QVariantMap requestMod = request;
-        QString transactionsName = getTransactionNameAndUpdateParams(nodeTx, appTx, requestMod, walletInfo);
-        if(transactionsName.isEmpty())
-        {
-            return;
-        }
+
         QVariant respond;
-        if(toQueueManager(transactionsName, requestMod, respond))
+        updateParams(commandTx, requestMod, walletInfo);
+        if(toQueueManager(commandTx, requestMod, respond))
         {
             QPointer<T> safeReceiver(receiver);
 
@@ -38,7 +35,7 @@ public:
                     qDebug() << "Receiver was already deleted before callback.";
                 }
             };
-            DapTaskRunner::run(transactionsName, requestMod, std::move(callback));
+            DapTaskRunner::run(commandTx, requestMod, std::move(callback));
         }
         else
         {
@@ -54,17 +51,13 @@ public:
         }
     }
 
-    static void sendTx(const QString& nodeTx, const QString& appTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
+    static void sendTx(const QString& commandTx, const QVariantMap &request, const CommonWallet::WalletInfo &walletInfo,
                        std::function<void(const QVariant&)> callback = nullptr)
     {
         QVariantMap requestMod = request;
-        QString transactionsName = getTransactionNameAndUpdateParams(nodeTx, appTx, requestMod, walletInfo);
-        if(transactionsName.isEmpty())
-        {
-            return;
-        }
         QVariant respond;
-        if(toQueueManager(transactionsName, requestMod, respond))
+        updateParams(commandTx, requestMod, walletInfo);
+        if(toQueueManager(commandTx, requestMod, respond))
         {
             auto queueCallback = [callback](const QVariant& result)
             {
@@ -77,7 +70,7 @@ public:
                 }
             };
 
-            DapTaskRunner::run(transactionsName, requestMod, std::move(queueCallback));
+            DapTaskRunner::run(commandTx, requestMod, std::move(queueCallback));
         }
         else
         {
@@ -90,4 +83,5 @@ public:
     }
 private:
     static bool toQueueManager(const QString& transactionName, QVariantMap &paramsMap, QVariant &respond);
+    static bool updateParams(const QString& commandTx, QVariantMap &request, const CommonWallet::WalletInfo &walletInfo);
 };

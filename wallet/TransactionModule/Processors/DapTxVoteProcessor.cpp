@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxVoteProcessor, "DapVoitingVoteCommand", "DapTxVote")
+REGISTER_PROCESSOR(DapTxVoteProcessor, "DapTxVote")
 
 DapTxVoteProcessor::DapTxVoteProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

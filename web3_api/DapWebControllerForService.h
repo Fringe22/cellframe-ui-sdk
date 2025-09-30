@@ -130,43 +130,43 @@ private:
                                                , {"GetMempoolList",     {"",                {"DapMempoolListCommand"}}}
                                                , {"GetFee",             {"",                {"DapGetFeeCommand"}}}
                                                , {"GetNetId",           {"",                {"DapNetIdCommand"}}}
-                                               , {"CondTxCreate",       {TRANSACTION_KEY,   {"DapTXCondCreateCommand", "DapTxCond"}}}
-                                               , {"SendTransaction",    {TRANSACTION_KEY,   {"DapCreateTransactionCommand", "DapTxCreate"}}}
+                                               , {"CondTxCreate",       {TRANSACTION_KEY,   {"DapTxCond"}}}
+                                               , {"SendTransaction",    {TRANSACTION_KEY,   {"DapTxCreate"}}}
                                                , {"GetLedgerTxHash",    {"",                {"DapLedgerTxHashCommand"}}}
                                                , {"CreateCertificate",  {CERTIFICATE_KEY,   {"CreateCertificateCommand", "CreateCertificateDirectCommand"}}}
                                                , {"CreateOrder",        {"",                {"DapCreateVPNOrder"}}}
                                                , {"GetMempoolTxHash",   {"",                {"MempoolCheckCommand"}}}
                                                , {"GetOrdersList",      {"",                {"DapGetListOrdersCommand"}}}
                                                , {"GetCertificates",    {CERTIFICATE_KEY,   {"GetCertificateListCommand"}}}
-                                               , {"StakeLockHold",      {TRANSACTION_KEY,   {"DapStakeLockHoldCommand", "DapTxStakeLock"}}}
+                                               , {"StakeLockHold",      {TRANSACTION_KEY,   {"DapTxStakeLock"}}}
                                                , {"GetListKeys",        {"",                {"DapGetListKeysCommand"}}}
                                                , {"NodeDump",           {"",                {"DapNodeDumpCommand"}}}
                                                , {"NodeList",           {"",                {"DapNodeListCommand"}}}
                                                , {"GetNodeIP",          {"",                {"DapGetNodeIPCommand"}}}
-                                               , {"StakeLockTake",      {TRANSACTION_KEY,   {"DapStakeLockTakeCommand", "DapTxStakeTake"}}}
-                                               , {"TxCreateJson",       {TRANSACTION_KEY,   {"DapCreateJsonTransactionCommand", "DapTxJson"}}}
+                                               , {"StakeLockTake",      {TRANSACTION_KEY,   {"DapTxStakeTake"}}}
+                                               , {"TxCreateJson",       {TRANSACTION_KEY,   {"DapTxJson"}}}
                                                , {"GetNodeNetState",    {"",                {"DapGetNetworksStateCommand"}}}
                                                , {"NodeAdd",            {"",                {"DapAddNodeCommand"}}}
                                                , {"GetServiceLimits",   {"",                {"DapGetServiceLimitsCommand"}}}
-                                               , {"VotingCreate",       {TRANSACTION_KEY,   {"DapVoitingCreateCommand", "DapTxVoting"}}}
-                                               , {"VotingVote",         {TRANSACTION_KEY,   {"DapVoitingVoteCommand", "DapTxVote"}}}
+                                               , {"VotingCreate",       {TRANSACTION_KEY,   {"DapTxVoting"}}}
+                                               , {"VotingVote",         {TRANSACTION_KEY,   {"DapTxVote"}}}
                                                , {"VotingList",         {"",                {"DapVoitingListCommand"}}}
                                                , {"VotingDump",         {"",                {"DapVoitingDumpCommand"}}}
                                                , {"RemoveItemQueue",    {"",                {"DapRemoveTransactionsQueueCommand"}}}
                                                , {"GetQueueHash",       {"",                {"DapTransactionsInfoQueueCommand"}}}
-                                               , {"DexOrderPurchase",   {TRANSACTION_KEY,   {"DapXchangeOrderPurchase", "DapTxDexPurchase"}}}
+                                               , {"DexOrderPurchase",   {TRANSACTION_KEY,   {"DapTxDexPurchase"}}}
                                                , {"GetDexOrderList",    {"",                {"DapGetXchangeOrdersList"}}}
                                                , {"GetDexPairs",        {"",                {"DapGetXchangeTokenPair"}}}
                                                , {"GetDexPairRate",     {"",                {"DapGetXchangeTokenPriceAverage"}}}
-                                               , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand", "DapTxOrderStaker"}}}
+                                               , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapTxOrderStaker"}}}
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
                                                , {"GetWalletOutputs",   {WALLET_CHECK_KEY,  {"DapGetWalletOutputsCommand"}}}
-                                               , {"SrvStakeDelegate",   {TRANSACTION_KEY,   {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"}}}
-                                               , {"SrvStakeInvalidate", {TRANSACTION_KEY,   {"DapSrvStakeInvalidate", "DapTxStakeInvalidate"}}}
-                                               , {"TxSharedHold",       {TRANSACTION_KEY,   {"DapSharedHoldCommand", "DapTxSharedHold"}}}
-                                               , {"TxSharedTake",       {TRANSACTION_KEY,   {"DapSharedTakeCommand", "DapTxSharedTake"}}}
-                                               , {"TxSharedRefill",     {TRANSACTION_KEY,   {"DapSharedRefillCommand", "DapTxSharedRefill"}}}
-                                               , {"TxSharedSign",       {TRANSACTION_KEY,   {"DapSharedSignCommand", "DapTxSharedSign"}}}
+                                               , {"SrvStakeDelegate",   {TRANSACTION_KEY,   {"DapTxStakeDelegate"}}}
+                                               , {"SrvStakeInvalidate", {TRANSACTION_KEY,   {"DapTxStakeInvalidate"}}}
+                                               , {"TxSharedHold",       {TRANSACTION_KEY,   {"DapTxSharedHold"}}}
+                                               , {"TxSharedTake",       {TRANSACTION_KEY,   {"DapTxSharedTake"}}}
+                                               , {"TxSharedRefill",     {TRANSACTION_KEY,   {"DapTxSharedRefill"}}}
+                                               , {"TxSharedSign",       {TRANSACTION_KEY,   {"DapTxSharedSign"}}}
                                                };
 
 
