@@ -311,4 +311,63 @@ void TestTxCreate::testZeroValues()
     }
 }
 
+void TestTxCreate::testLockBeforeParameter()
+{
+    qDebug() << "\n=== Testing lock_before parameter ===";
+
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+
+    // Test with valid lock_before parameter (RFC822 format)
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData["lock_before"] = "Fri, 31 Dec 2025 23:59:59 +0000";  // RFC822 format
+
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(!result.isEmpty(), "Result should not be empty when lock_before is provided");
+        QVERIFY2(errorMessage.isEmpty(), "Error message should be empty when lock_before is valid");
+
+        // Check that the JSON contains lock_before parameter
+        QJsonDocument doc = QJsonDocument::fromJson(result);
+        QVERIFY2(doc.isObject(), "Result should be valid JSON object");
+
+        QJsonObject obj = doc.object();
+        QVERIFY2(obj.contains("command"), "JSON should contain command field");
+
+        QString command = obj.value("command").toString();
+        QVERIFY2(command.contains("-lock_before"), "Command should contain -lock_before parameter");
+        QVERIFY2(command.contains("Fri, 31 Dec 2025 23:59:59 +0000"), "Command should contain the lock_before timestamp");
+    }
+
+    // Test without lock_before parameter (should work as before)
+    {
+        QVariantMap testData = createDefaultTestData();
+        // Don't add lock_before
+
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(!result.isEmpty(), "Result should not be empty without lock_before");
+        QVERIFY2(errorMessage.isEmpty(), "Error message should be empty without lock_before");
+
+        QJsonDocument doc = QJsonDocument::fromJson(result);
+        QJsonObject obj = doc.object();
+        QString command = obj.value("command").toString();
+        QVERIFY2(!command.contains("-lock_before"), "Command should not contain -lock_before when not provided");
+    }
+
+    // Test with empty lock_before (should be ignored)
+    {
+        QVariantMap testData = createDefaultTestData();
+        testData["lock_before"] = "";  // Empty string
+
+        QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+        QVERIFY2(!result.isEmpty(), "Result should not be empty with empty lock_before");
+        QVERIFY2(errorMessage.isEmpty(), "Error message should be empty with empty lock_before");
+
+        QJsonDocument doc = QJsonDocument::fromJson(result);
+        QJsonObject obj = doc.object();
+        QString command = obj.value("command").toString();
+        QVERIFY2(!command.contains("-lock_before"), "Command should not contain -lock_before when empty");
+    }
+}
+
 QTEST_MAIN(TestTxCreate)

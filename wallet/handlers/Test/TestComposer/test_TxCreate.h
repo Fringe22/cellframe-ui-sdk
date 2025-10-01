@@ -27,6 +27,7 @@ private slots:
     void testInvalidNodeUrl();
     void testInvalidNetwork();     // New test for invalid network name
     void testZeroValues();         // New test for zero and edge values
+    void testLockBeforeParameter(); // Test for lock_before functionality
 
 private:
     // Helper method to create test data with all valid default values
