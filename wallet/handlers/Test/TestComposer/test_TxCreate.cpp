@@ -109,6 +109,38 @@ void TestTxCreate::testMissingToken()
     QVERIFY2(!errorMessage.isEmpty(), "Error message should be present when token is missing");
 }
 
+void TestTxCreate::testBridgeTransactionWithTokenIn()
+{
+    qDebug() << "\n=== Testing bridge transaction with TOKEN_IN parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::TOKEN_TICKER);
+    testData.insert(Dap::KeysParam::TOKEN_IN, "CELL");
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(!result.isEmpty(), "Result should not be empty when TOKEN_IN is provided");
+    QVERIFY2(errorMessage.isEmpty(), "Error message should be empty when TOKEN_IN is provided");
+}
+
+void TestTxCreate::testBridgeTransactionWithTokenNative()
+{
+    qDebug() << "\n=== Testing bridge transaction with TOKEN_NATIVE parameter ===";
+    
+    auto txCreate = createTestWrapper();
+    QString errorMessage;
+    
+    QVariantMap testData = createDefaultTestData();
+    testData.remove(Dap::KeysParam::TOKEN_TICKER);
+    testData.insert(Dap::KeysParam::TOKEN_NATIVE, "KEL");
+    
+    QByteArray result = txCreate.testPreparationJson(testData, errorMessage);
+    QVERIFY2(!result.isEmpty(), "Result should not be empty when TOKEN_NATIVE is provided");
+    QVERIFY2(errorMessage.isEmpty(), "Error message should be empty when TOKEN_NATIVE is provided");
+}
+
 void TestTxCreate::testMissingFee()
 {
     qDebug() << "\n=== Testing missing fee parameter ===";

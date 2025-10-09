@@ -415,6 +415,8 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("fee", Dap::KeysParam::FEE);
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_NAME);
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_TICKER);
+    addQueryValue("tokenIn", Dap::KeysParam::TOKEN_IN);
+    addQueryValue("token_native", Dap::KeysParam::TOKEN_NATIVE);
     addQueryValue("hashTx", Dap::KeysParam::TX_HASH);
     addQueryValue("hash", Dap::KeysParam::HASH);
     addQueryValue("certType", Dap::KeysParam::SIGN_CERT);
@@ -542,6 +544,11 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             QString inToken = item.value("token").toString();
             result.insert(Dap::KeysParam::WALLET_ADDRESS, addressFrom);
             result.insert(Dap::KeysParam::TOKEN_IN, inToken);
+            // For bridge transactions use tokenIn as TOKEN_TICKER
+            if(!result.contains(Dap::KeysParam::TOKEN_TICKER))
+            {
+                result.insert(Dap::KeysParam::TOKEN_TICKER, inToken);
+            }
         }
         else if(type == "sign")
         {
@@ -616,6 +623,56 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             }
         }
     }
+    
+    // For bridge transactions: if TOKEN_TICKER is not set, use TOKEN_IN or TOKEN_NATIVE
+    if(!result.contains(Dap::KeysParam::TOKEN_TICKER))
+    {
+        if(result.contains(Dap::KeysParam::TOKEN_IN))
+        {
+            result.insert(Dap::KeysParam::TOKEN_TICKER, result.value(Dap::KeysParam::TOKEN_IN).toString());
+        }
+        else if(result.contains(Dap::KeysParam::TOKEN_NATIVE))
+        {
+            result.insert(Dap::KeysParam::TOKEN_TICKER, result.value(Dap::KeysParam::TOKEN_NATIVE).toString());
+        }
+    }
+    
+    // Check if this is a bridge transaction (has BRIDGE in TSD array)
+    bool isBridgeTransaction = false;
+    if(!tsdArray.isEmpty())
+    {
+        for(const auto& tsdItem : tsdArray)
+        {
+            QJsonObject item = tsdItem.toObject();
+            QString data = item.value("data").toString();
+            if(data == "BRIDGE")
+            {
+                isBridgeTransaction = true;
+                break;
+            }
+        }
+    }
+    
+    // For bridge transactions: if no amount specified, add minimal value "1" 
+    // Bridge transactions use TSD data for value, but SDK requires non-zero value parameter
+    if(isBridgeTransaction && !result.contains(Dap::KeysParam::AMOUNT) && !result.contains(Dap::KeysParam::AMOUNT_LIST))
+    {
+        // Add minimal amount "1" datoshi to pass SDK validation
+        result.insert(Dap::KeysParam::AMOUNT, "1");
+    }
+    
+    // For bridge transactions: if no destination address specified, use source address
+    // Bridge transactions use TSD data for destination (Ethereum/BSC address), 
+    // but SDK requires valid Cellframe address to pass validation
+    if(isBridgeTransaction && !result.contains(Dap::KeysParam::ADDR_TO) && !result.contains(Dap::KeysParam::ADDRESSES_TO))
+    {
+        if(result.contains(Dap::KeysParam::WALLET_ADDRESS))
+        {
+            // Use wallet address as dummy destination to pass SDK validation
+            result.insert(Dap::KeysParam::ADDR_TO, result.value(Dap::KeysParam::WALLET_ADDRESS).toString());
+        }
+    }
+    
     result.insert(Dap::KeysParam::NETWORK_NAME, networkName);
     if(!walletName.isEmpty())
     {
