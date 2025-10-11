@@ -39,13 +39,13 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include <unistd.h>
 #include <sys/select.h>
 
-#include "DapCdbManager.h"
+// #include "DapCdbManager.h"
 
 #elif defined(Q_OS_MACOS)
-#include "DapCdbManager.h"
+// #include "DapCdbManager.h"
 #elif defined (Q_OS_WIN)
 #include <winsock2.h>
-#include "DapCdbManager.h"
+// #include "DapCdbManager.h"
 #endif
 
 #ifdef Q_OS_ANDROID
@@ -322,17 +322,17 @@ void ChChainNetSrvVpn::netConfigClear()
 // Helper method to get the list of CDB servers and KelVPN public key
 QStringList ChChainNetSrvVpn::getCdbServerAddresses() const
 {
-    const auto& servers = DapCdbManager::instance().servers();
+    // const auto& servers = DapCdbManager::instance().servers();
     QStringList l_addrs;
 
-    // Append all CDB server addresses
-    for (const auto &cdb : servers)
-        l_addrs.append(cdb.address);
+    // // Append all CDB server addresses
+    // for (const auto &cdb : servers)
+    //     l_addrs.append(cdb.address);
 
-    // Append KelVPN public key if it's not empty
-    QString l_kelvpnPub = DapServiceDataLocal::instance()->KelvpnPub();
-    if (!l_kelvpnPub.isEmpty())
-        l_addrs.append(l_kelvpnPub);
+    // // Append KelVPN public key if it's not empty
+    // QString l_kelvpnPub = DapServiceDataLocal::instance()->KelvpnPub();
+    // if (!l_kelvpnPub.isEmpty())
+    //     l_addrs.append(l_kelvpnPub);
 
     return l_addrs;
 }
