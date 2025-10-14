@@ -1,7 +1,7 @@
 #ifndef HISTORYITEMSTRUCT_H
 #define HISTORYITEMSTRUCT_H
 
-#include "../generic/DapGenericItem.h"
+#include "DapGenericItem.h"
 #include <QString>
 #include <QMetaType>
 #include <tuple>
