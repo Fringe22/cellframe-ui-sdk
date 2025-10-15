@@ -24,7 +24,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core
-    Qt6::Gui
+    dap-generic-model
 ) 
 
 target_link_libraries(${PROJECT_NAME}

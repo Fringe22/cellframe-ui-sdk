@@ -153,10 +153,51 @@ int DapGenericModel<ItemStruct>::count() const
 template<typename ItemStruct>
 bool DapGenericModel<ItemStruct>::updateModel(const QList<Item>& newItems)
 {
-    beginResetModel();
-    m_items = newItems;
-    endResetModel();
-    emit sizeChanged();
+    // 1) Remove items that are not present anymore (from end to start)
+    if (!m_items.isEmpty())
+    {
+        QList<int> indicesToRemove;
+        for (int i = 0; i < m_items.size(); ++i)
+        {
+            if (!newItems.contains(m_items.at(i)))
+                indicesToRemove.append(i);
+        }
+        for (int k = indicesToRemove.size() - 1; k >= 0; --k)
+        {
+            remove(indicesToRemove.at(k));
+        }
+    }
+
+    // 2) Update existing items' data or append new ones
+    for (const auto& newItem : newItems)
+    {
+        int idx = m_items.indexOf(newItem);
+        if (idx >= 0)
+        {
+            // Replace content to reflect fresh data
+            set(idx, newItem);
+        }
+        else
+        {
+            insertAtEnd(newItem);
+        }
+    }
+
+    // 3) Reorder to match newItems order (using remove/insert to avoid full reset)
+    for (int targetIndex = 0; targetIndex < newItems.size(); ++targetIndex)
+    {
+        const Item& desired = newItems.at(targetIndex);
+        int currentIndex = m_items.indexOf(desired);
+        if (currentIndex < 0)
+            continue; // Should not happen; already added above
+        if (currentIndex != targetIndex)
+        {
+            Item moving = m_items.at(currentIndex);
+            remove(currentIndex);
+            insert(targetIndex, moving);
+        }
+    }
+
     emit sigSizeChanged(m_items.size());
     return true;
 }
