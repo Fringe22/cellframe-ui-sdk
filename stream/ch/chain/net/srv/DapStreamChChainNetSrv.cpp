@@ -72,7 +72,7 @@ struct dap_stream_ch_chain_net_srv_pkt_remain_service_req_t {
 using namespace Dap;
 using namespace Dap::Stream;
 using namespace Dap::Chain;
-using namespace Dap::Crypto;
+// using namespace Dap::Crypto;
 
 /**
  * @brief ChChainNetSrv::ChChainNetSrv
@@ -169,36 +169,37 @@ void ChChainNetSrv::onPktIn(DapChannelPacket* a_pkt)
     }
 }
 
-void ChChainNetSrv::sendRequest(Chain::NetId a_netId,// Network id wheither to request
-    Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
-    Chain::NetSrv::Uid a_srvUid, const QString& a_token, Crypto::HashFast a_orderHash, dap_hash_fast_t *a_pkey_hash) // Service ID
-{
-    dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
-                calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
-    l_request->hdr.net_id   = a_netId.value();
-    l_request->hdr.tx_cond  = a_txCond.value();
-    l_request->hdr.srv_uid  = a_srvUid;
-    l_request->hdr.order_hash = a_orderHash.value();
-    l_request->hdr.client_pkey_hash = *a_pkey_hash;
-    strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
-    qDebug() << "2791: Service req: net_id = " << a_netId.value().uint64 << "tx_cond = " << a_txCond.value().raw;
-    sendPacket( get_id(),ChChainNetSrvPktType::REQUEST,l_request,sizeof(*l_request));
-    qInfo() << "Sent request for service " << a_srvUid.toString();
-}
+// REMOVED: dap-ui-sdk/crypto removed, Crypto::HashFast no longer defined
+// void ChChainNetSrv::sendRequest(Chain::NetId a_netId,// Network id wheither to request
+//     Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
+//     Chain::NetSrv::Uid a_srvUid, const QString& a_token, Crypto::HashFast a_orderHash, dap_hash_fast_t *a_pkey_hash) // Service ID
+// {
+//     dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
+//                 calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
+//     l_request->hdr.net_id   = a_netId.value();
+//     l_request->hdr.tx_cond  = a_txCond.value();
+//     l_request->hdr.srv_uid  = a_srvUid;
+//     l_request->hdr.order_hash = a_orderHash.value();
+//     l_request->hdr.client_pkey_hash = *a_pkey_hash;
+//     strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
+//     qDebug() << "2791: Service req: net_id = " << a_netId.value().uint64 << "tx_cond = " << a_txCond.value().raw;
+//     sendPacket( get_id(),ChChainNetSrvPktType::REQUEST,l_request,sizeof(*l_request));
+//     qInfo() << "Sent request for service " << a_srvUid.toString();
+// }
 
-void ChChainNetSrv::sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
-    Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
-    Chain::NetSrv::Uid a_srvUid, const QString& a_token )
-{
-    qInfo() << "Send new tx cond to vpn-server";
-    dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
-                calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
-    l_request->hdr.net_id   = a_netId.value();
-    l_request->hdr.tx_cond  = a_txCond.value();
-    l_request->hdr.srv_uid  = a_srvUid;
-    strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
-    sendPacket( get_id(),ChChainNetSrvPktType::NEW_TX_COND_RESPONSE,l_request,sizeof(*l_request));
-}
+// void ChChainNetSrv::sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
+//     Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
+//     Chain::NetSrv::Uid a_srvUid, const QString& a_token )
+// {
+//     qInfo() << "Send new tx cond to vpn-server";
+//     dap_stream_ch_chain_net_srv_pkt_request_t * l_request =static_cast<dap_stream_ch_chain_net_srv_pkt_request_t *>(
+//                 calloc(1,sizeof(dap_stream_ch_chain_net_srv_pkt_request_t) ) );
+//     l_request->hdr.net_id   = a_netId.value();
+//     l_request->hdr.tx_cond  = a_txCond.value();
+//     l_request->hdr.srv_uid  = a_srvUid;
+//     strncpy(l_request->hdr.token, qPrintable(a_token), sizeof(l_request->hdr.token) - 1);
+//     sendPacket( get_id(),ChChainNetSrvPktType::NEW_TX_COND_RESPONSE,l_request,sizeof(*l_request));
+// }
 
 void ChChainNetSrv::sendRemainServiceRequest(const QString& address, quint16 port, Chain::NetId a_netId,
                                            Chain::NetSrv::Uid a_srvUid, dap_hash_fast_t *a_pkey_hash) {

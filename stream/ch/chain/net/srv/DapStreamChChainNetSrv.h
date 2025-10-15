@@ -27,7 +27,7 @@ along with any CellFrame SDK based project.  If not, see <http://www.gnu.org/lic
 #include "dap_chain_common.h"
 #include "dap_chain_datum_tx_receipt.h"
 #include "DapChBase.h"
-#include "DapCrypto.h"
+// #include "DapCrypto.h"  // REMOVED: dap-ui-sdk/crypto removed
 #include <QtDebug>
 
 
@@ -191,12 +191,13 @@ namespace Dap {
             //qint64 getType() { return dap_chain_datum_tx_receipt_type_get(m_value); }
             //qint64 getSrvUid() { return dap_chain_datum_tx_receipt_srv_uid_get(m_value); }
 
-            void signAdd(Crypto::Key& a_key){
-                m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
-            }
-            void signAdd(Crypto::Cert& a_cert){
-                m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
-            }
+            // REMOVED: dap-ui-sdk/crypto removed, Crypto::Key/Cert no longer defined
+            // void signAdd(Crypto::Key& a_key){
+            //     m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_key);
+            // }
+            // void signAdd(Crypto::Cert& a_cert){
+            //     m_value = dap_chain_datum_tx_receipt_sign_add(m_value, a_cert.key());
+            // }
         };
     }
     namespace Stream{
@@ -255,12 +256,12 @@ namespace Dap {
         private:
             DapStreamer * m_streamer;
             DapSession * m_mainDapSession;
-            Crypto::HashFast m_txBack;
+            // Crypto::HashFast m_txBack;  // REMOVED: dap-ui-sdk/crypto removed
         public:
             ChChainNetSrv(DapStreamer * a_streamer, DapSession * a_mainDapSession);
-            Crypto::HashFast getTxBack() {
-                return m_txBack;
-            }
+            // Crypto::HashFast getTxBack() {  // REMOVED: dap-ui-sdk/crypto removed
+            //     return m_txBack;
+            // }
         signals:
             void sigReceiptToSign(Chain::Receipt * receipt );
             void sigProvideSuccess (Chain::NetId a_netId, Chain::NetSrv::Uid a_srvUid, quint32 a_usageId );
@@ -275,18 +276,19 @@ namespace Dap {
             void onPktIn(DapChannelPacket* a_pkt) override;
 
             void sendReceipt(Chain::Receipt * receipt );
-            void sendRequest(Chain::NetId a_netId,// Network id wheither to request
-                Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
-                Chain::NetSrv::Uid a_srvUid ,// Service ID
-                const QString& a_token,        // Token to pay
-                Crypto::HashFast a_orderHash,
-                dap_hash_fast_t *a_pkey_hash
-            );
+            // REMOVED: dap-ui-sdk/crypto removed, Crypto::HashFast no longer defined
+            // void sendRequest(Chain::NetId a_netId,// Network id wheither to request
+            //     Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
+            //     Chain::NetSrv::Uid a_srvUid ,// Service ID
+            //     const QString& a_token,        // Token to pay
+            //     Crypto::HashFast a_orderHash,
+            //     dap_hash_fast_t *a_pkey_hash
+            // );
 
-            void sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
-                Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
-                Chain::NetSrv::Uid a_srvUid,
-                const QString& a_token );
+            // void sendNewTxResponce(Chain::NetId a_netId,// Network id wheither to request
+            //     Crypto::HashFast a_txCond, // Conditioned transaction with paymemt for
+            //     Chain::NetSrv::Uid a_srvUid,
+            //     const QString& a_token );
 
             void sendRemainServiceRequest(const QString& address, quint16 port, Chain::NetId a_netId,
                                           Chain::NetSrv::Uid a_srvUid, dap_hash_fast_t *a_pkey_hash);
