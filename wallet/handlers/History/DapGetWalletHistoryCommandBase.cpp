@@ -661,9 +661,9 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             }
         }
 
-        if(!typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE].isEmpty() || !typesInfo[MemoolTypes::SECTION_SRV_WALLET_SHARED].isEmpty())
+        if(action == "hold")
         {
-            if(action == "hold")
+            if(!typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE].isEmpty())
             {
                 const auto& item = typesInfo[MemoolTypes::SECTION_SRV_EMIT_DELEGATE][0];
                 txHeader.insert(DIRECTION_KEY, "to");
@@ -672,24 +672,23 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 txHeader.insert(VALUE_KEY, item.coins);
                 txHeader.insert(TOKEN_KEY, item.token);
             }
-            else if(action == "take")
+        }
+        else if(action == "take")
+        {
+            if(!typesInfo[MemoolTypes::SECTION_TO].isEmpty())
             {
-                if(!typesInfo[MemoolTypes::SECTION_TO].isEmpty())
+                const auto& item = typesInfo[MemoolTypes::SECTION_TO][0];
+                txHeader.insert(ADDRESS_KEY, "account");
+                txHeader.insert(WALLET_NAME_KEY, item.addr);
+                if(txHeader.value(DIRECTION_KEY).toString() == "from")
                 {
-                    const auto& item = typesInfo[MemoolTypes::SECTION_TO][0];
-                    // txHeader.insert(DIRECTION_KEY, "to");
-                    txHeader.insert(ADDRESS_KEY, "account");
-                    txHeader.insert(WALLET_NAME_KEY, item.addr);
-                    if(txHeader.value(DIRECTION_KEY).toString() == "from")
-                    {
-                        txHeader.insert(VALUE_KEY, item.coins);
-                    }
-                    else
-                    {
-                        txHeader.insert(VALUE_KEY, "0.0");
-                    }
-                    txHeader.insert(TOKEN_KEY, item.token);
+                    txHeader.insert(VALUE_KEY, item.coins);
                 }
+                else
+                {
+                    txHeader.insert(VALUE_KEY, "0.0");
+                }
+                txHeader.insert(TOKEN_KEY, item.token);
             }
         }
 
@@ -754,6 +753,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         time.clear();;
         typesInfo.clear();
         service.clear();
+        action.clear();
     };
 
     auto getTypeInfo = [this, &hasAddressSelf, &walletAddr](const QJsonValue& value) -> QList<MempoolItem>
