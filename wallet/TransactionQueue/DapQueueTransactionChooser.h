@@ -1,8 +1,8 @@
 #pragma once
 
 #include "handlers/Factory/DapTaskRunner.h"
-#include "TransactionAssistent/DapTransactionChooser.h"
 #include "DapTransactionQueueController.h"
+#include "DataManager/WalletInfo.h"
 
 class DapQueueTransactionChooser : public QObject
 {
@@ -14,9 +14,7 @@ public:
                        T* receiver, void (T::*method)(const QVariant&))
     {
         QVariantMap requestMod = request;
-
         QVariant respond;
-        updateParams(commandTx, requestMod, walletInfo);
         if(toQueueManager(commandTx, requestMod, respond))
         {
             QPointer<T> safeReceiver(receiver);
@@ -56,7 +54,6 @@ public:
     {
         QVariantMap requestMod = request;
         QVariant respond;
-        updateParams(commandTx, requestMod, walletInfo);
         if(toQueueManager(commandTx, requestMod, respond))
         {
             auto queueCallback = [callback](const QVariant& result)
@@ -83,5 +80,4 @@ public:
     }
 private:
     static bool toQueueManager(const QString& transactionName, QVariantMap &paramsMap, QVariant &respond);
-    static bool updateParams(const QString& commandTx, QVariantMap &request, const CommonWallet::WalletInfo &walletInfo);
 };

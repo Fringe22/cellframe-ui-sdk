@@ -86,13 +86,21 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
         }
         auto walletInfo = walletManager->getWalletInfo(walletName);
 
+        if(!walletInfo.walletInfo.contains(network))
+        {
+            QString error = QString("There is no data about the wallet balance for the %1 network.").arg(network);
+            QVariant rcvData = getErrorTransaction(m_currentParams, error, 6);
+            finishProcess(rcvData);
+            return false;
+        }
+        
         if(!m_currentParams.contains(Dap::KeysParam::WALLET_ADDRESS))
         {
             QString walletAddress = walletInfo.walletInfo.value(network).address;
             if(walletAddress.isEmpty())
             {
-                QString error = "Wallet address not found";
-                QVariant rcvData = getErrorTransaction(m_currentParams, error, 6);
+                QString error = "The wallet address for the network was not found.";
+                QVariant rcvData = getErrorTransaction(m_currentParams, error, 7);
                 finishProcess(rcvData);
                 return false;
             }
@@ -119,7 +127,7 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
             if(fee.isEmpty())
             {
                 QString error = "Fee not found";
-                QVariant rcvData = getErrorTransaction(m_currentParams, error, 7);
+                QVariant rcvData = getErrorTransaction(m_currentParams, error, 8);
                 finishProcess(rcvData);
                 return false;
             }

@@ -14,7 +14,7 @@ class DapTransactionProcessor : public QObject
 public:
     enum class ProcessingType
     {
-        DIRECT,      // Process transaction directly using DapTransactionChooser
+        DIRECT,      // Process transaction directly using DapTaskRunner
         QUEUED       // Process transaction through queue using DapQueueTransactionChooser
     };
 
