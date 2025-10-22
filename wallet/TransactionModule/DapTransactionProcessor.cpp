@@ -98,6 +98,16 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
             }
             m_currentParams.insert(Dap::KeysParam::WALLET_ADDRESS, std::move(walletAddress));
         }
+        
+        bool isNodeWallet = walletInfo.isNodeWallet;
+        if(isNodeWallet)
+        {
+            m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, false);
+        }
+        else
+        {
+            m_currentParams.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
+        }
     }
     {
         auto feeManager = dataManager->getFeeManager();
