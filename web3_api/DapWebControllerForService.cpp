@@ -514,31 +514,21 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         DEBUG << error;
         return {};
     }
-    
-    // Auto-detect pre-signed JSON (has both sign and TSD items)
-    if(composeType == "tx_create")
-    {
-        bool hasSignItem = false;
-        bool hasTsdItems = false;
-        
-        for(const auto& itemValue: items)
-        {
-            QString type = itemValue.toObject().value("type").toString();
-            if(type == "sign") hasSignItem = true;
-            if(type == "data") hasTsdItems = true;
-            if(hasSignItem && hasTsdItems) break;  // Found both
-        }
-        
-        if(hasSignItem && hasTsdItems)
-        {
-            composeType = "direct";
-            DEBUG << "[Web3] Auto-detected pre-signed JSON (has sign+TSD), forcing direct mode";
-        }
-    }
 
     auto fee = getFeeInfo(networkName);
 
     QJsonArray tsdArray;
+    
+    // Check if JSON is pre-signed (has sign item) - don't extract TSD for pre-signed
+    bool isPreSigned = false;
+    for(const auto& itemValue: items)
+    {
+        if(itemValue.toObject().value("type").toString() == "sign")
+        {
+            isPreSigned = true;
+            break;
+        }
+    }
     QString walletName;
     QString addressFrom;
     QString feeNetAddress = fee.netFee.value("fee_addr");
@@ -549,7 +539,11 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         QJsonObject item = itemValue.toObject();
         if(item.contains("type_tsd"))
         {
-            tsdArray.append(item);
+            // Don't extract TSD for pre-signed JSON (TSD already in JSON)
+            if(!isPreSigned)
+            {
+                tsdArray.append(item);
+            }
             continue;
         }
         QString type = item.value("type").toString();
