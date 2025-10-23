@@ -238,31 +238,14 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     }
     else
     {
-        // Check if JSON already contains sign item (Web3 pre-signed transactions)
-        QJsonObject jsonObj = QJsonDocument::fromJson(jsonTx).object();
-        QJsonArray items = jsonObj.value("items").toArray();
-        bool hasSignItem = false;
-        for(const auto& item : items)
+        errorMessage.clear();
+        jsonTx = addSignSection(jsonTx, walletName, errorMessage);
+        if(!errorMessage.isEmpty())
         {
-            QJsonObject itemObj = item.toObject();
-            if(itemObj.value("type").toString() == "sign")
-            {
-                hasSignItem = true;
-                break;
-            }
+            return getError(errorMessage);
         }
-        
-        if(!hasSignItem)
-        {
-            errorMessage.clear();
-            jsonTx = addSignSection(jsonTx, walletName, errorMessage);
-            if(!errorMessage.isEmpty())
-            {
-                return getError(errorMessage);
-            }
-            if(jsonTx.isEmpty()) return getError("Let Json after adding sign section.");
-            saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
-        }
+        if(jsonTx.isEmpty()) return getError("Let Json after adding sign section.");
+        saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
     }
 
 
