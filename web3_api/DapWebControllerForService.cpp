@@ -514,6 +514,27 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         DEBUG << error;
         return {};
     }
+    
+    // Auto-detect pre-signed JSON (has both sign and TSD items)
+    if(composeType == "tx_create")
+    {
+        bool hasSignItem = false;
+        bool hasTsdItems = false;
+        
+        for(const auto& itemValue: items)
+        {
+            QString type = itemValue.toObject().value("type").toString();
+            if(type == "sign") hasSignItem = true;
+            if(type == "data") hasTsdItems = true;
+            if(hasSignItem && hasTsdItems) break;  // Found both
+        }
+        
+        if(hasSignItem && hasTsdItems)
+        {
+            composeType = "direct";
+            DEBUG << "[Web3] Auto-detected pre-signed JSON (has sign+TSD), forcing direct mode";
+        }
+    }
 
     auto fee = getFeeInfo(networkName);
 
@@ -580,7 +601,6 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             QString mainToken = result.value(Dap::KeysParam::TOKEN_IN).toString();
             if(!mainToken.isEmpty() && token != mainToken)
             {
-                DEBUG << "[Web3] Skipping out/out_ext with different token:" << token << "(main:" << mainToken << ")";
                 continue;
             }
             
