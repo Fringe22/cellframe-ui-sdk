@@ -15,6 +15,7 @@ public:
     {
         QVariantMap requestMod = request;
         QVariant respond;
+        updateParams(commandTx, requestMod, walletInfo);
         if(toQueueManager(commandTx, requestMod, respond))
         {
             QPointer<T> safeReceiver(receiver);
@@ -54,6 +55,7 @@ public:
     {
         QVariantMap requestMod = request;
         QVariant respond;
+        updateParams(commandTx, requestMod, walletInfo);
         if(toQueueManager(commandTx, requestMod, respond))
         {
             auto queueCallback = [callback](const QVariant& result)
@@ -80,4 +82,5 @@ public:
     }
 private:
     static bool toQueueManager(const QString& transactionName, QVariantMap &paramsMap, QVariant &respond);
+    static bool updateParams(const QString& commandTx, QVariantMap &request, const CommonWallet::WalletInfo &walletInfo);
 };
