@@ -43,6 +43,7 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
     QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
+    QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH, QString()).toString();
 
     QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
@@ -64,6 +65,8 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
         return getError("DapTxCond requires parameter -unit");
     if (srv_uid.isEmpty())
         return getError("DapTxCond requires parameter -srv_uid");
+
+    DEBUG << "pkeyHash parameter:" << (pkeyHash.isEmpty() ? "NOT PROVIDED (will use cert_str)" : "PROVIDED");
 
     QStringList urlList = getUrl(sourceUrl);
     if (urlList.size() == 1)
@@ -93,6 +96,17 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     l_unit_str = unitStd.c_str();
     l_srv_uid_str = srvUidStd.c_str();
     l_url_str = urlStd.c_str();
+
+    // QByteArray keeps C-string alive until SDK call
+    QByteArray pkeyHashBytes;
+    if (!pkeyHash.isEmpty()) {
+        pkeyHashBytes = pkeyHash.toUtf8();
+        l_cert_str_path = pkeyHashBytes.constData();
+        DEBUG << "Using pkeyHash parameter for tx_cond_create:" << pkeyHash;
+    } else {
+        l_cert_str_path = NULL;
+        DEBUG << "cert_path=NULL, SDK will extract hash from cert_str:" << cert;
+    }
 
     dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
     const char *l_native_ticker = m_netMap.value(network).second;
