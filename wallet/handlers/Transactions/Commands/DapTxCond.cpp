@@ -55,8 +55,8 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
         return getError("DapTxCond requires parameter -wallet address");
     if (token.isEmpty())
         return getError("DapTxCond requires parameter -token");
-    if (cert.isEmpty())
-        return getError("DapTxCond requires parameter -cert");
+    if (cert.isEmpty() && pkeyHash.isEmpty())
+        return getError("DapTxCond requires parameter -cert or -pkeyHash");
     if (value.isEmpty())
         return getError("DapTxCond requires parameter -value");
     if (fee.isEmpty())
@@ -99,13 +99,14 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
 
     // QByteArray keeps C-string alive until SDK call
     QByteArray pkeyHashBytes;
+    const char *l_pkey_hash_str = NULL;
     if (!pkeyHash.isEmpty()) {
         pkeyHashBytes = pkeyHash.toUtf8();
-        l_cert_str_path = pkeyHashBytes.constData();
+        l_pkey_hash_str = pkeyHashBytes.constData();
+        l_cert_str = NULL;  // Use pkeyHash instead of cert
         DEBUG << "Using pkeyHash parameter for tx_cond_create:" << pkeyHash;
     } else {
-        l_cert_str_path = NULL;
-        DEBUG << "cert_path=NULL, SDK will extract hash from cert_str:" << cert;
+        DEBUG << "Using cert_str, SDK will extract hash from certificate:" << cert;
     }
 
     dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
@@ -129,7 +130,8 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
                                                                   l_value_fee_str,
                                                                   l_unit_str,
                                                                   l_value_per_unit_max_str,
-                                                                  l_srv_uid_str);
+                                                                  l_srv_uid_str,
+                                                                  l_pkey_hash_str);
 
     if (!l_json_obj)
     {
