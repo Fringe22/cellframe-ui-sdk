@@ -233,7 +233,14 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty()) return getError("Let Json do it after signing.");
+        if(jsonTx.isEmpty())
+        {
+            QString detailedError = QString("Transaction signing failed: signTx() returned empty result. "
+                                           "Wallet: '%1', Network: '%2', Path: '%3'. "
+                                           "Check wallet permissions and signature configuration.")
+                                   .arg(walletName, networkName, walletPath);
+            return getError(detailedError);
+        }
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
     }
     else
@@ -244,7 +251,14 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty()) return getError("Let Json after adding sign section.");
+        if(jsonTx.isEmpty())
+        {
+            QString detailedError = QString("Adding signature section failed: addSignSection() returned empty result. "
+                                           "Wallet: '%1', Network: '%2'. "
+                                           "Transaction may require manual signing (isNeedSign was not set).")
+                                   .arg(walletName, networkName);
+            return getError(detailedError);
+        }
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
     }
 

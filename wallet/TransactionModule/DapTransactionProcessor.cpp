@@ -115,6 +115,8 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
         else
         {
             m_currentParams.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
+            m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, true);
+            DEBUG << "Setting isNeedSign=true for non-node wallet";
         }
     }
     {
