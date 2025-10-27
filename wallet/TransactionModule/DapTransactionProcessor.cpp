@@ -86,37 +86,17 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
         }
         auto walletInfo = walletManager->getWalletInfo(walletName);
 
-        if(!walletInfo.walletInfo.contains(network))
-        {
-            QString error = QString("There is no data about the wallet balance for the %1 network.").arg(network);
-            QVariant rcvData = getErrorTransaction(m_currentParams, error, 6);
-            finishProcess(rcvData);
-            return false;
-        }
-        
         if(!m_currentParams.contains(Dap::KeysParam::WALLET_ADDRESS))
         {
             QString walletAddress = walletInfo.walletInfo.value(network).address;
             if(walletAddress.isEmpty())
             {
-                QString error = "The wallet address for the network was not found.";
-                QVariant rcvData = getErrorTransaction(m_currentParams, error, 7);
+                QString error = "Wallet address not found";
+                QVariant rcvData = getErrorTransaction(m_currentParams, error, 6);
                 finishProcess(rcvData);
                 return false;
             }
             m_currentParams.insert(Dap::KeysParam::WALLET_ADDRESS, std::move(walletAddress));
-        }
-        
-        bool isNodeWallet = walletInfo.isNodeWallet;
-        if(isNodeWallet)
-        {
-            m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, false);
-        }
-        else
-        {
-            m_currentParams.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
-            m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, true);
-            DEBUG << "Setting isNeedSign=true for non-node wallet";
         }
     }
     {
@@ -129,7 +109,7 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
             if(fee.isEmpty())
             {
                 QString error = "Fee not found";
-                QVariant rcvData = getErrorTransaction(m_currentParams, error, 8);
+                QVariant rcvData = getErrorTransaction(m_currentParams, error, 7);
                 finishProcess(rcvData);
                 return false;
             }
@@ -152,13 +132,44 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
     return true;
 }
 
-void DapTransactionProcessor::processTransaction(const QString& commandTx,
+bool DapTransactionProcessor::validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor)
+{
+    Q_ASSERT_X(dataManager, "DapTransactionProcessor", "Data manager not found");
+    Q_ASSERT_X(processor, "DapTransactionProcessor", "Processor not found");
+
+    auto walletManager = dataManager->getWalletManager();
+    Q_ASSERT_X(walletManager, "DapTransactionProcessor", "Wallet manager not found");
+
+    QString walletName = processor->m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
+    CommonWallet::WalletInfo walletInfo = walletManager->getWalletInfo(walletName);
+    bool isNode = walletInfo.isNodeWallet;
+
+    const QString nodeTx = processor->m_currentNodeTx;
+    const QString appTx = processor->m_currentAppTx;
+
+    if(processor->m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
+    {
+        if(isNode && nodeTx != "DapCreateJsonTransactionCommand")
+        {
+            QString error = QString("The wallet belongs to node. %1 does not support tsd data yet").arg(nodeTx);
+            QVariant rcvData = getErrorTransaction(processor->m_currentParams, error, 8);
+            processor->finishProcess(rcvData);
+            return false;
+        }
+    }
+
+    return true;
+}
+
+void DapTransactionProcessor::processTransaction(const QString& nodeTx,
+                                               const QString& appTx,
                                                const QVariantMap& params,
                                                TransactionCallback callback,
                                                bool isNoQueue)
 {
     // Store current transaction info
-    m_commandTx = commandTx;
+    m_currentNodeTx = nodeTx;
+    m_currentAppTx = appTx;
     m_currentParams = params;
     m_currentCallback = callback;
     m_isProcessing = true;
@@ -186,14 +197,14 @@ void DapTransactionProcessor::handleUserConfirmation(bool approved)
     {
         finishProcess(rcvData);
     };
-
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
     if(!m_isNoQueue)
     {
-        DapQueueTransactionChooser::sendTx(m_commandTx, m_currentParams, m_walletInfo, callback);
+        DapQueueTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
     }
     else
     {
-        DapTaskRunner::run(m_commandTx, m_currentParams, callback);
+        DapTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
     }
 
 }

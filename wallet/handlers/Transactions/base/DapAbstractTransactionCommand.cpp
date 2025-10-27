@@ -141,8 +141,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
 
-    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY);
-
     QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     auto getError = [](const QString& error) -> QByteArray
     {
@@ -225,6 +223,10 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
     }
 
+    // Check if transaction needs signing: both key exists AND value is true
+    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY) && 
+                        paramsMap.value(Dap::KeysParam::NEED_SIGN_KEY).toBool();
+    
     if(isSignWallet)
     {
         errorMessage.clear();
@@ -243,25 +245,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
     }
-    else
-    {
-        errorMessage.clear();
-        jsonTx = addSignSection(jsonTx, walletName, errorMessage);
-        if(!errorMessage.isEmpty())
-        {
-            return getError(errorMessage);
-        }
-        if(jsonTx.isEmpty())
-        {
-            QString detailedError = QString("Adding signature section failed: addSignSection() returned empty result. "
-                                           "Wallet: '%1', Network: '%2'. "
-                                           "Transaction may require manual signing (isNeedSign was not set).")
-                                   .arg(walletName, networkName);
-            return getError(detailedError);
-        }
-        saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
-    }
-
 
     QJsonObject txStruct;
     QJsonObject resultObject = QJsonDocument::fromJson(jsonTx).object();
@@ -322,34 +305,6 @@ QByteArray DapAbstractTransactionCommand::addTsdSection(const QByteArray &txJson
     dap_chain_datum_tx_delete(s_tx);
 
     return s_out;
-}
-
-QByteArray DapAbstractTransactionCommand::addSignSection(const QByteArray &txJson, const QString &walletName, QString &errorMessage)
-{
-    QJsonParseError parseError;
-    QJsonDocument doc = QJsonDocument::fromJson(txJson, &parseError);
-    if(parseError.error != QJsonParseError::NoError || !doc.isObject())
-    {
-        errorMessage = QString("Invalid JSON: %1").arg(parseError.errorString());
-        return QByteArray();
-    }
-
-    QJsonObject obj = doc.object();
-    if(!obj.contains("items") || !obj.value("items").isArray())
-    {
-        errorMessage = QString("JSON structure validation failed: missing 'items' field");
-        return QByteArray();
-    }
-
-    QJsonArray items = obj.value("items").toArray();
-    QJsonObject signItem;
-    signItem.insert("type", "sign");
-    signItem.insert("wallet", walletName);
-    items.append(signItem);
-    obj.insert("items", items);
-
-    QJsonDocument outDoc(obj);
-    return outDoc.toJson(QJsonDocument::Indented);
 }
 
 QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, const QString &network, QString& errorMessage)
