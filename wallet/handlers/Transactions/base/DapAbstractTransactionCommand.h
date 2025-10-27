@@ -39,7 +39,6 @@ public:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
     QByteArray addTsdSection(const QByteArray& txJson, const QJsonArray& tsdArray, QString &errorMessage);
-    QByteArray addSignSection(const QByteArray& txJson, const QString &walletName, QString &errorMessage);
     QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath, const QString &network,  QString &errorMessage);
     QByteArray sendTx(const QByteArray& json, const QString& nodeUrl);
 
