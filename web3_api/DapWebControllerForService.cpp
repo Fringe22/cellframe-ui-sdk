@@ -518,17 +518,6 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
     auto fee = getFeeInfo(networkName);
 
     QJsonArray tsdArray;
-    
-    // Check if JSON is pre-signed (has sign item) - don't extract TSD for pre-signed
-    bool isPreSigned = false;
-    for(const auto& itemValue: items)
-    {
-        if(itemValue.toObject().value("type").toString() == "sign")
-        {
-            isPreSigned = true;
-            break;
-        }
-    }
     QString walletName;
     QString addressFrom;
     QString feeNetAddress = fee.netFee.value("fee_addr");
@@ -539,11 +528,7 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         QJsonObject item = itemValue.toObject();
         if(item.contains("type_tsd"))
         {
-            // Don't extract TSD for pre-signed JSON (TSD already in JSON)
-            if(!isPreSigned)
-            {
-                tsdArray.append(item);
-            }
+            tsdArray.append(item);
             continue;
         }
         QString type = item.value("type").toString();
