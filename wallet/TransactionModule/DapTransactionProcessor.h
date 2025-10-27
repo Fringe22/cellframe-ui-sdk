@@ -28,9 +28,7 @@ public:
     virtual bool updateTransactionData(DapDataManager* dataManager);
     static bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
-    // Process transaction with given commands and parameters
-    virtual void processTransaction(const QString& nodeTx,
-                                    const QString& appTx,
+    virtual void processTransaction(const QString& commandTx,
                                     const QVariantMap& params,
                                     TransactionCallback callback = nullptr, bool isNoQueue = false);
 
@@ -44,7 +42,7 @@ public:
             if (receiver)
                 (receiver->*method)(result);
         };
-        processTransaction(commandTx, commandTx, params, callback);
+        processTransaction(commandTx, params, callback);
     }
 
     virtual QVariantMap formatTransactionInfo() = 0;
@@ -63,8 +61,6 @@ protected:
     void finishProcess(const QVariant& rcvData);
 protected:
     QString m_commandTx;
-    QString m_currentNodeTx;
-    QString m_currentAppTx;
     QVariantMap m_currentParams;
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback = nullptr;
