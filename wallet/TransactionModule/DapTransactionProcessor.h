@@ -26,13 +26,14 @@ public:
 
     static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
     virtual bool updateTransactionData(DapDataManager* dataManager);
+    static bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
     // Process transaction with given commands and parameters
-    virtual void processTransaction(const QString& commandTx,
+    virtual void processTransaction(const QString& nodeTx,
+                                    const QString& appTx,
                                     const QVariantMap& params,
                                     TransactionCallback callback = nullptr, bool isNoQueue = false);
 
-    // Process transaction with class method
     template<typename T>
     void processTransaction(const QString& commandTx,
                           const QVariantMap& params,
@@ -43,7 +44,7 @@ public:
             if (receiver)
                 (receiver->*method)(result);
         };
-        processTransaction(commandTx, params, callback);
+        processTransaction(commandTx, commandTx, params, callback);
     }
 
     virtual QVariantMap formatTransactionInfo() = 0;
@@ -62,6 +63,8 @@ protected:
     void finishProcess(const QVariant& rcvData);
 protected:
     QString m_commandTx;
+    QString m_currentNodeTx;
+    QString m_currentAppTx;
     QVariantMap m_currentParams;
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback = nullptr;

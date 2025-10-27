@@ -157,7 +157,7 @@ bool DapTransactionProcessor::validateTsdUsage(DapDataManager* dataManager, DapT
 
     if(processor->m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
     {
-        if(isNode && nodeTx != "DapCreateJsonTransactionCommand")
+        if(isNode && nodeTx != "DapTxJson")
         {
             QString error = QString("The wallet belongs to node. %1 does not support tsd data yet").arg(nodeTx);
             QVariant rcvData = getErrorTransaction(processor->m_currentParams, error, 8);
@@ -175,7 +175,6 @@ void DapTransactionProcessor::processTransaction(const QString& nodeTx,
                                                TransactionCallback callback,
                                                bool isNoQueue)
 {
-    // Store current transaction info
     m_currentNodeTx = nodeTx;
     m_currentAppTx = appTx;
     m_currentParams = params;
@@ -205,16 +204,9 @@ void DapTransactionProcessor::handleUserConfirmation(bool approved)
     {
         finishProcess(rcvData);
     };
-    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    if(!m_isNoQueue)
-    {
-        DapQueueTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
-    }
-    else
-    {
-        DapTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
-    }
-
+    
+    QString commandTx = m_walletInfo.isNodeWallet ? m_currentNodeTx : m_currentAppTx;
+    DapQueueTransactionChooser::sendTx(commandTx, m_currentParams, m_walletInfo, callback);
 }
 
 QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QString &info, const QString &add, bool isCopy)

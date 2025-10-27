@@ -56,7 +56,7 @@ DapTransactionProcessor* DapTransactionProcessorFactory::createProcessor(
     if (!processor)
         return nullptr;
 
-    processor->processTransaction(command, params, callback, isNoQueue);
+    processor->processTransaction(command, command, params, callback, isNoQueue);
     return processor;
 }
 
