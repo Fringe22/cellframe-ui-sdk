@@ -26,6 +26,13 @@ target_include_directories(${PROJECT_NAME} PUBLIC
     ${REPO_ROOT}/cellframe-sdk/dap-sdk/3rdparty/uthash/src
 )
 
+# Add win32-specific includes for registry.h
+if(WIN32)
+    target_include_directories(${PROJECT_NAME} PUBLIC 
+        ${REPO_ROOT}/cellframe-sdk/dap-sdk/core/src/win32
+    )
+endif()
+
 # Define DAP_BRAND and DAP_VERSION (fallback if not defined by parent)
 if(NOT DEFINED BRAND)
   set(BRAND "Brand" CACHE STRING "Brand name")
