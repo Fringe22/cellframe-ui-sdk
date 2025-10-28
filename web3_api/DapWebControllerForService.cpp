@@ -555,7 +555,7 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             walletName = item.value("wallet").toString();
             result.insert(Dap::KeysParam::WALLET_NAME, walletName);
         }
-        else if(type == "out")
+        else if(type == "out" || type == "out_ext")
         {
             if(!item.contains("addr") || !item.contains("value") || !item.contains("token"))
             {
@@ -566,42 +566,51 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             QString value = item.value("value").toString();
             QString addr = item.value("addr").toString();
             QString token = item.value("token").toString();
+            
+            // Native token fee/change
             if(addr == feeNetAddress)
             {
                 result.insert(Dap::KeysParam::FEE_NET_DATOSHI, value);
                 result.insert(Dap::KeysParam::FEE_NET_ADDR, addr);
                 result.insert(Dap::KeysParam::FEE_NET_TIKER, token);
+                continue;
             }
-            else
+            
+            // Skip outputs with different token
+            QString mainToken = result.value(Dap::KeysParam::TOKEN_IN).toString();
+            if(!mainToken.isEmpty() && token != mainToken)
             {
-                auto listValueUpdate = [&result](const QString& key, const QString& value)
+                DEBUG << "[Web3] Skipping out/out_ext with different token:" << token << "(main:" << mainToken << ")";
+                continue;
+            }
+            
+            auto listValueUpdate = [&result](const QString& key, const QString& value)
+            {
+                if(result.contains(key))
                 {
-                    if(result.contains(key))
-                    {
-                        QStringList oldValue = result.value(key).toStringList();
-                        oldValue.append(value);
-                        result[key] = oldValue;
-                    }
-                    else
-                    {
-                        result.insert(key, QStringList() << value);
-                    }
-                };
-                listValueUpdate(Dap::KeysParam::ADDRESSES_TO, addr);
-                listValueUpdate(Dap::KeysParam::AMOUNT_LIST, value);
-                if(result.contains(Dap::KeysParam::TOKEN_TICKER))
-                {
-                    QString oldTiker = result.value(Dap::KeysParam::TOKEN_TICKER).toString();
-                    if(oldTiker != token)
-                    {
-                        error = "Probably it is necessary to add multi tokens";
-                        WARNING << error << jsonObj;
-                    }
+                    QStringList oldValue = result.value(key).toStringList();
+                    oldValue.append(value);
+                    result[key] = oldValue;
                 }
                 else
                 {
-                    result.insert(Dap::KeysParam::TOKEN_TICKER, token);
+                    result.insert(key, QStringList() << value);
                 }
+            };
+            listValueUpdate(Dap::KeysParam::ADDRESSES_TO, addr);
+            listValueUpdate(Dap::KeysParam::AMOUNT_LIST, value);
+            if(result.contains(Dap::KeysParam::TOKEN_TICKER))
+            {
+                QString oldTiker = result.value(Dap::KeysParam::TOKEN_TICKER).toString();
+                if(oldTiker != token)
+                {
+                    error = "Probably it is necessary to add multi tokens";
+                    WARNING << error << jsonObj;
+                }
+            }
+            else
+            {
+                result.insert(Dap::KeysParam::TOKEN_TICKER, token);
             }
         }
         else if(type == "out_cond")
@@ -634,42 +643,6 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
         else if(result.contains(Dap::KeysParam::TOKEN_NATIVE))
         {
             result.insert(Dap::KeysParam::TOKEN_TICKER, result.value(Dap::KeysParam::TOKEN_NATIVE).toString());
-        }
-    }
-    
-    // Check if this is a bridge transaction (has BRIDGE in TSD array)
-    bool isBridgeTransaction = false;
-    if(!tsdArray.isEmpty())
-    {
-        for(const auto& tsdItem : tsdArray)
-        {
-            QJsonObject item = tsdItem.toObject();
-            QString data = item.value("data").toString();
-            if(data == "BRIDGE")
-            {
-                isBridgeTransaction = true;
-                break;
-            }
-        }
-    }
-    
-    // For bridge transactions: if no amount specified, add minimal value "1" 
-    // Bridge transactions use TSD data for value, but SDK requires non-zero value parameter
-    if(isBridgeTransaction && !result.contains(Dap::KeysParam::AMOUNT) && !result.contains(Dap::KeysParam::AMOUNT_LIST))
-    {
-        // Add minimal amount "1" datoshi to pass SDK validation
-        result.insert(Dap::KeysParam::AMOUNT, "1");
-    }
-    
-    // For bridge transactions: if no destination address specified, use source address
-    // Bridge transactions use TSD data for destination (Ethereum/BSC address), 
-    // but SDK requires valid Cellframe address to pass validation
-    if(isBridgeTransaction && !result.contains(Dap::KeysParam::ADDR_TO) && !result.contains(Dap::KeysParam::ADDRESSES_TO))
-    {
-        if(result.contains(Dap::KeysParam::WALLET_ADDRESS))
-        {
-            // Use wallet address as dummy destination to pass SDK validation
-            result.insert(Dap::KeysParam::ADDR_TO, result.value(Dap::KeysParam::WALLET_ADDRESS).toString());
         }
     }
     
