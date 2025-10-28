@@ -18,7 +18,7 @@ QVariant DapXchangeAverageRequest::requestToNode(const QVariantMap& a_params)
     if(token2.isEmpty()) return getError(QString("The token2 is not specified."));
 
     auto command = QString("srv_xchange token_pair -net %1 rate average"
-                           " -token_from %3 -token_to %2")
+                           " -token_from %2 -token_to %3")
                        .arg(network, token1, token2);
 
     return requestToNodeJSON(command, nodeUrl);
