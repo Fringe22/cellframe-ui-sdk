@@ -266,27 +266,72 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
     }
 
-    // Check if transaction needs signing: both key exists AND value is true
-    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY) && 
-                        paramsMap.value(Dap::KeysParam::NEED_SIGN_KEY).toBool();
-    
-    if(isSignWallet)
+    // Check if JSON already contains "sign" element (for bridge transactions from Web3)
+    bool jsonAlreadySigned = false;
+    QJsonDocument checkDoc = QJsonDocument::fromJson(jsonTx);
+    if(checkDoc.isObject())
     {
-        errorMessage.clear();
-        jsonTx = signTx(jsonTx, walletName, walletPath, networkName, errorMessage);
-        if(!errorMessage.isEmpty())
+        QJsonObject obj = checkDoc.object();
+        if(obj.contains("items"))
         {
-            return getError(errorMessage);
+            QJsonArray items = obj.value("items").toArray();
+            for(const auto& item : items)
+            {
+                QJsonObject itemObj = item.toObject();
+                if(itemObj.value("type").toString() == "sign")
+                {
+                    jsonAlreadySigned = true;
+                    DEBUG << "JSON already contains sign element, skipping signing step";
+                    break;
+                }
+            }
         }
-        if(jsonTx.isEmpty())
+    }
+
+    // Skip signing if JSON already signed (bridge transactions)
+    if(!jsonAlreadySigned)
+    {
+        // Check if transaction needs signing: both key exists AND value is true
+        bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY) && 
+                            paramsMap.value(Dap::KeysParam::NEED_SIGN_KEY).toBool();
+        
+        if(isSignWallet)
         {
-            QString detailedError = QString("Transaction signing failed: signTx() returned empty result. "
-                                           "Wallet: '%1', Network: '%2', Path: '%3'. "
-                                           "Check wallet permissions and signature configuration.")
-                                   .arg(walletName, networkName, walletPath);
-            return getError(detailedError);
+            // Regular wallet: full client-side signing
+            errorMessage.clear();
+            jsonTx = signTx(jsonTx, walletName, walletPath, networkName, errorMessage);
+            if(!errorMessage.isEmpty())
+            {
+                return getError(errorMessage);
+            }
+            if(jsonTx.isEmpty())
+            {
+                QString detailedError = QString("Transaction signing failed: signTx() returned empty result. "
+                                               "Wallet: '%1', Network: '%2', Path: '%3'. "
+                                               "Check wallet permissions and signature configuration.")
+                                       .arg(walletName, networkName, walletPath);
+                return getError(detailedError);
+            }
+            saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
         }
-        saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
+        else
+        {
+            // Node wallet: add sign section for node-side signing
+            errorMessage.clear();
+            jsonTx = addSignSection(jsonTx, walletName, errorMessage);
+            if(!errorMessage.isEmpty())
+            {
+                return getError(errorMessage);
+            }
+            if(jsonTx.isEmpty())
+            {
+                QString detailedError = QString("Adding sign section failed for node wallet. "
+                                               "Wallet: '%1', Network: '%2'.")
+                                       .arg(walletName, networkName);
+                return getError(detailedError);
+            }
+            saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
+        }
     }
 
     QJsonObject txStruct;
