@@ -157,36 +157,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     if(jsonTx.isEmpty()) return getError(errorMessage);
     saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
 
-    // Check if JSON is already signed (Web3 pre-signed transactions)
-    bool isPreSigned = false;
-    QJsonObject jsonObj = QJsonDocument::fromJson(jsonTx).object();
-    if(jsonObj.contains("items"))
-    {
-        QJsonArray items = jsonObj.value("items").toArray();
-        for(const auto& item : items)
-        {
-            QJsonObject itemObj = item.toObject();
-            if(itemObj.value("type").toString() == "sign")
-            {
-                isPreSigned = true;
-                break;
-            }
-        }
-    }
-
-    // Pre-signed: skip TSD and signing, wrap in tx_obj
-    if(isPreSigned)
-    {
-        QJsonObject txStruct;
-        QJsonObject resultObject = QJsonDocument::fromJson(jsonTx).object();
-        txStruct.insert(Dap::KeysParam::CHAIN, "main");
-        txStruct.insert(Dap::KeysParam::NET, networkName);
-        txStruct.insert("tx_obj", resultObject);
-        
-        QJsonDocument doc(txStruct);
-        return sendTx(doc.toJson(), nodeUrl);
-    }
-
     if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY))
     {
         QJsonArray tsdArray;

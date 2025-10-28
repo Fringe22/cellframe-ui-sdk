@@ -580,7 +580,6 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             QString mainToken = result.value(Dap::KeysParam::TOKEN_IN).toString();
             if(!mainToken.isEmpty() && token != mainToken)
             {
-                DEBUG << "[Web3] Skipping out/out_ext with different token:" << token << "(main:" << mainToken << ")";
                 continue;
             }
             
