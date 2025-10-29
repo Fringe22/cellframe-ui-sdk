@@ -416,6 +416,8 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_NAME);
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_TICKER);
     addQueryValue("tokenIn", Dap::KeysParam::TOKEN_IN);
+    addQueryValue("tokenFrom", Dap::KeysParam::TOKEN_FROM);
+    addQueryValue("tokenTo", Dap::KeysParam::TOKEN_TO);
     addQueryValue("token_native", Dap::KeysParam::TOKEN_NATIVE);
     addQueryValue("hashTx", Dap::KeysParam::TX_HASH);
     addQueryValue("hash", Dap::KeysParam::HASH);

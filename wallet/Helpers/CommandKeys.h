@@ -88,8 +88,8 @@ namespace Dap
         static const QString WEB3;
         static const QString RESULT_ARRAY;
         static const QString WALLET_ADDRESSES;
-        static const QString TOKEN_1;
-        static const QString TOKEN_2;
+        static const QString TOKEN_FROM;
+        static const QString TOKEN_TO;
 
         static const QString PATH_WALLETS_FROM;
         static const QString PATH_WALLETS_TO;

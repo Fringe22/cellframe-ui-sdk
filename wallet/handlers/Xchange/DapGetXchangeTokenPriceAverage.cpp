@@ -15,12 +15,12 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     auto paramsMap = args.toMap();
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString token1 = paramsMap.value(Dap::KeysParam::TOKEN_1).toString();
-    QString token2 = paramsMap.value(Dap::KeysParam::TOKEN_2).toString();
+    QString tokenFrom = paramsMap.value(Dap::KeysParam::TOKEN_FROM).toString();
+    QString tokenTo = paramsMap.value(Dap::KeysParam::TOKEN_TO).toString();
 
     QVariantMap request = paramsMap;
-    request.insert(Dap::KeysParam::TOKEN_1, token2);
-    request.insert(Dap::KeysParam::TOKEN_2, token1);
+    request.insert(Dap::KeysParam::TOKEN_FROM, tokenTo);
+    request.insert(Dap::KeysParam::TOKEN_TO, tokenFrom);
     auto firstData = DapXchangeAverageResponse().getXchangeAverage(paramsMap);
     auto secondData = DapXchangeAverageResponse().getXchangeAverage(request);
     if(firstData.second.isEmpty() ||
@@ -66,8 +66,8 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     }
 
     QJsonObject obj;
-    obj.insert("token1", token1);
-    obj.insert("token2", token2);
+    obj.insert("token1", tokenFrom);
+    obj.insert("token2", tokenTo);
     obj.insert("network", network);
     obj.insert("rate", rate);
     obj.insert("time", time);
