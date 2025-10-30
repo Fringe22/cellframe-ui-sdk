@@ -92,10 +92,7 @@ bool DapQueueTransactionChooser::updateParams(const QString &commandTx, QVariant
         request.insert(Dap::KeysParam::NEED_SIGN_KEY, true);
         request.insert(Dap::KeysParam::WALLET_PATH, wallet.path);
     }
-    else
-    {
-        // Node wallet → signing on node, not on client
-        request.insert(Dap::KeysParam::NEED_SIGN_KEY, false);
-    }
+    // Node wallet → do NOT add NEED_SIGN_KEY parameter at all
+    // Absence of parameter indicates node-side signing
     return true;
 }
