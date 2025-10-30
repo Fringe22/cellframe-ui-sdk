@@ -41,13 +41,26 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
         {
             return;
         }
-        if(!level1[0].isArray())
+        
+        // Handle both response formats:
+        // LOCAL mode: [[{order1}, {order2}], [{order3}]]  (array of arrays)
+        // LIGHT mode: [{order1}, {order2}, {order3}]      (simple array)
+        QJsonArray orderArray;
+        if(level1[0].isArray())
         {
-            qWarning() << "[DapGetXchangeTokenPriceHistory] first element is not array";
+            // LOCAL mode: nested array format
+            orderArray = level1[0].toArray();
+        }
+        else if(level1[0].isObject())
+        {
+            // LIGHT mode: flat array format
+            orderArray = level1;
+        }
+        else
+        {
+            qWarning() << "[DapGetXchangeTokenPriceHistory] unexpected format: first element is neither array nor object";
             return;
         }
-
-        QJsonArray orderArray = level1[0].toArray();
 
         for(const auto& itemValue: orderArray)
         {
@@ -82,10 +95,19 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
             }
             else
             {
-                Dap::Coin oneVal = QString("1.0");
-                Dap::Coin priceVal = itemObject["rate"].toString();
-                QString result = (oneVal/priceVal).toCoinsString();
-                rate = result;
+                QString rateStr = itemObject["rate"].toString();
+                // Check for zero to prevent division by zero
+                if(rateStr == "0.0" || rateStr == "0" || rateStr.isEmpty())
+                {
+                    rate = "0.0";
+                }
+                else
+                {
+                    Dap::Coin oneVal = QString("1.0");
+                    Dap::Coin priceVal = rateStr;
+                    QString result = (oneVal/priceVal).toCoinsString();
+                    rate = result;
+                }
             }
 
             QJsonObject rateObject;
