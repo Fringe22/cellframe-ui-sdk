@@ -66,9 +66,9 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     }
 
     QJsonObject obj;
-    obj.insert("token1", tokenFrom);
-    obj.insert("token2", tokenTo);
-    obj.insert("network", network);
+    obj.insert(Dap::KeysParam::TOKEN_FROM, tokenFrom);
+    obj.insert(Dap::KeysParam::TOKEN_TO, tokenTo);
+    obj.insert(Dap::KeysParam::NETWORK_NAME, network);
     obj.insert("rate", rate);
     obj.insert("time", time);
 
