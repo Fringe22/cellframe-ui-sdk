@@ -266,8 +266,10 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
     }
 
-    // Check if transaction needs signing: parameter presence indicates client-side signing
-    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY);
+    // Check if transaction needs signing: both key exists AND value is true
+    // Note: DapTransactionProcessor may add isNeedSign=false for node wallets
+    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY) &&
+                        paramsMap.value(Dap::KeysParam::NEED_SIGN_KEY).toBool();
     
     if(isSignWallet)
     {
