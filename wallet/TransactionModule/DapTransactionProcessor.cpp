@@ -200,7 +200,14 @@ void DapTransactionProcessor::handleUserConfirmation(bool approved)
         finishProcess(rcvData);
     };
     
-    DapQueueTransactionChooser::sendTx(m_commandTx, m_currentParams, m_walletInfo, callback);
+    if(!m_isNoQueue)
+    {
+        DapQueueTransactionChooser::sendTx(m_commandTx, m_currentParams, m_walletInfo, callback);
+    }
+    else
+    {
+        DapTaskRunner::run(m_commandTx, m_currentParams, callback);
+    }
 }
 
 QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QString &info, const QString &add, bool isCopy)
