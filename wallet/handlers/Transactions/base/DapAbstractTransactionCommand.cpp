@@ -309,6 +309,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
     }
 
+
     QJsonObject txStruct;
     QJsonObject resultObject = QJsonDocument::fromJson(jsonTx).object();
     txStruct.insert(Dap::KeysParam::CHAIN, "main");

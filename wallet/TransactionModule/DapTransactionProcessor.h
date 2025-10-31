@@ -28,10 +28,12 @@ public:
     virtual bool updateTransactionData(DapDataManager* dataManager);
     static bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
+    // Process transaction with given commands and parameters
     virtual void processTransaction(const QString& commandTx,
                                     const QVariantMap& params,
                                     TransactionCallback callback = nullptr, bool isNoQueue = false);
 
+    // Process transaction with class method
     template<typename T>
     void processTransaction(const QString& commandTx,
                           const QVariantMap& params,

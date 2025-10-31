@@ -171,6 +171,7 @@ void DapTransactionProcessor::processTransaction(const QString& commandTx,
                                                TransactionCallback callback,
                                                bool isNoQueue)
 {
+    // Store current transaction info
     m_commandTx = commandTx;
     m_currentParams = params;
     m_currentCallback = callback;
@@ -208,6 +209,7 @@ void DapTransactionProcessor::handleUserConfirmation(bool approved)
     {
         DapTaskRunner::run(m_commandTx, m_currentParams, callback);
     }
+
 }
 
 QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QString &info, const QString &add, bool isCopy)

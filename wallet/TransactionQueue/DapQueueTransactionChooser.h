@@ -14,6 +14,7 @@ public:
                        T* receiver, void (T::*method)(const QVariant&))
     {
         QVariantMap requestMod = request;
+
         QVariant respond;
         updateParams(commandTx, requestMod, walletInfo);
         if(toQueueManager(commandTx, requestMod, respond))

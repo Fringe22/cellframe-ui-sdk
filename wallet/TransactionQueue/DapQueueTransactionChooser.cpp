@@ -85,16 +85,12 @@ bool DapQueueTransactionChooser::updateParams(const QString &commandTx, QVariant
         return false;
     }
     request.insert(Dap::KeysParam::WALLET_ADDRESS, address);
-    // ALWAYS add wallet_path (required by SDK for shared funds transactions)
-    request.insert(Dap::KeysParam::WALLET_PATH, wallet.path);
-    
     bool isNodeWallet = wallet.isNodeWallet;
     if(!isNodeWallet)
     {
-        // Regular wallet → needs client-side signing
-        request.insert(Dap::KeysParam::NEED_SIGN_KEY, true);
+        request.insert(Dap::KeysParam::NEED_SIGN_KEY, "notSign");
+        request.insert(Dap::KeysParam::WALLET_PATH, wallet.path);
     }
-    // Node wallet → do NOT add NEED_SIGN_KEY parameter
-    // DapTransactionProcessor may add isNeedSign=false, so we check VALUE not just presence
     return true;
 }
+
