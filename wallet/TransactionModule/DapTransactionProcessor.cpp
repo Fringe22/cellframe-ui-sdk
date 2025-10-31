@@ -99,12 +99,14 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
             m_currentParams.insert(Dap::KeysParam::WALLET_ADDRESS, std::move(walletAddress));
         }
         
-        // Fallback: Set isNeedSign if not already set (protection against architectural changes)
-        if(!m_currentParams.contains(Dap::KeysParam::NEED_SIGN_KEY))
+        bool isNodeWallet = walletInfo.isNodeWallet;
+        if(isNodeWallet)
         {
-            bool isNodeWallet = walletInfo.isNodeWallet;
-            m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, !isNodeWallet);
-            DEBUG << "Setting isNeedSign=" << (!isNodeWallet) << " (fallback for wallet type)";
+            m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, false);
+        }
+        else
+        {
+            m_currentParams.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
         }
     }
     {
