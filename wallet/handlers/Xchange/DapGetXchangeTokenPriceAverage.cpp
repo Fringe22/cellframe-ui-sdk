@@ -1,6 +1,7 @@
 #include "DapGetXchangeTokenPriceAverage.h"
 #include <QRandomGenerator>
 #include <QPair>
+#include <cmath>
 #include "../DapTypes/DapCoin.h"
 #include "Response/DapXchangeAverageResponse.h"
 
@@ -41,25 +42,48 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     }
     else
     {
-        if(secondData.second == "0.0")
+        QString rateStr = secondData.second;
+        
+        // Strict validation to prevent heap corruption in Dap::Coin
+        // Check for zero, empty, or invalid values
+        if(rateStr.isEmpty() || 
+           rateStr == "0.0" || 
+           rateStr == "0" || 
+           rateStr == "nan" || 
+           rateStr == "inf" || 
+           rateStr == "-" ||
+           rateStr.toLower() == "nan" ||
+           rateStr.toLower().contains("inf"))
         {
-            rate = secondData.second;
+            rate = "0.0";
         }
         else
         {
-            QRegularExpression regex(R"((\d+\.\d+))");
-            QRegularExpressionMatch match = regex.match(secondData.second);
-
-            if(!match.hasMatch())
+            // Additional safety: try to convert to double first
+            bool ok = false;
+            double rateValue = rateStr.toDouble(&ok);
+            
+            if(!ok || rateValue <= 0.0 || !std::isfinite(rateValue))
             {
-                qWarning() << "Problems with the number : " << secondData.second;
-                rate = "1.0";
+                // Invalid number format or negative/infinite value
+                qWarning() << "[DapGetXchangeTokenPriceAverage] Invalid rate value: " << rateStr;
+                rate = "0.0";
             }
             else
             {
-                Dap::Coin oneVal = QString("1.0");
-                Dap::Coin priceVal = secondData.second;
-                rate = (oneVal/priceVal).toCoinsString();
+                // Safe to use Dap::Coin now
+                try
+                {
+                    Dap::Coin oneVal = QString("1.0");
+                    Dap::Coin priceVal = rateStr;
+                    rate = (oneVal/priceVal).toCoinsString();
+                }
+                catch(...)
+                {
+                    // Catch any exception from Dap::Coin operations
+                    qWarning() << "[DapGetXchangeTokenPriceAverage] Exception in Dap::Coin division with rate:" << rateStr;
+                    rate = "0.0";
+                }
             }
         }
         time = QString::number(secondData.first);
