@@ -98,9 +98,10 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     l_url_str = urlStd.c_str();
     
     // Handle optional pkeyHash parameter
-    if (!pkeyHash.isEmpty())
+    // Trim whitespace and check if not empty to ensure NULL is passed for invalid values
+    if (!pkeyHash.trimmed().isEmpty())
     {
-        pkeyHashStd = pkeyHash.toUtf8().constData();
+        pkeyHashStd = pkeyHash.trimmed().toUtf8().constData();
         l_pkey_hash_str = pkeyHashStd.c_str();
     }
 
