@@ -34,7 +34,7 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
 
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    // QString walletPath = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
     QString walletPass = paramsMap.value(Dap::KeysParam::WALLET_PASSWORD).toString();
     QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
@@ -45,8 +45,8 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
     if (network.isEmpty())
         return getError("DapTxSharedSign requires parameter -network");
     if (walletName.isEmpty() && certName.isEmpty())
-        return getError("DapTxSharedSign requires parameter -wallet or -cert");
-    if (walletPath.isEmpty())
+    //     return getError("DapTxSharedSign requires parameter -wallet or -cert");
+    // if (walletPath.isEmpty())
         return getError("DapTxSharedSign requires parameter -wallet_path");
     if (txHash.isEmpty())
         return getError("DapTxSharedSign requires parameter -tx_in_hash");
@@ -63,7 +63,7 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
     std::string urlStd = url.toUtf8().constData();
     std::string networkStd = network.toUtf8().constData();
     std::string walletNameStd = walletName.toUtf8().constData();
-    std::string walletPathStd = walletPath.toUtf8().constData();
+    // std::string walletPathStd = walletPath.toUtf8().constData();
     std::string walletPassStd = walletPass.toUtf8().constData();
     std::string certNameStd = certName.toUtf8().constData();
     std::string txHashStd = txHash.toUtf8().constData();
@@ -72,7 +72,7 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
     l_net_name = networkStd.c_str();
     l_url_str = urlStd.c_str();
     l_wallet_name_str = walletNameStd.c_str();
-    l_wallet_path_str = walletPathStd.c_str();
+    // l_wallet_path_str = walletPathStd.c_str();
     l_wallet_pass_str = walletPassStd.c_str();
     l_cert_name_str   = certNameStd == "" ? NULL : certNameStd.c_str();
     l_tx_hash_str = txHashStd.c_str();
