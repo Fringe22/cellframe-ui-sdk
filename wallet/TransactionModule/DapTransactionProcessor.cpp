@@ -100,11 +100,8 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
         }
         
         bool isNodeWallet = walletInfo.isNodeWallet;
-        if(isNodeWallet)
-        {
-            m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, false);
-        }
-        else
+        m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, !isNodeWallet);
+        if(!isNodeWallet)
         {
             m_currentParams.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
         }
