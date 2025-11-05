@@ -14,30 +14,10 @@ DapTxSharedSignProcessor::~DapTxSharedSignProcessor()
 {
 }
 
-/**
- * @brief Specialized validation for unsigned shared funds transactions
-
- * Base class DapTransactionProcessor::updateTransactionData() validates for LOCAL signing:
- *   - Requires WALLET_NAME in local wallet list
- *   - Adds wallet_path, wallet_address, fee parameters
- * 
- * But DapTxSharedSign uses dap_chain_tx_compose_wallet_shared_without_sign():
- *   - Returns UNSIGNED transaction from remote node
- *   - Does NOT sign locally → no wallet validation needed
- *   - Does NOT use wallet_path/fee parameters → no need to add them
- *   - Accepts certName as alternative → base class doesn't support
- * 
- * This override provides minimal validation (network + wallet/cert for UI display)
- * and avoids false validation failures when wallet doesn't exist locally.
- */
+// Override: minimal validation for unsigned transactions (no local wallet check, no extra params)
 bool DapTxSharedSignProcessor::updateTransactionData(DapDataManager *dataManager)
 {
     Q_ASSERT_X(dataManager, "DapTxSharedSignProcessor", "Data manager not found");
-    
-    // Minimal validation for unsigned transaction:
-    // 1. Network must exist (for UI display)
-    // 2. walletName OR certName must be provided (for UI display)
-    // Note: We don't validate wallet existence because SDK doesn't sign locally
     
     QString network = m_currentParams.value(Dap::KeysParam::NETWORK_NAME).toString();
     if(network.isEmpty())
@@ -48,7 +28,6 @@ bool DapTxSharedSignProcessor::updateTransactionData(DapDataManager *dataManager
         return false;
     }
 
-    // Validate network exists
     auto networkManager = dataManager->getNetworkManager();
     Q_ASSERT_X(networkManager, "DapTxSharedSignProcessor", "Network manager not found");
 
@@ -61,8 +40,6 @@ bool DapTxSharedSignProcessor::updateTransactionData(DapDataManager *dataManager
         return false;
     }
 
-    // For unsigned transactions, we only need walletName or certName for UI display
-    // SDK function dap_chain_tx_compose_wallet_shared_without_sign doesn't use them
     QString walletName = m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
     QString certName = m_currentParams.value(Dap::KeysParam::CERT_NAME).toString();
     
@@ -74,8 +51,6 @@ bool DapTxSharedSignProcessor::updateTransactionData(DapDataManager *dataManager
         return false;
     }
 
-    // No need to add wallet_path, wallet_address, or fee
-    // SDK function doesn't use these parameters
     return true;
 }
 
