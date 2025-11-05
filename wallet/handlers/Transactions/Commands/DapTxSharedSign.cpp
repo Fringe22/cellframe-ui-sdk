@@ -45,9 +45,9 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
     if (network.isEmpty())
         return getError("DapTxSharedSign requires parameter -network");
     if (walletName.isEmpty() && certName.isEmpty())
-    //     return getError("DapTxSharedSign requires parameter -wallet or -cert");
+        return getError("DapTxSharedSign requires parameter -wallet or -cert");
     // if (walletPath.isEmpty())
-        return getError("DapTxSharedSign requires parameter -wallet_path");
+        // return getError("DapTxSharedSign requires parameter -wallet_path");
     if (txHash.isEmpty())
         return getError("DapTxSharedSign requires parameter -tx_in_hash");
 
@@ -83,18 +83,14 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
     // Certificate path for encryption (NULL for unencrypted connection)
     const char *l_cert_path = NULL;
 
-    // Call SDK compose function
-    json_object *l_json_obj = dap_chain_tx_compose_wallet_shared_sign(l_net_id,
-                                                                      l_net_name,
-                                                                      l_native_ticker,
-                                                                      l_url_str,
-                                                                      l_port,
-                                                                      l_cert_path,
-                                                                      l_tx_hash_str,
-                                                                      l_wallet_name_str,
-                                                                      l_wallet_path_str,
-                                                                      l_wallet_pass_str,
-                                                                      l_cert_name_str);
+    // Call SDK compose function (without signing - returns unsigned transaction)
+    json_object *l_json_obj = dap_chain_tx_compose_wallet_shared_without_sign(l_net_id,
+                                                                               l_net_name,
+                                                                               l_native_ticker,
+                                                                               l_url_str,
+                                                                               l_port,
+                                                                               l_cert_path,
+                                                                               l_tx_hash_str);
 
     if (!l_json_obj)
     {
