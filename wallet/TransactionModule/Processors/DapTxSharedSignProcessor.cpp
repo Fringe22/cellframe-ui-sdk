@@ -1,7 +1,6 @@
 #include "DapTxSharedSignProcessor.h"
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
-#include "CommandKeys.h"
 
 REGISTER_PROCESSOR(DapTxSharedSignProcessor, "DapTxSharedSign")
 
