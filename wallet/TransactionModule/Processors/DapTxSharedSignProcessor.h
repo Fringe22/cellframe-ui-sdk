@@ -10,6 +10,9 @@ public:
     explicit DapTxSharedSignProcessor(QObject *parent = nullptr);
     ~DapTxSharedSignProcessor() override;
 
+    // Override to provide minimal validation for unsigned transactions
+    bool updateTransactionData(DapDataManager* dataManager) override;
+    
     QVariantMap formatTransactionInfo() override;
 };
 
