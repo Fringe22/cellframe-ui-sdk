@@ -44,7 +44,7 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
     QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
-    QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString(); // Optional parameter
+    QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString(); 
 
     QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
@@ -56,8 +56,8 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
         return getError("DapTxCond requires parameter -wallet address");
     if (token.isEmpty())
         return getError("DapTxCond requires parameter -token");
-    if (cert.isEmpty())
-        return getError("DapTxCond requires parameter -cert");
+    if (cert.isEmpty() && pkeyHash.isEmpty())
+        return getError("DapTxCond requires parameter -cert or -pkeyHash");
     if (value.isEmpty())
         return getError("DapTxCond requires parameter -value");
     if (fee.isEmpty())
@@ -66,6 +66,8 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
         return getError("DapTxCond requires parameter -unit");
     if (srv_uid.isEmpty())
         return getError("DapTxCond requires parameter -srv_uid");
+
+    DEBUG << "pkeyHash parameter:" << (pkeyHash.isEmpty() ? "NOT PROVIDED (will use cert_str)" : "PROVIDED");
 
     QStringList urlList = getUrl(sourceUrl);
     if (urlList.size() == 1)
@@ -80,7 +82,6 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     std::string networkStd = network.toUtf8().constData();
     std::string walletAddrStd = walletAddr.toUtf8().constData();
     std::string tokenStd = token.toUtf8().constData();
-    std::string certStd = cert.toUtf8().constData();
     std::string valueStd = value.toUtf8().constData();
     std::string feeStd = fee.toUtf8().constData();
     std::string unitStd = unit.toUtf8().constData();
@@ -89,7 +90,6 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
 
     l_token_ticker = tokenStd.c_str();
     l_wallet_addr_str = walletAddrStd.c_str();
-    l_cert_str = certStd.c_str();
     l_value_datoshi_str = valueStd.c_str();
     l_value_fee_str = feeStd.c_str();
     l_net_name = networkStd.c_str();
@@ -103,6 +103,29 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     {
         pkeyHashStd = pkeyHash.trimmed().toUtf8().constData();
         l_pkey_hash_str = pkeyHashStd.c_str();
+    }
+
+    // QByteArray keeps C-string alive until SDK call
+    QByteArray pkeyHashBytes;
+    QByteArray certBytes;
+    const char *l_pkey_hash_str = NULL;
+    
+    if (!pkeyHash.isEmpty()) {
+        // Use pkeyHash
+        pkeyHashBytes = pkeyHash.toUtf8();
+        l_pkey_hash_str = pkeyHashBytes.constData();
+        l_cert_str = NULL;
+        DEBUG << "Using pkeyHash parameter for tx_cond_create:" << pkeyHash;
+    } else if (!cert.isEmpty()) {
+        // Use cert (backward compatibility)
+        certBytes = cert.toUtf8();
+        l_cert_str = certBytes.constData();
+        l_pkey_hash_str = NULL;
+        DEBUG << "Using cert_str, SDK will extract hash from certificate:" << cert;
+    } else {
+        // Should not happen due to validation, but safe fallback
+        l_cert_str = NULL;
+        l_pkey_hash_str = NULL;
     }
 
     dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
