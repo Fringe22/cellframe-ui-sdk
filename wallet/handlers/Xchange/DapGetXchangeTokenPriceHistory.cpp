@@ -1,6 +1,7 @@
 #include "DapGetXchangeTokenPriceHistory.h"
 #include <QRandomGenerator>
 #include <cmath>
+#include <QElapsedTimer>
 #include "../DapTypes/DapCoin.h"
 #include "Factory/DapWorkerFactory.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
@@ -150,9 +151,17 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
         }
     };
 
+    QElapsedTimer timer;
+    timer.start();
     // get rate history
     updateHistoryList(tokenFrom, tokenTo);
+    qint64 elapsedTime = timer.elapsed();
+    qDebug() << QString("[TokenPriceHistory] tokenFrom  %1 tokenTo %2: %3 milliseconds").arg(tokenFrom, tokenTo, QString::number(elapsedTime));
+    timer.start();
+
     updateHistoryList(tokenTo, tokenFrom, true);
+    elapsedTime = timer.elapsed();
+    qDebug() << QString("[TokenPriceHistory] tokenFrom  %1 tokenTo %2: %3 milliseconds").arg(tokenTo, tokenFrom, QString::number(elapsedTime));
 
     QJsonObject resultObject;
     resultObject.insert("history", arrHistory);
