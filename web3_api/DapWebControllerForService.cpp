@@ -458,6 +458,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("storage", Dap::KeysParam::STORAGE_KEY);
     addQueryValue("nodeAddr", Dap::KeysParam::NODE_ADDR);
     addQueryValue("pKeyHashes", Dap::KeysParam::PKEY_HASHES);
+    addQueryValue("pKeyHash", Dap::KeysParam::PKEY_HASH);
     addQueryValue("signMinimum", Dap::KeysParam::SIGNS_MINIMUM);
     addQueryValue("tsdArray", Dap::KeysParam::TSD_ARRAY);
     addQueryValue("tag", Dap::KeysParam::TAG);

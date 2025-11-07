@@ -39,40 +39,38 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString token = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
     QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
     QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString(); 
-
+    QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
+    
     QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if (sourceUrl.isEmpty())
+    if(sourceUrl.isEmpty())
         return getError("DapTxCond requires parameter -sourceUrl");
-    if (network.isEmpty())
+    if(network.isEmpty())
         return getError("DapTxCond requires parameter -network");
-    if (walletAddr.isEmpty())
+    if(walletAddr.isEmpty())
         return getError("DapTxCond requires parameter -wallet address");
-    if (token.isEmpty())
+    if(token.isEmpty())
         return getError("DapTxCond requires parameter -token");
-    if (cert.isEmpty() && pkeyHash.isEmpty())
+    if(cert.isEmpty() && pkeyHash.isEmpty())
         return getError("DapTxCond requires parameter -cert or -pkeyHash");
-    if (value.isEmpty())
+    if(value.isEmpty())
         return getError("DapTxCond requires parameter -value");
-    if (fee.isEmpty())
+    if(fee.isEmpty())
         return getError("DapTxCond requires parameter -fee");
-    if (unit.isEmpty())
+    if(unit.isEmpty())
         return getError("DapTxCond requires parameter -unit");
-    if (srv_uid.isEmpty())
+    if(srv_uid.isEmpty())
         return getError("DapTxCond requires parameter -srv_uid");
 
-    DEBUG << "pkeyHash parameter:" << (pkeyHash.isEmpty() ? "NOT PROVIDED (will use cert_str)" : "PROVIDED");
-
     QStringList urlList = getUrl(sourceUrl);
-    if (urlList.size() == 1)
+    if(urlList.size() == 1)
         return getError(urlList[0]);
-    else if (urlList.isEmpty())
+    else if(urlList.isEmpty())
         return getError("The node url is not specified.");
 
     l_port = urlList[1].toInt();
@@ -86,7 +84,8 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     std::string feeStd = fee.toUtf8().constData();
     std::string unitStd = unit.toUtf8().constData();
     std::string srvUidStd = srv_uid.toUtf8().constData();
-    std::string pkeyHashStd; // Conditional conversion for optional parameter
+    std::string pkeyHashStd = pkeyHash.toUtf8().constData();
+    std::string certStd = cert.toUtf8().constData();
 
     l_token_ticker = tokenStd.c_str();
     l_wallet_addr_str = walletAddrStd.c_str();
@@ -96,36 +95,13 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     l_unit_str = unitStd.c_str();
     l_srv_uid_str = srvUidStd.c_str();
     l_url_str = urlStd.c_str();
-    
-    // Handle optional pkeyHash parameter
-    // Trim whitespace and check if not empty to ensure NULL is passed for invalid values
-    if (!pkeyHash.trimmed().isEmpty())
+    if(!certStd.empty())
     {
-        pkeyHashStd = pkeyHash.trimmed().toUtf8().constData();
-        l_pkey_hash_str = pkeyHashStd.c_str();
+        l_cert_str = certStd.c_str();
     }
-
-    // QByteArray keeps C-string alive until SDK call
-    QByteArray pkeyHashBytes;
-    QByteArray certBytes;
-    const char *l_pkey_hash_str = NULL;
-    
-    if (!pkeyHash.isEmpty()) {
-        // Use pkeyHash
-        pkeyHashBytes = pkeyHash.toUtf8();
-        l_pkey_hash_str = pkeyHashBytes.constData();
-        l_cert_str = NULL;
-        DEBUG << "Using pkeyHash parameter for tx_cond_create:" << pkeyHash;
-    } else if (!cert.isEmpty()) {
-        // Use cert (backward compatibility)
-        certBytes = cert.toUtf8();
-        l_cert_str = certBytes.constData();
-        l_pkey_hash_str = NULL;
-        DEBUG << "Using cert_str, SDK will extract hash from certificate:" << cert;
-    } else {
-        // Should not happen due to validation, but safe fallback
-        l_cert_str = NULL;
-        l_pkey_hash_str = NULL;
+    else if(!pkeyHashStd.empty())
+    {
+        l_pkey_hash_str = pkeyHashStd.c_str();
     }
 
     dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
@@ -152,13 +128,13 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
                                                                   l_srv_uid_str,
                                                                   l_pkey_hash_str);
 
-    if (!l_json_obj)
+    if(!l_json_obj)
     {
         return getError("Failed to create conditional transaction");
     }
 
     QByteArray result(json_object_to_json_string(l_json_obj));
-    if (QString error = getJsonErrors(result); !error.isEmpty())
+    if(QString error = getJsonErrors(result); !error.isEmpty())
     {
         return getError(error);
     }
