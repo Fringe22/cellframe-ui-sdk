@@ -32,6 +32,7 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     const char *l_unit_str = NULL;          //-unit
     const char *l_srv_uid_str = NULL;       //-srv_uid
     const char *l_url_str = NULL;           //-url
+    const char *l_pkey_hash_str = NULL;     //-pkeyHash
 
     uint16_t l_port = 0;
 
@@ -43,6 +44,7 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
     QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
+    QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString(); // Optional parameter
 
     QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
@@ -83,6 +85,7 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     std::string feeStd = fee.toUtf8().constData();
     std::string unitStd = unit.toUtf8().constData();
     std::string srvUidStd = srv_uid.toUtf8().constData();
+    std::string pkeyHashStd; // Conditional conversion for optional parameter
 
     l_token_ticker = tokenStd.c_str();
     l_wallet_addr_str = walletAddrStd.c_str();
@@ -93,6 +96,14 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     l_unit_str = unitStd.c_str();
     l_srv_uid_str = srvUidStd.c_str();
     l_url_str = urlStd.c_str();
+    
+    // Handle optional pkeyHash parameter
+    // Trim whitespace and check if not empty to ensure NULL is passed for invalid values
+    if (!pkeyHash.trimmed().isEmpty())
+    {
+        pkeyHashStd = pkeyHash.trimmed().toUtf8().constData();
+        l_pkey_hash_str = pkeyHashStd.c_str();
+    }
 
     dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
     const char *l_native_ticker = m_netMap.value(network).second;
@@ -115,7 +126,8 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
                                                                   l_value_fee_str,
                                                                   l_unit_str,
                                                                   l_value_per_unit_max_str,
-                                                                  l_srv_uid_str);
+                                                                  l_srv_uid_str,
+                                                                  l_pkey_hash_str);
 
     if (!l_json_obj)
     {

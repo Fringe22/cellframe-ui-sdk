@@ -132,24 +132,9 @@ QJsonDocument DapTransactionQueueController::getJsonQueue()
             QJsonObject object;
             for(const auto& key: item.paramCommand.keys())
             {
-                QString resultString;
-                QVariant value = item.paramCommand.value(key);
-                
-                if(value.canConvert<QJsonObject>())
-                {
-                    QJsonDocument document(value.toJsonObject());
-                    resultString = document.toJson(QJsonDocument::Compact);
-                }
-                else if(value.canConvert<QJsonArray>())
-                {
-                    QJsonDocument document(value.toJsonArray());
-                    resultString = document.toJson(QJsonDocument::Compact);
-                }
-                else
-                {
-                    resultString = value.toString();
-                }
-                object.insert(key, resultString);
+                const QVariant value = item.paramCommand.value(key);
+                // Preserve original types during serialization
+                object.insert(key, QJsonValue::fromVariant(value));
             }
             tmpObj.insert("paramCommand", std::move(object));
             tmpArray.append(std::move(tmpObj));
@@ -198,20 +183,44 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
             auto paramObject = transactionObject["paramCommand"].toObject();
             for(const auto& key: paramObject.keys())
             {
-                QString stringValue = paramObject.value(key).toString();
-                
-                QJsonParseError parseError;
-                QJsonDocument document = QJsonDocument::fromJson(stringValue.toUtf8(), &parseError);
-                
-                if(parseError.error == QJsonParseError::NoError)
+                const QJsonValue val = paramObject.value(key);
+                // Restore types exactly: object/array/bool/number/string
+                if(val.isObject())
                 {
-                    if(document.isObject())
+                    tmpTransaction.paramCommand.insert(key, val.toObject());
+                }
+                else if(val.isArray())
+                {
+                    tmpTransaction.paramCommand.insert(key, val.toArray());
+                }
+                else if(val.isBool())
+                {
+                    tmpTransaction.paramCommand.insert(key, val.toBool());
+                }
+                else if(val.isDouble())
+                {
+                    tmpTransaction.paramCommand.insert(key, val.toDouble());
+                }
+                else if(val.isString())
+                {
+                    // Backward compatibility: previously objects/arrays were saved as compact JSON strings
+                    const QString stringValue = val.toString();
+                    QJsonParseError parseError;
+                    const QJsonDocument document = QJsonDocument::fromJson(stringValue.toUtf8(), &parseError);
+                    if(parseError.error == QJsonParseError::NoError)
                     {
-                        tmpTransaction.paramCommand.insert(key, document.object());
-                    }
-                    else if(document.isArray())
-                    {
-                        tmpTransaction.paramCommand.insert(key, document.array());
+                        if(document.isObject())
+                        {
+                            tmpTransaction.paramCommand.insert(key, document.object());
+                        }
+                        else if(document.isArray())
+                        {
+                            tmpTransaction.paramCommand.insert(key, document.array());
+                        }
+                        else
+                        {
+                            tmpTransaction.paramCommand.insert(key, stringValue);
+                        }
                     }
                     else
                     {
@@ -220,7 +229,8 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
                 }
                 else
                 {
-                    tmpTransaction.paramCommand.insert(key, stringValue);
+                    // Fallback: preserve as best-effort variant
+                    tmpTransaction.paramCommand.insert(key, val.toVariant());
                 }
             }
             tmpValue.append(std::move(tmpTransaction));
