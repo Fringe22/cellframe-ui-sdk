@@ -25,7 +25,7 @@ private slots:
     void timeoutSlot();
     void replySlot(QString location);
 private:
-    const QString PUB_URL = "http://pub.cellframe.net";
+    const QString PUB_URL = "https://pub.cellframe.net";
     const QString PRODUCT = "/cellframe-node";
 
     QTimer *m_requestTimer = nullptr;

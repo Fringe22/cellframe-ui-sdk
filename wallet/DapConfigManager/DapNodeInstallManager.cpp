@@ -32,13 +32,13 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     m_os = "/macos";
     m_suffix =  QString(".pkg");
     m_labelUrlFile = "-amd64-signed";
-            m_baseUrl = QString("http://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
+            m_baseUrl = QString("https://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_WIN)
     m_os = "/windows";
     m_suffix =  QString(".exe");
     m_labelUrlFile = "-installer";
-            m_baseUrl = QString("http://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
+            m_baseUrl = QString("https://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
 
 #elif defined Q_OS_ANDROID
     m_url = QUrl("");
@@ -78,6 +78,13 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
     qDebug() << "[Test url] Try check url. URL: " << url;
+    
+    if (m_requestTimer) {
+        m_requestTimer->stop();
+        delete m_requestTimer;
+        m_requestTimer = nullptr;
+    }
+    
     m_requestTimer = new QTimer(this);
     m_requestTimer->setSingleShot(true);
     connect(m_requestTimer, &QTimer::timeout, this, &DapNodeInstallManager::timeoutSlot);
@@ -106,11 +113,11 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
                 Q_UNUSED(data)
                 Q_UNUSED(dataSize)
                 
-                if (statusCode == 200 || statusCode == 301) {
+                if (statusCode == 200 || statusCode == 301 || statusCode == 308) {
                     if (headers.contains("Location")) {
                         locationHeader = headers["Location"];
                         if (!locationHeader.isEmpty()) {
-                            qDebug() << "[Test url] Check url, no errors. URL: " << url;
+                            qDebug() << "[Test url] Check url, no errors. Status:" << statusCode << "URL:" << url;
                             requestSuccess = true;
                         } else {
                             qDebug() << "[Test url] Check url, Have a error. URL: " << url;
