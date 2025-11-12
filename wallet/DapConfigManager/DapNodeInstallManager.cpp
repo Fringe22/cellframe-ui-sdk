@@ -32,13 +32,13 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     m_os = "/macos";
     m_suffix =  QString(".pkg");
     m_labelUrlFile = "-amd64-signed";
-            m_baseUrl = QString("https://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
+            m_baseUrl = QString("http://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_WIN)
     m_os = "/windows";
     m_suffix =  QString(".exe");
     m_labelUrlFile = "-installer";
-            m_baseUrl = QString("https://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
+            m_baseUrl = QString("http://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
 
 #elif defined Q_OS_ANDROID
     m_url = QUrl("");
@@ -57,6 +57,13 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
 
     m_build = QString("/%1/%2").arg(branch).arg(latest);
     m_url = QUrl(QString(PUB_URL + m_os + PRODUCT + m_build));
+    
+    qDebug() << "[DapNodeInstallManager] Platform:" << m_os;
+    qDebug() << "[DapNodeInstallManager] Base URL:" << m_baseUrl;
+    qDebug() << "[DapNodeInstallManager] Build path:" << m_build;
+    qDebug() << "[DapNodeInstallManager] Label:" << m_labelUrlFile;
+    qDebug() << "[DapNodeInstallManager] Suffix:" << m_suffix;
+    qDebug() << "[DapNodeInstallManager] Full URL:" << m_url.toString();
 }
 
 DapNodeInstallManager::~DapNodeInstallManager()
@@ -72,7 +79,9 @@ QString DapNodeInstallManager::getUrlForDownload()
 
 QString DapNodeInstallManager::getUrl(const QString& ver)
 {
-    return QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(m_labelUrlFile).arg(m_suffix);
+    QString url = QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(m_labelUrlFile).arg(m_suffix);
+    qDebug() << "[DapNodeInstallManager] Generated URL for version" << ver << ":" << url;
+    return url;
 }
 
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
@@ -93,20 +102,22 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
 
     (void)QtConcurrent::run([this, url]
     {
-        // Parse PUB_URL to extract host and port
         QUrl urlObj(PUB_URL);
         QString host = urlObj.host();
         int port = urlObj.port(urlObj.scheme() == "https" ? 443 : 80);
 
         HttpClient cli(host, port);
-        cli.setAutoRedirect(false);    // Manual redirect to get Location header
+        cli.setAutoRedirect(false);
 
         QEventLoop eventLoop;
         bool requestCompleted = false;
         bool requestSuccess = false;
         QString locationHeader;
 
-        QString requestPath = QString(m_os + PRODUCT + m_build);
+        QUrl fullUrl(url);
+        QString requestPath = fullUrl.path();
+        
+        qDebug() << "[Test url] Checking path:" << requestPath;
         
         cli.Get(requestPath, QMap<QString, QString>(),
             [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
@@ -114,10 +125,15 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
                 Q_UNUSED(dataSize)
                 
                 if (statusCode == 200 || statusCode == 301 || statusCode == 308) {
-                    if (headers.contains("Location")) {
+                    if (statusCode == 200) {
+                        locationHeader = requestPath;
+                        qDebug() << "[Test url] Check url, direct access (200 OK). Path:" << requestPath;
+                        requestSuccess = true;
+                    }
+                    else if (headers.contains("Location")) {
                         locationHeader = headers["Location"];
                         if (!locationHeader.isEmpty()) {
-                            qDebug() << "[Test url] Check url, no errors. Status:" << statusCode << "URL:" << url;
+                            qDebug() << "[Test url] Check url, no errors. Status:" << statusCode << "Location:" << locationHeader;
                             requestSuccess = true;
                         } else {
                             qDebug() << "[Test url] Check url, Have a error. URL: " << url;
@@ -165,6 +181,8 @@ void DapNodeInstallManager::replySlot(QString location)
 
     QRegularExpressionMatch match = rw.match(location);
     m_fileName = match.captured(0);
+    
+    qDebug() << "[Test url] Extracted filename:" << m_fileName << "from location:" << location;
 
     emit singnalReadyUpdateToNode(true);
 }
