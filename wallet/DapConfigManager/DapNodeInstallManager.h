@@ -25,7 +25,8 @@ private slots:
     void timeoutSlot();
     void replySlot(QString location);
 private:
-    const QString PUB_URL = "http://pub.cellframe.net";
+    const QString PUB_URL = "http://pub.cellframe.net";          // HTTP for checking (DAP SDK compatibility)
+    const QString PUB_URL_DOWNLOAD = "https://pub.cellframe.net"; // HTTPS for downloading (security)
     const QString PRODUCT = "/cellframe-node";
 
     QTimer *m_requestTimer = nullptr;

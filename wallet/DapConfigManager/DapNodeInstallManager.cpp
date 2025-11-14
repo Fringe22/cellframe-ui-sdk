@@ -11,7 +11,7 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
 
     QString latest;
 #if defined (Q_OS_MACOS)
-    latest = "latest-amd64";
+    latest = "latest.universal";
 #else
     QString procArch = QSysInfo::currentCpuArchitecture();
     latest = "latest-"+procArch;
@@ -26,19 +26,19 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     m_os = "/linux";
     m_suffix =  QString(".deb");
     m_labelUrlFile = "-amd64";
-    m_baseUrl = QString(PUB_URL + "/linux/cellframe-node/%1").arg(branch);
+    m_baseUrl = QString(PUB_URL_DOWNLOAD + "/linux/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_MACOS)
     m_os = "/macos";
     m_suffix =  QString(".pkg");
-    m_labelUrlFile = "-amd64-signed";
-            m_baseUrl = QString("http://pub.cellframe.net/macos/cellframe-node/%1").arg(branch);
+    m_labelUrlFile = "-universal-signed";
+    m_baseUrl = QString(PUB_URL_DOWNLOAD + "/macos/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_WIN)
     m_os = "/windows";
     m_suffix =  QString(".exe");
     m_labelUrlFile = "-installer";
-            m_baseUrl = QString("http://pub.cellframe.net/windows/cellframe-node/%1").arg(branch);
+    m_baseUrl = QString(PUB_URL_DOWNLOAD + "/windows/cellframe-node/%1").arg(branch);
 
 #elif defined Q_OS_ANDROID
     m_url = QUrl("");
@@ -56,7 +56,7 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
 #endif
 
     m_build = QString("/%1/%2").arg(branch).arg(latest);
-    m_url = QUrl(QString(PUB_URL + m_os + PRODUCT + m_build));
+    m_url = QUrl(QString(PUB_URL_DOWNLOAD + m_os + PRODUCT + m_build));  // Use HTTPS for download
     
     qDebug() << "[DapNodeInstallManager] Platform:" << m_os;
     qDebug() << "[DapNodeInstallManager] Base URL:" << m_baseUrl;
