@@ -86,6 +86,7 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
+    qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Starting checkUpdateNode with URL:" << url;
     qDebug() << "[Test url] Try check url. URL: " << url;
     
     if (m_requestTimer) {
@@ -117,32 +118,44 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         QUrl fullUrl(url);
         QString requestPath = fullUrl.path();
         
-        qDebug() << "[Test url] Checking path:" << requestPath;
+        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Prepared request - Host:" << host << "Port:" << port << "Path:" << requestPath;
+        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Calling cli.Head() - THIS IS THE HEAD METHOD CALL!";
+        qDebug() << "[Test url] Checking path:" << requestPath << "(using HEAD request)";
         
-        cli.Get(requestPath, QMap<QString, QString>(),
+        cli.Head(requestPath, QMap<QString, QString>(),
             [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
                 Q_UNUSED(data)
                 Q_UNUSED(dataSize)
                 
+                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD response received!";
+                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Status code:" << statusCode 
+                         << "dataSize:" << dataSize << "(should be 0 for HEAD)";
+                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Headers count:" << headers.size();
+                
                 if (statusCode == 200 || statusCode == 301 || statusCode == 308) {
                     if (statusCode == 200) {
                         locationHeader = requestPath;
+                        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD SUCCESS - File exists! Status: 200";
                         qDebug() << "[Test url] Check url, direct access (200 OK). Path:" << requestPath;
                         requestSuccess = true;
                     }
                     else if (headers.contains("Location")) {
                         locationHeader = headers["Location"];
                         if (!locationHeader.isEmpty()) {
+                            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD REDIRECT - Status:" << statusCode << "Location:" << locationHeader;
                             qDebug() << "[Test url] Check url, no errors. Status:" << statusCode << "Location:" << locationHeader;
                             requestSuccess = true;
                         } else {
+                            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD ERROR - Empty Location header";
                             qDebug() << "[Test url] Check url, Have a error. URL: " << url;
                             qWarning() << "Location is empty";
                         }
                     } else {
+                        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD WARNING - No Location header for redirect status";
                         qDebug() << "[Test url] Check url, no Location header found. URL: " << url;
                     }
                 } else {
+                    qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD FAILED - Unexpected status:" << statusCode;
                     qDebug() << "[Test url] Check url, unexpected status:" << statusCode << "URL:" << url;
                 }
                 
@@ -150,6 +163,7 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
                 eventLoop.quit();
             },
             [&](int errorCode, const QString &errorMsg) {
+                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD ERROR CALLBACK - Code:" << errorCode << "Message:" << errorMsg;
                 qDebug() << "[Test url] Check url, Have a error. URL: " << url;
                 qWarning() << "HttpClient error:" << errorCode << errorMsg;
                 requestCompleted = true;
@@ -158,9 +172,13 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
 
         eventLoop.exec();
 
+        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Event loop finished - requestSuccess:" << requestSuccess;
+        
         if (requestSuccess) {
+            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: FINAL RESULT - Success! Calling replySlot with:" << locationHeader;
             replySlot(locationHeader);
         } else {
+            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: FINAL RESULT - Failed! Emitting false signal";
             m_fileName = "";
             emit singnalReadyUpdateToNode(false);
         }
