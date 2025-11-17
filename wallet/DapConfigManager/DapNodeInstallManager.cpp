@@ -26,19 +26,19 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     m_os = "/linux";
     m_suffix =  QString(".deb");
     m_labelUrlFile = "-amd64";
-    m_baseUrl = QString(PUB_URL_DOWNLOAD + "/linux/cellframe-node/%1").arg(branch);
+    m_baseUrl = QString(PUB_URL + "/linux/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_MACOS)
     m_os = "/macos";
     m_suffix =  QString(".pkg");
     m_labelUrlFile = "-universal-signed";
-    m_baseUrl = QString(PUB_URL_DOWNLOAD + "/macos/cellframe-node/%1").arg(branch);
+    m_baseUrl = QString(PUB_URL + "/macos/cellframe-node/%1").arg(branch);
 
 #elif defined (Q_OS_WIN)
     m_os = "/windows";
     m_suffix =  QString(".exe");
     m_labelUrlFile = "-installer";
-    m_baseUrl = QString(PUB_URL_DOWNLOAD + "/windows/cellframe-node/%1").arg(branch);
+    m_baseUrl = QString(PUB_URL + "/windows/cellframe-node/%1").arg(branch);
 
 #elif defined Q_OS_ANDROID
     m_url = QUrl("");
@@ -101,9 +101,15 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
     }
 #endif
     
-    QString url = QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(labelUrlFile).arg(m_suffix);
-    qDebug() << "[DapNodeInstallManager] Generated URL for version" << ver << ":" << url;
-    return url;
+    // Generate URL with HTTP for HEAD check
+    QString httpUrl = QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(labelUrlFile).arg(m_suffix);
+    
+    // Convert to HTTPS for browser download
+    QString httpsUrl = httpUrl;
+    httpsUrl.replace("http://", "https://");
+    
+    qDebug() << "[DapNodeInstallManager] Generated URL for version" << ver << ":" << httpsUrl;
+    return httpsUrl;
 }
 
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
