@@ -79,7 +79,29 @@ QString DapNodeInstallManager::getUrlForDownload()
 
 QString DapNodeInstallManager::getUrl(const QString& ver)
 {
-    QString url = QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(m_labelUrlFile).arg(m_suffix);
+    QString labelUrlFile = m_labelUrlFile;
+    
+#if defined(Q_OS_MACOS)
+    QStringList versionParts = ver.split('-');
+    if (!versionParts.isEmpty()) {
+        QString versionStr = versionParts[0];
+        QStringList majorMinor = versionStr.split('.');
+        if (majorMinor.size() >= 2) {
+            int major = majorMinor[0].toInt();
+            int minor = majorMinor[1].toInt();
+            
+            if (major < 5 || (major == 5 && minor < 6)) {
+                labelUrlFile = "-amd64-signed";
+                qDebug() << "[DapNodeInstallManager] Using legacy naming for version" << ver << ":" << labelUrlFile;
+            } else {
+                labelUrlFile = "-universal-signed";
+                qDebug() << "[DapNodeInstallManager] Using universal naming for version" << ver << ":" << labelUrlFile;
+            }
+        }
+    }
+#endif
+    
+    QString url = QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(labelUrlFile).arg(m_suffix);
     qDebug() << "[DapNodeInstallManager] Generated URL for version" << ver << ":" << url;
     return url;
 }
