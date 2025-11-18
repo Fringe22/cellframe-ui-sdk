@@ -2,6 +2,7 @@
 #include <QPointer>
 #include <QUrl>
 #include <QEventLoop>
+#include <QElapsedTimer>
 #include "HttpClient.h"
 
 DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
@@ -69,7 +70,6 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
 DapNodeInstallManager::~DapNodeInstallManager()
 {
     disconnect();
-    if(m_requestTimer) delete m_requestTimer;
 }
 
 QString DapNodeInstallManager::getUrlForDownload()
@@ -117,18 +117,6 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
     qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Starting checkUpdateNode with URL:" << url;
     qDebug() << "[Test url] Try check url. URL: " << url;
     
-    if (m_requestTimer) {
-        m_requestTimer->stop();
-        delete m_requestTimer;
-        m_requestTimer = nullptr;
-    }
-    
-    m_requestTimer = new QTimer(this);
-    m_requestTimer->setSingleShot(true);
-    connect(m_requestTimer, &QTimer::timeout, this, &DapNodeInstallManager::timeoutSlot);
-
-    m_requestTimer->start(TIMEOUT_CHECK_URL);
-
     (void)QtConcurrent::run([this, url]
     {
         QUrl urlObj(PUB_URL);
@@ -139,9 +127,21 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         cli.setAutoRedirect(false);
 
         QEventLoop eventLoop;
-        bool requestCompleted = false;
         bool requestSuccess = false;
         QString locationHeader;
+        
+        QTimer timeoutTimer;
+        timeoutTimer.setSingleShot(true);
+        QObject::connect(&timeoutTimer, &QTimer::timeout, [&]() {
+            qWarning() << "[HEAD_CHECK] DapNodeInstallManager: HEAD request timed out after 10 seconds!";
+            qDebug() << "[Test url] [Timeout] Request timed out.";
+            eventLoop.quit();
+        });
+        
+        QElapsedTimer elapsedTimer;
+        elapsedTimer.start();
+        
+        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Starting HEAD request with 10s timeout";
 
         QUrl fullUrl(url);
         QString requestPath = fullUrl.path();
@@ -150,12 +150,17 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Calling cli.Head() - THIS IS THE HEAD METHOD CALL!";
         qDebug() << "[Test url] Checking path:" << requestPath << "(using HEAD request)";
         
+        timeoutTimer.start(10000);
+        
         cli.Head(requestPath, QMap<QString, QString>(),
             [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
                 Q_UNUSED(data)
                 Q_UNUSED(dataSize)
                 
-                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD response received!";
+                timeoutTimer.stop();
+                qint64 elapsed = elapsedTimer.elapsed();
+                
+                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD response received in" << elapsed << "ms";
                 qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Status code:" << statusCode 
                          << "dataSize:" << dataSize << "(should be 0 for HEAD)";
                 qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Headers count:" << headers.size();
@@ -187,20 +192,22 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
                     qDebug() << "[Test url] Check url, unexpected status:" << statusCode << "URL:" << url;
                 }
                 
-                requestCompleted = true;
                 eventLoop.quit();
             },
             [&](int errorCode, const QString &errorMsg) {
-                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD ERROR CALLBACK - Code:" << errorCode << "Message:" << errorMsg;
+                timeoutTimer.stop();
+                qint64 elapsed = elapsedTimer.elapsed();
+                
+                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD ERROR CALLBACK after" << elapsed << "ms - Code:" << errorCode << "Message:" << errorMsg;
                 qDebug() << "[Test url] Check url, Have a error. URL: " << url;
                 qWarning() << "HttpClient error:" << errorCode << errorMsg;
-                requestCompleted = true;
                 eventLoop.quit();
             });
 
         eventLoop.exec();
 
-        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Event loop finished - requestSuccess:" << requestSuccess;
+        qint64 totalElapsed = elapsedTimer.elapsed();
+        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Event loop finished after" << totalElapsed << "ms - requestSuccess:" << requestSuccess;
         
         if (requestSuccess) {
             qDebug() << "[HEAD_CHECK] DapNodeInstallManager: FINAL RESULT - Success! Calling replySlot with:" << locationHeader;
@@ -213,16 +220,8 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
     });
 }
 
-void DapNodeInstallManager::timeoutSlot()
-{
-    qDebug() << "[Test url] [Timeout] Request timed out.";
-    emit singnalReadyUpdateToNode(false);
-}
-
 void DapNodeInstallManager::replySlot(QString location)
 {
-    m_requestTimer->stop();
-
     QRegularExpression rw(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
 
     QRegularExpressionMatch match = rw.match(location);
