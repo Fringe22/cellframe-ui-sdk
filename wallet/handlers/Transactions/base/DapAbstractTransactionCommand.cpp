@@ -141,8 +141,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
 
-    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY);
-
     QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     auto getError = [](const QString& error) -> QByteArray
     {
@@ -225,26 +223,46 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
     }
 
+    // Check if transaction needs signing: both key exists AND value is true
+    // Note: DapTransactionProcessor may add isNeedSign=false for node wallets
+    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY) &&
+                        paramsMap.value(Dap::KeysParam::NEED_SIGN_KEY).toBool();
+    
     if(isSignWallet)
     {
+        // Regular wallet: full client-side signing
         errorMessage.clear();
         jsonTx = signTx(jsonTx, walletName, walletPath, networkName, errorMessage);
         if(!errorMessage.isEmpty())
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty()) return getError("Let Json do it after signing.");
+        if(jsonTx.isEmpty())
+        {
+            QString detailedError = QString("Transaction signing failed: signTx() returned empty result. "
+                                           "Wallet: '%1', Network: '%2', Path: '%3'. "
+                                           "Check wallet permissions and signature configuration.")
+                                   .arg(walletName, networkName, walletPath);
+            return getError(detailedError);
+        }
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
     }
     else
     {
+        // Node wallet: add sign section for node-side signing
         errorMessage.clear();
         jsonTx = addSignSection(jsonTx, walletName, errorMessage);
         if(!errorMessage.isEmpty())
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty()) return getError("Let Json after adding sign section.");
+        if(jsonTx.isEmpty())
+        {
+            QString detailedError = QString("Adding sign section failed for node wallet. "
+                                           "Wallet: '%1', Network: '%2'.")
+                                   .arg(walletName, networkName);
+            return getError(detailedError);
+        }
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
     }
 

@@ -1,8 +1,8 @@
 #pragma once
 
 #include "handlers/Factory/DapTaskRunner.h"
-#include "TransactionAssistent/DapTransactionChooser.h"
 #include "DapTransactionQueueController.h"
+#include "DataManager/WalletInfo.h"
 
 class DapQueueTransactionChooser : public QObject
 {

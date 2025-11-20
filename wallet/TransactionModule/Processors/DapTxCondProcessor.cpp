@@ -35,9 +35,17 @@ QVariantMap DapTxCondProcessor::formatTransactionInfo()
     QString tiker = m_currentParams.value(Dap::KeysParam::TOKEN_NAME).toString();
     bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(),tiker));
 
-    QString certName = m_currentParams.value(Dap::KeysParam::CERT_NAME).toString();
-    bodyArray.append(getBodyObject(CERT_NAME_TEXT, certName));
+    if(QString certName = m_currentParams.value(Dap::KeysParam::CERT_NAME).toString(); 
+        !certName.isEmpty())
+    {
+        bodyArray.append(getBodyObject(CERT_NAME_TEXT, certName));
+    }
 
+    if(QString pKeyHash = m_currentParams.value(Dap::KeysParam::PKEY_HASH).toString();
+        !pKeyHash.isEmpty())
+    {
+        bodyArray.append(getBodyObject(PUB_KEY_TEXT, pKeyHash, "", true));
+    }
     QString fee = m_currentParams.value(Dap::KeysParam::FEE).toString();
     QString feeNet = m_currentParams.value(Dap::KeysParam::FEE_NET).toString();
     QString tikerNative = m_currentParams.value(Dap::KeysParam::TOKEN_NATIVE).toString();

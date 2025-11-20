@@ -14,7 +14,7 @@ class DapTransactionProcessor : public QObject
 public:
     enum class ProcessingType
     {
-        DIRECT,      // Process transaction directly using DapTransactionChooser
+        DIRECT,      // Process transaction directly using DapTaskRunner
         QUEUED       // Process transaction through queue using DapQueueTransactionChooser
     };
 
@@ -26,6 +26,7 @@ public:
 
     static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
     virtual bool updateTransactionData(DapDataManager* dataManager);
+    static bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
     // Process transaction with given commands and parameters
     virtual void processTransaction(const QString& commandTx,
@@ -77,6 +78,7 @@ protected:
     const QString FEE_NET_TEXT = tr("Network fee:");
     // const QString FEE_NETWORK_ADDRESS_TEXT = tr("Network addr:");
     const QString CERT_NAME_TEXT = tr("Certificate:");
+    const QString PUB_KEY_TEXT = tr("Public key:");
     const QString PAIR_TEXT = tr("Pair:");
     const QString RATE_TEXT = tr("Rate:");
     const QString HASH_TEXT = tr("Hash:");
