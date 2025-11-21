@@ -153,27 +153,7 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QByteArray jsonTx = preparationJson(data, errorMessage);
 
     if(jsonTx.isEmpty()) return getError(errorMessage);
-    
-    // Parse JSON once and validate
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonTx);
-    if(jsonDoc.isNull() || !jsonDoc.isObject()) {
-        return getError("Invalid JSON response from SDK");
-    }
-    
-    saveJsonToFile(jsonDoc, dataPath + "/" + getName() + "_TxJson.json");
-    
-    // Skip sign/tsd processing if SDK returned error
-    QJsonObject jsonObj = jsonDoc.object();
-    if(jsonObj.contains("errors")) {
-        DEBUG << "SDK returned error response, skipping sign/tsd processing";
-        DEBUG << "Error details:" << jsonObj.value("errors");
-        QJsonObject txStruct;
-        txStruct.insert(Dap::KeysParam::CHAIN, "main");
-        txStruct.insert(Dap::KeysParam::NET, networkName);
-        txStruct.insert("tx_obj", jsonObj);
-        QJsonDocument doc(txStruct);
-        return sendTx(doc.toJson(), nodeUrl);
-    }
+    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
 
     if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY))
     {
@@ -197,7 +177,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         auto countDataItems = [](const QByteArray& json)->int
         {
             QJsonObject obj = QJsonDocument::fromJson(json).object();
-            if(obj.contains("errors")) return -2; // SDK error, skip items check
             if(!obj.contains("items")) return -1;
             QJsonArray items = obj.value("items").toArray();
             int count = 0;
@@ -213,17 +192,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         };
 
         int beforeDataCount = countDataItems(jsonTx);
-        if(beforeDataCount == -2)
-        {
-            // SDK returned error detected by countDataItems
-            DEBUG << "SDK error detected in TSD block, returning error as-is";
-            QJsonObject txStruct;
-            txStruct.insert(Dap::KeysParam::CHAIN, "main");
-            txStruct.insert(Dap::KeysParam::NET, networkName);
-            txStruct.insert("tx_obj", jsonObj);
-            QJsonDocument doc(txStruct);
-            return sendTx(doc.toJson(), nodeUrl);
-        }
         if(beforeDataCount < 0)
         {
             return getError("JSON structure validation failed: missing 'items' field");
@@ -239,17 +207,6 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
 
         int afterDataCount = countDataItems(jsonTx);
-        if(afterDataCount == -2)
-        {
-            // SDK returned error after TSD processing, this shouldn't happen but handle it
-            DEBUG << "SDK error detected after TSD processing";
-            QJsonObject txStruct;
-            txStruct.insert(Dap::KeysParam::CHAIN, "main");
-            txStruct.insert(Dap::KeysParam::NET, networkName);
-            txStruct.insert("tx_obj", QJsonDocument::fromJson(jsonTx).object());
-            QJsonDocument doc(txStruct);
-            return sendTx(doc.toJson(), nodeUrl);
-        }
         if(afterDataCount < 0)
         {
             return getError("JSON structure validation failed: missing 'items' field");
@@ -384,11 +341,6 @@ QByteArray DapAbstractTransactionCommand::addSignSection(const QByteArray &txJso
     QJsonObject obj = doc.object();
     if(!obj.contains("items") || !obj.value("items").isArray())
     {
-        // Return SDK error response as-is
-        if(obj.contains("errors")) {
-            DEBUG << "SDK error response detected in addSignSection, returning as-is";
-            return txJson;
-        }
         errorMessage = QString("JSON structure validation failed: missing 'items' field");
         return QByteArray();
     }
