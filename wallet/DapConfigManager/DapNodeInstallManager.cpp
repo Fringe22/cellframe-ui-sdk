@@ -114,9 +114,6 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
-    qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Starting checkUpdateNode with URL:" << url;
-    qDebug() << "[Test url] Try check url. URL: " << url;
-    
     (void)QtConcurrent::run([this, url]
     {
         QUrl urlObj(PUB_URL);
@@ -133,22 +130,15 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         QTimer timeoutTimer;
         timeoutTimer.setSingleShot(true);
         QObject::connect(&timeoutTimer, &QTimer::timeout, [&]() {
-            qWarning() << "[HEAD_CHECK] DapNodeInstallManager: HEAD request timed out after 10 seconds!";
-            qDebug() << "[Test url] [Timeout] Request timed out.";
+            qWarning() << "DapNodeInstallManager: HEAD request timed out after 10 seconds for URL:" << url;
             eventLoop.quit();
         });
         
         QElapsedTimer elapsedTimer;
         elapsedTimer.start();
-        
-        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Starting HEAD request with 10s timeout";
 
         QUrl fullUrl(url);
         QString requestPath = fullUrl.path();
-        
-        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Prepared request - Host:" << host << "Port:" << port << "Path:" << requestPath;
-        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Calling cli.Head() - THIS IS THE HEAD METHOD CALL!";
-        qDebug() << "[Test url] Checking path:" << requestPath << "(using HEAD request)";
         
         timeoutTimer.start(10000);
         
@@ -158,62 +148,39 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
                 Q_UNUSED(dataSize)
                 
                 timeoutTimer.stop();
-                qint64 elapsed = elapsedTimer.elapsed();
-                
-                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD response received in" << elapsed << "ms";
-                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Status code:" << statusCode 
-                         << "dataSize:" << dataSize << "(should be 0 for HEAD)";
-                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Headers count:" << headers.size();
                 
                 if (statusCode == 200 || statusCode == 301 || statusCode == 308) {
                     if (statusCode == 200) {
                         locationHeader = requestPath;
-                        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD SUCCESS - File exists! Status: 200";
-                        qDebug() << "[Test url] Check url, direct access (200 OK). Path:" << requestPath;
                         requestSuccess = true;
                     }
                     else if (headers.contains("Location")) {
                         locationHeader = headers["Location"];
                         if (!locationHeader.isEmpty()) {
-                            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD REDIRECT - Status:" << statusCode << "Location:" << locationHeader;
-                            qDebug() << "[Test url] Check url, no errors. Status:" << statusCode << "Location:" << locationHeader;
                             requestSuccess = true;
                         } else {
-                            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD ERROR - Empty Location header";
-                            qDebug() << "[Test url] Check url, Have a error. URL: " << url;
-                            qWarning() << "Location is empty";
+                            qWarning() << "DapNodeInstallManager: Empty Location header in redirect response for URL:" << url;
                         }
                     } else {
-                        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD WARNING - No Location header for redirect status";
-                        qDebug() << "[Test url] Check url, no Location header found. URL: " << url;
+                        qWarning() << "DapNodeInstallManager: No Location header for redirect status" << statusCode << "URL:" << url;
                     }
                 } else {
-                    qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD FAILED - Unexpected status:" << statusCode;
-                    qDebug() << "[Test url] Check url, unexpected status:" << statusCode << "URL:" << url;
+                    qWarning() << "DapNodeInstallManager: Unexpected status code" << statusCode << "for URL:" << url;
                 }
                 
                 eventLoop.quit();
             },
             [&](int errorCode, const QString &errorMsg) {
                 timeoutTimer.stop();
-                qint64 elapsed = elapsedTimer.elapsed();
-                
-                qDebug() << "[HEAD_CHECK] DapNodeInstallManager: HEAD ERROR CALLBACK after" << elapsed << "ms - Code:" << errorCode << "Message:" << errorMsg;
-                qDebug() << "[Test url] Check url, Have a error. URL: " << url;
-                qWarning() << "HttpClient error:" << errorCode << errorMsg;
+                qWarning() << "DapNodeInstallManager: HEAD request failed - Code:" << errorCode << "Message:" << errorMsg << "URL:" << url;
                 eventLoop.quit();
             });
 
         eventLoop.exec();
-
-        qint64 totalElapsed = elapsedTimer.elapsed();
-        qDebug() << "[HEAD_CHECK] DapNodeInstallManager: Event loop finished after" << totalElapsed << "ms - requestSuccess:" << requestSuccess;
         
         if (requestSuccess) {
-            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: FINAL RESULT - Success! Calling replySlot with:" << locationHeader;
             replySlot(locationHeader);
         } else {
-            qDebug() << "[HEAD_CHECK] DapNodeInstallManager: FINAL RESULT - Failed! Emitting false signal";
             m_fileName = "";
             emit singnalReadyUpdateToNode(false);
         }
@@ -227,7 +194,6 @@ void DapNodeInstallManager::replySlot(QString location)
     QRegularExpressionMatch match = rw.match(location);
     m_fileName = match.captured(0);
     
-    qDebug() << "[Test url] Extracted filename:" << m_fileName << "from location:" << location;
 
     emit singnalReadyUpdateToNode(true);
 }
