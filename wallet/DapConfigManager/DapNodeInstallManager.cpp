@@ -1,8 +1,7 @@
 #include "DapNodeInstallManager.h"
-#include <QPointer>
-#include <QUrl>
-#include <QEventLoop>
-#include <QElapsedTimer>
+#include <QMetaObject>
+#include <QTimer>
+#include <atomic>
 #include "HttpClient.h"
 
 DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
@@ -108,12 +107,16 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         QEventLoop eventLoop;
         bool requestSuccess = false;
         QString locationHeader;
+        std::atomic<bool> requestCompleted{false};
         
         QTimer timeoutTimer;
         timeoutTimer.setSingleShot(true);
         QObject::connect(&timeoutTimer, &QTimer::timeout, [&]() {
-            qWarning() << "DapNodeInstallManager: HEAD request timed out after 10 seconds for URL:" << url;
-            eventLoop.quit();
+            if (!requestCompleted.load()) {
+                qWarning() << "DapNodeInstallManager: HEAD request timed out after 10 seconds for URL:" << url;
+                requestCompleted = true;
+                eventLoop.quit();
+            }
         });
         
         QElapsedTimer elapsedTimer;
@@ -129,7 +132,11 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
                 Q_UNUSED(data)
                 Q_UNUSED(dataSize)
                 
-                timeoutTimer.stop();
+                if (requestCompleted.exchange(true)) {
+                    return;
+                }
+                
+                QMetaObject::invokeMethod(&timeoutTimer, "stop", Qt::QueuedConnection);
                 
                 if (statusCode == 200 || statusCode == 301 || statusCode == 308) {
                     if (statusCode == 200) {
@@ -153,7 +160,11 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
                 eventLoop.quit();
             },
             [&](int errorCode, const QString &errorMsg) {
-                timeoutTimer.stop();
+                if (requestCompleted.exchange(true)) {
+                    return;
+                }
+                
+                QMetaObject::invokeMethod(&timeoutTimer, "stop", Qt::QueuedConnection);
                 qWarning() << "DapNodeInstallManager: HEAD request failed - Code:" << errorCode << "Message:" << errorMsg << "URL:" << url;
                 eventLoop.quit();
             });
