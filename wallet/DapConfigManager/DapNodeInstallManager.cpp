@@ -83,10 +83,8 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
     labelUrlFile = "-universal-signed";
 #endif
     
-    // Generate URL with HTTP for HEAD check
     QString httpUrl = QString("%1/cellframe-node-%2%3%4").arg(m_baseUrl).arg(ver).arg(labelUrlFile).arg(m_suffix);
     
-    // Convert to HTTPS for browser download
     QString httpsUrl = httpUrl;
     httpsUrl.replace("http://", "https://");
     
