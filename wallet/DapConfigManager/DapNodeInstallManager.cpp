@@ -59,12 +59,10 @@ DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
     m_build = QString("/%1/%2").arg(branch).arg(latest);
     m_url = QUrl(QString(PUB_URL_DOWNLOAD + m_os + PRODUCT + m_build));  // Use HTTPS for download
     
-    qDebug() << "[DapNodeInstallManager] Platform:" << m_os;
-    qDebug() << "[DapNodeInstallManager] Base URL:" << m_baseUrl;
-    qDebug() << "[DapNodeInstallManager] Build path:" << m_build;
-    qDebug() << "[DapNodeInstallManager] Label:" << m_labelUrlFile;
-    qDebug() << "[DapNodeInstallManager] Suffix:" << m_suffix;
-    qDebug() << "[DapNodeInstallManager] Full URL:" << m_url.toString();
+    qDebug() << "[DapNodeInstallManager] Initialized - Platform:" << m_os 
+             << "Base URL:" << m_baseUrl << "Build:" << m_build 
+             << "Label:" << m_labelUrlFile << "Suffix:" << m_suffix 
+             << "Full URL:" << m_url.toString();
 }
 
 DapNodeInstallManager::~DapNodeInstallManager()
@@ -82,23 +80,7 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
     QString labelUrlFile = m_labelUrlFile;
     
 #if defined(Q_OS_MACOS)
-    QStringList versionParts = ver.split('-');
-    if (!versionParts.isEmpty()) {
-        QString versionStr = versionParts[0];
-        QStringList majorMinor = versionStr.split('.');
-        if (majorMinor.size() >= 2) {
-            int major = majorMinor[0].toInt();
-            int minor = majorMinor[1].toInt();
-            
-            if (major < 5 || (major == 5 && minor < 6)) {
-                labelUrlFile = "-amd64-signed";
-                qDebug() << "[DapNodeInstallManager] Using legacy naming for version" << ver << ":" << labelUrlFile;
-            } else {
-                labelUrlFile = "-universal-signed";
-                qDebug() << "[DapNodeInstallManager] Using universal naming for version" << ver << ":" << labelUrlFile;
-            }
-        }
-    }
+    labelUrlFile = "-universal-signed";
 #endif
     
     // Generate URL with HTTP for HEAD check
@@ -114,6 +96,8 @@ QString DapNodeInstallManager::getUrl(const QString& ver)
 
 void DapNodeInstallManager::checkUpdateNode(const QString& url)
 {
+    qDebug() << "[Test url] Try check url. URL: " << url;
+    
     (void)QtConcurrent::run([this, url]
     {
         QUrl urlObj(PUB_URL);
