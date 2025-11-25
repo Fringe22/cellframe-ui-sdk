@@ -36,4 +36,10 @@ target_link_libraries(${PROJECT_NAME}
     dap_compose
     PUBLIC
     dap-wallet-helpers
-) 
+)
+
+# Add tests subdirectory if any test type is enabled
+if(BUILD_UNIT_TESTS OR BUILD_INTEGRATION_TESTS OR BUILD_E2E_TESTS OR
+   BUILD_PERFORMANCE_TESTS OR BUILD_SECURITY_TESTS OR BUILD_FIXTURES_TESTS OR BUILD_UTILS_TESTS)
+    add_subdirectory(tests)
+endif()
