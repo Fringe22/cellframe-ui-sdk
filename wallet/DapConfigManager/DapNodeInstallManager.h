@@ -4,7 +4,6 @@
 #include <QObject>
 #include <QDebug>
 #include <QRegularExpression>
-#include <QTimer>
 #include <QTextCodec>
 #include <QtConcurrent/QtConcurrent>
 
@@ -22,13 +21,12 @@ public:
 signals:
     void singnalReadyUpdateToNode(bool ready);
 private slots:
-    void timeoutSlot();
     void replySlot(QString location);
 private:
-    const QString PUB_URL = "http://pub.cellframe.net";
+    const QString PUB_URL = "http://pub.cellframe.net";          // HTTP for checking (DAP SDK compatibility)
+    const QString PUB_URL_DOWNLOAD = "https://pub.cellframe.net"; // HTTPS for downloading (security)
     const QString PRODUCT = "/cellframe-node";
 
-    QTimer *m_requestTimer = nullptr;
     QUrl m_url;
     QString m_baseUrl;
     QString m_labelUrlFile;
@@ -42,8 +40,6 @@ private:
     //#endif
 
     QString m_fileName, m_suffix;
-
-    const int TIMEOUT_CHECK_URL = 30000;
 };
 
 #endif // DAPNODEINSTALLMANAGER_H
