@@ -9,66 +9,54 @@ DapTransactionProcessorFactory::DapTransactionProcessorFactory(QObject* parent)
 }
 
 void DapTransactionProcessorFactory::registerProcessor(
-    const QStringList& commands,
+    const QString& command,
     std::function<DapTransactionProcessor*()> creator)
 {
-    if (commands.size() != 2)
+    if (m_processorMap.contains(command))
     {
-        qWarning() << "Invalid commands list size for processor registration. Expected 2 commands (node and app)";
+        qWarning() << "Processor for commands" << command << "already registered";
         return;
     }
 
-    if (m_processorMap.contains(commands))
-    {
-        qWarning() << "Processor for commands" << commands << "already registered";
-        return;
-    }
-
-    m_processorMap[commands] = creator;
-    qDebug() << "Registered processor for commands:" << commands;
+    m_processorMap[command] = creator;
+    qDebug() << "Registered processor for commands:" << command;
 }
 
-DapTransactionProcessor* DapTransactionProcessorFactory::getProcessorByCommands(const QStringList& commands)
+DapTransactionProcessor* DapTransactionProcessorFactory::getProcessorByCommand(const QString& command)
 {
-    qDebug() << "Looking for processor with commands:" << commands;
+    qDebug() << "Looking for processor with commands:" << command;
     qDebug() << "Available processors:" << m_processorMap.keys();
 
     // Try to find exact match
-    auto it = m_processorMap.find(commands);
+    auto it = m_processorMap.find(command);
     if (it != m_processorMap.end())
     {
         auto processor = it.value()();
         if (processor)
         {
-            qDebug() << "Created processor for commands:" << commands;
+            qDebug() << "Created processor for commands:" << command;
         }
         else
         {
-            qWarning() << "Failed to create processor for commands:" << commands;
+            qWarning() << "Failed to create processor for commands:" << command;
         }
         return processor;
     }
 
-    qWarning() << "No processor found for commands:" << commands;
+    qWarning() << "No processor found for commands:" << command;
     return nullptr;
 }
 
 DapTransactionProcessor* DapTransactionProcessorFactory::createProcessor(
-    const QStringList& commands,
+    const QString& command,
     const QVariantMap& params,
-    std::function<void(const QVariant&)> callback)
+    std::function<void(const QVariant&)> callback, bool isNoQueue)
 {
-    if (commands.size() != 2)
-    {
-        qWarning() << "Invalid commands list size. Expected 2 commands (node and app)";
-        return nullptr;
-    }
-
-    auto processor = getProcessorByCommands(commands);
+    auto processor = getProcessorByCommand(command);
     if (!processor)
         return nullptr;
 
-    processor->processTransaction(commands[0], commands[1], params, callback);
+    processor->processTransaction(command, params, callback, isNoQueue);
     return processor;
 }
 

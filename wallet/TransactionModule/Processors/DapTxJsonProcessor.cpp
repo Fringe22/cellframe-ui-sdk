@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxJsonProcessor, "DapCreateJsonTransactionCommand", "DapTxJson")
+REGISTER_PROCESSOR(DapTxJsonProcessor, "DapTxJson")
 
 DapTxJsonProcessor::DapTxJsonProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

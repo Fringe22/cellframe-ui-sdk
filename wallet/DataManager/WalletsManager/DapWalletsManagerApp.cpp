@@ -4,11 +4,10 @@
 #include <QMap>
 #include "DapTransactionQueueController.h"
 #include "Factory/DapTaskRunner.h"
+#include "DapWalletInterface.h"
 
 DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
-    : DapWalletsManagerBase(dataManager)
-    , m_walletsListTimer(new QTimer())
-    , m_timerAlarmUpdateWallet(new QTimer())
+    : DapWalletsManagerBase(dataManager), m_walletsListTimer(new QTimer()), m_timerAlarmUpdateWallet(new QTimer())
 {
     setWalletPaths(priorityPath, migratePath, otherPath);
     connect(m_walletsListTimer, &QTimer::timeout, this, &DapWalletsManagerApp::updateListWallets, Qt::QueuedConnection);
@@ -29,16 +28,17 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
 {
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
 
-    if(m_walletListCash == byteArrayData)
+    if (m_walletListCash == byteArrayData)
     {
         return;
     }
     m_walletListCash = byteArrayData;
 
-    if(!m_isFirstRespond) m_isFirstRespond = true;
+    if (!m_isFirstRespond)
+        m_isFirstRespond = true;
 
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
-    if(document.isNull() || document.isEmpty())
+    if (document.isNull() || document.isEmpty())
     {
         return;
     }
@@ -49,6 +49,9 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
     {
         QString status = "";
         QString path = "";
+        QString publicKeyHash = "";
+        QString walletSign = "";
+        bool isSignDeprecated = false;
     };
 
     bool isListUpdate = false;
@@ -56,85 +59,95 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
     QMap<QString, infoWallet> newListWallet;
     QVariantList doubleWalletArray;
 
-    for(const QJsonValue &value: std::as_const(walletArray))
+    for (const QJsonValue &value : std::as_const(walletArray))
     {
         QJsonObject tmpObject = value.toObject();
-        if(!tmpObject.contains(Dap::JsonKeys::NAME) || !tmpObject.contains(Dap::JsonKeys::PATH))
+        if (!tmpObject.contains(Dap::JsonKeys::NAME) || !tmpObject.contains(Dap::JsonKeys::PATH))
         {
             continue;
         }
 
         QString walletName = tmpObject.value(Dap::JsonKeys::NAME).toString();
-        if(walletName.isEmpty())
+        if (walletName.isEmpty())
         {
             continue;
         }
         QString path = tmpObject.value(Dap::JsonKeys::PATH).toString();
         QString status = tmpObject.value(Dap::JsonKeys::STATUS).toString();
-        if(newListWallet.contains(walletName))
+        QString publicKeyHash = tmpObject.value("publicKeyHash").toString();
+        QString walletSign = tmpObject.value(Dap::JsonKeys::SIGNS).toString();
+        bool isSignDeprecated = tmpObject.value(Dap::JsonKeys::SIGN_DEPRICATED).toBool();
+        if (newListWallet.contains(walletName))
         {
-            if(path == m_priorityPath)
+            if (path == m_priorityPath)
             {
-                newListWallet.insert(walletName, {status, path});
+                newListWallet.insert(walletName, {status, path, publicKeyHash, walletSign, isSignDeprecated});
             }
             else
             {
                 QString oldPath = newListWallet.value(walletName).path;
                 qDebug() << QString("[DapWalletsManagerApp] We already have a wallet with a non-priority path and we are leaving it. Wallet: %1 path: %2")
-                    .arg(walletName,path);
+                                .arg(walletName, path);
                 continue;
             }
         }
         else
         {
-            newListWallet.insert(walletName, {status, path});
+            newListWallet.insert(walletName, {status, path, publicKeyHash, walletSign, isSignDeprecated});
         }
     }
 
-    auto addNewWallet = [this] (const QString& walletName, const QString& status, const QString& path)
+    auto addNewWallet = [this](const QString &walletName, const QString &status, const QString &path, const QString &publicKeyHash, const QString &walletSign, bool isSignDeprecated)
     {
         CommonWallet::WalletInfo tmpWallet;
         tmpWallet.walletName = walletName;
         tmpWallet.path = path;
         tmpWallet.status = status;
+        tmpWallet.publicKeyHash = publicKeyHash;
+        tmpWallet.walletSign = walletSign;
+        tmpWallet.isSignDeprecated = isSignDeprecated;
         tmpWallet.isMigrate = (tmpWallet.path == m_migratePath);
         m_walletsInfo.insert(walletName, std::move(tmpWallet));
     };
-    for(const auto& walletName: newListWallet.keys())
+    for (const auto &walletName : newListWallet.keys())
     {
-        if(m_walletsInfo.contains(walletName))
+        if (m_walletsInfo.contains(walletName))
         {
-            auto& walletInfo = m_walletsInfo[walletName];
-            if(newListWallet.value(walletName).path != walletInfo.path)
+            auto &walletInfo = m_walletsInfo[walletName];
+            if (newListWallet.value(walletName).path != walletInfo.path)
             {
                 m_walletsInfo.remove(walletName);
-                addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path);
+                addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path,
+                             newListWallet.value(walletName).publicKeyHash, newListWallet.value(walletName).walletSign
+                             ,newListWallet.value(walletName).isSignDeprecated);
                 isListUpdate = true;
                 continue;
             }
-            if(newListWallet.value(walletName).status != walletInfo.status)
+            if (newListWallet.value(walletName).status != walletInfo.status)
             {
                 walletInfo.status = newListWallet.value(walletName).status;
-                if(walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY && !walletInfo.walletInfo.isEmpty())
+                if (walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY && !walletInfo.walletInfo.isEmpty())
                 {
                     walletInfo.walletInfo.clear();
                 }
-                isListUpdate = true;
                 emit walletStatusChanged(walletName);
                 emit walletInfoChanged(walletInfo);
             }
         }
         else
-        {   addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path);
+        {
+            addNewWallet(walletName, newListWallet.value(walletName).status, newListWallet.value(walletName).path,
+                         newListWallet.value(walletName).publicKeyHash, newListWallet.value(walletName).walletSign
+                         ,newListWallet.value(walletName).isSignDeprecated);
             isListUpdate = true;
         }
     }
 
     QStringList curListWallet = m_walletsInfo.keys();
-    if(!DapCommonMethods::isEqualStringList(newListWallet.keys(), curListWallet))
+    if (!DapCommonMethods::isEqualStringList(newListWallet.keys(), curListWallet))
     {
         QStringList toRemoveList = DapCommonMethods::getDifference(curListWallet, newListWallet.keys());
-        for(const auto& wallet: std::as_const(toRemoveList))
+        for (const auto &wallet : std::as_const(toRemoveList))
         {
             m_walletsInfo.remove(wallet);
             isListUpdate = true;
@@ -145,7 +158,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
 
     sendIsFirstUpdate();
 
-    if(isListUpdate)
+    if (isListUpdate)
     {
         clearRequestData();
         sendWalletListChanged();
@@ -153,10 +166,9 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
     updateAddressWallets();
 }
 
-
-void DapWalletsManagerApp::setIsLoad(CommonWallet::WalletInfo& wallet, bool isLoad)
+void DapWalletsManagerApp::setIsLoad(CommonWallet::WalletInfo &wallet, bool isLoad)
 {
-    if(wallet.isLoad != isLoad)
+    if (wallet.isLoad != isLoad)
     {
         wallet.isLoad = isLoad;
         emit walletInfoChanged(wallet);
@@ -180,17 +192,17 @@ bool DapWalletsManagerApp::areAllActiveWalletsAddressesLoaded() const
 {
     const auto walletList = getActiveWalletList();
     auto netList = m_dataManager->getNetworkList();
-    
-    for(const auto& walletName: walletList)
+
+    for (const auto &walletName : walletList)
     {
-        if(!m_walletsInfo.contains(walletName))
+        if (!m_walletsInfo.contains(walletName))
         {
             continue;
         }
-        for(const auto& network: netList)
+        for (const auto &network : netList)
         {
-            if(!m_walletsInfo[walletName].walletInfo.contains(network) ||
-               m_walletsInfo[walletName].walletInfo[network].address.isEmpty())
+            if (!m_walletsInfo[walletName].walletInfo.contains(network) ||
+                m_walletsInfo[walletName].walletInfo[network].address.isEmpty())
             {
                 return false;
             }
@@ -204,32 +216,32 @@ void DapWalletsManagerApp::updateAddressWallets()
     QString currWallet = m_priorityWallet;
     auto netList = m_dataManager->getNetworkList();
 
-    auto addNetworkToWallet = [](QMap<QString, CommonWallet::WalletNetworkInfo>& list, const QString& network)
+    auto addNetworkToWallet = [](QMap<QString, CommonWallet::WalletNetworkInfo> &list, const QString &network)
     {
         CommonWallet::WalletNetworkInfo info;
         info.network = network;
         list.insert(network, std::move(info));
     };
 
-    if(!currWallet.isEmpty() && m_walletsInfo.contains(currWallet))
+    if (!currWallet.isEmpty() && m_walletsInfo.contains(currWallet))
     {
-        if(m_walletsInfo.value(currWallet).status != Dap::WalletStatus::NON_ACTIVE_KEY)
+        if (m_walletsInfo.value(currWallet).status != Dap::WalletStatus::NON_ACTIVE_KEY)
         {
-            auto& netsInfo = m_walletsInfo[currWallet].walletInfo;
-            if((netsInfo.isEmpty() && !netList.isEmpty()) || !DapCommonMethods::isEqualStringList(netsInfo.keys(), netList))
+            auto &netsInfo = m_walletsInfo[currWallet].walletInfo;
+            if ((netsInfo.isEmpty() && !netList.isEmpty()) || !DapCommonMethods::isEqualStringList(netsInfo.keys(), netList))
             {
-                for(const auto& net: std::as_const(netList))
+                for (const auto &net : std::as_const(netList))
                 {
                     addNetworkToWallet(netsInfo, net);
                 }
                 requestWalletAddress(currWallet, m_walletsInfo[currWallet].path, m_walletsInfo[currWallet].walletInfo.keys());
                 return;
             }
-            else if(!netsInfo.isEmpty())
+            else if (!netsInfo.isEmpty())
             {
-                for(const auto& item: std::as_const(netsInfo))
+                for (const auto &item : std::as_const(netsInfo))
                 {
-                    if(item.address.isEmpty())
+                    if (item.address.isEmpty())
                     {
                         requestWalletAddress(currWallet, m_walletsInfo[currWallet].path, m_walletsInfo[currWallet].walletInfo.keys());
                         return;
@@ -237,7 +249,7 @@ void DapWalletsManagerApp::updateAddressWallets()
                 }
             }
         }
-        else if(!m_walletsInfo.value(currWallet).walletInfo.isEmpty())
+        else if (!m_walletsInfo.value(currWallet).walletInfo.isEmpty())
         {
             m_walletsInfo[currWallet].walletInfo.clear();
         }
@@ -245,19 +257,19 @@ void DapWalletsManagerApp::updateAddressWallets()
 
     auto walletList = getActiveWalletList();
 
-    for(const auto& wallet: walletList)
+    for (const auto &wallet : walletList)
     {
-        auto& netInfoArray = m_walletsInfo[wallet].walletInfo;
-        if(netInfoArray.isEmpty() || !DapCommonMethods::isEqualStringList(netInfoArray.keys(), netList))
+        auto &netInfoArray = m_walletsInfo[wallet].walletInfo;
+        if (netInfoArray.isEmpty() || !DapCommonMethods::isEqualStringList(netInfoArray.keys(), netList))
         {
-            for(const auto& network : netList)
+            for (const auto &network : netList)
             {
                 addNetworkToWallet(netInfoArray, network);
             }
         }
-        for(const auto& netInfo: netInfoArray)
+        for (const auto &netInfo : netInfoArray)
         {
-            if(netInfo.address.isEmpty())
+            if (netInfo.address.isEmpty())
             {
                 requestWalletAddress(wallet, m_walletsInfo.value(wallet).path, netInfoArray.keys());
                 return;
@@ -271,27 +283,27 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
 
-    if(document.isNull() || document.isEmpty())
+    if (document.isNull() || document.isEmpty())
     {
-        qDebug()<<"DapWalletsManagerApp::rcvWalletAddress stop1";
+        qDebug() << "DapWalletsManagerApp::rcvWalletAddress stop1";
         return;
     }
 
     QJsonObject inObject = document.object();
     QString walletName = inObject.value(Dap::KeysParam::WALLET_NAME).toString();
     QJsonArray netArray = inObject.value(Dap::KeysParam::RESULT_ARRAY).toArray();
-    if(netArray.isEmpty())
+    if (netArray.isEmpty())
     {
-        qWarning() << "[DapWalletsManagerApp][rcvWalletAddress] The wallet addresses were not found. wallet: "<< walletName;
+        qWarning() << "[DapWalletsManagerApp][rcvWalletAddress] The wallet addresses were not found. wallet: " << walletName;
         QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
         QJsonObject replyObj = replyDoc.object();
-        if(replyObj.contains(Dap::JsonKeys::ERROR_KEY))
+        if (replyObj.contains(Dap::JsonKeys::ERROR_KEY))
         {
             QJsonObject resultObj = replyObj.value(Dap::JsonKeys::ERROR_KEY).toObject();
-            if(resultObj.contains(Dap::JsonKeys::STATUS))
+            if (resultObj.contains(Dap::JsonKeys::STATUS))
             {
                 int status = resultObj.value(Dap::JsonKeys::STATUS).toInt();
-                if(status == 2)
+                if (status == 2)
                 {
                     m_walletsInfo.remove(walletName);
                     qWarning() << QString("Wallet %1 was delet from list.").arg(walletName);
@@ -300,23 +312,36 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
         }
 
         updateAddressWallets();
-        qDebug()<<"DapWalletsManagerApp::rcvWalletAddress stop2";
+        qDebug() << "DapWalletsManagerApp::rcvWalletAddress stop2";
         return;
     }
     bool isUpdated = false;
-    for(const auto& itemValue: netArray)
+    for (const auto &itemValue : netArray)
     {
         auto item = itemValue.toObject();
         QString networkName = item.value(Dap::KeysParam::NETWORK_NAME).toString();
         QString address = item.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-        if(m_walletsInfo.contains(walletName))
+        if (m_walletsInfo.contains(walletName))
         {
-            if(m_walletsInfo.value(walletName).walletInfo.contains(networkName))
+            if (m_walletsInfo.value(walletName).walletInfo.contains(networkName))
             {
-                auto& netInfo = m_walletsInfo[walletName].walletInfo[networkName];
-                if(netInfo.address.isEmpty())
+                auto &netInfo = m_walletsInfo[walletName].walletInfo[networkName];
+                if (netInfo.address.isEmpty())
                 {
                     netInfo.address = address;
+
+                    // Extract public key hash from address if not already set
+                    if (m_walletsInfo[walletName].publicKeyHash.isEmpty() && !address.isEmpty())
+                    {
+                        QString publicKeyHash = DapWalletInterface::getPublicKeyHashFromAddress(address);
+                        if (!publicKeyHash.isEmpty())
+                        {
+                            m_walletsInfo[walletName].publicKeyHash = publicKeyHash;
+                            qDebug() << QString("[DapWalletsManagerApp] Extracted public key hash for wallet %1: %2")
+                                            .arg(walletName, publicKeyHash);
+                        }
+                    }
+
                     setIsLoad(m_walletsInfo[walletName], true);
                     emit walletInfoChanged(m_walletsInfo.value(walletName), networkName);
                     isUpdated = true;
@@ -325,18 +350,18 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
         }
     }
 
-    if(m_walletsInfo.contains(m_priorityWallet) && m_priorityWallet == walletName && isUpdated)
+    if (m_walletsInfo.contains(m_priorityWallet) && m_priorityWallet == walletName && isUpdated)
     {
         clearRequestData();
         updateInfoWallets(m_priorityWallet);
     }
 
     updateAddressWallets();
-    
+
     // For SINGLE_INFO_UPDATE, check if all active wallets have addresses loaded
-    if(m_updateType == UpdateType::SINGLE_INFO_UPDATE && !m_isSingleInfoUpdateAddressPhase)
+    if (m_updateType == UpdateType::SINGLE_INFO_UPDATE && !m_isSingleInfoUpdateAddressPhase)
     {
-        if(areAllActiveWalletsAddressesLoaded())
+        if (areAllActiveWalletsAddressesLoaded())
         {
             m_isSingleInfoUpdateAddressPhase = true;
             clearRequestData();
@@ -353,7 +378,7 @@ void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
 
 void DapWalletsManagerApp::alarmTimerSlot()
 {
-    if(!m_lastRequestInfoNetworkName.isEmpty())
+    if (!m_lastRequestInfoNetworkName.isEmpty())
     {
         qDebug() << QString("[DapWalletsManagerApp] ALARM The waiting time for requesting information about wallet %1 of network %2 has been exceeded.")
                         .arg(m_priorityWallet, m_lastRequestInfoNetworkName.last());
@@ -362,7 +387,7 @@ void DapWalletsManagerApp::alarmTimerSlot()
     {
         qDebug() << QString("[DapWalletsManagerApp] ALARM The waiting time for requesting information about wallet.");
     }
-    if(!m_isRequestInfo)
+    if (!m_isRequestInfo)
     {
         return;
     }
@@ -375,29 +400,29 @@ void DapWalletsManagerApp::updateWalletModel()
 {
     auto netList = m_dataManager->getNetworkList();
 
-    for(auto& wallet: m_walletsInfo)
+    for (auto &wallet : m_walletsInfo)
     {
         bool isUpdate = false;
         auto currentNets = wallet.walletInfo.keys();
-        if(wallet.status == Dap::WalletStatus::NON_ACTIVE_KEY || DapCommonMethods::isEqualStringList(currentNets, netList))
+        if (wallet.status == Dap::WalletStatus::NON_ACTIVE_KEY || DapCommonMethods::isEqualStringList(currentNets, netList))
         {
             continue;
         }
         QStringList toAppendList = DapCommonMethods::getDifference(netList, currentNets);
         QStringList toRemoveList = DapCommonMethods::getDifference(currentNets, netList);
-        for(const auto& network: toAppendList)
+        for (const auto &network : toAppendList)
         {
             CommonWallet::WalletNetworkInfo info;
             info.network = network;
             wallet.walletInfo.insert(network, std::move(info));
             isUpdate = true;
         }
-        for(const auto& network: toRemoveList)
+        for (const auto &network : toRemoveList)
         {
             wallet.walletInfo.remove(network);
             isUpdate = true;
         }
-        if(isUpdate)
+        if (isUpdate)
         {
             emit walletInfoChanged(wallet);
         }
@@ -406,15 +431,15 @@ void DapWalletsManagerApp::updateWalletModel()
 
 void DapWalletsManagerApp::updateAllWalletsInfo()
 {
-    if(m_walletsInfo.isEmpty())
+    if (m_walletsInfo.isEmpty())
     {
         return;
     }
-    
+
     clearRequestData();
     m_updateType = UpdateType::SINGLE_INFO_UPDATE;
-    
-    if(areAllActiveWalletsAddressesLoaded())
+
+    if (areAllActiveWalletsAddressesLoaded())
     {
         updateInfoWallets();
     }
@@ -455,40 +480,32 @@ void DapWalletsManagerApp::updateListWallets()
     pathList.append(m_migratePath);
     pathList.append(m_otherPaths);
 
-    QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}
-                           ,{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE}};
+    QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}, {Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE}};
 
     DapTaskRunner::run("DapGetListWalletsAppCommand", request, this, &DapWalletsManagerApp::walletsListReceived);
 }
 
-void DapWalletsManagerApp::requestWalletInfo(const QString& walletName, const QString& network)
+void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QString &network)
 {
     QString address = m_walletsInfo.value(walletName).walletInfo.value(network).address;
-    if(address.isEmpty())
+    if (address.isEmpty())
     {
         qDebug() << "[DapWalletsManagerApp] [requestWalletInfo] Unexpected problem, the address was not received earlier. Requesting it again.";
         return;
     }
     m_isRequestInfo = true;
     QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-    QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}
-                          ,{Dap::KeysParam::WALLET_ADDRESS, address}
-                          ,{Dap::KeysParam::NETWORK_NAME, network}
-                          ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
-                          ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+    QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::WALLET_ADDRESS, address}, {Dap::KeysParam::NETWORK_NAME, network}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}, {Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
-    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
     DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo, controller ? controller : nullptr);
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
 
-void DapWalletsManagerApp::requestWalletAddress(const QString& walletName, const QString& path, const QStringList& netList)
+void DapWalletsManagerApp::requestWalletAddress(const QString &walletName, const QString &path, const QStringList &netList)
 {
-    QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, netList}
-                             ,{Dap::KeysParam::WALLET_PATH, path}
-                             ,{Dap::KeysParam::WALLET_NAME, walletName}};
-
+    QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, netList}, {Dap::KeysParam::WALLET_PATH, path}, {Dap::KeysParam::WALLET_NAME, walletName}};
 
     DapTaskRunner::run("DapGetWalletAddressCommand", request, this, &DapWalletsManagerApp::rcvWalletAddress);
 }

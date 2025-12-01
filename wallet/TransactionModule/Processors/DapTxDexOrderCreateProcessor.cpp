@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxDexOrderCreateProcessor, "DapXchangeOrderCreate", "DapTxDexOrderCreate")
+REGISTER_PROCESSOR(DapTxDexOrderCreateProcessor, "DapTxDexOrderCreate")
 
 DapTxDexOrderCreateProcessor::DapTxDexOrderCreateProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

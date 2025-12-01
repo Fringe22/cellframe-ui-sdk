@@ -12,14 +12,14 @@ public:
     // Static run method with class method callback
     template<typename T>
     static void run(
-        const QStringList& commands,
+        const QString& command,
         const QVariantMap& params,
         T* resultReceiver,
-        void (T::*resultMethod)(const QVariant&))
+        void (T::*resultMethod)(const QVariant&), bool isNoQueue = false)
     {
         // Create processor with result callback
         auto processor = DapTransactionProcessorFactory::instance()->createProcessor(
-            commands, params, resultReceiver, resultMethod);
+            command, params, resultReceiver, resultMethod, isNoQueue);
 
         if (processor)
         {
@@ -49,12 +49,12 @@ public:
 
     // Static run method with callback
     static void run(
-        const QStringList& commands,
+        const QString& command,
         const QVariantMap& params,
-        std::function<void(const QVariant&)> resultCallback)
+        std::function<void(const QVariant&)> resultCallback, bool isNoQueue = false)
     {
         // Create processor with result callback
-        auto processor = DapTransactionProcessorFactory::instance()->createProcessor(commands, params, resultCallback);
+        auto processor = DapTransactionProcessorFactory::instance()->createProcessor(command, params, resultCallback, isNoQueue);
 
         if (processor)
         {

@@ -98,6 +98,13 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
             }
             m_currentParams.insert(Dap::KeysParam::WALLET_ADDRESS, std::move(walletAddress));
         }
+        
+        bool isNodeWallet = walletInfo.isNodeWallet;
+        m_currentParams.insert(Dap::KeysParam::NEED_SIGN_KEY, !isNodeWallet);
+        if(!isNodeWallet)
+        {
+            m_currentParams.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
+        }
     }
     {
         auto feeManager = dataManager->getFeeManager();
@@ -132,17 +139,43 @@ bool DapTransactionProcessor::updateTransactionData(DapDataManager *dataManager)
     return true;
 }
 
-void DapTransactionProcessor::processTransaction(const QString& nodeTx,
-                                               const QString& appTx,
+bool DapTransactionProcessor::validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor)
+{
+    Q_ASSERT_X(dataManager, "DapTransactionProcessor", "Data manager not found");
+    Q_ASSERT_X(processor, "DapTransactionProcessor", "Processor not found");
+
+    auto walletManager = dataManager->getWalletManager();
+    Q_ASSERT_X(walletManager, "DapTransactionProcessor", "Wallet manager not found");
+
+    QString walletName = processor->m_currentParams.value(Dap::KeysParam::WALLET_NAME).toString();
+    CommonWallet::WalletInfo walletInfo = walletManager->getWalletInfo(walletName);
+    bool isNode = walletInfo.isNodeWallet;
+
+    if(processor->m_currentParams.contains(Dap::KeysParam::TSD_ARRAY))
+    {
+        if(isNode && processor->m_commandTx != "DapTxJson")
+        {
+            QString error = QString("The wallet belongs to node. %1 does not support tsd data yet").arg(processor->m_commandTx);
+            QVariant rcvData = getErrorTransaction(processor->m_currentParams, error, 8);
+            processor->finishProcess(rcvData);
+            return false;
+        }
+    }
+
+    return true;
+}
+
+void DapTransactionProcessor::processTransaction(const QString& commandTx,
                                                const QVariantMap& params,
-                                               TransactionCallback callback)
+                                               TransactionCallback callback,
+                                               bool isNoQueue)
 {
     // Store current transaction info
-    m_currentNodeTx = nodeTx;
-    m_currentAppTx = appTx;
+    m_commandTx = commandTx;
     m_currentParams = params;
     m_currentCallback = callback;
     m_isProcessing = true;
+    m_isNoQueue = isNoQueue;
 }
 
 QString DapTransactionProcessor::getWalletName()
@@ -166,8 +199,16 @@ void DapTransactionProcessor::handleUserConfirmation(bool approved)
     {
         finishProcess(rcvData);
     };
-    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx(m_currentNodeTx, m_currentAppTx, m_currentParams, m_walletInfo, callback);
+    
+    if(!m_isNoQueue)
+    {
+        DapQueueTransactionChooser::sendTx(m_commandTx, m_currentParams, m_walletInfo, callback);
+    }
+    else
+    {
+        DapTaskRunner::run(m_commandTx, m_currentParams, callback);
+    }
+
 }
 
 QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QString &info, const QString &add, bool isCopy)
@@ -180,6 +221,28 @@ QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QS
     if(!info.isEmpty())
     {
         result.insert(INFO_ITEM_KEY, info);
+    }
+    if(!add.isEmpty())
+    {
+        result.insert(ADDITIONAL_ITEM_KEY, add);
+    }
+    result.insert(COPY_BUTTON_KEY, isCopy);
+
+    return result;
+}
+
+QJsonObject DapTransactionProcessor::getBodyObject(const QString &name, const QStringList &info, const QString &add, bool isCopy)
+{
+    QJsonObject result;
+    if(!name.isEmpty())
+    {
+        result.insert(NAME_ITEM_KEY, name);
+    }
+    if(!info.isEmpty())
+    {
+        QJsonArray infoArray;
+        for (const auto& item : info) infoArray.append(item);
+        result.insert(INFO_ITEM_KEY, infoArray);
     }
     if(!add.isEmpty())
     {

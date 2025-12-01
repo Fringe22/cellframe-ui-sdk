@@ -18,7 +18,7 @@ GetListKeys:(net)
 NodeDump:(net)
 NodeList:(net)
 GetNodeNetState:(net)
-CondTxCreate: (net, tokenName, walletName, certName, value, unit, srv_uid)
+CondTxCreate: (net, tokenName, walletName, certName, pKeyHash, value, unit, srv_uid)
 SendTransaction: (net, walletName, addr, tokenName, value)
 GetLedgerTxHash: (net, hashTx)
 CreateCertificate: (certName, certType, categoryCert)
@@ -47,6 +47,10 @@ CreateOrderStaker: (net, walletName, value, tax)
 GetWalletOutputs: (net, walletName, value, tokenName)
 SrvStakeDelegate: (net, walletName, certName, value, nodeAddr)
 SrvStakeInvalidate: (net, walletName, hashTx)
+TxSharedHold(net, walletName, tokenName, value, pKeyHashes, signMinimum, tag, fee)
+TxSharedTake(net, walletName, hashTx, tokenName, addr, value, fee)
+TxSharedRefill(net, walletName, hashTx, tokenName, value, fee, tsdArray)
+TxSharedSign(net, walletName, hashTx, certName)
  */
 
 
@@ -98,6 +102,7 @@ private:
     QSet<Commands> getCommandFilter();
     void createCertificate(const QString& storage, QVariantMap& params, QStringList& commands) const;
     QStringList getCertificateDirectories() const;
+
 private:
     DataManagerCallback m_datamanagerCallback = nullptr;
     StrCallback m_urlCallback = nullptr;
@@ -125,39 +130,43 @@ private:
                                                , {"GetMempoolList",     {"",                {"DapMempoolListCommand"}}}
                                                , {"GetFee",             {"",                {"DapGetFeeCommand"}}}
                                                , {"GetNetId",           {"",                {"DapNetIdCommand"}}}
-                                               , {"CondTxCreate",       {TRANSACTION_KEY,   {"DapTXCondCreateCommand", "DapTxCond"}}}
-                                               , {"SendTransaction",    {TRANSACTION_KEY,   {"DapCreateTransactionCommand", "DapTxCreate"}}}
+                                               , {"CondTxCreate",       {TRANSACTION_KEY,   {"DapTxCond"}}}
+                                               , {"SendTransaction",    {TRANSACTION_KEY,   {"DapTxCreate"}}}
                                                , {"GetLedgerTxHash",    {"",                {"DapLedgerTxHashCommand"}}}
                                                , {"CreateCertificate",  {CERTIFICATE_KEY,   {"CreateCertificateCommand", "CreateCertificateDirectCommand"}}}
                                                , {"CreateOrder",        {"",                {"DapCreateVPNOrder"}}}
                                                , {"GetMempoolTxHash",   {"",                {"MempoolCheckCommand"}}}
                                                , {"GetOrdersList",      {"",                {"DapGetListOrdersCommand"}}}
                                                , {"GetCertificates",    {CERTIFICATE_KEY,   {"GetCertificateListCommand"}}}
-                                               , {"StakeLockHold",      {TRANSACTION_KEY,   {"DapStakeLockHoldCommand", "DapTxStakeLock"}}}
+                                               , {"StakeLockHold",      {TRANSACTION_KEY,   {"DapTxStakeLock"}}}
                                                , {"GetListKeys",        {"",                {"DapGetListKeysCommand"}}}
                                                , {"NodeDump",           {"",                {"DapNodeDumpCommand"}}}
                                                , {"NodeList",           {"",                {"DapNodeListCommand"}}}
                                                , {"GetNodeIP",          {"",                {"DapGetNodeIPCommand"}}}
-                                               , {"StakeLockTake",      {TRANSACTION_KEY,   {"DapStakeLockTakeCommand", "DapTxStakeTake"}}}
-                                               , {"TxCreateJson",       {TRANSACTION_KEY,   {"DapCreateJsonTransactionCommand", "DapTxJson"}}}
+                                               , {"StakeLockTake",      {TRANSACTION_KEY,   {"DapTxStakeTake"}}}
+                                               , {"TxCreateJson",       {TRANSACTION_KEY,   {"DapTxJson"}}}
                                                , {"GetNodeNetState",    {"",                {"DapGetNetworksStateCommand"}}}
                                                , {"NodeAdd",            {"",                {"DapAddNodeCommand"}}}
                                                , {"GetServiceLimits",   {"",                {"DapGetServiceLimitsCommand"}}}
-                                               , {"VotingCreate",       {TRANSACTION_KEY,   {"DapVoitingCreateCommand", "DapTxVoting"}}}
-                                               , {"VotingVote",         {TRANSACTION_KEY,   {"DapVoitingVoteCommand", "DapTxVote"}}}
+                                               , {"VotingCreate",       {TRANSACTION_KEY,   {"DapTxVoting"}}}
+                                               , {"VotingVote",         {TRANSACTION_KEY,   {"DapTxVote"}}}
                                                , {"VotingList",         {"",                {"DapVoitingListCommand"}}}
                                                , {"VotingDump",         {"",                {"DapVoitingDumpCommand"}}}
                                                , {"RemoveItemQueue",    {"",                {"DapRemoveTransactionsQueueCommand"}}}
                                                , {"GetQueueHash",       {"",                {"DapTransactionsInfoQueueCommand"}}}
-                                               , {"DexOrderPurchase",   {TRANSACTION_KEY,   {"DapXchangeOrderPurchase", "DapTxDexPurchase"}}}
+                                               , {"DexOrderPurchase",   {TRANSACTION_KEY,   {"DapTxDexPurchase"}}}
                                                , {"GetDexOrderList",    {"",                {"DapGetXchangeOrdersList"}}}
                                                , {"GetDexPairs",        {"",                {"DapGetXchangeTokenPair"}}}
                                                , {"GetDexPairRate",     {"",                {"DapGetXchangeTokenPriceAverage"}}}
-                                               , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapOrderCreateStakerCommand", "DapTxOrderStaker"}}}
+                                               , {"CreateOrderStaker",  {TRANSACTION_KEY,   {"DapTxOrderStaker"}}}
                                                , {"CreateOrderValidator", {"",              {"DapCreateOrderValidatorCommand"}}}
                                                , {"GetWalletOutputs",   {WALLET_CHECK_KEY,  {"DapGetWalletOutputsCommand"}}}
-                                               , {"SrvStakeDelegate",   {TRANSACTION_KEY,   {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"}}}
-                                               , {"SrvStakeInvalidate", {TRANSACTION_KEY,   {"DapSrvStakeInvalidate", "DapTxStakeInvalidate"}}}
+                                               , {"SrvStakeDelegate",   {TRANSACTION_KEY,   {"DapTxStakeDelegate"}}}
+                                               , {"SrvStakeInvalidate", {TRANSACTION_KEY,   {"DapTxStakeInvalidate"}}}
+                                               , {"TxSharedHold",       {TRANSACTION_KEY,   {"DapTxSharedHold"}}}
+                                               , {"TxSharedTake",       {TRANSACTION_KEY,   {"DapTxSharedTake"}}}
+                                               , {"TxSharedRefill",     {TRANSACTION_KEY,   {"DapTxSharedRefill"}}}
+                                               , {"TxSharedSign",       {TRANSACTION_KEY,   {"DapTxSharedSign"}}}
                                                };
 
 

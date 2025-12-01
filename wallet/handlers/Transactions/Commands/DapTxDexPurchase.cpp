@@ -8,45 +8,52 @@
 DapTxDexPurchase::DapTxDexPurchase(const QString &asServiceName, QObject *parent)
     : DapAbstractTransactionCommand(asServiceName, parent)
 {
-
 }
 
-QByteArray DapTxDexPurchase::preparationJson(const QVariant& data,  QString& errorMessage)
+QByteArray DapTxDexPurchase::preparationJson(const QVariant &data, QString &errorMessage)
 {
-    auto getError = [&errorMessage](const QString& message) -> QByteArray
+    auto getError = [&errorMessage](const QString &message) -> QByteArray
     {
         errorMessage = message;
         WARNING << errorMessage;
         return QByteArray();
     };
-    const char * l_net_name = NULL;     //-net
-    const char * l_wallet_addr_str = NULL;       //-addr
-    const char * l_order_hash = NULL;   //-order
-    const char * l_value = NULL;        //-value
-    const char * l_fee = NULL;          //-fee
-    const char * l_url_str = NULL;      //-url
+    const char *l_net_name = NULL;        //-net
+    const char *l_wallet_addr_str = NULL; //-addr
+    const char *l_order_hash = NULL;      //-order
+    const char *l_value = NULL;           //-value
+    const char *l_fee = NULL;             //-fee
+    const char *l_url_str = NULL;         //-url
 
     uint16_t l_port = 0;
 
     QVariantMap paramsMap = data.toMap();
 
-    QString network         = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletAddr      = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString hash            = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString amount          = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee             = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl       = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    QString amount = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
+    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if(sourceUrl.isEmpty()) return getError("DapTxDexPurchase requires parameter -sourceUrl");
-    if(network.isEmpty()) return getError("DapTxDexPurchase requires parameter -network");
-    if(walletAddr.isEmpty()) return getError("DapTxDexOrderCreate requires parameter -wallet address");
-    if(amount.isEmpty()) return getError("DapTxDexPurchase requires parameter -amount");
-    if(fee.isEmpty()) return getError("DapTxDexPurchase requires parameter -fee");
-    if(hash.isEmpty()) return getError("DapTxDexPurchase requires parameter -hash");
+    if (sourceUrl.isEmpty())
+        return getError("DapTxDexPurchase requires parameter -sourceUrl");
+    if (network.isEmpty())
+        return getError("DapTxDexPurchase requires parameter -network");
+    if (walletAddr.isEmpty())
+        return getError("DapTxDexOrderCreate requires parameter -wallet address");
+    if (amount.isEmpty())
+        return getError("DapTxDexPurchase requires parameter -amount");
+    if (fee.isEmpty())
+        return getError("DapTxDexPurchase requires parameter -fee");
+    if (hash.isEmpty())
+        return getError("DapTxDexPurchase requires parameter -hash");
 
     QStringList urlList = getUrl(sourceUrl);
-    if(urlList.size() == 1) return getError(urlList[0]);
-    else if(urlList.isEmpty()) return getError("The node url is not specified.");
+    if (urlList.size() == 1)
+        return getError(urlList[0]);
+    else if (urlList.isEmpty())
+        return getError("The node url is not specified.");
 
     l_port = urlList[1].toInt();
     QString url = resolveIpFromName(urlList[0]);
@@ -65,11 +72,29 @@ QByteArray DapTxDexPurchase::preparationJson(const QVariant& data,  QString& err
     l_fee = feeStd.c_str();
     l_url_str = urlStd.c_str();
 
+    dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
+    const char *l_native_ticker = m_netMap.value(network).second;
+
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object* l_json_obj = dap_tx_create_xchange_purchase_compose(l_net_name, l_order_hash, l_value, l_fee, l_wallet_addr, l_url_str, l_port, NULL);
+    json_object *l_json_obj = dap_chain_tx_compose_xchange_purchase(l_net_id,
+                                                                    l_net_name,
+                                                                    l_native_ticker,
+                                                                    l_url_str,
+                                                                    l_port,
+                                                                    NULL,
+                                                                    l_order_hash,
+                                                                    l_value,
+                                                                    l_fee,
+                                                                    l_wallet_addr);
+
+    if (!l_json_obj)
+    {
+        return getError("Failed to create DEX purchase transaction");
+    }
+
     QByteArray result(json_object_to_json_string(l_json_obj));
-    if(QString error = getJsonErrors(result); !error.isEmpty())
+    if (QString error = getJsonErrors(result); !error.isEmpty())
     {
         return getError(error);
     }

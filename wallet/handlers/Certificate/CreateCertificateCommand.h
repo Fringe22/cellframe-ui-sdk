@@ -19,7 +19,6 @@ public:
     QVariant respondToClient(const QVariant &args) override;
 
 private:
-    QVariantMap prepareMetadata(const QVariantMap &params);
     bool addMetaDataToCert(const QString &certName, const QVariantMap &metaData);
 };
 

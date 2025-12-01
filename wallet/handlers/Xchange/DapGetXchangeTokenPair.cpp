@@ -82,8 +82,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
             QString token_1 = item.value("ticker_1").toString();
             QString token_2 = item.value("ticker_2").toString();
-            pair.insert(Dap::KeysParam::TOKEN_1, token_1);
-            pair.insert(Dap::KeysParam::TOKEN_2, token_2);
+            pair.insert(Dap::KeysParam::TOKEN_FROM, token_1);
+            pair.insert(Dap::KeysParam::TOKEN_TO, token_2);
             pair.insert(Dap::KeysParam::NETWORK_NAME,  net);
             arrPairs.append(pair);
         }

@@ -165,29 +165,15 @@ void DapWebControllerForService::sendSignalToService(const QString& commandName,
         }
 
 
-        const auto& list = commandValue.second;
+        const QString& command = commandValue.second.first();
 
-        if(list.size() < 2)
-        {
-            sendError(QString("This type of transaction is not supported for wallets located outside the node directory."));
-            return;
-        }
-        if(list.isEmpty())
+        if(command.isEmpty())
         {
             sendError(QString("There are no instructions for this type of transaction."));
             return;
         }
 
-        // const auto& wallet = walletsInfo.value(walletName);
-        // /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-        // DapQueueTransactionChooser::sendTx(isNode ? list.first() : list.last(), list[1], paramsMap, wallet, this, &DapWebControllerForService::respondFromService);
-
-        DapTransactionRunner::run(
-            {list.first(), list.last()},
-            paramsMap,
-            this,
-            &DapWebControllerForService::respondFromService
-            );
+        DapTransactionRunner::run(command, paramsMap, this, &DapWebControllerForService::respondFromService);
     }
     else if(key == CERTIFICATE_KEY)
     {
@@ -428,6 +414,11 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("value", Dap::KeysParam::AMOUNT);
     addQueryValue("fee", Dap::KeysParam::FEE);
     addQueryValue("tokenName", Dap::KeysParam::TOKEN_NAME);
+    addQueryValue("tokenName", Dap::KeysParam::TOKEN_TICKER);
+    addQueryValue("tokenIn", Dap::KeysParam::TOKEN_IN);
+    addQueryValue("tokenFrom", Dap::KeysParam::TOKEN_FROM);
+    addQueryValue("tokenTo", Dap::KeysParam::TOKEN_TO);
+    addQueryValue("token_native", Dap::KeysParam::TOKEN_NATIVE);
     addQueryValue("hashTx", Dap::KeysParam::TX_HASH);
     addQueryValue("hash", Dap::KeysParam::HASH);
     addQueryValue("certType", Dap::KeysParam::SIGN_CERT);
@@ -466,6 +457,11 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("pathWallet", Dap::KeysParam::TYPE);
     addQueryValue("storage", Dap::KeysParam::STORAGE_KEY);
     addQueryValue("nodeAddr", Dap::KeysParam::NODE_ADDR);
+    addQueryValue("pKeyHashes", Dap::KeysParam::PKEY_HASHES);
+    addQueryValue("pKeyHash", Dap::KeysParam::PKEY_HASH);
+    addQueryValue("signMinimum", Dap::KeysParam::SIGNS_MINIMUM);
+    addQueryValue("tsdArray", Dap::KeysParam::TSD_ARRAY);
+    addQueryValue("tag", Dap::KeysParam::TAG);
 
     addQueryValue("valueMin", Dap::KeysParam::VALUE_MIN);
     addQueryValue("valueMax", Dap::KeysParam::VALUE_MAX);
@@ -551,13 +547,18 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             QString inToken = item.value("token").toString();
             result.insert(Dap::KeysParam::WALLET_ADDRESS, addressFrom);
             result.insert(Dap::KeysParam::TOKEN_IN, inToken);
+            // For bridge transactions use tokenIn as TOKEN_TICKER
+            if(!result.contains(Dap::KeysParam::TOKEN_TICKER))
+            {
+                result.insert(Dap::KeysParam::TOKEN_TICKER, inToken);
+            }
         }
         else if(type == "sign")
         {
             walletName = item.value("wallet").toString();
             result.insert(Dap::KeysParam::WALLET_NAME, walletName);
         }
-        else if(type == "out")
+        else if(type == "out" || type == "out_ext")
         {
             if(!item.contains("addr") || !item.contains("value") || !item.contains("token"))
             {
@@ -568,42 +569,50 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             QString value = item.value("value").toString();
             QString addr = item.value("addr").toString();
             QString token = item.value("token").toString();
+            
+            // Native token fee/change
             if(addr == feeNetAddress)
             {
                 result.insert(Dap::KeysParam::FEE_NET_DATOSHI, value);
                 result.insert(Dap::KeysParam::FEE_NET_ADDR, addr);
                 result.insert(Dap::KeysParam::FEE_NET_TIKER, token);
+                continue;
             }
-            else
+            
+            // Skip outputs with different token
+            QString mainToken = result.value(Dap::KeysParam::TOKEN_IN).toString();
+            if(!mainToken.isEmpty() && token != mainToken)
             {
-                auto listValueUpdate = [&result](const QString& key, const QString& value)
+                continue;
+            }
+            
+            auto listValueUpdate = [&result](const QString& key, const QString& value)
+            {
+                if(result.contains(key))
                 {
-                    if(result.contains(key))
-                    {
-                        QStringList oldValue = result.value(key).toStringList();
-                        oldValue.append(value);
-                        result[key] = oldValue;
-                    }
-                    else
-                    {
-                        result.insert(key, QStringList() << value);
-                    }
-                };
-                listValueUpdate(Dap::KeysParam::ADDRESSES_TO, addr);
-                listValueUpdate(Dap::KeysParam::AMOUNT_LIST, value);
-                if(result.contains(Dap::KeysParam::TOKEN_TICKER))
-                {
-                    QString oldTiker = result.value(Dap::KeysParam::TOKEN_TICKER).toString();
-                    if(oldTiker != token)
-                    {
-                        error = "Probably it is necessary to add multi tokens";
-                        WARNING << error << jsonObj;
-                    }
+                    QStringList oldValue = result.value(key).toStringList();
+                    oldValue.append(value);
+                    result[key] = oldValue;
                 }
                 else
                 {
-                    result.insert(Dap::KeysParam::TOKEN_TICKER, token);
+                    result.insert(key, QStringList() << value);
                 }
+            };
+            listValueUpdate(Dap::KeysParam::ADDRESSES_TO, addr);
+            listValueUpdate(Dap::KeysParam::AMOUNT_LIST, value);
+            if(result.contains(Dap::KeysParam::TOKEN_TICKER))
+            {
+                QString oldTiker = result.value(Dap::KeysParam::TOKEN_TICKER).toString();
+                if(oldTiker != token)
+                {
+                    error = "Probably it is necessary to add multi tokens";
+                    WARNING << error << jsonObj;
+                }
+            }
+            else
+            {
+                result.insert(Dap::KeysParam::TOKEN_TICKER, token);
             }
         }
         else if(type == "out_cond")
@@ -625,11 +634,24 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             }
         }
     }
+    
+    // For bridge transactions: if TOKEN_TICKER is not set, use TOKEN_IN or TOKEN_NATIVE
+    if(!result.contains(Dap::KeysParam::TOKEN_TICKER))
+    {
+        if(result.contains(Dap::KeysParam::TOKEN_IN))
+        {
+            result.insert(Dap::KeysParam::TOKEN_TICKER, result.value(Dap::KeysParam::TOKEN_IN).toString());
+        }
+        else if(result.contains(Dap::KeysParam::TOKEN_NATIVE))
+        {
+            result.insert(Dap::KeysParam::TOKEN_TICKER, result.value(Dap::KeysParam::TOKEN_NATIVE).toString());
+        }
+    }
+    
     result.insert(Dap::KeysParam::NETWORK_NAME, networkName);
     if(!walletName.isEmpty())
     {
         QString walletError;
-        bool isNode;// = isNodeWallet(result, walletError);
 
         const auto& walletsInfo = getWalletInfo();
         if(!walletsInfo.contains(walletName))
@@ -647,29 +669,19 @@ QVariantMap DapWebControllerForService::dispatchFromJson(const QUrlQuery &query,
             return {};
         }
 
-        isNode = wallet.isNodeWallet;
-        if(!isNode)
+        result.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+        if(m_dataPathForTransaction)
         {
-            result.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
-            if(m_dataPathForTransaction)
-            {
-                result.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
-            }
-            if(COMPOSE_TX_TYPE.contains(composeType))
-            {
-                if(composeType == "direct")
-                {
-                    result.insert(Dap::KeysParam::JSON, value);
-                    return result;
-                }
-                method = COMPOSE_TX_TYPE.value(composeType);
-            }
+            result.insert(Dap::KeysParam::DATA_PATH, m_dataPathForTransaction());
         }
-
-        if(isNode)
+        if(COMPOSE_TX_TYPE.contains(composeType))
         {
-            result.insert(Dap::KeysParam::JSON, value);
-            // return result;
+            if(composeType == "direct")
+            {
+                result.insert(Dap::KeysParam::JSON, value);
+                return result;
+            }
+            method = COMPOSE_TX_TYPE.value(composeType);
         }
 
         if(wallet.walletInfo.isEmpty())

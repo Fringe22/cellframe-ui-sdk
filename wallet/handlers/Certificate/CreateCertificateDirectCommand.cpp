@@ -65,7 +65,19 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
         }
         else
         {
-            dap_cert_t *cert = createCertificateDirect(certName, keyType);
+            // Check if seed is provided for certificate creation with seed
+            QString seed = paramsMap.value(Dap::KeysParam::SEED).toString();
+            dap_cert_t *cert = nullptr;
+            
+            if(!seed.isEmpty())
+            {
+                cert = createCertificateDirectWithSeed(certName, keyType, seed);
+            }
+            else
+            {
+                cert = createCertificateDirect(certName, keyType);
+            }
+            
             if(!cert)
             {
                 errorMessage = QString("Failed to create certificate");
@@ -76,7 +88,7 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
             {
                 qDebug() << "[CreateCertificateDirectCommand] Certificate created in memory, adding metadata...";
                 
-                QVariantMap metaData = prepareMetadata(paramsMap);
+                QVariantMap metaData = paramsMap.value("metaData").toMap();
                 if(!metaData.isEmpty())
                 {
                     if(!addMetadataDirect(cert, metaData))
@@ -132,18 +144,10 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
-
-
 dap_cert_t* CreateCertificateDirectCommand::createCertificateDirect(const QString &certName, dap_enc_key_type_t keyType)
 {
     std::string stdCertName = certName.toStdString();
     
-    if(keyType == DAP_ENC_KEY_TYPE_INVALID)
-    {
-        qWarning() << "[CreateCertificateDirectCommand] Invalid key type:" << keyType;
-        return nullptr;
-    }
-
     auto result = DapCertificateInterface::createCertificate(stdCertName, keyType);
     
     if(!result.success)
@@ -154,6 +158,24 @@ dap_cert_t* CreateCertificateDirectCommand::createCertificateDirect(const QStrin
     }
     
     qDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate in memory:" << certName;
+    return result.certificate;
+}
+
+dap_cert_t* CreateCertificateDirectCommand::createCertificateDirectWithSeed(const QString &certName, dap_enc_key_type_t keyType, const QString &seed)
+{
+    std::string stdCertName = certName.toStdString();
+    std::string stdSeed = seed.toStdString();
+       
+    auto result = DapCertificateInterface::createCertificateWithSeed(stdCertName, keyType, stdSeed);
+    
+    if(!result.success)
+    {
+        qWarning() << "[CreateCertificateDirectCommand] Failed to generate certificate with seed:" << certName 
+                   << "Error:" << QString::fromStdString(result.errorMessage);
+        return nullptr;
+    }
+    
+    qDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate with seed:" << certName;
     return result.certificate;
 }
 
@@ -179,38 +201,6 @@ bool CreateCertificateDirectCommand::addMetadataDirect(dap_cert_t *cert, const Q
     
     qDebug() << "[CreateCertificateDirectCommand] Successfully added all metadata";
     return true;
-}
-
-QVariantMap CreateCertificateDirectCommand::prepareMetadata(const QVariantMap &params)
-{
-    QVariantMap metaData = params;
-
-    QStringList systemParams = {
-        Dap::KeysParam::WEB3,
-        Dap::KeysParam::CERT_NAME,
-        Dap::KeysParam::PATH_CERT,
-        Dap::KeysParam::SIGN_CERT,
-        Dap::KeysParam::CATEGORY_CERT,
-        Dap::KeysParam::NODE_URL,
-        Dap::KeysParam::WEB3_METHOD,
-        "certName",
-        "newCertName",
-        "certPath",
-        "certSign",
-        "categoryCert",
-        "network"
-    };
-
-    for (const QString &param : systemParams)
-    {
-        if(metaData.contains(param))
-        {
-            metaData.remove(param);
-        }
-    }
-
-    qDebug() << "[CreateCertificateDirectCommand] Prepared metadata with" << metaData.size() << "parameters";
-    return metaData;
 }
 
 bool CreateCertificateDirectCommand::saveCertificateDirect(dap_cert_t *cert, const QString &certName, const QString &certDir)

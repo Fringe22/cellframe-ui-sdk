@@ -2,7 +2,7 @@
 #include "../DapTransactionProcessorFactory.h"
 #include "DapCoin.h"
 
-REGISTER_PROCESSOR(DapTxOrderStakerProcessor, "DapOrderCreateStakerCommand", "DapTxOrderStaker")
+REGISTER_PROCESSOR(DapTxOrderStakerProcessor, "DapTxOrderStaker")
 
 DapTxOrderStakerProcessor::DapTxOrderStakerProcessor(QObject* parent)
     : DapTransactionProcessor(parent)

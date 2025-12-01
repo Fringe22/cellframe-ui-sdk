@@ -37,11 +37,15 @@ public:
 
     void startBackgroundUpdate();
     void setBackgroundUpdateKey();
+
+    void setAuthtorizedList(QStringList list);
 public slots:
     virtual void updateListWallets() {}
 
 signals:
     void walletInfoChanged(const CommonWallet::WalletInfo& info, const QString& networkName = "");
+    void walletInfoUpdated(const QString& walletName);
+
     void listWalletChanged();
     void firstWalletListRespond();
     void walletStatusChanged(const QString& wallet);
@@ -64,6 +68,8 @@ protected:
     QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
     QStringList m_requestInfoWalletsName = {};
     QStringList m_lastRequestInfoNetworkName = {};
+
+    QStringList m_authtorizedList = {};
 
     QVariantList m_duplicateWallets;
     QString m_priorityWallet = "";

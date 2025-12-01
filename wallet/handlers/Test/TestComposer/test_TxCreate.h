@@ -22,6 +22,8 @@ private slots:
     void testMissingDestinationAddress();
     void testMissingAmount();
     void testMissingToken();
+    void testBridgeTransactionWithTokenIn();
+    void testBridgeTransactionWithTokenNative();
     void testMissingFee();
     void testMissingNodeUrl();
     void testInvalidNodeUrl();

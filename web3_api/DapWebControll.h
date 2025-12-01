@@ -65,7 +65,11 @@ public:
         CreateOrderValidator,
         GetWalletOutputs,
         SrvStakeDelegate,
-        SrvStakeInvalidate
+        SrvStakeInvalidate,
+        TxSharedHold,
+        TxSharedTake,
+        TxSharedRefill,
+        TxSharedSign
     };
 
 public slots:

@@ -103,8 +103,6 @@ QString DapPkeyShowDirectCommand::getPublicKeyDirect(const QString &certPath)
     }
     
     // Convert std::string result to QString
-    QString result = QString::fromStdString(publicKey);
-    
-    qDebug() << "[DapPkeyShowDirectCommand] Successfully extracted public key for certificate:" << certPath;
+    QString result = QString::fromStdString(publicKey);    
     return result;
 } 

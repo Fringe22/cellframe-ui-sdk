@@ -8,6 +8,7 @@ MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *
 
 QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QJsonObject resultObj;
     QJsonObject mempoolAnswer;
     QString errorMsg;

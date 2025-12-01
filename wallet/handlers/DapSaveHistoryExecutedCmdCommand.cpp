@@ -9,6 +9,7 @@ DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString
 
 QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
 {
+    DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
     QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
 
