@@ -41,7 +41,7 @@ bool DapQueueTransactionChooser::toQueueManager(const QString &transactionName, 
 
     QJsonObject resultObj;
 
-    resultObj.insert("idQueue", queueHash);
+    resultObj.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
     resultObj.insert("toQueue", true);
     resultObj.insert("success", true);
 

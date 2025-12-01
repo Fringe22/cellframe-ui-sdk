@@ -451,7 +451,7 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("delegatedKeyRequired", Dap::KeysParam::DELEGATED_KEY_REQUIRED);
     addQueryValue("voteChangingAllowed", Dap::KeysParam::VOTE_CHANGING_ALLOWED);
     addQueryValue("optionIdx", Dap::KeysParam::OPTION_IDX);
-    addQueryValue("idQueue", Dap::KeysParam::ID_QUEUE);
+    addQueryValue("queueHash", Dap::KeysParam::HASH_QUEUE_KEY);
     addQueryValue("addParam", Dap::KeysParam::ADD_PARAM);
     addQueryValue("type", Dap::KeysParam::TYPE);
     addQueryValue("pathWallet", Dap::KeysParam::TYPE);

@@ -14,15 +14,15 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     auto paramsMap = args.toMap();
     QString error = "";
 
-    QString idQueue = paramsMap.value(Dap::KeysParam::ID_QUEUE).toString();
+    QString queueHash = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 
     QJsonObject resultObject;
 
-    if(walletAddr.isEmpty() || idQueue.isEmpty())
+    if(walletAddr.isEmpty() || queueHash.isEmpty())
     {
         if(walletAddr.isEmpty()) error = "The walletAddr parameter is not specified.";
-        if(idQueue.isEmpty()) error = "The idQueue parameter is not specified.";
+        if(queueHash.isEmpty()) error = "The queueHash parameter is not specified.";
     }
     else
     {
@@ -35,11 +35,11 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
             int size = walletQueue.size();
             for(int i = 0; i < size; i++)
             {
-                if(walletQueue[i].queueHash != idQueue)
+                if(walletQueue[i].queueHash != queueHash)
                 {
                     continue;
                 }
-                resultObject.insert("idQueue", idQueue);
+                resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
                 resultObject.insert("walletAddr", walletAddr);
                 QString hash = walletQueue[i].hash;
                 resultObject.insert("status", hash.isEmpty() ? "in_queue" : "in_mempool");
@@ -61,11 +61,11 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
             const auto& removedList = controller->getRemovedHistory().value(walletAddr);
             for(const auto& removed: removedList)
             {
-                if(removed.queueHash != idQueue)
+                if(removed.queueHash != queueHash)
                 {
                     continue;
                 }
-                resultObject.insert("idQueue", idQueue);
+                resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
                 resultObject.insert("walletAddr", walletAddr);
                 resultObject.insert("status", "removed");
                 resultObject.insert("command", removed.nameCommand);
@@ -87,7 +87,7 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
 
         if(!found)
         {
-            error = "The transaction with id " + idQueue + " was not found.";
+            error = "The transaction with id " + queueHash + " was not found.";
         }
     }
 
