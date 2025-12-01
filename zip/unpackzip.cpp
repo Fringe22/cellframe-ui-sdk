@@ -1,4 +1,5 @@
 #include "unpackzip.h"
+#include <memory>
 
 using namespace DapZip;
 
@@ -112,7 +113,7 @@ void UnpackZipPrivate::scanFiles()
 */
 UnpackZip::UnpackZip(const QString &archive, QIODevice::OpenMode mode)
 {
-    QScopedPointer<QFile> f(new QFile(archive));
+    std::unique_ptr<QFile> f(new QFile(archive));
     const bool result = f->open(mode);
     Status status;
     const QFileDevice::FileError error = f->error();
@@ -129,8 +130,8 @@ UnpackZip::UnpackZip(const QString &archive, QIODevice::OpenMode mode)
             status = FileError;
     }
 
-    d = new UnpackZipPrivate(f.data(), /*ownDevice=*/true);
-    f.take();
+    d = new UnpackZipPrivate(f.get(), /*ownDevice=*/true);
+    (void)f.release();
     d->status = status;
 }
 

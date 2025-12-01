@@ -1,4 +1,5 @@
 #include "packzip.h"
+#include <memory>
 
 #define ICOMPRESSIBLE_LENGTH 64
 
@@ -130,7 +131,7 @@ void PackZipPrivate::addEntry(EntryType type, const QString &fileName, const QBy
 
 PackZip::PackZip(const QString &fileName, QIODevice::OpenMode mode)
 {
-    QScopedPointer<QFile> f(new QFile(fileName));
+    std::unique_ptr<QFile> f(new QFile(fileName));
     DapZip::Status status;
     if (f->open(mode) && f->error() == QFile::NoError)
         status = DapZip::NoError;
@@ -145,8 +146,8 @@ PackZip::PackZip(const QString &fileName, QIODevice::OpenMode mode)
             status = DapZip::FileError;
     }
 
-    d = new PackZipPrivate(f.data(), /*ownDevice=*/true);
-    f.take();
+    d = new PackZipPrivate(f.get(), /*ownDevice=*/true);
+    (void)f.release();
     d->status = status;
 }
 
