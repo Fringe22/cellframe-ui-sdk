@@ -14,6 +14,10 @@ file(GLOB_RECURSE HEADERS
     ../Helpers/DapHashGenerator.h
 )
 
+# Exclude test files from the main library
+list(FILTER SOURCES EXCLUDE REGEX "tests/.*")
+list(FILTER HEADERS EXCLUDE REGEX "tests/.*")
+
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
 target_include_directories(${PROJECT_NAME} 
