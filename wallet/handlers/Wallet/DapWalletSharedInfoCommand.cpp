@@ -1,6 +1,7 @@
 #include "DapWalletSharedInfoCommand.h"
 #include "Factory/DapWorkerFactory.h"
 #include "Requests/DapWalletSharedInfoRequest.h"
+#include "CommandKeys.h"
 
 DapWalletSharedInfoCommand::DapWalletSharedInfoCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -19,10 +20,48 @@ QVariant DapWalletSharedInfoCommand::respondToClient(const QVariant &args)
     DapWalletSharedInfoRequest request;
     QVariant result = request.requestToNode(paramsMap);
 
-    // Parse JSON response properly (like in other Command classes)
+    // Parse JSON response properly - handle both array and object formats
     QJsonDocument replyDoc = result.toJsonDocument();
     QJsonObject replyObj = replyDoc.object();
-    QJsonObject resultObj = replyObj["result"].toArray().first().toObject();
+    
+    qDebug() << "[DapWalletSharedInfoCommand] Raw node response:" << replyDoc.toJson(QJsonDocument::Compact);
+    
+    // Get requested tx_hash to find the right object in array
+    QString requestedTxHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
+    
+    // Support both formats: {"result": [...]} and {"result": {...}}
+    QJsonObject resultObj;
+    QJsonValue resultValue = replyObj["result"];
+    if (resultValue.isArray())
+    {
+        QJsonArray resultArray = resultValue.toArray();
+        if (!resultArray.isEmpty())
+        {
+            // If tx_hash was requested, find matching object in array
+            if (!requestedTxHash.isEmpty())
+            {
+                for (const QJsonValue &item : resultArray)
+                {
+                    QJsonObject itemObj = item.toObject();
+                    QString itemTxHash = itemObj.value("tx_hash").toString();
+                    if (itemTxHash.compare(requestedTxHash, Qt::CaseInsensitive) == 0)
+                    {
+                        resultObj = itemObj;
+                        break;
+                    }
+                }
+            }
+            // Fallback to first element if not found or no filter
+            if (resultObj.isEmpty())
+            {
+                resultObj = resultArray.first().toObject();
+            }
+        }
+    }
+    else if (resultValue.isObject())
+    {
+        resultObj = resultValue.toObject();
+    }
 
     // Check for CLI errors using standard framework method
     if (resultObj.contains(Dap::JsonKeys::NUMBER_ERROR))
