@@ -1,4 +1,7 @@
 project(dap-ui-zip)
+
+find_package(Qt6 REQUIRED COMPONENTS Core)
+
 add_library(${PROJECT_NAME} STATIC)
 
 file(GLOB_RECURSE SOURCES
