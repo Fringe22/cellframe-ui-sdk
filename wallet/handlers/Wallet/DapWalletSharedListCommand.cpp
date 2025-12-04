@@ -13,6 +13,8 @@ QVariant DapWalletSharedListCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
 
+    qDebug() << "[DapWalletSharedListCommand] respondToClient called with params:" << paramsMap;
+
     QJsonObject resultObject;
     QJsonObject mainResult;
 

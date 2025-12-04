@@ -1,6 +1,7 @@
 #include "DapWalletSharedListRequest.h"
 #include "DapRequestBase.h"
 #include "CommandKeys.h"
+#include <QDebug>
 
 DapWalletSharedListRequest::DapWalletSharedListRequest(QObject *parent)
     : DapRequestBase(parent)
@@ -9,6 +10,8 @@ DapWalletSharedListRequest::DapWalletSharedListRequest(QObject *parent)
 
 QVariant DapWalletSharedListRequest::requestToNode(const QVariantMap &params)
 {
+    qDebug() << "[DapWalletSharedListRequest] Input params:" << params;
+    
     QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
     if (nodeUrl.isEmpty())
         return getError(QString("The node url is not specified."));
@@ -58,6 +61,8 @@ QVariant DapWalletSharedListRequest::requestToNode(const QVariantMap &params)
     {
         command += QString(" -H %1").arg(hashFormat);
     }
+
+    qDebug() << "[DapWalletSharedListRequest] Sending CLI command to node:" << command << "| nodeUrl:" << nodeUrl;
 
     // Send command to node
     return requestToNodeJSON(command, nodeUrl);
