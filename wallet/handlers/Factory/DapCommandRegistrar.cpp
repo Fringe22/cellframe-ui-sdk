@@ -86,6 +86,8 @@
 #include "Transactions/Commands/DapTxStakeTake.h"
 #include "Transactions/Commands/DapTxVoting.h"
 #include "Transactions/Commands/DapTxCond.h"
+#include "Transactions/Commands/DapTxCondRefill.h"
+#include "Transactions/Commands/DapTxCondRemove.h"
 #include "Transactions/Commands/DapTxVote.h"
 #include "Transactions/Commands/DapTxStakeInvalidate.h"
 #include "Transactions/Commands/DapTxStakeDelegate.h"
@@ -176,6 +178,8 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapTransactionListCommand>("DapTransactionListCommand");
     DapWorkerAutoRegistrar<DapTransactionsInfoQueueCommand>("DapTransactionsInfoQueueCommand");
     DapWorkerAutoRegistrar<DapTxCond>("DapTxCond");
+    DapWorkerAutoRegistrar<DapTxCondRefill>("DapTxCondRefill");
+    DapWorkerAutoRegistrar<DapTxCondRemove>("DapTxCondRemove");
     DapWorkerAutoRegistrar<DapTxCreate>("DapTxCreate");
     DapWorkerAutoRegistrar<DapTxDexOrderCreate>("DapTxDexOrderCreate");
     DapWorkerAutoRegistrar<DapTxDexOrderRemove>("DapTxDexOrderRemove");

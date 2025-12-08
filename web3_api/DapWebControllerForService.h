@@ -51,6 +51,8 @@ TxSharedHold(net, walletName, tokenName, value, pKeyHashes, signMinimum, tag, fe
 TxSharedTake(net, walletName, hashTx, tokenName, addr, value, fee)
 TxSharedRefill(net, walletName, hashTx, tokenName, value, fee, tsdArray)
 TxSharedSign(net, walletName, hashTx, certName)
+CondTxRefill: (net, walletName, value, hashTx, fee)
+CondTxRemove: (net, walletName, hashTx, srv_uid, fee)
  */
 
 
@@ -167,7 +169,9 @@ private:
                                                , {"TxSharedTake",       {TRANSACTION_KEY,   {"DapTxSharedTake"}}}
                                                , {"TxSharedRefill",     {TRANSACTION_KEY,   {"DapTxSharedRefill"}}}
                                                , {"TxSharedSign",       {TRANSACTION_KEY,   {"DapTxSharedSign"}}}
-                                               };
+                                               , {"CondTxRefill",       {TRANSACTION_KEY,   {"DapTxCondRefill"}}}
+                                               , {"CondTxRemove",       {TRANSACTION_KEY,   {"DapTxCondRemove"}}}
+                                              };
 
 
     const QString RESULT_KEY = "result";
