@@ -17,6 +17,8 @@ file(GLOB_RECURSE HEADERS
 # Exclude test files from main library
 list(FILTER SOURCES EXCLUDE REGEX "Test/.*")
 list(FILTER HEADERS EXCLUDE REGEX "Test/.*")
+list(FILTER SOURCES EXCLUDE REGEX ".*/tests/.*")
+list(FILTER HEADERS EXCLUDE REGEX ".*/tests/.*")
 
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
@@ -48,3 +50,9 @@ target_link_libraries(${PROJECT_NAME}
 
 # Enable testing
 enable_testing()
+
+# Add Transaction Commands tests subdirectory if any test type is enabled
+if(BUILD_UNIT_TESTS OR BUILD_INTEGRATION_TESTS OR BUILD_E2E_TESTS OR
+   BUILD_PERFORMANCE_TESTS OR BUILD_SECURITY_TESTS OR BUILD_FIXTURES_TESTS OR BUILD_UTILS_TESTS)
+    add_subdirectory(Transactions/Commands/tests)
+endif()
