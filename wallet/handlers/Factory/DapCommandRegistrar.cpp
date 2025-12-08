@@ -105,6 +105,10 @@
 #include "Wallet/DapWalletSharedInfoCommand.h"
 #include "Wallet/DapWalletSharedListCommand.h"
 
+// TxCond Commands
+#include "TxCond/DapTxCondInfoCommand.h"
+#include "TxCond/DapTxCondListCommand.h"
+
 #include "Web3Commands/DapGetListWalletManager.h"
 #include "Web3Commands/DapGetListNetworkManager.h"
 #include "Web3Commands/DapGetWalletOutputsCommand.h"
@@ -213,4 +217,8 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapTxSharedSign>("DapTxSharedSign");
     DapWorkerAutoRegistrar<DapWalletSharedInfoCommand>("DapWalletSharedInfoCommand");
     DapWorkerAutoRegistrar<DapWalletSharedListCommand>("DapWalletSharedListCommand");
+
+    // TxCond Commands Registration
+    DapWorkerAutoRegistrar<DapTxCondInfoCommand>("DapTxCondInfoCommand");
+    DapWorkerAutoRegistrar<DapTxCondListCommand>("DapTxCondListCommand");
 }

@@ -78,39 +78,104 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
         return getErrorResult(QJsonObject({{"message","There is no result block in the response."}}), txObject);
     }
     auto resultBlock = txObject.value("result");
-    if(!resultBlock.isArray() || !resultBlock.toArray().first().isObject())
+    if(!resultBlock.isArray() || resultBlock.toArray().isEmpty())
     {
         return getErrorResult(QJsonObject({{"message","There have been changes in the output of the node."}}), txObject);
     }
-    QJsonObject resultTxObject = resultBlock.toArray().first().toObject();
 
-    if(resultTxObject.contains("errors"))
+    // Collect errors from all result items
+    QJsonArray resultArray = resultBlock.toArray();
+    QJsonArray allErrors;
+    QJsonObject detailsObj;
+
+    // Recursive lambda to collect errors
+    std::function<void(const QJsonValue&)> collectErrors = [&allErrors, &collectErrors](const QJsonValue& errorsValue)
     {
-        auto value = resultTxObject.value("errors");
-        QString message;
-        if(value.isString())
+        if(errorsValue.isString())
         {
-            message = value.toString();
+            QJsonObject errObj;
+            errObj.insert("message", errorsValue.toString());
+            allErrors.append(errObj);
         }
-        else if(value.isArray())
+        else if(errorsValue.isArray())
         {
-            QJsonArray arrayValue = value.toArray();
-            if(!arrayValue.isEmpty())
+            for(const QJsonValue& errItem : errorsValue.toArray())
             {
-                int count = 1;
-                for(const auto& itemValue: arrayValue)
+                if(errItem.isObject())
                 {
-                    if(itemValue.isObject() && itemValue.toObject().contains("message"))
+                    QJsonObject errObj = errItem.toObject();
+                    // Check for nested errors
+                    if(errObj.contains("errors"))
                     {
-                        message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toObject()["message"].toString());
-                        continue;
+                        collectErrors(errObj.value("errors"));
                     }
-                    message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toString());
+                    else if(errObj.contains("message"))
+                    {
+                        allErrors.append(errObj);
+                    }
+                }
+                else if(errItem.isString())
+                {
+                    QJsonObject errObj;
+                    errObj.insert("message", errItem.toString());
+                    allErrors.append(errObj);
                 }
             }
         }
-        return getErrorResult(QJsonObject({{"message",message}, {"details", resultTxObject}}), resultTxObject);
+    };
+
+    for(const QJsonValue& item : resultArray)
+    {
+        if(!item.isObject()) continue;
+        QJsonObject itemObj = item.toObject();
+
+        if(itemObj.contains("errors"))
+        {
+            collectErrors(itemObj.value("errors"));
+        }
+
+        // Collect additional details (total_items, tx_create, valid_items)
+        if(itemObj.contains("total_items"))
+        {
+            detailsObj.insert("total_items", itemObj.value("total_items"));
+        }
+        if(itemObj.contains("valid_items"))
+        {
+            detailsObj.insert("valid_items", itemObj.value("valid_items"));
+        }
+        if(itemObj.contains("tx_create"))
+        {
+            detailsObj.insert("tx_create", itemObj.value("tx_create"));
+        }
     }
+
+    if(!allErrors.isEmpty())
+    {
+        // Build error message from all collected errors
+        QString message;
+        int count = 1;
+        for(const QJsonValue& errValue : allErrors)
+        {
+            QJsonObject errObj = errValue.toObject();
+            QString errMsg = errObj.value("message").toString();
+            int errCode = errObj.value("code").toInt(-1);
+
+            if(errCode >= 0)
+            {
+                message += QString(" %1) [%2] %3.").arg(QString::number(count), QString::number(errCode), errMsg);
+            }
+            else
+            {
+                message += QString(" %1) %2.").arg(QString::number(count), errMsg);
+            }
+            count++;
+        }
+
+        detailsObj.insert("errors", allErrors);
+        return getErrorResult(QJsonObject({{"message", message.trimmed()}, {"details", detailsObj}}), txObject);
+    }
+
+    QJsonObject resultTxObject = resultArray.first().toObject();
 
     QJsonObject infoObject;
     if(resultTxObject.contains("hash"))
