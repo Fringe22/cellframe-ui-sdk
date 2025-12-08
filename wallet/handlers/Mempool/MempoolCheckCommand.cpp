@@ -70,6 +70,18 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
             data.insert("net", mempoolAnswer["net"].toString());
             data.insert("source", mempoolAnswer["source"].toString());
 
+            // Add atom info if present
+            if(mempoolAnswer.contains("atom"))
+            {
+                data.insert("atom", mempoolAnswer["atom"]);
+            }
+
+            // Add datum info if present
+            if(mempoolAnswer.contains("datum"))
+            {
+                data.insert("datum", mempoolAnswer["datum"]);
+            }
+
             resultObj.insert(RESULT_KEY, data);
         }
         addWeb3Result(resultObj, args);
