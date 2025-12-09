@@ -19,20 +19,17 @@ QVariant DapTxCondInfoCommand::respondToClient(const QVariant &args)
     auto requestDoc = DapTxCondInfoRequest().requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
 
-    if(!request["errors"].isNull())
+    auto errorResult = collectNodeErrors(request);
+    if(errorResult.hasErrors)
     {
-        QString errorMsg = request.value("errors").toString();
-        qDebug() << "[DapTxCondInfoCommand] ERROR REQUEST: " << errorMsg;
+        qDebug() << "[DapTxCondInfoCommand] ERROR REQUEST: " << errorResult.message;
 
-        mainResult.insert(Dap::JsonKeys::MESSAGE, errorMsg);
-        resultObject.insert(ERROR_KEY, errorMsg);
-    }
-    else if(!request.contains("result"))
-    {
-        qWarning() << "[DapTxCondInfoCommand][respondToClient] The result block was not found.";
-
-        mainResult.insert(Dap::JsonKeys::MESSAGE, "The result block was not found.");
-        resultObject.insert(ERROR_KEY, "The result block was not found.");
+        mainResult.insert(Dap::JsonKeys::MESSAGE, errorResult.message);
+        if(!errorResult.errors.isEmpty())
+        {
+            mainResult.insert("errors", errorResult.errors);
+        }
+        resultObject.insert(ERROR_KEY, errorResult.message);
     }
     else
     {
@@ -63,3 +60,5 @@ QVariant DapTxCondInfoCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
+
+
