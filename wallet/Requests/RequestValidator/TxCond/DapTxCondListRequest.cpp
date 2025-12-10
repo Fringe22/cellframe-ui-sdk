@@ -17,7 +17,7 @@ QVariant DapTxCondListRequest::requestToNode(const QVariantMap& a_params)
 
     // One of wallet, address or pkey must be specified
     QString walletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletAddr = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString walletAddr = a_params.value(Dap::KeysParam::ADDR).toString();
     QString pkeyHash = a_params.value(Dap::KeysParam::PKEY_HASH).toString();
 
     QString command = QString("tx_cond list -net %1").arg(net);
