@@ -165,6 +165,9 @@ namespace Dap
         static const QString TAG;
         static const QString HASH_FORMAT;
         static const QString LOCAL_ONLY;
+
+        static const QString LIMIT;
+        static const QString OFFSET;
     };
 
     struct CategoryCert

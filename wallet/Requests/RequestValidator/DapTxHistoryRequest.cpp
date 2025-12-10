@@ -1,5 +1,7 @@
 #include "DapTxHistoryRequest.h"
 
+#include <QDebug>
+
 DapTxHistoryRequest::DapTxHistoryRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
@@ -33,7 +35,25 @@ QVariant DapTxHistoryRequest::requestToNode(const QVariantMap& a_params)
         return getError(QString("The address is not specified"));
     }
 
-    auto command = QString("tx_history -net %1 -addr %2").arg(network,address);
+    auto command = QString("tx_history -net %1 -addr %2").arg(network, address);
+
+    if (a_params.contains(Dap::KeysParam::LIMIT))
+    {
+        int limit = a_params.value(Dap::KeysParam::LIMIT).toInt();
+        if (limit > 0)
+        {
+            command += QString(" -limit %1").arg(limit);
+        }
+    }
+
+    if (a_params.contains(Dap::KeysParam::OFFSET))
+    {
+        int offset = a_params.value(Dap::KeysParam::OFFSET).toInt();
+        if (offset > 0)
+        {
+            command += QString(" -offset %1").arg(offset);
+        }
+    }
 
     return requestToNodeJSON(command, nodeUrl);
 }
