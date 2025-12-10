@@ -1,0 +1,49 @@
+#include "DapSrvDexVolumeRequest.h"
+
+DapSrvDexVolumeRequest::DapSrvDexVolumeRequest(QObject *parent)
+    : DapRequestBase(parent)
+{
+}
+
+QVariant DapSrvDexVolumeRequest::requestToNode(const QVariantMap& a_params)
+{
+    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
+    QString from = a_params.value(Dap::KeysParam::FROM).toString();
+    QString to = a_params.value(Dap::KeysParam::TO).toString();
+    QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
+    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+
+    if (network.isEmpty())
+    {
+        return getError(QString("The network name is not specified"));
+    }
+    if (pair.isEmpty())
+    {
+        return getError(QString("The pair is not specified"));
+    }
+    if (nodeUrl.isEmpty())
+    {
+        return getError(QString("The node url is not specified"));
+    }
+
+    // srv_dex volume -net <net_name> -pair <BASE/QUOTE> [-from <T0>] [-to <T1>] [-bucket <sec>]
+    QString command = QString("srv_dex volume -net %1 -pair %2").arg(network, pair);
+    
+    if (!from.isEmpty())
+    {
+        command += QString(" -from %1").arg(from);
+    }
+    if (!to.isEmpty())
+    {
+        command += QString(" -to %1").arg(to);
+    }
+    if (!bucket.isEmpty())
+    {
+        command += QString(" -bucket %1").arg(bucket);
+    }
+
+    return requestToNodeJSON(command, nodeUrl);
+}
+
+

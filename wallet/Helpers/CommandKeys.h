@@ -165,6 +165,20 @@ namespace Dap
         static const QString TAG;
         static const QString HASH_FORMAT;
         static const QString LOCAL_ONLY;
+
+        // SrvDex keys
+        static const QString PAIR;
+        static const QString SELLER;
+        static const QString TOKEN;
+        static const QString DEPTH;
+        static const QString BUCKET;
+        static const QString TO;
+        static const QString SIDE;
+        static const QString VERBOSE;
+        static const QString ORDERS;
+        static const QString MIN_RATE;
+        static const QString LIMIT;
+        static const QString ORDER_HASH;
     };
 
     struct CategoryCert

@@ -312,4 +312,18 @@ const QString KeysParam::TAG                              = "tag";
 const QString KeysParam::HASH_FORMAT                      = "H";
 const QString KeysParam::LOCAL_ONLY                       = "local";
 
+// SrvDex keys
+const QString KeysParam::PAIR                             = "pair";
+const QString KeysParam::SELLER                           = "seller";
+const QString KeysParam::TOKEN                            = "token";
+const QString KeysParam::DEPTH                            = "depth";
+const QString KeysParam::BUCKET                           = "bucket";
+const QString KeysParam::TO                               = "to";
+const QString KeysParam::SIDE                             = "side";
+const QString KeysParam::VERBOSE                          = "verbose";
+const QString KeysParam::ORDERS                           = "orders";
+const QString KeysParam::MIN_RATE                         = "min_rate";
+const QString KeysParam::LIMIT                            = "limit";
+const QString KeysParam::ORDER_HASH                       = "order";
+
 }
