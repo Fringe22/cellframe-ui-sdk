@@ -7,7 +7,7 @@ add_library(${PROJECT_NAME} STATIC
     DapWorkerFactory.h
     DapTaskRunner.cpp
     DapTaskRunner.h
-    # DapCommandRegistrar excluded - it includes ALL commands, use custom registrar instead
+    # DapCommandRegistrar compiled in main app - it includes ALL commands
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
