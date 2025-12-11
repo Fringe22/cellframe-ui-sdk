@@ -5,6 +5,7 @@
 #include "Response/DapListWalletsResponse.h"
 #include "Response/DapWalletInfoResponse.h"
 #include "Response/DapVersionResponse.h"
+#include "NodeGlobals.h"
 #include <QDataStream>
 #include <QByteArray>
 

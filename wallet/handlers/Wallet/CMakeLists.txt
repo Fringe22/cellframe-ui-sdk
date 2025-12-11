@@ -21,16 +21,20 @@ add_library(${PROJECT_NAME} STATIC
     DapWalletSharedInfoCommand.h
     DapWalletSharedListCommand.cpp
     DapWalletSharedListCommand.h
-    # Heavy dependencies - excluded by default:
-    # DapGetWalletInfoCommand.cpp  # requires DapTransactionQueueController
-    # DapCreateWalletNodeCommand.cpp  # requires node-specific deps
-    # DapGetListWalletsNodeCommand.cpp
-    # DapMigrateWalletsCommand.cpp
+    DapGetWalletInfoCommand.cpp
+    DapGetWalletInfoCommand.h
+    DapCreateWalletNodeCommand.cpp
+    DapCreateWalletNodeCommand.h
+    DapGetListWalletsNodeCommand.cpp
+    DapGetListWalletsNodeCommand.h
+    DapMigrateWalletsCommand.cpp
+    DapMigrateWalletsCommand.h
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../TransactionQueue
 )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC

@@ -44,6 +44,7 @@ target_link_libraries(${PROJECT_NAME}
     dap_crypto
     cellframe-node-interface
     dap-types
+    dap-wallet-helpers
     dap_compose
 )
 
