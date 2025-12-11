@@ -1,5 +1,5 @@
 #include "DapListWalletsResponse.h"
-#include "CommandType.h"
+// #include "CommandType.h"
 #include "DapWalletInterface.h"
 
 DapListWalletsResponse::DapListWalletsResponse(QObject *parent)

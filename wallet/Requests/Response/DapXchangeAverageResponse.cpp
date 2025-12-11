@@ -1,5 +1,5 @@
 #include "DapXchangeAverageResponse.h"
-#include "CommandType.h"
+// #include "CommandType.h"
 
 DapXchangeAverageResponse::DapXchangeAverageResponse(QObject *parent)
     : DapXchangeAverageRequest(parent)

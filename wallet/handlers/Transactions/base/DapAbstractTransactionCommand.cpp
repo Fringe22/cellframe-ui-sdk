@@ -1,5 +1,6 @@
 #include "DapAbstractTransactionCommand.h"
 #include "dap_chain_tx_compose.h"
+#include "CellframeNode.h"
 
 #include <QFile>
 #include <QHostInfo>
