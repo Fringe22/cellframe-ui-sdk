@@ -23,6 +23,8 @@ add_library(${PROJECT_NAME} STATIC
     DapWalletSharedListCommand.h
     DapGetWalletInfoCommand.cpp
     DapGetWalletInfoCommand.h
+    DapGetWalletInfoQueueCommand.cpp
+    DapGetWalletInfoQueueCommand.h
     DapCreateWalletNodeCommand.cpp
     DapCreateWalletNodeCommand.h
     DapGetListWalletsNodeCommand.cpp

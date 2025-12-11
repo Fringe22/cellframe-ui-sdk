@@ -23,6 +23,7 @@
 #include "Wallet/DapCreateWalletNodeCommand.h"
 #include "Wallet/DapRemoveWalletCommand.h"
 #include "Wallet/DapGetWalletInfoCommand.h"
+#include "Wallet/DapGetWalletInfoQueueCommand.h"
 #include "Net/DapGetNetworkStatusCommand.h"
 #include "Net/DapNetworkGoToCommand.h"
 #include "Net/DapGetListNetworksCommand.h"
@@ -154,6 +155,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetWalletHistoryCommand>("DapGetWalletHistoryCommand");
     DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
+    DapWorkerAutoRegistrar<DapGetWalletInfoQueueCommand>("DapGetWalletInfoQueueCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");
     DapWorkerAutoRegistrar<DapBlockCountCommand>("DapBlockCountCommand");
