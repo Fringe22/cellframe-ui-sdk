@@ -46,6 +46,8 @@ namespace Dap
         static const QString WALLET_PATH;
         static const QString WALLET_PASSWORD;
 
+        static const QString NEED_SIGN_KEY;
+
         // TX
         static const QString SUBTYPE;
         static const QString TYPE_TX;
@@ -86,8 +88,8 @@ namespace Dap
         static const QString WEB3;
         static const QString RESULT_ARRAY;
         static const QString WALLET_ADDRESSES;
-        static const QString TOKEN_1;
-        static const QString TOKEN_2;
+        static const QString TOKEN_FROM;
+        static const QString TOKEN_TO;
 
         static const QString PATH_WALLETS_FROM;
         static const QString PATH_WALLETS_TO;

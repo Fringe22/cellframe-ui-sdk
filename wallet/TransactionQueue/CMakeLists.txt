@@ -14,6 +14,10 @@ file(GLOB_RECURSE HEADERS
     ../Helpers/DapHashGenerator.h
 )
 
+# Exclude test files from the main library
+list(FILTER SOURCES EXCLUDE REGEX "tests/.*")
+list(FILTER HEADERS EXCLUDE REGEX "tests/.*")
+
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
 target_include_directories(${PROJECT_NAME} 
@@ -36,4 +40,10 @@ target_link_libraries(${PROJECT_NAME}
     dap_compose
     PUBLIC
     dap-wallet-helpers
-) 
+)
+
+# Add tests subdirectory if any test type is enabled
+if(BUILD_UNIT_TESTS OR BUILD_INTEGRATION_TESTS OR BUILD_E2E_TESTS OR
+   BUILD_PERFORMANCE_TESTS OR BUILD_SECURITY_TESTS OR BUILD_FIXTURES_TESTS OR BUILD_UTILS_TESTS)
+    add_subdirectory(tests)
+endif()

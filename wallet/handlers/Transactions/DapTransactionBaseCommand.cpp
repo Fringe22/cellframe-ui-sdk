@@ -28,6 +28,19 @@ QString DapTransactionBaseCommand::checkParams(QVariantMap &data)
     {
         data.insert(Dap::KeysParam::TOKEN_TICKER, data.value(Dap::KeysParam::TOKEN_NAME).toString());
     }
+    
+    // For bridge transactions: if TOKEN_TICKER is not set, use TOKEN_IN or TOKEN_NATIVE
+    if(!data.contains(Dap::KeysParam::TOKEN_TICKER))
+    {
+        if(data.contains(Dap::KeysParam::TOKEN_IN))
+        {
+            data.insert(Dap::KeysParam::TOKEN_TICKER, data.value(Dap::KeysParam::TOKEN_IN).toString());
+        }
+        else if(data.contains(Dap::KeysParam::TOKEN_NATIVE))
+        {
+            data.insert(Dap::KeysParam::TOKEN_TICKER, data.value(Dap::KeysParam::TOKEN_NATIVE).toString());
+        }
+    }
     if(data.contains(Dap::KeysParam::ADDR))
     {
         data.insert(Dap::KeysParam::ADDR_TO, data.value(Dap::KeysParam::ADDR).toString());

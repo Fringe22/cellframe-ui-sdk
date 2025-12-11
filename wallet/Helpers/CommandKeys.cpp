@@ -51,6 +51,8 @@ const QString KeysParam::WALLET_NAME                      = "wallet";
 const QString KeysParam::WALLET_PATH                      = "wallet_path";
 const QString KeysParam::WALLET_PASSWORD                  = "wallet_password";
 
+const QString KeysParam::NEED_SIGN_KEY                    = "isNeedSign";
+
 const QString KeysParam::NETWORK_ADDRESS                  = "network_address";
 const QString KeysParam::NETWORK_NAME                     = "network";
 const QString KeysParam::NET                              = "net";
@@ -66,8 +68,8 @@ const QString KeysParam::RESULT_ARRAY                     = "result_array";
 const QString KeysParam::DOMAIN_NAME                      = "domain_name";
 
 const QString KeysParam::WALLET_ADDRESSES                 = "walletAddreses";
-const QString KeysParam::TOKEN_1                          = "token1";
-const QString KeysParam::TOKEN_2                          = "token2";
+const QString KeysParam::TOKEN_FROM                       = "tokenFrom";
+const QString KeysParam::TOKEN_TO                         = "tokenTo";
 const QString KeysParam::TOKEN_IN                         = "tokenIn";
 
 const QString KeysParam::TX_HASH                          = "tx_hash";

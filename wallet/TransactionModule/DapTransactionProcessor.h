@@ -5,7 +5,6 @@
 #include <QVariantMap>
 #include <QPointer>
 #include <functional>
-#include "DapTransactionChooser.h"
 #include "DapQueueTransactionChooser.h"
 #include "DapDataManager.h"
 
@@ -15,7 +14,7 @@ class DapTransactionProcessor : public QObject
 public:
     enum class ProcessingType
     {
-        DIRECT,      // Process transaction directly using DapTransactionChooser
+        DIRECT,      // Process transaction directly using DapTaskRunner
         QUEUED       // Process transaction through queue using DapQueueTransactionChooser
     };
 
@@ -27,18 +26,16 @@ public:
 
     static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
     virtual bool updateTransactionData(DapDataManager* dataManager);
-    bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
+    static bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
     // Process transaction with given commands and parameters
-    virtual void processTransaction(const QString& nodeTx,
-                                    const QString& appTx,
+    virtual void processTransaction(const QString& commandTx,
                                     const QVariantMap& params,
                                     TransactionCallback callback = nullptr, bool isNoQueue = false);
 
     // Process transaction with class method
     template<typename T>
-    void processTransaction(const QString& nodeTx,
-                          const QString& appTx,
+    void processTransaction(const QString& commandTx,
                           const QVariantMap& params,
                           T* receiver,
                           void (T::*method)(const QVariant&))
@@ -47,7 +44,7 @@ public:
             if (receiver)
                 (receiver->*method)(result);
         };
-        processTransaction(nodeTx, appTx, params, callback);
+        processTransaction(commandTx, params, callback);
     }
 
     virtual QVariantMap formatTransactionInfo() = 0;
@@ -65,8 +62,7 @@ protected:
     QJsonObject getBodyObject(const QString& name, const QStringList& info, const QString& add = "", bool isCopy = false);
     void finishProcess(const QVariant& rcvData);
 protected:
-    QString m_currentNodeTx;
-    QString m_currentAppTx;
+    QString m_commandTx;
     QVariantMap m_currentParams;
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback = nullptr;
@@ -82,6 +78,7 @@ protected:
     const QString FEE_NET_TEXT = tr("Network fee:");
     // const QString FEE_NETWORK_ADDRESS_TEXT = tr("Network addr:");
     const QString CERT_NAME_TEXT = tr("Certificate:");
+    const QString PUB_KEY_TEXT = tr("Public key:");
     const QString PAIR_TEXT = tr("Pair:");
     const QString RATE_TEXT = tr("Rate:");
     const QString HASH_TEXT = tr("Hash:");

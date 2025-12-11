@@ -14,6 +14,120 @@
 #define DEBUG qDebug() << "[Queue] [DapTransactionQueueController] "
 #define WARNING qWarning() << "[Queue] [DapTransactionQueueController] "
 
+namespace
+{
+using RemovalReason = DapTransactionQueueController::RemovalReason;
+
+RemovalReason removalReasonFromString(const QString& value)
+{
+    const QString lower = value.toLower();
+    if(lower == "no_hash")
+    {
+        return RemovalReason::NoHash;
+    }
+    if(lower == "invalid_hash")
+    {
+        return RemovalReason::InvalidHash;
+    }
+    if(lower == "creation_failed")
+    {
+        return RemovalReason::CreationFailed;
+    }
+    if(lower == "manual_request")
+    {
+        return RemovalReason::ManualRequest;
+    }
+    if(lower == "insufficient_funds")
+    {
+        return RemovalReason::InsufficientFunds;
+    }
+    if(lower == "ledger_cleanup")
+    {
+        return RemovalReason::LedgerCleanup;
+    }
+    if(lower == "timeout")
+    {
+        return RemovalReason::Timeout;
+    }
+    if(lower == "mempool_left")
+    {
+        return RemovalReason::MempoolLeft;
+    }
+
+    bool ok = false;
+    const int numericValue = value.toInt(&ok);
+    if(ok)
+    {
+        switch(static_cast<RemovalReason>(numericValue))
+        {
+        case RemovalReason::NoHash:
+        case RemovalReason::InvalidHash:
+        case RemovalReason::CreationFailed:
+        case RemovalReason::ManualRequest:
+        case RemovalReason::InsufficientFunds:
+        case RemovalReason::LedgerCleanup:
+        case RemovalReason::Timeout:
+        case RemovalReason::MempoolLeft:
+            return static_cast<RemovalReason>(numericValue);
+        case RemovalReason::Unknown:
+        default:
+            break;
+        }
+    }
+
+    return RemovalReason::Unknown;
+}
+
+qint64 jsonValueToInt64(const QJsonValue& value)
+{
+    if(value.isDouble())
+    {
+        return static_cast<qint64>(value.toDouble());
+    }
+    if(value.isString())
+    {
+        bool ok = false;
+        const qint64 parsed = value.toString().toLongLong(&ok);
+        if(ok)
+        {
+            return parsed;
+        }
+    }
+    return value.toVariant().toLongLong();
+}
+}
+
+QString DapTransactionQueueController::removalReasonToString(RemovalReason reason)
+{
+    switch(reason)
+    {
+    case RemovalReason::NoHash:
+        return "no_hash";
+    case RemovalReason::InvalidHash:
+        return "invalid_hash";
+    case RemovalReason::CreationFailed:
+        return "creation_failed";
+    case RemovalReason::ManualRequest:
+        return "manual_request";
+    case RemovalReason::InsufficientFunds:
+        return "insufficient_funds";
+    case RemovalReason::LedgerCleanup:
+        return "ledger_cleanup";
+    case RemovalReason::Timeout:
+        return "timeout";
+    case RemovalReason::MempoolLeft:
+        return "mempool_left";
+    case RemovalReason::Unknown:
+    default:
+        return "unknown";
+    }
+}
+
+int DapTransactionQueueController::removalReasonToCode(RemovalReason reason)
+{
+    return static_cast<int>(reason);
+}
+
 DapTransactionQueueController* DapTransactionQueueController::s_instance = nullptr;
 
 DapTransactionQueueController::DapTransactionQueueController(QObject *parent)
@@ -49,6 +163,10 @@ void DapTransactionQueueController::deleteTransactionController()
 void DapTransactionQueueController::onInit()
 {
     qDebug() << "[Queue] [DapTransactionQueueController] onInit";
+    if(pruneRemovedHistory())
+    {
+        saveRemovedHistory();
+    }
     if(!m_queue.isEmpty())
     {
         tryStartTransactions();
@@ -74,7 +192,7 @@ void DapTransactionQueueController::tryStartTransactions()
 
         if(item.hash.isEmpty())
         {
-            clearCurrentTransaction(walletAddr);
+            clearCurrentTransaction(walletAddr, RemovalReason::NoHash);
             // createTransaction(walletAddr);
         }
     }
@@ -94,7 +212,7 @@ void DapTransactionQueueController::updateInfoHash()
                                       "detected for a type %1 transaction for wallet %2. "
                                       "The output may have changed at the command of this transaction. \ntx_hash: %3")
                                   .arg(m_queue[walletAddr].first().nameCommand, walletAddr, hash);
-                clearCurrentTransaction(walletAddr);
+                clearCurrentTransaction(walletAddr, RemovalReason::InvalidHash);
             }
             else
             {
@@ -110,46 +228,26 @@ void DapTransactionQueueController::updateInfoHash()
     }
 }
 
-QJsonDocument DapTransactionQueueController::getJsonQueue()
+QJsonDocument DapTransactionQueueController::getJsonQueue() const
 {
-    if(m_queue.isEmpty())
-    {
-        return {};
-    }
-
     QJsonArray tmpMainArray;
-    for (auto item = m_queue.constBegin(); item != m_queue.constEnd(); ++item)
+    for(auto item = m_queue.constBegin(); item != m_queue.constEnd(); ++item)
     {
         QJsonObject itemObject;
         QJsonArray tmpArray;
-        for(const DataTransaction& item: item.value())
+        for(const DataTransaction& tx: item.value())
         {
             QJsonObject tmpObj;
-            tmpObj.insert(Dap::KeysParam::HASH_QUEUE_KEY, item.queueHash);
-            tmpObj.insert("hash", item.hash);
-            tmpObj.insert("nameCommand", item.nameCommand);
-            tmpObj.insert("time", item.time);
+            tmpObj.insert(Dap::KeysParam::HASH_QUEUE_KEY, tx.queueHash);
+            tmpObj.insert("hash", tx.hash);
+            tmpObj.insert("nameCommand", tx.nameCommand);
+            tmpObj.insert("time", tx.time);
             QJsonObject object;
-            for(const auto& key: item.paramCommand.keys())
+            for(const auto& key: tx.paramCommand.keys())
             {
-                QString resultString;
-                QVariant value = item.paramCommand.value(key);
-                
-                if(value.canConvert<QJsonObject>())
-                {
-                    QJsonDocument document(value.toJsonObject());
-                    resultString = document.toJson(QJsonDocument::Compact);
-                }
-                else if(value.canConvert<QJsonArray>())
-                {
-                    QJsonDocument document(value.toJsonArray());
-                    resultString = document.toJson(QJsonDocument::Compact);
-                }
-                else
-                {
-                    resultString = value.toString();
-                }
-                object.insert(key, resultString);
+                const QVariant value = tx.paramCommand.value(key);
+                // Preserve original types during serialization
+                object.insert(key, QJsonValue::fromVariant(value));
             }
             tmpObj.insert("paramCommand", std::move(object));
             tmpArray.append(std::move(tmpObj));
@@ -162,21 +260,21 @@ QJsonDocument DapTransactionQueueController::getJsonQueue()
     return QJsonDocument(std::move(tmpMainArray));
 }
 
-void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
+void DapTransactionQueueController::queueFromJson(const QJsonDocument& document)
 {
+    m_queue.clear();
     if(document.isEmpty())
     {
         return;
     }
-    m_queue.clear();
-    QJsonArray mainArray = document.array();  
+    const QJsonArray mainArray = document.array();
 
     for(const QJsonValue& walletsValue: std::as_const(mainArray))
     {
         QJsonObject walletObject = walletsValue.toObject();
         if(!walletObject.contains("key") || !walletObject.contains("value"))
         {
-            qWarning() << "[Queue] [DapTransactionQueueController] Has problem in  file struct";
+            qWarning() << "[Queue] [DapTransactionQueueController] Has problem in file struct";
             return;
         }
         QVector<DataTransaction> tmpValue;
@@ -187,7 +285,7 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
             if(!transactionObject.contains("hash") || !transactionObject.contains("nameCommand")
                 || !transactionObject.contains("time") || !transactionObject.contains("paramCommand"))
             {
-                qWarning() << "[Queue] [DapTransactionQueueController] Has a problrm in struct file";
+                qWarning() << "[Queue] [DapTransactionQueueController] Has a problem in struct file";
                 return;
             }
             DataTransaction tmpTransaction;
@@ -198,20 +296,44 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
             auto paramObject = transactionObject["paramCommand"].toObject();
             for(const auto& key: paramObject.keys())
             {
-                QString stringValue = paramObject.value(key).toString();
-                
-                QJsonParseError parseError;
-                QJsonDocument document = QJsonDocument::fromJson(stringValue.toUtf8(), &parseError);
-                
-                if(parseError.error == QJsonParseError::NoError)
+                const QJsonValue val = paramObject.value(key);
+                // Restore types exactly: object/array/bool/number/string
+                if(val.isObject())
                 {
-                    if(document.isObject())
+                    tmpTransaction.paramCommand.insert(key, val.toObject());
+                }
+                else if(val.isArray())
+                {
+                    tmpTransaction.paramCommand.insert(key, val.toArray());
+                }
+                else if(val.isBool())
+                {
+                    tmpTransaction.paramCommand.insert(key, val.toBool());
+                }
+                else if(val.isDouble())
+                {
+                    tmpTransaction.paramCommand.insert(key, val.toDouble());
+                }
+                else if(val.isString())
+                {
+                    // Backward compatibility: previously objects/arrays were saved as compact JSON strings
+                    const QString stringValue = val.toString();
+                    QJsonParseError parseError;
+                    const QJsonDocument doc = QJsonDocument::fromJson(stringValue.toUtf8(), &parseError);
+                    if(parseError.error == QJsonParseError::NoError)
                     {
-                        tmpTransaction.paramCommand.insert(key, document.object());
-                    }
-                    else if(document.isArray())
-                    {
-                        tmpTransaction.paramCommand.insert(key, document.array());
+                        if(doc.isObject())
+                        {
+                            tmpTransaction.paramCommand.insert(key, doc.object());
+                        }
+                        else if(doc.isArray())
+                        {
+                            tmpTransaction.paramCommand.insert(key, doc.array());
+                        }
+                        else
+                        {
+                            tmpTransaction.paramCommand.insert(key, stringValue);
+                        }
                     }
                     else
                     {
@@ -220,7 +342,8 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
                 }
                 else
                 {
-                    tmpTransaction.paramCommand.insert(key, stringValue);
+                    // Fallback: preserve as best-effort variant
+                    tmpTransaction.paramCommand.insert(key, val.toVariant());
                 }
             }
             tmpValue.append(std::move(tmpTransaction));
@@ -229,21 +352,131 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument &document)
     }
 }
 
+QJsonDocument DapTransactionQueueController::getRemovedHistoryJson() const
+{
+    QJsonArray mainArray;
+    for(auto walletIt = m_removedHistory.constBegin(); walletIt != m_removedHistory.constEnd(); ++walletIt)
+    {
+        QJsonObject walletObject;
+        walletObject.insert("key", walletIt.key());
+        QJsonArray removedArray;
+        for(const RemovedTransaction& item: walletIt.value())
+        {
+            QJsonObject entry;
+            entry.insert("hash", item.hash);
+            entry.insert(Dap::KeysParam::HASH_QUEUE_KEY, item.queueHash);
+            entry.insert("nameCommand", item.nameCommand);
+            entry.insert("time", item.time);
+            entry.insert("removedAt", item.removedAt);
+            entry.insert("reason", removalReasonToString(item.reason));
+            removedArray.append(std::move(entry));
+        }
+        walletObject.insert("value", std::move(removedArray));
+        mainArray.append(std::move(walletObject));
+    }
+
+    return QJsonDocument(std::move(mainArray));
+}
+
+void DapTransactionQueueController::removedHistoryFromJson(const QJsonDocument& document)
+{
+    m_removedHistory.clear();
+    if(document.isEmpty() || !document.isArray())
+    {
+        return;
+    }
+    const QJsonArray walletsArray = document.array();
+    for(const QJsonValue& walletValue: walletsArray)
+    {
+        const QJsonObject walletObject = walletValue.toObject();
+        if(!walletObject.contains("key") || !walletObject.contains("value"))
+        {
+            continue;
+        }
+        QVector<RemovedTransaction> history;
+        const QJsonArray valuesArray = walletObject.value("value").toArray();
+        for(const QJsonValue& entryValue: valuesArray)
+        {
+            const QJsonObject entryObject = entryValue.toObject();
+            RemovedTransaction removed;
+            removed.hash = entryObject.value("hash").toString();
+            removed.queueHash = entryObject.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
+            removed.nameCommand = entryObject.value("nameCommand").toString();
+            removed.time = jsonValueToInt64(entryObject.value("time"));
+            removed.removedAt = entryObject.contains("removedAt") ? jsonValueToInt64(entryObject.value("removedAt")) : 0;
+            if(entryObject.contains("reason"))
+            {
+                if(entryObject.value("reason").isString())
+                {
+                    removed.reason = removalReasonFromString(entryObject.value("reason").toString());
+                }
+                else
+                {
+                    removed.reason = removalReasonFromString(QString::number(entryObject.value("reason").toVariant().toInt()));
+                }
+            }
+            history.append(std::move(removed));
+        }
+        m_removedHistory.insert(walletObject.value("key").toString(), std::move(history));
+    }
+}
+
+bool DapTransactionQueueController::pruneRemovedHistory()
+{
+    bool changed = false;
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    for(auto it = m_removedHistory.begin(); it != m_removedHistory.end();)
+    {
+        auto& items = it.value();
+        for(int index = items.size() - 1; index >= 0; --index)
+        {
+            const qint64 referenceTime = items[index].removedAt > 0 ? items[index].removedAt : items[index].time;
+            if(referenceTime > 0 && now - referenceTime > REMOVED_HISTORY_RETENTION_SECS)
+            {
+                items.remove(index);
+                changed = true;
+            }
+        }
+        if(items.isEmpty())
+        {
+            it = m_removedHistory.erase(it);
+            changed = true;
+        }
+        else
+        {
+            ++it;
+        }
+    }
+    return changed;
+}
+
+void DapTransactionQueueController::recordRemovedTransaction(const QString& walletAddr, const DataTransaction& transaction, RemovalReason reason)
+{
+    RemovedTransaction removed;
+    removed.nameCommand = transaction.nameCommand;
+    removed.hash = transaction.hash;
+    removed.queueHash = transaction.queueHash;
+    removed.time = transaction.time;
+    removed.removedAt = QDateTime::currentSecsSinceEpoch();
+    removed.reason = reason;
+    m_removedHistory[walletAddr].append(std::move(removed));
+}
+
 void DapTransactionQueueController::saveToFile()
 {
     if(m_pathToSave.isEmpty())
     {
-        qDebug() << "File path ton found";
+        qDebug() << "File path not found";
         return;
     }
 
-    auto jsonDoc = getJsonQueue();
+    QJsonDocument jsonDoc = getJsonQueue();
 
     QFile file;
     QDir::setCurrent(m_pathToSave);
     file.setFileName(FILE_NAME);
 
-    if (!file.open(QIODevice::WriteOnly))
+    if(!file.open(QIODevice::WriteOnly))
     {
         qDebug() << "[Queue] [DapTransactionQueueController] File is not created";
         return;
@@ -256,32 +489,98 @@ void DapTransactionQueueController::loadFromFile()
 {
     if(m_pathToSave.isEmpty())
     {
-        qDebug() << "File path ton found";
+        qDebug() << "File path not found";
         return;
     }
     QFile file;
     QDir::setCurrent(m_pathToSave);
     file.setFileName(FILE_NAME);
 
-    if (!file.open(QIODevice::ReadOnly))
+    if(!file.open(QIODevice::ReadOnly))
     {
         qDebug() << "File not opened";
-        return ;
+        return;
     }
     QByteArray jsonData = file.readAll();
     file.close();
+
     QJsonDocument jsonDocument = QJsonDocument::fromJson(jsonData);
-    if (jsonDocument.isNull())
+    if(jsonDocument.isNull())
     {
         qDebug() << "[Queue] [DapTransactionQueueController] Error when reading a JSON document from a file";
-        return ;
+        return;
     }
-    else if (!jsonDocument.isArray())
+    else if(!jsonDocument.isArray())
     {
         qDebug() << "[Queue] [DapTransactionQueueController] A JSON document is not an array";
-        return ;
+        return;
     }
     queueFromJson(jsonDocument);
+}
+
+void DapTransactionQueueController::saveRemovedHistory()
+{
+    if(m_pathToSave.isEmpty())
+    {
+        qDebug() << "File path not found";
+        return;
+    }
+
+    QJsonDocument jsonDoc = getRemovedHistoryJson();
+
+    QFile file;
+    QDir::setCurrent(m_pathToSave);
+    file.setFileName(REMOVED_FILE_NAME);
+
+    if(!file.open(QIODevice::WriteOnly))
+    {
+        qWarning() << "[Queue] [DapTransactionQueueController] Removed history file is not created";
+        return;
+    }
+    file.write(jsonDoc.toJson());
+    file.close();
+}
+
+void DapTransactionQueueController::loadRemovedHistory()
+{
+    m_removedHistory.clear();
+    if(m_pathToSave.isEmpty())
+    {
+        qDebug() << "File path not found";
+        return;
+    }
+
+    QFile file;
+    QDir::setCurrent(m_pathToSave);
+    file.setFileName(REMOVED_FILE_NAME);
+
+    if(!file.exists())
+    {
+        return;
+    }
+
+    if(!file.open(QIODevice::ReadOnly))
+    {
+        qWarning() << "[Queue] [DapTransactionQueueController] Removed history file not opened";
+        return;
+    }
+
+    QByteArray jsonData = file.readAll();
+    file.close();
+
+    if(jsonData.isEmpty())
+    {
+        return;
+    }
+
+    QJsonDocument jsonDocument = QJsonDocument::fromJson(jsonData);
+    if(jsonDocument.isNull() || !jsonDocument.isArray())
+    {
+        qWarning() << "[Queue] [DapTransactionQueueController] Error when reading removed history JSON document";
+        return;
+    }
+
+    removedHistoryFromJson(jsonDocument);
 }
 
 void DapTransactionQueueController::addTransactionHash(const QString& walletAddr, const QString& hash)
@@ -296,7 +595,7 @@ void DapTransactionQueueController::addTransactionHash(const QString& walletAddr
                                                 "detected for a type %1 transaction for wallet %2. "
                                                 "The output may have changed at the command of this transaction.")
                                             .arg(m_queue[walletAddr].first().nameCommand, walletAddr);
-        clearCurrentTransaction(walletAddr);
+        clearCurrentTransaction(walletAddr, RemovalReason::InvalidHash);
     }
     else
     {
@@ -381,31 +680,34 @@ void DapTransactionQueueController::createTransaction(const QString& walletAddr)
     }
 }
 
-void DapTransactionQueueController::clearCurrentTransaction(const QString &walletAddr)
+void DapTransactionQueueController::clearCurrentTransaction(const QString &walletAddr, RemovalReason reason)
 {
     qInfo() << QString("[Queue] [DapTransactionQueueController] The transaction on the %1 wallet will be deleted").arg(walletAddr);
 
     if(m_queue.contains(walletAddr))
     {
+        auto& queue = m_queue[walletAddr];
+        if(queue.isEmpty())
+        {
+            qWarning() << "[Queue] [DapTransactionQueueController] Queue is empty for wallet" << walletAddr;
+            return;
+        }
+        recordRemovedTransaction(walletAddr, queue.first(), reason);
 
-            m_queue[walletAddr].removeFirst();
+        queue.removeFirst();
 
-            if(m_queue[walletAddr].isEmpty())
-            {
-                m_queue.remove(walletAddr);
-            }
-            else
-            {
-                createTransaction(walletAddr);
-            }
-            saveToFile();
+        if(queue.isEmpty())
+        {
+            m_queue.remove(walletAddr);
+        }
+        else
+        {
+            createTransaction(walletAddr);
+        }
+        saveToFile();
+        saveRemovedHistory();
 
-//            if(m_queue.isEmpty())
-//            {
-//                m_requestTimer->stop();
-//            }
-            tryUpdateInfo(walletAddr);
-
+        tryUpdateInfo(walletAddr);
     }
     else
     {
@@ -444,7 +746,7 @@ void DapTransactionQueueController::createTransactionRespond(const QVariant &rcv
     {
         if(m_queue.contains(walletAddress))
         {
-            clearCurrentTransaction(walletAddress);
+                clearCurrentTransaction(walletAddress, RemovalReason::CreationFailed);
         }
     }
     else
@@ -576,7 +878,8 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         {
             if(isCurrentTransaction(key, hash))
             {
-                clearCurrentTransaction(key);
+                RemovalReason reason = inMempool ? RemovalReason::Timeout : RemovalReason::MempoolLeft;
+                clearCurrentTransaction(key, reason);
             }
         }
     }
@@ -705,7 +1008,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         qDebug() << "[Queue] [DapTransactionQueueController] Check main value transaction.";
         if(!checkBalance(tokenNameTransaction, valueTransaction))
         {
-            clearCurrentTransaction(walletAddr);
+            clearCurrentTransaction(walletAddr, RemovalReason::InsufficientFunds);
             return;
         }
     }
@@ -719,7 +1022,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         qDebug() << "[Queue] [DapTransactionQueueController] Check net fee.";
         if(!checkBalance(netTicker, netCoin))
         {
-            clearCurrentTransaction(walletAddr);
+            clearCurrentTransaction(walletAddr, RemovalReason::InsufficientFunds);
             return;
         }
     }
@@ -732,7 +1035,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         qDebug() << "[Queue] [DapTransactionQueueController] Check val fee.";
         if(!checkBalance(valTicker, valFee))
         {
-            clearCurrentTransaction(walletAddr);
+            clearCurrentTransaction(walletAddr, RemovalReason::InsufficientFunds);
             return;
         }
     }
@@ -760,7 +1063,7 @@ void DapTransactionQueueController::updateInfoTransaction(const QString &walletA
 
                 if(isCurrentTransaction(walletAddr, hash))
                 {
-                    clearCurrentTransaction(walletAddr);
+                    clearCurrentTransaction(walletAddr, RemovalReason::LedgerCleanup);
                 }
             }
         }
@@ -813,6 +1116,11 @@ void DapTransactionQueueController::setPathToSaves(const QString &path)
 {
     m_pathToSave = path;
     loadFromFile();
+    loadRemovedHistory();
+    if(pruneRemovedHistory())
+    {
+        saveRemovedHistory();
+    }
 }
 
 void DapTransactionQueueController::addCommandWithoutInfoWallet(const QString& commandName)
