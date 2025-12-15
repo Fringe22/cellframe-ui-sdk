@@ -110,9 +110,9 @@ QString DapQrDecoder::decodeFromImageInternal(const QImage& image, bool thorough
             options.setTryHarder(true);
             options.setTryRotate(true);
         } else {
-            // Fast mode for real-time - QR codes are usually upright
+            // Fast mode for real-time - no tryHarder but allow rotation
             options.setTryHarder(false);
-            options.setTryRotate(false);
+            options.setTryRotate(true);  // QR on screens may be rotated
         }
         
         auto barcodes = ZXing::ReadBarcodes(imageView, options);
