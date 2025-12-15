@@ -280,39 +280,33 @@ QImage DapQrCameraScanner::videoFrameToImage(const QVideoFrame& frame)
             return QImage();
         }
         
-        // Check for YUV formats BEFORE mapping - these are common on Android
-        // and Qt's toImage() crashes on them
-        bool isYuvFormat = (pixelFormat == QVideoFrameFormat::Format_YUV420P ||
-                           pixelFormat == QVideoFrameFormat::Format_YUV422P ||
-                           pixelFormat == QVideoFrameFormat::Format_NV12 ||
-                           pixelFormat == QVideoFrameFormat::Format_NV21 ||
-                           pixelFormat == QVideoFrameFormat::Format_IMC1 ||
-                           pixelFormat == QVideoFrameFormat::Format_IMC2 ||
-                           pixelFormat == QVideoFrameFormat::Format_IMC3 ||
-                           pixelFormat == QVideoFrameFormat::Format_IMC4 ||
-                           pixelFormat == QVideoFrameFormat::Format_P010 ||
-                           pixelFormat == QVideoFrameFormat::Format_P016 ||
-                           pixelFormat == QVideoFrameFormat::Format_Y8 ||
-                           pixelFormat == QVideoFrameFormat::Format_Y16 ||
-                           pixelFormat == QVideoFrameFormat::Format_SamplerExternalOES ||
-                           pixelFormat == QVideoFrameFormat::Format_SamplerRect);
+        // SamplerExternalOES is a GPU texture format - cannot be accessed on CPU
+        // This is common on Android and we cannot extract pixels from it
+        if (pixelFormat == QVideoFrameFormat::Format_SamplerExternalOES ||
+            pixelFormat == QVideoFrameFormat::Format_SamplerRect) {
+            // Log once for debugging
+            static bool logged = false;
+            if (!logged) {
+                qWarning() << LOG_TAG << "GPU texture format detected - QR scanning not supported for this camera format";
+                logged = true;
+            }
+            return QImage();
+        }
         
         if (!mappedFrame.map(QVideoFrame::ReadOnly)) {
             return QImage();
         }
         
         QImage image;
+        int width = mappedFrame.width();
+        int height = mappedFrame.height();
         
-        if (isYuvFormat && mappedFrame.planeCount() > 0) {
-            // Y plane is always grayscale luminance - perfect for QR detection
-            // This avoids calling toImage() which crashes on Android for YUV formats
+        // Try to extract Y plane for YUV formats (grayscale is perfect for QR)
+        if (mappedFrame.planeCount() > 0) {
             const uchar* yPlane = mappedFrame.bits(0);
             int yStride = mappedFrame.bytesPerLine(0);
-            int width = mappedFrame.width();
-            int height = mappedFrame.height();
             
             if (yPlane && width > 0 && height > 0 && yStride >= width) {
-                // Create grayscale image from Y plane
                 image = QImage(width, height, QImage::Format_Grayscale8);
                 if (!image.isNull()) {
                     for (int y = 0; y < height; ++y) {
@@ -320,9 +314,12 @@ QImage DapQrCameraScanner::videoFrameToImage(const QVideoFrame& frame)
                     }
                 }
             }
-        } else {
-            // For RGB/RGBA formats, Qt's toImage() should work safely
-            // Only call for formats known to be safe
+        }
+        
+#ifndef Q_OS_ANDROID
+        // On non-Android platforms, try toImage() as fallback for RGB formats
+        // WARNING: toImage() crashes on Android for most camera formats!
+        if (image.isNull()) {
             bool isSafeFormat = (pixelFormat == QVideoFrameFormat::Format_ARGB8888 ||
                                 pixelFormat == QVideoFrameFormat::Format_ARGB8888_Premultiplied ||
                                 pixelFormat == QVideoFrameFormat::Format_XRGB8888 ||
@@ -340,6 +337,7 @@ QImage DapQrCameraScanner::videoFrameToImage(const QVideoFrame& frame)
                 }
             }
         }
+#endif
         
         mappedFrame.unmap();
         
