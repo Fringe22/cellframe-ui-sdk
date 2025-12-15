@@ -14,6 +14,7 @@
 
 #ifdef CAMERA_SCANNER_ENABLED
 #include <QPermissions>
+#include <QVideoFrameFormat>
 #include <ReadBarcode.h>
 #endif
 
@@ -220,30 +221,42 @@ void DapQrCameraScanner::stopScanning()
 #ifdef CAMERA_SCANNER_ENABLED
 void DapQrCameraScanner::processVideoFrame(const QVideoFrame& frame)
 {
+    // Early exit checks without locking
     if (!m_scanning || m_detectionCooldown)
         return;
     
     if (m_processingFrame || m_processTimer->isActive())
         return;
     
-    QMutexLocker locker(&m_processMutex);
-    m_processingFrame = true;
-    
-    QImage image = videoFrameToImage(frame);
-    if (image.isNull()) {
-        m_processingFrame = false;
+    // Validate frame before processing
+    if (!frame.isValid()) {
         return;
     }
     
-    QString result = detectQrCode(image);
+    QMutexLocker locker(&m_processMutex);
+    m_processingFrame = true;
     
-    if (!result.isEmpty()) {
-        qInfo() << LOG_TAG << "QR code detected, length:" << result.length();
-        m_lastResult = result;
-        m_detectionCooldown = true;
-        m_cooldownTimer->start();
+    try {
+        QImage image = videoFrameToImage(frame);
+        if (image.isNull()) {
+            m_processingFrame = false;
+            return;
+        }
         
-        emit qrCodeDetected(result);
+        QString result = detectQrCode(image);
+        
+        if (!result.isEmpty()) {
+            qInfo() << LOG_TAG << "QR code detected, length:" << result.length();
+            m_lastResult = result;
+            m_detectionCooldown = true;
+            m_cooldownTimer->start();
+            
+            emit qrCodeDetected(result);
+        }
+    } catch (const std::exception& e) {
+        qWarning() << LOG_TAG << "Exception in processVideoFrame:" << e.what();
+    } catch (...) {
+        qWarning() << LOG_TAG << "Unknown exception in processVideoFrame";
     }
     
     m_processingFrame = false;
@@ -252,20 +265,44 @@ void DapQrCameraScanner::processVideoFrame(const QVideoFrame& frame)
 
 QImage DapQrCameraScanner::videoFrameToImage(const QVideoFrame& frame)
 {
-    if (!frame.isValid())
+    if (!frame.isValid()) {
         return QImage();
+    }
     
-    QVideoFrame mappedFrame = frame;
-    if (!mappedFrame.map(QVideoFrame::ReadOnly))
+    try {
+        // Copy frame to avoid threading issues
+        QVideoFrame mappedFrame = frame;
+        
+        // Check pixel format before mapping
+        auto pixelFormat = mappedFrame.pixelFormat();
+        if (pixelFormat == QVideoFrameFormat::Format_Invalid) {
+            qWarning() << LOG_TAG << "Invalid pixel format";
+            return QImage();
+        }
+        
+        if (!mappedFrame.map(QVideoFrame::ReadOnly)) {
+            qWarning() << LOG_TAG << "Failed to map video frame";
+            return QImage();
+        }
+        
+        QImage image = mappedFrame.toImage();
+        mappedFrame.unmap();
+        
+        if (image.isNull()) {
+            qWarning() << LOG_TAG << "toImage() returned null, format:" << static_cast<int>(pixelFormat);
+            return QImage();
+        }
+        
+        // Convert to grayscale for ZXing
+        return image.convertToFormat(QImage::Format_Grayscale8);
+        
+    } catch (const std::exception& e) {
+        qWarning() << LOG_TAG << "Exception in videoFrameToImage:" << e.what();
         return QImage();
-    
-    QImage image = mappedFrame.toImage();
-    mappedFrame.unmap();
-    
-    if (image.isNull())
+    } catch (...) {
+        qWarning() << LOG_TAG << "Unknown exception in videoFrameToImage";
         return QImage();
-    
-    return image.convertToFormat(QImage::Format_Grayscale8);
+    }
 }
 
 QString DapQrCameraScanner::detectQrCode(const QImage& image)
