@@ -3,10 +3,13 @@
 #include "DapWalletInterface.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapWalletInfoResponse.h"
+#include "DataManager/DapDataManager.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
 
-DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *queueController, QObject *parent)
+DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *helper, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
-    , m_queueController(qobject_cast<DapTransactionQueueController*>(queueController))
+    , m_queueController(qobject_cast<DapTransactionQueueController*>(helper))
+    , m_dataManager(qobject_cast<DapDataManager*>(helper))
 {
 }
 
@@ -65,18 +68,22 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString errorMessage;
     if(isWeb3)
     {
-        // QString nodeMode = (DapNodeMode::NodeMode)DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
         QStringList netlist = DapListNetworksResponse().getListNetworks(params);
         if(walletName.isEmpty())
         {
             errorMessage = QString("The wallet name is not specified.");
         }
-        QJsonArray walletsArray;
-
+        
+        // Get wallet path - first check params, then try to get from DataManager
         QString path = params.value(Dap::KeysParam::WALLET_PATH).toString();
+        if (path.isEmpty()) {
+            // Try to get path from DataManager for app wallets
+            path = getWalletPath(walletName);
+        }
 
-        if(path.isEmpty())
+        if(path.isEmpty() || isNodeWallet(walletName))
         {
+            // Node wallet - query by wallet name
             for(const auto &net: netlist)
             {
                 auto networkObj = getNetworkObject(walletName, "", net);
@@ -85,8 +92,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         }
         else
         {
+            // App wallet - need to get address from local file first
             unsigned int res = 0;
-            walletObj.insert(Dap::JsonKeys::PATH, path);
             for(const auto &net: netlist)
             {
                 QString address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
@@ -176,4 +183,42 @@ void DapGetWalletInfoCommand::forceStopAllOperations()
 {
     // Force stop all background operations immediately during shutdown
     DapAbstractCommand::forceStopAllOperations();
+}
+
+QString DapGetWalletInfoCommand::getWalletPath(const QString& walletName) const
+{
+    if (!m_dataManager) {
+        return QString();
+    }
+    
+    auto* wm = m_dataManager->getWalletManager();
+    if (!wm) {
+        return QString();
+    }
+    
+    const auto& walletsInfo = wm->getWalletsInfo();
+    if (!walletsInfo.contains(walletName)) {
+        return QString();
+    }
+    
+    return walletsInfo.value(walletName).path;
+}
+
+bool DapGetWalletInfoCommand::isNodeWallet(const QString& walletName) const
+{
+    if (!m_dataManager) {
+        return false;  // Assume app wallet if no DataManager
+    }
+    
+    auto* wm = m_dataManager->getWalletManager();
+    if (!wm) {
+        return false;
+    }
+    
+    const auto& walletsInfo = wm->getWalletsInfo();
+    if (!walletsInfo.contains(walletName)) {
+        return false;
+    }
+    
+    return walletsInfo.value(walletName).isNodeWallet;
 }
