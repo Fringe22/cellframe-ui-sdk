@@ -37,6 +37,13 @@ public:
     QString decodeFromImage(const QImage& image) override;
     
     /**
+     * @brief Fast decode for real-time scanning (no rotation, no tryHarder)
+     * @param image Image to decode
+     * @return Decoded string or empty string if decoding failed
+     */
+    QString decodeFromImageFast(const QImage& image);
+    
+    /**
      * @brief Check if ZXing decoder is available
      * @return Always true (ZXing is statically linked)
      */
@@ -55,6 +62,7 @@ public:
     static DapQrDecoder& instance();
 
 private:
+    QString decodeFromImageInternal(const QImage& image, bool thorough);
     QString m_lastError;
 };
 

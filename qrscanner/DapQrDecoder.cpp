@@ -66,29 +66,33 @@ QString DapQrDecoder::decodeFromFile(const QString& imagePath) {
 }
 
 QString DapQrDecoder::decodeFromImage(const QImage& image) {
+    return decodeFromImageInternal(image, true);  // Full mode with tryHarder
+}
+
+QString DapQrDecoder::decodeFromImageFast(const QImage& image) {
+    return decodeFromImageInternal(image, false);  // Fast mode for real-time
+}
+
+QString DapQrDecoder::decodeFromImageInternal(const QImage& image, bool thorough) {
     m_lastError.clear();
     
     if (image.isNull()) {
         m_lastError = "Invalid image (null)";
-        qWarning() << LOG_TAG << m_lastError;
         return QString();
     }
     
-    // Convert to format suitable for ZXing (grayscale or RGBA)
+    // Convert to grayscale (fastest for ZXing)
     QImage convertedImage = image.convertToFormat(QImage::Format_Grayscale8);
     if (convertedImage.isNull()) {
-        // Fallback to RGBA
         convertedImage = image.convertToFormat(QImage::Format_RGBA8888);
     }
     
     if (convertedImage.isNull()) {
         m_lastError = "Failed to convert image format";
-        qWarning() << LOG_TAG << m_lastError;
         return QString();
     }
     
     try {
-        // Create ZXing image view
         ZXing::ImageView imageView(
             convertedImage.bits(),
             convertedImage.width(),
@@ -98,27 +102,29 @@ QString DapQrDecoder::decodeFromImage(const QImage& image) {
                 : ZXing::ImageFormat::RGBA
         );
         
-        // Configure reader options for QR codes
         ZXing::ReaderOptions options;
         options.setFormats(ZXing::BarcodeFormat::QRCode);
-        options.setTryHarder(true);
-        options.setTryRotate(true);
         
-        // Read barcodes
+        if (thorough) {
+            // Full mode for gallery images - try all rotations and harder detection
+            options.setTryHarder(true);
+            options.setTryRotate(true);
+        } else {
+            // Fast mode for real-time - QR codes are usually upright
+            options.setTryHarder(false);
+            options.setTryRotate(false);
+        }
+        
         auto barcodes = ZXing::ReadBarcodes(imageView, options);
         
         if (!barcodes.empty()) {
-            QString result = QString::fromStdString(barcodes[0].text());
-            qInfo() << LOG_TAG << "QR decoded successfully, length:" << result.length();
-            return result;
+            return QString::fromStdString(barcodes[0].text());
         } else {
-            m_lastError = "No QR code found in image";
-            qWarning() << LOG_TAG << m_lastError;
+            m_lastError = "No QR code found";
             return QString();
         }
     } catch (const std::exception& e) {
         m_lastError = QString("ZXing error: %1").arg(e.what());
-        qWarning() << LOG_TAG << m_lastError;
         return QString();
     }
 }
