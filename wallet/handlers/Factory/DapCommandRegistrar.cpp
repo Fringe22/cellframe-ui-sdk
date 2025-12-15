@@ -108,6 +108,9 @@
 #include "Web3Commands/DapGetListNetworkManager.h"
 #include "Web3Commands/DapGetWalletOutputsCommand.h"
 
+// VPN Commands
+#include "VPN/DapGetVpnServerListCommand.h"
+
 void DapCommandRegistrar::commandRegistrar()
 {
     DapWorkerAutoRegistrar<DapActivateClientCommand>("DapActivateClientCommand");
@@ -211,4 +214,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapTxSharedSign>("DapTxSharedSign");
     DapWorkerAutoRegistrar<DapWalletSharedInfoCommand>("DapWalletSharedInfoCommand");
     DapWorkerAutoRegistrar<DapWalletSharedListCommand>("DapWalletSharedListCommand");
+
+    // VPN Commands Registration
+    DapWorkerAutoRegistrar<DapGetVpnServerListCommand>("DapGetVpnServerListCommand");
 }
