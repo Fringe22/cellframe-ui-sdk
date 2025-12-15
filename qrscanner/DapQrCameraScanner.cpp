@@ -11,6 +11,7 @@
 #include <QUrl>
 #include <QFile>
 #include <QGuiApplication>
+#include <cstring>
 
 #ifdef CAMERA_SCANNER_ENABLED
 #include <QPermissions>
@@ -276,25 +277,81 @@ QImage DapQrCameraScanner::videoFrameToImage(const QVideoFrame& frame)
         // Check pixel format before mapping
         auto pixelFormat = mappedFrame.pixelFormat();
         if (pixelFormat == QVideoFrameFormat::Format_Invalid) {
-            qWarning() << LOG_TAG << "Invalid pixel format";
             return QImage();
         }
+        
+        // Check for YUV formats BEFORE mapping - these are common on Android
+        // and Qt's toImage() crashes on them
+        bool isYuvFormat = (pixelFormat == QVideoFrameFormat::Format_YUV420P ||
+                           pixelFormat == QVideoFrameFormat::Format_YUV422P ||
+                           pixelFormat == QVideoFrameFormat::Format_NV12 ||
+                           pixelFormat == QVideoFrameFormat::Format_NV21 ||
+                           pixelFormat == QVideoFrameFormat::Format_IMC1 ||
+                           pixelFormat == QVideoFrameFormat::Format_IMC2 ||
+                           pixelFormat == QVideoFrameFormat::Format_IMC3 ||
+                           pixelFormat == QVideoFrameFormat::Format_IMC4 ||
+                           pixelFormat == QVideoFrameFormat::Format_P010 ||
+                           pixelFormat == QVideoFrameFormat::Format_P016 ||
+                           pixelFormat == QVideoFrameFormat::Format_Y8 ||
+                           pixelFormat == QVideoFrameFormat::Format_Y16 ||
+                           pixelFormat == QVideoFrameFormat::Format_SamplerExternalOES ||
+                           pixelFormat == QVideoFrameFormat::Format_SamplerRect);
         
         if (!mappedFrame.map(QVideoFrame::ReadOnly)) {
-            qWarning() << LOG_TAG << "Failed to map video frame";
             return QImage();
         }
         
-        QImage image = mappedFrame.toImage();
+        QImage image;
+        
+        if (isYuvFormat && mappedFrame.planeCount() > 0) {
+            // Y plane is always grayscale luminance - perfect for QR detection
+            // This avoids calling toImage() which crashes on Android for YUV formats
+            const uchar* yPlane = mappedFrame.bits(0);
+            int yStride = mappedFrame.bytesPerLine(0);
+            int width = mappedFrame.width();
+            int height = mappedFrame.height();
+            
+            if (yPlane && width > 0 && height > 0 && yStride >= width) {
+                // Create grayscale image from Y plane
+                image = QImage(width, height, QImage::Format_Grayscale8);
+                if (!image.isNull()) {
+                    for (int y = 0; y < height; ++y) {
+                        memcpy(image.scanLine(y), yPlane + y * yStride, width);
+                    }
+                }
+            }
+        } else {
+            // For RGB/RGBA formats, Qt's toImage() should work safely
+            // Only call for formats known to be safe
+            bool isSafeFormat = (pixelFormat == QVideoFrameFormat::Format_ARGB8888 ||
+                                pixelFormat == QVideoFrameFormat::Format_ARGB8888_Premultiplied ||
+                                pixelFormat == QVideoFrameFormat::Format_XRGB8888 ||
+                                pixelFormat == QVideoFrameFormat::Format_BGRA8888 ||
+                                pixelFormat == QVideoFrameFormat::Format_BGRA8888_Premultiplied ||
+                                pixelFormat == QVideoFrameFormat::Format_XBGR8888 ||
+                                pixelFormat == QVideoFrameFormat::Format_ABGR8888 ||
+                                pixelFormat == QVideoFrameFormat::Format_RGBA8888 ||
+                                pixelFormat == QVideoFrameFormat::Format_RGBX8888);
+            
+            if (isSafeFormat) {
+                image = mappedFrame.toImage();
+                if (!image.isNull()) {
+                    image = image.convertToFormat(QImage::Format_Grayscale8);
+                }
+            }
+        }
+        
         mappedFrame.unmap();
         
+        // Log unsupported formats occasionally for debugging
         if (image.isNull()) {
-            qWarning() << LOG_TAG << "toImage() returned null, format:" << static_cast<int>(pixelFormat);
-            return QImage();
+            static int nullCount = 0;
+            if (++nullCount % 500 == 1) {
+                qWarning() << LOG_TAG << "Unsupported pixel format:" << static_cast<int>(pixelFormat);
+            }
         }
         
-        // Convert to grayscale for ZXing
-        return image.convertToFormat(QImage::Format_Grayscale8);
+        return image;
         
     } catch (const std::exception& e) {
         qWarning() << LOG_TAG << "Exception in videoFrameToImage:" << e.what();
