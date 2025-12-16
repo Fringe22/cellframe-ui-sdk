@@ -1,12 +1,23 @@
 # QR Scanner Module for Cellframe Applications
 #
-# Provides QR code scanning functionality:
-# - QR decoding from image files (DapQrDecoder)
-# - Camera-based real-time scanning (DapQrCameraScanner, mobile only)
-# - Native high-performance scanner (DapNativeQrScanner, mobile only)
-# - Abstract interfaces for pluggable implementations
+# Cross-platform barcode/QR code scanning using Qt Multimedia and ZXing-cpp.
+# No native code required - pure C++/Qt implementation for Android and iOS.
 #
-# Includes ZXing-cpp library for QR code decoding (fallback/gallery)
+# Components:
+# - DapBarcodeReader: QML component for real-time camera scanning
+# - DapBarcode: Result type with decoded data and position
+# - DapFrameConverter: Video frame to ZXing format converter
+#
+# Usage in QML:
+#   import DapQrScanner 1.0
+#   DapBarcodeReader { videoSink: videoOutput.videoSink; onBarcodeFound: ... }
+
+cmake_minimum_required(VERSION 3.16)
+
+# Project definition (for standalone builds)
+if(NOT CMAKE_PROJECT_NAME)
+    project(DapQrScanner VERSION 1.0 LANGUAGES CXX)
+endif()
 
 # ZXing-cpp configuration (bundled with this module)
 set(BUILD_WRITERS OFF CACHE BOOL "" FORCE)
@@ -15,24 +26,14 @@ set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_UNIT_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory(zxing-cpp)
 
+# Library sources
 set(QRSCANNER_SOURCES
-    IDapQrDecoder.h
-    IDapQrCameraScanner.h
-    DapQrDecoder.h
-    DapQrDecoder.cpp
-    DapQrCameraScanner.h
-    DapQrCameraScanner.cpp
-    DapNativeQrScanner.h
-    DapNativeQrScanner.cpp
+    DapBarcode.h
+    DapFrameConverter.h
+    DapFrameConverter.cpp
+    DapBarcodeReader.h
+    DapBarcodeReader.cpp
 )
-
-# Add iOS-specific sources
-if(IOS)
-    list(APPEND QRSCANNER_SOURCES
-        ${CMAKE_SOURCE_DIR}/os/ios/IOSQrScanner.h
-        ${CMAKE_SOURCE_DIR}/os/ios/IOSQrScanner.mm
-    )
-endif()
 
 add_library(dap-qrscanner STATIC ${QRSCANNER_SOURCES})
 
@@ -40,14 +41,15 @@ target_include_directories(dap-qrscanner PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-# iOS: Include iOS headers directory
-if(IOS)
-    target_include_directories(dap-qrscanner PUBLIC
-        ${CMAKE_SOURCE_DIR}/os/ios
-    )
-endif()
+# Enable Qt6 features
+set_target_properties(dap-qrscanner PROPERTIES
+    AUTOMOC ON
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+)
 
-# Core dependencies
+# Core dependencies (always required)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml)
 target_link_libraries(dap-qrscanner PUBLIC
     Qt6::Core
     Qt6::Gui
@@ -55,48 +57,31 @@ target_link_libraries(dap-qrscanner PUBLIC
     ZXing::ZXing
 )
 
-# Camera support for mobile platforms
-if(ANDROID OR IOS)
-    target_compile_definitions(dap-qrscanner PUBLIC CAMERA_SCANNER_ENABLED)
-    target_compile_definitions(dap-qrscanner PUBLIC NATIVE_QR_SCANNER_ENABLED)
-    target_link_libraries(dap-qrscanner PUBLIC
-        Qt6::Multimedia
-    )
+# Multimedia support (required for camera scanning)
+find_package(Qt6 COMPONENTS Multimedia)
+if(Qt6Multimedia_FOUND)
+    target_link_libraries(dap-qrscanner PUBLIC Qt6::Multimedia)
+    target_compile_definitions(dap-qrscanner PUBLIC DAP_QRSCANNER_MULTIMEDIA)
+    message(STATUS "DapQrScanner: Qt Multimedia enabled")
+else()
+    message(STATUS "DapQrScanner: Qt Multimedia not found, camera scanning disabled")
 endif()
 
-# Android-specific
+# Platform-specific configurations
 if(ANDROID)
-    target_link_libraries(dap-qrscanner PUBLIC
-        Qt6::CorePrivate
-    )
-    
-    # Add Java sources to gradle build
-    # ML Kit dependencies are added in build.gradle.kts
-    message(STATUS "Android QR Scanner: ML Kit enabled")
+    # Android: CorePrivate needed for some JNI interactions
+    find_package(Qt6 COMPONENTS CorePrivate)
+    if(Qt6CorePrivate_FOUND)
+        target_link_libraries(dap-qrscanner PUBLIC Qt6::CorePrivate)
+    endif()
+    message(STATUS "DapQrScanner: Android build")
 endif()
 
-# iOS-specific
 if(IOS)
-    # Link Vision and AVFoundation frameworks
-    find_library(VISION_FRAMEWORK Vision REQUIRED)
-    find_library(AVFOUNDATION_FRAMEWORK AVFoundation REQUIRED)
-    find_library(COREIMAGE_FRAMEWORK CoreImage REQUIRED)
-    
-    target_link_libraries(dap-qrscanner PUBLIC
-        ${VISION_FRAMEWORK}
-        ${AVFOUNDATION_FRAMEWORK}
-        ${COREIMAGE_FRAMEWORK}
-    )
-    
-    # Enable ARC for Objective-C++ files
-    set_source_files_properties(
-        ${CMAKE_SOURCE_DIR}/os/ios/IOSQrScanner.mm
-        PROPERTIES COMPILE_FLAGS "-fobjc-arc"
-    )
-    
-    message(STATUS "iOS QR Scanner: Vision Framework enabled")
+    message(STATUS "DapQrScanner: iOS build")
 endif()
 
+# Compiler warnings
 target_compile_definitions(dap-qrscanner PUBLIC
     QT_DEPRECATED_WARNINGS
 )

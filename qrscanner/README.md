@@ -1,186 +1,263 @@
 # DapQrScanner Module
 
-QR code scanning module for Cellframe applications.
+Cross-platform barcode and QR code scanning module for Qt6 applications.
 
 ## Features
 
-- **Image Decoding** - Decode QR codes from image files
-- **Camera Scanning** - Real-time QR scanning from camera (mobile only)
-- **Abstract Interfaces** - Pluggable implementations via interfaces
-- **ZXing Backend** - Uses ZXing-cpp library for QR detection
-- **QML Integration** - QML_ELEMENT for easy use in QML
+- **Pure C++/Qt** - No native code required (no Java, no Objective-C)
+- **Cross-platform** - Works on Android, iOS, and Desktop
+- **Real-time scanning** - Process camera frames efficiently
+- **Multiple formats** - QR codes, barcodes (Code128, EAN, etc.)
+- **ZXing backend** - Industry-standard barcode detection
+- **QML integration** - Easy to use from QML with `QML_ELEMENT`
+- **Thread-safe** - Background processing with `QThreadPool`
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────┐
+│                     QML Layer                        │
+├─────────────────────────────────────────────────────┤
+│  Camera + CaptureSession + VideoOutput              │
+│                     │                                │
+│                     ▼                                │
+│  DapBarcodeReader { videoSink: videoOutput.videoSink }
+│         │                                            │
+│         ▼                                            │
+│  onBarcodeFound: (barcode) => { ... }               │
+└─────────────────────────────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────────┐
+│                    C++ Layer                         │
+├─────────────────────────────────────────────────────┤
+│  DapBarcodeReader                                    │
+│  ├── QVideoSink → videoFrameChanged                 │
+│  ├── QThreadPool (background processing)            │
+│  └── FrameConverter → ZXing::ReadBarcodes           │
+│                                                      │
+│  DapFrameConverter                                   │
+│  ├── QVideoFrame → ZXing::ImageView                 │
+│  ├── Handles YUV/NV12/RGB/RGBA formats              │
+│  └── Proper stride/offset for packed formats        │
+└─────────────────────────────────────────────────────┘
+```
 
 ## Components
 
-### 1. IDapQrDecoder (Interface)
+### DapBarcodeReader
 
-Abstract interface for QR code decoding from images.
-
-```cpp
-class IDapQrDecoder {
-public:
-    virtual QString decodeFromFile(const QString& imagePath) = 0;
-    virtual QString decodeFromImage(const QImage& image) = 0;
-    virtual bool isAvailable() const = 0;
-    virtual QString lastError() const = 0;
-};
-```
-
-### 2. IDapQrCameraScanner (Interface)
-
-Abstract interface for camera-based QR scanning.
+Main QML component for real-time barcode detection.
 
 ```cpp
-class IDapQrCameraScanner : public QObject {
-public:
-    virtual bool isScanning() const = 0;
-    virtual bool hasPermission() const = 0;
-    virtual bool isCameraEnabled() const = 0;
-    virtual QString lastResult() const = 0;
-    
-    virtual void requestPermission() = 0;
-    virtual void startScanning() = 0;
-    virtual void stopScanning() = 0;
-    virtual QString decodeFromImage(const QString& imagePath) = 0;
-    virtual void openImagePicker() = 0;
+class DapBarcodeReader : public QObject {
+    Q_PROPERTY(QVideoSink* videoSink ...)
+    Q_PROPERTY(int formats ...)
+    Q_PROPERTY(bool tryHarder ...)
+    Q_PROPERTY(bool tryRotate ...)
+    Q_PROPERTY(bool active ...)
+    Q_PROPERTY(int cooldownMs ...)
     
 signals:
-    void scanningChanged();
-    void permissionChanged();
-    void qrCodeDetected(const QString& result);
+    void barcodeFound(const Barcode& barcode);
+    void scanFailed();
     void errorOccurred(const QString& error);
+    
+public slots:
+    Barcode decodeFromFile(const QString& path);
+    Barcode decodeFromImage(const QImage& image);
 };
 ```
 
-### 3. DapQrDecoder (Implementation)
+### DapBarcode
 
-ZXing-based QR decoder implementation.
-
-```cpp
-#include "DapQrDecoder.h"
-
-// Singleton access
-QString result = DapQrDecoder::instance().decodeFromFile("/path/to/image.png");
-
-// Or create instance
-DapQrDecoder decoder;
-QString result = decoder.decodeFromImage(qImage);
-```
-
-### 4. DapQrCameraScanner (Implementation)
-
-Camera-based QR scanner for mobile platforms.
+Result type containing decoded barcode data.
 
 ```cpp
-#include "DapQrCameraScanner.h"
-
-DapQrCameraScanner scanner;
-
-// Request permission first
-scanner.requestPermission();
-
-// Start scanning when permission granted
-connect(&scanner, &DapQrCameraScanner::permissionRequestCompleted,
-        [&scanner](bool granted) {
-    if (granted) {
-        scanner.startScanning();
-    }
-});
-
-// Handle detected QR codes
-connect(&scanner, &DapQrCameraScanner::qrCodeDetected,
-        [](const QString& result) {
-    qDebug() << "QR detected:" << result;
-});
+class Barcode {
+    Q_PROPERTY(bool isValid ...)
+    Q_PROPERTY(QString text ...)
+    Q_PROPERTY(QByteArray bytes ...)
+    Q_PROPERTY(BarcodeFormat format ...)
+    Q_PROPERTY(QString formatName ...)
+    Q_PROPERTY(Position position ...)
+};
 ```
+
+### DapFrameConverter
+
+Converts video frames to ZXing format. Handles all common camera formats:
+- YUV planar: YUV420P, NV12, NV21, YV12
+- RGB: ARGB, RGBA, BGRA
+- Packed YUV: YUYV, UYVY
+- Grayscale: Y8, Y16
 
 ## QML Usage
+
+### Basic Scanner
 
 ```qml
 import QtQuick
 import QtMultimedia
-
-// Import the module (adjust path as needed)
-// QrCameraScanner is registered as QML_ELEMENT
+import DapQrScanner 1.0
 
 Item {
     // Camera setup
     Camera {
         id: camera
-        active: scanner.scanning
+        active: true
+        focusMode: Camera.FocusModeAutoNear
+    }
+    
+    CaptureSession {
+        camera: camera
+        videoOutput: videoOutput
     }
     
     VideoOutput {
+        id: videoOutput
         anchors.fill: parent
-        source: camera
     }
     
-    // QR Scanner
-    QrCameraScanner {
-        id: scanner
-        videoSink: camera.videoSink
+    // Barcode reader
+    DapBarcodeReader {
+        id: barcodeReader
+        videoSink: videoOutput.videoSink
+        formats: DapQrScanner.QRCode
+        cooldownMs: 2000  // 2 seconds between scans
         
-        onQrCodeDetected: function(result) {
-            console.log("QR Code:", result)
-            stopScanning()
+        onBarcodeFound: (barcode) => {
+            console.log("Found:", barcode.text)
+            console.log("Format:", barcode.formatName)
         }
         
-        onErrorOccurred: function(error) {
-            console.error("Scanner error:", error)
+        onErrorOccurred: (error) => {
+            console.error("Error:", error)
         }
     }
     
-    // Controls
+    // Toggle scanning
     Button {
-        text: scanner.scanning ? "Stop" : "Scan"
-        onClicked: {
-            if (scanner.scanning) {
-                scanner.stopScanning()
-            } else if (scanner.hasPermission) {
-                scanner.startScanning()
-            } else {
-                scanner.requestPermission()
-            }
-        }
-    }
-    
-    // Decode from gallery
-    Button {
-        text: "From Gallery"
-        onClicked: scanner.openImagePicker()
+        text: barcodeReader.active ? "Pause" : "Scan"
+        onClicked: barcodeReader.active = !barcodeReader.active
     }
 }
 ```
 
-## Platform Support
+### Decode from Image File
 
-| Feature | Android | iOS | Desktop |
-|---------|---------|-----|---------|
-| Image Decoding | ✅ | ✅ | ✅ |
-| Camera Scanning | ✅ | ✅ | ❌ |
-| Torch Control | ✅ | ✅ | ❌ |
-| Image Picker | ✅ | ✅ | FileDialog |
+```qml
+Button {
+    text: "Scan from Gallery"
+    onClicked: {
+        var barcode = barcodeReader.decodeFromFile("/path/to/image.png")
+        if (barcode.isValid) {
+            console.log("Decoded:", barcode.text)
+        }
+    }
+}
+```
+
+### Multiple Barcode Formats
+
+```qml
+DapBarcodeReader {
+    // QR codes + 1D barcodes
+    formats: DapQrScanner.QRCode | DapQrScanner.Code128 | DapQrScanner.EAN13
+    
+    // Or all matrix codes
+    formats: DapQrScanner.MatrixCodes
+    
+    // Or all linear codes
+    formats: DapQrScanner.LinearCodes
+}
+```
+
+## C++ Usage
+
+### Initialize in main()
+
+```cpp
+#include <DapBarcodeReader.h>
+
+int main(int argc, char* argv[]) {
+    QGuiApplication app(argc, argv);
+    
+    // Register QML types
+    DapQrScanner::registerQmlTypes();
+    
+    QQmlApplicationEngine engine;
+    engine.load(QUrl("qrc:/main.qml"));
+    
+    return app.exec();
+}
+```
+
+### Direct C++ Usage
+
+```cpp
+#include <DapBarcodeReader.h>
+#include <DapFrameConverter.h>
+
+// Decode from image
+QImage image("/path/to/qr.png");
+ZXing::ReaderOptions options;
+options.setFormats(ZXing::BarcodeFormat::QRCode);
+
+auto barcodes = DapQrScanner::FrameConverter::readBarcodes(image, options);
+if (!barcodes.empty()) {
+    QString text = QString::fromStdString(barcodes[0].text());
+}
+```
 
 ## Build Configuration
 
-Camera support is enabled via `CAMERA_SCANNER_ENABLED` define:
+### CMakeLists.txt
 
 ```cmake
-# CMakeLists.txt
-if(ANDROID OR IOS)
-    target_compile_definitions(dap-qrscanner PUBLIC CAMERA_SCANNER_ENABLED)
-endif()
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Multimedia)
+
+add_subdirectory(cellframe-ui-sdk/qrscanner)
+
+target_link_libraries(your_app PRIVATE
+    dap-qrscanner
+)
 ```
+
+## Platform Notes
+
+### Android
+
+- Uses Qt Multimedia backend (no native Java code)
+- Camera permission handled via Qt6 `QCameraPermission`
+- Supports all common camera formats (NV21, YUV420P, etc.)
+
+### iOS
+
+- Uses Qt Multimedia backend (no native Objective-C code)
+- Camera permission via Qt6 `QCameraPermission`
+- Add `NSCameraUsageDescription` to Info.plist
+
+### Desktop
+
+- Camera scanning works if Qt Multimedia is available
+- File/image decoding always works
+
+## Performance Tips
+
+1. **Keep `tryHarder` and `tryRotate` OFF** for real-time scanning
+2. **Use `cooldownMs`** to prevent duplicate detections
+3. **Set `active = false`** when not scanning to save CPU
+4. **Use `tryDownscale = true`** for high-resolution cameras
 
 ## Dependencies
 
 - Qt6::Core
-- Qt6::Gui
+- Qt6::Gui  
 - Qt6::Qml
-- Qt6::Multimedia (mobile only)
-- ZXing::ZXing
+- Qt6::Multimedia
+- ZXing::ZXing (bundled)
 
 ## License
 
 GNU General Public License - DeM Labs Inc.
-
