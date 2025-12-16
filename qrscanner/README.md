@@ -149,7 +149,7 @@ Item {
 ```qml
 Button {
     text: "Scan from Gallery"
-    onClicked: {
+        onClicked: {
         var barcode = barcodeReader.decodeFromFile("/path/to/image.png")
         if (barcode.isValid) {
             console.log("Decoded:", barcode.text)
@@ -253,7 +253,7 @@ target_link_libraries(your_app PRIVATE
 ## Dependencies
 
 - Qt6::Core
-- Qt6::Gui  
+- Qt6::Gui
 - Qt6::Qml
 - Qt6::Multimedia
 - ZXing::ZXing (bundled)

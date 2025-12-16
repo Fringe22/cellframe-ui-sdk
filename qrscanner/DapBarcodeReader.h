@@ -20,6 +20,7 @@
 #include <QTimer>
 #include <QMutex>
 #include <QImage>
+#include <QVariant>
 #include <QtQml/qqmlregistration.h>
 
 #include "DapBarcode.h"
@@ -117,6 +118,13 @@ public slots:
      * @return Decoded barcode or invalid barcode if not found
      */
     DapQrScanner::Barcode decodeFromImage(const QImage& image);
+
+    /**
+     * @brief Decode barcode from QVariant (for QML grabToImage result)
+     * @param imageVariant QVariant containing QImage from grabToImage result.image
+     * @return Decoded barcode or invalid barcode if not found
+     */
+    Q_INVOKABLE DapQrScanner::Barcode decodeFromVariant(const QVariant& imageVariant);
 
     /**
      * @brief Process a single video frame

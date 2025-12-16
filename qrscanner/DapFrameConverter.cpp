@@ -165,17 +165,36 @@ ZXing::Barcodes FrameConverter::readBarcodes(const QVideoFrame& frame,
         return {};
     }
 
-    // Make a copy to get non-const access for mapping
-    QVideoFrame mappedFrame = frame;
-    
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    auto pixelFormat = frame.pixelFormat();
+    
+    // Check if this is a GPU texture format
+    bool isGpuTexture = (pixelFormat == QVideoFrameFormat::Format_SamplerExternalOES ||
+                         pixelFormat == QVideoFrameFormat::Format_SamplerRect);
+    
+    // Log format once for debugging
+    static bool formatLogged = false;
+    if (!formatLogged) {
+        qInfo() << LOG_TAG << "Video frame format:" << static_cast<int>(pixelFormat)
+                << "GPU texture:" << isGpuTexture;
+        formatLogged = true;
+    }
+    
+    // GPU textures cannot be converted to QImage on Android - skip entirely
+    if (isGpuTexture) {
+        // Cannot process GPU textures - need QML grabToImage() fallback
+        return {};
+    }
+    
+    // For CPU-accessible formats, map the frame
+    QVideoFrame mappedFrame = frame;
     if (!mappedFrame.map(QVideoFrame::ReadOnly)) {
         qWarning() << LOG_TAG << "Failed to map video frame";
         return {};
     }
     QScopeGuard unmapGuard([&mappedFrame]() { mappedFrame.unmap(); });
 
-    // Try direct conversion first
+    // Try direct conversion
     FrameData data = convert(mappedFrame);
     
     if (data.valid) {
@@ -183,19 +202,13 @@ ZXing::Barcodes FrameConverter::readBarcodes(const QVideoFrame& frame,
         return ZXing::ReadBarcodes(imageView, options);
     }
     
-    // Fallback: try toImage() for unsupported formats
-    // Note: This may fail for GPU textures (SamplerExternalOES)
-    QImage image = mappedFrame.toImage();
-    if (!image.isNull()) {
-        return readBarcodes(image, options);
-    }
-    
-    // Log format for debugging
-    static bool formatLogged = false;
-    if (!formatLogged) {
+    // Don't use toImage() fallback - it crashes on Android for many formats
+    // Log unsupported format
+    static bool unsupportedLogged = false;
+    if (!unsupportedLogged) {
         qWarning() << LOG_TAG << "Unsupported video frame format:" 
-                   << static_cast<int>(mappedFrame.pixelFormat());
-        formatLogged = true;
+                   << static_cast<int>(pixelFormat) << "- skipping";
+        unsupportedLogged = true;
     }
 #endif
 
@@ -219,6 +232,9 @@ ZXing::ImageFormat FrameConverter::imageFormatFromQImage(const QImage& img)
         return ZXing::ImageFormat::RGBA;
     case QImage::Format_Grayscale8:
         return ZXing::ImageFormat::Lum;
+    // Premultiplied formats need conversion - return None to trigger conversion
+    case QImage::Format_ARGB32_Premultiplied:
+    case QImage::Format_RGBA8888_Premultiplied:
     default:
         return ZXing::ImageFormat::None;
     }
@@ -233,6 +249,7 @@ ZXing::Barcodes FrameConverter::readBarcodes(const QImage& image,
 
     ZXing::ImageFormat format = imageFormatFromQImage(image);
     
+    
     if (format != ZXing::ImageFormat::None) {
         ZXing::ImageView imageView(
             image.bits(),
@@ -244,7 +261,7 @@ ZXing::Barcodes FrameConverter::readBarcodes(const QImage& image,
         return ZXing::ReadBarcodes(imageView, options);
     }
 
-    // Convert to supported format
+    // Convert premultiplied/unsupported formats to Grayscale8 (best for QR detection)
     QImage converted = image.convertToFormat(QImage::Format_Grayscale8);
     if (converted.isNull()) {
         converted = image.convertToFormat(QImage::Format_RGBA8888);
@@ -252,6 +269,7 @@ ZXing::Barcodes FrameConverter::readBarcodes(const QImage& image,
     
     if (!converted.isNull()) {
         format = imageFormatFromQImage(converted);
+        
         ZXing::ImageView imageView(
             converted.bits(),
             converted.width(),
@@ -262,6 +280,7 @@ ZXing::Barcodes FrameConverter::readBarcodes(const QImage& image,
         return ZXing::ReadBarcodes(imageView, options);
     }
 
+    qWarning() << LOG_TAG << "Failed to convert image to supported format";
     return {};
 }
 

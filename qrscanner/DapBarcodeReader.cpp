@@ -12,6 +12,8 @@
 #include <QUrl>
 #include <QDebug>
 #include <QQmlEngine>
+#include <QVariant>
+#include <QTransform>
 
 #define LOG_TAG "[DapBarcodeReader]"
 
@@ -265,6 +267,7 @@ Barcode DapBarcodeReader::decodeFromFile(const QString& imagePath)
 Barcode DapBarcodeReader::decodeFromImage(const QImage& image)
 {
     if (image.isNull()) {
+        qWarning() << LOG_TAG << "decodeFromImage: image is null!";
         emit errorOccurred(tr("Invalid image"));
         return Barcode();
     }
@@ -272,10 +275,13 @@ Barcode DapBarcodeReader::decodeFromImage(const QImage& image)
     QElapsedTimer timer;
     timer.start();
 
-    // Use more thorough options for static images
+
+    // Use thorough options - ZXing handles rotations internally with setTryRotate
     ZXing::ReaderOptions options = m_options;
     options.setTryHarder(true);
     options.setTryRotate(true);
+    options.setTryInvert(true);
+    options.setTryDownscale(true);
 
     auto barcodes = FrameConverter::readBarcodes(image, options);
     
@@ -290,8 +296,27 @@ Barcode DapBarcodeReader::decodeFromImage(const QImage& image)
         return result;
     }
 
-    qInfo() << LOG_TAG << "No barcode found in image";
     return Barcode();
+}
+
+Barcode DapBarcodeReader::decodeFromVariant(const QVariant& imageVariant)
+{
+    
+    // Convert QVariant to QImage (from QML grabToImage result.image)
+    QImage image = imageVariant.value<QImage>();
+    
+    if (image.isNull()) {
+        // Try alternative conversion
+        if (imageVariant.canConvert<QImage>()) {
+            image = imageVariant.value<QImage>();
+        }
+    }
+    
+    if (image.isNull()) {
+        return Barcode();
+    }
+    
+    return decodeFromImage(image);
 }
 
 void registerQmlTypes()
