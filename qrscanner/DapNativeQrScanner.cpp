@@ -4,9 +4,13 @@
  * License: GNU General Public License
  *
  * Native QR Scanner implementation using platform-specific APIs
+ * 
+ * Android: Uses optimized ZXing with Java-side cooldown management
+ * iOS: Uses Apple Vision Framework for high-performance detection
  */
 
 #include "DapNativeQrScanner.h"
+#include "DapQrDecoder.h"
 #include <QDebug>
 #include <QFile>
 #include <QUrl>
@@ -205,27 +209,38 @@ void DapNativeQrScanner::processRawFrame(const uchar* data, int width, int heigh
     }
     
 #ifdef Q_OS_ANDROID
-    // Create byte array and pass to Java
-    QJniEnvironment env;
-    jsize size = bytesPerRow * height;
-    jbyteArray jdata = env->NewByteArray(size);
-    if (jdata) {
-        env->SetByteArrayRegion(jdata, 0, size, reinterpret_cast<const jbyte*>(data));
-        
-        // NV21 format code is 17 in Android
-        int format = isGrayscale ? 0 : 17;
-        
-        QJniObject::callStaticMethod<void>(
-            "com/cellframe/wallet/MLKitQrScanner",
-            "analyzeFrameStatic",
-            "([BIII)V",
-            jdata,
-            width,
-            height,
-            format
-        );
-        
-        env->DeleteLocalRef(jdata);
+    // Check if we should skip this frame (cooldown)
+    jboolean shouldSkip = QJniObject::callStaticMethod<jboolean>(
+        "com/cellframe/wallet/MLKitQrScanner",
+        "shouldSkipFrame"
+    );
+    
+    if (shouldSkip) {
+        return;
+    }
+    
+    // Process using ZXing in C++ (faster than passing to Java)
+    QImage image;
+    if (isGrayscale) {
+        image = QImage(data, width, height, bytesPerRow, QImage::Format_Grayscale8);
+    } else {
+        // Assume RGBA
+        image = QImage(data, width, height, bytesPerRow, QImage::Format_RGBA8888);
+        image = image.convertToFormat(QImage::Format_Grayscale8);
+    }
+    
+    if (!image.isNull()) {
+        QString result = DapQrDecoder::instance().decodeFromImageFast(image);
+        if (!result.isEmpty()) {
+            // Notify Java about detection (for cooldown management)
+            QJniObject jResult = QJniObject::fromString(result);
+            QJniObject::callStaticMethod<void>(
+                "com/cellframe/wallet/MLKitQrScanner",
+                "notifyQrDetectedStatic",
+                "(Ljava/lang/String;)V",
+                jResult.object<jstring>()
+            );
+        }
     }
 #endif
     
@@ -244,37 +259,8 @@ QString DapNativeQrScanner::decodeFromFile(const QString& imagePath) {
     }
     
 #ifdef Q_OS_ANDROID
-    // For Android, we can use ML Kit's image decoder
-    // Load the image and process it
-    QImage image(localPath);
-    if (!image.isNull()) {
-        QImage grayscale = image.convertToFormat(QImage::Format_Grayscale8);
-        if (!grayscale.isNull()) {
-            // For file decoding, we'll use a synchronous approach
-            // Create byte array and call Java
-            QJniEnvironment env;
-            jsize size = grayscale.bytesPerLine() * grayscale.height();
-            jbyteArray jdata = env->NewByteArray(size);
-            if (jdata) {
-                env->SetByteArrayRegion(jdata, 0, size, 
-                    reinterpret_cast<const jbyte*>(grayscale.constBits()));
-                
-                QJniObject::callStaticMethod<void>(
-                    "com/cellframe/wallet/MLKitQrScanner",
-                    "analyzeFrameStatic",
-                    "([BIII)V",
-                    jdata,
-                    grayscale.width(),
-                    grayscale.height(),
-                    0  // Grayscale format
-                );
-                
-                env->DeleteLocalRef(jdata);
-            }
-        }
-    }
-    // Note: Result will come via callback asynchronously
-    return QString();
+    // Use ZXing directly for file decoding (synchronous)
+    return DapQrDecoder::instance().decodeFromFile(localPath);
 #endif
     
 #ifdef Q_OS_IOS
@@ -286,8 +272,8 @@ QString DapNativeQrScanner::decodeFromFile(const QString& imagePath) {
     return QString();
 #endif
     
-    // Fallback: not available on desktop
-    return QString();
+    // Fallback: use ZXing decoder
+    return DapQrDecoder::instance().decodeFromFile(localPath);
 }
 
 QString DapNativeQrScanner::lastError() const {
