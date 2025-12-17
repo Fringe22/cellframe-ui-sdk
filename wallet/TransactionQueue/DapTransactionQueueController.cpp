@@ -850,10 +850,10 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
     }
 
     bool inMempool = source == "mempool";
-    QString NO_ERROR = "No error";
-    QString noErrorText = result.value("ledger_response_code").toString(NO_ERROR);
+    QString NO_ERR_TEXT = "No error";
+    QString noErrorText = result.value("ledger_response_code").toString(NO_ERR_TEXT);
 
-    bool isError = !noErrorText.contains(NO_ERROR);
+    bool isError = !noErrorText.contains(NO_ERR_TEXT);
     if(!inMempool)
     {
         qInfo() << QString("[Queue] The transaction with hash %1 from the %2 network is no longer in the mempool").arg(hash).arg(networkName);
