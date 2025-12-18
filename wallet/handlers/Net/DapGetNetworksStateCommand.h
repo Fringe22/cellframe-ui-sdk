@@ -9,7 +9,6 @@
 #include <QTextCodec>
 
 #include "DapAbstractCommand.h"
-#include "node_globals/NodeGlobals.h"
 
 class DapGetNetworksStateCommand : public DapAbstractCommand
 {

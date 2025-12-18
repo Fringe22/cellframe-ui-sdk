@@ -1,5 +1,5 @@
 #include "DapListTokensResponse.h"
-#include "CommandType.h"
+// #include "CommandType.h"
 
 DapListTokensResponse::DapListTokensResponse(QObject *parent)
     : DapListTokensRequest(parent)

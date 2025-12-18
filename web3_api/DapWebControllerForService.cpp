@@ -467,6 +467,10 @@ QVariantMap DapWebControllerForService::getParameterMap(const QUrlQuery& query)
     addQueryValue("valueMax", Dap::KeysParam::VALUE_MAX);
     addQueryValue("tax", Dap::KeysParam::TAX);
 
+    // TxCond parameters
+    addQueryValue("status", Dap::KeysParam::STATUS);
+    addQueryValue("hashFormat", Dap::KeysParam::HASH_FORMAT);
+
     return result;
 }
 

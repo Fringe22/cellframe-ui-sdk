@@ -141,42 +141,14 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 bool DapGetWalletInfoCommand::getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
                                                   QString& availableDatoshi, QString& availableCoins)
 {
-    if(!m_queueController)
-    {
-        return false;
-    }
-    auto queueData = m_queueController->getTransactionsInfo(walletAddr);
-
-    Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
-    bool isHasDatoshi = false;
-    for(const auto& item: queueData)
-    {
-
-        if(ticker == item.nativeTiker)
-        {
-            Dap::Coin value = dap_uint256_scan_uninteger(item.fee.toStdString().data());
-            res = res - value;
-            isHasDatoshi = true;
-            if(!item.netFee.isEmpty())
-            {
-                Dap::Coin value = item.netFee;
-                res = res - value;
-            }
-        }
-        if(ticker == item.ticker)
-        {
-            Dap::Coin value = item.value;
-            res = res - value;
-            isHasDatoshi = true;
-        }
-    }
-    if(!isHasDatoshi)
-    {
-        return false;
-    }
-    availableDatoshi = res.toDatoshiString();
-    availableCoins = res.toCoinsString();
-    return true;
+    Q_UNUSED(walletAddr)
+    Q_UNUSED(datoshi)
+    Q_UNUSED(ticker)
+    Q_UNUSED(availableDatoshi)
+    Q_UNUSED(availableCoins)
+    // Base implementation does not support queue-aware balance calculation
+    // Override in DapGetWalletInfoQueueCommand for queue support
+    return false;
 }
 
 void DapGetWalletInfoCommand::forceStopAllOperations()

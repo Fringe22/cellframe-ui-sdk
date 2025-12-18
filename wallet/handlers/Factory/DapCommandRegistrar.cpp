@@ -23,6 +23,7 @@
 #include "Wallet/DapCreateWalletNodeCommand.h"
 #include "Wallet/DapRemoveWalletCommand.h"
 #include "Wallet/DapGetWalletInfoCommand.h"
+#include "Wallet/DapGetWalletInfoQueueCommand.h"
 #include "Net/DapGetNetworkStatusCommand.h"
 #include "Net/DapNetworkGoToCommand.h"
 #include "Net/DapGetListNetworksCommand.h"
@@ -86,6 +87,8 @@
 #include "Transactions/Commands/DapTxStakeTake.h"
 #include "Transactions/Commands/DapTxVoting.h"
 #include "Transactions/Commands/DapTxCond.h"
+#include "Transactions/Commands/DapTxCondRefill.h"
+#include "Transactions/Commands/DapTxCondRemove.h"
 #include "Transactions/Commands/DapTxVote.h"
 #include "Transactions/Commands/DapTxStakeInvalidate.h"
 #include "Transactions/Commands/DapTxStakeDelegate.h"
@@ -103,9 +106,16 @@
 #include "Wallet/DapWalletSharedInfoCommand.h"
 #include "Wallet/DapWalletSharedListCommand.h"
 
+// TxCond Commands
+#include "TxCond/DapTxCondInfoCommand.h"
+#include "TxCond/DapTxCondListCommand.h"
+
 #include "Web3Commands/DapGetListWalletManager.h"
 #include "Web3Commands/DapGetListNetworkManager.h"
 #include "Web3Commands/DapGetWalletOutputsCommand.h"
+
+// VPN Commands
+#include "VPN/DapGetVpnServerListCommand.h"
 
 void DapCommandRegistrar::commandRegistrar()
 {
@@ -154,6 +164,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetWalletHistoryCommand>("DapGetWalletHistoryCommand");
     DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
+    DapWorkerAutoRegistrar<DapGetWalletInfoQueueCommand>("DapGetWalletInfoQueueCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");
     DapWorkerAutoRegistrar<DapBlockCountCommand>("DapBlockCountCommand");
@@ -176,6 +187,8 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapTransactionListCommand>("DapTransactionListCommand");
     DapWorkerAutoRegistrar<DapTransactionsInfoQueueCommand>("DapTransactionsInfoQueueCommand");
     DapWorkerAutoRegistrar<DapTxCond>("DapTxCond");
+    DapWorkerAutoRegistrar<DapTxCondRefill>("DapTxCondRefill");
+    DapWorkerAutoRegistrar<DapTxCondRemove>("DapTxCondRemove");
     DapWorkerAutoRegistrar<DapTxCreate>("DapTxCreate");
     DapWorkerAutoRegistrar<DapTxDexOrderCreate>("DapTxDexOrderCreate");
     DapWorkerAutoRegistrar<DapTxDexOrderRemove>("DapTxDexOrderRemove");
@@ -209,4 +222,10 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapTxSharedSign>("DapTxSharedSign");
     DapWorkerAutoRegistrar<DapWalletSharedInfoCommand>("DapWalletSharedInfoCommand");
     DapWorkerAutoRegistrar<DapWalletSharedListCommand>("DapWalletSharedListCommand");
+
+    // TxCond Commands Registration
+    DapWorkerAutoRegistrar<DapTxCondInfoCommand>("DapTxCondInfoCommand");
+    DapWorkerAutoRegistrar<DapTxCondListCommand>("DapTxCondListCommand");
+    // VPN Commands Registration
+    DapWorkerAutoRegistrar<DapGetVpnServerListCommand>("DapGetVpnServerListCommand");
 }
