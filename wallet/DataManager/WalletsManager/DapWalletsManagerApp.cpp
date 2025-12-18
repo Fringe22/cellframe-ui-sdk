@@ -5,6 +5,7 @@
 #include "DapTransactionQueueController.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapWalletInterface.h"
+#include "NodeGlobals.h"
 
 DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
     : DapWalletsManagerBase(dataManager), m_walletsListTimer(new QTimer()), m_timerAlarmUpdateWallet(new QTimer())
