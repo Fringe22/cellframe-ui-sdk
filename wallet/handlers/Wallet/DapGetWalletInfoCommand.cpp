@@ -5,6 +5,7 @@
 #include "Response/DapWalletInfoResponse.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
+#include "DapTransactionQueueController.h"
 
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *helper, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
