@@ -12,6 +12,7 @@
 #include "DapAbstractCommand.h"
 
 class DapDataManager;
+class DapTransactionQueueController;
 
 class DapGetWalletInfoCommand : public DapAbstractCommand
 {
@@ -24,8 +25,8 @@ public:
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
-private:
-    bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
+protected:
+    virtual bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
                              QString& availableDatoshi, QString& availableCoins);
     
     /// Get wallet path from DataManager for app wallets
