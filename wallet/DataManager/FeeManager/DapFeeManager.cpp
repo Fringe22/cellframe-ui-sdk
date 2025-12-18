@@ -1,6 +1,7 @@
 #include "DapFeeManager.h"
 #include "DapDataManager.h"
 #include "Factory/DapTaskRunner.h"
+#include "NodeGlobals.h"
 
 DapFeeManager::DapFeeManager(DapDataManager *dataManager)
     : DapFeeManagerBase(dataManager)
