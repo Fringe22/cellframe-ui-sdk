@@ -25,3 +25,5 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     dap-wallet-requests
     dap-types
 )
+
+

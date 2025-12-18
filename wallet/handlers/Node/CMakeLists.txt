@@ -20,3 +20,5 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     dap-handlers-factory
     cellframe-node-interface
 )
+
+
