@@ -28,6 +28,7 @@ add_subdirectory(Queue)
 add_subdirectory(Remove)
 add_subdirectory(SrvStake)
 add_subdirectory(Transactions)
+add_subdirectory(TxCond)
 add_subdirectory(VPN)
 add_subdirectory(Wallet)
 add_subdirectory(Web3Commands)
@@ -55,6 +56,7 @@ target_link_libraries(${PROJECT_NAME} INTERFACE
     dap-handlers-remove
     dap-handlers-srvstake
     dap-handlers-transactions
+    dap-handlers-txcond
     dap-handlers-vpn
     dap-handlers-wallet
     dap-handlers-web3

@@ -2,6 +2,7 @@
 #include "DapCoin.h"
 #include "DapExpConvert.h"
 #include "Response/DapFeeResponse.h"
+#include <functional>
 
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent)
     : QObject()
@@ -90,4 +91,108 @@ QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
         }
     }
     return QString();
+}
+
+DapAbstractCommand::NodeErrorResult DapAbstractCommand::collectNodeErrors(const QJsonObject& request)
+{
+    NodeErrorResult result;
+
+    // Check top-level errors (from Request validation)
+    if(request.contains("errors"))
+    {
+        result.hasErrors = true;
+        result.message = request.value("errors").toString();
+        return result;
+    }
+
+    if(!request.contains("result"))
+    {
+        result.hasErrors = true;
+        result.message = "The result block was not found.";
+        return result;
+    }
+
+    // Check errors in result array
+    QJsonArray resultArr = request.value("result").toArray();
+    if(resultArr.isEmpty())
+    {
+        return result;
+    }
+
+    // Recursive function to collect errors
+    std::function<void(const QJsonValue&, QJsonArray&)> collectErrors;
+    collectErrors = [&collectErrors](const QJsonValue& errorsValue, QJsonArray& outErrors)
+    {
+        if(errorsValue.isString())
+        {
+            QJsonObject errObj;
+            errObj.insert("message", errorsValue.toString());
+            outErrors.append(errObj);
+        }
+        else if(errorsValue.isArray())
+        {
+            QJsonArray errArray = errorsValue.toArray();
+            for(int i = 0; i < errArray.count(); ++i)
+            {
+                QJsonValue errItem = errArray.at(i);
+                if(errItem.isObject())
+                {
+                    QJsonObject errObj = errItem.toObject();
+                    // Check for nested errors
+                    if(errObj.contains("errors"))
+                    {
+                        collectErrors(errObj.value("errors"), outErrors);
+                    }
+                    else if(errObj.contains("message"))
+                    {
+                        outErrors.append(errObj);
+                    }
+                }
+                else if(errItem.isString())
+                {
+                    QJsonObject errObj;
+                    errObj.insert("message", errItem.toString());
+                    outErrors.append(errObj);
+                }
+            }
+        }
+    };
+
+    // Iterate all result items and collect errors
+    for(int i = 0; i < resultArr.count(); ++i)
+    {
+        QJsonValue item = resultArr.at(i);
+        if(!item.isObject()) continue;
+        QJsonObject itemObj = item.toObject();
+
+        if(itemObj.contains("errors"))
+        {
+            collectErrors(itemObj.value("errors"), result.errors);
+        }
+    }
+
+    // Build message from collected errors
+    if(!result.errors.isEmpty())
+    {
+        result.hasErrors = true;
+        QStringList messages;
+        for(int i = 0; i < result.errors.count(); ++i)
+        {
+            QJsonObject errObj = result.errors.at(i).toObject();
+            QString errMsg = errObj.value("message").toString();
+            int errCode = errObj.value("code").toInt(-1);
+
+            if(errCode >= 0)
+            {
+                messages << QString("[%1] %2").arg(QString::number(errCode), errMsg);
+            }
+            else
+            {
+                messages << errMsg;
+            }
+        }
+        result.message = messages.join("; ");
+    }
+
+    return result;
 }
