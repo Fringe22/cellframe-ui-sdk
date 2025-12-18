@@ -1,4 +1,5 @@
 #include "DapNotifyController.h"
+#include "NodeGlobals.h"
 
 DapNotifyController::DapNotifyController(QObject * parent)
     : QObject(parent)
