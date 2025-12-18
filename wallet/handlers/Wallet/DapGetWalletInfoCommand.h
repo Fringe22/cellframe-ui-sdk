@@ -54,8 +54,8 @@ protected:
     bool isNodeWallet(const QString& walletName) const;
     
 private:
-    QPointer<DapTransactionQueueController> m_queueController = nullptr;
-    QPointer<DapDataManager> m_dataManager = nullptr;
+    DapTransactionQueueController* m_queueController = nullptr;
+    DapDataManager* m_dataManager = nullptr;
 };
 
 #endif // DAPGETWALLETINFOCOMMAND_H
