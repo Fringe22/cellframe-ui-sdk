@@ -1,13 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
 project(dap-wallet-requests)
 
-# Находим все необходимые компоненты Qt6
 find_package(Qt6 COMPONENTS Core Gui Network Core5Compat Test REQUIRED)
 
-# Создаем библиотеку
 add_library(${PROJECT_NAME} STATIC)
 
-# Автоматически находим все исходные файлы
 file(GLOB_RECURSE ALL_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Response/*.cpp
@@ -33,6 +30,7 @@ target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/cpp-cellframe/SDKInterface
 )
 
 target_link_libraries(${PROJECT_NAME}
@@ -46,7 +44,7 @@ target_link_libraries(${PROJECT_NAME}
     dap_crypto
     cellframe-node-interface
     dap-types
-    cellframe-ui-appservice
+    dap-wallet-helpers
     dap_compose
 )
 

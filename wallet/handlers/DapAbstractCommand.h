@@ -18,6 +18,17 @@ public:
     const QString& getName() const {return m_sName;}
 
     static void addWeb3Result(QJsonObject& result, const QVariant& args);
+
+    /// Structure for collecting node errors
+    struct NodeErrorResult
+    {
+        bool hasErrors = false;
+        QString message;
+        QJsonArray errors;
+    };
+
+    /// Collect and parse errors from node JSON response
+    static NodeErrorResult collectNodeErrors(const QJsonObject& request);
 signals:
     /// This signal is for the case if we are working without a service
     /// and just need to get a response from the node

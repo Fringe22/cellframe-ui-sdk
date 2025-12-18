@@ -7,11 +7,9 @@
 #include <QDataStream>
 #include <QBuffer>
 #include <QTextCodec>
-#include <QPointer>
 
 #include "CommandType.h"
 #include "DapAbstractCommand.h"
-#include "DapTransactionQueueController.h"
 
 class DapDataManager;
 

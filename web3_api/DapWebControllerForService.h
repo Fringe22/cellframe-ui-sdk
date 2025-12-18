@@ -51,6 +51,11 @@ TxSharedHold(net, walletName, tokenName, value, pKeyHashes, signMinimum, tag, fe
 TxSharedTake(net, walletName, hashTx, tokenName, addr, value, fee)
 TxSharedRefill(net, walletName, hashTx, tokenName, value, fee, tsdArray)
 TxSharedSign(net, walletName, hashTx, certName)
+CondTxRefill: (net, walletName, value, hashTx, fee)
+CondTxRemove: (net, walletName, hashTx, srv_uid, fee)
+CondTxInfo: (net, hashTx, hashFormat)
+CondTxList: (net, walletName, addr, pKeyHash, status, hashFormat) status {all|spent|unspent}
+GetVpnServerList: (net)
  */
 
 
@@ -167,6 +172,11 @@ private:
                                                , {"TxSharedTake",       {TRANSACTION_KEY,   {"DapTxSharedTake"}}}
                                                , {"TxSharedRefill",     {TRANSACTION_KEY,   {"DapTxSharedRefill"}}}
                                                , {"TxSharedSign",       {TRANSACTION_KEY,   {"DapTxSharedSign"}}}
+                                               , {"CondTxRefill",       {TRANSACTION_KEY,   {"DapTxCondRefill"}}}
+                                               , {"CondTxRemove",       {TRANSACTION_KEY,   {"DapTxCondRemove"}}}
+                                               , {"CondTxInfo",         {"",                {"DapTxCondInfoCommand"}}}
+                                               , {"CondTxList",         {"",                {"DapTxCondListCommand"}}}
+                                               , {"GetVpnServerList",   {"",                {"DapGetVpnServerListCommand"}}}
                                                };
 
 

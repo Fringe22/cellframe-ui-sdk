@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QJsonArray>
 #include "CellframeNode.h"
+#include "NodeGlobals.h"
 #include "DapPathDefines.h"
 
 HelpDictionaryServiceController::HelpDictionaryServiceController(QObject *parent)

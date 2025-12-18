@@ -498,7 +498,7 @@ void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QS
     QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::WALLET_ADDRESS, address}, {Dap::KeysParam::NETWORK_NAME, network}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}, {Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
 
     DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
-    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo, controller ? controller : nullptr);
+    DapTaskRunner::run("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo, controller ? controller : nullptr);
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
