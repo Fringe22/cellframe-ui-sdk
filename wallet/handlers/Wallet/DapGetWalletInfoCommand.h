@@ -14,6 +14,24 @@
 class DapDataManager;
 class DapTransactionQueueController;
 
+/**
+ * @brief Base command for getting wallet info
+ * 
+ * @note TODO for Konstantin: This class hierarchy could be improved.
+ * Current architecture uses Template Method pattern with virtual getAvailableBalance(),
+ * where base class returns false (stub) and DapGetWalletInfoQueueCommand overrides it.
+ * 
+ * Better alternatives:
+ * 1. Single class with bool parameter: useQueueAwareBalance
+ * 2. Composition: inject IBalanceCalculator interface
+ * 3. Strategy pattern: pass balance calculation strategy to constructor
+ * 
+ * Example with composition:
+ *   class IAvailableBalanceCalculator {
+ *       virtual bool calculate(wallet, datoshi, ticker, &outDatoshi, &outCoins) = 0;
+ *   };
+ *   DapGetWalletInfoCommand(IAvailableBalanceCalculator* calculator = nullptr);
+ */
 class DapGetWalletInfoCommand : public DapAbstractCommand
 {
 public:

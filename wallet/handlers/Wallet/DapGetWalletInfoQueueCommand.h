@@ -6,8 +6,15 @@
 #include "DapGetWalletInfoCommand.h"
 #include "DapTransactionQueueController.h"
 
-/// Extended wallet info command with transaction queue support
-/// Calculates available balance considering pending transactions
+/**
+ * @brief Extended wallet info command with transaction queue support
+ * 
+ * Calculates available balance considering pending transactions in queue.
+ * Used by UI (WalletsManagerApp, WalletsManagerNode) to show "spendable" balance.
+ * 
+ * @note See TODO comment in DapGetWalletInfoCommand.h for architecture improvements.
+ * This inheritance could be replaced with composition/strategy pattern.
+ */
 class DapGetWalletInfoQueueCommand : public DapGetWalletInfoCommand
 {
 public:
