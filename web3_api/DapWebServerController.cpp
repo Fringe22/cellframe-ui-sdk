@@ -81,6 +81,9 @@ void DapWebServerController::onReadyRead()
           <<"Connection: keep-alive\r\n"
           <<"Access-Control-Allow-Origin: *\r\n"
           <<"Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE\r\n"
+          <<"Access-Control-Allow-Headers: Content-Type, Authorization\r\n"
+          <<"Access-Control-Allow-Private-Network: true\r\n"
+          <<"Access-Control-Max-Age: 86400\r\n"
           <<"\r\n";
         s_tcpSocketList[idUser]->flush();
         s_tcpSocketList[idUser]->close();
@@ -102,6 +105,7 @@ void DapWebServerController::sendResponce(QByteArray resp, int clientIndex)
           <<"HTTP/1.1 200 OK\r\n"
           <<"Content-Type: application/json; charset=\"UTF-8\"\r\n"
           <<"Access-Control-Allow-Origin: *\r\n"
+          <<"Access-Control-Allow-Private-Network: true\r\n"
           <<"\r\n"
           <<resp;
         _socket->flush();
