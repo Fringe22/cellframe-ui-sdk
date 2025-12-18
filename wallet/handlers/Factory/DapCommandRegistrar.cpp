@@ -23,6 +23,7 @@
 #include "Wallet/DapCreateWalletNodeCommand.h"
 #include "Wallet/DapRemoveWalletCommand.h"
 #include "Wallet/DapGetWalletInfoCommand.h"
+#include "Wallet/DapGetWalletInfoQueueCommand.h"
 #include "Net/DapGetNetworkStatusCommand.h"
 #include "Net/DapNetworkGoToCommand.h"
 #include "Net/DapGetListNetworksCommand.h"
@@ -113,6 +114,9 @@
 #include "Web3Commands/DapGetListNetworkManager.h"
 #include "Web3Commands/DapGetWalletOutputsCommand.h"
 
+// VPN Commands
+#include "VPN/DapGetVpnServerListCommand.h"
+
 void DapCommandRegistrar::commandRegistrar()
 {
     DapWorkerAutoRegistrar<DapActivateClientCommand>("DapActivateClientCommand");
@@ -160,6 +164,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetWalletHistoryCommand>("DapGetWalletHistoryCommand");
     DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
+    DapWorkerAutoRegistrar<DapGetWalletInfoQueueCommand>("DapGetWalletInfoQueueCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");
     DapWorkerAutoRegistrar<DapBlockCountCommand>("DapBlockCountCommand");
@@ -221,4 +226,6 @@ void DapCommandRegistrar::commandRegistrar()
     // TxCond Commands Registration
     DapWorkerAutoRegistrar<DapTxCondInfoCommand>("DapTxCondInfoCommand");
     DapWorkerAutoRegistrar<DapTxCondListCommand>("DapTxCondListCommand");
+    // VPN Commands Registration
+    DapWorkerAutoRegistrar<DapGetVpnServerListCommand>("DapGetVpnServerListCommand");
 }

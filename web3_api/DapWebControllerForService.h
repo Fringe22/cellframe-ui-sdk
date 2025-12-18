@@ -55,6 +55,7 @@ CondTxRefill: (net, walletName, value, hashTx, fee)
 CondTxRemove: (net, walletName, hashTx, srv_uid, fee)
 CondTxInfo: (net, hashTx, hashFormat)
 CondTxList: (net, walletName, addr, pKeyHash, status, hashFormat) status {all|spent|unspent}
+GetVpnServerList: (net)
  */
 
 
@@ -175,6 +176,7 @@ private:
                                                , {"CondTxRemove",       {TRANSACTION_KEY,   {"DapTxCondRemove"}}}
                                                , {"CondTxInfo",         {"",                {"DapTxCondInfoCommand"}}}
                                                , {"CondTxList",         {"",                {"DapTxCondListCommand"}}}
+                                               , {"GetVpnServerList",   {"",                {"DapGetVpnServerListCommand"}}}
                                                };
 
 

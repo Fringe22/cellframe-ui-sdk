@@ -178,5 +178,5 @@ void DapWalletsManagerNode::requestWalletInfo(const QString &walletName, const Q
     QString nodeMade = Dap::NodeMode::LOCAL_MODE;
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}, {Dap::KeysParam::NETWORK_NAME, network}, {Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
     DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
-    DapTaskRunner::run("DapGetWalletInfoCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo, controller ? controller : nullptr);
+    DapTaskRunner::run("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo, controller ? controller : nullptr);
 }

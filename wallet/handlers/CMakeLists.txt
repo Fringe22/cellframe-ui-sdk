@@ -1,58 +1,74 @@
 project(dap-wallet-handlers)
 
-# Use the same Qt that was found by the root CMakeLists.txt
 find_package(Qt6 COMPONENTS Core Gui Network Core5Compat Test REQUIRED)
 
-add_library(${PROJECT_NAME} STATIC
-    Wallet/DapWalletSharedInfoCommand.cpp)
+# ═══════════════════════════════════════════════════════════════════════════════
+# MODULAR STRUCTURE - each subdirectory is a separate library
+# ═══════════════════════════════════════════════════════════════════════════════
 
-file(GLOB_RECURSE SOURCES
-    *.cpp
+# Core module (DapAbstractCommand) - must be first
+add_subdirectory(Core)
+
+# Factory module (DapWorkerFactory, DapTaskRunner)
+add_subdirectory(Factory)
+
+# Miscellaneous root-level commands
+add_subdirectory(Misc)
+
+# Command modules - depend on base and factory
+add_subdirectory(Certificate)
+add_subdirectory(CertificateManager)
+add_subdirectory(History)
+add_subdirectory(Mempool)
+add_subdirectory(Net)
+add_subdirectory(NetSrv)
+add_subdirectory(Node)
+add_subdirectory(Poll)
+add_subdirectory(Queue)
+add_subdirectory(Remove)
+add_subdirectory(SrvStake)
+add_subdirectory(Transactions)
+add_subdirectory(VPN)
+add_subdirectory(Wallet)
+add_subdirectory(Web3Commands)
+add_subdirectory(Xchange)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# AGGREGATE LIBRARY - includes all modules for backward compatibility
+# ═══════════════════════════════════════════════════════════════════════════════
+
+add_library(${PROJECT_NAME} INTERFACE)
+
+target_link_libraries(${PROJECT_NAME} INTERFACE
+    dap-handlers-base
+    dap-handlers-factory
+    dap-handlers-misc
+    dap-handlers-certificate
+    dap-handlers-certificate-manager
+    dap-handlers-history
+    dap-handlers-mempool
+    dap-handlers-net
+    dap-handlers-netsrv
+    dap-handlers-node
+    dap-handlers-poll
+    dap-handlers-queue
+    dap-handlers-remove
+    dap-handlers-srvstake
+    dap-handlers-transactions
+    dap-handlers-vpn
+    dap-handlers-wallet
+    dap-handlers-web3
+    dap-handlers-xchange
 )
 
-file(GLOB_RECURSE HEADERS
-    *.h
-)
-
-# Exclude test files from main library
-list(FILTER SOURCES EXCLUDE REGEX "Test/.*")
-list(FILTER HEADERS EXCLUDE REGEX "Test/.*")
-list(FILTER SOURCES EXCLUDE REGEX ".*/tests/.*")
-list(FILTER HEADERS EXCLUDE REGEX ".*/tests/.*")
-
-target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
-
-target_include_directories(${PROJECT_NAME} PUBLIC 
+target_include_directories(${PROJECT_NAME} INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}
-) 
+)
 
-target_link_libraries(${PROJECT_NAME} PUBLIC
-    Qt6::Core
-    Qt6::Gui
-    Qt6::Core5Compat
-    Qt6::Network
-    dap-ui-fs
-    cellframe-node-interface
-    dap-types
-    sdk-interface
-) 
-
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE
-    Qt6::Test
-    dap_core
-    dap_crypto
-    cellframe-node-interface
-    dap-types
-    cellframe-ui-appservice
-    dap_compose
-) 
-
-# Enable testing
-enable_testing()
-
-# Add Transaction Commands tests subdirectory if any test type is enabled
+# Tests
 if(BUILD_UNIT_TESTS OR BUILD_INTEGRATION_TESTS OR BUILD_E2E_TESTS OR
    BUILD_PERFORMANCE_TESTS OR BUILD_SECURITY_TESTS OR BUILD_FIXTURES_TESTS OR BUILD_UTILS_TESTS)
-    add_subdirectory(Transactions/Commands/tests)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Transactions/Commands/tests")
+        add_subdirectory(Transactions/Commands/tests)
+    endif()
 endif()
