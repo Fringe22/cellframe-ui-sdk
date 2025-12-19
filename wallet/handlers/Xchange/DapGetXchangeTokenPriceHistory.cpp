@@ -3,7 +3,7 @@
 #include <cmath>
 #include <QElapsedTimer>
 #include "../DapTypes/DapCoin.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
 
 DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent)
@@ -172,3 +172,5 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeTokenPriceHistory, "history")

@@ -1,6 +1,6 @@
 #include "DapTxDexOrderRemove.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxDexOrderRemove] "
 #define WARNING qWarning() << "[DapTxDexOrderRemove] "
@@ -99,3 +99,5 @@ QByteArray DapTxDexOrderRemove::preparationJson(const QVariant &data, QString &e
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxDexOrderRemove, "transaction")

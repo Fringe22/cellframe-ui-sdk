@@ -1,5 +1,6 @@
 #include "DapGetXchangeTxList.h"
 #include "RequestValidator/Xchange/DapXchangeTxListRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -75,3 +76,5 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeTxList, "exchange")

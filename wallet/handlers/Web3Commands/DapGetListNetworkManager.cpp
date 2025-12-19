@@ -1,5 +1,5 @@
 #include "DapGetListNetworkManager.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetListNetworkManager::DapGetListNetworkManager(const QString &asServicename, QObject *dataManager)
     : DapBaseManagerCommand(asServicename, dataManager)
@@ -21,7 +21,8 @@ QVariant DapGetListNetworkManager::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
 
     resultObject.insert(Dap::JsonKeys::RESULT_KEY, networksArray);
-    addWeb3Result(resultObject, args);
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetListNetworkManager, "web3")

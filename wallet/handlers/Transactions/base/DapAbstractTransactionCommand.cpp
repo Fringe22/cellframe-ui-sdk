@@ -37,7 +37,6 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     auto getErrorResult = [this, &args](const QJsonObject& errorObject, const QJsonObject& result = QJsonObject()) -> QVariant
     {
         QJsonObject resultObject;
-        addWeb3Result(resultObject, args);
         resultObject.insert(ERROR_KEY, errorObject);
         QJsonObject infoObject;
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
@@ -190,7 +189,6 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     }
     resultObjectUpdate(infoObject, paramsMap);
     QJsonObject resultObject;
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, infoObject);
 
     QJsonDocument resultDoc;

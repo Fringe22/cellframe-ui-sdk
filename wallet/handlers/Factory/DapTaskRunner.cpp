@@ -5,17 +5,23 @@ DapTaskRunner::DapTaskRunner(QObject *parent)
     : QObject(parent)
 {}
 
-void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, QObject *helper)
+void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, 
+                          QObject *helper, CommandExecution::IExecutionSession* session)
 {
     DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className, helper);
 
     if (!task) {
         QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult]() {
-            onResult(QVariant("Invalid task name"));
+            if (onResult) {
+                onResult(QVariant("Invalid task name"));
+            }
         }, Qt::QueuedConnection);
         deleteLater();
         return;
     }
+    
+    // Set session context on command
+    task->setSession(session);
 
     QSharedPointer<DapAbstractCommand> taskPtr(task);
 

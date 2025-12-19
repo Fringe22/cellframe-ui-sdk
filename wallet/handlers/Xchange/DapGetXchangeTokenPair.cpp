@@ -1,6 +1,6 @@
 #include "DapGetXchangeTokenPair.h"
 #include "../DapTypes/DapCoin.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "Response/DapListNetworksResponse.h"
 
@@ -91,8 +91,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, arrPairs);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeTokenPair, "exchange")

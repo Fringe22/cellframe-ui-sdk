@@ -1,5 +1,5 @@
 #include "DapLedgerTxHashCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/DapLedgerInfoRequest.h"
 
 DapLedgerTxHashCommand::DapLedgerTxHashCommand(const QString &asServicename, QObject *parent)
@@ -67,7 +67,8 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, errorMsg);
     }
 
-    addWeb3Result(resultObj, args);
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapLedgerTxHashCommand, "general")

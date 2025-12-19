@@ -3,6 +3,7 @@
 
 #include <QDebug>
 #include <QJsonDocument>
+#include "Factory/CommandRegistration.h"
 
 PkeyShowCommand::PkeyShowCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -15,7 +16,6 @@ QVariant PkeyShowCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     QString status = statusOK();
     QString errorMessage;
@@ -67,7 +67,6 @@ QVariant PkeyShowCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     
     if(status == statusFAIL())
     {
@@ -81,3 +80,5 @@ QVariant PkeyShowCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 } 
+
+REGISTER_COMMAND_READ(PkeyShowCommand, "certificate")

@@ -1,6 +1,7 @@
 #include "DapGetListTokensCommand.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapListTokensResponse.h"
+#include "Factory/CommandRegistration.h"
  
 DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -106,3 +107,5 @@ QString DapGetListTokensCommand::deleteZeros(QString balance)
 
     return balance;
 }
+
+REGISTER_COMMAND_READ(DapGetListTokensCommand, "general")

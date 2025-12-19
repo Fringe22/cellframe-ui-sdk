@@ -1,6 +1,6 @@
 #include "DapTxStakeInvalidate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeInvalidate] "
 #define WARNING qWarning() << "[DapTxStakeInvalidate] "
@@ -102,3 +102,5 @@ QByteArray DapTxStakeInvalidate::preparationJson(const QVariant &data, QString &
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeInvalidate, "transaction")

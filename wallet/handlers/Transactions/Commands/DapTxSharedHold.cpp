@@ -1,4 +1,5 @@
 #include "DapTxSharedHold.h"
+#include "Factory/CommandRegistration.h"
 #include "../base/DapAbstractTransactionCommand.h"
 #include "CommandKeys.h"
 #include "DapCommonMethods.h"
@@ -128,3 +129,5 @@ QByteArray DapTxSharedHold::preparationJson(const QVariant &data, QString &error
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxSharedHold, "transaction")

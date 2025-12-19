@@ -3,7 +3,7 @@
 #include "../../DapTransactionQueueController.h"
 #include "../../DapTransactionQueueProcessor.h"
 #include "../../DapQueueTransactionChooser.h"
-#include "Factory/DapCommandRegistrar.h"
+// Commands are auto-registered via REGISTER_DAP_COMMAND in their .cpp files
 
 /**
  * @brief End-to-end tests for TransactionQueue module
@@ -24,8 +24,7 @@ private slots:
     void initTestCase()
     {
         QVERIFY(m_tempDir.isValid());
-        // Register all commands for full integration testing
-        DapCommandRegistrar::commandRegistrar();
+        // Commands are auto-registered via REGISTER_DAP_COMMAND in their .cpp files
     }
 
     void cleanup()

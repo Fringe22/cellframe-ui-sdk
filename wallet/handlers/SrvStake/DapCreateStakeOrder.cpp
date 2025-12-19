@@ -1,5 +1,5 @@
 #include "DapCreateStakeOrder.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/SrvStake/DapSrvStakeOrderCreateRequest.h"
 
 DapCreateStakeOrder::DapCreateStakeOrder(const QString &asServicename, QObject *parent)
@@ -73,7 +73,6 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     }
 
     QJsonObject resultObject;
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, stakeOrderObject);
 
     if(!errorMsg.isEmpty())
@@ -85,3 +84,5 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateStakeOrder, "staking")

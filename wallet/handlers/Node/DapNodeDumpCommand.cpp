@@ -1,5 +1,6 @@
 #include "DapNodeDumpCommand.h"
 #include "RequestValidator/Node/DapNodeDumpRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -35,7 +36,6 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, result);
     }
 
-    addWeb3Result(resultObj, args);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
@@ -50,3 +50,5 @@ void DapNodeDumpCommand::forceStopAllOperations()
     // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
     // The actual timeout handling is done at the HTTP client level
 }
+
+REGISTER_COMMAND_READ(DapNodeDumpCommand, "node")

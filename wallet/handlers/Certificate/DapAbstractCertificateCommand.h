@@ -23,7 +23,6 @@ protected:
     QVariantMap parseCommonParams(const QVariantMap &args);
     QJsonObject createSuccessResult(const QVariant &data);
     QJsonObject createErrorResult(const QString &errorMessage);
-    QJsonObject createWeb3Result(const QVariant &data, const QVariantMap &params);
     
     // Validation methods
     bool isValidCertName(const QString &certName);
@@ -38,8 +37,6 @@ protected:
     
     static QString statusOK() { return QString("OK"); }
     static QString statusFAIL() { return QString("FAIL"); }
-private:
-    bool isWeb3Request(const QVariantMap &params) const;
 };
 
 #endif // DAPABSTRACTCERTIFICATECOMMAND_H 

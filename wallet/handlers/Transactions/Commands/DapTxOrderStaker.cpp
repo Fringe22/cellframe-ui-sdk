@@ -1,6 +1,6 @@
 #include "DapTxOrderStaker.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxOrderStaker] "
 #define WARNING qWarning() << "[DapTxOrderStaker] "
@@ -109,3 +109,5 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant &data, QString &erro
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxOrderStaker, "transaction")

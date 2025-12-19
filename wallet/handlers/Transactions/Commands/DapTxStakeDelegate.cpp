@@ -1,6 +1,6 @@
 #include "DapTxStakeDelegate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeDelegate] "
 #define WARNING qWarning() << "[DapTxStakeDelegate] "
@@ -127,3 +127,5 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant &data, QString &er
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeDelegate, "transaction")

@@ -1,5 +1,6 @@
 #include "DapGetWalletHistoryCommand.h"
 #include "Response/DapFeeResponse.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent)
     : DapGetWalletHistoryCommandBase(asServicename)
@@ -82,3 +83,5 @@ void DapGetWalletHistoryCommand::forceStopAllOperations()
                   m_queueController, &DapTransactionQueueController::updateInfoTransaction);
     }
 }
+
+REGISTER_COMMAND_READ(DapGetWalletHistoryCommand, "wallet")

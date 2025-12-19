@@ -1,4 +1,5 @@
 #include "DapTxSharedRefill.h"
+#include "Factory/CommandRegistration.h"
 #include "../base/DapAbstractTransactionCommand.h"
 #include "CommandKeys.h"
 #include "DapCommonMethods.h"
@@ -110,3 +111,5 @@ QByteArray DapTxSharedRefill::preparationJson(const QVariant &data, QString &err
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxSharedRefill, "transaction")

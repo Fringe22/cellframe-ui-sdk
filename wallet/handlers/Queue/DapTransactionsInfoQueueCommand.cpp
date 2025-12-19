@@ -1,5 +1,6 @@
 #include "DapTransactionsInfoQueueCommand.h"
 #include "DapTransactionQueueController.h"
+#include "Factory/CommandRegistration.h"
 
 DapTransactionsInfoQueueCommand::DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -98,9 +99,10 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     }
     mainObj.insert("result", resultObject);
 
-    addWeb3Result(mainObj, args);
 
     QJsonDocument resultDoc;
     resultDoc.setObject(mainObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapTransactionsInfoQueueCommand, "transaction")

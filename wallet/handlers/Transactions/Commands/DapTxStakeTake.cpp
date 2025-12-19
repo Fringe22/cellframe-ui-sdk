@@ -1,6 +1,6 @@
 #include "DapTxStakeTake.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeTake] "
 #define WARNING qWarning() << "[DapTxStakeTake] "
@@ -99,3 +99,5 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant &data, QString &errorM
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeTake, "transaction")

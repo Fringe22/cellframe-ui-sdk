@@ -1,5 +1,6 @@
 #include "DapGetWalletInfoQueueCommand.h"
 #include "DapCoin.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetWalletInfoQueueCommand::DapGetWalletInfoQueueCommand(const QString &asServicename, QObject *queueController, QObject *parent)
     : DapGetWalletInfoCommand(asServicename, parent)
@@ -46,3 +47,5 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
     availableCoins = res.toCoinsString();
     return true;
 }
+
+REGISTER_COMMAND_READ(DapGetWalletInfoQueueCommand, "wallet")

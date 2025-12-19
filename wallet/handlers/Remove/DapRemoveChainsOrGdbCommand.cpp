@@ -1,6 +1,7 @@
 #include "DapRemoveChainsOrGdbCommand.h"
 #include "RequestValidator/Remove/DapRemoveChainsRequest.h"
 #include "RequestValidator/Remove/DapRemoveGDBRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -36,3 +37,5 @@ QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, result}});
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveChainsOrGdbCommand, "general")

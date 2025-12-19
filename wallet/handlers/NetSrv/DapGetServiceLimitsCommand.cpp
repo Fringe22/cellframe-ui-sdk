@@ -1,5 +1,6 @@
 #include "DapGetServiceLimitsCommand.h"
 #include "RequestValidator/NetSrv/DapNetSrvGetLimitsRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -52,7 +53,8 @@ QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
         resultObj.insert(RESULT_KEY, data);
     }
 
-    addWeb3Result(resultObj, args);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetServiceLimitsCommand, "network")

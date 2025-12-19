@@ -1,6 +1,7 @@
 #include "DapGetSrvStakeCheck.h"
 #include "RequestValidator/SrvStake/DapSrvStakeCheckRequest.h"
 #include "Helpers/CommandKeys.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetSrvStakeCheck::DapGetSrvStakeCheck(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -95,7 +96,8 @@ QVariant DapGetSrvStakeCheck::respondToClient(const QVariant &args)
         resultObject.insert(ERROR_KEY, errorMsg);
     }
     
-    addWeb3Result(resultObject, args);
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 } 
+
+REGISTER_COMMAND_READ(DapGetSrvStakeCheck, "staking")

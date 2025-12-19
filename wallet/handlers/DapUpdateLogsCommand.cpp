@@ -1,5 +1,5 @@
 #include "DapUpdateLogsCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject *parent, const QString &asLogFile)
     : DapAbstractCommand(asServiceName, parent), m_csLogFile(asLogFile)
@@ -50,3 +50,5 @@ void DapUpdateLogsCommand::readLogFile()
     }
     dapLogFile.close();
 }
+
+REGISTER_COMMAND_READ(DapUpdateLogsCommand, "general")

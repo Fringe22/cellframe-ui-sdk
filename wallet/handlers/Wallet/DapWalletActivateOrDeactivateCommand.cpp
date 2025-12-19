@@ -1,5 +1,5 @@
 #include "DapWalletActivateOrDeactivateCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Wallet/DapWalletAcitiveDeactiveRequest.h"
 
 DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent)
@@ -110,3 +110,5 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapWalletActivateOrDeactivateCommand, "wallet")

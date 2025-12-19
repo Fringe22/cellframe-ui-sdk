@@ -1,6 +1,6 @@
 #include "DapGetListWalletManager.h"
 #include "WalletsManager/DapWalletsManager.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetListWalletManager::DapGetListWalletManager(const QString &asServicename, QObject *dataManager)
     : DapBaseManagerCommand(asServicename, dataManager)
@@ -29,7 +29,8 @@ QVariant DapGetListWalletManager::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
 
     resultObject.insert(Dap::JsonKeys::RESULT_KEY, walletsArray);
-    addWeb3Result(resultObject, args);
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetListWalletManager, "wallet")

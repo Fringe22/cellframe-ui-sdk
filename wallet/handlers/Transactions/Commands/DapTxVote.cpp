@@ -1,6 +1,6 @@
 #include "DapTxVote.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxVote] "
 #define WARNING qWarning() << "[DapTxVote] "
@@ -110,3 +110,5 @@ QByteArray DapTxVote::preparationJson(const QVariant &data, QString &errorMessag
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxVote, "transaction")

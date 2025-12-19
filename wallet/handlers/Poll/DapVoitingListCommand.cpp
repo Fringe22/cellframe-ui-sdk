@@ -1,5 +1,6 @@
 #include "DapVoitingListCommand.h"
 #include "RequestValidator/Poll/DapPollListRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -23,7 +24,6 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
         if(error.isString() && !error.toString().isEmpty())
         {
             resultObject.insert(ERROR_KEY, error);
-            addWeb3Result(resultObject, args);
 
             QJsonDocument resultDoc;
             resultDoc.setObject(resultObject);
@@ -33,7 +33,6 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
     if(result.isNull())
     {
         resultObject.insert(ERROR_KEY, "Error. Node gave an empty answer.");
-        addWeb3Result(resultObject, args);
 
         QJsonDocument resultDoc;
         resultDoc.setObject(resultObject);
@@ -42,7 +41,6 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
     if(!result.isArray())
     {
         resultObject.insert(ERROR_KEY, "Error. Answer is does't array.");
-        addWeb3Result(resultObject, args);
 
         QJsonDocument resultDoc;
         resultDoc.setObject(resultObject);
@@ -86,9 +84,10 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
         resultObject.insert(RESULT_KEY, QString("No votes were found on the %1 network.").arg(net));
     }
 
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapVoitingListCommand, "voting")

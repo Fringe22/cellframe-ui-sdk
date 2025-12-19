@@ -1,7 +1,7 @@
 #include "DapTxStakeLock.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeLock] "
 #define WARNING qWarning() << "[DapTxStakeLock] "
@@ -120,3 +120,5 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant &data, QString &errorM
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeLock, "transaction")

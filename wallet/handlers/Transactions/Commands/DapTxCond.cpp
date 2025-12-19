@@ -1,7 +1,7 @@
 #include "DapTxCond.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxCond] "
 #define WARNING qWarning() << "[DapTxCond] "
@@ -141,3 +141,5 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxCond, "transaction")

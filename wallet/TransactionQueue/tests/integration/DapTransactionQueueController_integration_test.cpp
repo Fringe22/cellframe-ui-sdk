@@ -4,7 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include "../../DapTransactionQueueController.h"
-#include "Factory/DapCommandRegistrar.h"
+// Commands are auto-registered via REGISTER_DAP_COMMAND in their .cpp files
 
 /**
  * @brief Integration tests for DapTransactionQueueController
@@ -29,8 +29,7 @@ private slots:
     void initTestCase()
     {
         QVERIFY(m_tempDir.isValid());
-        // Register commands for tests that need DapTaskRunner
-        DapCommandRegistrar::commandRegistrar();
+        // Commands are auto-registered via REGISTER_DAP_COMMAND in their .cpp files
     }
 
     void init()

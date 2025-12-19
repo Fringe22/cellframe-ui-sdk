@@ -1,6 +1,6 @@
 #include "DapGetListNetworksCommand.h"
 
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapListNetworksRequest.h"
 
 DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent)
@@ -32,7 +32,6 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
         QJsonDocument resultDoc;
         QJsonObject resultObject;
         resultObject.insert(RESULT_KEY, resultArr);
-        addWeb3Result(resultObject, args);
         resultDoc.setObject(resultObject);
 
         return resultDoc.toJson();
@@ -40,3 +39,5 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 
     return QByteArray();
 }
+
+REGISTER_COMMAND_READ(DapGetListNetworksCommand, "network")

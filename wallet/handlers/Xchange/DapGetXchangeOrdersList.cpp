@@ -2,6 +2,7 @@
 #include "Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
+#include "Factory/CommandRegistration.h"
 
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -94,9 +95,10 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, obj);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeOrdersList, "exchange")

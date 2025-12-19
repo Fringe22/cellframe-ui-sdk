@@ -10,14 +10,22 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 
+// Forward declaration
+namespace CommandExecution {
+    class IExecutionSession;
+}
 
 class DapAbstractCommand : public QObject
 {
     Q_OBJECT
 public:
     const QString& getName() const {return m_sName;}
-
-    static void addWeb3Result(QJsonObject& result, const QVariant& args);
+    
+    /// Set execution session context
+    void setSession(CommandExecution::IExecutionSession* session) { m_session = session; }
+    
+    /// Get execution session context
+    CommandExecution::IExecutionSession* session() const { return m_session; }
 
     /// Structure for collecting node errors
     struct NodeErrorResult
@@ -65,13 +73,14 @@ protected:
     /// Common result key for json-rpc
     const QString RESULT_KEY = "result";
 
-    const QString WEB3_KEY = "web3";
-
     const QString ERROR_KEY = "error";
     const QString WALLET_NON_ACTIVE_KEY = "non-Active";
 
     QString m_sName;
     bool m_shuttingDown = false; /// Flag to indicate if application is shutting down
+    
+    /// Execution session context (if command is run via session)
+    CommandExecution::IExecutionSession* m_session = nullptr;
 };
 
 #endif // DAPABSTRACTCOMMAND_H

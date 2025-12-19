@@ -18,7 +18,6 @@ DapTransactionProcessor::~DapTransactionProcessor()
 QVariant DapTransactionProcessor::getErrorTransaction(const QVariantMap& paramsMap, const QString &error, int errorNumber)
 {
     QJsonObject resultObject;
-    DapAbstractCommand::addWeb3Result(resultObject, paramsMap);
     resultObject.insert(Dap::JsonKeys::ERROR_KEY, error);
     QJsonObject infoObject;
     infoObject.insert(Dap::JsonKeys::SUCCESS, false);

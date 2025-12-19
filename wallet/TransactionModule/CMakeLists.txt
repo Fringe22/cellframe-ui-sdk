@@ -25,6 +25,7 @@ add_library(dap-wallet-transaction-module STATIC
 target_include_directories(dap-wallet-transaction-module
     PUBLIC 
         ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers
 )
 
 # Link dependencies

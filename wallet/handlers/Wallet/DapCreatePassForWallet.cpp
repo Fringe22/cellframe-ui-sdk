@@ -1,5 +1,5 @@
 #include "DapCreatePassForWallet.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Wallet/DapConvertWalletRequest.h"
 
 DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QObject *parent)
@@ -40,3 +40,5 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, isCreated ? QString("Success") :  QString("Error, password is not created")}}));
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreatePassForWallet, "wallet")

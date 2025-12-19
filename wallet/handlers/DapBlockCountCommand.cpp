@@ -1,5 +1,6 @@
 #include "DapBlockCountCommand.h"
 #include "RequestValidator/DapBlockCountInfoRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapBlockCountCommand::DapBlockCountCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -81,7 +82,8 @@ QVariant DapBlockCountCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, errorMsg);
     }
 
-    addWeb3Result(resultObj, args);
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapBlockCountCommand, "general")

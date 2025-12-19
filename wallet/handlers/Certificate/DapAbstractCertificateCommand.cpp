@@ -54,16 +54,6 @@ QJsonObject DapAbstractCertificateCommand::createErrorResult(const QString &erro
     return result;
 }
 
-QJsonObject DapAbstractCertificateCommand::createWeb3Result(const QVariant &data, const QVariantMap &params)
-{
-    Q_UNUSED(params)
-    
-    QJsonObject result;
-    result.insert(RESULT_KEY, QJsonValue::fromVariant(data));
-    
-    return result;
-}
-
 bool DapAbstractCertificateCommand::isValidCertName(const QString &certName)
 {
     return !certName.isEmpty() && !certName.contains("..");
@@ -116,9 +106,4 @@ bool DapAbstractCertificateCommand::validateCreateParams(const QVariantMap &para
 QString DapAbstractCertificateCommand::requestToNode(const QString& command)
 {
     return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->toolCommand(command.toStdString()));
-}
-
-bool DapAbstractCertificateCommand::isWeb3Request(const QVariantMap &params) const
-{
-    return params.contains(Dap::KeysParam::WEB3);
 } 

@@ -8,6 +8,11 @@
 #include "DapQueueTransactionChooser.h"
 #include "DapDataManager.h"
 
+// Forward declaration
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class DapTransactionProcessor : public QObject
 {
     Q_OBJECT
@@ -51,6 +56,13 @@ public:
 
     QString getWalletName();
     void setWalletInfo(const CommonWallet::WalletInfo &walletInfo) {m_walletInfo = walletInfo;}
+    
+    /// Set execution session context
+    void setSession(CommandExecution::IExecutionSession* session) { m_session = session; }
+    
+    /// Get execution session context
+    CommandExecution::IExecutionSession* session() const { return m_session; }
+    
 public slots:
     void handleUserConfirmation(bool approved);
 
@@ -90,4 +102,7 @@ protected:
     const QString INFO_ITEM_KEY = "info";
     const QString ADDITIONAL_ITEM_KEY = "additionalInfo";
     const QString COPY_BUTTON_KEY = "copyButton";
+    
+    /// Execution session context
+    CommandExecution::IExecutionSession* m_session = nullptr;
 }; 

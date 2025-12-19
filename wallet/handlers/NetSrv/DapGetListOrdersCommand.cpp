@@ -1,5 +1,6 @@
 #include "DapGetListOrdersCommand.h"
 #include "RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -11,19 +12,16 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
 
     QJsonObject objOrders;
     QString errMsg;
 
     QStringList listNetworks;
 
-    QStringList results;
-
     if(paramsMap.contains(Dap::KeysParam::NETWORK_NAME))
     {
         QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-        listNetworks.append(net);  // net
+        listNetworks.append(net);
     }
     else
     {
@@ -35,16 +33,9 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         QVariant resultJson;
         QJsonArray arrOrders;
 
-        if(isWeb3)
-        {
-            resultJson = DapNetSrvFindOrderRequest().requestToNode(paramsMap);
-        }
-        else
-        {
-            QVariantMap request = paramsMap;
-            request.insert(Dap::KeysParam::NETWORK_NAME, net);
-            resultJson = DapNetSrvFindOrderRequest().requestToNode(request);
-        }
+        QVariantMap request = paramsMap;
+        request.insert(Dap::KeysParam::NETWORK_NAME, net);
+        resultJson = DapNetSrvFindOrderRequest().requestToNode(request);
 
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetListOrdersCommand");
 
@@ -97,26 +88,24 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
                 {
                     continue;
                 }
-                if(!isWeb3)
+                // UI format: transform created and srv_uid
+                if(key == "created")
                 {
-                    if(key == "created")
-                    {
-                        QString date_str = item.value(key).toString();
+                    QString date_str = item.value(key).toString();
 
-                        QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date).toLocalTime();
-                        date.setTimeSpec(Qt::LocalTime);
+                    QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date).toLocalTime();
+                    date.setTimeSpec(Qt::LocalTime);
 
-                        resultItem.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
-                        continue;
-                    }
-                    else if(key == "srv_uid")
-                    {
-                        QString value = item.value(key).toString();
-                        value = value == uids.vpn   ? "VPN"   :
-                                    value == uids.stake ? "Stake" : "Other";
-                        resultItem.insert(key, value);
-                        continue;
-                    }
+                    resultItem.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
+                    continue;
+                }
+                else if(key == "srv_uid")
+                {
+                    QString value = item.value(key).toString();
+                    value = value == uids.vpn   ? "VPN"   :
+                                value == uids.stake ? "Stake" : "Other";
+                    resultItem.insert(key, value);
+                    continue;
                 }
                 QJsonValue value = item.value(key);
                 if(value.isString())
@@ -134,27 +123,14 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
         objOrders.insert(net, arrOrders);
     }
 
-    QJsonObject resultObj;
     QJsonDocument resultDoc;
 
-    if(isWeb3)
-    {
-        if(!errMsg.isEmpty())
-            resultObj.insert(ERROR_KEY, errMsg);
-        else if(objOrders.isEmpty())
-            resultObj.insert(ERROR_KEY, "The list of orders is empty");
+    if(!errMsg.isEmpty())
+        qWarning() << errMsg;
 
-        resultObj.insert(RESULT_KEY, objOrders.value(paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString()).toArray());
-        addWeb3Result(resultObj, args);
-        resultDoc.setObject(resultObj);
-    }
-    else
-    {
-        if(!errMsg.isEmpty())
-            qWarning() << errMsg;
-
-        resultDoc.setObject({{RESULT_KEY, objOrders}});
-    }
+    resultDoc.setObject({{RESULT_KEY, objOrders}});
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetListOrdersCommand, "network")

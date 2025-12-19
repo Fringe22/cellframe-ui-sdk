@@ -50,7 +50,6 @@ bool DapQueueTransactionChooser::toQueueManager(const QString &transactionName, 
     QJsonObject mainObject;
 
     mainObject.insert(Dap::JsonKeys::RESULT_KEY, resultObj);
-    DapAbstractCommand::addWeb3Result(mainObject, paramsMap);
     resultDoc.setObject(mainObject);
 
     respond = std::move(resultDoc.toJson());

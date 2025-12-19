@@ -12,6 +12,7 @@ extern "C" {
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QDateTime>
+#include "Factory/CommandRegistration.h"
 
 CreateCertificateDirectCommand::CreateCertificateDirectCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -24,7 +25,6 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     QString status = statusOK();
     QString errorMessage;
@@ -129,7 +129,6 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     
     if(status == statusFAIL())
     {
@@ -298,3 +297,5 @@ DapCertificateInterface::MetadataValue CreateCertificateDirectCommand::qtVariant
             return std::string(qtValue.toString().toStdString());
     }
 } 
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(CreateCertificateDirectCommand, "certificate")

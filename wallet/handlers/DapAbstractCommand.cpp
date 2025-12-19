@@ -27,15 +27,6 @@ void DapAbstractCommand::replyToClient(const QVariant &args)
     emit dataGetedSignal(std::move(result));
 }
 
-void DapAbstractCommand::addWeb3Result(QJsonObject& result, const QVariant &args)
-{
-    QVariantMap paramsMap = args.toMap();
-    if(paramsMap.contains(Dap::KeysParam::WEB3))
-    {
-        result.insert(Dap::KeysParam::WEB3, paramsMap[Dap::KeysParam::WEB3].toString());
-    }
-}
-
 QString DapAbstractCommand::getParamsByKey(const QString& key, const  QStringList& params)
 {
     if(!params.contains(key))

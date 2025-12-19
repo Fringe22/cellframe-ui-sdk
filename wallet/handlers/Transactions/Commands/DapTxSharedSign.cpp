@@ -1,4 +1,5 @@
 #include "DapTxSharedSign.h"
+#include "Factory/CommandRegistration.h"
 #include "../base/DapAbstractTransactionCommand.h"
 #include "CommandKeys.h"
 
@@ -85,3 +86,5 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxSharedSign, "transaction")

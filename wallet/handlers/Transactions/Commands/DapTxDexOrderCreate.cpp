@@ -1,6 +1,6 @@
 #include "DapTxDexOrderCreate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxDexOrderCreate] "
 #define WARNING qWarning() << "[DapTxDexOrderCreate] "
@@ -114,3 +114,5 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant &data, QString &e
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxDexOrderCreate, "transaction")

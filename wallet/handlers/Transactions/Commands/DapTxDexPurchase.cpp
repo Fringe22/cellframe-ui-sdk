@@ -1,6 +1,6 @@
 #include "DapTxDexPurchase.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxDexPurchase] "
 #define WARNING qWarning() << "[DapTxDexPurchase] "
@@ -101,3 +101,5 @@ QByteArray DapTxDexPurchase::preparationJson(const QVariant &data, QString &erro
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxDexPurchase, "transaction")

@@ -2,7 +2,7 @@
 #include "CellframeNode.h"
 #include "DapCoin.h"
 #include "DapWalletInterface.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapGetWalletOutputsCommand] "
 #define WARNING qWarning() << "[DapGetWalletOutputsCommand] "
@@ -21,7 +21,6 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
     auto getErrorResult = [this, &args](const QString& errorMessage) -> QVariant
     {
         QJsonObject resultObject;
-        addWeb3Result(resultObject, args);
         WARNING << "Error: " << errorMessage;
 
         resultObject.insert(ERROR_KEY, QJsonObject{{"message", errorMessage}});
@@ -62,7 +61,6 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
     QJsonDocument walletsDoc;
 
     resultObject.insert(Dap::JsonKeys::RESULT_KEY, result);
-    addWeb3Result(resultObject, args);
     walletsDoc.setObject(resultObject);
     return walletsDoc.toJson();
 }
@@ -213,3 +211,5 @@ QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray&
     QJsonDocument docResult(resultArray);
     return docResult.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetWalletOutputsCommand, "wallet")

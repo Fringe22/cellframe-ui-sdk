@@ -8,6 +8,7 @@
 #include "NodeGlobals.h"
 #include <QDataStream>
 #include <QByteArray>
+#include "Factory/CommandRegistration.h"
 
 DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCommand{asServiceName, parent}
@@ -317,3 +318,5 @@ void DapDictionaryCommand::updateChains()
         m_chains = std::move(result);
     }
 }
+
+REGISTER_COMMAND_READ(DapDictionaryCommand, "general")

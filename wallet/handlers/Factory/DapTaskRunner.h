@@ -11,15 +11,38 @@
 #include <QDebug>
 #include <QCoreApplication>
 
+// Forward declaration
+namespace CommandExecution {
+    class IExecutionSession;
+}
 
 class DapTaskRunner : public QObject
 {
     Q_OBJECT
 public:
+    // Run without session (uses default UI session)
     template <typename T>
     static void run(const QString& className, const QVariant& param,
                     T* receiver, void (T::*method)(const QVariant&),
                     QObject* helper = nullptr)
+    {
+        runWithSession(className, param, nullptr, receiver, method, helper);
+    }
+
+    static void run(const QString& className,
+                    const QVariant& param,
+                    std::function<void(const QVariant&)> callback = nullptr,
+                    QObject* helper = nullptr)
+    {
+        runWithSession(className, param, nullptr, std::move(callback), helper);
+    }
+    
+    // Run with explicit session context
+    template <typename T>
+    static void runWithSession(const QString& className, const QVariant& param,
+                               CommandExecution::IExecutionSession* session,
+                               T* receiver, void (T::*method)(const QVariant&),
+                               QObject* helper = nullptr)
     {
         QPointer<T> safeReceiver(receiver);
 
@@ -36,16 +59,17 @@ public:
         };
 
         DapTaskRunner* runner = new DapTaskRunner();
-        runner->start(className, param, std::move(callback), helper);
+        runner->start(className, param, std::move(callback), helper, session);
     }
 
-    static void run(const QString& className,
-                    const QVariant& param,
-                    std::function<void(const QVariant&)> callback = nullptr,
-                    QObject* helper = nullptr)
+    static void runWithSession(const QString& className,
+                               const QVariant& param,
+                               CommandExecution::IExecutionSession* session,
+                               std::function<void(const QVariant&)> callback = nullptr,
+                               QObject* helper = nullptr)
     {
         DapTaskRunner* runner = new DapTaskRunner();
-        runner->start(className, param, std::move(callback), helper);
+        runner->start(className, param, std::move(callback), helper, session);
     }
 
 private:
@@ -55,5 +79,6 @@ private:
 
     void start(const QString& className, const QVariant& param,
                Callback onResult,
-               QObject* helper);
+               QObject* helper,
+               CommandExecution::IExecutionSession* session = nullptr);
 };

@@ -1,6 +1,7 @@
 #include "DapTxCondInfoCommand.h"
 #include "RequestValidator/TxCond/DapTxCondInfoRequest.h"
 #include "Helpers/CommandKeys.h"
+#include "Factory/CommandRegistration.h"
 
 DapTxCondInfoCommand::DapTxCondInfoCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCommand(asServiceName, parent)
@@ -55,10 +56,11 @@ QVariant DapTxCondInfoCommand::respondToClient(const QVariant &args)
         }
     }
 
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
 
 
+
+REGISTER_COMMAND_READ(DapTxCondInfoCommand, "conditional")

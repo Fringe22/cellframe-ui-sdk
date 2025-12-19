@@ -2,6 +2,7 @@
 #include "Response/DapNetworkStatusResponse.h"
 
 #include <QRegularExpression>
+#include "Factory/CommandRegistration.h"
 
 const QString DapGetNetworkStatusCommand::NAME = "name";
 const QString DapGetNetworkStatusCommand::STATE = "state";
@@ -58,3 +59,5 @@ void DapGetNetworkStatusCommand::forceStopAllOperations()
     // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
     // The actual timeout handling is done at the HTTP client level
 }
+
+REGISTER_COMMAND_READ(DapGetNetworkStatusCommand, "network")

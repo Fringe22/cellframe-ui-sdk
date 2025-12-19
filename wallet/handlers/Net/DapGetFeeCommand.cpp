@@ -1,5 +1,6 @@
 #include "DapGetFeeCommand.h"
 #include "Response/DapFeeResponse.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -12,7 +13,6 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
     QVariantMap params = args.toMap();
     QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    bool isWeb3 = params.contains(WEB3_KEY);
     QString errorMsg = "";
 
     QJsonObject feeNetworks;
@@ -23,8 +23,6 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
         QJsonObject objRes;
         QJsonObject objNet;
-
-        if(isWeb3) objRes.insert("network", network);
 
         objNet.insert(Dap::FeeKeys::FEE_COINS, result.netCoins);
         objNet.insert(Dap::FeeKeys::FEE_DATOSHI, result.netDatoshi);
@@ -73,24 +71,14 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     if(!feeNetworks.isEmpty() && errorMsg.isEmpty())
     {
         resultObject.insert(RESULT_KEY, feeNetworks);
-
-        if(isWeb3)
-            addWeb3Result(resultObject, args);
     }
     else
     {
-        if(isWeb3)
-        {
-            resultObject.insert(ERROR_KEY, errorMsg);
-            resultObject.insert(RESULT_KEY, feeNetworks);
-            addWeb3Result(resultObject, args);
-        }
-        else
-        {
-            resultObject.insert(RESULT_KEY, QString("Error"));
-        }
+        resultObject.insert(RESULT_KEY, QString("Error"));
     }
 
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetFeeCommand, "network")

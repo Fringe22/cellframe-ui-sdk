@@ -1,5 +1,6 @@
 #include "DapNodeListCommand.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -48,7 +49,8 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, result);
     }
 
-    addWeb3Result(resultObj, args);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapNodeListCommand, "node")
