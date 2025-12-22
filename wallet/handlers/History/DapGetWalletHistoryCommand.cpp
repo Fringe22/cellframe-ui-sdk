@@ -29,8 +29,10 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
     QString networkName = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
     QString walletAddress = paramsMap[Dap::KeysParam::WALLET_ADDRESS].toString();
+    QString chain = paramsMap[Dap::KeysParam::CHAIN].toString();
+    if(chain.isEmpty()) chain = "main";  // Default chain
 
-    qInfo() << "Get history for wallet: " << walletName << " address: " << walletAddress << " network: " << networkName;
+    qInfo() << "Get history for wallet: " << walletName << " address: " << walletAddress << " network: " << networkName << " chain: " << chain;
     QJsonArray txHistory;
 
     auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(paramsMap));
@@ -45,7 +47,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
             qWarning() << "getHistory() Error. " << historyResult;
         }
 
-        QString mempoolResult = getMempool(networkName, walletName, walletAddress, "", netInfo, hashSet, txHistory, paramsMap);
+        QString mempoolResult = getMempool(networkName, walletName, walletAddress, chain, netInfo, hashSet, txHistory, paramsMap);
         if(!mempoolResult.isEmpty())
         {
             qWarning() << "getMempool() Error. " << mempoolResult;

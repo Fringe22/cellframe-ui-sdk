@@ -36,5 +36,8 @@ QVariant DapMempoolListRequest::requestToNode(const QVariantMap& a_params)
     if(!chain.isEmpty())
         command += QString(" -chain %1").arg(chain);
 
+    qDebug() << "[DapMempoolListRequest] Executing command:" << command;
+    qDebug() << "[DapMempoolListRequest] Network:" << network << "Chain:" << chain << "Address:" << address << "WalletAddr:" << walletAddr;
+    
     return requestToNodeJSON(command, nodeUrl);
 }
