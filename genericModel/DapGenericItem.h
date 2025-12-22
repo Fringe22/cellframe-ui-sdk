@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QVariant>
+#include <QVariantList>
 #include <QMetaType>
 #include <tuple>
 
@@ -84,6 +85,11 @@ inline void setValue(qint64& field, const QVariant& value)
 inline void setValue(bool& field, const QVariant& value)
 {
     field = value.toBool();
+}
+
+inline void setValue(QVariantList& field, const QVariant& value)
+{
+    field = value.toList();
 }
 
 // Register the base type with Qt's meta-object system
