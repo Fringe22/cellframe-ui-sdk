@@ -15,7 +15,7 @@ QVariant DapBlockCountCommand::respondToClient(const QVariant &args)
 
     QString errorMsg;
 
-    auto respond = DapBlockCountInfoRequest().requestToNode(paramsMap);
+    auto respond = DapBlockCountInfoRequest(operationContext()).requestToNode(paramsMap);
     auto respondStruct = DapRequestBase::getJsonResult(respond, "block count");
 
     QJsonObject processedResult;

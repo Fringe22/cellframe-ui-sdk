@@ -29,7 +29,7 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::NODE_URL, currentNodeUrl}
                                 ,{Dap::KeysParam::TOKEN_FROM, tokenFrom}
                                 ,{Dap::KeysParam::TOKEN_TO, tokenTo}};                                                        ///   network    tokenFrom    tokenTo     nodeMode
-        auto resultJson = DapXchangeTokenPairHistoryRequest().requestToNode(request);
+        auto resultJson = DapXchangeTokenPairHistoryRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;

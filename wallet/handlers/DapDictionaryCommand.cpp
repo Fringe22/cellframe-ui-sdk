@@ -299,7 +299,7 @@ void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
     QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
-    QByteArray resultArray(DapNetListChainsRequest().requestToNode(request).toJsonDocument().toJson());
+    QByteArray resultArray(DapNetListChainsRequest(operationContext()).requestToNode(request).toJsonDocument().toJson());
     QString resultRequest(resultArray);
 
     resultRequest = resultRequest.remove("Networks:\n\t");

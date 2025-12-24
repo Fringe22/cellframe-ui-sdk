@@ -22,6 +22,10 @@ add_library(${PROJECT_NAME} STATIC
     # Session persistence
     ${CMAKE_CURRENT_SOURCE_DIR}/SessionPersistence.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SessionPersistence.cpp
+    # Command execution history
+    ${CMAKE_CURRENT_SOURCE_DIR}/CommandHistoryEntry.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/CommandHistoryService.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/CommandHistoryService.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC

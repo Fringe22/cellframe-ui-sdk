@@ -43,7 +43,7 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     }
     else
     {
-        auto resultJson = DapWalletAcitiveDeactiveRequest().requestToNode(args.toMap());
+        auto resultJson = DapWalletAcitiveDeactiveRequest(operationContext()).requestToNode(args.toMap());
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapWalletActivateOrDeactivateCommand");
 
         auto result = resultStruct.result;

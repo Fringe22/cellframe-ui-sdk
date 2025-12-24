@@ -13,7 +13,7 @@ QVariant DapNodeDel::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QByteArray resultArray(DapNodeDelRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(DapNodeDelRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
     QString result(resultArray);
 
     if(!result.isEmpty())

@@ -10,7 +10,7 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QJsonObject resultObject;
-    auto requestDoc = DapPollDumpRequest().requestToNode(args.toMap());
+    auto requestDoc = DapPollDumpRequest(operationContext()).requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
     QString errorMsg;
     if(!request["errors"].isNull())

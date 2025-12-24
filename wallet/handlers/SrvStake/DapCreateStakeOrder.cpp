@@ -23,7 +23,7 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     QString status = "";
     QString hash = "";
 
-    auto requestDoc = DapSrvStakeOrderCreateRequest().requestToNode(args.toMap());
+    auto requestDoc = DapSrvStakeOrderCreateRequest(operationContext()).requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
 
     qDebug() << "[DapCreateStakeOrder] result: " << request;

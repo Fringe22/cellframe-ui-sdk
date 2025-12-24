@@ -23,7 +23,7 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
-    QByteArray resultArray(DapNodeDumpRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(DapNodeDumpRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
     QString result(resultArray);
 
     QJsonObject resultObj;

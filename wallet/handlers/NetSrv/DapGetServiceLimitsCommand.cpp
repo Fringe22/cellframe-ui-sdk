@@ -15,7 +15,7 @@ QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QJsonObject data;
 
-    auto respond = DapNetSrvGetLimitsRequest().requestToNode(paramsMap);
+    auto respond = DapNetSrvGetLimitsRequest(operationContext()).requestToNode(paramsMap);
     QByteArray byteArray = respond.toJsonDocument().toJson();
 
     QString result(byteArray);

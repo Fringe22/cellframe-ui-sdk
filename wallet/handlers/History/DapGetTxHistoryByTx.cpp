@@ -11,7 +11,7 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto respondVar = DapTxHistoryByTxRequest().requestToNode(args.toMap());
+    auto respondVar = DapTxHistoryByTxRequest(operationContext()).requestToNode(args.toMap());
     auto respond = DapRequestBase::getJsonResult(respondVar,"DapGetTxHistoryByTx");
 
     auto returnError = [this, &args](const QJsonObject& object) -> QVariant

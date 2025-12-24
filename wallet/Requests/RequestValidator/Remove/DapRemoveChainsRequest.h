@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapRemoveChainsRequest:public DapRequestBase
+class DapRemoveChainsRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapRemoveChainsRequest(QObject *parent=nullptr);
+    DapRemoveChainsRequest(QObject *parent = nullptr);
+    explicit DapRemoveChainsRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

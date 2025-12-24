@@ -21,7 +21,7 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
 
     QJsonObject data;
 
-    auto requestDoc = DapSrvStakeListKeysRequest().requestToNode(paramsMap);
+    auto requestDoc = DapSrvStakeListKeysRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {

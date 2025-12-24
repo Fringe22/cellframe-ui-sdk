@@ -4,11 +4,15 @@ DapMempoolListRequest::DapMempoolListRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapMempoolListRequest::DapMempoolListRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapMempoolListRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString chain = a_params.value(Dap::KeysParam::CHAIN).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     QString address = a_params.value(Dap::KeysParam::ADDR).toString();
     QString walletAddr = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
 

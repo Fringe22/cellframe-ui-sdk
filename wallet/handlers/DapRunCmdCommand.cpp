@@ -18,11 +18,11 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 
     if (paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
     {
-        resultVariant = DapRunNodeCmdRequest().requestToNode(paramsMap);
+        resultVariant = DapRunNodeCmdRequest(operationContext()).requestToNode(paramsMap);
     }
     else
     {
-        resultVariant = DapRunToolCmdRequest().requestToNode(paramsMap);
+        resultVariant = DapRunToolCmdRequest(operationContext()).requestToNode(paramsMap);
     }
 
     QString result;

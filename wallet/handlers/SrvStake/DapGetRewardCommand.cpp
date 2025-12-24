@@ -21,7 +21,7 @@ QVariant DapGetRewardCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject data;
 
-    auto requestDoc = DapSrvStakeRewardRequest().requestToNode(paramsMap);
+    auto requestDoc = DapSrvStakeRewardRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
     
     if (!request["errors"].isNull())

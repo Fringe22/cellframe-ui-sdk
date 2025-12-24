@@ -16,7 +16,7 @@ QVariant DapBlockListSignedCommand::respondToClient(const QVariant &args)
 
     QString errorMsg;
 
-    auto respond = DapBlockListSignedInfoRequest().requestToNode(paramsMap);
+    auto respond = DapBlockListSignedInfoRequest(operationContext()).requestToNode(paramsMap);
     auto respondStruct = DapRequestBase::getJsonResult(respond, "block list signed");
 
     QJsonObject processedResult;

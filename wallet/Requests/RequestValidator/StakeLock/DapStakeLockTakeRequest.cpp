@@ -4,9 +4,13 @@ DapStakeLockTakeRequest::DapStakeLockTakeRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapStakeLockTakeRequest::DapStakeLockTakeRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapStakeLockTakeRequest::requestToNode(const QVariantMap& a_params)
 {
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
     
     QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();

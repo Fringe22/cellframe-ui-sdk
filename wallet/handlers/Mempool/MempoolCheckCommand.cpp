@@ -13,7 +13,8 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     QJsonObject mempoolAnswer;
     QString errorMsg;
 
-    auto requestDoc = DapMempoolCheckRequest().requestToNode(args.toMap());
+    // Pass operation context - Request has access to nodeUrl, nodeMode, etc.
+    auto requestDoc = DapMempoolCheckRequest(operationContext()).requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {

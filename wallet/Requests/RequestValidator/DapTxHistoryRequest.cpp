@@ -4,12 +4,16 @@ DapTxHistoryRequest::DapTxHistoryRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapTxHistoryRequest::DapTxHistoryRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapTxHistoryRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString address = a_params.value(Dap::KeysParam::ADDR).toString();
     QString walletAddr = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if(nodeUrl.isEmpty())
     {

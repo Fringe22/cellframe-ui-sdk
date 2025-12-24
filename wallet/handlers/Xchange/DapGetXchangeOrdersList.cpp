@@ -37,7 +37,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
-        auto resultJson = DapXchangeOrdersRequest().requestToNode(request);
+        auto resultJson = DapXchangeOrdersRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 
         auto result = resultStruct.result;

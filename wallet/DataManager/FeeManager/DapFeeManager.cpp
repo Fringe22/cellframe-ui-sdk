@@ -1,7 +1,8 @@
 #include "DapFeeManager.h"
 #include "DapDataManager.h"
-#include "Factory/DapTaskRunner.h"
-#include "Factory/OperationContextBuilder.h"
+#include "Dispatcher/AppCommandDispatcher.h"
+#include "Core/SessionRegistry.h"
+#include <QPointer>
 
 DapFeeManager::DapFeeManager(DapDataManager *dataManager)
     : DapFeeManagerBase(dataManager)
@@ -52,20 +53,13 @@ void DapFeeManager::updateFee()
 void DapFeeManager::requestFee(const QString &network)
 {
     m_isRequestData = true;
-    const auto& config = nodeConfig();
     
-    // Only network name in params - routing info comes from context
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}};
 
-    auto [ctx, session] = CommandExecution::OperationContextBuilder::create("DapGetFeeCommand")
-        .withSystemSession()
-        .withParams(request)
-        .withNodeUrl(config.nodeUrl)
-        .withNodeMode(config.nodeMode)
-        .build();
     QPointer<DapFeeManager> self = this;
-    DapTaskRunner::runWithContext("DapGetFeeCommand", request, ctx, session,
-        [self](const QVariant& result) { if (self) self->rcvFee(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSystem("DapGetFeeCommand", request,
+            [self](const QVariant& result) { if (self) self->rcvFee(result); }));
     m_rcvFeeTimeout->start(TIME_FEE_TIMEOUT);
 }
 

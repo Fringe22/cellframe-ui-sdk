@@ -64,7 +64,7 @@ void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject,
         queueHash = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
     }
     
-    QString walletAddress = ctx.effectiveParams.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString walletAddress = ctx.walletAddress;
     if (walletAddress.isEmpty()) {
         walletAddress = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     }

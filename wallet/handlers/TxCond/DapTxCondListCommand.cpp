@@ -17,7 +17,7 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject mainResult;
 
-    auto requestDoc = DapTxCondListRequest().requestToNode(paramsMap);
+    auto requestDoc = DapTxCondListRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
 
     auto errorResult = collectNodeErrors(request);

@@ -15,7 +15,7 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
 
     QString errorMsg;
 
-    auto respond = DapLedgerInfoRequest().requestToNode(paramsMap);
+    auto respond = DapLedgerInfoRequest(operationContext()).requestToNode(paramsMap);
     auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
 
     QJsonObject result;

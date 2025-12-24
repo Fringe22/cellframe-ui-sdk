@@ -17,7 +17,7 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
     QElapsedTimer timer;
     timer.start();
 
-    QVariant resultDoc = DapTxHistoryRequest().requestToNode(params);
+    QVariant resultDoc = DapTxHistoryRequest(operationContext()).requestToNode(params);
 
     auto historyJson = DapRequestBase::getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
 
@@ -456,7 +456,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                                                    QJsonArray &txHistory, const QVariantMap &params)
 {
 
-    QVariant mempoolVariant = DapMempoolListRequest().requestToNode(params);
+    QVariant mempoolVariant = DapMempoolListRequest(operationContext()).requestToNode(params);
 
     auto mempoolJson = DapRequestBase::getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
 

@@ -14,7 +14,7 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
 
-    QByteArray resultArray(DapNetSrvOrderCreateRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(DapNetSrvOrderCreateRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
     QString result(resultArray);
     result.replace("\\n", " ");
     result.replace(QRegularExpression("[\\r\\n]+"), " ");

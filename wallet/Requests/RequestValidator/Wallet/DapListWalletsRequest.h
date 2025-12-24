@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapListWalletsRequest:public DapRequestBase
+class DapListWalletsRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapListWalletsRequest(QObject *parent=nullptr);
+    DapListWalletsRequest(QObject *parent = nullptr);
+    explicit DapListWalletsRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

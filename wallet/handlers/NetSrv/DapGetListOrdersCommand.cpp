@@ -35,7 +35,7 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
         QVariantMap request = paramsMap;
         request.insert(Dap::KeysParam::NETWORK_NAME, net);
-        resultJson = DapNetSrvFindOrderRequest().requestToNode(request);
+        resultJson = DapNetSrvFindOrderRequest(operationContext()).requestToNode(request);
 
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetListOrdersCommand");
 

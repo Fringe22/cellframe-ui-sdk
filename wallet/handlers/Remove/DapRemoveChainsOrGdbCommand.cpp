@@ -17,20 +17,20 @@ QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
     QString result;
     if(flag == "chains")
     {
-        QByteArray resultChainArray(DapRemoveChainsRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultChainArray(DapRemoveChainsRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
         result = QString(resultChainArray);
     }
     else if(flag == "gdb")
     {
-        QByteArray resultGDBArray(DapRemoveGDBRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultGDBArray(DapRemoveGDBRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
         result = QString(resultGDBArray);
     }
     else
     {
-        QByteArray resultGDBArray(DapRemoveGDBRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultGDBArray(DapRemoveGDBRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
         result = QString(resultGDBArray);
 
-        QByteArray resultChainArray(DapRemoveChainsRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultChainArray(DapRemoveChainsRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
         result += QString(resultChainArray);
     }
 

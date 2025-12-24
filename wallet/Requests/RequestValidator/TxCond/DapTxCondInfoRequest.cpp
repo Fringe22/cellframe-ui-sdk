@@ -2,8 +2,11 @@
 
 DapTxCondInfoRequest::DapTxCondInfoRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapTxCondInfoRequest::DapTxCondInfoRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapTxCondInfoRequest::requestToNode(const QVariantMap& a_params)
 {
@@ -15,7 +18,7 @@ QVariant DapTxCondInfoRequest::requestToNode(const QVariantMap& a_params)
     if(txHash.isEmpty())
         return getError(QString("The tx hash is not specified."));
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty())
         return getError(QString("The node url is not specified."));
 

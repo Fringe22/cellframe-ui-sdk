@@ -11,6 +11,7 @@
 #include "Core/IExecutionSession.h"
 #include "Core/ISessionQuota.h"
 #include "Core/CommandRegistry.h"
+#include "Core/SessionRegistry.h"
 #include "Core/INodeConfigProvider.h"
 #include <QObject>
 #include <QString>
@@ -22,11 +23,17 @@
 
 namespace CommandExecution {
 
-// Forward declaration
+// Forward declarations
 enum class QuotaDecision;
+class AppCommandDispatcher;
 
 /**
  * @brief Request context for command execution
+ * 
+ * Use factory methods to create requests with proper session:
+ * - forUI() - for user-initiated commands from QML/UI
+ * - forSystem() - for background/timer commands
+ * - forSession() - for commands with explicit session (Web3, etc.)
  */
 struct CommandRequest {
     QString requestId;
@@ -40,25 +47,67 @@ struct CommandRequest {
     QDateTime createdAt;
     
     CommandRequest() : createdAt(QDateTime::currentDateTime()) {}
+    
+    // ==================== Factory Methods ====================
+    
+    /**
+     * @brief Create request for UI-initiated command
+     * 
+     * Uses UISession - for commands triggered by user interaction.
+     * Has auto-approve for most operations.
+     */
+    static CommandRequest forUI(const QString& commandName,
+                                const QVariantMap& params,
+                                std::function<void(const QVariant&)> onSuccess,
+                                std::function<void(int, const QString&)> onError = nullptr);
+    
+    /**
+     * @brief Create request for system/background command
+     * 
+     * Uses SystemSession - for timers, startup, polling.
+     * Has auto-approve for read operations.
+     */
+    static CommandRequest forSystem(const QString& commandName,
+                                    const QVariantMap& params,
+                                    std::function<void(const QVariant&)> onSuccess,
+                                    std::function<void(int, const QString&)> onError = nullptr);
+    
+    /**
+     * @brief Create request with explicit session
+     * 
+     * Use when you have a specific session (Web3ExecutionSession, etc.)
+     * Session MUST NOT be nullptr!
+     */
+    static CommandRequest forSession(const QString& commandName,
+                                     const QVariantMap& params,
+                                     IExecutionSession* session,
+                                     std::function<void(const QVariant&)> onSuccess,
+                                     std::function<void(int, const QString&)> onError = nullptr);
 };
 
 /**
  * @brief Central command dispatcher - routes commands based on metadata
  * 
- * Single entry point for ALL command execution in the wallet.
+ * SINGLE entry point for ALL command execution in the wallet.
+ * 
+ * Usage:
+ *   // UI command:
+ *   AppCommandDispatcher::instance()->dispatch(
+ *       CommandRequest::forUI("DapTxCreate", params, callback));
+ * 
+ *   // System command:
+ *   AppCommandDispatcher::instance()->dispatch(
+ *       CommandRequest::forSystem("DapGetListNetworksCommand", params, callback));
+ * 
+ *   // Web3 command (with Web3ExecutionSession):
+ *   AppCommandDispatcher::instance()->dispatch(
+ *       CommandRequest::forSession("DapTxCreate", params, web3Session, callback));
  * 
  * This is a lightweight coordinator that:
  * 1. Looks up command metadata in CommandRegistry
  * 2. Checks session permissions and quotas
  * 3. Determines if approval is needed
  * 4. Calls registered handlers for actual execution
- * 
- * Execution handlers are registered by higher-level modules:
- * - TransactionModule registers handler for Write commands
- * - DapTaskRunner handles direct execution
- * 
- * This design avoids circular dependencies by using callbacks
- * instead of direct module dependencies.
  */
 class AppCommandDispatcher : public QObject {
     Q_OBJECT
@@ -66,15 +115,6 @@ class AppCommandDispatcher : public QObject {
 public:
     /**
      * @brief Handler for command execution
-     * 
-     * The handler is responsible for:
-     * - Creating appropriate processor/runner
-     * - Routing based on quotaDecision:
-     *   - Denied: return error (should not reach handler normally)
-     *   - ApprovalRequired: show approval UI
-     *   - AutoApproved: execute directly
-     * - Calling DapTaskRunner for actual execution
-     * - Calling callbacks with result
      */
     using CommandHandler = std::function<void(const CommandRequest& request, 
                                                const ICommandDescriptor* descriptor,
@@ -97,44 +137,28 @@ public:
     
     /**
      * @brief Register handler for write commands (transactions)
-     * 
-     * This handler should use DapTransactionProcessor and DapOperationUIManager.
-     * Called by TransactionModule during initialization.
      */
     void setWriteCommandHandler(CommandHandler handler);
     
     /**
      * @brief Register handler for read commands
-     * 
-     * This handler should use DapTaskRunner directly.
-     * Called by Factory module during initialization.
      */
     void setReadCommandHandler(CommandHandler handler);
     
     // ==================== Dispatch ====================
     
     /**
-     * @brief Main dispatch method
+     * @brief Dispatch command for execution
      * 
-     * Routes command through permission check → approval check → handler
+     * This is the ONLY entry point for command execution.
+     * Session is REQUIRED - use CommandRequest factory methods:
+     * - CommandRequest::forUI() - for user-initiated commands
+     * - CommandRequest::forSystem() - for background/timer commands  
+     * - CommandRequest::forSession() - for explicit session (Web3, etc.)
+     * 
+     * If no session provided, returns error immediately.
      */
     void dispatch(const CommandRequest& request);
-    
-    /**
-     * @brief Simple dispatch with UI session
-     */
-    void execute(const QString& commandName,
-                 const QVariantMap& params,
-                 std::function<void(const QVariant&)> onResult);
-    
-    /**
-     * @brief Dispatch with explicit session
-     */
-    void executeWithSession(const QString& commandName,
-                            const QVariantMap& params,
-                            IExecutionSession* session,
-                            std::function<void(const QVariant&)> onResult,
-                            std::function<void(int, const QString&)> onError = nullptr);
     
 signals:
     /**
@@ -148,7 +172,7 @@ private:
     // Pipeline
     void processRequest(CommandRequest request);
     bool checkPermissions(const CommandRequest& request, const ICommandDescriptor* descriptor);
-    void handleError(const CommandRequest& request, int code, const QString& message);
+    void handleError(const CommandRequest& request, int code, const QString& message, int historyIndex = -1);
     
     QString generateRequestId();
     

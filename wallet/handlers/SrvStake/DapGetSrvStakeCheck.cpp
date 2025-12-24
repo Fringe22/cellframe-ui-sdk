@@ -16,7 +16,7 @@ QVariant DapGetSrvStakeCheck::respondToClient(const QVariant &args)
     QString errorMsg;
     QJsonObject resultObject;
 
-    auto requestDoc = DapSrvStakeCheckRequest().requestToNode(paramsMap);
+    auto requestDoc = DapSrvStakeCheckRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
     
     if(!request["errors"].isNull())

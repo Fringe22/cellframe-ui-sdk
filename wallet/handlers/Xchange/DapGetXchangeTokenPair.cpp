@@ -39,7 +39,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     {
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
-        auto resultJson = DapXchangeTokenPairListRequest().requestToNode(request);
+        auto resultJson = DapXchangeTokenPairListRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;

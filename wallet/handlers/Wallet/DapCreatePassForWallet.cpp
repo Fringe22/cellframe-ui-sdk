@@ -27,7 +27,7 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     }
     else
     {
-        QVariant v_res = DapConvertWalletRequest().requestToNode(paramsMap);
+        QVariant v_res = DapConvertWalletRequest(operationContext()).requestToNode(paramsMap);
         QByteArray byteArray = v_res.toJsonDocument().toJson();
 
         QString result(byteArray);

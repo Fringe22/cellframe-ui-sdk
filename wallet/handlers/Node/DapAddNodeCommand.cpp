@@ -14,7 +14,7 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QVariantMap paramsMap = args.toMap();
 
-    QByteArray resultArray( DapNodeAddRequest().requestToNode(paramsMap).toJsonDocument().toJson());
+    QByteArray resultArray( DapNodeAddRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
     QString result(resultArray);
     qDebug() << "[DapAddNodeCommand] result: " << result;
     if(!result.isEmpty())

@@ -2,8 +2,11 @@
 
 DapTxCondListRequest::DapTxCondListRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapTxCondListRequest::DapTxCondListRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapTxCondListRequest::requestToNode(const QVariantMap& a_params)
 {
@@ -11,7 +14,7 @@ QVariant DapTxCondListRequest::requestToNode(const QVariantMap& a_params)
     if(net.isEmpty())
         return getError(QString("The net is not specified."));
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty())
         return getError(QString("The node url is not specified."));
 

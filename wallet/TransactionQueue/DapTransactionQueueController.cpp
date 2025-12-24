@@ -9,7 +9,7 @@
 #include "../DapTypes/DapExpConvert.h"
 #include "CommandKeys.h"
 #include "Factory/DapTaskRunner.h"
-#include "Factory/OperationContextBuilder.h"
+#include "Dispatcher/AppCommandDispatcher.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "DataManager/DapDataManager.h"
 
@@ -154,29 +154,21 @@ void DapTransactionQueueController::updateInfoHash()
                     {Dap::KeysParam::NODE_URL, op.nodeUrl}
                 };
                 
-                // Get session from operation or fallback to UI session
+                // Get session from operation or fallback to System session
+                // (this is background monitoring, not user-initiated)
                 auto* session = SessionRegistry::instance()->findSession(op.sessionId);
                 if (!session) {
-                    session = SessionRegistry::instance()->uiSession();
+                    session = SessionRegistry::instance()->systemSession();
                 }
                 
-                // Build context for mempool check (inherits routing from parent op)
-                Q_ASSERT_X(m_dataManager, "DapTransactionQueueController", 
-                           "DataManager not set. Call setDataManager() before processing.");
-                const auto& config = m_dataManager->nodeConfig();
-                
-                auto [ctx, _] = OperationContextBuilder::create("MempoolCheckCommand")
-                    .withSession(session)
-                    .withParams(request)
-                    .withNodeUrl(config.nodeUrl)
-                    .withNodeMode(config.nodeMode)
-                    .build();
-                
+                // Execute mempool check via dispatcher for history recording
                 QPointer<DapTransactionQueueController> self = this;
-                DapTaskRunner::runWithContext("MempoolCheckCommand", request, ctx, session,
-                    [self](const QVariant& result) {
-                        if (self) self->transactionDataReceived(result);
-                    });
+                CommandExecution::AppCommandDispatcher::instance()->dispatch(
+                    CommandExecution::CommandRequest::forSession("MempoolCheckCommand", request, session,
+                        [self](const QVariant& result) {
+                            if (self) self->transactionDataReceived(result);
+                        },
+                        nullptr));
             }
         }
     }
@@ -492,25 +484,18 @@ void DapTransactionQueueController::executeNextOperation(const QString& walletAd
                "DataManager not set. Call setDataManager() before executing operations.");
     const auto& config = m_dataManager->nodeConfig();
     
-    // Get wallet info first - use nodeUrl from context if available, otherwise from config
-    QString nodeUrl = !op.nodeUrl.isEmpty() ? op.nodeUrl : config.nodeUrl;
+    // Get wallet info first
     QVariantMap request = {
         {Dap::KeysParam::WALLET_ADDRESS, walletAddr}
     };
     
-    // Build context for wallet info request
-    auto [ctx, _] = CommandExecution::OperationContextBuilder::create("DapGetWalletInfoCommand")
-        .withSession(session)
-        .withParams(request)
-        .withNodeUrl(nodeUrl)
-        .withNodeMode(config.nodeMode)
-        .build();
-    
     QPointer<DapTransactionQueueController> self = this;
-    DapTaskRunner::runWithContext("DapGetWalletInfoCommand", request, ctx, session,
-        [self](const QVariant& result) {
-            if (self) self->walletInfoReceived(result);
-        });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSession("DapGetWalletInfoCommand", request, session,
+            [self](const QVariant& result) {
+                if (self) self->walletInfoReceived(result);
+            },
+            nullptr));
 }
 
 void DapTransactionQueueController::clearCurrentOperation(const QString& walletAddr, RemovalReason reason)

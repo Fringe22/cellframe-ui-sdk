@@ -10,7 +10,7 @@ DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &as
 QVariant DapCreateOrderValidatorCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto result = DapSrvStakeOrderCreateValidatorRequest().requestToNode(args.toMap());
+    auto result = DapSrvStakeOrderCreateValidatorRequest(operationContext()).requestToNode(args.toMap());
     QJsonObject reply = result.toJsonObject();
 
     auto returnError = [this, &args](const QJsonObject& object) -> QVariant

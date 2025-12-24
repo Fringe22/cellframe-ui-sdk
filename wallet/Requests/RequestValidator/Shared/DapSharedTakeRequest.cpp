@@ -2,12 +2,15 @@
 
 DapSharedTakeRequest::DapSharedTakeRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSharedTakeRequest::DapSharedTakeRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSharedTakeRequest::requestToNode(const QVariantMap &params)
 {
-    QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(params);
     if (nodeUrl.isEmpty())
         nodeUrl = "local"; // Default to LOCAL_MODE if not specified
 

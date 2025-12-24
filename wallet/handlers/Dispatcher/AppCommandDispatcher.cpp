@@ -7,6 +7,7 @@
 #include "AppCommandDispatcher.h"
 #include "Core/ISessionQuota.h"
 #include "Core/INodeConfigProvider.h"
+#include "Core/CommandHistoryService.h"
 #include "DataManager/NodeConfig.h"
 #include "Factory/DapTaskRunner.h"
 #include "Factory/OperationContextBuilder.h"
@@ -18,6 +19,53 @@
 #define LOG_TAG "[AppCommandDispatcher]"
 
 namespace CommandExecution {
+
+// ==================== CommandRequest Factory Methods ====================
+
+CommandRequest CommandRequest::forUI(const QString& commandName,
+                                     const QVariantMap& params,
+                                     std::function<void(const QVariant&)> onSuccess,
+                                     std::function<void(int, const QString&)> onError) {
+    CommandRequest req;
+    req.commandName = commandName;
+    req.params = params;
+    req.session = AppCommandDispatcher::instance()->uiSession();
+    req.onSuccess = onSuccess;
+    req.onError = onError;
+    return req;
+}
+
+CommandRequest CommandRequest::forSystem(const QString& commandName,
+                                         const QVariantMap& params,
+                                         std::function<void(const QVariant&)> onSuccess,
+                                         std::function<void(int, const QString&)> onError) {
+    CommandRequest req;
+    req.commandName = commandName;
+    req.params = params;
+    req.session = SessionRegistry::instance()->systemSession();
+    req.onSuccess = onSuccess;
+    req.onError = onError;
+    return req;
+}
+
+CommandRequest CommandRequest::forSession(const QString& commandName,
+                                          const QVariantMap& params,
+                                          IExecutionSession* session,
+                                          std::function<void(const QVariant&)> onSuccess,
+                                          std::function<void(int, const QString&)> onError) {
+    Q_ASSERT_X(session != nullptr, "CommandRequest::forSession", 
+               "Session must not be nullptr! Use forUI() or forSystem() for default sessions.");
+    
+    CommandRequest req;
+    req.commandName = commandName;
+    req.params = params;
+    req.session = session;
+    req.onSuccess = onSuccess;
+    req.onError = onError;
+    return req;
+}
+
+// ==================== AppCommandDispatcher ====================
 
 AppCommandDispatcher* AppCommandDispatcher::s_instance = nullptr;
 
@@ -35,7 +83,6 @@ AppCommandDispatcher::AppCommandDispatcher(QObject* parent)
     qInfo() << LOG_TAG << "Initialized";
     
     // Default read handler - direct execution via DapTaskRunner with context
-    // Captures 'this' to access m_dataManager->nodeConfig()
     m_readHandler = [this](const CommandRequest& request,
                            const ICommandDescriptor* descriptor,
                            QuotaDecision quotaDecision) {
@@ -102,37 +149,24 @@ void AppCommandDispatcher::dispatch(const CommandRequest& request) {
         req.requestId = generateRequestId();
     }
     
-    // Default to UI session if none provided
+    // Session is REQUIRED - no silent fallback!
+    // Use factory methods: CommandRequest::forUI(), forSystem(), forSession()
     if (!req.session) {
-        req.session = m_uiSession.get();
+        qCritical() << LOG_TAG << "dispatch() called without session for command:" 
+                    << req.commandName 
+                    << "- use CommandRequest::forUI(), forSystem(), or forSession()!";
+        if (req.onError) {
+            req.onError(-32603, "Internal error: no session provided. Use CommandRequest factory methods.");
+        }
+        return;
     }
     
     qInfo() << LOG_TAG << "Dispatching:" << req.requestId 
             << "command:" << req.commandName
-            << "session:" << req.session->sessionId();
+            << "session:" << req.session->sessionId()
+            << "source:" << static_cast<int>(req.session->source());
     
     processRequest(std::move(req));
-}
-
-void AppCommandDispatcher::execute(const QString& commandName,
-                                    const QVariantMap& params,
-                                    std::function<void(const QVariant&)> onResult) {
-    executeWithSession(commandName, params, m_uiSession.get(), onResult);
-}
-
-void AppCommandDispatcher::executeWithSession(const QString& commandName,
-                                               const QVariantMap& params,
-                                               IExecutionSession* session,
-                                               std::function<void(const QVariant&)> onResult,
-                                               std::function<void(int, const QString&)> onError) {
-    CommandRequest request;
-    request.commandName = commandName;
-    request.params = params;
-    request.session = session ? session : m_uiSession.get();
-    request.onSuccess = onResult;
-    request.onError = onError;
-    
-    dispatch(request);
 }
 
 // ==================== Pipeline ====================
@@ -150,7 +184,7 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
     
     // Step 2: Check session permissions
     if (descriptor && !checkPermissions(request, descriptor)) {
-        handleError(request, -32600, "Permission denied by session");
+        handleError(request, -32600, "Permission denied by session", -1);
         return;
     }
     
@@ -161,7 +195,7 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
     
     // Handle denied
     if (quotaResult.decision == QuotaDecision::Denied) {
-        handleError(request, -32000, quotaResult.message);
+        handleError(request, -32000, quotaResult.message, -1);
             return;
     }
     
@@ -169,18 +203,49 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
              << (quotaResult.decision == QuotaDecision::AutoApproved ? "AutoApproved" : "ApprovalRequired")
              << "message:" << quotaResult.message;
     
+    // === HISTORY: Record command start ===
+    int historyIndex = CommandHistoryService::instance()->recordStart(
+        request.requestId,
+        request.commandName,
+        request.params,
+        request.session,
+        nullptr  // opContext is built inside handlers
+    );
+    
+    // Wrap callbacks to record completion in history
+    auto originalOnSuccess = request.onSuccess;
+    auto originalOnError = request.onError;
+    
+    request.onSuccess = [historyIndex, originalOnSuccess](const QVariant& result) {
+        // Record success in history
+        CommandHistoryService::instance()->recordSuccess(historyIndex, result);
+        
+        // Call original callback
+        if (originalOnSuccess) {
+            originalOnSuccess(result);
+        }
+    };
+    
+    request.onError = [historyIndex, originalOnError](int code, const QString& msg) {
+        // Record error in history
+        CommandHistoryService::instance()->recordError(historyIndex, code, msg);
+        
+        // Call original callback
+        if (originalOnError) {
+            originalOnError(code, msg);
+        }
+    };
+    
     // Step 4: Call appropriate handler with quota decision
     if (type == CommandType::Write && m_writeHandler) {
         m_writeHandler(request, descriptor, quotaResult.decision);
     } else if (m_readHandler) {
         m_readHandler(request, descriptor, quotaResult.decision);
     } else {
-        handleError(request, -32603, "No handler registered for command type");
+        handleError(request, -32603, "No handler registered for command type", historyIndex);
     }
     
     // Record execution in session (after successful dispatch, not after completion)
-    // Note: actual recording should happen after command completes successfully
-    // For now, we record dispatch - quota counters may need adjustment
     if (request.session && descriptor) {
         request.session->recordExecution(descriptor, request.params);
     }
@@ -218,9 +283,15 @@ bool AppCommandDispatcher::checkPermissions(const CommandRequest& request,
 
 void AppCommandDispatcher::handleError(const CommandRequest& request, 
                                         int code, 
-                                        const QString& message) {
+                                        const QString& message,
+                                        int historyIndex) {
     qWarning() << LOG_TAG << "Error:" << request.requestId 
                << "code:" << code << "message:" << message;
+    
+    // Record error in history if we have a valid tracking index
+    if (historyIndex >= 0) {
+        CommandHistoryService::instance()->recordError(historyIndex, code, message);
+    }
     
     if (request.onError) {
         request.onError(code, message);

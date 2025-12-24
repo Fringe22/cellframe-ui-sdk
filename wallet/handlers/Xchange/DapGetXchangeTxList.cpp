@@ -27,7 +27,7 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
 
-        auto resultJson = DapXchangeTxListRequest().requestToNode(request);
+        auto resultJson = DapXchangeTxListRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTxList get list");
 
         auto result = resultStruct.result;

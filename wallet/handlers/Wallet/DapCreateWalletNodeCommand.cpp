@@ -35,7 +35,7 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
 
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
 
-    auto result = DapAddWalletRequest().requestToNode(paramsMap);
+    auto result = DapAddWalletRequest(operationContext()).requestToNode(paramsMap);
     QJsonObject txObject = result.toJsonDocument().object();
 
     auto getError = [this](const QString& message) -> QVariant

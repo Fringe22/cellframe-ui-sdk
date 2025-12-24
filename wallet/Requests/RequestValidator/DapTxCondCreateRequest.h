@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapTxCondCreateRequest:public DapRequestBase
+class DapTxCondCreateRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapTxCondCreateRequest(QObject *parent=nullptr);
+    DapTxCondCreateRequest(QObject *parent = nullptr);
+    explicit DapTxCondCreateRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

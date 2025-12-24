@@ -3,8 +3,8 @@
 #include "CommandKeys.h"
 #include "DapDataManager.h"
 #include <QJsonArray>
-#include "Factory/DapTaskRunner.h"
-#include "Factory/OperationContextBuilder.h"
+#include "Dispatcher/AppCommandDispatcher.h"
+#include "Core/SessionRegistry.h"
 
 DapNetworksManagerRemote::DapNetworksManagerRemote(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)
@@ -27,38 +27,23 @@ void DapNetworksManagerRemote::requestNetworkList()
     if(!isSendRequest)
     {
         isSendRequest = true;
-        const auto& config = nodeConfig();
         
-        // Only params needed by command logic - routing info in context
         QVariantMap listRequest = {};
-        auto [ctx, session] = CommandExecution::OperationContextBuilder::create("DapGetListNetworksCommand")
-            .withSystemSession()
-            .withParams(listRequest)
-            .withNodeUrl(config.nodeUrl)
-            .withNodeMode(config.nodeMode)
-            .build();
         QPointer<DapNetworksManagerRemote> self = this;
-        DapTaskRunner::runWithContext("DapGetListNetworksCommand", listRequest, ctx, session,
-            [self](const QVariant& result) { if (self) self->networkListRespond(result); });
+        CommandExecution::AppCommandDispatcher::instance()->dispatch(
+            CommandExecution::CommandRequest::forSystem("DapGetListNetworksCommand", listRequest,
+                [self](const QVariant& result) { if (self) self->networkListRespond(result); }));
     }
 }
 
 void DapNetworksManagerRemote::requestNetworskInfo()
 {
-    const auto& config = nodeConfig();
-    
-    // Only command-specific params - routing info in context
     QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, getNetworkList()}};
 
-    auto [stateCtx, stateSession] = CommandExecution::OperationContextBuilder::create("DapGetNetworksStateCommand")
-        .withSystemSession()
-        .withParams(request)
-        .withNodeUrl(config.nodeUrl)
-        .withNodeMode(config.nodeMode)
-        .build();
     QPointer<DapNetworksManagerRemote> self = this;
-    DapTaskRunner::runWithContext("DapGetNetworksStateCommand", request, stateCtx, stateSession,
-        [self](const QVariant& result) { if (self) self->networksStatesRespond(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSystem("DapGetNetworksStateCommand", request,
+            [self](const QVariant& result) { if (self) self->networksStatesRespond(result); }));
 }
 
 void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)

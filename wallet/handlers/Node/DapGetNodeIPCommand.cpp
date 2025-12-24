@@ -36,7 +36,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     QString error;
     if(!nodeArray.isEmpty())
     {
-        QByteArray resultArray(DapNodeListRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+        QByteArray resultArray(DapNodeListRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
         QString result(resultArray);
 
         QMap<QString,QString> dumpInfo;

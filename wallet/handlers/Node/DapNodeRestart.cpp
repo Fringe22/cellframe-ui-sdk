@@ -14,7 +14,7 @@ QVariant DapNodeRestart::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap paramsMap = args.toMap();
-    DapExitRequest().requestToNode(paramsMap);
+    DapExitRequest(operationContext()).requestToNode(paramsMap);
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("")}}));
     return resultDoc.toJson();

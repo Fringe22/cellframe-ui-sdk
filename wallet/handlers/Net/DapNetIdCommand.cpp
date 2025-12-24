@@ -14,7 +14,7 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
     // Add nodeUrl from operation context for request routing
     params[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    auto respond = DapNetworkIdRequest().requestToNode(params);
+    auto respond = DapNetworkIdRequest(operationContext()).requestToNode(params);
 
     auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
 

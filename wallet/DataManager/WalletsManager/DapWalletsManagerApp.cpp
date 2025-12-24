@@ -3,8 +3,8 @@
 #include "DapDataManager.h"
 #include <QMap>
 #include "DapTransactionQueueController.h"
-#include "Factory/DapTaskRunner.h"
-#include "Factory/OperationContextBuilder.h"
+#include "Dispatcher/AppCommandDispatcher.h"
+#include "Core/SessionRegistry.h"
 #include "DapWalletInterface.h"
 
 DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
@@ -481,32 +481,18 @@ void DapWalletsManagerApp::updateData()
 
 void DapWalletsManagerApp::updateListWallets()
 {
-    const auto& config = nodeConfig();
-    
-    // Guard: Don't execute if nodeConfig is not valid (system not ready)
-    if (!config.isValid()) {
-        qWarning() << "[DapWalletsManagerApp] Cannot update wallets list: nodeConfig is invalid, waiting for system ready";
-        return;
-    }
-
     QStringList pathList;
     Q_ASSERT_X(!m_priorityPath.isEmpty(), "DapWalletsManagerApp", "No wallet path");
     pathList.append(m_priorityPath);
     pathList.append(m_migratePath);
     pathList.append(m_otherPaths);
 
-    // Only command-specific params - routing info in context
     QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}};
 
-    auto [ctx, session] = CommandExecution::OperationContextBuilder::create("DapGetListWalletsAppCommand")
-        .withSystemSession()
-        .withParams(request)
-        .withNodeUrl(config.nodeUrl)
-        .withNodeMode(config.nodeMode)
-        .build();
     QPointer<DapWalletsManagerApp> self = this;
-    DapTaskRunner::runWithContext("DapGetListWalletsAppCommand", request, ctx, session,
-        [self](const QVariant& result) { if (self) self->walletsListReceived(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSystem("DapGetListWalletsAppCommand", request,
+            [self](const QVariant& result) { if (self) self->walletsListReceived(result); }));
 }
 
 void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QString &network)
@@ -518,51 +504,33 @@ void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QS
         return;
     }
     m_isRequestInfo = true;
-    const auto& config = nodeConfig();
     
-    // Only command-specific params - routing info in context
     QVariantMap request = {
         {Dap::KeysParam::WALLET_NAME, walletName},
         {Dap::KeysParam::WALLET_ADDRESS, address},
         {Dap::KeysParam::NETWORK_NAME, network}
     };
 
-    DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
-    
-    auto [ctx, session] = CommandExecution::OperationContextBuilder::create("DapGetWalletInfoQueueCommand")
-        .withSystemSession()
-        .withParams(request)
-        .withNodeUrl(config.nodeUrl)
-        .withNodeMode(config.nodeMode)
-        .build();
     QPointer<DapWalletsManagerApp> self = this;
-    DapTaskRunner::runWithContext("DapGetWalletInfoQueueCommand", request, ctx, session,
-        [self](const QVariant& result) { if (self) self->rcvWalletInfo(result); },
-        controller ? controller : nullptr);
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSystem("DapGetWalletInfoQueueCommand", request,
+            [self](const QVariant& result) { if (self) self->rcvWalletInfo(result); }));
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
 
 void DapWalletsManagerApp::requestWalletAddress(const QString &walletName, const QString &path, const QStringList &netList)
 {
-    const auto& config = nodeConfig();
-    
-    // Only command-specific params - routing info in context
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_LIST, netList},
         {Dap::KeysParam::WALLET_PATH, path},
         {Dap::KeysParam::WALLET_NAME, walletName}
     };
 
-    auto [ctx, session] = CommandExecution::OperationContextBuilder::create("DapGetWalletAddressCommand")
-        .withSystemSession()
-        .withParams(request)
-        .withNodeUrl(config.nodeUrl)
-        .withNodeMode(config.nodeMode)
-        .build();
     QPointer<DapWalletsManagerApp> self = this;
-    DapTaskRunner::runWithContext("DapGetWalletAddressCommand", request, ctx, session,
-        [self](const QVariant& result) { if (self) self->rcvWalletAddress(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSystem("DapGetWalletAddressCommand", request,
+            [self](const QVariant& result) { if (self) self->rcvWalletAddress(result); }));
 }
 
 void DapWalletsManagerApp::clearAndUpdateDataSlot()
