@@ -63,7 +63,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant &data, QString &errorMess
     QString ticker = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
 
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxCreate requires parameter -sourceUrl");

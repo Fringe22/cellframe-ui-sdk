@@ -8,6 +8,7 @@
 #define IEXECUTION_SESSION_H
 
 #include "ICommandDescriptor.h"
+#include "ISessionQuota.h"
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -18,6 +19,8 @@
 namespace CommandExecution {
 
 class ISessionQuota;
+struct QuotaCheckResult;
+enum class QuotaDecision;
 
 /**
  * @brief Session source identifier
@@ -150,21 +153,26 @@ public:
      */
     virtual bool canAccessWallet(const QString& walletName) const;
     
-    // ==================== Approval Management ====================
+    // ==================== Quota Checking ====================
     
     /**
-     * @brief Determine if approval is needed for command
+     * @brief Check all quotas and return combined result
      * 
-     * Takes into account:
-     * - Command's default approval requirement
-     * - Session quotas that may override the default
-     * - Auto-approve rules
+     * This is the SINGLE method for determining execution permission.
+     * It combines:
+     * - Command's default approval requirement (from descriptor)
+     * - All session quotas
      * 
-     * @param descriptor Command to check
+     * Aggregation logic (stricter wins):
+     * - If ANY quota returns Denied → Denied
+     * - If ANY quota returns ApprovalRequired → ApprovalRequired
+     * - Only if ALL quotas return AutoApproved → AutoApproved
+     * 
+     * @param descriptor Command metadata
      * @param params Command parameters (for quota checking)
-     * @return true if user approval is required
+     * @return Combined quota check result
      */
-    virtual bool needsApproval(const ICommandDescriptor* descriptor,
+    virtual QuotaCheckResult checkQuotas(const ICommandDescriptor* descriptor,
                                const QVariantMap& params) const;
     
     /**
@@ -210,6 +218,38 @@ public:
      * - Pre-setting default values
      */
     virtual QVariantMap executionContext() const { return {}; }
+    
+    // ==================== Serialization ====================
+    
+    /**
+     * @brief Serialize session info to QVariantMap for technical view
+     * 
+     * Returns session details including:
+     * - sessionId, source, state
+     * - peerMetadata (for Web3)
+     * - allowedNetworks, allowedWallets
+     */
+    virtual QVariantMap toVariantMap() const;
+    
+    /**
+     * @brief Serialize session to JSON for persistence
+     * 
+     * Includes full session state for restoration:
+     * - All identification data
+     * - Capabilities (networks, wallets, categories)
+     * - Quotas with their runtime state
+     * 
+     * Used by SessionPersistence for saving sessions to disk.
+     */
+    virtual QJsonObject toJson() const;
+    
+    /**
+     * @brief Check if this session type supports persistence
+     * 
+     * UISession returns false (singleton, always available).
+     * Web3 sessions return true.
+     */
+    virtual bool supportsPersistence() const { return false; }
 };
 
 /**
@@ -238,7 +278,7 @@ public:
     bool canExecuteCommand(const ICommandDescriptor* descriptor) const override;
     bool canAccessNetwork(const QString& network) const override;
     bool canAccessWallet(const QString& walletName) const override;
-    bool needsApproval(const ICommandDescriptor* descriptor,
+    QuotaCheckResult checkQuotas(const ICommandDescriptor* descriptor,
                        const QVariantMap& params) const override;
     
     void recordExecution(const ICommandDescriptor* descriptor,
@@ -251,13 +291,30 @@ public:
     
     QVariantMap executionContext() const override;
     
+    // Serialization
+    QJsonObject toJson() const override;
+    bool supportsPersistence() const override { return true; }
+    
+    /**
+     * @brief Restore session configuration from JSON
+     * 
+     * Does NOT create new session - call on existing session to
+     * restore its state. Used by SessionPersistence.
+     * 
+     * @param json Session configuration from toJson()
+     * @return true if restoration successful
+     */
+    bool restoreFromJson(const QJsonObject& json);
+    
     // Setters for configuration
     void setState(SessionState state) { m_state = state; }
     void setAllowedNetworks(const QStringList& networks) { m_allowedNetworks = networks; }
     void setAllowedWallets(const QStringList& wallets) { m_allowedWallets = wallets; }
     void setAllowedCategories(const QStringList& categories) { m_allowedCategories = categories; }
     void setDisplayName(const QString& name) { m_displayName = name; }
+    void setPeerMetadata(const QJsonObject& metadata) { m_peerMetadata = metadata; }
     QString displayName() const override;
+    QJsonObject peerMetadata() const override { return m_peerMetadata; }
     
 signals:
     void stateChanged(SessionState newState);
@@ -268,6 +325,7 @@ protected:
     SessionSource m_source;
     SessionState m_state = SessionState::Active;
     QString m_displayName;
+    QJsonObject m_peerMetadata;
     
     QStringList m_allowedNetworks;
     QStringList m_allowedWallets;
@@ -277,7 +335,12 @@ protected:
 };
 
 /**
- * @brief UI Session - fully trusted, direct user interaction
+ * @brief UI Session - direct user interaction
+ * 
+ * UI session uses quotas to determine approval:
+ * - Read operations: auto-approved (via ReadOnlyAutoApproveQuota)
+ * - Write operations: require approval by default
+ * - User can add TrustedMethodsQuota for "don't ask again" feature
  */
 class UISession : public ExecutionSessionBase {
     Q_OBJECT
@@ -285,9 +348,33 @@ class UISession : public ExecutionSessionBase {
 public:
     explicit UISession(QObject* parent = nullptr);
     
-    // UI sessions never need approval - user is directly interacting
-    bool needsApproval(const ICommandDescriptor* descriptor,
+    // UI session uses base checkQuotas() - no override needed
+    // Approval logic is handled by quotas added in constructor
+};
+
+/**
+ * @brief System Session - for internal wallet operations
+ * 
+ * Used for commands initiated by the wallet system itself:
+ * - Timer-based polling (history updates, network status)
+ * - Startup initialization commands
+ * - Background maintenance tasks
+ * - Version checking
+ * 
+ * Fully trusted - all operations auto-approved without user confirmation.
+ */
+class SystemSession : public ExecutionSessionBase {
+    Q_OBJECT
+    
+public:
+    explicit SystemSession(QObject* parent = nullptr);
+    
+    // System sessions always auto-approve everything
+    QuotaCheckResult checkQuotas(const ICommandDescriptor* descriptor,
                        const QVariantMap& params) const override;
+    
+    // System session is a singleton, not persisted
+    bool supportsPersistence() const override { return false; }
 };
 
 } // namespace CommandExecution

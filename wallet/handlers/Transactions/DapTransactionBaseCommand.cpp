@@ -50,13 +50,31 @@ QString DapTransactionBaseCommand::checkParams(QVariantMap &data)
 
 void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject, const QVariantMap &paramsMap)
 {
-    if(paramsMap.contains(Dap::KeysParam::HASH_QUEUE_KEY))
-    {
-        resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString());
+    // Delegate to static version with this command's context
+    resultObjectUpdate(resultObject, operationContext(), paramsMap);
+}
+
+void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject, 
+                                                   const OperationContext& ctx,
+                                                   const QVariantMap &paramsMap)
+{
+    // Prefer operation context, fallback to params for backward compatibility
+    QString queueHash = ctx.queueHash;
+    if (queueHash.isEmpty()) {
+        queueHash = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
     }
-    if(paramsMap.contains(Dap::KeysParam::WALLET_ADDRESS))
-    {
-        resultObject.insert(Dap::KeysParam::WALLET_ADDRESS, paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString());
+    
+    QString walletAddress = ctx.effectiveParams.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    if (walletAddress.isEmpty()) {
+        walletAddress = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    }
+    
+    // Add to result object
+    if (!queueHash.isEmpty()) {
+        resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
+    }
+    if (!walletAddress.isEmpty()) {
+        resultObject.insert(Dap::KeysParam::WALLET_ADDRESS, walletAddress);
     }
 }
 

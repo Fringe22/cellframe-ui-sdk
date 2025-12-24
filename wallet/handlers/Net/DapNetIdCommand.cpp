@@ -11,6 +11,8 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QVariantMap params = args.toMap();
+    // Add nodeUrl from operation context for request routing
+    params[Dap::KeysParam::NODE_URL] = nodeUrl();
 
     auto respond = DapNetworkIdRequest().requestToNode(params);
 

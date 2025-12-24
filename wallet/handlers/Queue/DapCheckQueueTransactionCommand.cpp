@@ -32,7 +32,7 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
         {
             if(listTransaction[i].queueHash == queueHash)
             {
-                txHash = listTransaction[i].hash;
+                txHash = listTransaction[i].txHash;
                 count = i;
                 break;
             }

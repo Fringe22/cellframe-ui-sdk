@@ -31,7 +31,7 @@ QByteArray DapTxSharedSign::preparationJson(const QVariant &data, QString &error
 
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxSharedSign requires parameter -sourceUrl");

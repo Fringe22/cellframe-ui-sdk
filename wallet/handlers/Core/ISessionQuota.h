@@ -18,20 +18,77 @@
 namespace CommandExecution {
 
 /**
- * @brief Quota check result
+ * @brief Decision outcome from quota check
+ * 
+ * Three possible outcomes with clear priority:
+ * - Denied: Operation is forbidden (highest priority)
+ * - ApprovalRequired: Operation allowed but needs user confirmation
+ * - AutoApproved: Operation can proceed without confirmation (lowest priority)
+ */
+enum class QuotaDecision {
+    Denied,           ///< Operation forbidden by this quota
+    ApprovalRequired, ///< Operation allowed, but requires user confirmation
+    AutoApproved      ///< Operation allowed without confirmation
+};
+
+/**
+ * @brief Quota check result with decision and message
  */
 struct QuotaCheckResult {
-    bool allowed = true;        ///< Whether operation is allowed
-    bool skipApproval = false;  ///< Whether approval can be skipped (auto-approve)
-    QString message;            ///< Human-readable message (error or info)
+    QuotaDecision decision = QuotaDecision::ApprovalRequired;
+    QString message;
     
-    static QuotaCheckResult allow(bool autoApprove = false, const QString& msg = QString()) {
-        return {true, autoApprove, msg};
-    }
-    
+    /// Create a deny result
     static QuotaCheckResult deny(const QString& reason) {
-        return {false, false, reason};
+        return {QuotaDecision::Denied, reason};
     }
+    
+    /// Create a result requiring approval (default for most operations)
+    static QuotaCheckResult requireApproval(const QString& msg = QString()) {
+        return {QuotaDecision::ApprovalRequired, msg};
+    }
+    
+    /// Create an auto-approve result (no confirmation needed)
+    static QuotaCheckResult autoApprove(const QString& msg = QString()) {
+        return {QuotaDecision::AutoApproved, msg};
+    }
+    
+    /**
+     * @brief Combine two quota results - stricter decision wins
+     * 
+     * Priority: Denied > ApprovalRequired > AutoApproved
+     * 
+     * This means:
+     * - If ANY quota denies → Denied
+     * - If ANY quota requires approval → ApprovalRequired
+     * - Only if ALL quotas auto-approve → AutoApproved
+     */
+    static QuotaCheckResult combine(const QuotaCheckResult& a, const QuotaCheckResult& b) {
+        // Denied has highest priority
+        if (a.decision == QuotaDecision::Denied) {
+            return a;
+        }
+        if (b.decision == QuotaDecision::Denied) {
+            return b;
+        }
+        
+        // ApprovalRequired has second priority
+        if (a.decision == QuotaDecision::ApprovalRequired) {
+            return a;
+    }
+        if (b.decision == QuotaDecision::ApprovalRequired) {
+            return b;
+        }
+        
+        // Both are AutoApproved
+        return a;
+    }
+    
+    /// Check if operation is allowed (not denied)
+    bool isAllowed() const { return decision != QuotaDecision::Denied; }
+    
+    /// Check if approval can be skipped
+    bool canSkipApproval() const { return decision == QuotaDecision::AutoApproved; }
 };
 
 /**
@@ -39,19 +96,21 @@ struct QuotaCheckResult {
  * 
  * Quotas control what operations a session can perform.
  * They can:
- * - Deny operations entirely
- * - Allow operations to skip user approval (auto-approve)
+ * - Deny operations entirely (QuotaDecision::Denied)
+ * - Require user confirmation (QuotaDecision::ApprovalRequired)  
+ * - Allow auto-approve without confirmation (QuotaDecision::AutoApproved)
  * - Track usage and enforce limits
  * 
- * Multiple quotas can be combined. For execution to proceed:
- * - ALL quotas must return allowed=true
- * - If ANY quota returns skipApproval=true, approval is skipped
+ * Multiple quotas are combined using QuotaCheckResult::combine():
+ * - If ANY quota returns Denied → operation is blocked
+ * - If ANY quota returns ApprovalRequired → user must confirm
+ * - Only if ALL quotas return AutoApproved → no confirmation needed
  * 
  * Example quota types:
- * - TrustedMethodsQuota: Auto-approve specific read methods
+ * - TrustedMethodsQuota: Auto-approve specific methods
  * - AmountLimitQuota: Auto-approve transactions under threshold
- * - DailyLimitQuota: Limit number of transactions per day
- * - RateLimitQuota: Limit requests per time window
+ * - TransactionLimitQuota: Deny after daily limit exceeded
+ * - CategoryRestrictionQuota: Deny certain command categories
  */
 class ISessionQuota {
 public:
@@ -102,13 +161,11 @@ public:
     
     /**
      * @brief Serialize quota configuration
+     * 
+     * Each quota implementation should serialize its configuration
+     * including runtime state that needs to persist across restarts.
      */
     virtual QJsonObject toJson() const { return QJsonObject{{"type", quotaType()}}; }
-    
-    /**
-     * @brief Create quota from JSON configuration
-     */
-    static std::shared_ptr<ISessionQuota> fromJson(const QJsonObject& json);
 };
 
 // ==================== Common Quota Implementations ====================
@@ -126,10 +183,11 @@ public:
     QuotaCheckResult check(const ICommandDescriptor* descriptor,
                            const QVariantMap& params) const override {
         Q_UNUSED(params)
-        if (descriptor->type() == CommandType::Read) {
-            return QuotaCheckResult::allow(true, "Read operation auto-approved");
+        if (descriptor && descriptor->type() == CommandType::Read) {
+            return QuotaCheckResult::autoApprove("Read operation auto-approved");
         }
-        return QuotaCheckResult::allow(false); // Write ops need normal flow
+        // Write ops - this quota doesn't change the default (ApprovalRequired)
+        return QuotaCheckResult::requireApproval();
     }
 };
 
@@ -137,6 +195,7 @@ public:
  * @brief Auto-approve specific trusted methods
  * 
  * Maintains a whitelist of method names that can be auto-approved.
+ * This is useful for the "don't ask again" feature in UI.
  */
 class TrustedMethodsQuota : public ISessionQuota {
 public:
@@ -153,16 +212,21 @@ public:
     QuotaCheckResult check(const ICommandDescriptor* descriptor,
                            const QVariantMap& params) const override {
         Q_UNUSED(params)
+        if (!descriptor) {
+            return QuotaCheckResult::requireApproval();
+        }
+        
         if (m_trustedMethods.contains(descriptor->commandName())) {
-            return QuotaCheckResult::allow(true, "Trusted method auto-approved");
+            return QuotaCheckResult::autoApprove("Trusted method auto-approved");
         }
         // Also check aliases
         for (const QString& alias : descriptor->aliases()) {
             if (m_trustedMethods.contains(alias)) {
-                return QuotaCheckResult::allow(true, "Trusted method (alias) auto-approved");
+                return QuotaCheckResult::autoApprove("Trusted method (alias) auto-approved");
             }
         }
-        return QuotaCheckResult::allow(false);
+        // Not in trusted list - doesn't change the default
+        return QuotaCheckResult::requireApproval();
     }
     
     QJsonObject toJson() const override {
@@ -197,9 +261,13 @@ public:
     
     QuotaCheckResult check(const ICommandDescriptor* descriptor,
                            const QVariantMap& params) const override {
+        if (!descriptor) {
+            return QuotaCheckResult::requireApproval();
+        }
+        
         // Only applies to write commands
         if (descriptor->type() != CommandType::Write) {
-            return QuotaCheckResult::allow(false);
+            return QuotaCheckResult::requireApproval();
         }
         
         // Check if amount is specified and under limit
@@ -209,7 +277,8 @@ public:
         }
         
         if (amount.isEmpty()) {
-            return QuotaCheckResult::allow(false); // Can't determine, use normal flow
+            // Can't determine amount, require approval
+            return QuotaCheckResult::requireApproval();
         }
         
         // Token check if specified
@@ -219,22 +288,23 @@ public:
                 txToken = params.value("ticker").toString();
             }
             if (txToken != m_token) {
-                return QuotaCheckResult::allow(false);
+                return QuotaCheckResult::requireApproval();
             }
         }
         
-        // Compare amounts (string comparison works for datoshi as they're integers)
+        // Compare amounts
         bool ok1, ok2;
         qulonglong txAmount = amount.toULongLong(&ok1);
         qulonglong maxAmount = m_maxAmount.toULongLong(&ok2);
         
         if (ok1 && ok2 && txAmount <= maxAmount) {
-            return QuotaCheckResult::allow(true, 
+            return QuotaCheckResult::autoApprove(
                 QString("Transaction under auto-approve limit (%1 <= %2)")
                     .arg(txAmount).arg(maxAmount));
         }
         
-        return QuotaCheckResult::allow(false);
+        // Amount exceeds limit - require approval
+        return QuotaCheckResult::requireApproval();
     }
     
     QJsonObject toJson() const override {
@@ -252,6 +322,8 @@ private:
 
 /**
  * @brief Limit total transactions per time period
+ * 
+ * Denies operations after limit is exceeded.
  */
 class TransactionLimitQuota : public ISessionQuota {
 public:
@@ -271,9 +343,13 @@ public:
                            const QVariantMap& params) const override {
         Q_UNUSED(params)
         
+        if (!descriptor) {
+            return QuotaCheckResult::requireApproval();
+        }
+        
         // Only count write commands
         if (descriptor->type() != CommandType::Write) {
-            return QuotaCheckResult::allow(false);
+            return QuotaCheckResult::requireApproval();
         }
         
         // Check period reset
@@ -285,13 +361,14 @@ public:
                     .arg(m_transactionCount).arg(m_maxTransactions).arg(m_periodHours));
         }
         
-        return QuotaCheckResult::allow(false);
+        // Within limit - doesn't change approval requirement
+        return QuotaCheckResult::requireApproval();
     }
     
     void recordExecution(const ICommandDescriptor* descriptor,
                          const QVariantMap& params) override {
         Q_UNUSED(params)
-        if (descriptor->type() == CommandType::Write) {
+        if (descriptor && descriptor->type() == CommandType::Write) {
             checkPeriodReset();
             m_transactionCount++;
         }
@@ -315,8 +392,20 @@ public:
         return QJsonObject{
             {"type", quotaType()},
             {"maxTransactions", m_maxTransactions},
-            {"periodHours", m_periodHours}
+            {"periodHours", m_periodHours},
+            // Include runtime state for persistence
+            {"currentCount", m_transactionCount},
+            {"periodStart", m_periodStart.isValid() ? m_periodStart.toString(Qt::ISODate) : QString()}
         };
+    }
+    
+    /**
+     * @brief Restore runtime state from JSON
+     */
+    void restoreState(int count, const QDateTime& periodStart) {
+        m_transactionCount = count;
+        m_periodStart = periodStart;
+        checkPeriodReset(); // Validate period hasn't expired
     }
     
 private:
@@ -363,11 +452,16 @@ public:
     QuotaCheckResult check(const ICommandDescriptor* descriptor,
                            const QVariantMap& params) const override {
         Q_UNUSED(params)
+        if (!descriptor) {
+            return QuotaCheckResult::requireApproval();
+        }
+        
         if (m_deniedCategories.contains(descriptor->category())) {
             return QuotaCheckResult::deny(
                 QString("Category '%1' is not allowed").arg(descriptor->category()));
         }
-        return QuotaCheckResult::allow(false);
+        // Category allowed - doesn't change approval requirement
+        return QuotaCheckResult::requireApproval();
     }
     
     QJsonObject toJson() const override {

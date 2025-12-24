@@ -12,6 +12,9 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap params = args.toMap();
+    // Add nodeUrl from operation context for request routing
+    params[Dap::KeysParam::NODE_URL] = nodeUrl();
+    
     QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString errorMsg = "";
 

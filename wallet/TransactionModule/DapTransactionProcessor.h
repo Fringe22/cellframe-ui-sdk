@@ -5,15 +5,20 @@
 #include <QVariantMap>
 #include <QPointer>
 #include <functional>
+#include "IOperationProcessor.h"
 #include "DapQueueTransactionChooser.h"
 #include "DapDataManager.h"
+#include "handlers/DapAbstractCommand.h"
+#include "handlers/Core/IExecutionSession.h"
 
-// Forward declaration
-namespace CommandExecution {
-    class IExecutionSession;
-}
-
-class DapTransactionProcessor : public QObject
+/**
+ * @brief Base class for transaction processors
+ * 
+ * Implements IOperationProcessor interface for integration with
+ * DapOperationUIManager. All transaction-specific processors
+ * should inherit from this class.
+ */
+class DapTransactionProcessor : public QObject, public IOperationProcessor
 {
     Q_OBJECT
 public:
@@ -29,7 +34,8 @@ public:
     explicit DapTransactionProcessor(QObject* parent = nullptr);
     virtual ~DapTransactionProcessor();
 
-    static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0);
+    static QVariant getErrorTransaction(const QVariantMap &paramsMap, const QString& error, int errorNumber = 0,
+                                         const OperationContext& ctx = {});
     virtual bool updateTransactionData(DapDataManager* dataManager);
     static bool validateTsdUsage(DapDataManager* dataManager, DapTransactionProcessor* processor);
 
@@ -57,25 +63,49 @@ public:
     QString getWalletName();
     void setWalletInfo(const CommonWallet::WalletInfo &walletInfo) {m_walletInfo = walletInfo;}
     
-    /// Set execution session context
-    void setSession(CommandExecution::IExecutionSession* session) { m_session = session; }
+    /// Set execution session context (also updates opContext.sessionId)
+    void setSession(CommandExecution::IExecutionSession* session) { 
+        m_session = session;
+        if (session) {
+            m_opContext.sessionId = session->sessionId();
+        }
+    }
     
-    /// Get execution session context
-    CommandExecution::IExecutionSession* session() const { return m_session; }
+    /// Get enriched params for command execution (userParams + opContext merged)
+    QVariantMap enrichedParams() const;
+    
+    // ==================== IOperationProcessor Implementation ====================
+    
+    QString commandName() const override { return m_commandTx; }
+    QVariantMap userParams() const override { return m_userParams; }
+    CommandExecution::IExecutionSession* session() const override { return m_session; }
+    QVariantMap formatOperationInfo() override { return formatTransactionInfo(); }
+    OperationType operationType() const override { return OperationType::Write; }
+    QObject* asQObject() override { return this; }
+    
+    /// Set operation context
+    void setOperationContext(const OperationContext& ctx) { m_opContext = ctx; }
+    
+    /// Get operation context
+    const OperationContext& operationContext() const { return m_opContext; }
     
 public slots:
-    void handleUserConfirmation(bool approved);
+    void handleUserConfirmation(bool approved) override;
 
 signals:
     void finished();
 
+public:
+    /// Finish processing and invoke callback
+    void finishProcess(const QVariant& rcvData);
+
 protected:   
     QJsonObject getBodyObject(const QString& name, const QString& info, const QString& add = "", bool isCopy = false);
     QJsonObject getBodyObject(const QString& name, const QStringList& info, const QString& add = "", bool isCopy = false);
-    void finishProcess(const QVariant& rcvData);
 protected:
     QString m_commandTx;
-    QVariantMap m_currentParams;
+    QVariantMap m_userParams;       ///< Original user parameters (immutable)
+    QVariantMap m_currentParams;    ///< Working params (userParams + enrichment)
     CommonWallet::WalletInfo m_walletInfo;
     TransactionCallback m_currentCallback = nullptr;
     bool m_isNoQueue = false;
@@ -105,4 +135,7 @@ protected:
     
     /// Execution session context
     CommandExecution::IExecutionSession* m_session = nullptr;
+    
+    /// Operation context - internal wallet data
+    OperationContext m_opContext;
 }; 

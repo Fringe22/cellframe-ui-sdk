@@ -18,6 +18,8 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
+    // Add nodeUrl from operation context for request routing
+    paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
     auto resultJson = DapNetGoRequest().requestToNode(paramsMap);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");

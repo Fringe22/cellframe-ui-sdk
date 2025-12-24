@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QObject>
-#include "DapServiceControllerBase.h"
+#include "NodeConfig.h"
 
 class DapDataManager;
 
@@ -15,10 +15,19 @@ public:
 
 protected slots:
     virtual void netListChangedSlot();
+    
 protected:
     virtual void initManager();
+    
+    /**
+     * @brief Get current node configuration from DapDataManager
+     * Convenience method for derived managers
+     */
+    const NodeConfig& nodeConfig() const;
+    
 protected:
     DapDataManager* m_dataManager = nullptr;
+    
 private:
     bool m_isFirstNetSignal = false;
 };

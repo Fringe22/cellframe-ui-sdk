@@ -10,7 +10,7 @@ QVariant DapGetListNetworkManager::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto netList = getDataManager()->getNetworkList();
+    auto netList = getManagerProvider()->getNetworkList();
     QJsonArray networksArray;
     for(const auto& network: netList)
     {

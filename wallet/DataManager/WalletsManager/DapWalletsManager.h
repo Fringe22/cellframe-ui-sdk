@@ -14,6 +14,11 @@ public:
     void removeNodeManager();
     void createAppManager(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
     void removeAppManager();
+    
+    /**
+     * @brief Start wallet polling. Call after system is Ready.
+     */
+    void startPolling();
 
     const QPair<int,QString>& getCurrentWallet() const { return m_currentWallet; }
     const QString& getCurrentNetwork() const { return m_currentNetwork; }

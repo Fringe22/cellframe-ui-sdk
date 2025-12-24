@@ -6,8 +6,33 @@ DapTaskRunner::DapTaskRunner(QObject *parent)
 {}
 
 void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, 
-                          QObject *helper, CommandExecution::IExecutionSession* session)
+                          QObject *helper, CommandExecution::IExecutionSession* session,
+                          const OperationContext& opContext)
 {
+    // === STRICT REQUIREMENTS: Session and Context MUST be provided ===
+    Q_ASSERT_X(session != nullptr, 
+               "DapTaskRunner::start", 
+               qPrintable(QString("Session is required for command: %1").arg(className)));
+    
+    Q_ASSERT_X(!opContext.commandName.isEmpty(), 
+               "DapTaskRunner::start", 
+               qPrintable(QString("opContext.commandName is required for: %1").arg(className)));
+    
+    Q_ASSERT_X(!opContext.sessionId.isEmpty(), 
+               "DapTaskRunner::start", 
+               qPrintable(QString("opContext.sessionId is required for: %1").arg(className)));
+    
+    // nodeUrl and nodeMode MUST be filled by caller via .withNodeUrl() / .withNodeMode()
+    // See DapCommandInvocationHelper.h macros or use OperationContextBuilder correctly
+    // Note: For LOCAL mode, nodeUrl can be "local" or Dap::NodeMode::LOCAL_MODE
+    Q_ASSERT_X(!opContext.nodeUrl.isEmpty(), 
+               "DapTaskRunner::start", 
+               qPrintable(QString("opContext.nodeUrl is required for: %1. Use .withNodeUrl(nodeConfig.nodeUrl)").arg(className)));
+    
+    Q_ASSERT_X(!opContext.nodeMode.isEmpty(), 
+               "DapTaskRunner::start", 
+               qPrintable(QString("opContext.nodeMode is required for: %1. Use .withNodeMode(nodeConfig.nodeMode)").arg(className)));
+
     DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className, helper);
 
     if (!task) {
@@ -20,8 +45,8 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
         return;
     }
     
-    // Set session context on command
     task->setSession(session);
+    task->setOperationContext(opContext);
 
     QSharedPointer<DapAbstractCommand> taskPtr(task);
 

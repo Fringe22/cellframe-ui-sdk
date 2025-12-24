@@ -1,7 +1,7 @@
 #include "DapFeeManager.h"
 #include "DapDataManager.h"
 #include "Factory/DapTaskRunner.h"
-#include "NodeGlobals.h"
+#include "Factory/OperationContextBuilder.h"
 
 DapFeeManager::DapFeeManager(DapDataManager *dataManager)
     : DapFeeManagerBase(dataManager)
@@ -52,12 +52,20 @@ void DapFeeManager::updateFee()
 void DapFeeManager::requestFee(const QString &network)
 {
     m_isRequestData = true;
-    QString currentMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
-                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
-                           ,{Dap::KeysParam::NODE_MODE_KEY, currentMode}};
+    const auto& config = nodeConfig();
+    
+    // Only network name in params - routing info comes from context
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}};
 
-    DapTaskRunner::run("DapGetFeeCommand", request, this, &DapFeeManager::rcvFee);
+    auto [ctx, session] = CommandExecution::OperationContextBuilder::create("DapGetFeeCommand")
+        .withSystemSession()
+        .withParams(request)
+        .withNodeUrl(config.nodeUrl)
+        .withNodeMode(config.nodeMode)
+        .build();
+    QPointer<DapFeeManager> self = this;
+    DapTaskRunner::runWithContext("DapGetFeeCommand", request, ctx, session,
+        [self](const QVariant& result) { if (self) self->rcvFee(result); });
     m_rcvFeeTimeout->start(TIME_FEE_TIMEOUT);
 }
 

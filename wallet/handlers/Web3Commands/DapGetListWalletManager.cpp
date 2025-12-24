@@ -11,7 +11,7 @@ QVariant DapGetListWalletManager::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto walletsInfo = getDataManager()->getWalletManager()->getWalletsInfo();
+    auto walletsInfo = getManagerProvider()->getWalletManager()->getWalletsInfo();
     QJsonArray walletsArray;
     for(const auto& wallet: walletsInfo)
     {

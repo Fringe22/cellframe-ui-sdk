@@ -30,7 +30,12 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
+    
+    // Get nodeUrl from operation context (filled during routing) or params
+    QString nodeUrl = m_opContext.nodeUrl;
+    if (nodeUrl.isEmpty()) {
+        nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
+    }
     
     auto getNetworkObject = [this, &nodeUrl](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
     {
@@ -66,15 +71,57 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         return networkObj;
     };
     
-    QJsonObject walletObj;
-    walletObj.insert(Dap::JsonKeys::WALLET_NAME, walletName);
-    walletObj.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
-    walletObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
-    auto networkObj = getNetworkObject(walletName, walletAddr, network);
-    walletObj.insert(Dap::JsonKeys::NETWORK, networkObj);
-
+    // Build result object
+    QJsonObject resultObj;
+    resultObj.insert(Dap::JsonKeys::WALLET_NAME, walletName);
+    resultObj.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
+    resultObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
+    
+    // UI mode: specific network requested - use walletAddr directly (like backup version)
+    if (!network.isEmpty()) {
+        // Single network request (UI mode)
+        auto networkObj = getNetworkObject(walletName, walletAddr, network);
+        resultObj.insert(Dap::JsonKeys::NETWORK, networkObj);
+        
+        // Also include in networks array for consistency
+        QJsonArray networksArray;
+        networksArray.append(networkObj);
+        resultObj.insert("networks", networksArray);
+    } else {
+        // Web3 mode: query all networks
+        QJsonArray networksArray;
+        QVariantMap netParams = {{Dap::KeysParam::NODE_URL, nodeUrl}};
+        QStringList allNetworks = DapListNetworksResponse().getListNetworks(netParams);
+        
+        // Get wallet path for app wallets
+        QString path = params.value(Dap::KeysParam::WALLET_PATH).toString();
+        if (path.isEmpty()) {
+            path = getWalletPath(walletName);
+        }
+        
+        if (path.isEmpty() || isNodeWallet(walletName)) {
+            // Node wallet - query by wallet name (no local address)
+            for (const QString& net : allNetworks) {
+                auto netObj = getNetworkObject(walletName, "", net);
+                networksArray.append(netObj);
+            }
+        } else {
+            // App wallet - get address from local file
+            unsigned int res = 0;
+            for (const QString& net : allNetworks) {
+                QString address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
+                if (address.isEmpty()) {
+                    continue;
+                }
+                auto netObj = getNetworkObject(walletName, address, net);
+                networksArray.append(netObj);
+            }
+        }
+        resultObj.insert("networks", networksArray);
+    }
+    
     QJsonDocument resultDoc;
-    resultDoc.setObject(QJsonObject({{RESULT_KEY, walletObj}}));
+    resultDoc.setObject(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
 }
 

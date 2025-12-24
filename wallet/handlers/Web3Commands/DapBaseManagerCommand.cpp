@@ -3,13 +3,13 @@
 
 DapBaseManagerCommand::DapBaseManagerCommand(const QString &asServicename, QObject *dataManager)
     : DapAbstractCommand(asServicename)
-    , m_dataManager(qobject_cast<DapDataManager*>(dataManager))
+    , m_managerProvider(dynamic_cast<IManagerProvider*>(dataManager))
 {
 }
 
-DapDataManager *DapBaseManagerCommand::getDataManager()
+IManagerProvider* DapBaseManagerCommand::getManagerProvider()
 {
-    Q_ASSERT_X(m_dataManager, "DapBaseManagerCommand", "no data manager added");
-    return m_dataManager;
+    Q_ASSERT_X(m_managerProvider, "DapBaseManagerCommand", "no manager provider added");
+    return m_managerProvider;
 }
 

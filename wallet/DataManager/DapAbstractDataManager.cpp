@@ -1,5 +1,4 @@
 #include "DapAbstractDataManager.h"
-#include "DapServiceControllerBase.h"
 #include "DapDataManager.h"
 
 DapAbstractDataManager::DapAbstractDataManager(DapDataManager *dataManager)
@@ -19,3 +18,9 @@ void DapAbstractDataManager::netListChangedSlot()
 }
 
 void DapAbstractDataManager::initManager() {}
+
+const NodeConfig& DapAbstractDataManager::nodeConfig() const
+{
+    Q_ASSERT_X(m_dataManager, "DapAbstractDataManager", "DataManager is null");
+    return m_dataManager->nodeConfig();
+}

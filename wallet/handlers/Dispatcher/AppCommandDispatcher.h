@@ -9,7 +9,9 @@
 
 #include "Core/ICommandDescriptor.h"
 #include "Core/IExecutionSession.h"
+#include "Core/ISessionQuota.h"
 #include "Core/CommandRegistry.h"
+#include "Core/INodeConfigProvider.h"
 #include <QObject>
 #include <QString>
 #include <QVariantMap>
@@ -19,6 +21,9 @@
 #include <memory>
 
 namespace CommandExecution {
+
+// Forward declaration
+enum class QuotaDecision;
 
 /**
  * @brief Request context for command execution
@@ -64,13 +69,16 @@ public:
      * 
      * The handler is responsible for:
      * - Creating appropriate processor/runner
-     * - Showing approval UI if needed
+     * - Routing based on quotaDecision:
+     *   - Denied: return error (should not reach handler normally)
+     *   - ApprovalRequired: show approval UI
+     *   - AutoApproved: execute directly
      * - Calling DapTaskRunner for actual execution
      * - Calling callbacks with result
      */
     using CommandHandler = std::function<void(const CommandRequest& request, 
                                                const ICommandDescriptor* descriptor,
-                                               bool needsApproval)>;
+                                               QuotaDecision quotaDecision)>;
     
     static AppCommandDispatcher* instance();
     
@@ -79,12 +87,18 @@ public:
      */
     UISession* uiSession() const { return m_uiSession.get(); }
     
+    /**
+     * @brief Set node config provider for node configuration access
+     * Must be called before using dispatcher for commands
+     */
+    void setNodeConfigProvider(INodeConfigProvider* provider) { m_nodeConfigProvider = provider; }
+    
     // ==================== Handler Registration ====================
     
     /**
      * @brief Register handler for write commands (transactions)
      * 
-     * This handler should use DapTransactionProcessor and DapTransactionUIManager.
+     * This handler should use DapTransactionProcessor and DapOperationUIManager.
      * Called by TransactionModule during initialization.
      */
     void setWriteCommandHandler(CommandHandler handler);
@@ -134,7 +148,6 @@ private:
     // Pipeline
     void processRequest(CommandRequest request);
     bool checkPermissions(const CommandRequest& request, const ICommandDescriptor* descriptor);
-    bool needsApproval(const CommandRequest& request, const ICommandDescriptor* descriptor);
     void handleError(const CommandRequest& request, int code, const QString& message);
     
     QString generateRequestId();
@@ -143,6 +156,7 @@ private:
     static AppCommandDispatcher* s_instance;
     
     std::unique_ptr<UISession> m_uiSession;
+    INodeConfigProvider* m_nodeConfigProvider = nullptr;
     
     CommandHandler m_writeHandler;
     CommandHandler m_readHandler;

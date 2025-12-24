@@ -34,11 +34,12 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletPath = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     if(walletName.isEmpty()) return getErrorResult("The wallet name is specified");
     if(walletPath.isEmpty()) return getErrorResult(QString("The %1 wallet is not supported.").arg(walletName));
     if(network.isEmpty()) return getErrorResult("The network is specified");
-    if(nodeUrl.isEmpty()) return getErrorResult("The nodeUrl is specified");
+    if(currentNodeUrl.isEmpty()) return getErrorResult("The nodeUrl is specified");
     unsigned int res = 0;
     if(QString address = DapWalletInterface::getWalletAddress(walletName, walletPath, network, res); !address.isEmpty())
     {
@@ -55,7 +56,7 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
     }
 
     QString errorMessage;
-    QJsonArray result = calculateChange(paramsMap, nodeUrl, errorMessage);
+    QJsonArray result = calculateChange(paramsMap, currentNodeUrl, errorMessage);
     if(!errorMessage.isEmpty()) return getErrorResult(errorMessage);
 
     QJsonDocument walletsDoc;

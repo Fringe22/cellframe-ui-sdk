@@ -187,3 +187,5 @@ DapAbstractCommand::NodeErrorResult DapAbstractCommand::collectNodeErrors(const 
 
     return result;
 }
+
+// OperationContext serialization moved to Core/OperationContext.cpp

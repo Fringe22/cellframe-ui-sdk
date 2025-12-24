@@ -5,8 +5,11 @@
  */
 
 #include "TransactionDispatcherIntegration.h"
-#include "DapTransactionRunner.h"
+#include "OperationRouter.h"
+#include "DapOperationUIManager.h"
 #include "Dispatcher/AppCommandDispatcher.h"
+#include "Core/ISessionQuota.h"
+#include "DataManager/DapDataManager.h"
 
 #include <QDebug>
 
@@ -41,42 +44,48 @@ void TransactionDispatcherIntegration::initialize(DapDataManager* dataManager) {
     
     qInfo() << LOG_TAG << "Initializing...";
     
-    // Setup DapTransactionUIManager with data manager
-    auto* uiManager = DapTransactionUIManager::instance();
-    uiManager->setDataManger(dataManager);
+    // Setup DapOperationUIManager with data manager
+    auto* uiManager = DapOperationUIManager::instance();
+    uiManager->setDataManager(dataManager);
     
-    // Register write command handler in AppCommandDispatcher
-    // This handler uses the existing DapTransactionRunner which already:
-    // 1. Creates processor via DapTransactionProcessorFactory
-    // 2. Calls updateTransactionData() for enrichment (fee, wallet_path, etc.)
-    // 3. Shows confirmation popup via DapTransactionUIManager
-    // 4. Executes command after user confirmation
+    // Setup OperationRouter with data manager
+    auto* router = OperationRouter::instance();
+    router->setDataManager(dataManager);
+    
     auto* dispatcher = CommandExecution::AppCommandDispatcher::instance();
     
+    // Setup AppCommandDispatcher with data manager as node config provider
+    dispatcher->setNodeConfigProvider(dataManager);
+    
+    // ==================== Write Command Handler ====================
+    // All write commands go through OperationRouter which handles:
+    // 1. Processor creation
+    // 2. Enrichment (SINGLE place!)
+    // 3. Routing based on quotaDecision
     dispatcher->setWriteCommandHandler(
         [](const CommandExecution::CommandRequest& request,
            const CommandExecution::ICommandDescriptor* descriptor,
-           bool needsApproval) {
+           CommandExecution::QuotaDecision quotaDecision) {
             
-            QString commandClass = descriptor ? descriptor->workerClassName() : request.commandName;
+            OperationRouter::instance()->routeWriteOperation(
+                request, descriptor, quotaDecision);
+        }
+    );
+    
+    // ==================== Read Command Handler ====================
+    // All read commands go through OperationRouter which handles:
+    // 1. Direct execution (AutoApproved)
+    // 2. Or routing through UI for approval (ApprovalRequired)
+    dispatcher->setReadCommandHandler(
+        [](const CommandExecution::CommandRequest& request,
+           const CommandExecution::ICommandDescriptor* descriptor,
+           CommandExecution::QuotaDecision quotaDecision) {
             
-            qInfo() << LOG_TAG << "Routing write command to DapTransactionRunner:" << commandClass
-                   << "needsApproval:" << needsApproval
-                   << "session:" << (request.session ? request.session->displayName() : "null");
-            
-            // Use DapTransactionRunner with session context
-            // Session travels through the entire pipeline to:
-            // - Provide source info for approval popup
-            // - Allow runners to access session methods
-            // - Track execution in session quotas
-            DapTransactionRunner::runWithSession(
-                commandClass, 
-                request.params, 
-                request.session,
-                request.onSuccess);
+            OperationRouter::instance()->routeReadOperation(
+                request, descriptor, quotaDecision);
         }
     );
     
     m_initialized = true;
-    qInfo() << LOG_TAG << "Initialized - Write commands routed through DapTransactionRunner";
+    qInfo() << LOG_TAG << "Initialized - Operations routed through OperationRouter";
 }

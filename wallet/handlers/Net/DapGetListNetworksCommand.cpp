@@ -15,7 +15,8 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
 
     QVariant respondVar;
 
-    respondVar = DapListNetworksRequest().requestToNode(paramsMap);
+    // Pass full operation context - Request has access to nodeUrl, nodeMode, etc.
+    respondVar = DapListNetworksRequest(operationContext()).requestToNode(paramsMap);
 
     auto respond = DapRequestBase::getJsonResult(respondVar,"net list");
     QString errorMsg = DapRequestBase::getError(respond.error);

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DapAbstractCommand.h"
-#include "DapDataManager.h"
+#include "Core/IManagerProvider.h"
 
 class DapBaseManagerCommand : public DapAbstractCommand
 {
@@ -9,9 +9,13 @@ public:
     DapBaseManagerCommand(const QString &asServicename, QObject* dataManager = nullptr);
 
 protected:
-    DapDataManager* getDataManager();
+    /**
+     * @brief Get manager provider interface
+     * Provides access to Network, Wallet, Fee managers without direct DapDataManager dependency
+     */
+    IManagerProvider* getManagerProvider();
 
 private:
-    QPointer<DapDataManager> m_dataManager = nullptr;
+    IManagerProvider* m_managerProvider = nullptr;
 };
 

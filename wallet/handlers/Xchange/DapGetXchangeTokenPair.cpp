@@ -15,7 +15,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QStringList netList;
     if(!net.isEmpty())
@@ -24,6 +25,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     }
     else if(netList.isEmpty())
     {
+        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
         netList = DapListNetworksResponse().getListNetworks(paramsMap);
     }
     else
@@ -36,7 +38,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     for (const QString &net : netList)
     {
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
         auto resultJson = DapXchangeTokenPairListRequest().requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 

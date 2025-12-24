@@ -14,7 +14,10 @@ file(GLOB_RECURSE HEADERS
 
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}) 
+target_include_directories(${PROJECT_NAME} PUBLIC 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet
+) 
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
@@ -28,4 +31,6 @@ target_link_libraries(${PROJECT_NAME}
     dap-types
     cellframe-ui-appservice
     dap_compose
+    dap-node-globals
+    dap-wallet-notify-controller
 ) 

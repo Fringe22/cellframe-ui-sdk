@@ -16,7 +16,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     auto paramsMap = args.toMap();
 
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
     if(!net.isEmpty())
     {
@@ -24,6 +25,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     }
     else if(netList.isEmpty())
     {
+        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
         netList = DapListNetworksResponse().getListNetworks(paramsMap);
     }
 
@@ -34,7 +36,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         QJsonArray arrOrders;
 
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
         auto resultJson = DapXchangeOrdersRequest().requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 

@@ -4,14 +4,20 @@
 #include "DapDataManager.h"
 #include <QJsonArray>
 #include "Factory/DapTaskRunner.h"
+#include "Factory/OperationContextBuilder.h"
 
 DapNetworksManagerRemote::DapNetworksManagerRemote(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)
     , m_netListTimer(new QTimer())
 {
-    // connect(m_serviceController, &DapServiceControllerBase::sigUpdateData, this, &DapNetworksManagerRemote::clearAndUpdateDataSlot);
-
+    // Timer connection setup only - no commands here!
     connect(m_netListTimer, &QTimer::timeout, this, &DapNetworksManagerRemote::requestNetworkList);
+    // NOTE: requestNetworkList() and timer start moved to startPolling()
+}
+
+void DapNetworksManagerRemote::startPolling()
+{
+    qInfo() << "[DapNetworksManagerRemote] Starting network polling";
     requestNetworkList();
     m_netListTimer->start(10000);
 }
@@ -21,22 +27,38 @@ void DapNetworksManagerRemote::requestNetworkList()
     if(!isSendRequest)
     {
         isSendRequest = true;
-        DapTaskRunner::run("DapGetListNetworksCommand", QVariantMap{{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}}, this, &DapNetworksManagerRemote::networkListRespond);
+        const auto& config = nodeConfig();
+        
+        // Only params needed by command logic - routing info in context
+        QVariantMap listRequest = {};
+        auto [ctx, session] = CommandExecution::OperationContextBuilder::create("DapGetListNetworksCommand")
+            .withSystemSession()
+            .withParams(listRequest)
+            .withNodeUrl(config.nodeUrl)
+            .withNodeMode(config.nodeMode)
+            .build();
+        QPointer<DapNetworksManagerRemote> self = this;
+        DapTaskRunner::runWithContext("DapGetListNetworksCommand", listRequest, ctx, session,
+            [self](const QVariant& result) { if (self) self->networkListRespond(result); });
     }
 }
 
 void DapNetworksManagerRemote::requestNetworskInfo()
 {
-//    QVariantMap req;
-//    req.insert(Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE);
-//    req.insert(Dap::CommandParamKeys::NETWORK_LIST,  m_netList);
+    const auto& config = nodeConfig();
+    
+    // Only command-specific params - routing info in context
+    QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, getNetworkList()}};
 
-    QString nodeMade = Dap::NodeMode::REMOTE_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
-                           ,{Dap::KeysParam::NETWORK_LIST, getNetworkList()}};
-
-    DapTaskRunner::run("DapGetNetworksStateCommand", request, this, &DapNetworksManagerRemote::networksStatesRespond);
+    auto [stateCtx, stateSession] = CommandExecution::OperationContextBuilder::create("DapGetNetworksStateCommand")
+        .withSystemSession()
+        .withParams(request)
+        .withNodeUrl(config.nodeUrl)
+        .withNodeMode(config.nodeMode)
+        .build();
+    QPointer<DapNetworksManagerRemote> self = this;
+    DapTaskRunner::runWithContext("DapGetNetworksStateCommand", request, stateCtx, stateSession,
+        [self](const QVariant& result) { if (self) self->networksStatesRespond(result); });
 }
 
 void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)

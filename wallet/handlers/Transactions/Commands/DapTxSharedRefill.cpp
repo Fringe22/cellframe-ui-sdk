@@ -38,7 +38,7 @@ QByteArray DapTxSharedRefill::preparationJson(const QVariant &data, QString &err
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxSharedRefill requires parameter -sourceUrl");

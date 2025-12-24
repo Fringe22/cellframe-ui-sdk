@@ -6,7 +6,10 @@
 
 #include "AppCommandDispatcher.h"
 #include "Core/ISessionQuota.h"
+#include "Core/INodeConfigProvider.h"
+#include "DataManager/NodeConfig.h"
 #include "Factory/DapTaskRunner.h"
+#include "Factory/OperationContextBuilder.h"
 #include "Helpers/CommandKeys.h"
 
 #include <QDebug>
@@ -31,18 +34,33 @@ AppCommandDispatcher::AppCommandDispatcher(QObject* parent)
 {
     qInfo() << LOG_TAG << "Initialized";
     
-    // Default read handler - direct execution via DapTaskRunner
-    m_readHandler = [](const CommandRequest& request,
-                       const ICommandDescriptor* descriptor,
-                       bool needsApproval) {
-        Q_UNUSED(needsApproval)
+    // Default read handler - direct execution via DapTaskRunner with context
+    // Captures 'this' to access m_dataManager->nodeConfig()
+    m_readHandler = [this](const CommandRequest& request,
+                           const ICommandDescriptor* descriptor,
+                           QuotaDecision quotaDecision) {
+        Q_UNUSED(quotaDecision)
         
         QString commandClass = descriptor ? descriptor->workerClassName() : request.commandName;
         
         qInfo() << LOG_TAG << "Executing (read):" << commandClass;
         
+        Q_ASSERT_X(m_nodeConfigProvider != nullptr, 
+                   "AppCommandDispatcher", 
+                   "NodeConfigProvider not set. Call setNodeConfigProvider() before dispatching commands.");
+        
+        const auto& config = m_nodeConfigProvider->nodeConfig();
+        
+        // Build operation context with session
+        auto [opContext, session] = OperationContextBuilder::create(commandClass)
+            .withSession(request.session)
+            .withParams(request.params)
+            .withNodeUrl(config.nodeUrl)
+            .withNodeMode(config.nodeMode)
+            .build();
+        
         // Commands return unified UI format - Web3 postprocessing is done in Web3Method
-        DapTaskRunner::run(commandClass, request.params,
+        DapTaskRunner::runWithContext(commandClass, request.params, opContext, session,
             [request](const QVariant& result) {
                 if (request.onSuccess) {
                     request.onSuccess(result);
@@ -136,30 +154,33 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
         return;
     }
     
-    // Step 3: Check quotas (basic check without params)
-    if (request.session && descriptor) {
-        for (const auto& quota : request.session->quotas()) {
-            QuotaCheckResult result = quota->check(descriptor, request.params);
-            if (!result.allowed) {
-                handleError(request, -32000, result.message);
+    // Step 3: Check quotas - SINGLE unified check
+    QuotaCheckResult quotaResult = request.session 
+        ? request.session->checkQuotas(descriptor, request.params)
+        : QuotaCheckResult::requireApproval("No session");
+    
+    // Handle denied
+    if (quotaResult.decision == QuotaDecision::Denied) {
+        handleError(request, -32000, quotaResult.message);
             return;
-        }
-        }
     }
     
-    // Step 4: Determine if approval needed
-    bool approval = needsApproval(request, descriptor);
+    qDebug() << LOG_TAG << "Quota decision:" 
+             << (quotaResult.decision == QuotaDecision::AutoApproved ? "AutoApproved" : "ApprovalRequired")
+             << "message:" << quotaResult.message;
     
-    // Step 5: Call appropriate handler
+    // Step 4: Call appropriate handler with quota decision
     if (type == CommandType::Write && m_writeHandler) {
-        m_writeHandler(request, descriptor, approval);
+        m_writeHandler(request, descriptor, quotaResult.decision);
     } else if (m_readHandler) {
-        m_readHandler(request, descriptor, approval);
+        m_readHandler(request, descriptor, quotaResult.decision);
     } else {
         handleError(request, -32603, "No handler registered for command type");
     }
     
-    // Record execution in session
+    // Record execution in session (after successful dispatch, not after completion)
+    // Note: actual recording should happen after command completes successfully
+    // For now, we record dispatch - quota counters may need adjustment
     if (request.session && descriptor) {
         request.session->recordExecution(descriptor, request.params);
     }
@@ -193,31 +214,6 @@ bool AppCommandDispatcher::checkPermissions(const CommandRequest& request,
     }
     
     return true;
-}
-
-bool AppCommandDispatcher::needsApproval(const CommandRequest& request,
-                                             const ICommandDescriptor* descriptor) {
-    // Unknown commands - use default behavior
-    if (!descriptor) {
-        return false;
-    }
-    
-    // Read commands never need approval
-    if (descriptor->type() == CommandType::Read) {
-        return false;
-    }
-    
-    // Check descriptor's requirement
-    ApprovalRequirement requirement = descriptor->approvalRequirement();
-    if (requirement == ApprovalRequirement::None) {
-        return false;
-    }
-    if (requirement == ApprovalRequirement::Required) {
-    return true;
-}
-
-    // Optional - check session quotas
-    return request.session->needsApproval(descriptor, request.params);
 }
 
 void AppCommandDispatcher::handleError(const CommandRequest& request, 

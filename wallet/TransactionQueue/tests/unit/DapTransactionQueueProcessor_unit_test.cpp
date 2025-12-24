@@ -16,6 +16,16 @@ class DapTransactionQueueProcessorUnit : public QObject
 {
     Q_OBJECT
 
+private:
+    // Helper to create OperationContext from params and command name
+    OperationContext makeContext(const QVariantMap& params, const QString& command = QString())
+    {
+        OperationContext ctx;
+        ctx.effectiveParams = params;
+        ctx.commandName = command;
+        return ctx;
+    }
+
 private slots:
     // ==================== Processor Registry Tests ====================
 
@@ -39,9 +49,9 @@ private slots:
     void test_processOrderRemove_handlesEmptyParams()
     {
         QJsonObject obj;
-        QVariantMap params;
+        auto ctx = makeContext({});
         
-        DapTransactionQueueProcessor::processOrderRemove(obj, params);
+        DapTransactionQueueProcessor::processOrderRemove(obj, ctx);
         QVERIFY(true); // Should not crash
     }
 
@@ -51,8 +61,9 @@ private slots:
         QVariantMap params;
         params["orderHash"] = "0x123456789abcdef";
         params["network"] = "Backbone";
+        auto ctx = makeContext(params);
         
-        DapTransactionQueueProcessor::processOrderRemove(obj, params);
+        DapTransactionQueueProcessor::processOrderRemove(obj, ctx);
         QVERIFY(true);
     }
 
@@ -64,8 +75,9 @@ private slots:
         params["network"] = "TestNetwork";
         params["token"] = "CELL";
         params["amount"] = "1000000000000000000";
+        auto ctx = makeContext(params);
         
-        DapTransactionQueueProcessor::processOrderRemove(obj, params);
+        DapTransactionQueueProcessor::processOrderRemove(obj, ctx);
         QVERIFY(true);
     }
 
@@ -74,9 +86,9 @@ private slots:
     void test_processStakeDelegate_handlesEmptyParams()
     {
         QJsonObject obj;
-        QVariantMap params;
+        auto ctx = makeContext({});
         
-        DapTransactionQueueProcessor::processStakeDelegate(obj, params);
+        DapTransactionQueueProcessor::processStakeDelegate(obj, ctx);
         QVERIFY(true);
     }
 
@@ -87,9 +99,11 @@ private slots:
         params["amount"] = "1000";
         params["network"] = "Backbone";
         params["validator"] = "validator_address";
+        auto ctx = makeContext(params);
+        ctx.nativeTicker = "CELL";
         
-        DapTransactionQueueProcessor::processStakeDelegate(obj, params);
-        QVERIFY(true);
+        DapTransactionQueueProcessor::processStakeDelegate(obj, ctx);
+        QCOMPARE(obj["token"].toString(), QString("mCELL"));
     }
 
     void test_processStakeDelegate_handlesLargeAmount()
@@ -97,9 +111,11 @@ private slots:
         QJsonObject obj;
         QVariantMap params;
         params["amount"] = "999999999999999999999999999";
+        auto ctx = makeContext(params);
+        ctx.nativeTicker = "TEST";
         
-        DapTransactionQueueProcessor::processStakeDelegate(obj, params);
-        QVERIFY(true);
+        DapTransactionQueueProcessor::processStakeDelegate(obj, ctx);
+        QCOMPARE(obj["token"].toString(), QString("mTEST"));
     }
 
     // ==================== processSharedHold Tests ====================
@@ -107,9 +123,9 @@ private slots:
     void test_processSharedHold_handlesEmptyParams()
     {
         QJsonObject obj;
-        QVariantMap params;
+        auto ctx = makeContext({});
         
-        DapTransactionQueueProcessor::processSharedHold(obj, params);
+        DapTransactionQueueProcessor::processSharedHold(obj, ctx);
         QVERIFY(true);
     }
 
@@ -119,8 +135,9 @@ private slots:
         QVariantMap params;
         params["amount"] = "500";
         params["token"] = "CELL";
+        auto ctx = makeContext(params);
         
-        DapTransactionQueueProcessor::processSharedHold(obj, params);
+        DapTransactionQueueProcessor::processSharedHold(obj, ctx);
         QVERIFY(true);
     }
 
@@ -129,8 +146,9 @@ private slots:
         QJsonObject obj;
         QVariantMap params;
         params["amount"] = "0";
+        auto ctx = makeContext(params);
         
-        DapTransactionQueueProcessor::processSharedHold(obj, params);
+        DapTransactionQueueProcessor::processSharedHold(obj, ctx);
         QVERIFY(true);
     }
 
@@ -139,9 +157,9 @@ private slots:
     void test_processSharedTake_handlesEmptyParams()
     {
         QJsonObject obj;
-        QVariantMap params;
+        auto ctx = makeContext({});
         
-        DapTransactionQueueProcessor::processSharedTake(obj, params);
+        DapTransactionQueueProcessor::processSharedTake(obj, ctx);
         QVERIFY(true);
     }
 
@@ -151,8 +169,9 @@ private slots:
         QVariantMap params;
         params["amount"] = "250";
         params["token"] = "CELL";
+        auto ctx = makeContext(params);
         
-        DapTransactionQueueProcessor::processSharedTake(obj, params);
+        DapTransactionQueueProcessor::processSharedTake(obj, ctx);
         QVERIFY(true);
     }
 
@@ -161,8 +180,9 @@ private slots:
         QJsonObject obj;
         QVariantMap params;
         params["amount"] = "-100";
+        auto ctx = makeContext(params);
         
-        DapTransactionQueueProcessor::processSharedTake(obj, params);
+        DapTransactionQueueProcessor::processSharedTake(obj, ctx);
         QVERIFY(true); // Should handle gracefully
     }
 
@@ -171,27 +191,27 @@ private slots:
     void test_process_handlesUnknownCommand()
     {
         QJsonObject obj;
-        QVariantMap params;
+        auto ctx = makeContext({}, "UnknownCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "UnknownCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true); // Should not crash
     }
 
     void test_process_handlesEmptyCommand()
     {
         QJsonObject obj;
-        QVariantMap params;
+        auto ctx = makeContext({}, "");
         
-        DapTransactionQueueProcessor::process(obj, params, "");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
     void test_process_handlesNullCommand()
     {
         QJsonObject obj;
-        QVariantMap params;
+        auto ctx = makeContext({}, QString());
         
-        DapTransactionQueueProcessor::process(obj, params, QString());
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
@@ -200,10 +220,10 @@ private slots:
         QJsonObject obj1, obj2, obj3, obj4;
         QVariantMap params = {{"amount", "100"}};
         
-        DapTransactionQueueProcessor::process(obj1, params, "DapOrderRemoveCommand");
-        DapTransactionQueueProcessor::process(obj2, params, "DapStakeDelegateCommand");
-        DapTransactionQueueProcessor::process(obj3, params, "DapSharedHoldCommand");
-        DapTransactionQueueProcessor::process(obj4, params, "DapSharedTakeCommand");
+        DapTransactionQueueProcessor::process(obj1, makeContext(params, "DapOrderRemoveCommand"));
+        DapTransactionQueueProcessor::process(obj2, makeContext(params, "DapStakeDelegateCommand"));
+        DapTransactionQueueProcessor::process(obj3, makeContext(params, "DapSharedHoldCommand"));
+        DapTransactionQueueProcessor::process(obj4, makeContext(params, "DapSharedTakeCommand"));
         
         QVERIFY(true);
     }
@@ -216,8 +236,9 @@ private slots:
         QVariantMap params;
         params["data"] = "<script>alert('xss')</script>";
         params["sql"] = "'; DROP TABLE users; --";
+        auto ctx = makeContext(params, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
@@ -226,8 +247,9 @@ private slots:
         QJsonObject obj;
         QVariantMap params;
         params["name"] = QString::fromUtf8("Test Unicode 日本語");
+        auto ctx = makeContext(params, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
@@ -238,8 +260,9 @@ private slots:
         QVariantMap nested;
         nested["inner_key"] = "inner_value";
         params["nested"] = nested;
+        auto ctx = makeContext(params, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
@@ -250,8 +273,9 @@ private slots:
         QVariantList list;
         list << "item1" << "item2" << "item3";
         params["list"] = list;
+        auto ctx = makeContext(params, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
@@ -259,9 +283,9 @@ private slots:
     {
         QJsonObject obj;
         obj["existing_key"] = "existing_value";
-        QVariantMap params;
+        auto ctx = makeContext({}, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         
         // Existing data should be preserved
         QCOMPARE(obj.value("existing_key").toString(), QString("existing_value"));
@@ -272,8 +296,9 @@ private slots:
         QJsonObject obj;
         QVariantMap params;
         params["long_string"] = QString("x").repeated(10000);
+        auto ctx = makeContext(params, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
@@ -284,8 +309,9 @@ private slots:
         params["int_value"] = 42;
         params["double_value"] = 3.14159;
         params["negative"] = -100;
+        auto ctx = makeContext(params, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 
@@ -295,8 +321,9 @@ private slots:
         QVariantMap params;
         params["true_value"] = true;
         params["false_value"] = false;
+        auto ctx = makeContext(params, "TestCommand");
         
-        DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+        DapTransactionQueueProcessor::process(obj, ctx);
         QVERIFY(true);
     }
 };

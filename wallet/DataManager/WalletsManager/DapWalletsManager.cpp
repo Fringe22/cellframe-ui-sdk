@@ -245,6 +245,15 @@ void DapWalletsManager::cleareAndUpdate()
     updateData();
 }
 
+void DapWalletsManager::startPolling()
+{
+    qInfo() << "[DapWalletsManager] Starting wallet polling";
+    if (m_walletsApp) {
+        m_walletsApp->startPolling();
+    }
+    // Note: m_walletsNode uses initManager() triggered by networkListChanged signal
+}
+
 void DapWalletsManager::setWalletPaths(const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
 {
     if(m_walletsApp) m_walletsApp->setWalletPaths(priorityPath, migratePath, otherPath);

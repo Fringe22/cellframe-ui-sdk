@@ -6,8 +6,10 @@
 
 #include "IExecutionSession.h"
 #include "ISessionQuota.h"
+#include "QuotaFactory.h"
 #include <QUuid>
 #include <QDebug>
+#include <QJsonArray>
 
 #define LOG_TAG "[ExecutionSession]"
 
@@ -44,32 +46,154 @@ bool IExecutionSession::canAccessWallet(const QString& walletName) const {
     return wallets.isEmpty() || wallets.contains(walletName);
 }
 
-bool IExecutionSession::needsApproval(const ICommandDescriptor* descriptor,
+QuotaCheckResult IExecutionSession::checkQuotas(const ICommandDescriptor* descriptor,
                                        const QVariantMap& params) const {
     if (!descriptor) {
-        return true; // Unknown command requires approval
+        return QuotaCheckResult::requireApproval("Unknown command");
     }
     
-    // Check descriptor's default requirement
+    // Start with descriptor's default requirement
+    QuotaCheckResult result;
     ApprovalRequirement requirement = descriptor->approvalRequirement();
     
-    if (requirement == ApprovalRequirement::None) {
-        return false;
+    switch (requirement) {
+        case ApprovalRequirement::None:
+            result = QuotaCheckResult::autoApprove("No approval required by descriptor");
+            break;
+        case ApprovalRequirement::Required:
+            // Required cannot be overridden - return immediately
+            return QuotaCheckResult::requireApproval("Always requires approval");
+        case ApprovalRequirement::Optional:
+        default:
+            result = QuotaCheckResult::requireApproval("Default: approval required");
+            break;
     }
     
-    if (requirement == ApprovalRequirement::Required) {
-        return true; // Cannot be overridden
-    }
-    
-    // Optional approval - check quotas for auto-approve
+    // Apply all quotas - stricter wins
     for (const auto& quota : quotas()) {
-        QuotaCheckResult result = quota->check(descriptor, params);
-        if (result.skipApproval) {
-            return false; // Quota allows auto-approve
+        QuotaCheckResult quotaResult = quota->check(descriptor, params);
+        result = QuotaCheckResult::combine(result, quotaResult);
+        
+        // Early exit if denied
+        if (result.decision == QuotaDecision::Denied) {
+            return result;
         }
     }
     
-    return true; // Default to requiring approval
+    return result;
+}
+
+QVariantMap IExecutionSession::toVariantMap() const {
+    QVariantMap result;
+    
+    // Basic info
+    result["sessionId"] = sessionId();
+    result["displayName"] = displayName();
+    
+    // Source type as string
+    QString sourceStr;
+    switch (source()) {
+        case SessionSource::UI: sourceStr = "UI"; break;
+        case SessionSource::Web3Http: sourceStr = "Web3Http"; break;
+        case SessionSource::Web3WC: sourceStr = "WalletConnect"; break;
+        case SessionSource::Internal: sourceStr = "Internal"; break;
+        case SessionSource::Script: sourceStr = "Script"; break;
+    }
+    result["source"] = sourceStr;
+    
+    // State as string
+    QString stateStr;
+    switch (state()) {
+        case SessionState::Active: stateStr = "Active"; break;
+        case SessionState::Suspended: stateStr = "Suspended"; break;
+        case SessionState::Terminated: stateStr = "Terminated"; break;
+    }
+    result["state"] = stateStr;
+    
+    // Peer metadata (for Web3 sessions)
+    QJsonObject peer = peerMetadata();
+    if (!peer.isEmpty()) {
+        result["peer"] = peer.toVariantMap();
+    }
+    
+    // Capabilities
+    QStringList networks = allowedNetworks();
+    if (!networks.isEmpty()) {
+        result["allowedNetworks"] = networks;
+    }
+    
+    QStringList wallets = allowedWallets();
+    if (!wallets.isEmpty()) {
+        result["allowedWallets"] = wallets;
+    }
+    
+    QStringList categories = allowedCategories();
+    if (!categories.isEmpty()) {
+        result["allowedCategories"] = categories;
+    }
+    
+    return result;
+}
+
+QJsonObject IExecutionSession::toJson() const {
+    QJsonObject json;
+    
+    // Identification
+    json["sessionId"] = sessionId();
+    json["displayName"] = displayName();
+    
+    // Source
+    QString sourceStr;
+    switch (source()) {
+        case SessionSource::UI: sourceStr = "UI"; break;
+        case SessionSource::Web3Http: sourceStr = "Web3Http"; break;
+        case SessionSource::Web3WC: sourceStr = "WalletConnect"; break;
+        case SessionSource::Internal: sourceStr = "Internal"; break;
+        case SessionSource::Script: sourceStr = "Script"; break;
+    }
+    json["source"] = sourceStr;
+    
+    // State
+    QString stateStr;
+    switch (state()) {
+        case SessionState::Active: stateStr = "Active"; break;
+        case SessionState::Suspended: stateStr = "Suspended"; break;
+        case SessionState::Terminated: stateStr = "Terminated"; break;
+    }
+    json["state"] = stateStr;
+    
+    // Peer metadata
+    QJsonObject peer = peerMetadata();
+    if (!peer.isEmpty()) {
+        json["peerMetadata"] = peer;
+    }
+    
+    // Capabilities
+    QStringList networks = allowedNetworks();
+    if (!networks.isEmpty()) {
+        json["allowedNetworks"] = QJsonArray::fromStringList(networks);
+    }
+    
+    QStringList wallets = allowedWallets();
+    if (!wallets.isEmpty()) {
+        json["allowedWallets"] = QJsonArray::fromStringList(wallets);
+    }
+    
+    QStringList categories = allowedCategories();
+    if (!categories.isEmpty()) {
+        json["allowedCategories"] = QJsonArray::fromStringList(categories);
+    }
+    
+    // Quotas - serialize each quota's state
+    QJsonArray quotasArray;
+    for (const auto& quota : quotas()) {
+        quotasArray.append(quota->toJson());
+    }
+    if (!quotasArray.isEmpty()) {
+        json["quotas"] = quotasArray;
+    }
+    
+    return json;
 }
 
 // ==================== ExecutionSessionBase Implementation ====================
@@ -91,10 +215,10 @@ bool ExecutionSessionBase::canExecuteCommand(const ICommandDescriptor* descripto
         return false;
     }
     
-    // Check all quotas - all must allow
+    // Check all quotas - all must allow (not deny)
     for (const auto& quota : m_quotas) {
         QuotaCheckResult result = quota->check(descriptor, QVariantMap{});
-        if (!result.allowed) {
+        if (result.decision == QuotaDecision::Denied) {
             qWarning() << LOG_TAG << "Quota" << quota->quotaType() 
                       << "denied command" << descriptor->commandName()
                       << ":" << result.message;
@@ -113,34 +237,50 @@ bool ExecutionSessionBase::canAccessWallet(const QString& walletName) const {
     return IExecutionSession::canAccessWallet(walletName);
 }
 
-bool ExecutionSessionBase::needsApproval(const ICommandDescriptor* descriptor,
+QuotaCheckResult ExecutionSessionBase::checkQuotas(const ICommandDescriptor* descriptor,
                                           const QVariantMap& params) const {
     if (!descriptor) {
-        return true;
+        return QuotaCheckResult::requireApproval("Unknown command");
     }
     
-    // Check descriptor's requirement
+    // Start with descriptor's default requirement
+    QuotaCheckResult result;
     ApprovalRequirement requirement = descriptor->approvalRequirement();
     
-    if (requirement == ApprovalRequirement::None) {
-        return false;
+    switch (requirement) {
+        case ApprovalRequirement::None:
+            result = QuotaCheckResult::autoApprove("No approval required by descriptor");
+            break;
+        case ApprovalRequirement::Required:
+            // Required cannot be overridden - return immediately
+            return QuotaCheckResult::requireApproval("Always requires approval");
+        case ApprovalRequirement::Optional:
+        default:
+            result = QuotaCheckResult::requireApproval("Default: approval required");
+            break;
     }
     
-    if (requirement == ApprovalRequirement::Required) {
-        return true;
-    }
-    
-    // Check quotas for auto-approve
+    // Apply all quotas - stricter wins
     for (const auto& quota : m_quotas) {
-        QuotaCheckResult result = quota->check(descriptor, params);
-        if (result.skipApproval) {
+        QuotaCheckResult quotaResult = quota->check(descriptor, params);
+        result = QuotaCheckResult::combine(result, quotaResult);
+        
+        // Early exit if denied
+        if (result.decision == QuotaDecision::Denied) {
+            qWarning() << LOG_TAG << "Quota" << quota->quotaType() 
+                      << "denied" << descriptor->commandName()
+                      << ":" << result.message;
+            return result;
+        }
+        
+        // Log auto-approve
+        if (quotaResult.decision == QuotaDecision::AutoApproved) {
             qDebug() << LOG_TAG << "Quota" << quota->quotaType() 
                     << "allows auto-approve for" << descriptor->commandName();
-            return false;
         }
     }
     
-    return true;
+    return result;
 }
 
 void ExecutionSessionBase::recordExecution(const ICommandDescriptor* descriptor,
@@ -193,6 +333,122 @@ QString ExecutionSessionBase::displayName() const {
     return m_sessionId;
 }
 
+QJsonObject ExecutionSessionBase::toJson() const {
+    QJsonObject json;
+    
+    // Identification
+    json["sessionId"] = m_sessionId;
+    json["displayName"] = displayName();
+    
+    // Source
+    QString sourceStr;
+    switch (m_source) {
+        case SessionSource::UI: sourceStr = "UI"; break;
+        case SessionSource::Web3Http: sourceStr = "Web3Http"; break;
+        case SessionSource::Web3WC: sourceStr = "WalletConnect"; break;
+        case SessionSource::Internal: sourceStr = "Internal"; break;
+        case SessionSource::Script: sourceStr = "Script"; break;
+    }
+    json["source"] = sourceStr;
+    
+    // State
+    QString stateStr;
+    switch (m_state) {
+        case SessionState::Active: stateStr = "Active"; break;
+        case SessionState::Suspended: stateStr = "Suspended"; break;
+        case SessionState::Terminated: stateStr = "Terminated"; break;
+    }
+    json["state"] = stateStr;
+    
+    // Peer metadata
+    if (!m_peerMetadata.isEmpty()) {
+        json["peerMetadata"] = m_peerMetadata;
+    }
+    
+    // Capabilities
+    if (!m_allowedNetworks.isEmpty()) {
+        json["allowedNetworks"] = QJsonArray::fromStringList(m_allowedNetworks);
+    }
+    
+    if (!m_allowedWallets.isEmpty()) {
+        json["allowedWallets"] = QJsonArray::fromStringList(m_allowedWallets);
+    }
+    
+    if (!m_allowedCategories.isEmpty()) {
+        json["allowedCategories"] = QJsonArray::fromStringList(m_allowedCategories);
+    }
+    
+    // Quotas - serialize each quota's state
+    QJsonArray quotasArray;
+    for (const auto& quota : m_quotas) {
+        quotasArray.append(quota->toJson());
+    }
+    if (!quotasArray.isEmpty()) {
+        json["quotas"] = quotasArray;
+    }
+    
+    return json;
+}
+
+bool ExecutionSessionBase::restoreFromJson(const QJsonObject& json) {
+    qDebug() << LOG_TAG << "Restoring session from JSON:" << m_sessionId;
+    
+    // Restore display name
+    if (json.contains("displayName")) {
+        m_displayName = json["displayName"].toString();
+    }
+    
+    // Restore state
+    QString stateStr = json["state"].toString();
+    if (stateStr == "Active") {
+        m_state = SessionState::Active;
+    } else if (stateStr == "Suspended") {
+        m_state = SessionState::Suspended;
+    } else if (stateStr == "Terminated") {
+        m_state = SessionState::Terminated;
+    }
+    
+    // Restore peer metadata
+    if (json.contains("peerMetadata")) {
+        m_peerMetadata = json["peerMetadata"].toObject();
+    }
+    
+    // Restore capabilities
+    if (json.contains("allowedNetworks")) {
+        m_allowedNetworks.clear();
+        for (const auto& v : json["allowedNetworks"].toArray()) {
+            m_allowedNetworks.append(v.toString());
+        }
+    }
+    
+    if (json.contains("allowedWallets")) {
+        m_allowedWallets.clear();
+        for (const auto& v : json["allowedWallets"].toArray()) {
+            m_allowedWallets.append(v.toString());
+        }
+    }
+    
+    if (json.contains("allowedCategories")) {
+        m_allowedCategories.clear();
+        for (const auto& v : json["allowedCategories"].toArray()) {
+            m_allowedCategories.append(v.toString());
+        }
+    }
+    
+    // Restore quotas using factory
+    if (json.contains("quotas")) {
+        clearQuotas();
+        QJsonArray quotasArray = json["quotas"].toArray();
+        auto restoredQuotas = QuotaFactory::instance()->createFromJsonArray(quotasArray);
+        for (auto& quota : restoredQuotas) {
+            addQuota(quota);
+        }
+        qDebug() << LOG_TAG << "Restored" << restoredQuotas.size() << "quotas for session:" << m_sessionId;
+    }
+    
+    return true;
+}
+
 // ==================== UISession Implementation ====================
 
 UISession::UISession(QObject* parent)
@@ -203,31 +459,35 @@ UISession::UISession(QObject* parent)
 {
     setDisplayName("Wallet UI");
     
-    // UI session auto-approves only read operations
-    // Write operations (transactions) still need user confirmation
+    // UI session auto-approves read operations by default
+    // Write operations require approval unless user adds TrustedMethodsQuota
+    // for "don't ask again" feature
     addQuota(std::make_shared<ReadOnlyAutoApproveQuota>());
 }
 
-bool UISession::needsApproval(const ICommandDescriptor* descriptor,
-                              const QVariantMap& params) const {
-    if (!descriptor) {
-        return true;
-    }
+// UISession uses base checkQuotas() - approval is determined by quotas
+// User can add TrustedMethodsQuota for specific write commands to skip approval
+
+// ==================== SystemSession Implementation ====================
+
+SystemSession::SystemSession(QObject* parent)
+    : ExecutionSessionBase(
+        "system-session",
+        SessionSource::Internal,
+        parent)
+{
+    setDisplayName("System");
     
-    // Read operations don't need confirmation
-    if (descriptor->type() == CommandType::Read) {
-        return false;
-    }
-    
-    // Write operations ALWAYS need confirmation popup
-    // even for UI session - this is transaction confirmation,
-    // not session-level approval
-    if (descriptor->type() == CommandType::Write) {
-        return true;
-    }
-    
-    // Check quotas for other cases
-    return ExecutionSessionBase::needsApproval(descriptor, params);
+    // System session auto-approves everything - internal operations
+    // don't need user confirmation
+}
+
+QuotaCheckResult SystemSession::checkQuotas(const ICommandDescriptor* descriptor,
+                                   const QVariantMap& params) const {
+    Q_UNUSED(descriptor)
+    Q_UNUSED(params)
+    // System operations always auto-approved - no user confirmation needed
+    return QuotaCheckResult::autoApprove("System session: auto-approved");
 }
 
 } // namespace CommandExecution

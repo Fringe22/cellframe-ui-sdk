@@ -13,6 +13,7 @@
 #include <QTimer>
 
 #include "CellframeNode.h"
+#include "DataManager/NodeConfig.h"
 
 
 class DapNotifyController : public QObject
@@ -21,7 +22,11 @@ class DapNotifyController : public QObject
 public:
     explicit DapNotifyController(QObject *parent = nullptr);
 
-    void init();
+    /**
+     * @brief Initialize notify controller with node configuration
+     * @param config Current node configuration (notify only works in LOCAL mode)
+     */
+    void init(const NodeConfig& config);
 
     Q_PROPERTY(bool isConnected READ isConnected NOTIFY notifySocketStateChanged)
     bool isConnected(){return m_isConnected;}

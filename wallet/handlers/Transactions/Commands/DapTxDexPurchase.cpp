@@ -34,7 +34,7 @@ QByteArray DapTxDexPurchase::preparationJson(const QVariant &data, QString &erro
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString amount = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxDexPurchase requires parameter -sourceUrl");

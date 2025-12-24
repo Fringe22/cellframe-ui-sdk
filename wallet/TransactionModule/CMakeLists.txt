@@ -42,4 +42,5 @@ target_link_libraries(dap-wallet-transaction-module
         dap-wallet-transaction-assistent
         dap-wallet-transaction-queue
         dap-wallet-data-manager
+        dap-node-globals
 ) 

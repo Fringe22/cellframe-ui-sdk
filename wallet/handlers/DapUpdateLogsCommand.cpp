@@ -11,6 +11,14 @@ QVariant DapUpdateLogsCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QStringList params = args.toStringList();
+    
+    // Guard against empty params to prevent index out of range crash
+    if(params.isEmpty())
+    {
+        qWarning() << "[DapUpdateLogsCommand] respondToClient called with empty params";
+        return QJsonDocument(QJsonObject{{RESULT_KEY, QJsonArray()}}).toJson();
+    }
+    
     m_bufferSize = params[0].toInt();
     readLogFile();
 

@@ -5,18 +5,21 @@
 #include <QString>
 #include <QMap>
 #include <QVariantMap>
+#include "DapAbstractCommand.h"
 
 class DapTransactionQueueProcessor
 {
 public:
-    static void process(QJsonObject& obj, const QVariantMap &params, const QString& command);
+    // New API: uses OperationContext for full access to context data
+    static void process(QJsonObject& obj, const OperationContext& ctx);
 
-    static void processOrderRemove(QJsonObject& obj, const QVariantMap &params);
-    static void processStakeDelegate(QJsonObject& obj, const QVariantMap &params);
-    static void processSharedHold(QJsonObject& obj, const QVariantMap &params);
-    static void processSharedTake(QJsonObject& obj, const QVariantMap &params);
+    // Specific processors that work with context
+    static void processOrderRemove(QJsonObject& obj, const OperationContext& ctx);
+    static void processStakeDelegate(QJsonObject& obj, const OperationContext& ctx);
+    static void processSharedHold(QJsonObject& obj, const OperationContext& ctx);
+    static void processSharedTake(QJsonObject& obj, const OperationContext& ctx);
 
-    static QMap<QString, void (*)(QJsonObject &, const QVariantMap &)> &processors();
+    static QMap<QString, void (*)(QJsonObject &, const OperationContext&)> &processors();
 
 };
 

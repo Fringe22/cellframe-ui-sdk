@@ -7,23 +7,32 @@
 #pragma once
 
 #include <QObject>
-#include "DapTransactionUIManager.h"
+#include "DapOperationUIManager.h"
 
 class DapDataManager;
 
 /**
- * @brief Integrates the transaction module with AppCommandDispatcher
+ * @brief Integrates operation module with AppCommandDispatcher
  * 
- * This class bridges the unified command dispatcher with the existing
- * transaction processing infrastructure. It ensures that all write commands
- * (both from UI and Web3) go through the same enrichment and confirmation flow.
+ * This class bridges the unified command dispatcher with the operation
+ * processing infrastructure. It registers handlers that route commands
+ * based on QuotaDecision:
  * 
- * Flow:
- * 1. AppCommandDispatcher receives a write command
- * 2. WriteHandler (set by this class) routes to DapTransactionRunner
- * 3. DapTransactionRunner creates processor and calls updateTransactionData()
- * 4. DapTransactionUIManager shows confirmation popup
- * 5. After user confirmation, command is executed
+ * Write Flow:
+ * 1. AppCommandDispatcher receives write command, calls session.checkQuotas()
+ * 2. WriteHandler routes to OperationRouter with QuotaDecision
+ * 3. OperationRouter creates processor via factory
+ * 4. Based on QuotaDecision:
+ *    - ApprovalRequired: DapOperationUIManager shows confirmation popup
+ *    - AutoApproved: execute directly
+ * 5. Command is executed after confirmation (or immediately)
+ * 
+ * Read Flow:
+ * 1. AppCommandDispatcher receives read command, calls session.checkQuotas()
+ * 2. ReadHandler routes to OperationRouter with QuotaDecision
+ * 3. Based on QuotaDecision:
+ *    - ApprovalRequired: DapReadOperationProcessor + UI confirmation
+ *    - AutoApproved: DapTaskRunner executes directly
  */
 class TransactionDispatcherIntegration : public QObject
 {

@@ -2,9 +2,9 @@
 #include <QDebug>
 #include "CommandKeys.h"
 
-QMap<QString, void (*)(QJsonObject&, const QVariantMap&)>& DapTransactionQueueProcessor::processors()
+QMap<QString, void (*)(QJsonObject&, const OperationContext&)>& DapTransactionQueueProcessor::processors()
 {
-    static QMap<QString, void (*)(QJsonObject&, const QVariantMap&)> map;
+    static QMap<QString, void (*)(QJsonObject&, const OperationContext&)> map;
     return map;
 }
 
@@ -37,35 +37,36 @@ static bool initializeProcessors()
 
 static bool s_processorsInitialized = initializeProcessors();
 
-void DapTransactionQueueProcessor::process(QJsonObject& obj, const QVariantMap& params, const QString& command)
+void DapTransactionQueueProcessor::process(QJsonObject& obj, const OperationContext& ctx)
 {
     auto& map = processors();
-    if(map.contains(command))
-        map[command](obj, params);
+    if(map.contains(ctx.commandName))
+        map[ctx.commandName](obj, ctx);
 }
 
-void DapTransactionQueueProcessor::processOrderRemove(QJsonObject& obj, const QVariantMap& params)
+void DapTransactionQueueProcessor::processOrderRemove(QJsonObject& obj, const OperationContext& ctx)
 {
-    QString tokenSell = params.value(Dap::KeysParam::TOKEN_SELL).toString();
+    QString tokenSell = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_SELL).toString();
     obj.insert("token", tokenSell);
 }
 
-void DapTransactionQueueProcessor::processStakeDelegate(QJsonObject &obj, const QVariantMap &params)
+void DapTransactionQueueProcessor::processStakeDelegate(QJsonObject &obj, const OperationContext& ctx)
 {
-    QString tikerNative = params.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    // Get native ticker from context (service data)
+    QString tikerNative = ctx.nativeTicker;
     if(!tikerNative.isEmpty()) obj.insert("token", QString("m%1").arg(tikerNative));
 }
 
-void DapTransactionQueueProcessor::processSharedHold(QJsonObject &obj, const QVariantMap &params)
+void DapTransactionQueueProcessor::processSharedHold(QJsonObject &obj, const OperationContext& ctx)
 {
-    QString token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    QString token = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_TICKER).toString();
     obj.insert("token", token);
     obj.insert("address", "account");
 }
 
-void DapTransactionQueueProcessor::processSharedTake(QJsonObject &obj, const QVariantMap &params)
+void DapTransactionQueueProcessor::processSharedTake(QJsonObject &obj, const OperationContext& ctx)
 {
-    QString token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    QString token = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_TICKER).toString();
     obj.insert("token", token);
     obj.insert("wallet_name", "account");
 }

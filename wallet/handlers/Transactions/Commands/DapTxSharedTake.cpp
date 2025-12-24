@@ -40,7 +40,7 @@ QByteArray DapTxSharedTake::preparationJson(const QVariant &data, QString &error
     QString toAddr = paramsMap.value(Dap::KeysParam::ADDR).toString();
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxSharedTake requires parameter -sourceUrl");

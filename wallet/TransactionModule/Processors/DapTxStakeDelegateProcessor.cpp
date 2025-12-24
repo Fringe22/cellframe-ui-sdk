@@ -32,14 +32,14 @@ QVariantMap DapTxStakeDelegateProcessor::formatTransactionInfo()
     bodyArray.append(getBodyObject(NETWORK_TEXT, network));
 
     QString amount = m_currentParams.value(Dap::KeysParam::AMOUNT).toString();
-    QString tikerNative = m_currentParams.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    QString tikerNative = m_opContext.nativeTicker;
     bodyArray.append(getBodyObject(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(), QString("m%1").arg(tikerNative)));
 
     QString certName = m_currentParams.value(Dap::KeysParam::CERT_NAME).toString();
     bodyArray.append(getBodyObject(CERT_NAME_TEXT, certName));
 
     QString fee = m_currentParams.value(Dap::KeysParam::FEE).toString();
-    QString feeNet = m_currentParams.value(Dap::KeysParam::FEE_NET).toString();
+    QString feeNet = m_opContext.feeNet;
 
     if(!fee.isEmpty())bodyArray.append(getBodyObject(FEE_VARIDATOR_TEXT, Dap::Coin(fee).toCoinsString(),tikerNative));
     if(!feeNet.isEmpty())bodyArray.append(getBodyObject(FEE_NET_TEXT, Dap::Coin(feeNet).toCoinsString(),tikerNative));

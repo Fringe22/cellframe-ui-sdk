@@ -6,6 +6,7 @@
 #include <QRegularExpression>
 
 #include "Helpers/CommandKeys.h"
+#include "Helpers/OperationContext.h"
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
@@ -26,6 +27,19 @@ public:
     
     /// Get execution session context
     CommandExecution::IExecutionSession* session() const { return m_session; }
+    
+    /// Set operation context (internal wallet data)
+    void setOperationContext(const OperationContext& ctx) { m_opContext = ctx; }
+    
+    /// Get operation context
+    OperationContext& operationContext() { return m_opContext; }
+    const OperationContext& operationContext() const { return m_opContext; }
+    
+    /// Get node URL from operation context (convenience accessor)
+    const QString& nodeUrl() const { return m_opContext.nodeUrl; }
+    
+    /// Get node mode from operation context (convenience accessor)  
+    const QString& nodeMode() const { return m_opContext.nodeMode; }
 
     /// Structure for collecting node errors
     struct NodeErrorResult
@@ -81,6 +95,9 @@ protected:
     
     /// Execution session context (if command is run via session)
     CommandExecution::IExecutionSession* m_session = nullptr;
+    
+    /// Operation context - internal wallet data (queueHash, fee, wallet enrichment)
+    OperationContext m_opContext;
 };
 
 #endif // DAPABSTRACTCOMMAND_H

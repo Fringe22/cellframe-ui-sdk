@@ -2,7 +2,8 @@
 
 #include <QObject>
 #include "DapNetworksManagerBase.h"
-#include "NotifyController/DapNotifyController.h"
+
+class DapNotifyController;
 
 class DapNetworksManagerLocal : public DapNetworksManagerBase
 {
@@ -25,7 +26,7 @@ private:
     QString convertProgress(QJsonObject obj);
     void updateNetworkList(const QStringList& list);
 private:
-    QPointer<DapNotifyController> m_notifyController;
+    DapNotifyController* m_notifyController = nullptr;
 
     const QMap<QString, QString> STATES_STRINGS = {
         { "NET_STATE_OFFLINE", "OFFLINE"},

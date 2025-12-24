@@ -7,6 +7,21 @@ DapRequestBase::DapRequestBase(QObject *parent)
 {
 }
 
+DapRequestBase::DapRequestBase(const OperationContext& context, QObject *parent)
+    : QObject(parent)
+    , m_context(context)
+{
+}
+
+QString DapRequestBase::getNodeUrl(const QVariantMap& params) const
+{
+    // Context nodeUrl takes priority, fallback to params for backward compatibility
+    if (!m_context.nodeUrl.isEmpty()) {
+        return m_context.nodeUrl;
+    }
+    return params.value(Dap::KeysParam::NODE_URL).toString();
+}
+
 QVariant DapRequestBase::requestToNodeJSON(QString cmd, const QString& nodeUrl)
 {
     QJsonParseError jsonError;

@@ -3,6 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QTimer>
 #include "Helpers/CommandKeys.h"
 #include "Helpers/DapCommonMethods.h"
 #include "DataManager/DapAbstractDataManager.h"
