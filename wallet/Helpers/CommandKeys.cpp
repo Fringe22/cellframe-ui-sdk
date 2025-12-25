@@ -312,4 +312,8 @@ const QString KeysParam::TAG                              = "tag";
 const QString KeysParam::HASH_FORMAT                      = "H";
 const QString KeysParam::LOCAL_ONLY                       = "local";
 
+// Pagination keys
+const QString KeysParam::LIMIT                            = "limit";
+const QString KeysParam::OFFSET                           = "offset";
+
 }
