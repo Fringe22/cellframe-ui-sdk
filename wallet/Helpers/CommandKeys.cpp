@@ -325,5 +325,8 @@ const QString KeysParam::ORDERS                           = "orders";
 const QString KeysParam::MIN_RATE                         = "min_rate";
 const QString KeysParam::LIMIT                            = "limit";
 const QString KeysParam::ORDER_HASH                       = "order";
+const QString KeysParam::TIMEFRAME                        = "time_frame";
+const QString KeysParam::MODE                             = "mode";
 
 }
+

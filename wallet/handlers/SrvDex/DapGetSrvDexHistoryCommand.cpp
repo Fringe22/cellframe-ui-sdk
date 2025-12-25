@@ -19,6 +19,7 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
     QString bucket = paramsMap.value(Dap::KeysParam::BUCKET).toString();
     QString seller = paramsMap.value(Dap::KeysParam::SELLER).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString mode = paramsMap.value(Dap::KeysParam::MODE).toString();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
@@ -27,7 +28,8 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::FROM, from},
         {Dap::KeysParam::TO, to},
         {Dap::KeysParam::BUCKET, bucket},
-        {Dap::KeysParam::SELLER, seller}
+        {Dap::KeysParam::SELLER, seller},
+        {Dap::KeysParam::MODE, mode}
     };
     
     auto resultJson = DapSrvDexHistoryRequest().requestToNode(request);
@@ -41,4 +43,3 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-

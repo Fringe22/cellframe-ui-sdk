@@ -57,3 +57,14 @@ QByteArray DapTxSrvDexPurchaseAuto::preparationJson(const QVariant &data, QStrin
 }
 
 
+
+
+
+
+
+
+
+
+
+
+

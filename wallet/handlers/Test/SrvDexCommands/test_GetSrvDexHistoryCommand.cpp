@@ -219,3 +219,14 @@ DapGetSrvDexHistoryCommand* TestGetSrvDexHistoryCommand::createTestCommand(const
 
 QTEST_MAIN(TestGetSrvDexHistoryCommand)
 
+
+
+
+
+
+
+
+
+
+
+

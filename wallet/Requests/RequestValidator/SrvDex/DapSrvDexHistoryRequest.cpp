@@ -14,6 +14,7 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
     QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
     QString seller = a_params.value(Dap::KeysParam::SELLER).toString();
     QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString mode = a_params.value(Dap::KeysParam::MODE).toString();
 
     if (network.isEmpty())
     {
@@ -28,9 +29,13 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
         return getError(QString("The node url is not specified"));
     }
 
-    // srv_dex history -net <net_name> -pair <BASE/QUOTE> [-from <T0>] [-to <T1>] [-bucket <sec>] [-seller <addr>]
+    // srv_dex history -net <net_name> -pair <BASE/QUOTE> [-mode trades] [-from <T0>] [-to <T1>] [-bucket <sec>] [-seller <addr>]
     QString command = QString("srv_dex history -net %1 -pair %2").arg(network, pair);
     
+    if (!mode.isEmpty())
+    {
+        command += QString(" -mode %1").arg(mode);
+    }
     if (!from.isEmpty())
     {
         command += QString(" -from %1").arg(from);
@@ -50,5 +55,16 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
 
     return requestToNodeJSON(command, nodeUrl);
 }
+
+
+
+
+
+
+
+
+
+
+
 
 

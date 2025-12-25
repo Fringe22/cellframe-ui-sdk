@@ -69,4 +69,3 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
-

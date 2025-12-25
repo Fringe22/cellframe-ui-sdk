@@ -47,3 +47,14 @@ QByteArray DapTxSrvDexPurchase::preparationJson(const QVariant &data, QString &e
 }
 
 
+
+
+
+
+
+
+
+
+
+
+

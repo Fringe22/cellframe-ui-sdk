@@ -179,6 +179,8 @@ namespace Dap
         static const QString MIN_RATE;
         static const QString LIMIT;
         static const QString ORDER_HASH;
+        static const QString TIMEFRAME;
+        static const QString MODE;
     };
 
     struct CategoryCert

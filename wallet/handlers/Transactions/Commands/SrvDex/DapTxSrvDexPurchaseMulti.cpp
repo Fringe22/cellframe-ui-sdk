@@ -55,3 +55,14 @@ QByteArray DapTxSrvDexPurchaseMulti::preparationJson(const QVariant &data, QStri
 }
 
 
+
+
+
+
+
+
+
+
+
+
+

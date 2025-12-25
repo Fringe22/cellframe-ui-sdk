@@ -153,9 +153,54 @@ int DapGenericModel<ItemStruct>::count() const
 template<typename ItemStruct>
 bool DapGenericModel<ItemStruct>::updateModel(const QList<Item>& newItems)
 {
-    beginResetModel();
-    m_items = newItems;
-    endResetModel();
+    // Fast path: empty newItems -> clear
+    if (newItems.isEmpty())
+    {
+        if (!m_items.isEmpty())
+            clear();
+        return true;
+    }
+    
+    // Fast path: empty model -> bulk insert
+    if (m_items.isEmpty())
+    {
+        beginInsertRows(QModelIndex(), 0, newItems.size() - 1);
+        m_items = newItems;
+        endInsertRows();
+        emit sizeChanged();
+        emit sigSizeChanged(m_items.size());
+        return true;
+    }
+    
+    // Remove items not in newItems (from end)
+    for (int i = m_items.size() - 1; i >= 0; --i)
+    {
+        if (!newItems.contains(m_items.at(i)))
+            remove(i);
+    }
+    
+    // Update/add/reorder - O(n) amortized with indexOf using hash comparison
+    for (int targetIdx = 0; targetIdx < newItems.size(); ++targetIdx)
+    {
+        const Item& newItem = newItems.at(targetIdx);
+        int currentIdx = m_items.indexOf(newItem);
+        
+        if (currentIdx < 0)
+        {
+            insert(targetIdx, newItem);
+        }
+        else
+        {
+            set(currentIdx, newItem);
+            if (currentIdx != targetIdx)
+            {
+                Item moving = m_items.at(currentIdx);
+                remove(currentIdx);
+                insert(targetIdx, moving);
+            }
+        }
+    }
+
     emit sizeChanged();
     emit sigSizeChanged(m_items.size());
     return true;

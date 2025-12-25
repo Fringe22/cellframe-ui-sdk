@@ -53,3 +53,14 @@ QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
