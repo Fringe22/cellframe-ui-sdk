@@ -18,8 +18,6 @@ namespace CommandExecution {
 class IExecutionSession;
 class UISession;
 class SystemSession;
-class ExecutionSessionBase;
-class SessionPersistence;
 
 /**
  * @brief Central registry for all execution sessions
@@ -125,44 +123,6 @@ public:
      */
     void unregisterAllSessions();
     
-    // ==================== Persistence ====================
-    
-    /**
-     * @brief Enable/disable automatic session persistence
-     * 
-     * When enabled, sessions are automatically saved when registered
-     * and removed from disk when unregistered.
-     * Default: disabled
-     */
-    void setAutoPersistenceEnabled(bool enabled);
-    bool isAutoPersistenceEnabled() const { return m_autoPersistenceEnabled; }
-    
-    /**
-     * @brief Set factory for creating sessions on restore
-     * 
-     * Factory receives JSON and creates appropriate session subclass.
-     * Must be set before calling loadPersistedSessions().
-     */
-    using SessionFactory = std::function<std::shared_ptr<ExecutionSessionBase>(const QJsonObject& json)>;
-    void setSessionFactory(SessionFactory factory);
-    
-    /**
-     * @brief Load sessions from disk and register them
-     * 
-     * Call at startup BEFORE loading transaction queue.
-     * Uses configured session factory to create instances.
-     * 
-     * @return Number of sessions loaded
-     */
-    int loadPersistedSessions();
-    
-    /**
-     * @brief Save session to disk (manual save)
-     * 
-     * Useful for saving session quota changes without re-registering.
-     */
-    void persistSession(const QString& sessionId);
-    
 signals:
     /**
      * @brief Emitted when a session is registered
@@ -186,13 +146,6 @@ private:
     QMap<QString, IExecutionSession*> m_sessions;
     std::unique_ptr<UISession> m_uiSession;
     std::unique_ptr<SystemSession> m_systemSession;
-    
-    // Persistence
-    bool m_autoPersistenceEnabled = false;
-    SessionFactory m_sessionFactory;
-    
-    // Stores owned sessions (restored from disk)
-    QList<std::shared_ptr<ExecutionSessionBase>> m_ownedSessions;
 };
 
 } // namespace CommandExecution

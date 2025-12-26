@@ -6,10 +6,8 @@
 
 #include "SessionRegistry.h"
 #include "IExecutionSession.h"
-#include "SessionPersistence.h"
 #include <QMutexLocker>
 #include <QDebug>
-#include <QJsonObject>
 
 #define LOG_TAG "[SessionRegistry]"
 
@@ -95,10 +93,7 @@ SystemSession* SessionRegistry::systemSession() {
 }
 
 void SessionRegistry::registerSession(IExecutionSession* session) {
-    if (!session) {
-        qWarning() << LOG_TAG << "Attempted to register null session";
-        return;
-    }
+    Q_ASSERT_X(session != nullptr, "SessionRegistry::registerSession", "Session is null");
     
     QString sessionId = session->sessionId();
     
@@ -116,11 +111,6 @@ void SessionRegistry::registerSession(IExecutionSession* session) {
     qInfo() << LOG_TAG << "Session registered:" << sessionId 
             << "source:" << static_cast<int>(session->source())
             << "displayName:" << session->displayName();
-    
-    // Auto-persist if enabled
-    if (m_autoPersistenceEnabled && session->supportsPersistence()) {
-        SessionPersistence::instance()->saveSession(session);
-    }
     
     emit sessionRegistered(sessionId);
 }
@@ -145,19 +135,6 @@ void SessionRegistry::unregisterSession(const QString& sessionId) {
         }
         
         m_sessions.remove(sessionId);
-        
-        // Remove from owned sessions if present
-        for (int i = m_ownedSessions.size() - 1; i >= 0; --i) {
-            if (m_ownedSessions[i] && m_ownedSessions[i]->sessionId() == sessionId) {
-                m_ownedSessions.removeAt(i);
-                break;
-            }
-        }
-    }
-    
-    // Remove from persistence if enabled
-    if (m_autoPersistenceEnabled) {
-        SessionPersistence::instance()->removeSession(sessionId);
     }
     
     qInfo() << LOG_TAG << "Session unregistered:" << sessionId;
@@ -184,82 +161,6 @@ void SessionRegistry::unregisterAllSessions() {
     }
     
     qInfo() << LOG_TAG << "Unregistered" << toRemove.size() << "sessions";
-}
-
-// ==================== Persistence ====================
-
-void SessionRegistry::setAutoPersistenceEnabled(bool enabled) {
-    m_autoPersistenceEnabled = enabled;
-    qInfo() << LOG_TAG << "Auto persistence" << (enabled ? "enabled" : "disabled");
-}
-
-void SessionRegistry::setSessionFactory(SessionFactory factory) {
-    QMutexLocker locker(&m_mutex);
-    m_sessionFactory = std::move(factory);
-    
-    // Also configure SessionPersistence with the same factory
-    SessionPersistence::instance()->setSessionFactory(m_sessionFactory);
-    
-    qInfo() << LOG_TAG << "Session factory configured";
-}
-
-int SessionRegistry::loadPersistedSessions() {
-    if (!m_sessionFactory) {
-        qWarning() << LOG_TAG << "Cannot load sessions: factory not set";
-        return 0;
-    }
-    
-    qInfo() << LOG_TAG << "Loading persisted sessions...";
-    
-    auto sessions = SessionPersistence::instance()->loadSessions();
-    
-    for (auto& session : sessions) {
-        if (!session) {
-            continue;
-        }
-        
-        QString sessionId = session->sessionId();
-        
-        // Skip if already registered
-        if (isSessionActive(sessionId)) {
-            qDebug() << LOG_TAG << "Session already active, skipping:" << sessionId;
-            continue;
-        }
-        
-        {
-            QMutexLocker locker(&m_mutex);
-            
-            // Store owned reference
-            m_ownedSessions.append(session);
-            
-            // Register in lookup map
-            m_sessions[sessionId] = session.get();
-        }
-        
-        qInfo() << LOG_TAG << "Restored session:" << sessionId 
-                << "quotas:" << session->quotas().size();
-        
-        emit sessionRegistered(sessionId);
-    }
-    
-    qInfo() << LOG_TAG << "Loaded" << sessions.size() << "persisted sessions";
-    return sessions.size();
-}
-
-void SessionRegistry::persistSession(const QString& sessionId) {
-    IExecutionSession* session = findSession(sessionId);
-    if (!session) {
-        qWarning() << LOG_TAG << "Cannot persist: session not found:" << sessionId;
-        return;
-    }
-    
-    if (!session->supportsPersistence()) {
-        qDebug() << LOG_TAG << "Session does not support persistence:" << sessionId;
-        return;
-    }
-    
-    SessionPersistence::instance()->saveSession(session);
-    qDebug() << LOG_TAG << "Session persisted:" << sessionId;
 }
 
 } // namespace CommandExecution

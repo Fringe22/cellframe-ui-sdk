@@ -47,6 +47,12 @@ struct CommandRequest {
     QDateTime createdAt;
     
     CommandRequest() : createdAt(QDateTime::currentDateTime()) {}
+    CommandRequest(const QString& name, const QVariantMap& p, IExecutionSession* s,
+                   std::function<void(const QVariant&)> success,
+                   std::function<void(int, const QString&)> error)
+        : commandName(name), params(p), session(s)
+        , onSuccess(success), onError(error)
+        , createdAt(QDateTime::currentDateTime()) {}
     
     // ==================== Factory Methods ====================
     

@@ -6,7 +6,7 @@ DapTaskRunner::DapTaskRunner(QObject *parent)
 {}
 
 void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, 
-                          QObject *helper, CommandExecution::IExecutionSession* session,
+                          CommandExecution::IExecutionSession* session,
                           const OperationContext& opContext)
 {
     // === STRICT REQUIREMENTS: Session and Context MUST be provided ===
@@ -33,7 +33,8 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
                "DapTaskRunner::start", 
                qPrintable(QString("opContext.nodeMode is required for: %1. Use .withNodeMode(nodeConfig.nodeMode)").arg(className)));
 
-    DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className, helper);
+    // Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
+    DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className);
 
     if (!task) {
         QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult]() {

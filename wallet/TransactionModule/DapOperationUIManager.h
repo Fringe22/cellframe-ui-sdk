@@ -7,11 +7,13 @@
 #pragma once
 
 #include "IOperationProcessor.h"
+#include "handlers/DapAbstractCommand.h"  // For OperationContext
 #include <QObject>
 #include <QVariantMap>
 #include <QPointer>
 
 class DapDataManager;
+class IUIFormatter;
 
 /**
  * @brief Singleton manager for user approval of operations
@@ -51,6 +53,19 @@ public:
      * @brief Set data manager for wallet/fee info
      */
     void setDataManager(DapDataManager* dataManager);
+    
+    /**
+     * @brief Format operation data using UIFormatter system
+     * 
+     * Uses DapUIFormatterFactory to get appropriate formatter for the command
+     * and generates UI markup from the operation context.
+     * 
+     * @param commandName Command name (e.g., "DapTxCreate")
+     * @param ctx Operation context (contains effectiveParams and service data)
+     * @return Formatted UI data with head/body
+     */
+    static QVariantMap formatWithFormatter(const QString& commandName,
+                                           const OperationContext& ctx);
 
 public slots:
     /**

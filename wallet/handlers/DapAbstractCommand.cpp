@@ -2,6 +2,8 @@
 #include "DapCoin.h"
 #include "DapExpConvert.h"
 #include "Response/DapFeeResponse.h"
+#include "TransactionModule/CommandRouter.h"
+#include "DataManager/DapDataManager.h"
 #include <functional>
 
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent)
@@ -186,6 +188,16 @@ DapAbstractCommand::NodeErrorResult DapAbstractCommand::collectNodeErrors(const 
     }
 
     return result;
+}
+
+IManagerProvider* DapAbstractCommand::getManagerProvider()
+{
+    auto* router = CommandRouter::instance();
+    if (!router || !router->isInitialized()) {
+        qWarning() << "[" << getName() << "] CommandRouter not initialized - cannot get IManagerProvider";
+        return nullptr;
+    }
+    return router->dataManager();
 }
 
 // OperationContext serialization moved to Core/OperationContext.cpp

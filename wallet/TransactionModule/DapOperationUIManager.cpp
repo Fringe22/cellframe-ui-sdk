@@ -5,10 +5,12 @@
  */
 
 #include "DapOperationUIManager.h"
-#include "DapTransactionProcessor.h"
+#include "DataManager/DapDataManager.h"
+#include "UIFormatters/DapUIFormatterFactory.h"
 #include "handlers/Core/IExecutionSession.h"
 
 #include <QDebug>
+#include <QMetaMethod>
 
 #define LOG_TAG "[DapOperationUIManager]"
 
@@ -64,17 +66,29 @@ bool DapOperationUIManager::setOperation(IOperationProcessor* processor)
         connect(m_processorQObject, &QObject::destroyed, 
                 this, &DapOperationUIManager::operationFinished);
         
-        // Also try to connect to finished signal if it's a DapTransactionProcessor
-        if (auto* txProcessor = qobject_cast<DapTransactionProcessor*>(m_processorQObject)) {
-            connect(txProcessor, &DapTransactionProcessor::finished, 
-                    this, &DapOperationUIManager::operationFinished);
+        // Connect to finished() signal using meta-object system
+        // All processors (ReadOperationProcessor, QueuedWriteProcessor, NoQueueWriteProcessor)
+        // have finished() signal
+        const QMetaObject* meta = m_processorQObject->metaObject();
+        int finishedIndex = meta->indexOfSignal("finished()");
+        if (finishedIndex != -1) {
+            QMetaMethod finishedSignal = meta->method(finishedIndex);
+            connect(m_processorQObject, finishedSignal, 
+                    this, QMetaMethod::fromSignal(&DapOperationUIManager::operationFinished));
         }
     }
     
-    qInfo() << LOG_TAG << "Operation set:" << processor->commandName() 
-            << "type:" << (processor->operationType() == OperationType::Write ? "Write" : "Read");
+    QString typeStr;
+    switch (processor->operationType()) {
+        case OperationType::Read: typeStr = "Read"; break;
+        case OperationType::WriteQueued: typeStr = "WriteQueued"; break;
+        case OperationType::WriteNoQueue: typeStr = "WriteNoQueue"; break;
+    }
     
-    // NOTE: Enrichment is done by OperationRouter BEFORE this method is called.
+    qInfo() << LOG_TAG << "Operation set:" << processor->commandName() 
+            << "type:" << typeStr;
+    
+    // NOTE: Enrichment is done by CommandRouter BEFORE this method is called.
     // UIManager is only responsible for UI display and user interaction.
     
     sendDataToUI();
@@ -88,23 +102,17 @@ void DapOperationUIManager::sendDataToUI()
         return;
     }
     
-    QVariantMap data = m_processor->formatOperationInfo();
+    QString commandName = m_processor->commandName();
+    const auto& ctx = m_processor->operationContext();
     
-    // Add operation metadata
-    data["operationType"] = (m_processor->operationType() == OperationType::Write) 
-        ? "write" : "read";
-    data["commandName"] = m_processor->commandName();
+    // Format using UIFormatter system
+    qDebug() << LOG_TAG << "Formatting with UIFormatter for:" << commandName;
+    QVariantMap data = formatWithFormatter(commandName, ctx);
     
     // Add technical details
     QVariantMap technicalDetails;
-    // Note: command is already in data["commandName"], no need to duplicate
+    technicalDetails["operationContext"] = ctx.toVariantMap();
     
-    // Add operation context for transaction processors (contains bootstrapParams and effectiveParams)
-    if (auto* txProcessor = dynamic_cast<DapTransactionProcessor*>(m_processor)) {
-        technicalDetails["operationContext"] = txProcessor->operationContext().toVariantMap();
-    }
-    
-    // Add session info
     auto* session = m_processor->session();
     if (session) {
         technicalDetails["session"] = session->toVariantMap();
@@ -114,11 +122,22 @@ void DapOperationUIManager::sendDataToUI()
         uiSession["displayName"] = "Wallet UI";
         technicalDetails["session"] = uiSession;
     }
-    
     data["rawParams"] = technicalDetails;
     
-    qInfo() << LOG_TAG << "Sending operation data to UI:" << m_processor->commandName();
+    // Add operation metadata
+    // WriteQueued and WriteNoQueue are both "write" for UI purposes
+    data["operationType"] = (m_processor->operationType() == OperationType::Read) 
+        ? "read" : "write";
+    data["commandName"] = commandName;
+    
+    qInfo() << LOG_TAG << "Sending operation data to UI:" << commandName;
     emit sendOperationData(data);
+}
+
+QVariantMap DapOperationUIManager::formatWithFormatter(const QString& commandName,
+                                                        const OperationContext& ctx)
+{
+    return DapUIFormatterFactory::instance()->format(commandName, ctx);
 }
 
 void DapOperationUIManager::operationFinished()

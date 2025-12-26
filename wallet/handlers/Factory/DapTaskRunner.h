@@ -39,7 +39,8 @@ public:
      * @param opContext Operation context with runtime data (REQUIRED, validated)
      * @param session Execution session (REQUIRED, validated)
      * @param callback Result callback (lambda or std::function)
-     * @param helper Optional helper object
+     * 
+     * Note: Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
      * 
      * Usage:
      *   // Lambda style
@@ -55,11 +56,10 @@ public:
                                const QVariant& param,
                                const OperationContext& opContext,
                                CommandExecution::IExecutionSession* session,
-                               std::function<void(const QVariant&)> callback = nullptr,
-                               QObject* helper = nullptr)
+                               std::function<void(const QVariant&)> callback = nullptr)
     {
         DapTaskRunner* runner = new DapTaskRunner();
-        runner->start(className, param, std::move(callback), helper, session, opContext);
+        runner->start(className, param, std::move(callback), session, opContext);
     }
 
 private:
@@ -69,7 +69,6 @@ private:
 
     void start(const QString& className, const QVariant& param,
                Callback onResult,
-               QObject* helper,
                CommandExecution::IExecutionSession* session,
                const OperationContext& opContext);
 };

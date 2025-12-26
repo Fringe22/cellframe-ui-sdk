@@ -26,11 +26,11 @@ enum class QuotaDecision;
  * @brief Session source identifier
  * 
  * Identifies the origin of command execution requests.
+ * Use protocolId() for more specific protocol information.
  */
 enum class SessionSource {
     UI,             ///< Direct user interaction via main UI
-    Web3Http,       ///< Web3 HTTP protocol (dApp via HTTP)
-    Web3WC,         ///< WalletConnect protocol
+    Web3,           ///< Web3 dApp connection (any protocol)
     Internal,       ///< Internal system commands
     Script          ///< Scripted/automated commands
 };
@@ -60,8 +60,8 @@ enum class SessionState {
  * 
  * Example session types:
  * - UISession: Full trust, all commands allowed
- * - Web3HttpSession: Medium trust, approval required for writes
- * - Web3WCSession: Trust based on pairing, quotas apply
+ * - Web3Session: Trust based on dApp, quotas apply
+ * - SystemSession: Internal system operations
  */
 class IExecutionSession {
 public:
@@ -78,6 +78,17 @@ public:
      * @brief Session source type
      */
     virtual SessionSource source() const = 0;
+    
+    /**
+     * @brief Protocol identifier for the session
+     * 
+     * Provides more specific protocol information than source():
+     * - "ui" for UI sessions
+     * - "system" for System/Internal sessions  
+     * - "walletconnect" for WalletConnect Web3 sessions
+     * - "http" for HTTP Web3 sessions
+     */
+    virtual QString protocolId() const = 0;
     
     /**
      * @brief Human-readable session name for UI display
@@ -238,8 +249,6 @@ public:
      * - All identification data
      * - Capabilities (networks, wallets, categories)
      * - Quotas with their runtime state
-     * 
-     * Used by SessionPersistence for saving sessions to disk.
      */
     virtual QJsonObject toJson() const;
     
@@ -263,12 +272,11 @@ class ExecutionSessionBase : public QObject, public IExecutionSession {
     
 public:
     explicit ExecutionSessionBase(const QString& sessionId, 
-                                   SessionSource source,
                                    QObject* parent = nullptr);
     
     // IExecutionSession implementation
     QString sessionId() const override { return m_sessionId; }
-    SessionSource source() const override { return m_source; }
+    // source() and protocolId() must be implemented by derived classes
     SessionState state() const override { return m_state; }
     
     QStringList allowedNetworks() const override { return m_allowedNetworks; }
@@ -299,7 +307,7 @@ public:
      * @brief Restore session configuration from JSON
      * 
      * Does NOT create new session - call on existing session to
-     * restore its state. Used by SessionPersistence.
+     * restore its state.
      * 
      * @param json Session configuration from toJson()
      * @return true if restoration successful
@@ -322,7 +330,6 @@ signals:
     
 protected:
     QString m_sessionId;
-    SessionSource m_source;
     SessionState m_state = SessionState::Active;
     QString m_displayName;
     QJsonObject m_peerMetadata;
@@ -348,6 +355,9 @@ class UISession : public ExecutionSessionBase {
 public:
     explicit UISession(QObject* parent = nullptr);
     
+    SessionSource source() const override { return SessionSource::UI; }
+    QString protocolId() const override { return QStringLiteral("ui"); }
+    
     // UI session uses base checkQuotas() - no override needed
     // Approval logic is handled by quotas added in constructor
 };
@@ -368,6 +378,9 @@ class SystemSession : public ExecutionSessionBase {
     
 public:
     explicit SystemSession(QObject* parent = nullptr);
+    
+    SessionSource source() const override { return SessionSource::Internal; }
+    QString protocolId() const override { return QStringLiteral("system"); }
     
     // System sessions always auto-approve everything
     QuotaCheckResult checkQuotas(const ICommandDescriptor* descriptor,

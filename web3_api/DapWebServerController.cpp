@@ -64,9 +64,11 @@ void DapWebServerController::onReadyRead()
 
     int idUser = _socket->socketDescriptor();
 
-    QByteArray encodedString = s_tcpSocketList[idUser]->readAll();
-
-    QString request = QUrl::fromPercentEncoding(encodedString);
+    QByteArray rawData = s_tcpSocketList[idUser]->readAll();
+    
+    // Pass raw HTTP request as-is - URL decoding should be done by the parser
+    // on query string only, not on the entire HTTP request (headers, etc.)
+    QString request = QString::fromUtf8(rawData);
 
     if(    request.contains("OPTIONS")
         || request.contains("Access-Control-Request-Method")

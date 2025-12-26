@@ -1,12 +1,16 @@
 HEADERS += \
     $$PWD/IOperationProcessor.h \
-    $$PWD/DapTransactionProcessor.h \
-    $$PWD/DapTransactionProcessorFactory.h \
-    $$PWD/DapOperationUIManager.h \
-    $$PWD/DapReadOperationProcessor.h
+    $$PWD/OperationProcessorFactory.h \
+    $$PWD/ReadOperationProcessor.h \
+    $$PWD/QueuedWriteProcessor.h \
+    $$PWD/NoQueueWriteProcessor.h \
+    $$PWD/CommandRouter.h \
+    $$PWD/DapOperationUIManager.h
 
 SOURCES += \
-    $$PWD/DapTransactionProcessor.cpp \
-    $$PWD/DapTransactionProcessorFactory.cpp \
-    $$PWD/DapOperationUIManager.cpp \
-    $$PWD/DapReadOperationProcessor.cpp
+    $$PWD/OperationProcessorFactory.cpp \
+    $$PWD/ReadOperationProcessor.cpp \
+    $$PWD/QueuedWriteProcessor.cpp \
+    $$PWD/NoQueueWriteProcessor.cpp \
+    $$PWD/CommandRouter.cpp \
+    $$PWD/DapOperationUIManager.cpp

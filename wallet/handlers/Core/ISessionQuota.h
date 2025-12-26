@@ -10,7 +10,6 @@
 #include "ICommandDescriptor.h"
 #include <QString>
 #include <QVariantMap>
-#include <QDateTime>
 #include <QJsonObject>
 #include <QJsonArray>
 #include <memory>
@@ -99,18 +98,15 @@ struct QuotaCheckResult {
  * - Deny operations entirely (QuotaDecision::Denied)
  * - Require user confirmation (QuotaDecision::ApprovalRequired)  
  * - Allow auto-approve without confirmation (QuotaDecision::AutoApproved)
- * - Track usage and enforce limits
  * 
  * Multiple quotas are combined using QuotaCheckResult::combine():
  * - If ANY quota returns Denied → operation is blocked
  * - If ANY quota returns ApprovalRequired → user must confirm
  * - Only if ALL quotas return AutoApproved → no confirmation needed
  * 
- * Example quota types:
- * - TrustedMethodsQuota: Auto-approve specific methods
- * - AmountLimitQuota: Auto-approve transactions under threshold
- * - TransactionLimitQuota: Deny after daily limit exceeded
- * - CategoryRestrictionQuota: Deny certain command categories
+ * Built-in quota types:
+ * - ReadOnlyAutoApproveQuota: Auto-approve all read operations
+ * - TrustedMethodsQuota: Auto-approve specific methods ("don't ask again")
  */
 class ISessionQuota {
 public:
@@ -238,241 +234,6 @@ public:
     
 private:
     QStringList m_trustedMethods;
-};
-
-/**
- * @brief Auto-approve transactions under amount threshold
- * 
- * Allows small transactions to proceed without explicit approval.
- */
-class AmountLimitQuota : public ISessionQuota {
-public:
-    explicit AmountLimitQuota(const QString& maxAmountDatoshi = "0",
-                              const QString& token = QString())
-        : m_maxAmount(maxAmountDatoshi), m_token(token) {}
-    
-    QString quotaType() const override { return "AmountLimit"; }
-    QString description() const override { 
-        return QString("Auto-approve transactions under %1 datoshi").arg(m_maxAmount);
-    }
-    
-    void setMaxAmount(const QString& datoshi) { m_maxAmount = datoshi; }
-    void setToken(const QString& token) { m_token = token; }
-    
-    QuotaCheckResult check(const ICommandDescriptor* descriptor,
-                           const QVariantMap& params) const override {
-        if (!descriptor) {
-            return QuotaCheckResult::requireApproval();
-        }
-        
-        // Only applies to write commands
-        if (descriptor->type() != CommandType::Write) {
-            return QuotaCheckResult::requireApproval();
-        }
-        
-        // Check if amount is specified and under limit
-        QString amount = params.value("amount").toString();
-        if (amount.isEmpty()) {
-            amount = params.value("value").toString();
-        }
-        
-        if (amount.isEmpty()) {
-            // Can't determine amount, require approval
-            return QuotaCheckResult::requireApproval();
-        }
-        
-        // Token check if specified
-        if (!m_token.isEmpty()) {
-            QString txToken = params.value("token").toString();
-            if (txToken.isEmpty()) {
-                txToken = params.value("ticker").toString();
-            }
-            if (txToken != m_token) {
-                return QuotaCheckResult::requireApproval();
-            }
-        }
-        
-        // Compare amounts
-        bool ok1, ok2;
-        qulonglong txAmount = amount.toULongLong(&ok1);
-        qulonglong maxAmount = m_maxAmount.toULongLong(&ok2);
-        
-        if (ok1 && ok2 && txAmount <= maxAmount) {
-            return QuotaCheckResult::autoApprove(
-                QString("Transaction under auto-approve limit (%1 <= %2)")
-                    .arg(txAmount).arg(maxAmount));
-        }
-        
-        // Amount exceeds limit - require approval
-        return QuotaCheckResult::requireApproval();
-    }
-    
-    QJsonObject toJson() const override {
-        return QJsonObject{
-            {"type", quotaType()},
-            {"maxAmount", m_maxAmount},
-            {"token", m_token}
-        };
-    }
-    
-private:
-    QString m_maxAmount;
-    QString m_token;
-};
-
-/**
- * @brief Limit total transactions per time period
- * 
- * Denies operations after limit is exceeded.
- */
-class TransactionLimitQuota : public ISessionQuota {
-public:
-    explicit TransactionLimitQuota(int maxTransactions = 10, 
-                                    int periodHours = 24)
-        : m_maxTransactions(maxTransactions)
-        , m_periodHours(periodHours)
-        , m_transactionCount(0) {}
-    
-    QString quotaType() const override { return "TransactionLimit"; }
-    QString description() const override {
-        return QString("Limit %1 transactions per %2 hours")
-            .arg(m_maxTransactions).arg(m_periodHours);
-    }
-    
-    QuotaCheckResult check(const ICommandDescriptor* descriptor,
-                           const QVariantMap& params) const override {
-        Q_UNUSED(params)
-        
-        if (!descriptor) {
-            return QuotaCheckResult::requireApproval();
-        }
-        
-        // Only count write commands
-        if (descriptor->type() != CommandType::Write) {
-            return QuotaCheckResult::requireApproval();
-        }
-        
-        // Check period reset
-        const_cast<TransactionLimitQuota*>(this)->checkPeriodReset();
-        
-        if (m_transactionCount >= m_maxTransactions) {
-            return QuotaCheckResult::deny(
-                QString("Transaction limit exceeded (%1/%2 in last %3 hours)")
-                    .arg(m_transactionCount).arg(m_maxTransactions).arg(m_periodHours));
-        }
-        
-        // Within limit - doesn't change approval requirement
-        return QuotaCheckResult::requireApproval();
-    }
-    
-    void recordExecution(const ICommandDescriptor* descriptor,
-                         const QVariantMap& params) override {
-        Q_UNUSED(params)
-        if (descriptor && descriptor->type() == CommandType::Write) {
-            checkPeriodReset();
-            m_transactionCount++;
-        }
-    }
-    
-    void reset() override {
-        m_transactionCount = 0;
-        m_periodStart = QDateTime::currentDateTime();
-    }
-    
-    QJsonObject usageInfo() const override {
-        return QJsonObject{
-            {"count", m_transactionCount},
-            {"limit", m_maxTransactions},
-            {"periodHours", m_periodHours},
-            {"periodStart", m_periodStart.toString(Qt::ISODate)}
-        };
-    }
-    
-    QJsonObject toJson() const override {
-        return QJsonObject{
-            {"type", quotaType()},
-            {"maxTransactions", m_maxTransactions},
-            {"periodHours", m_periodHours},
-            // Include runtime state for persistence
-            {"currentCount", m_transactionCount},
-            {"periodStart", m_periodStart.isValid() ? m_periodStart.toString(Qt::ISODate) : QString()}
-        };
-    }
-    
-    /**
-     * @brief Restore runtime state from JSON
-     */
-    void restoreState(int count, const QDateTime& periodStart) {
-        m_transactionCount = count;
-        m_periodStart = periodStart;
-        checkPeriodReset(); // Validate period hasn't expired
-    }
-    
-private:
-    void checkPeriodReset() {
-        QDateTime now = QDateTime::currentDateTime();
-        if (m_periodStart.isNull() || 
-            m_periodStart.secsTo(now) > m_periodHours * 3600) {
-            m_periodStart = now;
-            m_transactionCount = 0;
-        }
-    }
-    
-    int m_maxTransactions;
-    int m_periodHours;
-    int m_transactionCount;
-    QDateTime m_periodStart;
-};
-
-/**
- * @brief Category-based restriction quota
- * 
- * Denies commands from specified categories.
- */
-class CategoryRestrictionQuota : public ISessionQuota {
-public:
-    explicit CategoryRestrictionQuota(const QStringList& deniedCategories = {})
-        : m_deniedCategories(deniedCategories) {}
-    
-    QString quotaType() const override { return "CategoryRestriction"; }
-    QString description() const override { 
-        return QString("Deny categories: %1").arg(m_deniedCategories.join(", "));
-    }
-    
-    void denyCategory(const QString& category) { 
-        if (!m_deniedCategories.contains(category)) {
-            m_deniedCategories.append(category);
-        }
-    }
-    
-    void allowCategory(const QString& category) { 
-        m_deniedCategories.removeAll(category);
-    }
-    
-    QuotaCheckResult check(const ICommandDescriptor* descriptor,
-                           const QVariantMap& params) const override {
-        Q_UNUSED(params)
-        if (!descriptor) {
-            return QuotaCheckResult::requireApproval();
-        }
-        
-        if (m_deniedCategories.contains(descriptor->category())) {
-            return QuotaCheckResult::deny(
-                QString("Category '%1' is not allowed").arg(descriptor->category()));
-        }
-        // Category allowed - doesn't change approval requirement
-        return QuotaCheckResult::requireApproval();
-    }
-    
-    QJsonObject toJson() const override {
-        return QJsonObject{
-            {"type", quotaType()},
-            {"deniedCategories", QJsonArray::fromStringList(m_deniedCategories)}
-        };
-    }
-    
-private:
-    QStringList m_deniedCategories;
 };
 
 } // namespace CommandExecution

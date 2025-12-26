@@ -3,16 +3,17 @@
 #include "DapWalletInterface.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapWalletInfoResponse.h"
-#include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "DapTransactionQueueController.h"
 #include "Factory/CommandRegistration.h"
+#include "Core/IManagerProvider.h"
 
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *helper, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
     , m_queueController(qobject_cast<DapTransactionQueueController*>(helper))
-    , m_dataManager(qobject_cast<DapDataManager*>(helper))
 {
+    // Note: IManagerProvider is accessed via getManagerProvider() from base class
+    // No need to store DataManager - CommandRouter singleton provides it
 }
 
 QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
@@ -144,13 +145,16 @@ void DapGetWalletInfoCommand::forceStopAllOperations()
     DapAbstractCommand::forceStopAllOperations();
 }
 
-QString DapGetWalletInfoCommand::getWalletPath(const QString& walletName) const
+QString DapGetWalletInfoCommand::getWalletPath(const QString& walletName)
 {
-    if (!m_dataManager) {
+    // Use IManagerProvider from base class (via CommandRouter singleton)
+    IManagerProvider* provider = getManagerProvider();
+    if (!provider) {
+        qWarning() << "[" << getName() << "] No IManagerProvider available for getWalletPath";
         return QString();
     }
     
-    auto* wm = m_dataManager->getWalletManager();
+    auto* wm = provider->getWalletManager();
     if (!wm) {
         return QString();
     }
@@ -163,13 +167,16 @@ QString DapGetWalletInfoCommand::getWalletPath(const QString& walletName) const
     return walletsInfo.value(walletName).path;
 }
 
-bool DapGetWalletInfoCommand::isNodeWallet(const QString& walletName) const
+bool DapGetWalletInfoCommand::isNodeWallet(const QString& walletName)
 {
-    if (!m_dataManager) {
-        return false;  // Assume app wallet if no DataManager
+    // Use IManagerProvider from base class (via CommandRouter singleton)
+    IManagerProvider* provider = getManagerProvider();
+    if (!provider) {
+        qWarning() << "[" << getName() << "] No IManagerProvider available for isNodeWallet";
+        return false;  // Assume app wallet if no IManagerProvider
     }
     
-    auto* wm = m_dataManager->getWalletManager();
+    auto* wm = provider->getWalletManager();
     if (!wm) {
         return false;
     }

@@ -42,44 +42,6 @@ void QuotaFactory::registerBuiltinTypes() {
         return std::make_shared<TrustedMethodsQuota>(methods);
     });
     
-    // AmountLimitQuota
-    registerQuotaType("AmountLimit", [](const QJsonObject& json) {
-        QString maxAmount = json["maxAmount"].toString();
-        QString token = json["token"].toString();
-        return std::make_shared<AmountLimitQuota>(maxAmount, token);
-    });
-    
-    // TransactionLimitQuota
-    registerQuotaType("TransactionLimit", [](const QJsonObject& json) {
-        int maxTransactions = json["maxTransactions"].toInt(10);
-        int periodHours = json["periodHours"].toInt(24);
-        
-        auto quota = std::make_shared<TransactionLimitQuota>(maxTransactions, periodHours);
-        
-        // Restore runtime state if present
-        if (json.contains("currentCount") || json.contains("periodStart")) {
-            int currentCount = json["currentCount"].toInt(0);
-            QDateTime periodStart;
-            QString periodStartStr = json["periodStart"].toString();
-            if (!periodStartStr.isEmpty()) {
-                periodStart = QDateTime::fromString(periodStartStr, Qt::ISODate);
-            }
-            quota->restoreState(currentCount, periodStart);
-        }
-        
-        return std::static_pointer_cast<ISessionQuota>(quota);
-    });
-    
-    // CategoryRestrictionQuota
-    registerQuotaType("CategoryRestriction", [](const QJsonObject& json) {
-        QStringList categories;
-        QJsonArray categoriesArray = json["deniedCategories"].toArray();
-        for (const QJsonValue& v : categoriesArray) {
-            categories.append(v.toString());
-        }
-        return std::make_shared<CategoryRestrictionQuota>(categories);
-    });
-    
     qDebug() << LOG_TAG << "Registered" << m_creators.size() << "built-in quota types";
 }
 

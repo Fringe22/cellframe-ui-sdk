@@ -304,6 +304,13 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                     result.status     = direction;
                     result.direction  = direction == "send" ? "to" : "from";
 
+                    // DIAGNOSTIC: Log raw transaction data
+                    qDebug() << "[History] tx_type:" << direction
+                             << "send_coins:" << itemTx["send_coins"].toString()
+                             << "recv_coins:" << itemTx["recv_coins"].toString()
+                             << "dest_addr:" << itemTx["destination_address"].toString()
+                             << "src_addr:" << itemTx["source_address"].toString();
+
                     if(direction == "send")
                     {
                         result.value         = itemTx["send_coins"].toString();
@@ -318,6 +325,11 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         result.token         = itemTx["token"].toString();
                         result.address       = itemTx["source_address"].toString();
                     }
+
+                    qDebug() << "[History] Parsed: value=" << result.value 
+                             << "token=" << result.token 
+                             << "address=" << result.address
+                             << "direction=" << result.direction;
 
                     return result;
                 };
@@ -404,6 +416,8 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         {
                             if(!dataTransaction.contains(typeHistoryData::NET))
                             {
+                                qDebug() << "[History] Adding NET: address=" << data.address 
+                                         << "value=" << data.value << "direction=" << data.direction;
                                 dataTransaction.insert(typeHistoryData::NET, data);
                             }
                         }
@@ -411,7 +425,16 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         {
                             if(!dataTransaction.contains(typeHistoryData::BASE))
                             {
+                                qDebug() << "[History] Adding BASE: address=" << data.address 
+                                         << "value=" << data.value << "direction=" << data.direction
+                                         << "status=" << data.status;
                                 dataTransaction.insert(typeHistoryData::BASE, data);
+                            }
+                            else
+                            {
+                                qDebug() << "[History] SKIPPED BASE (already exists): address=" << data.address 
+                                         << "value=" << data.value << "direction=" << data.direction
+                                         << "status=" << data.status;
                             }
                         }
                     }

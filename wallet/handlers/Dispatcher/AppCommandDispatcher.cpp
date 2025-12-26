@@ -22,32 +22,6 @@ namespace CommandExecution {
 
 // ==================== CommandRequest Factory Methods ====================
 
-CommandRequest CommandRequest::forUI(const QString& commandName,
-                                     const QVariantMap& params,
-                                     std::function<void(const QVariant&)> onSuccess,
-                                     std::function<void(int, const QString&)> onError) {
-    CommandRequest req;
-    req.commandName = commandName;
-    req.params = params;
-    req.session = AppCommandDispatcher::instance()->uiSession();
-    req.onSuccess = onSuccess;
-    req.onError = onError;
-    return req;
-}
-
-CommandRequest CommandRequest::forSystem(const QString& commandName,
-                                         const QVariantMap& params,
-                                         std::function<void(const QVariant&)> onSuccess,
-                                         std::function<void(int, const QString&)> onError) {
-    CommandRequest req;
-    req.commandName = commandName;
-    req.params = params;
-    req.session = SessionRegistry::instance()->systemSession();
-    req.onSuccess = onSuccess;
-    req.onError = onError;
-    return req;
-}
-
 CommandRequest CommandRequest::forSession(const QString& commandName,
                                           const QVariantMap& params,
                                           IExecutionSession* session,
@@ -55,14 +29,21 @@ CommandRequest CommandRequest::forSession(const QString& commandName,
                                           std::function<void(int, const QString&)> onError) {
     Q_ASSERT_X(session != nullptr, "CommandRequest::forSession", 
                "Session must not be nullptr! Use forUI() or forSystem() for default sessions.");
-    
-    CommandRequest req;
-    req.commandName = commandName;
-    req.params = params;
-    req.session = session;
-    req.onSuccess = onSuccess;
-    req.onError = onError;
-    return req;
+    return CommandRequest(commandName, params, session, onSuccess, onError);
+}
+
+CommandRequest CommandRequest::forUI(const QString& commandName,
+                                     const QVariantMap& params,
+                                     std::function<void(const QVariant&)> onSuccess,
+                                     std::function<void(int, const QString&)> onError) {
+    return forSession(commandName, params, AppCommandDispatcher::instance()->uiSession(), onSuccess, onError);
+}
+
+CommandRequest CommandRequest::forSystem(const QString& commandName,
+                                         const QVariantMap& params,
+                                         std::function<void(const QVariant&)> onSuccess,
+                                         std::function<void(int, const QString&)> onError) {
+    return forSession(commandName, params, SessionRegistry::instance()->systemSession(), onSuccess, onError);
 }
 
 // ==================== AppCommandDispatcher ====================
@@ -81,43 +62,8 @@ AppCommandDispatcher::AppCommandDispatcher(QObject* parent)
     , m_uiSession(std::make_unique<UISession>(this))
 {
     qInfo() << LOG_TAG << "Initialized";
-    
-    // Default read handler - direct execution via DapTaskRunner with context
-    m_readHandler = [this](const CommandRequest& request,
-                           const ICommandDescriptor* descriptor,
-                           QuotaDecision quotaDecision) {
-        Q_UNUSED(quotaDecision)
-        
-        QString commandClass = descriptor ? descriptor->workerClassName() : request.commandName;
-        
-        qInfo() << LOG_TAG << "Executing (read):" << commandClass;
-        
-        Q_ASSERT_X(m_nodeConfigProvider != nullptr, 
-                   "AppCommandDispatcher", 
-                   "NodeConfigProvider not set. Call setNodeConfigProvider() before dispatching commands.");
-        
-        const auto& config = m_nodeConfigProvider->nodeConfig();
-        
-        // Build operation context with session
-        auto [opContext, session] = OperationContextBuilder::create(commandClass)
-            .withSession(request.session)
-            .withParams(request.params)
-            .withNodeUrl(config.nodeUrl)
-            .withNodeMode(config.nodeMode)
-            .build();
-        
-        // Commands return unified UI format - Web3 postprocessing is done in Web3Method
-        DapTaskRunner::runWithContext(commandClass, request.params, opContext, session,
-            [request](const QVariant& result) {
-                if (request.onSuccess) {
-                    request.onSuccess(result);
-                }
-            });
-    };
-    
-    // Default write handler - same as read for now
-    // TransactionModule should replace this with proper handler
-    m_writeHandler = m_readHandler;
+    // Handlers must be set via setWriteCommandHandler/setReadCommandHandler
+    // CommandRouter::initialize() sets both handlers
 }
 
 QString AppCommandDispatcher::generateRequestId() {
@@ -149,17 +95,9 @@ void AppCommandDispatcher::dispatch(const CommandRequest& request) {
         req.requestId = generateRequestId();
     }
     
-    // Session is REQUIRED - no silent fallback!
-    // Use factory methods: CommandRequest::forUI(), forSystem(), forSession()
-    if (!req.session) {
-        qCritical() << LOG_TAG << "dispatch() called without session for command:" 
-                    << req.commandName 
-                    << "- use CommandRequest::forUI(), forSystem(), or forSession()!";
-        if (req.onError) {
-            req.onError(-32603, "Internal error: no session provided. Use CommandRequest factory methods.");
-        }
-        return;
-    }
+    // Session is REQUIRED - use factory methods: forUI(), forSystem(), forSession()
+    Q_ASSERT_X(req.session != nullptr, "AppCommandDispatcher::dispatch",
+               "Session is null. Use CommandRequest::forUI(), forSystem(), or forSession()!");
     
     qInfo() << LOG_TAG << "Dispatching:" << req.requestId 
             << "command:" << req.commandName
@@ -175,15 +113,16 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
     // Step 1: Find command descriptor
     const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(request.commandName);
     
-    // Allow unknown commands (backward compatibility) - treat as read
-    CommandType type = descriptor ? descriptor->type() : CommandType::Read;
+    Q_ASSERT_X(descriptor != nullptr, "AppCommandDispatcher::processRequest",
+               qPrintable(QString("Unknown command: %1. Register it in CommandRegistry.").arg(request.commandName)));
+    
+    CommandType type = descriptor->type();
     
     qDebug() << LOG_TAG << "Command:" << request.commandName
-             << "type:" << (type == CommandType::Write ? "Write" : "Read")
-             << "descriptor:" << (descriptor ? "found" : "not found");
+             << "type:" << (type == CommandType::Write ? "Write" : "Read");
     
     // Step 2: Check session permissions
-    if (descriptor && !checkPermissions(request, descriptor)) {
+    if (!checkPermissions(request, descriptor)) {
         handleError(request, -32600, "Permission denied by session", -1);
         return;
     }
@@ -237,13 +176,13 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
     };
     
     // Step 4: Call appropriate handler with quota decision
-    if (type == CommandType::Write && m_writeHandler) {
-        m_writeHandler(request, descriptor, quotaResult.decision);
-    } else if (m_readHandler) {
-        m_readHandler(request, descriptor, quotaResult.decision);
-    } else {
-        handleError(request, -32603, "No handler registered for command type", historyIndex);
-    }
+    // Handlers MUST be set by CommandRouter::initialize() before any dispatch
+    CommandHandler& handler = (type == CommandType::Write) ? m_writeHandler : m_readHandler;
+    
+    Q_ASSERT_X(handler != nullptr, "AppCommandDispatcher::processRequest",
+               "No handler registered. Call CommandRouter::initialize() before dispatching commands.");
+    
+    handler(request, descriptor, quotaResult.decision);
     
     // Record execution in session (after successful dispatch, not after completion)
     if (request.session && descriptor) {
@@ -253,10 +192,6 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
 
 bool AppCommandDispatcher::checkPermissions(const CommandRequest& request,
                                              const ICommandDescriptor* descriptor) {
-    if (!request.session) {
-        return false;
-    }
-    
     // Check session can execute this command
     if (!request.session->canExecuteCommand(descriptor)) {
         qWarning() << LOG_TAG << "Session" << request.session->sessionId()

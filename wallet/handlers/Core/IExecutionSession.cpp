@@ -94,8 +94,7 @@ QVariantMap IExecutionSession::toVariantMap() const {
     QString sourceStr;
     switch (source()) {
         case SessionSource::UI: sourceStr = "UI"; break;
-        case SessionSource::Web3Http: sourceStr = "Web3Http"; break;
-        case SessionSource::Web3WC: sourceStr = "WalletConnect"; break;
+        case SessionSource::Web3: sourceStr = "Web3"; break;
         case SessionSource::Internal: sourceStr = "Internal"; break;
         case SessionSource::Script: sourceStr = "Script"; break;
     }
@@ -146,8 +145,7 @@ QJsonObject IExecutionSession::toJson() const {
     QString sourceStr;
     switch (source()) {
         case SessionSource::UI: sourceStr = "UI"; break;
-        case SessionSource::Web3Http: sourceStr = "Web3Http"; break;
-        case SessionSource::Web3WC: sourceStr = "WalletConnect"; break;
+        case SessionSource::Web3: sourceStr = "Web3"; break;
         case SessionSource::Internal: sourceStr = "Internal"; break;
         case SessionSource::Script: sourceStr = "Script"; break;
     }
@@ -199,14 +197,11 @@ QJsonObject IExecutionSession::toJson() const {
 // ==================== ExecutionSessionBase Implementation ====================
 
 ExecutionSessionBase::ExecutionSessionBase(const QString& sessionId,
-                                           SessionSource source,
                                            QObject* parent)
     : QObject(parent)
     , m_sessionId(sessionId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : sessionId)
-    , m_source(source)
 {
-    qDebug() << LOG_TAG << "Created session:" << m_sessionId 
-             << "source:" << static_cast<int>(source);
+    qDebug() << LOG_TAG << "Created session:" << m_sessionId;
 }
 
 bool ExecutionSessionBase::canExecuteCommand(const ICommandDescriptor* descriptor) const {
@@ -313,7 +308,7 @@ void ExecutionSessionBase::removeQuota(const QString& quotaType) {
 QVariantMap ExecutionSessionBase::executionContext() const {
     QVariantMap ctx;
     ctx["sessionId"] = m_sessionId;
-    ctx["sessionSource"] = static_cast<int>(m_source);
+    ctx["sessionSource"] = static_cast<int>(source());
     ctx["sessionName"] = displayName();
     return ctx;
 }
@@ -323,10 +318,9 @@ QString ExecutionSessionBase::displayName() const {
         return m_displayName;
     }
     
-    switch (m_source) {
+    switch (source()) {
         case SessionSource::UI: return "Wallet UI";
-        case SessionSource::Web3Http: return "Web3 HTTP";
-        case SessionSource::Web3WC: return "WalletConnect";
+        case SessionSource::Web3: return "Web3";
         case SessionSource::Internal: return "Internal";
         case SessionSource::Script: return "Script";
     }
@@ -342,14 +336,14 @@ QJsonObject ExecutionSessionBase::toJson() const {
     
     // Source
     QString sourceStr;
-    switch (m_source) {
+    switch (source()) {
         case SessionSource::UI: sourceStr = "UI"; break;
-        case SessionSource::Web3Http: sourceStr = "Web3Http"; break;
-        case SessionSource::Web3WC: sourceStr = "WalletConnect"; break;
+        case SessionSource::Web3: sourceStr = "Web3"; break;
         case SessionSource::Internal: sourceStr = "Internal"; break;
         case SessionSource::Script: sourceStr = "Script"; break;
     }
     json["source"] = sourceStr;
+    json["protocolId"] = protocolId();
     
     // State
     QString stateStr;
@@ -452,10 +446,7 @@ bool ExecutionSessionBase::restoreFromJson(const QJsonObject& json) {
 // ==================== UISession Implementation ====================
 
 UISession::UISession(QObject* parent)
-    : ExecutionSessionBase(
-        "ui-session",
-        SessionSource::UI,
-        parent)
+    : ExecutionSessionBase("ui-session", parent)
 {
     setDisplayName("Wallet UI");
     
@@ -471,10 +462,7 @@ UISession::UISession(QObject* parent)
 // ==================== SystemSession Implementation ====================
 
 SystemSession::SystemSession(QObject* parent)
-    : ExecutionSessionBase(
-        "system-session",
-        SessionSource::Internal,
-        parent)
+    : ExecutionSessionBase("system-session", parent)
 {
     setDisplayName("System");
     

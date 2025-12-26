@@ -11,10 +11,11 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 
-// Forward declaration
+// Forward declarations
 namespace CommandExecution {
     class IExecutionSession;
 }
+class IManagerProvider;
 
 class DapAbstractCommand : public QObject
 {
@@ -80,6 +81,16 @@ protected:
     virtual void initRegularRequestController() {}
     QString getParamsByKey(const QString& key, const  QStringList& params);
     static QString checkFeeInfo(QVariantMap& data);
+    
+    /**
+     * @brief Get manager provider interface (wallets, networks, fees)
+     * 
+     * Provides access to IManagerProvider via CommandRouter singleton.
+     * CommandRouter must be initialized before calling this method.
+     * 
+     * @return IManagerProvider* or nullptr if CommandRouter not initialized
+     */
+    IManagerProvider* getManagerProvider();
 protected:
     /// Parent.
     QObject * m_parent {nullptr};

@@ -48,7 +48,7 @@ struct CommandHistoryEntry {
     
     // === Session Data ===
     QString sessionId;              ///< Session identifier
-    QString sessionSource;          ///< UI, Web3Http, Web3WC, Internal, Script
+    QString sessionSource;          ///< UI, Web3, Internal, Script
     QString sessionDisplayName;     ///< Human readable session name
     QJsonObject peerMetadata;       ///< dApp metadata for Web3 sessions
     

@@ -44,55 +44,6 @@ void DapQueueTransactionChooser::finalizeContextForQueue(
           << "walletAddress=" << opContext.effectiveParams.value("walletAddress").toString();
 }
 
-void DapQueueTransactionChooser::fillOperationContext(
-    const QString& commandTx, 
-    const QVariantMap& request,
-    const CommonWallet::WalletInfo& walletInfo,
-    OperationContext& opContext)
-{
-    // Command identity
-    opContext.commandName = commandTx;
-    opContext.bootstrapParams = request;
-    
-    // Get wallet info
-    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString network = request.value(Dap::KeysParam::NETWORK_NAME).toString();
-    
-    if (walletName.isEmpty() || network.isEmpty()) {
-        WARNING << "wallet name or network is empty";
-        return;
-    }
-    
-    if (!walletInfo.walletInfo.contains(network)) {
-        WARNING << QString("No wallet data for network %1").arg(network);
-        return;
-    }
-    
-    // Build effective params from bootstrap
-    QVariantMap effective = request;
-    
-    // Add wallet address if not provided
-    QString walletAddress = effective.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    if (walletAddress.isEmpty()) {
-        walletAddress = walletInfo.walletInfo.value(network).address;
-        effective.insert(Dap::KeysParam::WALLET_ADDRESS, walletAddress);
-    }
-    
-    // Service flags
-    opContext.needsSign = !walletInfo.isNodeWallet;
-    if (!walletInfo.isNodeWallet) {
-        opContext.walletPath = walletInfo.path;
-        effective.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
-    }
-    effective.insert(Dap::KeysParam::NEED_SIGN_KEY, opContext.needsSign);
-    
-    // Store effective params
-    opContext.effectiveParams = effective;
-    
-    // Add queue-specific fields
-    finalizeContextForQueue(opContext);
-}
-
 bool DapQueueTransactionChooser::toQueueManager(
     const QString& transactionName, 
     const QVariantMap& params,
@@ -141,43 +92,4 @@ bool DapQueueTransactionChooser::toQueueManager(
 
     respond = resultDoc.toJson();
     return false;
-}
-
-// Legacy function - kept for backward compatibility
-bool DapQueueTransactionChooser::updateParams(const QString& commandTx, QVariantMap& request, 
-                                               const CommonWallet::WalletInfo& walletInfo)
-{
-    Q_UNUSED(commandTx);
-    
-    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
-    if (walletName.isEmpty()) {
-        WARNING << "wallet name is empty";
-        return false;
-    }
-
-    QString network = request.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if (network.isEmpty()) {
-        WARNING << "network is empty";
-        return false;
-    }
-    
-    if (!walletInfo.walletInfo.contains(network)) {
-        WARNING << QString("No wallet data for network %1").arg(network);
-        return false;
-    }
-    
-    QString address = walletInfo.walletInfo.value(network).address;
-    if (address.isEmpty()) {
-        WARNING << "wallet address is empty";
-        return false;
-    }
-    
-    request.insert(Dap::KeysParam::WALLET_ADDRESS, address);
-    
-    if (!walletInfo.isNodeWallet) {
-        request.insert(Dap::KeysParam::NEED_SIGN_KEY, "notSign");
-        request.insert(Dap::KeysParam::WALLET_PATH, walletInfo.path);
-    }
-    
-    return true;
 }

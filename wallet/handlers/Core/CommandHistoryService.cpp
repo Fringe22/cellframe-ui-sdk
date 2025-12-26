@@ -45,55 +45,55 @@ int CommandHistoryService::recordStart(const QString& requestId,
     
     {
         QMutexLocker locker(&m_mutex);
-        
-        // Identification
-        entry.requestId = requestId;
-        entry.commandName = commandName;
-        
-        // Timing - start now
-        entry.timestampStart = QDateTime::currentMSecsSinceEpoch();
-        
-        // Parameters
-        entry.params = params;
-        
-        // Extract from params if available
-        entry.network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-        entry.walletAddress = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-        
-        // From operation context if provided
-        if (opContext) {
-            entry.queueHash = opContext->queueHash;
-            entry.nodeUrl = opContext->nodeUrl;
-            entry.nodeMode = opContext->nodeMode;
-            if (entry.walletAddress.isEmpty()) {
-                entry.walletAddress = opContext->walletAddress;
-            }
+    
+    // Identification
+    entry.requestId = requestId;
+    entry.commandName = commandName;
+    
+    // Timing - start now
+    entry.timestampStart = QDateTime::currentMSecsSinceEpoch();
+    
+    // Parameters
+    entry.params = params;
+    
+    // Extract from params if available
+    entry.network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    entry.walletAddress = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    
+    // From operation context if provided
+    if (opContext) {
+        entry.queueHash = opContext->queueHash;
+        entry.nodeUrl = opContext->nodeUrl;
+        entry.nodeMode = opContext->nodeMode;
+        if (entry.walletAddress.isEmpty()) {
+            entry.walletAddress = opContext->walletAddress;
         }
-        
-        // Session data
-        if (session) {
-            entry.sessionId = session->sessionId();
-            entry.sessionSource = sessionSourceToString(static_cast<int>(session->source()));
-            entry.sessionDisplayName = session->displayName();
-            entry.peerMetadata = session->peerMetadata();
-        } else {
-            entry.sessionId = "unknown";
-            entry.sessionSource = "Unknown";
-            entry.sessionDisplayName = "Unknown Session";
-        }
-        
-        // Not completed yet
-        entry.completed = false;
-        entry.success = false;
-        
-        // Assign tracking index
+    }
+    
+    // Session data
+    if (session) {
+        entry.sessionId = session->sessionId();
+        entry.sessionSource = sessionSourceToString(static_cast<int>(session->source()));
+        entry.sessionDisplayName = session->displayName();
+        entry.peerMetadata = session->peerMetadata();
+    } else {
+        entry.sessionId = "unknown";
+        entry.sessionSource = "Unknown";
+        entry.sessionDisplayName = "Unknown Session";
+    }
+    
+    // Not completed yet
+    entry.completed = false;
+    entry.success = false;
+    
+    // Assign tracking index
         trackingIndex = m_nextTrackingIndex++;
-        
-        // Add to ring buffer
+    
+    // Add to ring buffer
         bufferIndex = addEntry(entry);
-        
-        // Map tracking index to buffer position
-        m_trackingToBuffer[trackingIndex] = bufferIndex;
+    
+    // Map tracking index to buffer position
+    m_trackingToBuffer[trackingIndex] = bufferIndex;
     }
     // Mutex released here
     
@@ -472,8 +472,7 @@ QString CommandHistoryService::sessionSourceToString(int source)
 {
     switch (static_cast<SessionSource>(source)) {
         case SessionSource::UI:       return "UI";
-        case SessionSource::Web3Http: return "Web3Http";
-        case SessionSource::Web3WC:   return "Web3WC";
+        case SessionSource::Web3:     return "Web3";
         case SessionSource::Internal: return "Internal";
         case SessionSource::Script:   return "Script";
         default:                      return "Unknown";

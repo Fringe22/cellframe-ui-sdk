@@ -1,5 +1,5 @@
 #include "DapTransactionQueueController.h"
-#include "DapTransactionQueueProcessor.h"
+#include "UIFormatters/DapUIFormatterFactory.h"
 #include <QVariant>
 #include <QFile>
 #include <QDateTime>
@@ -165,8 +165,8 @@ void DapTransactionQueueController::updateInfoHash()
                 QPointer<DapTransactionQueueController> self = this;
                 CommandExecution::AppCommandDispatcher::instance()->dispatch(
                     CommandExecution::CommandRequest::forSession("MempoolCheckCommand", request, session,
-                        [self](const QVariant& result) {
-                            if (self) self->transactionDataReceived(result);
+                    [self](const QVariant& result) {
+                        if (self) self->transactionDataReceived(result);
                         },
                         nullptr));
             }
@@ -431,27 +431,42 @@ void DapTransactionQueueController::addOperation(const QueuedOperation& op, bool
 {
     QMutexLocker locker(&m_mutex);
     
+    DEBUG << "[addOperation] === ADDING OPERATION TO QUEUE ===";
+    DEBUG << "[addOperation] commandName:" << op.commandName;
+    DEBUG << "[addOperation] queueHash:" << op.queueHash;
+    DEBUG << "[addOperation] sessionId:" << op.sessionId;
+    DEBUG << "[addOperation] walletAddress:" << op.walletAddress;
+    DEBUG << "[addOperation] nativeTicker:" << op.nativeTicker;
+    DEBUG << "[addOperation] feeNet:" << op.feeNet;
+    DEBUG << "[addOperation] nodeUrl:" << op.nodeUrl;
+    DEBUG << "[addOperation] effectiveParams keys:" << op.effectiveParams.keys();
+    
+    // Log key effective params
+    DEBUG << "[addOperation] effectiveParams[TOKEN_NAME]:" << op.effectiveParams.value(Dap::KeysParam::TOKEN_NAME).toString();
+    DEBUG << "[addOperation] effectiveParams[AMOUNT]:" << op.effectiveParams.value(Dap::KeysParam::AMOUNT).toString();
+    DEBUG << "[addOperation] effectiveParams[FEE]:" << op.effectiveParams.value(Dap::KeysParam::FEE).toString();
+    DEBUG << "[addOperation] effectiveParams[NETWORK_NAME]:" << op.effectiveParams.value(Dap::KeysParam::NETWORK_NAME).toString();
+    
     if (!op.txHash.isEmpty() && !op.txHash.contains(REGULAR_HASH)) {
-        WARNING << "Invalid hash in operation" << op.queueHash;
+        WARNING << "[addOperation] Invalid hash in operation" << op.queueHash;
         return;
     }
     
     QString walletAddr = op.walletAddress;
     if (walletAddr.isEmpty()) {
-        WARNING << "No wallet address in operation";
+        WARNING << "[addOperation] No wallet address in operation";
         return;
     }
     
     if (m_queue.contains(walletAddr)) {
         m_queue[walletAddr].append(op);
+        DEBUG << "[addOperation] Appended to existing queue, total ops:" << m_queue[walletAddr].size();
     } else {
         m_queue.insert(walletAddr, {op});
+        DEBUG << "[addOperation] Created new queue for wallet";
     }
     
-    DEBUG << "Added operation:" << op.commandName 
-          << "queueHash:" << op.queueHash
-          << "sessionId:" << op.sessionId
-          << "wallet:" << walletAddr;
+    DEBUG << "[addOperation] === OPERATION ADDED SUCCESSFULLY ===";
     
     saveToFile();
     if (signalUpdate) {
@@ -484,16 +499,26 @@ void DapTransactionQueueController::executeNextOperation(const QString& walletAd
                "DataManager not set. Call setDataManager() before executing operations.");
     const auto& config = m_dataManager->nodeConfig();
     
-    // Get wallet info first
+    // Get wallet info - need wallet_name and network for proper token balance
+    QString walletName = op.effectiveParams.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString network = op.effectiveParams.value(Dap::KeysParam::NETWORK_NAME).toString();
+    
+    DEBUG << "[executeNextOperation] Requesting wallet info:";
+    DEBUG << "[executeNextOperation]   walletAddress:" << walletAddr;
+    DEBUG << "[executeNextOperation]   walletName:" << walletName;
+    DEBUG << "[executeNextOperation]   network:" << network;
+    
     QVariantMap request = {
-        {Dap::KeysParam::WALLET_ADDRESS, walletAddr}
+        {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
+        {Dap::KeysParam::WALLET_NAME, walletName},
+        {Dap::KeysParam::NETWORK_NAME, network}
     };
     
     QPointer<DapTransactionQueueController> self = this;
     CommandExecution::AppCommandDispatcher::instance()->dispatch(
         CommandExecution::CommandRequest::forSession("DapGetWalletInfoCommand", request, session,
-            [self](const QVariant& result) {
-                if (self) self->walletInfoReceived(result);
+        [self](const QVariant& result) {
+            if (self) self->walletInfoReceived(result);
             },
             nullptr));
 }
@@ -590,63 +615,20 @@ void DapTransactionQueueController::tryUpdateInfo(const QString& addr)
 QJsonArray DapTransactionQueueController::getHistoryInfo(const QString& addr)
 {
     QJsonArray result;
+    int position = 0;
     
     for (const QueuedOperation& op : m_queue.value(addr)) {
-        if (!op.txHash.isEmpty()) continue;  // Already has hash - being processed
+        // Delegate formatting to UIFormatter - clean separation of concerns
+        QJsonObject item = DapUIFormatterFactory::instance()->formatForQueueList(op.commandName, op);
         
-        // Use effective params for display (contains enriched data)
-        const QVariantMap& params = op.effectiveParams;
-        QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-        QString address = params.value(Dap::KeysParam::ADDR).toString();
-        QString token = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-        QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-        QString valueTransaction = params.value(Dap::KeysParam::AMOUNT).toString();
-        QString fee = params.value(Dap::KeysParam::FEE).toString();
-        QString feeNet = op.feeNet;
-        QString nativeTicker = op.nativeTicker;
+        // Add queue-specific fields (position, tx status)
+        item["queue_position"] = position++;
         
-        if (DapExpConvert::isExp(valueTransaction)) {
-            valueTransaction = DapExpConvert::expToFixed(valueTransaction);
-        }
+        // Determine status: Pending (in mempool) vs Queued (waiting in queue)
+        bool inMempool = !op.txHash.isEmpty();
+        item["tx_hash"] = inMempool ? op.txHash : "UNKNOWN";
+        item["status"] = inMempool ? "Pending" : "Queued";
         
-        QString value;
-        if (valueTransaction.contains('.')) {
-            value = valueTransaction;
-        } else {
-            uint256_t value256 = dap_uint256_scan_uninteger(valueTransaction.toStdString().data());
-            value = QString(dap_chain_balance_to_coins(value256));
-        }
-        
-        uint256_t value_fee = dap_uint256_scan_uninteger(fee.toStdString().data());
-        QString valueFee = QString(dap_chain_balance_to_coins(value_fee));
-        
-        QJsonObject item;
-        item["network"] = network;
-        item["wallet_name"] = walletName;
-        item["address"] = address;
-        item["token"] = token;
-        item["value"] = value;
-        item["fee"] = valueFee;
-        item["date_to_secs"] = QString::number(op.createdAt);
-        item["direction"] = "to";
-        item["tx_status"] = "PROCESSING";
-        
-        QDateTime dt;
-        dt.setSecsSinceEpoch(op.createdAt);
-        item["date"] = dt.toString("yyyy-MM-dd");
-        item["tx_hash"] = "UNKNOWN";
-        item["status"] = "Queued";
-        item[Dap::KeysParam::HASH_QUEUE_KEY] = op.queueHash;
-        item[Dap::JsonKeys::WALLET_ADDRESS] = addr;
-        
-        if (!feeNet.isEmpty()) {
-            item[Dap::KeysParam::FEE_NET] = Dap::Coin(feeNet).toCoinsString();
-        }
-        if (!nativeTicker.isEmpty()) {
-            item["fee_token"] = nativeTicker;
-        }
-        
-        DapTransactionQueueProcessor::process(item, op);
         result.append(item);
     }
     
@@ -702,21 +684,60 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     QJsonDocument doc = QJsonDocument::fromJson(requestData.toByteArray());
     QJsonObject obj = doc.object();
     
+    DEBUG << "[walletInfoReceived] === RAW RESPONSE STRUCTURE ===";
+    DEBUG << "[walletInfoReceived] Response keys:" << obj.keys();
+    
     if (!obj.contains("result")) {
         WARNING << "No result in wallet info response";
+        DEBUG << "[walletInfoReceived] Full response:" << QString(doc.toJson(QJsonDocument::Compact));
         return;
     }
     
     QJsonObject result = obj["result"].toObject();
+    DEBUG << "[walletInfoReceived] result keys:" << result.keys();
+    
     QString walletAddr = result[Dap::JsonKeys::WALLET_ADDRESS].toString();
     
-    if (!m_queue.contains(walletAddr)) return;
+    DEBUG << "[walletInfoReceived] Processing wallet:" << walletAddr;
+    
+    if (!m_queue.contains(walletAddr)) {
+        DEBUG << "[walletInfoReceived] Wallet not in queue, skipping";
+        return;
+    }
     
     QueuedOperation& op = m_queue[walletAddr].first();
     op.isExecuting = false;
     
+    // Try different JSON structures - command may return network as object or in networks array
     QJsonObject networks = result[Dap::JsonKeys::NETWORK].toObject();
     QJsonArray tokensArray = networks[Dap::JsonKeys::TOKENS].toArray();
+    
+    DEBUG << "[walletInfoReceived] NETWORK key:" << Dap::JsonKeys::NETWORK << "exists:" << result.contains(Dap::JsonKeys::NETWORK);
+    DEBUG << "[walletInfoReceived] networks object keys:" << networks.keys();
+    DEBUG << "[walletInfoReceived] TOKENS key:" << Dap::JsonKeys::TOKENS << "tokensArray size:" << tokensArray.size();
+    
+    // If tokens not found in network object, try networks array
+    if (tokensArray.isEmpty() && result.contains("networks")) {
+        QJsonArray networksArr = result["networks"].toArray();
+        DEBUG << "[walletInfoReceived] Trying 'networks' array, size:" << networksArr.size();
+        
+        // Find network matching operation's network
+        QString opNetwork = op.effectiveParams.value(Dap::KeysParam::NETWORK_NAME).toString();
+        for (const QJsonValue& netVal : networksArr) {
+            QJsonObject netObj = netVal.toObject();
+            if (netObj["network"].toString() == opNetwork || netObj["name"].toString() == opNetwork) {
+                tokensArray = netObj[Dap::JsonKeys::TOKENS].toArray();
+                DEBUG << "[walletInfoReceived] Found network" << opNetwork << "tokens:" << tokensArray.size();
+                break;
+            }
+        }
+    }
+    
+    // Last resort - dump full result for debugging
+    if (tokensArray.isEmpty()) {
+        WARNING << "[walletInfoReceived] NO TOKENS FOUND! Full result structure:";
+        DEBUG << "[walletInfoReceived] Result JSON:" << QString(QJsonDocument(result).toJson(QJsonDocument::Compact));
+    }
     
     // Use effective params (contains enriched data)
     const QVariantMap& params = op.effectiveParams;
@@ -727,36 +748,74 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     QString nativeTicker = op.nativeTicker;
     QString feeNet = op.feeNet;
     
+    // DIAGNOSTIC LOGGING: Operation context details
+    DEBUG << "[walletInfoReceived] === BALANCE CHECK DIAGNOSTICS ===";
+    DEBUG << "[walletInfoReceived] Operation:" << op.commandName << "queueHash:" << op.queueHash;
+    DEBUG << "[walletInfoReceived] tokenName (TOKEN_NAME):" << tokenName;
+    DEBUG << "[walletInfoReceived] amount (raw):" << params.value(Dap::KeysParam::AMOUNT).toString();
+    DEBUG << "[walletInfoReceived] nativeTicker (from op context):" << nativeTicker;
+    DEBUG << "[walletInfoReceived] feeNet (from op context):" << feeNet;
+    DEBUG << "[walletInfoReceived] fee (from params):" << params.value(Dap::KeysParam::FEE).toString();
+    
+    // Log all effective params for debugging
+    DEBUG << "[walletInfoReceived] All effectiveParams keys:" << params.keys();
+    
     if (DapExpConvert::isExp(valueStr)) valueStr = DapExpConvert::expToFixed(valueStr);
     if (DapExpConvert::isDatoshi(valueStr)) valueStr = DapExpConvert::datoshiToCoins(valueStr);
     
+    DEBUG << "[walletInfoReceived] amount (converted):" << valueStr;
+    
     QMap<QString, Dap::Coin> balances;
+    DEBUG << "[walletInfoReceived] Available tokens in wallet:";
     for (const QJsonValue& tv : tokensArray) {
         QJsonObject t = tv.toObject();
-        balances[t["tokenName"].toString()] = Dap::Coin(t["balance"].toString());
+        QString tName = t["tokenName"].toString();
+        QString tBalance = t["balance"].toString();
+        balances[tName] = Dap::Coin(tBalance);
+        DEBUG << "[walletInfoReceived]   - Token:" << tName << "balance:" << tBalance;
     }
     
     auto checkBalance = [&balances](const QString& ticker, const QString& amount) -> bool {
-        if (!balances.contains(ticker)) return false;
+        if (!balances.contains(ticker)) {
+            qDebug() << "[Queue] [checkBalance] Token" << ticker << "NOT FOUND in balances!";
+            return false;
+        }
         Dap::Coin required(amount);
-        return balances[ticker] > required;
+        Dap::Coin available = balances[ticker];
+        bool result = available > required;
+        qDebug() << "[Queue] [checkBalance] Token:" << ticker 
+                 << "available:" << available.toCoinsString()
+                 << "required:" << required.toCoinsString()
+                 << "result (available > required):" << result;
+        return result;
     };
     
     // Check main value
+    DEBUG << "[walletInfoReceived] Checking main token balance...";
     if (!checkBalance(tokenName, valueStr)) {
-        INFO << "Insufficient funds for" << tokenName;
+        WARNING << "[walletInfoReceived] INSUFFICIENT FUNDS for token:" << tokenName
+                << "required:" << valueStr
+                << "available:" << (balances.contains(tokenName) ? balances[tokenName].toCoinsString() : "TOKEN NOT FOUND");
         clearCurrentOperation(walletAddr, RemovalReason::InsufficientFunds);
         return;
     }
     
     // Check fees
+    DEBUG << "[walletInfoReceived] Checking fee balance... nativeTicker:" << nativeTicker << "feeNet:" << feeNet;
     if (!nativeTicker.isEmpty() && !feeNet.isEmpty()) {
         if (!checkBalance(nativeTicker, feeNet)) {
-            INFO << "Insufficient funds for network fee";
+            WARNING << "[walletInfoReceived] INSUFFICIENT FUNDS for fee: nativeTicker:" << nativeTicker
+                    << "required feeNet:" << feeNet
+                    << "available:" << (balances.contains(nativeTicker) ? balances[nativeTicker].toCoinsString() : "TOKEN NOT FOUND");
             clearCurrentOperation(walletAddr, RemovalReason::InsufficientFunds);
             return;
         }
+    } else {
+        DEBUG << "[walletInfoReceived] Fee check SKIPPED: nativeTicker.isEmpty()=" << nativeTicker.isEmpty() 
+              << "feeNet.isEmpty()=" << feeNet.isEmpty();
     }
+    
+    DEBUG << "[walletInfoReceived] === BALANCE CHECK PASSED ===";
     
     INFO << "Executing" << op.commandName << "for wallet" << walletAddr;
     
@@ -808,8 +867,30 @@ QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransacti
 {
     QVector<Command::QueueInfoConteiner> result;
     
-    for (const QueuedOperation& op : m_queue.value(addr)) {
-        if (!op.txHash.isEmpty()) continue;
+    DEBUG << "[getTransactionsInfo] === AVAILABLE BALANCE DIAGNOSTICS ===";
+    DEBUG << "[getTransactionsInfo] Wallet address:" << addr;
+    DEBUG << "[getTransactionsInfo] Queue contains wallet:" << m_queue.contains(addr);
+    
+    if (!m_queue.contains(addr)) {
+        DEBUG << "[getTransactionsInfo] Wallet not in queue, returning empty list";
+        return result;
+    }
+    
+    const auto& operations = m_queue.value(addr);
+    DEBUG << "[getTransactionsInfo] Total operations in queue for wallet:" << operations.size();
+    
+    int opIndex = 0;
+    for (const QueuedOperation& op : operations) {
+        DEBUG << "[getTransactionsInfo] Operation[" << opIndex << "]:"
+              << "command:" << op.commandName
+              << "queueHash:" << op.queueHash
+              << "txHash:" << (op.txHash.isEmpty() ? "<empty>" : op.txHash);
+        
+        if (!op.txHash.isEmpty()) {
+            DEBUG << "[getTransactionsInfo]   SKIPPED - has txHash (already in mempool)";
+            opIndex++;
+            continue;
+        }
         
         // Use effective params
         const QVariantMap& params = op.effectiveParams;
@@ -825,8 +906,18 @@ QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransacti
         info.nativeTiker = op.nativeTicker;
         info.walletAddr = addr;
         
+        DEBUG << "[getTransactionsInfo]   INCLUDED - ticker:" << info.ticker
+              << "value:" << info.value
+              << "fee:" << info.fee
+              << "netFee:" << info.netFee
+              << "nativeTicker:" << info.nativeTiker;
+        
         result.append(info);
+        opIndex++;
     }
+    
+    DEBUG << "[getTransactionsInfo] Returning" << result.size() << "operations for available balance calculation";
+    DEBUG << "[getTransactionsInfo] === END AVAILABLE BALANCE DIAGNOSTICS ===";
     
     return result;
 }

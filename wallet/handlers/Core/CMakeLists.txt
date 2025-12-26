@@ -19,9 +19,6 @@ add_library(${PROJECT_NAME} STATIC
     # Quota serialization/deserialization
     ${CMAKE_CURRENT_SOURCE_DIR}/QuotaFactory.h
     ${CMAKE_CURRENT_SOURCE_DIR}/QuotaFactory.cpp
-    # Session persistence
-    ${CMAKE_CURRENT_SOURCE_DIR}/SessionPersistence.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/SessionPersistence.cpp
     # Command execution history
     ${CMAKE_CURRENT_SOURCE_DIR}/CommandHistoryEntry.h
     ${CMAKE_CURRENT_SOURCE_DIR}/CommandHistoryService.h

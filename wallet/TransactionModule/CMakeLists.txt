@@ -6,7 +6,10 @@ set(CMAKE_AUTOUIC ON)
 # Find Qt packages
 find_package(Qt6 COMPONENTS Core Widgets REQUIRED)
 
-# Find all source and header files recursively
+# Add UIFormatters as separate library first (used by TransactionQueue)
+add_subdirectory(UIFormatters)
+
+# Find all source and header files recursively (excluding Test and UIFormatters directories)
 file(GLOB_RECURSE DAP_WALLET_TRANSACTION_MODULE_SOURCES
     *.cpp
 )
@@ -14,6 +17,12 @@ file(GLOB_RECURSE DAP_WALLET_TRANSACTION_MODULE_SOURCES
 file(GLOB_RECURSE DAP_WALLET_TRANSACTION_MODULE_HEADERS
     *.h
 )
+
+# Exclude test files and UIFormatters (they have their own library) from the main library
+list(FILTER DAP_WALLET_TRANSACTION_MODULE_SOURCES EXCLUDE REGEX ".*/Test/.*")
+list(FILTER DAP_WALLET_TRANSACTION_MODULE_HEADERS EXCLUDE REGEX ".*/Test/.*")
+list(FILTER DAP_WALLET_TRANSACTION_MODULE_SOURCES EXCLUDE REGEX ".*/UIFormatters/.*")
+list(FILTER DAP_WALLET_TRANSACTION_MODULE_HEADERS EXCLUDE REGEX ".*/UIFormatters/.*")
 
 # Create library
 add_library(dap-wallet-transaction-module STATIC 
@@ -43,4 +52,5 @@ target_link_libraries(dap-wallet-transaction-module
         dap-wallet-transaction-queue
         dap-wallet-data-manager
         dap-node-globals
+        dap-ui-formatters
 ) 

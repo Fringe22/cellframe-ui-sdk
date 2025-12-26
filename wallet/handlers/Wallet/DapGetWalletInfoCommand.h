@@ -11,7 +11,6 @@
 #include "CommandType.h"
 #include "DapAbstractCommand.h"
 
-class DapDataManager;
 class DapTransactionQueueController;
 
 /**
@@ -47,15 +46,14 @@ protected:
     virtual bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
                              QString& availableDatoshi, QString& availableCoins);
     
-    /// Get wallet path from DataManager for app wallets
-    QString getWalletPath(const QString& walletName) const;
+    /// Get wallet path from IManagerProvider for app wallets
+    QString getWalletPath(const QString& walletName);
     
     /// Check if wallet is a node wallet
-    bool isNodeWallet(const QString& walletName) const;
+    bool isNodeWallet(const QString& walletName);
     
 private:
     DapTransactionQueueController* m_queueController = nullptr;
-    DapDataManager* m_dataManager = nullptr;
 };
 
 #endif // DAPGETWALLETINFOCOMMAND_H
