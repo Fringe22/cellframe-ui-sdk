@@ -88,17 +88,18 @@ QByteArray DapTxCondRemove::preparationJson(const QVariant &data, QString &error
     const char *l_enc_cert_path = NULL;
 
     // Call SDK compose function
-    json_object *l_json_obj = dap_chain_tx_compose_tx_cond_remove(l_net_id,
-                                                                  l_net_name,
-                                                                  l_native_ticker,
-                                                                  l_url_str,
-                                                                  l_port,
-                                                                  l_enc_cert_path,
-                                                                  l_wallet_addr,
-                                                                  l_hashes_str,
-                                                                  l_fee_str,
-                                                                  l_srv_uid_str);
+    // json_object *l_json_obj = dap_chain_tx_compose_tx_cond_remove(l_net_id,
+    //                                                               l_net_name,
+    //                                                               l_native_ticker,
+    //                                                               l_url_str,
+    //                                                               l_port,
+    //                                                               l_enc_cert_path,
+    //                                                               l_wallet_addr,
+    //                                                               l_hashes_str,
+    //                                                               l_fee_str,
+    //                                                               l_srv_uid_str);
 
+    json_object *l_json_obj = NULL;
     if(!l_json_obj)
     {
         return getError("Failed to create conditional transaction removal");
