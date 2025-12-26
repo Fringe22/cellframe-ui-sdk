@@ -45,12 +45,29 @@ add_library(${PROJECT_NAME} STATIC
     Commands/DapTxSharedSign.h
     Commands/DapTxSharedTake.cpp
     Commands/DapTxSharedTake.h
+    Commands/SrvDex/DapTxSrvDexOrderCreate.cpp
+    Commands/SrvDex/DapTxSrvDexOrderCreate.h
+    Commands/SrvDex/DapTxSrvDexOrderRemove.cpp
+    Commands/SrvDex/DapTxSrvDexOrderRemove.h
+    Commands/SrvDex/DapTxSrvDexOrderUpdate.cpp
+    Commands/SrvDex/DapTxSrvDexOrderUpdate.h
+    Commands/SrvDex/DapTxSrvDexPurchase.cpp
+    Commands/SrvDex/DapTxSrvDexPurchase.h
+    Commands/SrvDex/DapTxSrvDexPurchaseMulti.cpp
+    Commands/SrvDex/DapTxSrvDexPurchaseMulti.h
+    Commands/SrvDex/DapTxSrvDexPurchaseAuto.cpp
+    Commands/SrvDex/DapTxSrvDexPurchaseAuto.h
+    Commands/SrvDex/DapTxSrvDexCancelAll.cpp
+    Commands/SrvDex/DapTxSrvDexCancelAll.h
+    Commands/SrvDex/DapTxSrvDexMigrate.cpp
+    Commands/SrvDex/DapTxSrvDexMigrate.h
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/base
     ${CMAKE_CURRENT_SOURCE_DIR}/Commands
+    ${CMAKE_CURRENT_SOURCE_DIR}/Commands/SrvDex
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_SOURCE_DIR}/cellframe-sdk/modules/compose/include
     ${CMAKE_SOURCE_DIR}/cpp-cellframe/NodeInterface

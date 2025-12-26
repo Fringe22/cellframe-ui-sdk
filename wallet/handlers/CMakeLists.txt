@@ -26,6 +26,7 @@ add_subdirectory(Node)
 add_subdirectory(Poll)
 add_subdirectory(Queue)
 add_subdirectory(Remove)
+add_subdirectory(SrvDex)
 add_subdirectory(SrvStake)
 add_subdirectory(Transactions)
 add_subdirectory(TxCond)
@@ -54,6 +55,7 @@ target_link_libraries(${PROJECT_NAME} INTERFACE
     dap-handlers-poll
     dap-handlers-queue
     dap-handlers-remove
+    dap-handlers-srvdex
     dap-handlers-srvstake
     dap-handlers-transactions
     dap-handlers-txcond
