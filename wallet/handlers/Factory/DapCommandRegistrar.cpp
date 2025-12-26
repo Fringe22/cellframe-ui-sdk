@@ -136,6 +136,16 @@
 #include "Transactions/Commands/SrvDex/DapTxSrvDexCancelAll.h"
 #include "Transactions/Commands/SrvDex/DapTxSrvDexMigrate.h"
 
+// SrvDex Transaction Commands (Temporary CLI-based)
+#include "SrvDexTxTemporary/DapSrvDexOrderCreateTempCommand.h"
+#include "SrvDexTxTemporary/DapSrvDexOrderRemoveTempCommand.h"
+#include "SrvDexTxTemporary/DapSrvDexOrderUpdateTempCommand.h"
+#include "SrvDexTxTemporary/DapSrvDexPurchaseTempCommand.h"
+#include "SrvDexTxTemporary/DapSrvDexPurchaseMultiTempCommand.h"
+#include "SrvDexTxTemporary/DapSrvDexPurchaseAutoTempCommand.h"
+#include "SrvDexTxTemporary/DapSrvDexCancelAllBySellerTempCommand.h"
+#include "SrvDexTxTemporary/DapSrvDexMigrateTempCommand.h"
+
 // VPN Commands
 #include "VPN/DapGetVpnServerListCommand.h"
 
@@ -266,6 +276,16 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapTxSrvDexPurchaseAuto>("DapTxSrvDexPurchaseAuto");
     DapWorkerAutoRegistrar<DapTxSrvDexCancelAll>("DapTxSrvDexCancelAll");
     DapWorkerAutoRegistrar<DapTxSrvDexMigrate>("DapTxSrvDexMigrate");
+
+    // SrvDex Transaction Commands Registration (Temporary CLI-based)
+    DapWorkerAutoRegistrar<DapSrvDexOrderCreateTempCommand>("DapSrvDexOrderCreateTempCommand");
+    DapWorkerAutoRegistrar<DapSrvDexOrderRemoveTempCommand>("DapSrvDexOrderRemoveTempCommand");
+    DapWorkerAutoRegistrar<DapSrvDexOrderUpdateTempCommand>("DapSrvDexOrderUpdateTempCommand");
+    DapWorkerAutoRegistrar<DapSrvDexPurchaseTempCommand>("DapSrvDexPurchaseTempCommand");
+    DapWorkerAutoRegistrar<DapSrvDexPurchaseMultiTempCommand>("DapSrvDexPurchaseMultiTempCommand");
+    DapWorkerAutoRegistrar<DapSrvDexPurchaseAutoTempCommand>("DapSrvDexPurchaseAutoTempCommand");
+    DapWorkerAutoRegistrar<DapSrvDexCancelAllBySellerTempCommand>("DapSrvDexCancelAllBySellerTempCommand");
+    DapWorkerAutoRegistrar<DapSrvDexMigrateTempCommand>("DapSrvDexMigrateTempCommand");
 
     // TxCond Commands Registration
     DapWorkerAutoRegistrar<DapTxCondInfoCommand>("DapTxCondInfoCommand");
