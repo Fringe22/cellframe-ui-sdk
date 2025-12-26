@@ -850,9 +850,17 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
     }
 
     bool inMempool = source == "mempool";
+    QString NO_ERR_TEXT = "No error";
+    QString noErrorText = result.value("ledger_response_code").toString(NO_ERR_TEXT);
+
+    bool isError = !noErrorText.contains(NO_ERR_TEXT);
     if(!inMempool)
     {
         qInfo() << QString("[Queue] The transaction with hash %1 from the %2 network is no longer in the mempool").arg(hash).arg(networkName);
+    }
+    else if(isError)
+    {
+        qInfo() << QString("[Queue] The transaction was rejected hash %1 from network %2").arg(hash).arg(networkName);
     }
     else
     {
@@ -874,7 +882,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         {
             continue;
         }
-        if(!inMempool || currentTime - transaction.time <= TIMEOUT_TRANSACTION)
+        if(!inMempool || isError || currentTime - transaction.time <= TIMEOUT_TRANSACTION)
         {
             if(isCurrentTransaction(key, hash))
             {

@@ -1,5 +1,5 @@
 #include "DapNetworkStatusResponse.h"
-#include "CommandType.h"
+// #include "CommandType.h"
 
 DapNetworkStatusResponse::DapNetworkStatusResponse(QObject *parent)
     : DapNetworkStatusRequest(parent)

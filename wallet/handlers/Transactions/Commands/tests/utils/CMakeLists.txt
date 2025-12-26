@@ -33,3 +33,4 @@ foreach(test_src ${UTILS_TEST_SOURCES})
     add_test(NAME ${test_target} COMMAND ${test_target})
 endforeach()
 
+

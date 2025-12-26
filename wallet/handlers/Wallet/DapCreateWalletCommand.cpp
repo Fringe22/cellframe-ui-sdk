@@ -1,7 +1,5 @@
 #include "DapCreateWalletCommand.h"
 #include "DapWalletInterface.h"
-#include "Factory/DapWorkerFactory.h"
-#include "node_globals/NodeGlobals.h"
 
 const QString DapCreateWalletCommand::SUCCESS = "success";
 const QString DapCreateWalletCommand::MESSAGE = "message";

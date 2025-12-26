@@ -13,7 +13,7 @@
 #include <QTimer>
 
 #include "CellframeNode.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 
 
 class DapNotifyController : public QObject
