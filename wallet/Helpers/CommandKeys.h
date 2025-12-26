@@ -185,7 +185,6 @@ namespace Dap
         // TxCond keys
         static const QString STATUS;
         // Pagination keys
-        static const QString LIMIT;
         static const QString OFFSET;
     };
 

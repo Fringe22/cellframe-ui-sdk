@@ -340,7 +340,6 @@ const QString KeysParam::MODE                             = "mode";
 // TxCond keys
 const QString KeysParam::STATUS                           = "status";
 // Pagination keys
-const QString KeysParam::LIMIT                            = "limit";
 const QString KeysParam::OFFSET                           = "offset";
 
 }
