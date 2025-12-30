@@ -1,5 +1,6 @@
 #include <QtTest/QtTest>
 #include <QTemporaryDir>
+#include <QDateTime>
 #include "../../DapTransactionQueueController.h"
 
 /**
@@ -17,6 +18,25 @@ class TransactionQueueSecurity : public QObject
 private:
     DapTransactionQueueController* m_controller = nullptr;
     QTemporaryDir m_tempDir;
+
+    /**
+     * @brief Helper to create OperationContext for tests
+     * Replaces old addNewTransaction(commandName, params, walletAddr, hash, queueHash) API
+     */
+    void addTestTransaction(const QString& commandName, const QVariantMap& params,
+                           const QString& walletAddr, const QString& hash, const QString& queueHash)
+    {
+        OperationContext op;
+        op.commandName = commandName;
+        op.bootstrapParams = params;
+        op.effectiveParams = params;
+        op.walletAddress = walletAddr;
+        op.txHash = hash;
+        op.queueHash = queueHash;
+        op.createdAt = QDateTime::currentSecsSinceEpoch();
+        op.sessionId = "test_session";
+        m_controller->addOperation(op);
+    }
 
 private slots:
     void initTestCase()
@@ -40,7 +60,7 @@ private slots:
     // Test empty wallet address handling
     void test_emptyWalletAddress()
     {
-        m_controller->addNewTransaction("TestCmd", {}, "", "", "hash");
+        addTestTransaction("TestCmd", {}, "", "", "hash");
         // Should handle gracefully without crash
         QVERIFY(true);
     }
@@ -48,7 +68,7 @@ private slots:
     // Test empty command name handling
     void test_emptyCommandName()
     {
-        m_controller->addNewTransaction("", {}, "wallet", "", "hash");
+        addTestTransaction("", {}, "wallet", "", "hash");
         // Should handle gracefully
         QVERIFY(true);
     }
@@ -57,7 +77,7 @@ private slots:
     void test_veryLongWalletAddress()
     {
         QString longAddr = QString("wallet_").repeated(1000);
-        m_controller->addNewTransaction("Cmd", {}, longAddr, "", "hash");
+        addTestTransaction("Cmd", {}, longAddr, "", "hash");
         // Should handle without buffer overflow
         QVERIFY(true);
     }
@@ -66,7 +86,7 @@ private slots:
     void test_specialCharsInWalletAddress()
     {
         QString specialAddr = "wallet<>\"'&;|`$(){}[]";
-        m_controller->addNewTransaction("Cmd", {}, specialAddr, "", "hash");
+        addTestTransaction("Cmd", {}, specialAddr, "", "hash");
         // Should handle without injection issues
         QVERIFY(true);
     }
@@ -77,7 +97,7 @@ private slots:
         QString walletAddr = "sec_wallet_1";
         
         // Invalid hash should be rejected
-        m_controller->addNewTransaction("Cmd", {}, walletAddr, "not_a_valid_hash", "qhash");
+        addTestTransaction("Cmd", {}, walletAddr, "not_a_valid_hash", "qhash");
         
         // Transaction should not be added with invalid hash
         QVERIFY(!m_controller->getQueue().contains(walletAddr));
@@ -89,7 +109,7 @@ private slots:
         QString walletAddr = "sec_wallet_2";
         QString validHash = "0xabcdef1234567890";
         
-        m_controller->addNewTransaction("Cmd", {}, walletAddr, validHash, "qhash");
+        addTestTransaction("Cmd", {}, walletAddr, validHash, "qhash");
         
         // Transaction should be added with valid hash
         QVERIFY(m_controller->getQueue().contains(walletAddr));
@@ -99,7 +119,7 @@ private slots:
     void test_nullParamsHandling()
     {
         QVariantMap emptyParams;
-        m_controller->addNewTransaction("Cmd", emptyParams, "null_wallet", "", "hash");
+        addTestTransaction("Cmd", emptyParams, "null_wallet", "", "hash");
         QVERIFY(true);
     }
 
@@ -112,7 +132,7 @@ private slots:
             largeParams[QString("key_%1").arg(i)] = QString("value_").repeated(100);
         }
         
-        m_controller->addNewTransaction("Cmd", largeParams, "large_params_wallet", "", "hash");
+        addTestTransaction("Cmd", largeParams, "large_params_wallet", "", "hash");
         QVERIFY(true);
     }
 
@@ -123,10 +143,10 @@ private slots:
         for(int i = 0; i < 10; i++)
         {
             QString wallet = QString("concurrent_%1").arg(i);
-            m_controller->addNewTransaction("Cmd", {}, wallet, "", QString("hash_%1").arg(i));
+            addTestTransaction("Cmd", {}, wallet, "", QString("hash_%1").arg(i));
             if(m_controller->getQueue().contains(wallet))
             {
-                m_controller->clearCurrentTransaction(wallet,
+                m_controller->clearCurrentOperation(wallet,
                     DapTransactionQueueController::RemovalReason::ManualRequest);
             }
         }

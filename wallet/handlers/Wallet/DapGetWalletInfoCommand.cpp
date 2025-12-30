@@ -4,16 +4,15 @@
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapWalletInfoResponse.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
+#include "DataManager/DapDataManager.h"
 #include "DapTransactionQueueController.h"
 #include "Factory/CommandRegistration.h"
-#include "Core/IManagerProvider.h"
+#include "TransactionModule/CommandRouter.h"
 
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *helper, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
     , m_queueController(qobject_cast<DapTransactionQueueController*>(helper))
 {
-    // Note: IManagerProvider is accessed via getManagerProvider() from base class
-    // No need to store DataManager - CommandRouter singleton provides it
 }
 
 QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
@@ -79,7 +78,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     resultObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
     
     // UI mode: specific network requested - use walletAddr directly (like backup version)
-    if (!network.isEmpty()) {
+    if(!network.isEmpty()) {
         // Single network request (UI mode)
         auto networkObj = getNetworkObject(walletName, walletAddr, network);
         resultObj.insert(Dap::JsonKeys::NETWORK, networkObj);
@@ -88,7 +87,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         QJsonArray networksArray;
         networksArray.append(networkObj);
         resultObj.insert("networks", networksArray);
-    } else {
+    }
+    else
+    {
         // Web3 mode: query all networks
         QJsonArray networksArray;
         QVariantMap netParams = {{Dap::KeysParam::NODE_URL, nodeUrl}};
@@ -96,22 +97,29 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         
         // Get wallet path for app wallets
         QString path = params.value(Dap::KeysParam::WALLET_PATH).toString();
-        if (path.isEmpty()) {
+        if(path.isEmpty())
+        {
             path = getWalletPath(walletName);
         }
         
-        if (path.isEmpty() || isNodeWallet(walletName)) {
+        if(path.isEmpty() || isNodeWallet(walletName))
+        {
             // Node wallet - query by wallet name (no local address)
-            for (const QString& net : allNetworks) {
+            for(const QString& net : allNetworks)
+            {
                 auto netObj = getNetworkObject(walletName, "", net);
                 networksArray.append(netObj);
             }
-        } else {
+        }
+        else
+        {
             // App wallet - get address from local file
             unsigned int res = 0;
-            for (const QString& net : allNetworks) {
+            for(const QString& net : allNetworks)
+            {
                 QString address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
-                if (address.isEmpty()) {
+                if(address.isEmpty())
+                {
                     continue;
                 }
                 auto netObj = getNetworkObject(walletName, address, net);
@@ -147,20 +155,22 @@ void DapGetWalletInfoCommand::forceStopAllOperations()
 
 QString DapGetWalletInfoCommand::getWalletPath(const QString& walletName)
 {
-    // Use IManagerProvider from base class (via CommandRouter singleton)
-    IManagerProvider* provider = getManagerProvider();
-    if (!provider) {
-        qWarning() << "[" << getName() << "] No IManagerProvider available for getWalletPath";
+    auto* router = CommandRouter::instance();
+    if (!router || !router->isInitialized())
+    {
+        qWarning() << "[" << getName() << "] CommandRouter not initialized for getWalletPath";
         return QString();
     }
     
-    auto* wm = provider->getWalletManager();
-    if (!wm) {
+    auto* wm = router->dataManager()->getWalletManager();
+    if (!wm)
+    {
         return QString();
     }
     
     const auto& walletsInfo = wm->getWalletsInfo();
-    if (!walletsInfo.contains(walletName)) {
+    if (!walletsInfo.contains(walletName))
+    {
         return QString();
     }
     
@@ -169,20 +179,22 @@ QString DapGetWalletInfoCommand::getWalletPath(const QString& walletName)
 
 bool DapGetWalletInfoCommand::isNodeWallet(const QString& walletName)
 {
-    // Use IManagerProvider from base class (via CommandRouter singleton)
-    IManagerProvider* provider = getManagerProvider();
-    if (!provider) {
-        qWarning() << "[" << getName() << "] No IManagerProvider available for isNodeWallet";
-        return false;  // Assume app wallet if no IManagerProvider
+    auto* router = CommandRouter::instance();
+    if (!router || !router->isInitialized())
+    {
+        qWarning() << "[" << getName() << "] CommandRouter not initialized for isNodeWallet";
+        return false;
     }
     
-    auto* wm = provider->getWalletManager();
-    if (!wm) {
+    auto* wm = router->dataManager()->getWalletManager();
+    if (!wm)
+    {
         return false;
     }
     
     const auto& walletsInfo = wm->getWalletsInfo();
-    if (!walletsInfo.contains(walletName)) {
+    if (!walletsInfo.contains(walletName))
+    {
         return false;
     }
     

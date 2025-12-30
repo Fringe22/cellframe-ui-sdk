@@ -1,5 +1,6 @@
 #include <QtTest/QtTest>
 #include <QTemporaryDir>
+#include <QDateTime>
 #include "../../DapTransactionQueueController.h"
 #include "../../DapTransactionQueueProcessor.h"
 #include "../../DapQueueTransactionChooser.h"
@@ -19,6 +20,25 @@ class TransactionQueueE2E : public QObject
 private:
     DapTransactionQueueController* m_controller = nullptr;
     QTemporaryDir m_tempDir;
+
+    /**
+     * @brief Helper to create OperationContext for tests
+     * Replaces old addNewTransaction(commandName, params, walletAddr, hash, queueHash) API
+     */
+    void addTestTransaction(const QString& commandName, const QVariantMap& params,
+                           const QString& walletAddr, const QString& hash, const QString& queueHash)
+    {
+        OperationContext op;
+        op.commandName = commandName;
+        op.bootstrapParams = params;
+        op.effectiveParams = params;
+        op.walletAddress = walletAddr;
+        op.txHash = hash;
+        op.queueHash = queueHash;
+        op.createdAt = QDateTime::currentSecsSinceEpoch();
+        op.sessionId = "test_session";
+        m_controller->addOperation(op);
+    }
 
 private slots:
     void initTestCase()
@@ -62,7 +82,7 @@ private slots:
         };
 
         // Step 1: Add transaction to queue
-        m_controller->addNewTransaction(commandName, params, walletAddr, "", "e2e_hash_1");
+        addTestTransaction(commandName, params, walletAddr, "", "e2e_hash_1");
         QVERIFY(m_controller->getQueue().contains(walletAddr));
         QCOMPARE(m_controller->getQueue().value(walletAddr).size(), 1);
 
@@ -71,7 +91,7 @@ private slots:
         QCOMPARE(info.size(), 1);
 
         // Step 3: Clear transaction (simulating completion)
-        m_controller->clearCurrentTransaction(walletAddr,
+        m_controller->clearCurrentOperation(walletAddr,
             DapTransactionQueueController::RemovalReason::MempoolLeft);
 
         // Step 4: Verify queue is empty and removed history has entry
@@ -85,7 +105,7 @@ private slots:
         QString walletAddr = "e2e_persistence_wallet";
 
         // Add transaction
-        m_controller->addNewTransaction("PersistCmd", {{"key", "value"}}, walletAddr, "", "persist_hash");
+        addTestTransaction("PersistCmd", {{"key", "value"}}, walletAddr, "", "persist_hash");
         QVERIFY(m_controller->getQueue().contains(walletAddr));
 
         // Simulate restart
@@ -95,7 +115,7 @@ private slots:
 
         // Verify data persisted
         QVERIFY(m_controller->getQueue().contains(walletAddr));
-        QCOMPARE(m_controller->getQueue().value(walletAddr).first().nameCommand, QString("PersistCmd"));
+        QCOMPARE(m_controller->getQueue().value(walletAddr).first().commandName, QString("PersistCmd"));
     }
 
     // Test multiple wallets concurrent operations
@@ -104,7 +124,7 @@ private slots:
         for(int i = 0; i < 5; i++)
         {
             QString walletAddr = QString("concurrent_wallet_%1").arg(i);
-            m_controller->addNewTransaction(
+            addTestTransaction(
                 QString("Cmd_%1").arg(i),
                 {{"index", i}},
                 walletAddr,
@@ -119,7 +139,7 @@ private slots:
         for(int i = 0; i < 5; i++)
         {
             QString walletAddr = QString("concurrent_wallet_%1").arg(i);
-            m_controller->clearCurrentTransaction(walletAddr,
+            m_controller->clearCurrentOperation(walletAddr,
                 DapTransactionQueueController::RemovalReason::ManualRequest);
         }
 

@@ -3,6 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QDateTime>
 #include "../../DapTransactionQueueController.h"
 #include "mocks/MockFileSystem.h"
 
@@ -23,6 +24,25 @@ class DapTransactionQueueControllerUnit : public QObject
 private:
     DapTransactionQueueController* m_controller = nullptr;
     QTemporaryDir m_tempDir;
+
+    /**
+     * @brief Helper to create OperationContext for tests
+     * Replaces old addNewTransaction(commandName, params, walletAddr, hash, queueHash) API
+     */
+    void addTestTransaction(const QString& commandName, const QVariantMap& params,
+                           const QString& walletAddr, const QString& hash, const QString& queueHash)
+    {
+        OperationContext op;
+        op.commandName = commandName;
+        op.bootstrapParams = params;
+        op.effectiveParams = params;
+        op.walletAddress = walletAddr;
+        op.txHash = hash;
+        op.queueHash = queueHash;
+        op.createdAt = QDateTime::currentSecsSinceEpoch();
+        op.sessionId = "test_session";
+        m_controller->addOperation(op);
+    }
 
 private slots:
     void initTestCase()
@@ -141,88 +161,88 @@ private slots:
 
     void test_isReady_nonExistentWallet_returnsTrue()
     {
-        m_controller->addNewTransaction("Cmd", {}, "wallet_1", "", "hash_1");
+        addTestTransaction("Cmd", {}, "wallet_1", "", "hash_1");
         QVERIFY(m_controller->isReady("wallet_2"));
     }
 
-    // ==================== addNewTransaction Tests ====================
+    // ==================== addOperation Tests ====================
 
-    void test_addNewTransaction_addsToQueue()
+    void test_addOperation_addsToQueue()
     {
         QString walletAddr = "test_wallet_123";
         QString commandName = "TestCommand";
         QVariantMap params = {{"key1", "value1"}};
 
-        m_controller->addNewTransaction(commandName, params, walletAddr, "", "queue_hash_1");
+        addTestTransaction(commandName, params, walletAddr, "", "queue_hash_1");
 
         QVERIFY(m_controller->getQueue().contains(walletAddr));
         QCOMPARE(m_controller->getQueue().value(walletAddr).size(), 1);
     }
 
-    void test_addNewTransaction_storesCommandName()
+    void test_addOperation_storesCommandName()
     {
-        m_controller->addNewTransaction("MyCommand", {}, "wallet", "", "hash");
-        QCOMPARE(m_controller->getQueue().value("wallet").first().nameCommand, QString("MyCommand"));
+        addTestTransaction("MyCommand", {}, "wallet", "", "hash");
+        QCOMPARE(m_controller->getQueue().value("wallet").first().commandName, QString("MyCommand"));
     }
 
-    void test_addNewTransaction_storesQueueHash()
+    void test_addOperation_storesQueueHash()
     {
-        m_controller->addNewTransaction("Cmd", {}, "wallet", "", "my_queue_hash");
+        addTestTransaction("Cmd", {}, "wallet", "", "my_queue_hash");
         QCOMPARE(m_controller->getQueue().value("wallet").first().queueHash, QString("my_queue_hash"));
     }
 
-    void test_addNewTransaction_storesParams()
+    void test_addOperation_storesParams()
     {
         QVariantMap params = {{"amount", "1000"}, {"token", "CELL"}};
-        m_controller->addNewTransaction("Cmd", params, "wallet", "", "hash");
+        addTestTransaction("Cmd", params, "wallet", "", "hash");
         
-        auto storedParams = m_controller->getQueue().value("wallet").first().paramCommand;
+        auto storedParams = m_controller->getQueue().value("wallet").first().effectiveParams;
         QCOMPARE(storedParams.value("amount").toString(), QString("1000"));
         QCOMPARE(storedParams.value("token").toString(), QString("CELL"));
     }
 
-    void test_addNewTransaction_setsTimestamp()
+    void test_addOperation_setsTimestamp()
     {
         qint64 before = QDateTime::currentSecsSinceEpoch();
-        m_controller->addNewTransaction("Cmd", {}, "wallet", "", "hash");
+        addTestTransaction("Cmd", {}, "wallet", "", "hash");
         qint64 after = QDateTime::currentSecsSinceEpoch();
         
-        qint64 txTime = m_controller->getQueue().value("wallet").first().time;
+        qint64 txTime = m_controller->getQueue().value("wallet").first().createdAt;
         QVERIFY(txTime >= before && txTime <= after);
     }
 
-    void test_addNewTransaction_invalidHash_rejected()
+    void test_addOperation_invalidHash_rejected()
     {
-        m_controller->addNewTransaction("Cmd", {}, "wallet", "invalid_hash", "qhash");
+        addTestTransaction("Cmd", {}, "wallet", "invalid_hash", "qhash");
         QVERIFY(!m_controller->getQueue().contains("wallet"));
     }
 
-    void test_addNewTransaction_validHash_accepted()
+    void test_addOperation_validHash_accepted()
     {
         QString validHash = "0xabcdef123456";
-        m_controller->addNewTransaction("Cmd", {}, "wallet", validHash, "qhash");
+        addTestTransaction("Cmd", {}, "wallet", validHash, "qhash");
         
         QVERIFY(m_controller->getQueue().contains("wallet"));
-        QCOMPARE(m_controller->getQueue().value("wallet").first().hash, validHash);
+        QCOMPARE(m_controller->getQueue().value("wallet").first().txHash, validHash);
     }
 
-    void test_addNewTransaction_multipleToSameWallet()
+    void test_addOperation_multipleToSameWallet()
     {
-        m_controller->addNewTransaction("Cmd1", {}, "wallet", "", "hash1");
-        m_controller->addNewTransaction("Cmd2", {}, "wallet", "", "hash2");
-        m_controller->addNewTransaction("Cmd3", {}, "wallet", "", "hash3");
+        addTestTransaction("Cmd1", {}, "wallet", "", "hash1");
+        addTestTransaction("Cmd2", {}, "wallet", "", "hash2");
+        addTestTransaction("Cmd3", {}, "wallet", "", "hash3");
 
         QCOMPARE(m_controller->getQueue().value("wallet").size(), 3);
-        QCOMPARE(m_controller->getQueue().value("wallet")[0].nameCommand, QString("Cmd1"));
-        QCOMPARE(m_controller->getQueue().value("wallet")[1].nameCommand, QString("Cmd2"));
-        QCOMPARE(m_controller->getQueue().value("wallet")[2].nameCommand, QString("Cmd3"));
+        QCOMPARE(m_controller->getQueue().value("wallet")[0].commandName, QString("Cmd1"));
+        QCOMPARE(m_controller->getQueue().value("wallet")[1].commandName, QString("Cmd2"));
+        QCOMPARE(m_controller->getQueue().value("wallet")[2].commandName, QString("Cmd3"));
     }
 
-    void test_addNewTransaction_multipleDifferentWallets()
+    void test_addOperation_multipleDifferentWallets()
     {
-        m_controller->addNewTransaction("Cmd", {}, "wallet_a", "", "hash_a");
-        m_controller->addNewTransaction("Cmd", {}, "wallet_b", "", "hash_b");
-        m_controller->addNewTransaction("Cmd", {}, "wallet_c", "", "hash_c");
+        addTestTransaction("Cmd", {}, "wallet_a", "", "hash_a");
+        addTestTransaction("Cmd", {}, "wallet_b", "", "hash_b");
+        addTestTransaction("Cmd", {}, "wallet_c", "", "hash_c");
 
         QCOMPARE(m_controller->getQueue().size(), 3);
         QVERIFY(m_controller->getQueue().contains("wallet_a"));
@@ -230,16 +250,16 @@ private slots:
         QVERIFY(m_controller->getQueue().contains("wallet_c"));
     }
 
-    // ==================== clearCurrentTransaction Tests ====================
-    // NOTE: clearCurrentTransaction uses DapTaskRunner internally which requires
+    // ==================== clearCurrentOperation Tests ====================
+    // NOTE: clearCurrentOperation uses DapTaskRunner internally which requires
     // full infrastructure (DapWorkerFactory with registered commands).
     // These tests are moved to integration tests.
     // Here we only test the non-existent wallet case which doesn't trigger TaskRunner.
 
-    void test_clearCurrentTransaction_nonExistentWallet_noError()
+    void test_clearCurrentOperation_nonExistentWallet_noError()
     {
         // Should not crash - no TaskRunner call for non-existent wallet
-        m_controller->clearCurrentTransaction("non_existent",
+        m_controller->clearCurrentOperation("non_existent",
             DapTransactionQueueController::RemovalReason::Unknown);
         QVERIFY(true);
     }
@@ -268,8 +288,8 @@ private slots:
 
     void test_getTransactionsInfo_returnsCorrectCount()
     {
-        m_controller->addNewTransaction("Cmd1", {}, "wallet", "", "hash1");
-        m_controller->addNewTransaction("Cmd2", {}, "wallet", "", "hash2");
+        addTestTransaction("Cmd1", {}, "wallet", "", "hash1");
+        addTestTransaction("Cmd2", {}, "wallet", "", "hash2");
 
         auto result = m_controller->getTransactionsInfo("wallet");
         QCOMPARE(result.size(), 2);

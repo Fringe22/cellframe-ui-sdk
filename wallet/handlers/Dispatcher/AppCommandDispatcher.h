@@ -139,6 +139,14 @@ public:
      */
     void setNodeConfigProvider(INodeConfigProvider* provider) { m_nodeConfigProvider = provider; }
     
+    /**
+     * @brief Check if dispatcher is initialized (handlers registered)
+     * 
+     * Returns true if CommandRouter::initialize() was called.
+     * Commands dispatched before initialization will return error.
+     */
+    bool isInitialized() const { return m_writeHandler != nullptr && m_readHandler != nullptr; }
+    
     // ==================== Handler Registration ====================
     
     /**
