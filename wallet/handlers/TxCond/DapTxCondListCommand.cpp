@@ -57,6 +57,12 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
                 parsedTx.insert(Dap::JsonKeys::STATUS, txObj.value(Dap::JsonKeys::STATUS));
                 parsedTx.insert(Dap::JsonKeys::TX_FIRST, txObj.value(Dap::JsonKeys::TX_FIRST));
                 parsedTx.insert(Dap::JsonKeys::TX_LAST, txObj.value(Dap::JsonKeys::TX_LAST));
+                // Extended fields
+                parsedTx.insert(Dap::JsonKeys::TICKER, txObj.value(Dap::JsonKeys::TICKER));
+                parsedTx.insert(Dap::JsonKeys::VALUE, txObj.value(Dap::JsonKeys::VALUE));
+                parsedTx.insert(Dap::JsonKeys::COINS, txObj.value(Dap::JsonKeys::COINS));
+                parsedTx.insert(Dap::JsonKeys::COND_PKEY_HASH, txObj.value(Dap::JsonKeys::COND_PKEY_HASH));
+                parsedTx.insert(Dap::JsonKeys::TS_EXPIRES, txObj.value(Dap::JsonKeys::TS_EXPIRES));
 
                 parsedTransactions.append(parsedTx);
             }

@@ -168,6 +168,8 @@ namespace Dap
 
         // TxCond keys
         static const QString STATUS;
+        static const QString ACTION;
+        static const QString PKEY_CERT;
         // Pagination keys
         static const QString LIMIT;
         static const QString OFFSET;
@@ -320,6 +322,22 @@ namespace Dap
         static const QString OWNER_ADDR;
         static const QString OWNER_PKEY_HASH;
         static const QString TOKEN;
+
+        // TxCond list extended keys
+        static const QString COND_PKEY_HASH;
+        static const QString TS_EXPIRES;
+        static const QString TICKER;
+        static const QString VALUE;
+
+        // TxCond history keys
+        static const QString HISTORY;
+        static const QString TOTAL_ENTRIES;
+        static const QString TOTAL_CHAIN_LENGTH;
+        static const QString CHANGE_DATOSHI;
+        static const QString CHANGE_COINS;
+        static const QString BALANCE_DATOSHI;
+        static const QString BALANCE_COINS;
+        static const QString TS_CREATED;
     };
 
     struct WalletStatus
