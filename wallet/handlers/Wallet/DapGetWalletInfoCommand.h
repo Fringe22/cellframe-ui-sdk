@@ -11,19 +11,49 @@
 #include "CommandType.h"
 #include "DapAbstractCommand.h"
 
+class DapTransactionQueueController;
+
+/**
+ * @brief Base command for getting wallet info
+ * 
+ * @note TODO for Konstantin: This class hierarchy could be improved.
+ * Current architecture uses Template Method pattern with virtual getAvailableBalance(),
+ * where base class returns false (stub) and DapGetWalletInfoQueueCommand overrides it.
+ * 
+ * Better alternatives:
+ * 1. Single class with bool parameter: useQueueAwareBalance
+ * 2. Composition: inject IBalanceCalculator interface
+ * 3. Strategy pattern: pass balance calculation strategy to constructor
+ * 
+ * Example with composition:
+ *   class IAvailableBalanceCalculator {
+ *       virtual bool calculate(wallet, datoshi, ticker, &outDatoshi, &outCoins) = 0;
+ *   };
+ *   DapGetWalletInfoCommand(IAvailableBalanceCalculator* calculator = nullptr);
+ */
 class DapGetWalletInfoCommand : public DapAbstractCommand
 {
 public:
-    DapGetWalletInfoCommand(const QString &asServicename, QObject *parent = nullptr);
+    DapGetWalletInfoCommand(const QString &asServicename, QObject *helper = nullptr, QObject *parent = nullptr);
+    
+    /// Force stop all background operations immediately (called during shutdown)
+    void forceStopAllOperations() override;
     
 public slots:
     QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 protected:
-    /// Calculate available balance considering pending transactions in queue
-    /// Override in derived class to provide queue-aware implementation
     virtual bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
-                                     QString& availableDatoshi, QString& availableCoins);
+                             QString& availableDatoshi, QString& availableCoins);
+    
+    /// Get wallet path from IManagerProvider for app wallets
+    QString getWalletPath(const QString& walletName);
+    
+    /// Check if wallet is a node wallet
+    bool isNodeWallet(const QString& walletName);
+    
+private:
+    DapTransactionQueueController* m_queueController = nullptr;
 };
 
 #endif // DAPGETWALLETINFOCOMMAND_H

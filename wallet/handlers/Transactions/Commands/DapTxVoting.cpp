@@ -1,7 +1,7 @@
 #include "DapTxVoting.h"
 #include "dap_chain_net_srv_voting.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxVoting] "
 #define WARNING qWarning() << "[DapTxVoting] "
@@ -42,7 +42,7 @@ QByteArray DapTxVoting::preparationJson(const QVariant &data, QString &errorMess
     QString expire = paramsMap.value(Dap::KeysParam::EXPIRE).toString();
     QString maxVotesCount = paramsMap.value(Dap::KeysParam::MAX_VOTES_COUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxVoting requires parameter -sourceUrl");
@@ -126,3 +126,5 @@ QByteArray DapTxVoting::preparationJson(const QVariant &data, QString &errorMess
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxVoting, "transaction")

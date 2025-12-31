@@ -1,6 +1,6 @@
 #include "DapTxStakeDelegate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeDelegate] "
 #define WARNING qWarning() << "[DapTxStakeDelegate] "
@@ -44,7 +44,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant &data, QString &er
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
     QString nodeAddr = paramsMap.value(Dap::KeysParam::NODE_ADDR).toString();
 
     QString pathCert = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
@@ -127,3 +127,5 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant &data, QString &er
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeDelegate, "transaction")

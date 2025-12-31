@@ -9,6 +9,11 @@ class DapWalletsManagerApp : public DapWalletsManagerBase
 public:
     DapWalletsManagerApp(DapDataManager *dataManager, const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
 
+    /**
+     * @brief Start wallet polling. Call after system is Ready.
+     */
+    void startPolling();
+    
     void cleareData() override;
     void updateData() override;
 

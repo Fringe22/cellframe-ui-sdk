@@ -1,7 +1,7 @@
 #include "DapTxStakeLock.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeLock] "
 #define WARNING qWarning() << "[DapTxStakeLock] "
@@ -44,7 +44,7 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant &data, QString &errorM
     QString reinvest = paramsMap.value(Dap::KeysParam::REINVEST).toString();
 
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
     QString chain = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
 
     if (sourceUrl.isEmpty())
@@ -120,3 +120,5 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant &data, QString &errorM
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeLock, "transaction")

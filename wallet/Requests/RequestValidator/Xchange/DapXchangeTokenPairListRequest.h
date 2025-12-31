@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapXchangeTokenPairListRequest:public DapRequestBase
+class DapXchangeTokenPairListRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapXchangeTokenPairListRequest(QObject *parent=nullptr);
+    DapXchangeTokenPairListRequest(QObject *parent = nullptr);
+    explicit DapXchangeTokenPairListRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

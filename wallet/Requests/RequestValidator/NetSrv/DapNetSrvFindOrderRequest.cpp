@@ -4,6 +4,10 @@ DapNetSrvFindOrderRequest::DapNetSrvFindOrderRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapNetSrvFindOrderRequest::DapNetSrvFindOrderRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapNetSrvFindOrderRequest::requestToNode(const QVariantMap& a_params)
 {
     QString value;
@@ -33,7 +37,7 @@ QVariant DapNetSrvFindOrderRequest::requestToNode(const QVariantMap& a_params)
     if(getValue(Dap::KeysParam::PRICE_MIN)) command += QString(" -price_min %1").arg(value);
     if(getValue(Dap::KeysParam::PRICE_MAX)) command += QString(" -price_max %1").arg(value);
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty())
     {
         return getError(QString("The node url is not specified."));

@@ -24,6 +24,7 @@ target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/../Helpers
+    ${CMAKE_CURRENT_SOURCE_DIR}/../TransactionModule
 ) 
 
 target_link_libraries(${PROJECT_NAME}
@@ -38,6 +39,8 @@ target_link_libraries(${PROJECT_NAME}
     dap-types
     cellframe-ui-appservice
     dap_compose
+    dap-node-globals
+    dap-ui-formatters
     PUBLIC
     dap-wallet-helpers
 )

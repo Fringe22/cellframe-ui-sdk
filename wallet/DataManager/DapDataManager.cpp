@@ -11,14 +11,44 @@ DapDataManager::DapDataManager()
     qRegisterMetaType<NetworkInfo>();
 }
 
+void DapDataManager::setNodeConfig(const NodeConfig& config)
+{
+    if (m_nodeConfig != config) {
+        qInfo() << "[DapDataManager] NodeConfig changed:"
+                << "mode:" << config.nodeMode
+                << "url:" << config.nodeUrl;
+        m_nodeConfig = config;
+        emit nodeConfigChanged(config);
+    }
+}
+
+void DapDataManager::startPolling()
+{
+    qInfo() << "[DapDataManager] Starting all managers polling";
+    
+    // Start network polling (for remote/light mode)
+    if (auto* remoteManager = qobject_cast<DapNetworksManagerRemote*>(m_networksManager)) {
+        remoteManager->startPolling();
+    }
+    
+    // Start wallet polling
+    if (m_walletsManager) {
+        m_walletsManager->startPolling();
+    }
+    
+    // FeeManager uses initManager() triggered by networkListChanged signal
+}
+
 void DapDataManager::updateManagersByUrl()
 {
     m_networksManager->netListClearAndUpdate();
 }
 
-void DapDataManager::configureManagers(const QString& nodeMode, DapServiceControllerBase* serviceController
+void DapDataManager::configureManagers(const QString& nodeMode
                                        , const QString& priorityWalletPath, const QString &migrateWalletPath, const QStringList& otherWalletPath)
 {
+    qInfo() << "[DapDataManager] configureManagers called with nodeMode:" << nodeMode;
+    
     if(m_networksManager)
     {
         m_networksManager->disconnect();
@@ -28,10 +58,12 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
 
     if(nodeMode == Dap::NodeMode::LOCAL_MODE)
     {
+        qInfo() << "[DapDataManager] Creating LOCAL network manager";
         m_networksManager = new DapNetworksManagerLocal(this);
     }
     else
     {
+        qInfo() << "[DapDataManager] Creating REMOTE network manager";
         m_networksManager = new DapNetworksManagerRemote(this);
     }
 
@@ -44,15 +76,20 @@ void DapDataManager::configureManagers(const QString& nodeMode, DapServiceContro
 
     if(nodeMode == Dap::NodeMode::LIGHT_MODE)
     {
+        qInfo() << "[DapDataManager] LIGHT mode - creating AppManager only";
         m_walletsManager->createAppManager(priorityWalletPath, migrateWalletPath, otherWalletPath);
     }
     else
     {
+        qInfo() << "[DapDataManager] LOCAL/REMOTE mode - creating NodeManager AND AppManager";
         m_walletsManager->createNodeManager();
         m_walletsManager->createAppManager(priorityWalletPath, migrateWalletPath, otherWalletPath);
     }
 
-    m_walletsManager->cleareAndUpdate();
+    // NOTE: Don't call cleareAndUpdate() here - polling should start explicitly via startPolling()
+    // after system is fully initialized and nodeUrl is available.
+    // m_walletsManager->cleareAndUpdate();
+    m_walletsManager->cleareData(); // Only clear data, don't start commands yet
 
     if(!m_feeManager)
     {
@@ -107,10 +144,12 @@ const QString &DapDataManager::getCurrentNetwork() const
     return m_walletsManager->getCurrentNetwork();
 }
 
-QString DapDataManager::getUrlNode()
+QString DapDataManager::getDataPath()
 {
-    Q_ASSERT_X(m_urlNodeCallback, "DapDataManager", "No callback url found");
-    return m_urlNodeCallback();
+    if (m_dataPathCallback) {
+        return m_dataPathCallback();
+    }
+    return QString();
 }
 
 void DapDataManager::updateData()

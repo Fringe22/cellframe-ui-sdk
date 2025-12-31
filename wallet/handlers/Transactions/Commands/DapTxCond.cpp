@@ -1,7 +1,7 @@
 #include "DapTxCond.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxCond] "
 #define WARNING qWarning() << "[DapTxCond] "
@@ -46,7 +46,7 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString(); 
     QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if(sourceUrl.isEmpty())
         return getError("DapTxCond requires parameter -sourceUrl");
@@ -141,3 +141,5 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxCond, "transaction")

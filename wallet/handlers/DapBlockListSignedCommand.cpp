@@ -1,6 +1,7 @@
 #include "DapBlockListSignedCommand.h"
 #include "RequestValidator/DapBlockListSignedInfoRequest.h"
 #include "Helpers/CommandKeys.h"
+#include "Factory/CommandRegistration.h"
 
 DapBlockListSignedCommand::DapBlockListSignedCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -15,7 +16,7 @@ QVariant DapBlockListSignedCommand::respondToClient(const QVariant &args)
 
     QString errorMsg;
 
-    auto respond = DapBlockListSignedInfoRequest().requestToNode(paramsMap);
+    auto respond = DapBlockListSignedInfoRequest(operationContext()).requestToNode(paramsMap);
     auto respondStruct = DapRequestBase::getJsonResult(respond, "block list signed");
 
     QJsonObject processedResult;
@@ -111,7 +112,7 @@ QVariant DapBlockListSignedCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, errorMsg);
     }
 
-    addWeb3Result(resultObj, args);
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 } 
+REGISTER_COMMAND_READ(DapBlockListSignedCommand, "general")

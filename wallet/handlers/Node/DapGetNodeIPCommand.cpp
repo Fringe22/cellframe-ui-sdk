@@ -1,5 +1,6 @@
 #include "DapGetNodeIPCommand.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -35,7 +36,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     QString error;
     if(!nodeArray.isEmpty())
     {
-        QByteArray resultArray(DapNodeListRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+        QByteArray resultArray(DapNodeListRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
         QString result(resultArray);
 
         QMap<QString,QString> dumpInfo;
@@ -110,7 +111,8 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, error);
     }
 
-    addWeb3Result(resultObj, args);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetNodeIPCommand, "node")

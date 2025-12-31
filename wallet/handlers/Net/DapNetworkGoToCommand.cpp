@@ -1,5 +1,5 @@
 #include "DapNetworkGoToCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapNetGoRequest.h"
 
 #include <QRegularExpression>
@@ -18,8 +18,10 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
+    // Add nodeUrl from operation context for request routing
+    paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    auto resultJson = DapNetGoRequest().requestToNode(paramsMap);
+    auto resultJson = DapNetGoRequest(operationContext()).requestToNode(paramsMap);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
     QString network, current, start;
     if(!resultStruct.result.isNull() && resultStruct.result.isArray()
@@ -45,3 +47,5 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapNetworkGoToCommand, "network")

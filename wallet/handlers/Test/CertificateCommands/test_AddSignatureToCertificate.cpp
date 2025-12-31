@@ -186,13 +186,17 @@ void TestAddSignatureToCertificate::validateNotImplementedError(const QJsonObjec
 
 void TestAddSignatureToCertificate::validateWeb3Response(const QJsonObject &response)
 {
-    qDebug() << "Validating Web3 response...";
+    qDebug() << "Validating command response (standard format)...";
     
-    // Web3 response should still indicate not implemented
-    QVERIFY2(response.contains("status") || response.contains("errorMessage"), 
-             "Web3 response should contain status or errorMessage");
+    // Command returns standard format: {"result": {"status": ..., "errorMessage": ...}}
+    // Web3 postprocessing is done in Web3Method, not in command itself
+    QVERIFY2(response.contains("result"), "Response should contain result key");
     
-    qDebug() << "Web3 response validation passed";
+    QJsonObject result = response["result"].toObject();
+    QVERIFY2(result.contains("status") || result.contains("errorMessage"), 
+             "Result should contain status or errorMessage");
+    
+    qDebug() << "Command response validation passed";
 }
 
 QTEST_MAIN(TestAddSignatureToCertificate)

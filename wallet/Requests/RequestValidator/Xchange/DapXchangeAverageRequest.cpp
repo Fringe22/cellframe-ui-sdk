@@ -4,10 +4,14 @@ DapXchangeAverageRequest::DapXchangeAverageRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapXchangeAverageRequest::DapXchangeAverageRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapXchangeAverageRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     QString tokenFrom = a_params.value(Dap::KeysParam::TOKEN_FROM).toString();
     QString tokenTo = a_params.value(Dap::KeysParam::TOKEN_TO).toString();

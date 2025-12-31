@@ -4,6 +4,10 @@ DapListTokensRequest::DapListTokensRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapListTokensRequest::DapListTokensRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapListTokensRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -13,7 +17,7 @@ QVariant DapListTokensRequest::requestToNode(const QVariantMap& a_params)
     }
     QString command = QString("ledger list coins -net %1").arg(network);
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if(nodeUrl.isEmpty())
     {

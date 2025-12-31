@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapNodeDelRequest:public DapRequestBase
+class DapNodeDelRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapNodeDelRequest(QObject *parent=nullptr);
+    DapNodeDelRequest(QObject *parent = nullptr);
+    explicit DapNodeDelRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

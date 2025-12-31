@@ -4,9 +4,13 @@ DapNetSrvOrderCreateRequest::DapNetSrvOrderCreateRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapNetSrvOrderCreateRequest::DapNetSrvOrderCreateRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapNetSrvOrderCreateRequest::requestToNode(const QVariantMap& a_params)
 {
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();

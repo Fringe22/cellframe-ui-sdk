@@ -105,6 +105,12 @@ if(NOT IOS)
             message(STATUS "Adding SDKInterface tests")
             add_subdirectory(SDKInterface/Test SDKInterface_Test_build)
         endif()
+        
+        # TransactionModule tests - always enabled with wallet tests
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/TransactionModule/Test")
+            message(STATUS "Adding TransactionModule tests")
+            add_subdirectory(TransactionModule/Test TransactionModule_Test_build)
+        endif()
     endif()
     
     if(ENABLE_MODELS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/models/Test")

@@ -2,6 +2,7 @@
 #include "Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
+#include "Factory/CommandRegistration.h"
 
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -15,7 +16,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     auto paramsMap = args.toMap();
 
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
     if(!net.isEmpty())
     {
@@ -23,6 +25,7 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     }
     else if(netList.isEmpty())
     {
+        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
         netList = DapListNetworksResponse().getListNetworks(paramsMap);
     }
 
@@ -33,8 +36,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         QJsonArray arrOrders;
 
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
-        auto resultJson = DapXchangeOrdersRequest().requestToNode(request);
+                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
+        auto resultJson = DapXchangeOrdersRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 
         auto result = resultStruct.result;
@@ -94,9 +97,10 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, obj);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeOrdersList, "exchange")

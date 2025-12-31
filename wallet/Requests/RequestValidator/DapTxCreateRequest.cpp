@@ -4,9 +4,13 @@ DapTxCreateRequest::DapTxCreateRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapTxCreateRequest::DapTxCreateRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapTxCreateRequest::requestToNode(const QVariantMap& a_params)
 {
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
     
     QString wallet_name = a_params.value(Dap::KeysParam::WALLET_NAME).toString();

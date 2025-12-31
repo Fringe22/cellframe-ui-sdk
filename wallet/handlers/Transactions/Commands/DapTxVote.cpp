@@ -1,6 +1,6 @@
 #include "DapTxVote.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxVote] "
 #define WARNING qWarning() << "[DapTxVote] "
@@ -35,7 +35,7 @@ QByteArray DapTxVote::preparationJson(const QVariant &data, QString &errorMessag
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
     QString optionIndex = paramsMap.value(Dap::KeysParam::OPTION_IDX).toString();
     QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
 
@@ -110,3 +110,5 @@ QByteArray DapTxVote::preparationJson(const QVariant &data, QString &errorMessag
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxVote, "transaction")

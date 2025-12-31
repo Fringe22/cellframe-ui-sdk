@@ -4,11 +4,15 @@ DapSrvStakeCheckRequest::DapSrvStakeCheckRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapSrvStakeCheckRequest::DapSrvStakeCheckRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapSrvStakeCheckRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString txHash = a_params.value(Dap::KeysParam::TX_HASH).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if(nodeUrl.isEmpty())
     {

@@ -1,5 +1,6 @@
 #include "DapGetWalletHistoryCommand.h"
 #include "Response/DapFeeResponse.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent)
     : DapGetWalletHistoryCommandBase(asServicename)
@@ -37,9 +38,9 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
 
     QSet<QString> hashSet;
 
-    if (!walletName.isEmpty())
+    if(!walletName.isEmpty())
     {
-        QString historyResult = getHistory(networkName, walletName, walletAddress, netInfo,  hashSet, txHistory, paramsMap);
+        QString historyResult = getHistory(networkName, walletName, walletAddress, netInfo, hashSet, txHistory, paramsMap);
         if(!historyResult.isEmpty())
         {
             qWarning() << "getHistory() Error. " << historyResult;
@@ -57,7 +58,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     resultObject.insert(Dap::JsonKeys::WALLET_NAME, walletName);
     resultObject.insert("walletAddr", walletAddress);
     resultObject.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
-
+    
     QJsonDocument docResult;
     docResult.setObject(resultObject);
     QByteArray result = docResult.toJson();
@@ -82,3 +83,5 @@ void DapGetWalletHistoryCommand::forceStopAllOperations()
                   m_queueController, &DapTransactionQueueController::updateInfoTransaction);
     }
 }
+
+REGISTER_COMMAND_READ(DapGetWalletHistoryCommand, "wallet")

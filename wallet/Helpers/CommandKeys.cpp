@@ -277,6 +277,31 @@ const QString JsonKeys::REWARD_COINS_TOTAL                = "reward_coins_total"
 const QString JsonKeys::REWARD_VALUE_TOTAL                = "reward_value_total";
 const QString JsonKeys::REWARD_LIST                       = "reward_list";
 
+// TxCond keys
+const QString JsonKeys::SRV_UID                           = "srv_uid";
+const QString JsonKeys::TX_FIRST                          = "tx_first";
+const QString JsonKeys::TX_LAST                           = "tx_last";
+const QString JsonKeys::TOTAL_COUNT                       = "total_count";
+const QString JsonKeys::OWNER_ADDR                        = "owner_addr";
+const QString JsonKeys::OWNER_PKEY_HASH                   = "owner_pkey_hash";
+const QString JsonKeys::TOKEN                             = "token";
+
+// TxCond list extended keys
+const QString JsonKeys::COND_PKEY_HASH                    = "cond_pkey_hash";
+const QString JsonKeys::TS_EXPIRES                        = "ts_expires";
+const QString JsonKeys::TICKER                            = "ticker";
+const QString JsonKeys::VALUE                             = "value";
+
+// TxCond history keys
+const QString JsonKeys::HISTORY                           = "history";
+const QString JsonKeys::TOTAL_ENTRIES                     = "total_entries";
+const QString JsonKeys::TOTAL_CHAIN_LENGTH                = "total_chain_length";
+const QString JsonKeys::CHANGE_DATOSHI                    = "change_datoshi";
+const QString JsonKeys::CHANGE_COINS                      = "change_coins";
+const QString JsonKeys::BALANCE_DATOSHI                   = "balance_datoshi";
+const QString JsonKeys::BALANCE_COINS                     = "balance_coins";
+const QString JsonKeys::TS_CREATED                        = "ts_created";
+
 const QString WalletStatus::NON_ACTIVE_KEY                = "non-Active";
 const QString WalletStatus::ACTIVE_KEY                    = "Active";
 const QString WalletStatus::INVALID_KEY                   = "Invalid";
@@ -311,5 +336,13 @@ const QString KeysParam::PKEY_HASHES                      = "pkey_hashes";
 const QString KeysParam::TAG                              = "tag";
 const QString KeysParam::HASH_FORMAT                      = "H";
 const QString KeysParam::LOCAL_ONLY                       = "local";
+
+// TxCond keys
+const QString KeysParam::STATUS                           = "status";
+const QString KeysParam::ACTION                           = "action";
+const QString KeysParam::PKEY_CERT                        = "pkey_cert";
+// Pagination keys
+const QString KeysParam::LIMIT                            = "limit";
+const QString KeysParam::OFFSET                           = "offset";
 
 }

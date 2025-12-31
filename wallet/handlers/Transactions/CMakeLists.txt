@@ -9,6 +9,10 @@ add_library(${PROJECT_NAME} STATIC
     base/DapAbstractTransactionCommand.h
     Commands/DapTxCond.cpp
     Commands/DapTxCond.h
+    Commands/DapTxCondRefill.cpp
+    Commands/DapTxCondRefill.h
+    Commands/DapTxCondRemove.cpp
+    Commands/DapTxCondRemove.h
     Commands/DapTxCreate.cpp
     Commands/DapTxCreate.h
     Commands/DapTxJson.cpp

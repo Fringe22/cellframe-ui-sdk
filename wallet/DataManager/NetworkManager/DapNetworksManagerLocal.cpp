@@ -4,6 +4,7 @@
 #include <QStringList>
 #include "DapCommonMethods.h"
 #include "DapDataManager.h"
+#include "NotifyController/DapNotifyController.h"
 
 DapNetworksManagerLocal::DapNetworksManagerLocal(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)

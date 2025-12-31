@@ -1,6 +1,7 @@
 #include "DapGetVpnServerListCommand.h"
 #include "Response/DapGetListOrdersResponse.h"
 #include "Response/DapGetNodeIPResponse.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetVpnServerListCommand::DapGetVpnServerListCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -23,7 +24,6 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
     {
         errMsg = "No orders found";
         resultObj.insert(ERROR_KEY, errMsg);
-        addWeb3Result(resultObj, args);
         QJsonDocument resultDoc(resultObj);
         return resultDoc.toJson();
     }
@@ -45,7 +45,6 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
     {
         errMsg = "No node addresses found in orders";
         resultObj.insert(ERROR_KEY, errMsg);
-        addWeb3Result(resultObj, args);
         QJsonDocument resultDoc(resultObj);
         return resultDoc.toJson();
     }
@@ -58,7 +57,6 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
     {
         errMsg = "Failed to get node IP addresses";
         resultObj.insert(ERROR_KEY, errMsg);
-        addWeb3Result(resultObj, args);
         QJsonDocument resultDoc(resultObj);
         return resultDoc.toJson();
     }
@@ -143,7 +141,6 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
     {
         errMsg = "No servers received IP addresses";
         resultObj.insert(ERROR_KEY, errMsg);
-        addWeb3Result(resultObj, args);
         QJsonDocument resultDoc(resultObj);
         return resultDoc.toJson();
     }
@@ -166,8 +163,9 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
     qInfo() << "[DapGetVpnServerListCommand] Successfully loaded" << serversArray.size() << "servers";
 
     resultObj.insert(RESULT_KEY, serversArray);
-    addWeb3Result(resultObj, args);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
 
+
+REGISTER_COMMAND_READ(DapGetVpnServerListCommand, "vpn")

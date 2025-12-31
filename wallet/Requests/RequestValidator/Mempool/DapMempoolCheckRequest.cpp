@@ -4,6 +4,10 @@ DapMempoolCheckRequest::DapMempoolCheckRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapMempoolCheckRequest::DapMempoolCheckRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapMempoolCheckRequest::requestToNode(const QVariantMap& a_params)
 {
     auto net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -14,8 +18,11 @@ QVariant DapMempoolCheckRequest::requestToNode(const QVariantMap& a_params)
         return getError(QString("No argument."));
     }
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
-    if(nodeUrl.isEmpty())return getError(QString("The node url is not specified."));
+    // Get nodeUrl from context (priority) or params (fallback)
+    QString nodeUrl = getNodeUrl(a_params);
+    if(nodeUrl.isEmpty()) {
+        return getError(QString("The node url is not specified."));
+    }
 
     auto command = QString("mempool check -net %1 -datum %2")
                        .arg(net, hash);

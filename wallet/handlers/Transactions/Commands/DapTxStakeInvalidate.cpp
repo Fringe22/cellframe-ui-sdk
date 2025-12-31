@@ -1,6 +1,6 @@
 #include "DapTxStakeInvalidate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeInvalidate] "
 #define WARNING qWarning() << "[DapTxStakeInvalidate] "
@@ -39,7 +39,7 @@ QByteArray DapTxStakeInvalidate::preparationJson(const QVariant &data, QString &
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxStakeInvalidate requires parameter -sourceUrl");
@@ -102,3 +102,5 @@ QByteArray DapTxStakeInvalidate::preparationJson(const QVariant &data, QString &
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeInvalidate, "transaction")

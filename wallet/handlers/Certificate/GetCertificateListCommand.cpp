@@ -9,6 +9,7 @@
 #include <QJsonDocument>
 #include <QDir>
 #include <QFileInfo>
+#include "Factory/CommandRegistration.h"
 
 GetCertificateListCommand::GetCertificateListCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -21,7 +22,6 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     QString status = statusOK();
     QString errorMessage;
@@ -107,33 +107,18 @@ QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
     
     QJsonObject resultObj;
     
-    if(isWeb3)
+    if (status == statusOK())
     {
-        if (status == statusOK())
-        {
-            resultObj = createWeb3Result(result, paramsMap);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-        }
-        addWeb3Result(resultObj, paramsMap);
+        resultObj = createSuccessResult(result);
     }
     else
     {
-        if (status == statusOK())
-        {
-            resultObj = createSuccessResult(result);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-        }
-
-        QJsonObject resultWrapper;
-        resultWrapper.insert(RESULT_KEY, resultObj);
-        resultObj = resultWrapper;
+        resultObj = createErrorResult(errorMessage);
     }
+
+    QJsonObject resultWrapper;
+    resultWrapper.insert(RESULT_KEY, resultObj);
+    resultObj = resultWrapper;
     
     if(status == statusFAIL())
     {
@@ -177,3 +162,5 @@ DapCertificateType::AccessKeyType GetCertificateListCommand::getAccessKeyType(co
     auto sdkResult = DapCertificateInterface::getAccessKeyType(certFilePath.toStdString());
     return convertAccessKeyType(sdkResult);
 } 
+
+REGISTER_COMMAND_READ(GetCertificateListCommand, "certificate")

@@ -2,6 +2,7 @@
 #include "Response/DapNetworkStatusResponse.h"
 
 #include <QRegularExpression>
+#include "Factory/CommandRegistration.h"
 
 const QString DapGetNetworkStatusCommand::NAME = "name";
 const QString DapGetNetworkStatusCommand::STATE = "state";
@@ -29,6 +30,9 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap paramsMap = args.toMap();
+    // Add nodeUrl from operation context for request routing
+    paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
+    
     QString errorMsg;
 
     auto result = DapNetworkStatusResponse().getNetworkStatus(paramsMap, &errorMsg);
@@ -58,3 +62,5 @@ void DapGetNetworkStatusCommand::forceStopAllOperations()
     // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
     // The actual timeout handling is done at the HTTP client level
 }
+
+REGISTER_COMMAND_READ(DapGetNetworkStatusCommand, "network")

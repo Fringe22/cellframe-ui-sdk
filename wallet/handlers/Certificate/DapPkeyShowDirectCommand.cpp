@@ -10,6 +10,7 @@ extern "C" {
 
 #include <QDebug>
 #include <QJsonDocument>
+#include "Factory/CommandRegistration.h"
 
 DapPkeyShowDirectCommand::DapPkeyShowDirectCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -22,7 +23,6 @@ QVariant DapPkeyShowDirectCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     QString status = statusOK();
     QString errorMessage;
@@ -71,7 +71,6 @@ QVariant DapPkeyShowDirectCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     
     if(status == statusFAIL())
     {
@@ -106,3 +105,5 @@ QString DapPkeyShowDirectCommand::getPublicKeyDirect(const QString &certPath)
     QString result = QString::fromStdString(publicKey);    
     return result;
 } 
+
+REGISTER_COMMAND_READ(DapPkeyShowDirectCommand, "certificate")

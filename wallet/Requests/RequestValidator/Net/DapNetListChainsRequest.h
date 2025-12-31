@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapNetListChainsRequest:public DapRequestBase
+class DapNetListChainsRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapNetListChainsRequest(QObject *parent=nullptr);
+    DapNetListChainsRequest(QObject *parent = nullptr);
+    explicit DapNetListChainsRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapXchangePurchaseRequest:public DapRequestBase
+class DapXchangePurchaseRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapXchangePurchaseRequest(QObject *parent=nullptr);
+    DapXchangePurchaseRequest(QObject *parent = nullptr);
+    explicit DapXchangePurchaseRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

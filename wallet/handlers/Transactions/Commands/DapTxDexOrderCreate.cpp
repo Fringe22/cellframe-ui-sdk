@@ -1,6 +1,6 @@
 #include "DapTxDexOrderCreate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxDexOrderCreate] "
 #define WARNING qWarning() << "[DapTxDexOrderCreate] "
@@ -37,7 +37,7 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant &data, QString &e
     QString amount = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString rate = paramsMap.value(Dap::KeysParam::RATE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxDexOrderCreate requires parameter -sourceUrl");
@@ -114,3 +114,5 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant &data, QString &e
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxDexOrderCreate, "transaction")

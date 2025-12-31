@@ -3,7 +3,8 @@
 #include "DapDataManager.h"
 #include <QMap>
 #include "DapTransactionQueueController.h"
-#include "Factory/DapTaskRunner.h"
+#include "Dispatcher/AppCommandDispatcher.h"
+#include "Core/SessionRegistry.h"
 #include "DapWalletInterface.h"
 
 DapWalletsManagerNode::DapWalletsManagerNode(DapDataManager *dataManager)
@@ -167,16 +168,25 @@ void DapWalletsManagerNode::updateData()
 
 void DapWalletsManagerNode::updateListWallets()
 {
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
+    QVariantMap request = {};
 
-    DapTaskRunner::run("DapGetListWalletsNodeCommand", request, this, &DapWalletsManagerNode::walletsListReceived);
+    QPointer<DapWalletsManagerNode> self = this;
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSystem("DapGetListWalletsNodeCommand", request,
+            [self](const QVariant& result) { if (self) self->walletsListReceived(result); }));
 }
 
 void DapWalletsManagerNode::requestWalletInfo(const QString &walletName, const QString &network)
 {
     m_isRequestInfo = true;
-    QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}, {Dap::KeysParam::NETWORK_NAME, network}, {Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
-    DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
-    DapTaskRunner::run("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo, controller ? controller : nullptr);
+    
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_NAME, network},
+        {Dap::KeysParam::WALLET_NAME, walletName}
+    };
+
+    QPointer<DapWalletsManagerNode> self = this;
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSystem("DapGetWalletInfoQueueCommand", request,
+            [self](const QVariant& result) { if (self) self->rcvWalletInfo(result); }));
 }

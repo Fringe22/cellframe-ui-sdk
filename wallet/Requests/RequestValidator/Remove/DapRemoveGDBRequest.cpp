@@ -4,10 +4,14 @@ DapRemoveGDBRequest::DapRemoveGDBRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapRemoveGDBRequest::DapRemoveGDBRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapRemoveGDBRequest::requestToNode(const QVariantMap& a_params)
 {
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
-    if(nodeUrl.isEmpty())return getError(QString("The node url is not specified."));
+    QString nodeUrl = getNodeUrl(a_params);
+    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     QString command = QString("remove -gdb");
 

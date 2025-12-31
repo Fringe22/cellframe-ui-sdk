@@ -1,6 +1,7 @@
 #include "DapMigrateWalletsCommand.h"
 #include "CellframeNode.h"
 #include <QDir>
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
 #define DEBUG_L qDebug() << "[DapMigrateWalletsCommand] "
@@ -91,3 +92,5 @@ QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
     copyFiles(sourceDir.entryList(QStringList() << "*.backup", QDir::Files));
     return QJsonDocument({Dap::JsonKeys::RESULT_KEY, "Success"}).toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapMigrateWalletsCommand, "wallet")

@@ -37,7 +37,6 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     auto getErrorResult = [this, &args](const QJsonObject& errorObject, const QJsonObject& result = QJsonObject()) -> QVariant
     {
         QJsonObject resultObject;
-        addWeb3Result(resultObject, args);
         resultObject.insert(ERROR_KEY, errorObject);
         QJsonObject infoObject;
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
@@ -79,39 +78,104 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
         return getErrorResult(QJsonObject({{"message","There is no result block in the response."}}), txObject);
     }
     auto resultBlock = txObject.value("result");
-    if(!resultBlock.isArray() || !resultBlock.toArray().first().isObject())
+    if(!resultBlock.isArray() || resultBlock.toArray().isEmpty())
     {
         return getErrorResult(QJsonObject({{"message","There have been changes in the output of the node."}}), txObject);
     }
-    QJsonObject resultTxObject = resultBlock.toArray().first().toObject();
 
-    if(resultTxObject.contains("errors"))
+    // Collect errors from all result items
+    QJsonArray resultArray = resultBlock.toArray();
+    QJsonArray allErrors;
+    QJsonObject detailsObj;
+
+    // Recursive lambda to collect errors
+    std::function<void(const QJsonValue&)> collectErrors = [&allErrors, &collectErrors](const QJsonValue& errorsValue)
     {
-        auto value = resultTxObject.value("errors");
-        QString message;
-        if(value.isString())
+        if(errorsValue.isString())
         {
-            message = value.toString();
+            QJsonObject errObj;
+            errObj.insert("message", errorsValue.toString());
+            allErrors.append(errObj);
         }
-        else if(value.isArray())
+        else if(errorsValue.isArray())
         {
-            QJsonArray arrayValue = value.toArray();
-            if(!arrayValue.isEmpty())
+            for(const QJsonValue& errItem : errorsValue.toArray())
             {
-                int count = 1;
-                for(const auto& itemValue: arrayValue)
+                if(errItem.isObject())
                 {
-                    if(itemValue.isObject() && itemValue.toObject().contains("message"))
+                    QJsonObject errObj = errItem.toObject();
+                    // Check for nested errors
+                    if(errObj.contains("errors"))
                     {
-                        message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toObject()["message"].toString());
-                        continue;
+                        collectErrors(errObj.value("errors"));
                     }
-                    message += QString(" %1) %2. ").arg(QString::number(count), itemValue.toString());
+                    else if(errObj.contains("message"))
+                    {
+                        allErrors.append(errObj);
+                    }
+                }
+                else if(errItem.isString())
+                {
+                    QJsonObject errObj;
+                    errObj.insert("message", errItem.toString());
+                    allErrors.append(errObj);
                 }
             }
         }
-        return getErrorResult(QJsonObject({{"message",message}, {"details", resultTxObject}}), resultTxObject);
+    };
+
+    for(const QJsonValue& item : resultArray)
+    {
+        if(!item.isObject()) continue;
+        QJsonObject itemObj = item.toObject();
+
+        if(itemObj.contains("errors"))
+        {
+            collectErrors(itemObj.value("errors"));
+        }
+
+        // Collect additional details (total_items, tx_create, valid_items)
+        if(itemObj.contains("total_items"))
+        {
+            detailsObj.insert("total_items", itemObj.value("total_items"));
+        }
+        if(itemObj.contains("valid_items"))
+        {
+            detailsObj.insert("valid_items", itemObj.value("valid_items"));
+        }
+        if(itemObj.contains("tx_create"))
+        {
+            detailsObj.insert("tx_create", itemObj.value("tx_create"));
+        }
     }
+
+    if(!allErrors.isEmpty())
+    {
+        // Build error message from all collected errors
+        QString message;
+        int count = 1;
+        for(const QJsonValue& errValue : allErrors)
+        {
+            QJsonObject errObj = errValue.toObject();
+            QString errMsg = errObj.value("message").toString();
+            int errCode = errObj.value("code").toInt(-1);
+
+            if(errCode >= 0)
+            {
+                message += QString(" %1) [%2] %3.").arg(QString::number(count), QString::number(errCode), errMsg);
+            }
+            else
+            {
+                message += QString(" %1) %2.").arg(QString::number(count), errMsg);
+            }
+            count++;
+        }
+
+        detailsObj.insert("errors", allErrors);
+        return getErrorResult(QJsonObject({{"message", message.trimmed()}, {"details", detailsObj}}), txObject);
+    }
+
+    QJsonObject resultTxObject = resultArray.first().toObject();
 
     QJsonObject infoObject;
     if(resultTxObject.contains("hash"))
@@ -125,7 +189,6 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     }
     resultObjectUpdate(infoObject, paramsMap);
     QJsonObject resultObject;
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, infoObject);
 
     QJsonDocument resultDoc;
@@ -136,11 +199,12 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 {
     QVariantMap paramsMap = data.toMap();
-    QString dataPath = paramsMap.value(Dap::KeysParam::DATA_PATH).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();;
-
-    QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    
+    // Use OperationContext for routing/service data
+    QString dataPath = m_opContext.dataPath;
+    QString nodeUrl = m_opContext.nodeUrl;
+    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletPath = m_opContext.walletPath;
 
     QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     auto getError = [](const QString& error) -> QByteArray
@@ -224,10 +288,8 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
     }
 
-    // Check if transaction needs signing: both key exists AND value is true
-    // Note: DapTransactionProcessor may add isNeedSign=false for node wallets
-    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY) &&
-                        paramsMap.value(Dap::KeysParam::NEED_SIGN_KEY).toBool();
+    // Check if transaction needs signing from OperationContext
+    bool isSignWallet = m_opContext.needsSign;
     
     if(isSignWallet)
     {

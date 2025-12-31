@@ -15,6 +15,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     Qml
     Svg
     Network
+    WebSockets
     Core5Compat
 )
 
@@ -22,6 +23,8 @@ find_package(Qt6 REQUIRED COMPONENTS
 add_library(${PROJECT_NAME} STATIC)
 
 # Add subdirectories for components
+add_subdirectory(websocket)  # Generic WebSocket module (must be before wallet)
+add_subdirectory(qrscanner)  # QR code scanning module
 add_subdirectory(wallet)
 add_subdirectory(web3_api)
 add_subdirectory(../cpp-cellframe/fs ${CMAKE_BINARY_DIR}/fs)
@@ -39,6 +42,8 @@ add_subdirectory(Core)
 # Set include directories
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/websocket
+    ${CMAKE_CURRENT_SOURCE_DIR}/qrscanner
     ${CMAKE_CURRENT_SOURCE_DIR}/wallet
     ${CMAKE_CURRENT_SOURCE_DIR}/web3_api
     ${CMAKE_CURRENT_SOURCE_DIR}/ui
@@ -63,6 +68,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
 
 # Link component libraries
 target_link_libraries(${PROJECT_NAME} PUBLIC
+    dap-websocket  # Generic WebSocket module
     cellframe-ui-wallet
     cellframe-ui-web3-api
     cellframe-ui-stream

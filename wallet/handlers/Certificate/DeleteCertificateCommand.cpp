@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QJsonDocument>
 #include <QFile>
+#include "Factory/CommandRegistration.h"
 
 DeleteCertificateCommand::DeleteCertificateCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -15,7 +16,6 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     QString errorMessage;
     
     QString status = statusOK();
@@ -72,7 +72,6 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     
     if (status == statusFAIL())
     {
@@ -86,3 +85,5 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 } 
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DeleteCertificateCommand, "certificate")

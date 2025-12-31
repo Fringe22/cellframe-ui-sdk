@@ -1,5 +1,5 @@
 #include "DapVoitingDumpCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Poll/DapPollDumpRequest.h"
 
 DapVoitingDumpCommand::DapVoitingDumpCommand(const QString &asServicename, QObject *parent)
@@ -10,7 +10,7 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QJsonObject resultObject;
-    auto requestDoc = DapPollDumpRequest().requestToNode(args.toMap());
+    auto requestDoc = DapPollDumpRequest(operationContext()).requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
     QString errorMsg;
     if(!request["errors"].isNull())
@@ -144,9 +144,10 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
         resultObject.insert(ERROR_KEY, errorMsg);
     }
 
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapVoitingDumpCommand, "voting")

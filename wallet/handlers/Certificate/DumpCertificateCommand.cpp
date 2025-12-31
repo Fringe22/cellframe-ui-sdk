@@ -9,6 +9,7 @@
 #include <QDebug>
 #include <QJsonDocument>
 #include <QJsonArray>
+#include "Factory/CommandRegistration.h"
 
 DumpCertificateCommand::DumpCertificateCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -21,7 +22,6 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     QString status = statusOK();
     QString errorMessage;
@@ -100,7 +100,6 @@ QVariant DumpCertificateCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     
     if (status == statusFAIL())
     {
@@ -148,3 +147,5 @@ QString DumpCertificateCommand::resolveCertificatePath(const QString &certName, 
     
     return path;
 } 
+
+REGISTER_COMMAND_READ(DumpCertificateCommand, "certificate")

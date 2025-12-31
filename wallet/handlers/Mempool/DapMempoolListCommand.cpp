@@ -1,5 +1,6 @@
 #include "DapMempoolListCommand.h"
 #include "Response/DapFeeResponse.h"
+#include "Factory/CommandRegistration.h"
 
 DapMempoolListCommand::DapMempoolListCommand(const QString &asServicename, QObject *parent)
     : DapGetWalletHistoryCommandBase(asServicename, parent)
@@ -33,8 +34,9 @@ QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
     }
 
     resultObject.insert(RESULT_KEY, txHistory);
-    addWeb3Result(resultObject, args);
     resultDoc.setObject(resultObject);
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapMempoolListCommand, "mempool")

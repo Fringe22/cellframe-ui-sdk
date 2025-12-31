@@ -165,6 +165,14 @@ namespace Dap
         static const QString TAG;
         static const QString HASH_FORMAT;
         static const QString LOCAL_ONLY;
+
+        // TxCond keys
+        static const QString STATUS;
+        static const QString ACTION;
+        static const QString PKEY_CERT;
+        // Pagination keys
+        static const QString LIMIT;
+        static const QString OFFSET;
     };
 
     struct CategoryCert
@@ -305,6 +313,31 @@ namespace Dap
         static const QString REWARD_COINS_TOTAL;
         static const QString REWARD_VALUE_TOTAL;
         static const QString REWARD_LIST;
+
+        // TxCond keys
+        static const QString SRV_UID;
+        static const QString TX_FIRST;
+        static const QString TX_LAST;
+        static const QString TOTAL_COUNT;
+        static const QString OWNER_ADDR;
+        static const QString OWNER_PKEY_HASH;
+        static const QString TOKEN;
+
+        // TxCond list extended keys
+        static const QString COND_PKEY_HASH;
+        static const QString TS_EXPIRES;
+        static const QString TICKER;
+        static const QString VALUE;
+
+        // TxCond history keys
+        static const QString HISTORY;
+        static const QString TOTAL_ENTRIES;
+        static const QString TOTAL_CHAIN_LENGTH;
+        static const QString CHANGE_DATOSHI;
+        static const QString CHANGE_COINS;
+        static const QString BALANCE_DATOSHI;
+        static const QString BALANCE_COINS;
+        static const QString TS_CREATED;
     };
 
     struct WalletStatus

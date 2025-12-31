@@ -4,6 +4,10 @@ DapSrvStakeDelegateRequest::DapSrvStakeDelegateRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapSrvStakeDelegateRequest::DapSrvStakeDelegateRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapSrvStakeDelegateRequest::requestToNode(const QVariantMap& a_params)
 {
     QString wallet_name = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -15,7 +19,7 @@ QVariant DapSrvStakeDelegateRequest::requestToNode(const QVariantMap& a_params)
     auto command = QString("srv_stake delegate -cert %1 -net %2 -w %3 -value %4 -fee %5")
                        .arg(cert_name, net, wallet_name, value, fee);
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     return requestToNodeJSON(command, nodeUrl);

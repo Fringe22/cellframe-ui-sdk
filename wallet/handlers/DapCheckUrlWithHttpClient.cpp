@@ -1,5 +1,5 @@
 #include "DapCheckUrlWithHttpClient.h"
-#include "handlers/Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "HttpClient.h"
 
 #include <QEventLoop>
@@ -174,3 +174,5 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     DEBUG << "Found version from" << sourceType << ":" << version;
     return createSuccessResponse(version);
 }
+
+REGISTER_COMMAND_READ(DapCheckUrlWithHttpClient, "general")

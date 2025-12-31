@@ -1,4 +1,5 @@
 #include "DapTxSharedHold.h"
+#include "Factory/CommandRegistration.h"
 #include "../base/DapAbstractTransactionCommand.h"
 #include "CommandKeys.h"
 #include "DapCommonMethods.h"
@@ -43,7 +44,7 @@ QByteArray DapTxSharedHold::preparationJson(const QVariant &data, QString &error
     QString signsMinimum = paramsMap.value(Dap::KeysParam::SIGNS_MINIMUM).toString();
     QString pkeyHashes = paramsMap.value(Dap::KeysParam::PKEY_HASHES).toString();
     QString tag = paramsMap.value(Dap::KeysParam::TAG).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxSharedHold requires parameter -sourceUrl");
@@ -128,3 +129,5 @@ QByteArray DapTxSharedHold::preparationJson(const QVariant &data, QString &error
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxSharedHold, "transaction")

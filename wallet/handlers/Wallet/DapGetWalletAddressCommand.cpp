@@ -1,5 +1,6 @@
 #include "DapGetWalletAddressCommand.h"
 #include "DapWalletInterface.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetWalletAddressCommand::DapGetWalletAddressCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -43,3 +44,5 @@ QVariant DapGetWalletAddressCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(mainObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetWalletAddressCommand, "wallet")

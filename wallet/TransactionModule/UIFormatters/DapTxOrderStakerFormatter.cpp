@@ -1,0 +1,63 @@
+/*
+ * Authors:
+ * Copyright (c) DeM Labs Inc.
+ * License: GNU General Public License
+ */
+
+#include "DapTxOrderStakerFormatter.h"
+#include "DapUIFormatterFactory.h"
+#include "DapCoin.h"
+#include "CommandKeys.h"
+
+REGISTER_FORMATTER(DapTxOrderStakerFormatter, "DapTxOrderStaker")
+
+DapTxOrderStakerFormatter::DapTxOrderStakerFormatter(QObject* parent) : QObject(parent) {}
+
+QVariantMap DapTxOrderStakerFormatter::format(const OperationContext& ctx)
+{
+    const QVariantMap& params = ctx.effectiveParams;
+    QVariantMap formattedInfo;
+    QJsonArray bodyArray;
+    
+    QString head = tr("Staker order creation transaction");
+    
+    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
+    
+    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    bodyArray.append(makeBodyItem(tr("Wallet addr.:"), walletAddr, QString(), true));
+    
+    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    bodyArray.append(makeBodyItem(tr("Network:"), network));
+    
+    QString nativeTicker = ctx.nativeTicker;
+    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
+    bodyArray.append(makeBodyItem(tr("Amount:"), Dap::Coin(amount).toCoinsString(), nativeTicker));
+    
+    QString tax = params.value(Dap::KeysParam::TAX).toString();
+    bodyArray.append(makeBodyItem(tr("Tax:"), tax));
+    
+    QString fee = params.value(Dap::KeysParam::FEE).toString();
+    if (!fee.isEmpty()) {
+        bodyArray.append(makeBodyItem(tr("Validator fee:"), Dap::Coin(fee).toCoinsString(), nativeTicker));
+    }
+    if (!ctx.feeNet.isEmpty()) {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), Dap::Coin(ctx.feeNet).toCoinsString(), nativeTicker));
+    }
+    
+    formattedInfo.insert("head", head);
+    formattedInfo.insert("body", bodyArray.toVariantList());
+    return formattedInfo;
+}
+
+QJsonObject DapTxOrderStakerFormatter::formatForQueueList(const OperationContext& ctx)
+{
+    QJsonObject item = IUIFormatter::formatForQueueList(ctx);
+    
+    // Staker orders use TOKEN_SELL as the primary token
+    QString tokenSell = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_SELL).toString();
+    item["token"] = tokenSell;
+    
+    return item;
+}
+
