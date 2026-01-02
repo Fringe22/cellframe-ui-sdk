@@ -22,17 +22,6 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
                "DapTaskRunner::start", 
                qPrintable(QString("opContext.sessionId is required for: %1").arg(className)));
     
-    // nodeUrl and nodeMode MUST be filled by caller via .withNodeUrl() / .withNodeMode()
-    // See DapCommandInvocationHelper.h macros or use OperationContextBuilder correctly
-    // Note: For LOCAL mode, nodeUrl can be "local" or Dap::NodeMode::LOCAL_MODE
-    Q_ASSERT_X(!opContext.nodeUrl.isEmpty(), 
-               "DapTaskRunner::start", 
-               qPrintable(QString("opContext.nodeUrl is required for: %1. Use .withNodeUrl(nodeConfig.nodeUrl)").arg(className)));
-    
-    Q_ASSERT_X(!opContext.nodeMode.isEmpty(), 
-               "DapTaskRunner::start", 
-               qPrintable(QString("opContext.nodeMode is required for: %1. Use .withNodeMode(nodeConfig.nodeMode)").arg(className)));
-
     // Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
     DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className);
 

@@ -1,6 +1,9 @@
 #include "DapGetWalletInfoQueueCommand.h"
 #include "DapCoin.h"
 #include "Factory/CommandRegistration.h"
+#include "TransactionModule/CommandRouter.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
+#include "DataManager/DapDataManager.h"
 #include <QDebug>
 
 #define LOG_PREFIX "[Queue] [getAvailableBalance]"
@@ -98,6 +101,54 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
     qDebug() << LOG_PREFIX << "Returning TRUE";
     
     return true;
+}
+
+QString DapGetWalletInfoQueueCommand::getWalletPath(const QString& walletName)
+{
+    auto* router = CommandRouter::instance();
+    if (!router || !router->isInitialized())
+    {
+        qWarning() << "[DapGetWalletInfoQueueCommand] CommandRouter not initialized for getWalletPath";
+        return QString();
+    }
+    
+    auto* wm = router->dataManager()->getWalletManager();
+    if (!wm)
+    {
+        return QString();
+    }
+    
+    const auto& walletsInfo = wm->getWalletsInfo();
+    if (!walletsInfo.contains(walletName))
+    {
+        return QString();
+    }
+    
+    return walletsInfo.value(walletName).path;
+}
+
+bool DapGetWalletInfoQueueCommand::isNodeWallet(const QString& walletName)
+{
+    auto* router = CommandRouter::instance();
+    if (!router || !router->isInitialized())
+    {
+        qWarning() << "[DapGetWalletInfoQueueCommand] CommandRouter not initialized for isNodeWallet";
+        return false;
+    }
+    
+    auto* wm = router->dataManager()->getWalletManager();
+    if (!wm)
+    {
+        return false;
+    }
+    
+    const auto& walletsInfo = wm->getWalletsInfo();
+    if (!walletsInfo.contains(walletName))
+    {
+        return false;
+    }
+    
+    return walletsInfo.value(walletName).isNodeWallet;
 }
 
 REGISTER_COMMAND_READ(DapGetWalletInfoQueueCommand, "wallet")

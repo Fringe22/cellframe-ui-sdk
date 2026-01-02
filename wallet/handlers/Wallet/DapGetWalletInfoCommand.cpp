@@ -3,15 +3,10 @@
 #include "DapWalletInterface.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapWalletInfoResponse.h"
-#include "DataManager/WalletsManager/DapWalletsManager.h"
-#include "DataManager/DapDataManager.h"
-#include "DapTransactionQueueController.h"
 #include "Factory/CommandRegistration.h"
-#include "TransactionModule/CommandRouter.h"
 
-DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *helper, QObject *parent)
+DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
-    , m_queueController(qobject_cast<DapTransactionQueueController*>(helper))
 {
 }
 
@@ -155,50 +150,18 @@ void DapGetWalletInfoCommand::forceStopAllOperations()
 
 QString DapGetWalletInfoCommand::getWalletPath(const QString& walletName)
 {
-    auto* router = CommandRouter::instance();
-    if (!router || !router->isInitialized())
-    {
-        qWarning() << "[" << getName() << "] CommandRouter not initialized for getWalletPath";
-        return QString();
-    }
-    
-    auto* wm = router->dataManager()->getWalletManager();
-    if (!wm)
-    {
-        return QString();
-    }
-    
-    const auto& walletsInfo = wm->getWalletsInfo();
-    if (!walletsInfo.contains(walletName))
-    {
-        return QString();
-    }
-    
-    return walletsInfo.value(walletName).path;
+    Q_UNUSED(walletName)
+    // Base implementation returns empty - no wallet manager available
+    // Override in full wallet command for CommandRouter integration
+    return QString();
 }
 
 bool DapGetWalletInfoCommand::isNodeWallet(const QString& walletName)
 {
-    auto* router = CommandRouter::instance();
-    if (!router || !router->isInitialized())
-    {
-        qWarning() << "[" << getName() << "] CommandRouter not initialized for isNodeWallet";
-        return false;
-    }
-    
-    auto* wm = router->dataManager()->getWalletManager();
-    if (!wm)
-    {
-        return false;
-    }
-    
-    const auto& walletsInfo = wm->getWalletsInfo();
-    if (!walletsInfo.contains(walletName))
-    {
-        return false;
-    }
-    
-    return walletsInfo.value(walletName).isNodeWallet;
+    Q_UNUSED(walletName)
+    // Base implementation returns false - assume app wallet
+    // Override in full wallet command for CommandRouter integration
+    return false;
 }
 
 REGISTER_COMMAND_READ(DapGetWalletInfoCommand, "wallet")

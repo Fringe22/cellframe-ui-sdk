@@ -53,4 +53,4 @@ target_link_libraries(dap-wallet-transaction-module
         dap-wallet-data-manager
         dap-node-globals
         dap-ui-formatters
-) 
+)

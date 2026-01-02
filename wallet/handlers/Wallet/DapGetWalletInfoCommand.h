@@ -11,30 +11,17 @@
 #include "CommandType.h"
 #include "DapAbstractCommand.h"
 
-class DapTransactionQueueController;
-
 /**
  * @brief Base command for getting wallet info
  * 
- * @note TODO for Konstantin: This class hierarchy could be improved.
- * Current architecture uses Template Method pattern with virtual getAvailableBalance(),
- * where base class returns false (stub) and DapGetWalletInfoQueueCommand overrides it.
- * 
- * Better alternatives:
- * 1. Single class with bool parameter: useQueueAwareBalance
- * 2. Composition: inject IBalanceCalculator interface
- * 3. Strategy pattern: pass balance calculation strategy to constructor
- * 
- * Example with composition:
- *   class IAvailableBalanceCalculator {
- *       virtual bool calculate(wallet, datoshi, ticker, &outDatoshi, &outCoins) = 0;
- *   };
- *   DapGetWalletInfoCommand(IAvailableBalanceCalculator* calculator = nullptr);
+ * @note This class uses Template Method pattern with virtual methods:
+ * - getAvailableBalance() - overridden in DapGetWalletInfoQueueCommand for queue support
+ * - getWalletPath()/isNodeWallet() - overridden for wallet integration
  */
 class DapGetWalletInfoCommand : public DapAbstractCommand
 {
 public:
-    DapGetWalletInfoCommand(const QString &asServicename, QObject *helper = nullptr, QObject *parent = nullptr);
+    DapGetWalletInfoCommand(const QString &asServicename, QObject *parent = nullptr);
     
     /// Force stop all background operations immediately (called during shutdown)
     void forceStopAllOperations() override;
@@ -46,14 +33,11 @@ protected:
     virtual bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
                              QString& availableDatoshi, QString& availableCoins);
     
-    /// Get wallet path from IManagerProvider for app wallets
-    QString getWalletPath(const QString& walletName);
+    /// Get wallet path from IManagerProvider for app wallets (default: empty)
+    virtual QString getWalletPath(const QString& walletName);
     
-    /// Check if wallet is a node wallet
-    bool isNodeWallet(const QString& walletName);
-    
-private:
-    DapTransactionQueueController* m_queueController = nullptr;
+    /// Check if wallet is a node wallet (default: false)
+    virtual bool isNodeWallet(const QString& walletName);
 };
 
 #endif // DAPGETWALLETINFOCOMMAND_H
