@@ -7,13 +7,12 @@
 #include "DapTransactionQueueController.h"
 
 /**
- * @brief Extended wallet info command with transaction queue support
+ * @brief Extended wallet info command with transaction queue and CommandRouter support
  * 
- * Calculates available balance considering pending transactions in queue.
+ * - Calculates available balance considering pending transactions in queue
+ * - Provides wallet path and node wallet detection via CommandRouter
+ * 
  * Used by UI (WalletsManagerApp, WalletsManagerNode) to show "spendable" balance.
- * 
- * @note See TODO comment in DapGetWalletInfoCommand.h for architecture improvements.
- * This inheritance could be replaced with composition/strategy pattern.
  */
 class DapGetWalletInfoQueueCommand : public DapGetWalletInfoCommand
 {
@@ -24,6 +23,12 @@ protected:
     /// Calculate available balance considering pending transactions in queue
     bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
                              QString& availableDatoshi, QString& availableCoins) override;
+    
+    /// Get wallet path from CommandRouter/WalletManager
+    QString getWalletPath(const QString& walletName) override;
+    
+    /// Check if wallet is a node wallet via CommandRouter
+    bool isNodeWallet(const QString& walletName) override;
 
 private:
     QPointer<DapTransactionQueueController> m_queueController = nullptr;
