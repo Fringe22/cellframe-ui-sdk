@@ -48,7 +48,7 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
 
             // Build parsed transactions array
             QJsonArray parsedTransactions;
-            for(const QJsonValue &txVal : transactionsArr)
+            for(const QJsonValue &txVal : std::as_const(transactionsArr))
             {
                 QJsonObject txObj = txVal.toObject();
                 QJsonObject parsedTx;
@@ -63,6 +63,7 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
                 parsedTx.insert(Dap::JsonKeys::COINS, txObj.value(Dap::JsonKeys::COINS));
                 parsedTx.insert(Dap::JsonKeys::COND_PKEY_HASH, txObj.value(Dap::JsonKeys::COND_PKEY_HASH));
                 parsedTx.insert(Dap::JsonKeys::TS_EXPIRES, txObj.value(Dap::JsonKeys::TS_EXPIRES));
+                parsedTx.insert("ts_created", txObj.value("ts_created"));
 
                 parsedTransactions.append(parsedTx);
             }
