@@ -17,13 +17,28 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
     QString errMsg;
+    QString nodeErrorMsg;
 
-    QJsonArray orders = DapGetListOrdersResponse().getOrdersList(paramsMap);
+    OrdersListResult ordersResult = DapGetListOrdersResponse().getOrdersList(paramsMap);
+    QJsonArray orders = ordersResult.orders;
 
+    // Check for node error - add error but continue processing
+    if(ordersResult.isNodeError)
+    {
+        nodeErrorMsg = ordersResult.error;
+        qWarning() << "[DapGetVpnServerListCommand] Node error:" << nodeErrorMsg;
+    }
+
+    // Empty orders list is not an error - there may simply be no orders available
     if(orders.isEmpty())
     {
-        errMsg = "No orders found";
-        resultObj.insert(ERROR_KEY, errMsg);
+        qDebug() << "[DapGetVpnServerListCommand] No orders found";
+        // Add error if there was a node error
+        if(!nodeErrorMsg.isEmpty())
+        {
+            resultObj.insert(ERROR_KEY, nodeErrorMsg);
+        }
+        resultObj.insert(RESULT_KEY, QJsonArray());
         QJsonDocument resultDoc(resultObj);
         return resultDoc.toJson();
     }
@@ -162,6 +177,11 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
 
     qInfo() << "[DapGetVpnServerListCommand] Successfully loaded" << serversArray.size() << "servers";
 
+    // Add error if there was a node error
+    if(!nodeErrorMsg.isEmpty())
+    {
+        resultObj.insert(ERROR_KEY, nodeErrorMsg);
+    }
     resultObj.insert(RESULT_KEY, serversArray);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
