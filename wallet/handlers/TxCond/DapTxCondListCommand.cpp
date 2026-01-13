@@ -20,6 +20,15 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
     auto requestDoc = DapTxCondListRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
 
+    // Check for empty response (node may not be available)
+    QJsonArray resultArr = request.value("result").toArray();
+    bool nodeUnavailable = resultArr.isEmpty() && !request.contains("error") && !request.contains("errors");
+    if(nodeUnavailable)
+    {
+        qWarning() << "[DapTxCondListCommand] Empty response - node may not be available";
+        resultObject.insert(ERROR_KEY, QStringLiteral("Node may not be available"));
+    }
+
     auto errorResult = collectNodeErrors(request);
     if(errorResult.hasErrors)
     {
@@ -34,8 +43,7 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        // Parse result array
-        QJsonArray resultArr = request.value("result").toArray();
+        // Parse result array (already extracted above)
         if(!resultArr.isEmpty())
         {
             QJsonObject dataObj = resultArr.first().toObject();

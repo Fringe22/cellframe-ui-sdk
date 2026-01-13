@@ -5,16 +5,27 @@ DapGetListOrdersResponse::DapGetListOrdersResponse(QObject *parent)
     : DapNetSrvFindOrderRequest(parent)
 {}
 
-QJsonArray DapGetListOrdersResponse::getOrdersList(const QVariantMap &a_params)
+OrdersListResult DapGetListOrdersResponse::getOrdersList(const QVariantMap &a_params)
 {
-    QJsonArray result;
+    OrdersListResult result;
 
     auto respondVar = DapNetSrvFindOrderRequest::requestToNode(a_params);
     auto respond = getJsonResult(respondVar, "net_srv order find");
+
+    // Check if node is unavailable (both result and error are empty/null)
+    if(respond.result.isNull() && respond.error.toString().isEmpty())
+    {
+        qWarning() << "[DapGetListOrdersResponse] Empty response - node may not be available";
+        result.error = "Node may not be available";
+        result.isNodeError = true;
+        return result;
+    }
+
     QString errorMsg = getError(respond.error);
     if(!errorMsg.isEmpty())
     {
         qWarning() << "[DapGetListOrdersResponse] Get orders list. Error:" << errorMsg;
+        result.error = errorMsg;
         return result;
     }
 
@@ -41,6 +52,7 @@ QJsonArray DapGetListOrdersResponse::getOrdersList(const QVariantMap &a_params)
             QString code = QString::number(firstObject.value("code").toInt());
             QString message = firstObject.value("message").toString();
             qWarning() << "[DapGetListOrdersResponse] Code:" << code << "Message:" << message;
+            result.error = QString("Code: %1, Message: %2").arg(code, message);
             return result;
         }
     }
@@ -120,7 +132,7 @@ QJsonArray DapGetListOrdersResponse::getOrdersList(const QVariantMap &a_params)
             }
         }
 
-        result.append(resultItem);
+        result.orders.append(resultItem);
     }
 
     return result;
