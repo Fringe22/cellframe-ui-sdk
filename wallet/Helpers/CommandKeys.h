@@ -169,6 +169,7 @@ namespace Dap
         // SrvDex keys
         static const QString PAIR;
         static const QString SELLER;
+        static const QString BUYER;
         static const QString TOKEN;
         static const QString DEPTH;
         static const QString BUCKET;

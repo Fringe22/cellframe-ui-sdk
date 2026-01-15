@@ -13,6 +13,7 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
     QString to = a_params.value(Dap::KeysParam::TO).toString();
     QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
     QString seller = a_params.value(Dap::KeysParam::SELLER).toString();
+    QString buyer = a_params.value(Dap::KeysParam::BUYER).toString();
     QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
     QString mode = a_params.value(Dap::KeysParam::MODE).toString();
 
@@ -51,6 +52,10 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
     if (!seller.isEmpty())
     {
         command += QString(" -seller %1").arg(seller);
+    }
+    if (!buyer.isEmpty())
+    {
+        command += QString(" -buyer %1").arg(buyer);
     }
 
     return requestToNodeJSON(command, nodeUrl);

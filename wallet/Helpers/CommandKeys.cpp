@@ -324,6 +324,7 @@ const QString KeysParam::LOCAL_ONLY                       = "local";
 // SrvDex keys
 const QString KeysParam::PAIR                             = "pair";
 const QString KeysParam::SELLER                           = "seller";
+const QString KeysParam::BUYER                            = "buyer";
 const QString KeysParam::TOKEN                            = "token";
 const QString KeysParam::DEPTH                            = "depth";
 const QString KeysParam::BUCKET                           = "bucket";
