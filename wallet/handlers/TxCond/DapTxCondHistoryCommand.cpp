@@ -49,7 +49,7 @@ QVariant DapTxCondHistoryCommand::respondToClient(const QVariant &args)
             QJsonArray historyArr = dataObj.value(Dap::JsonKeys::HISTORY).toArray();
             QJsonArray formattedHistory;
             
-            for(const QJsonValue& entry : historyArr)
+            for(const QJsonValue& entry : std::as_const(historyArr))
             {
                 QJsonObject entryObj = entry.toObject();
                 QJsonObject formattedEntry;
