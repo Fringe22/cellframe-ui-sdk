@@ -16,6 +16,7 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
     QString buyer = a_params.value(Dap::KeysParam::BUYER).toString();
     QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
     QString mode = a_params.value(Dap::KeysParam::MODE).toString();
+    bool includeOrders = a_params.value(Dap::KeysParam::INCLUDE_ORDERS).toBool();
 
     if (network.isEmpty())
     {
@@ -56,6 +57,10 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
     if (!buyer.isEmpty())
     {
         command += QString(" -buyer %1").arg(buyer);
+    }
+    if (includeOrders)
+    {
+        command += " -orders";
     }
 
     return requestToNodeJSON(command, nodeUrl);

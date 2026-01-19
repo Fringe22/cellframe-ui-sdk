@@ -337,6 +337,7 @@ const QString KeysParam::LIMIT                            = "limit";
 const QString KeysParam::ORDER_HASH                       = "order";
 const QString KeysParam::TIMEFRAME                        = "time_frame";
 const QString KeysParam::MODE                             = "mode";
+const QString KeysParam::INCLUDE_ORDERS                   = "include_orders";
 
 // TxCond keys
 const QString KeysParam::STATUS                           = "status";

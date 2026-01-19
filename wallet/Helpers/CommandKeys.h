@@ -182,6 +182,7 @@ namespace Dap
         static const QString ORDER_HASH;
         static const QString TIMEFRAME;
         static const QString MODE;
+        static const QString INCLUDE_ORDERS;
 
         // TxCond keys
         static const QString STATUS;
