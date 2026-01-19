@@ -97,6 +97,11 @@ inline void setValue(QVariantList& field, const QVariant& value)
     field = value.toList();
 }
 
+inline void setValue(QVariantMap& field, const QVariant& value)
+{
+    field = value.toMap();
+}
+
 // Register the base type with Qt's meta-object system
 Q_DECLARE_METATYPE(DapGenericItem)
 
