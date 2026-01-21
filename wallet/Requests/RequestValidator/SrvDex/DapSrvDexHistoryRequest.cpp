@@ -9,34 +9,50 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
+    QString orderHash = a_params.value(Dap::KeysParam::ORDER_HASH).toString();
     QString from = a_params.value(Dap::KeysParam::FROM).toString();
     QString to = a_params.value(Dap::KeysParam::TO).toString();
     QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
     QString seller = a_params.value(Dap::KeysParam::SELLER).toString();
     QString buyer = a_params.value(Dap::KeysParam::BUYER).toString();
     QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
-    QString mode = a_params.value(Dap::KeysParam::MODE).toString();
-    bool includeOrders = a_params.value(Dap::KeysParam::INCLUDE_ORDERS).toBool();
+    QString view = a_params.value(Dap::KeysParam::VIEW).toString();
+    QString type = a_params.value(Dap::KeysParam::TYPE).toString();
+    QString limit = a_params.value(Dap::KeysParam::LIMIT).toString();
+    QString offset = a_params.value(Dap::KeysParam::OFFSET).toString();
 
     if (network.isEmpty())
     {
         return getError(QString("The network name is not specified"));
     }
-    if (pair.isEmpty())
+    if (pair.isEmpty() && orderHash.isEmpty())
     {
-        return getError(QString("The pair is not specified"));
+        return getError(QString("Either pair or order hash must be specified"));
     }
     if (nodeUrl.isEmpty())
     {
         return getError(QString("The node url is not specified"));
     }
 
-    // srv_dex history -net <net_name> -pair <BASE/QUOTE> [-mode trades] [-from <T0>] [-to <T1>] [-bucket <sec>] [-seller <addr>]
-    QString command = QString("srv_dex history -net %1 -pair %2").arg(network, pair);
+    // srv_dex history -net <net_name> [-pair <BASE/QUOTE> | -order <hash>] [-view events|ohlc|volume] [-type ...] [-from <ts>] [-to <ts>] [-seller <addr>] [-buyer <addr>]
+    QString command = QString("srv_dex history -net %1").arg(network);
     
-    if (!mode.isEmpty())
+    if (!orderHash.isEmpty())
     {
-        command += QString(" -mode %1").arg(mode);
+        command += QString(" -order %1").arg(orderHash);
+    }
+    else if (!pair.isEmpty())
+    {
+        command += QString(" -pair %1").arg(pair);
+    }
+    
+    if (!view.isEmpty())
+    {
+        command += QString(" -view %1").arg(view);
+    }
+    if (!type.isEmpty())
+    {
+        command += QString(" -type %1").arg(type);
     }
     if (!from.isEmpty())
     {
@@ -58,9 +74,13 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
     {
         command += QString(" -buyer %1").arg(buyer);
     }
-    if (includeOrders)
+    if (!limit.isEmpty())
     {
-        command += " -orders";
+        command += QString(" -limit %1").arg(limit);
+    }
+    if (!offset.isEmpty())
+    {
+        command += QString(" -offset %1").arg(offset);
     }
 
     return requestToNodeJSON(command, nodeUrl);
