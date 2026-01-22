@@ -339,6 +339,13 @@ const QString KeysParam::TIMEFRAME                        = "time_frame";
 const QString KeysParam::MODE                             = "mode";
 const QString KeysParam::VIEW                             = "view";
 
+// Fill policy and advanced order settings
+const QString KeysParam::FILL_POLICY                      = "fill_policy";
+const QString KeysParam::MIN_FILL_VALUE                   = "min_fill_value";
+const QString KeysParam::MIN_FILL_PCT                     = "min_fill_pct";
+const QString KeysParam::LEFTOVER_ENABLED                 = "leftover_enabled";
+const QString KeysParam::LEFTOVER_RATE                    = "leftover_rate";
+
 // TxCond keys
 const QString KeysParam::STATUS                           = "status";
 // Pagination keys

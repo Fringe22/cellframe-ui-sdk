@@ -183,6 +183,13 @@ namespace Dap
         static const QString TIMEFRAME;
         static const QString MODE;
         static const QString VIEW;
+        
+        // Fill policy and advanced order settings
+        static const QString FILL_POLICY;
+        static const QString MIN_FILL_VALUE;
+        static const QString MIN_FILL_PCT;
+        static const QString LEFTOVER_ENABLED;
+        static const QString LEFTOVER_RATE;
 
         // TxCond keys
         static const QString STATUS;

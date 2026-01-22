@@ -49,9 +49,51 @@ QVariant DapSrvDexOrderCreateRequest::requestToNode(const QVariantMap& a_params)
         return getError(QString("The node url is not specified"));
     }
 
-    // srv_dex order create -net <net_name> -token_sell <ticker> -token_buy <ticker> -w <wallet> -value <value> -rate <rate> -fee <fee>
+    // Base command: srv_dex order create -net <net_name> -token_sell <ticker> -token_buy <ticker> -w <wallet> -value <value> -rate <rate> -fee <fee>
     QString command = QString("srv_dex order create -net %1 -token_sell %2 -token_buy %3 -w %4 -value %5 -rate %6 -fee %7")
         .arg(network, tokenSell, tokenBuy, wallet, value, rate, fee);
+    
+    // Add fill policy parameters if specified
+    // Format: [-fill_policy AON|min|min_from_origin] [-min_fill_pct <0-100>] [-min_fill_value <amount>]
+    QString fillPolicy = a_params.value(Dap::KeysParam::FILL_POLICY).toString();
+    QString minFillValue = a_params.value(Dap::KeysParam::MIN_FILL_VALUE).toString();
+    
+    if (!fillPolicy.isEmpty() && fillPolicy != "any")
+    {
+        if (fillPolicy == "aon")
+        {
+            command += " -fill_policy AON";
+        }
+        else if (fillPolicy == "min")
+        {
+            command += " -fill_policy min";
+            if (!minFillValue.isEmpty())
+            {
+                command += QString(" -min_fill_value %1").arg(minFillValue);
+            }
+        }
+        else if (fillPolicy == "min_percent")
+        {
+            command += " -fill_policy min";
+            if (!minFillValue.isEmpty())
+            {
+                command += QString(" -min_fill_pct %1").arg(minFillValue);
+            }
+        }
+        else if (fillPolicy == "min_from_origin")
+        {
+            command += " -fill_policy min_from_origin";
+            if (!minFillValue.isEmpty())
+            {
+                command += QString(" -min_fill_pct %1").arg(minFillValue);
+            }
+        }
+    }
+    
+    // Note: leftover functionality would be handled at a higher level 
+    // (creating a separate counter-order after the main order is filled)
+    // The leftover_enabled and leftover_rate parameters are stored but not
+    // directly used in the CLI command - they're processed in the UI/module layer
 
     return requestToNodeJSON(command, nodeUrl);
 }
