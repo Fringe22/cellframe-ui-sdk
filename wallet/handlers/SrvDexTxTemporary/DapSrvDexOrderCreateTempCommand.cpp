@@ -20,6 +20,10 @@ QVariant DapSrvDexOrderCreateTempCommand::respondToClient(const QVariant &args)
     QString rate = paramsMap.value(Dap::KeysParam::RATE).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    
+    // Advanced settings (fill policy)
+    QString fillPolicy = paramsMap.value(Dap::KeysParam::FILL_POLICY).toString();
+    QString minFillValue = paramsMap.value(Dap::KeysParam::MIN_FILL_VALUE).toString();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
@@ -29,7 +33,9 @@ QVariant DapSrvDexOrderCreateTempCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::VALUE, value},
         {Dap::KeysParam::RATE, rate},
         {Dap::KeysParam::FEE, fee},
-        {Dap::KeysParam::NODE_URL, nodeUrl}
+        {Dap::KeysParam::NODE_URL, nodeUrl},
+        {Dap::KeysParam::FILL_POLICY, fillPolicy},
+        {Dap::KeysParam::MIN_FILL_VALUE, minFillValue}
     };
     
     auto resultJson = DapSrvDexOrderCreateRequest().requestToNode(request);

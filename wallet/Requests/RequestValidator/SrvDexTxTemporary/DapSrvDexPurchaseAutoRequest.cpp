@@ -18,8 +18,8 @@ QVariant DapSrvDexPurchaseAutoRequest::requestToNode(const QVariantMap& a_params
     QString unit = a_params.value(Dap::KeysParam::UNIT).toString();
     QString minRate = a_params.value(Dap::KeysParam::MIN_RATE).toString();
     QString fee = a_params.value(Dap::KeysParam::FEE).toString();
-    bool createLeftover = a_params.value("CREATE_LEFTOVER").toBool();
-    QString leftoverRate = a_params.value("LEFTOVER_RATE").toString();
+    bool createLeftover = a_params.value(Dap::KeysParam::LEFTOVER_ENABLED).toBool();
+    QString leftoverRate = a_params.value(Dap::KeysParam::LEFTOVER_RATE).toString();
     bool dryRun = a_params.value("DRY_RUN").toBool();
 
     if (network.isEmpty())

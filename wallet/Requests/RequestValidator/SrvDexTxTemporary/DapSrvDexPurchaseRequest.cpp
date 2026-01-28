@@ -16,8 +16,8 @@ QVariant DapSrvDexPurchaseRequest::requestToNode(const QVariantMap& a_params)
     
     // Optional parameters
     QString unit = a_params.value(Dap::KeysParam::UNIT).toString();
-    bool createLeftover = a_params.value("CREATE_LEFTOVER").toBool();
-    QString leftoverRate = a_params.value("LEFTOVER_RATE").toString();
+    bool createLeftover = a_params.value(Dap::KeysParam::LEFTOVER_ENABLED).toBool();
+    QString leftoverRate = a_params.value(Dap::KeysParam::LEFTOVER_RATE).toString();
 
     if (network.isEmpty())
     {

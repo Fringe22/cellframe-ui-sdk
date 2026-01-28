@@ -21,8 +21,8 @@ QVariant DapSrvDexPurchaseTempCommand::respondToClient(const QVariant &args)
     
     // Optional parameters
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
-    bool createLeftover = paramsMap.value("CREATE_LEFTOVER").toBool();
-    QString leftoverRate = paramsMap.value("LEFTOVER_RATE").toString();
+    bool createLeftover = paramsMap.value(Dap::KeysParam::LEFTOVER_ENABLED).toBool();
+    QString leftoverRate = paramsMap.value(Dap::KeysParam::LEFTOVER_RATE).toString();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
@@ -32,8 +32,8 @@ QVariant DapSrvDexPurchaseTempCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::FEE, fee},
         {Dap::KeysParam::NODE_URL, nodeUrl},
         {Dap::KeysParam::UNIT, unit},
-        {"CREATE_LEFTOVER", createLeftover},
-        {"LEFTOVER_RATE", leftoverRate}
+        {Dap::KeysParam::LEFTOVER_ENABLED, createLeftover},
+        {Dap::KeysParam::LEFTOVER_RATE, leftoverRate}
     };
     
     auto resultJson = DapSrvDexPurchaseRequest().requestToNode(request);

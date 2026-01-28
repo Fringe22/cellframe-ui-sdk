@@ -23,8 +23,8 @@ QVariant DapSrvDexPurchaseAutoTempCommand::respondToClient(const QVariant &args)
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
     QString minRate = paramsMap.value(Dap::KeysParam::MIN_RATE).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    bool createLeftover = paramsMap.value("CREATE_LEFTOVER").toBool();
-    QString leftoverRate = paramsMap.value("LEFTOVER_RATE").toString();
+    bool createLeftover = paramsMap.value(Dap::KeysParam::LEFTOVER_ENABLED).toBool();
+    QString leftoverRate = paramsMap.value(Dap::KeysParam::LEFTOVER_RATE).toString();
     bool dryRun = paramsMap.value("DRY_RUN").toBool();
 
     QVariantMap request = {
@@ -37,8 +37,8 @@ QVariant DapSrvDexPurchaseAutoTempCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::UNIT, unit},
         {Dap::KeysParam::MIN_RATE, minRate},
         {Dap::KeysParam::FEE, fee},
-        {"CREATE_LEFTOVER", createLeftover},
-        {"LEFTOVER_RATE", leftoverRate},
+        {Dap::KeysParam::LEFTOVER_ENABLED, createLeftover},
+        {Dap::KeysParam::LEFTOVER_RATE, leftoverRate},
         {"DRY_RUN", dryRun}
     };
     
