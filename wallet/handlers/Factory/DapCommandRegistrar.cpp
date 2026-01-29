@@ -41,6 +41,7 @@
 #include "DapGetListTokensCommand.h"
 #include "Xchange/DapGetXchangeTxList.h"
 #include "Xchange/DapGetXchangeOrdersList.h"
+#include "Xchange/DapXchangeOrderRemoveTempCommand.h"
 #include "Xchange/DapGetXchangeTokenPair.h"
 #include "Xchange/DapGetXchangeTokenPriceAverage.h"
 #include "Xchange/DapGetXchangeTokenPriceHistory.h"
@@ -240,6 +241,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetXchangeTokenPriceAverage>("DapGetXchangeTokenPriceAverage");
     DapWorkerAutoRegistrar<DapGetXchangeTokenPriceHistory>("DapGetXchangeTokenPriceHistory");
     DapWorkerAutoRegistrar<DapGetXchangeOrdersList>("DapGetXchangeOrdersList");
+    DapWorkerAutoRegistrar<DapXchangeOrderRemoveTempCommand>("DapXchangeOrderRemoveTempCommand");
     DapWorkerAutoRegistrar<DapGetXchangeTxList>("DapGetXchangeTxList");
     DapWorkerAutoRegistrar<MempoolCheckCommand>("MempoolCheckCommand");
     DapWorkerAutoRegistrar<DapGetNodeVersionCommand>("DapGetNodeVersionCommand");

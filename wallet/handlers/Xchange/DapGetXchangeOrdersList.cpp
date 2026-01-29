@@ -16,6 +16,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString ownerAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString status = paramsMap.value("status").toString();
     QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
     if(!net.isEmpty())
     {
@@ -33,14 +35,16 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         QJsonArray arrOrders;
 
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+                               ,{Dap::KeysParam::NODE_URL, nodeUrl}
+                               ,{Dap::KeysParam::WALLET_ADDRESS, ownerAddr}
+                               ,{"status", status}};
         auto resultJson = DapXchangeOrdersRequest().requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 
         auto result = resultStruct.result;
         if(!result.isArray())
         {
-            qWarning() << "[DapGetXchangeOrdersList] Unknow problem";
+            qWarning() << "[DapGetXchangeOrdersList] Unknown problem";
             continue;
         }
         auto resaltArray = result.toArray();
@@ -50,42 +54,82 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
             continue;
         }
         auto firstObject = resaltArray.first().toObject();
-        if(!firstObject.contains("orders"))
+        
+        // Check for both "orders" (lowercase) and "ORDERS" (uppercase) - srv_xchange returns uppercase
+        QJsonArray ordersArray;
+        if(firstObject.contains("orders"))
         {
-            qWarning() << "[DapGetXchangeTokenPriceHistory] !firstObject.contains(orders)";
+            ordersArray = firstObject.value("orders").toArray();
+        }
+        else if(firstObject.contains("ORDERS"))
+        {
+            ordersArray = firstObject.value("ORDERS").toArray();
+        }
+        else
+        {
+            qWarning() << "[DapGetXchangeOrdersList] !firstObject.contains(orders/ORDERS)";
             continue;
         }
-        auto ordersArray = firstObject.value("orders").toArray();
         for(const auto& itemValue: ordersArray)
         {
             QJsonObject item = itemValue.toObject();
-            if(!item.contains("token_buy") || !item.contains("token_sell"))
+            
+            // Check for new format (sell_token/buy_token) or old format (token_sell/token_buy)
+            bool isNewFormat = item.contains("sell_token") && item.contains("buy_token");
+            bool isOldFormat = item.contains("token_sell") && item.contains("token_buy");
+            
+            if (!isNewFormat && !isOldFormat)
             {
+                qWarning() << "[DapGetXchangeOrdersList] Unknown order format - missing token fields";
                 continue;
             }
-            if(!item.contains("amount_coins") || !item.contains("amount_datoshi") ||
-                !item.contains("filled_percent") || !item.contains("net") ||
-                !item.contains("order_hash") || !item.contains("rate") ||
-                !item.contains("status") || !item.contains("ts_created"))
+            
+            if (!item.contains("order_hash") || !item.contains("rate"))
             {
-                qWarning() << "[DapGetXchangeOrdersList] Either the structure or the names of the keys have changed.";
+                qWarning() << "[DapGetXchangeOrdersList] Missing required fields (order_hash, rate)";
                 continue;
             }
+            
             QJsonObject orderObject;
             orderObject.insert("order_hash", item.value("order_hash").toString());
-            QDateTime date = QDateTime::fromString(item.value("ts_created").toString(), Qt::RFC2822Date).toLocalTime();
-            date.setTimeSpec(Qt::LocalTime);
-            orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss")); //D M dd hh:mm:ss YYYY
-            orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch())); //unix
-            orderObject.insert("status", item.value("status").toString());
-            orderObject.insert("amount", item.value("amount_coins").toString());
-            orderObject.insert("amount_datoshi", item.value("amount_datoshi").toString());
-            orderObject.insert("amount_token", item.value("token_sell").toString());
-            orderObject.insert("sell_token", item.value("token_sell").toString());
-            orderObject.insert("buy_token", item.value("token_buy").toString());
-            orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
-            orderObject.insert("rate", item.value("rate").toString());
-            orderObject.insert("network", item.value("net").toString());
+            orderObject.insert("order_root", item.value("order_root").toString());
+            orderObject.insert("rate", item.value("rate").toVariant().toString());
+            orderObject.insert("network", net);
+            
+            if (isNewFormat)
+            {
+                // New format: sell_token, buy_token, remain_coins, remain_datoshi, seller_addr, availability, pair
+                orderObject.insert("sell_token", item.value("sell_token").toString());
+                orderObject.insert("buy_token", item.value("buy_token").toString());
+                orderObject.insert("amount", item.value("remain_coins").toVariant().toString());
+                orderObject.insert("amount_datoshi", item.value("remain_datoshi").toVariant().toString());
+                orderObject.insert("owner_addr", item.value("seller_addr").toString());
+                orderObject.insert("availability", item.value("availability").toString());
+                orderObject.insert("pair", item.value("pair").toString());
+                // No proposed amount or filled percent in new format
+                orderObject.insert("proposed_amount", item.value("remain_coins").toVariant().toString());
+                orderObject.insert("filled", "0");
+            }
+            else
+            {
+                // Old format: token_sell, token_buy, amount_coins, amount_datoshi, owner_addr, status, ts_created
+                orderObject.insert("sell_token", item.value("token_sell").toString());
+                orderObject.insert("buy_token", item.value("token_buy").toString());
+                orderObject.insert("amount", item.value("amount_coins").toVariant().toString());
+                orderObject.insert("amount_datoshi", item.value("amount_datoshi").toVariant().toString());
+                orderObject.insert("owner_addr", item.value("owner_addr").toString());
+                orderObject.insert("availability", item.value("status").toString());
+                orderObject.insert("proposed_amount", item.value("proposed_coins").toVariant().toString());
+                orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
+                
+                // Parse date for old format
+                QDateTime date = QDateTime::fromString(item.value("ts_created").toString(), Qt::RFC2822Date).toLocalTime();
+                if (date.isValid())
+                {
+                    orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
+                    orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch()));
+                }
+            }
 
             arrOrders.append(orderObject);
         }

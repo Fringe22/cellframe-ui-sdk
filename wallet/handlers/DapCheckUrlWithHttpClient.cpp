@@ -55,6 +55,13 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
+    // Check if application is shutting down before starting HTTP request
+    if (isShuttingDown())
+    {
+        WARNING << "Aborting request - application is shutting down";
+        return createErrorResponse("Application is shutting down");
+    }
+
     QVariantMap paramsMap = args.toMap();
     QString domainName = paramsMap.value(Dap::KeysParam::DOMAIN_NAME).toString();
     QString httpPath = paramsMap.value(Dap::KeysParam::PATH).toString();
@@ -126,10 +133,43 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     DEBUG << "Sending GET request to" << domainName << httpPath;
     client.Get(httpPath, headers, responseCallback, errorCallback);
 
-    // No Qt timeout needed - HttpClient/SDK handles all timeouts properly
+    // Add timeout timer (30 seconds for version check)
+    QTimer timeoutTimer;
+    timeoutTimer.setSingleShot(true);
+    timeoutTimer.setInterval(30000);
+    QObject::connect(&timeoutTimer, &QTimer::timeout, &eventLoop, [&]()
+    {
+        if (!requestCompleted)
+        {
+            WARNING << "Request timeout after 30 seconds";
+            hasError = true;
+            requestCompleted = true;
+            eventLoop.quit();
+        }
+    });
+    timeoutTimer.start();
+
+    // Add shutdown checker timer (checks every 100ms)
+    QTimer shutdownChecker;
+    shutdownChecker.setInterval(100);
+    QObject::connect(&shutdownChecker, &QTimer::timeout, &eventLoop, [&, this]()
+    {
+        if (isShuttingDown() && !requestCompleted)
+        {
+            WARNING << "Aborting request due to application shutdown";
+            hasError = true;
+            requestCompleted = true;
+            eventLoop.quit();
+        }
+    });
+    shutdownChecker.start();
 
     // Wait for request to complete
     eventLoop.exec();
+
+    // Stop timers
+    timeoutTimer.stop();
+    shutdownChecker.stop();
 
     // Check for errors
     if (hasError)
