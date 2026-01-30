@@ -51,8 +51,9 @@ void DapWalletsManagerBase::walletsUpdated()
 {
     clearRequestData();
 
-    if (m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+    if(m_updateType == UpdateType::SINGLE_INFO_UPDATE || m_updateType == UpdateType::All)
     {
+        m_updatePending = false;
         m_updateType = UpdateType::SINGLE;
         emit allWalletsInfoUpdated();
     }
@@ -91,10 +92,18 @@ void DapWalletsManagerBase::setAuthtorizedList(QStringList list)
 
 void DapWalletsManagerBase::fullUpdate()
 {
-    if (!m_walletsInfo.isEmpty())
+    m_updatePending = true;
+    
+    if(!m_walletsInfo.isEmpty())
     {
         m_updateType = UpdateType::All;
         updateInfoWallets();
+    }
+    else
+    {
+        // No wallets to update, emit signal immediately
+        m_updatePending = false;
+        emit allWalletsInfoUpdated();
     }
 }
 
@@ -110,6 +119,16 @@ void DapWalletsManagerBase::startBackgroundUpdate()
 
     m_fullUpdateTimer->start(FULL_TIMEOUT_UPDATE);
     fullUpdate();
+}
+
+void DapWalletsManagerBase::stopBackgroundUpdate()
+{
+    if (m_fullUpdateTimer)
+    {
+        m_fullUpdateTimer->stop();
+        delete m_fullUpdateTimer;
+        m_fullUpdateTimer = nullptr;
+    }
 }
 
 void DapWalletsManagerBase::updateCurrentWallet()

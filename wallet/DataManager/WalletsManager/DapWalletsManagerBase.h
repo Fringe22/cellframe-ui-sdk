@@ -35,8 +35,15 @@ public:
     bool isFirstRespond() { return m_isFirstRespond; }
 
     UpdateType getUpdateType() const { return m_updateType; }
+    
+    /**
+     * @brief Check if wallet update is in progress
+     * @return true if update is pending, false otherwise
+     */
+    bool isUpdatePending() const { return m_updatePending; }
 
     void startBackgroundUpdate();
+    void stopBackgroundUpdate();
     void setBackgroundUpdateKey();
 
     void setAuthtorizedList(QStringList list);
@@ -84,6 +91,9 @@ protected:
     const int TIME_WALLET_LIST_UPDATE = 3000;
 
     UpdateType m_updateType = UpdateType::SINGLE;
+    
+    // Flag to track if update is in progress
+    bool m_updatePending = false;
 
     virtual void rcvWalletInfoBase(const QVariant &rcvData);
 };

@@ -49,7 +49,21 @@ public:
     bool walletIsLoad(const QString &walletName) const;
 
     void updateAllWallets();
+    void stopAllWalletsUpdate();
     void updateAllWalletsInfo();
+    
+    /**
+     * @brief Check if background wallet update is in progress
+     * @return true if updating all wallets, false otherwise
+     */
+    bool isUpdatingAllWallets() const;
+    
+    /**
+     * @brief Check if background update timer is active
+     * @return true if background update mode is active, false otherwise
+     */
+    bool isBackgroundUpdateActive() const { return m_isBackGroundUpdate; }
+    
     int getIndexWallet(const QString& walletName) const;
 signals:
     void currentNetworkChanged();

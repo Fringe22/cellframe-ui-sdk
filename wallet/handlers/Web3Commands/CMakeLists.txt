@@ -2,10 +2,18 @@ project(dap-handlers-web3)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Network Core5Compat)
 
-file(GLOB SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
-file(GLOB HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/*.h)
-
-add_library(${PROJECT_NAME} STATIC ${SOURCES} ${HEADERS})
+add_library(${PROJECT_NAME} STATIC
+    DapBaseManagerCommand.cpp
+    DapBaseManagerCommand.h
+    DapGetListNetworkManager.cpp
+    DapGetListNetworkManager.h
+    DapGetListWalletManager.cpp
+    DapGetListWalletManager.h
+    DapGetWalletInfoManager.cpp
+    DapGetWalletInfoManager.h
+    DapGetWalletOutputsCommand.cpp
+    DapGetWalletOutputsCommand.h
+)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}

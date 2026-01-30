@@ -286,10 +286,25 @@ void DapWalletsManager::updateAllWallets()
     m_isBackGroundUpdate = true;
 }
 
+void DapWalletsManager::stopAllWalletsUpdate()
+{
+    if(m_walletsNode) m_walletsNode->stopBackgroundUpdate();
+    if(m_walletsApp) m_walletsApp->stopBackgroundUpdate();
+    m_isBackGroundUpdate = false;
+}
+
 void DapWalletsManager::updateAllWalletsInfo()
 {
     if(m_walletsNode) m_walletsNode->updateAllWalletsInfo();
     if(m_walletsApp) m_walletsApp->updateAllWalletsInfo();
+}
+
+bool DapWalletsManager::isUpdatingAllWallets() const
+{
+    // Check if any sub-manager update is still pending
+    bool nodeUpdating = m_walletsNode && m_walletsNode->isUpdatePending();
+    bool appUpdating = m_walletsApp && m_walletsApp->isUpdatePending();
+    return nodeUpdating || appUpdating;
 }
 
 int DapWalletsManager::getIndexWallet(const QString &walletName) const
@@ -482,10 +497,8 @@ const QString DapWalletsManager::getCurrentWalletManagers()
 
 void DapWalletsManager::onSubManagerAllWalletsInfoUpdated()
 {
-    bool nodeFinished = !m_walletsNode || m_walletsNode->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
-    bool appFinished = !m_walletsApp || m_walletsApp->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
-    
-    if(nodeFinished && appFinished)
+    // Emit signal only when all sub-managers have finished updating
+    if(!isUpdatingAllWallets())
     {
         emit allWalletsInfoUpdated();
     }
