@@ -5,6 +5,10 @@ DapGetNodeIPResponse::DapGetNodeIPResponse(QObject *parent)
     : DapNodeListRequest(parent)
 {}
 
+DapGetNodeIPResponse::DapGetNodeIPResponse(const OperationContext& context, QObject *parent)
+    : DapNodeListRequest(context, parent)
+{}
+
 QMap<QString, QPair<QString, int>> DapGetNodeIPResponse::getNodeIPs(const QVariantMap &a_params)
 {
     QMap<QString, QPair<QString, int>> result;

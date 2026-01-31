@@ -5,6 +5,10 @@ DapGetListOrdersResponse::DapGetListOrdersResponse(QObject *parent)
     : DapNetSrvFindOrderRequest(parent)
 {}
 
+DapGetListOrdersResponse::DapGetListOrdersResponse(const OperationContext& context, QObject *parent)
+    : DapNetSrvFindOrderRequest(context, parent)
+{}
+
 OrdersListResult DapGetListOrdersResponse::getOrdersList(const QVariantMap &a_params)
 {
     OrdersListResult result;

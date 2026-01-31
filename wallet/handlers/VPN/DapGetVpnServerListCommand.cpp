@@ -19,7 +19,7 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
     QString errMsg;
     QString nodeErrorMsg;
 
-    OrdersListResult ordersResult = DapGetListOrdersResponse().getOrdersList(paramsMap);
+    OrdersListResult ordersResult = DapGetListOrdersResponse(operationContext()).getOrdersList(paramsMap);
     QJsonArray orders = ordersResult.orders;
 
     // Check for node error - add error but continue processing
@@ -66,7 +66,7 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
 
     qDebug() << "[DapGetVpnServerListCommand] Requesting IPs for" << nodeAddresses.size() << "node addresses";
 
-    QMap<QString, QPair<QString, int>> nodeIpMap = DapGetNodeIPResponse().getNodeIPs(paramsMap);
+    QMap<QString, QPair<QString, int>> nodeIpMap = DapGetNodeIPResponse(operationContext()).getNodeIPs(paramsMap);
 
     if(nodeIpMap.isEmpty())
     {

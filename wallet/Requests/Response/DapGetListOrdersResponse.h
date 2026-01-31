@@ -17,6 +17,7 @@ class DapGetListOrdersResponse : public DapNetSrvFindOrderRequest
 {
 public:
     DapGetListOrdersResponse(QObject *parent = nullptr);
+    explicit DapGetListOrdersResponse(const OperationContext& context, QObject *parent = nullptr);
 
     // Returns OrdersListResult with orders and optional error info
     OrdersListResult getOrdersList(const QVariantMap& a_params);
