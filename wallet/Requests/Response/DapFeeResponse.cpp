@@ -5,6 +5,10 @@ DapFeeResponse::DapFeeResponse(QObject *parent)
     : DapFeeRequest(parent)
 {}
 
+DapFeeResponse::DapFeeResponse(const OperationContext& context, QObject *parent)
+    : DapFeeRequest(context, parent)
+{}
+
 NetworkSpace::FeeInfoStruct DapFeeResponse::getFee(const QVariantMap &a_params)
 {
     auto response = DapFeeRequest::requestToNode(a_params);

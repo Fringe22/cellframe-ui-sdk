@@ -23,7 +23,7 @@ QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
     auto chain = params.value(Dap::KeysParam::CHAIN).toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(params));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse(operationContext()).getFee(params));
 
     QString mempoolResult = getMempool(net, "", addr, chain, netInfo, hashSet, txHistory, params);
 

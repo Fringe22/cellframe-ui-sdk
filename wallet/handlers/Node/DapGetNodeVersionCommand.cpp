@@ -16,7 +16,7 @@ QVariant DapGetNodeVersionCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QString errorMsg = "";
 
-    QString nodeVersion = DapVersionResponse().getVersion(paramsMap);
+    QString nodeVersion = DapVersionResponse(operationContext()).getVersion(paramsMap);
 
     if(nodeVersion.isEmpty())
         errorMsg = "Error. Can't get version of node";

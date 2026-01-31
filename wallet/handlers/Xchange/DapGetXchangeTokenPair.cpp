@@ -26,7 +26,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     else if(netList.isEmpty())
     {
         paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
-        netList = DapListNetworksResponse().getListNetworks(paramsMap);
+        netList = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
     }
     else
     {

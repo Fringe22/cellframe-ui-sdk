@@ -13,6 +13,12 @@ QString DapTransactionBaseCommand::checkParams(QVariantMap &data)
         return "The network is not specified.";
     }
     QString network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    
+    // Add nodeUrl to data for nested Response calls (from operationContext)
+    if(!data.contains(Dap::KeysParam::NODE_URL) && !nodeUrl().isEmpty())
+    {
+        data.insert(Dap::KeysParam::NODE_URL, nodeUrl());
+    }
 
     if(data.contains(Dap::KeysParam::TOKEN_SELL) && !data.contains(Dap::KeysParam::TOKEN_NAME))
     {

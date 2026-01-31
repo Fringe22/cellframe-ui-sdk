@@ -34,7 +34,7 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     qInfo() << "Get history for wallet: " << walletName << " address: " << walletAddress << " network: " << networkName;
     QJsonArray txHistory;
 
-    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(paramsMap));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse(operationContext()).getFee(paramsMap));
 
     QSet<QString> hashSet;
 

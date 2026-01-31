@@ -35,7 +35,7 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     
     QString errorMsg;
 
-    auto result = DapNetworkStatusResponse().getNetworkStatus(paramsMap, &errorMsg);
+    auto result = DapNetworkStatusResponse(operationContext()).getNetworkStatus(paramsMap, &errorMsg);
 
     QJsonObject resultObj({
                                 {NAME               , result.network},

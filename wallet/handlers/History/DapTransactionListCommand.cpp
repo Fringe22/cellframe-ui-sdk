@@ -22,7 +22,7 @@ QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
     QString addr = params.value(Dap::KeysParam::ADDR).toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(params));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse(operationContext()).getFee(params));
 
     QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory, params);
 

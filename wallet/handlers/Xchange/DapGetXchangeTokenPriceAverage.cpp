@@ -23,8 +23,8 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     QVariantMap request = paramsMap;
     request.insert(Dap::KeysParam::TOKEN_FROM, tokenTo);
     request.insert(Dap::KeysParam::TOKEN_TO, tokenFrom);
-    auto firstData = DapXchangeAverageResponse().getXchangeAverage(paramsMap);
-    auto secondData = DapXchangeAverageResponse().getXchangeAverage(request);
+    auto firstData = DapXchangeAverageResponse(operationContext()).getXchangeAverage(paramsMap);
+    auto secondData = DapXchangeAverageResponse(operationContext()).getXchangeAverage(request);
     if(firstData.second.isEmpty() ||
        secondData.second.isEmpty())
     {

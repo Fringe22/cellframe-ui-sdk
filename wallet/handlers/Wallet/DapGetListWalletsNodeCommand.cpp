@@ -13,7 +13,7 @@ QVariant DapGetListWalletsNodeCommand::respondToClient(const QVariant &args)
 
     QVariantMap paramsMap = args.toMap();
     QJsonObject resultObject;
-    QJsonArray walletsArray = DapListWalletsResponse().getListWallets(paramsMap);
+    QJsonArray walletsArray = DapListWalletsResponse(operationContext()).getListWallets(paramsMap);
 
     QJsonDocument walletsDoc;
 

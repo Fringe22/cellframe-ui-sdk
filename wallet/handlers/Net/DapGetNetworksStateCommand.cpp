@@ -49,7 +49,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     {
         // Pass nodeUrl for network list request
         paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
-        listNetworks = DapListNetworksResponse().getListNetworks(paramsMap);
+        listNetworks = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
     }
 
     // Get state of each network
@@ -58,7 +58,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
         QJsonObject netObj;
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, netName}
                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
-        auto result = DapNetworkStatusResponse().getNetworkStatus(request, &errorMsg);
+        auto result = DapNetworkStatusResponse(operationContext()).getNetworkStatus(request, &errorMsg);
 
         if(!errorMsg.isEmpty())
             qWarning() << "Error. There are problems in the output." << errorMsg;

@@ -5,6 +5,10 @@ DapListTokensResponse::DapListTokensResponse(QObject *parent)
     : DapListTokensRequest(parent)
 {}
 
+DapListTokensResponse::DapListTokensResponse(const OperationContext& context, QObject *parent)
+    : DapListTokensRequest(context, parent)
+{}
+
 QMap<QString, LedgerSpace::TokensData> DapListTokensResponse::getListTokens(const QVariantMap &a_params)
 {
     auto respondCommand = DapListTokensRequest::requestToNode(a_params);

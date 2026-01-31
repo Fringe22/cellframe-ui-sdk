@@ -4,6 +4,10 @@ DapListNetworksResponse::DapListNetworksResponse(QObject *parent)
     : DapListNetworksRequest(parent)
 {}
 
+DapListNetworksResponse::DapListNetworksResponse(const OperationContext& context, QObject *parent)
+    : DapListNetworksRequest(context, parent)
+{}
+
 QStringList DapListNetworksResponse::getListNetworks(const QVariantMap &a_params)
 {
     auto respondVar = DapListNetworksRequest::requestToNode(a_params);

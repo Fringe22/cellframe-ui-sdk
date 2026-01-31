@@ -38,7 +38,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::WALLET_ADDRESS, walletAddress}
                                 ,{Dap::KeysParam::NETWORK_NAME, network}
                                ,{Dap::KeysParam::NODE_URL, nodeUrl}};
-        auto result = DapWalletInfoResponse().getWalletInfo(request);
+        auto result = DapWalletInfoResponse(operationContext()).getWalletInfo(request);
         QString walletAddr = walletAddress.isEmpty() ? result.address : walletAddress;
         QJsonArray tokenArray;
         for(const auto& token: result.tokenList)
@@ -88,7 +88,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         // Web3 mode: query all networks
         QJsonArray networksArray;
         QVariantMap netParams = {{Dap::KeysParam::NODE_URL, nodeUrl}};
-        QStringList allNetworks = DapListNetworksResponse().getListNetworks(netParams);
+        QStringList allNetworks = DapListNetworksResponse(operationContext()).getListNetworks(netParams);
         
         // Get wallet path for app wallets
         QString path = params.value(Dap::KeysParam::WALLET_PATH).toString();

@@ -22,7 +22,7 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
 
     if(!network.isEmpty())
     {
-        auto result = DapFeeResponse().getFee(params);
+        auto result = DapFeeResponse(operationContext()).getFee(params);
 
         QJsonObject objRes;
         QJsonObject objNet;

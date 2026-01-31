@@ -6,6 +6,10 @@ DapListWalletsResponse::DapListWalletsResponse(QObject *parent)
     : DapListWalletsRequest(parent)
 {}
 
+DapListWalletsResponse::DapListWalletsResponse(const OperationContext& context, QObject *parent)
+    : DapListWalletsRequest(context, parent)
+{}
+
 ///Depricated
 QMap<QString,QString> DapListWalletsResponse::getListWallets_depricated(const QVariantMap &a_params)
 {

@@ -5,6 +5,10 @@ DapWalletInfoResponse::DapWalletInfoResponse(QObject *parent)
     : DapWalletInfoRequest(parent)
 {}
 
+DapWalletInfoResponse::DapWalletInfoResponse(const OperationContext& context, QObject *parent)
+    : DapWalletInfoRequest(context, parent)
+{}
+
 DapWalletSpace::WalletInfoType DapWalletInfoResponse::getWalletInfo(const QVariantMap &a_params)
 {
     DapWalletSpace::WalletInfoType result;
