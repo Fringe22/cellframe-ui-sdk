@@ -101,26 +101,26 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
                 // New format: sell_token, buy_token, remain_coins, remain_datoshi, seller_addr, availability, pair
                 orderObject.insert("sell_token", item.value("sell_token").toString());
                 orderObject.insert("buy_token", item.value("buy_token").toString());
-                orderObject.insert("amount", item.value("remain_coins").toVariant().toString());
-                orderObject.insert("amount_datoshi", item.value("remain_datoshi").toVariant().toString());
+                orderObject.insert("amount", item.value("remain_coins").toString());
+                orderObject.insert("amount_datoshi", item.value("remain_datoshi").toString());
                 orderObject.insert("owner_addr", item.value("seller_addr").toString());
                 orderObject.insert("availability", item.value("availability").toString());
                 orderObject.insert("pair", item.value("pair").toString());
                 // No proposed amount or filled percent in new format
-                orderObject.insert("proposed_amount", item.value("remain_coins").toVariant().toString());
+                orderObject.insert("proposed_amount", item.value("remain_coins").toString());
                 orderObject.insert("filled", "0");
             }
             else
             {
                 // Old format: token_sell, token_buy, amount_coins, amount_datoshi, owner_addr, status, ts_created
-                orderObject.insert("sell_token", item.value("token_sell").toString());
-                orderObject.insert("buy_token", item.value("token_buy").toString());
+            orderObject.insert("sell_token", item.value("token_sell").toString());
+            orderObject.insert("buy_token", item.value("token_buy").toString());
                 orderObject.insert("amount", item.value("amount_coins").toVariant().toString());
                 orderObject.insert("amount_datoshi", item.value("amount_datoshi").toVariant().toString());
                 orderObject.insert("owner_addr", item.value("owner_addr").toString());
                 orderObject.insert("availability", item.value("status").toString());
                 orderObject.insert("proposed_amount", item.value("proposed_coins").toVariant().toString());
-                orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
+            orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
                 
                 // Parse date for old format
                 QDateTime date = QDateTime::fromString(item.value("ts_created").toString(), Qt::RFC2822Date).toLocalTime();

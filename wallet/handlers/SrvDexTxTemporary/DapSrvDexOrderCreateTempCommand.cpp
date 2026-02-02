@@ -20,7 +20,7 @@ QVariant DapSrvDexOrderCreateTempCommand::respondToClient(const QVariant &args)
     QString rate = paramsMap.value(Dap::KeysParam::RATE).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
-    
+
     // Advanced settings (fill policy)
     QString fillPolicy = paramsMap.value(Dap::KeysParam::FILL_POLICY).toString();
     QString minFillValue = paramsMap.value(Dap::KeysParam::MIN_FILL_VALUE).toString();
