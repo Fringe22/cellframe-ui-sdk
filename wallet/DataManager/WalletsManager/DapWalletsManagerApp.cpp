@@ -126,6 +126,14 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
             if (newListWallet.value(walletName).status != walletInfo.status)
             {
                 walletInfo.status = newListWallet.value(walletName).status;
+                // Also update walletSign and isSignDeprecated when status changes
+                // This is needed because locked wallets can't provide signature info,
+                // but after unlocking the signature becomes available
+                if (!newListWallet.value(walletName).walletSign.isEmpty())
+                {
+                    walletInfo.walletSign = newListWallet.value(walletName).walletSign;
+                    walletInfo.isSignDeprecated = newListWallet.value(walletName).isSignDeprecated;
+                }
                 if (walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY && !walletInfo.walletInfo.isEmpty())
                 {
                     walletInfo.walletInfo.clear();
