@@ -15,6 +15,7 @@ QVariant DapSrvDexCancelAllBySellerTempCommand::respondToClient(const QVariant &
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString wallet = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString seller = paramsMap.value(Dap::KeysParam::SELLER).toString();
+    QString pair = paramsMap.value(Dap::KeysParam::PAIR).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     
@@ -26,6 +27,7 @@ QVariant DapSrvDexCancelAllBySellerTempCommand::respondToClient(const QVariant &
         {Dap::KeysParam::NETWORK_NAME, network},
         {Dap::KeysParam::WALLET_NAME, wallet},
         {Dap::KeysParam::SELLER, seller},
+        {Dap::KeysParam::PAIR, pair},
         {Dap::KeysParam::FEE, fee},
         {Dap::KeysParam::NODE_URL, nodeUrl},
         {Dap::KeysParam::LIMIT, limit},
