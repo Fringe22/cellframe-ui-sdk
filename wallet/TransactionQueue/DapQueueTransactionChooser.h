@@ -3,6 +3,9 @@
 #include "handlers/Factory/DapTaskRunner.h"
 #include "DapTransactionQueueController.h"
 #include "handlers/Core/SessionRegistry.h"
+#include "CommandKeys.h"
+#include <QJsonDocument>
+#include <QJsonObject>
 
 class DapQueueTransactionChooser : public QObject
 {
@@ -37,9 +40,12 @@ public:
                 DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
                 Q_ASSERT_X(controller, "DapTransactionQueueController", "Not found");
                 controller->createTransactionRespond(result, opContext);
+                
                 if(callback)
                 {
-                    callback(result);
+                    // Process result to add wallet_address on error and remove queueHash
+                    QVariant processedResult = processTransactionResult(result, opContext);
+                    callback(processedResult);
                 }
             };
 
@@ -60,6 +66,45 @@ public:
                 callback(respond);
             }
         }
+    }
+    
+    /**
+     * @brief Process transaction result to standardize error responses
+     * 
+     * On error (success: false):
+     * - Adds wallet_address from operation context
+     * - Removes queueHash from response
+     */
+    static QVariant processTransactionResult(const QVariant& result, const OperationContext& opContext)
+    {
+        QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+        if(doc.isNull())
+        {
+            return result;
+        }
+        
+        QJsonObject obj = doc.object();
+        QJsonObject resultObj = obj["result"].toObject();
+        
+        // Check if this is an error response
+        bool success = resultObj["success"].toBool(true);
+        if(!success)
+        {
+            // Add wallet_address from operation context
+            if(!opContext.walletAddress.isEmpty())
+            {
+                resultObj["wallet_address"] = opContext.walletAddress;
+            }
+            
+            // Remove queueHash from error response
+            resultObj.remove("queueHash");
+            resultObj.remove(Dap::KeysParam::HASH_QUEUE_KEY);
+            
+            obj["result"] = resultObj;
+            return QJsonDocument(obj).toJson();
+        }
+        
+        return result;
     }
 
 private:

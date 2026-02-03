@@ -88,7 +88,14 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
 
         if(!found)
         {
-            error = "The transaction with id " + queueHash + " was not found.";
+            // Transaction not found in queue or removed history
+            // Treat as removed by user (manual cleanup or external removal)
+            resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
+            resultObject.insert("walletAddr", walletAddr);
+            resultObject.insert("status", "removed");
+            resultObject.insert("reasonCode", DapTransactionQueueController::removalReasonToCode(
+                DapTransactionQueueController::RemovalReason::ManualRequest));
+            resultObject.insert("reason", "removed_by_user");
         }
     }
 
