@@ -790,14 +790,23 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         return result;
     };
     
-    // Check main value
-    DEBUG << "[walletInfoReceived] Checking main token balance...";
-    if (!checkBalance(tokenName, valueStr)) {
-        WARNING << "[walletInfoReceived] INSUFFICIENT FUNDS for token:" << tokenName
-                << "required:" << valueStr
-                << "available:" << (balances.contains(tokenName) ? balances[tokenName].toCoinsString() : "TOKEN NOT FOUND");
-        clearCurrentOperation(walletAddr, RemovalReason::InsufficientFunds);
-        return;
+    // Check main value (skip if amount is empty or zero - e.g., for CondRemove which returns funds)
+    bool skipMainBalanceCheck = valueStr.isEmpty() || valueStr == "0" || valueStr == "0.0";
+    if(skipMainBalanceCheck)
+    {
+        DEBUG << "[walletInfoReceived] Main balance check SKIPPED: amount is empty or zero (command:" << op.commandName << ")";
+    }
+    else
+    {
+        DEBUG << "[walletInfoReceived] Checking main token balance...";
+        if(!checkBalance(tokenName, valueStr))
+        {
+            WARNING << "[walletInfoReceived] INSUFFICIENT FUNDS for token:" << tokenName
+                    << "required:" << valueStr
+                    << "available:" << (balances.contains(tokenName) ? balances[tokenName].toCoinsString() : "TOKEN NOT FOUND");
+            clearCurrentOperation(walletAddr, RemovalReason::InsufficientFunds);
+            return;
+        }
     }
     
     // Check fees
