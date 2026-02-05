@@ -23,6 +23,8 @@ add_library(${PROJECT_NAME} STATIC
     DapGetSrvDexSlippageCommand.h
     DapGetSrvDexHistoryCommand.cpp
     DapGetSrvDexHistoryCommand.h
+    DapGetSrvDexFindMatchesCommand.cpp
+    DapGetSrvDexFindMatchesCommand.h
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC

@@ -1,5 +1,6 @@
 #include "DapSrvDexPurchaseMultiTempCommand.h"
 #include "Requests/RequestValidator/SrvDexTxTemporary/DapSrvDexPurchaseMultiRequest.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 DapSrvDexPurchaseMultiTempCommand::DapSrvDexPurchaseMultiTempCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -41,6 +42,7 @@ QVariant DapSrvDexPurchaseMultiTempCommand::respondToClient(const QVariant &args
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultStruct.result);
+    DapTransactionBaseCommand::resultObjectUpdate(resultObject, paramsMap);
     addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);

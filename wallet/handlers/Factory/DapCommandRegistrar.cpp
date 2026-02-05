@@ -126,6 +126,7 @@
 #include "SrvDex/DapGetSrvDexVolumeCommand.h"
 #include "SrvDex/DapGetSrvDexSlippageCommand.h"
 #include "SrvDex/DapGetSrvDexHistoryCommand.h"
+#include "SrvDex/DapGetSrvDexFindMatchesCommand.h"
 
 // SrvDex Transaction Commands
 #include "Transactions/Commands/SrvDex/DapTxSrvDexOrderCreate.h"
@@ -268,6 +269,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetSrvDexVolumeCommand>("DapGetSrvDexVolumeCommand");
     DapWorkerAutoRegistrar<DapGetSrvDexSlippageCommand>("DapGetSrvDexSlippageCommand");
     DapWorkerAutoRegistrar<DapGetSrvDexHistoryCommand>("DapGetSrvDexHistoryCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexFindMatchesCommand>("DapGetSrvDexFindMatchesCommand");
 
     // SrvDex Transaction Commands Registration
     DapWorkerAutoRegistrar<DapTxSrvDexOrderCreate>("DapTxSrvDexOrderCreate");

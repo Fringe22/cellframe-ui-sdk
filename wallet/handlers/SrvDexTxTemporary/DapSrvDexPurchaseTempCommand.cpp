@@ -1,5 +1,6 @@
 #include "DapSrvDexPurchaseTempCommand.h"
 #include "Requests/RequestValidator/SrvDexTxTemporary/DapSrvDexPurchaseRequest.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 DapSrvDexPurchaseTempCommand::DapSrvDexPurchaseTempCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -41,6 +42,7 @@ QVariant DapSrvDexPurchaseTempCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultStruct.result);
+    DapTransactionBaseCommand::resultObjectUpdate(resultObject, paramsMap);
     addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);

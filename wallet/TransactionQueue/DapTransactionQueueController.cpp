@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QDateTime>
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QDir>
 #include "../DapTypes/DapCoin.h"
 #include "../DapTypes/DapExpConvert.h"
@@ -732,14 +733,39 @@ void DapTransactionQueueController::createTransactionRespond(const QVariant &rcv
         }
     }
 
-    QJsonObject object = replyObj["result"].toObject();
+    // Handle both object and array formats for "result"
+    QJsonObject object;
+    QJsonValue resultValue = replyObj["result"];
+    if(resultValue.isObject())
+    {
+        object = resultValue.toObject();
+    }
+    else if(resultValue.isArray())
+    {
+        // SrvDex commands return result as array - get first element
+        QJsonArray resultArray = resultValue.toArray();
+        if(!resultArray.isEmpty())
+        {
+            object = resultArray.first().toObject();
+        }
+    }
+    
+    // Try to get params from result first, then from root (for SrvDex temp commands)
     QString walletAddress = object.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    if(walletAddress.isEmpty())
+    {
+        walletAddress = replyObj.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    }
     if(walletAddress.isEmpty())
     {
         WARNING << "!!! walletAddress not found, params: " << object;
         return;
     }
     QString queueHash = object.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
+    if(queueHash.isEmpty())
+    {
+        queueHash = replyObj.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
+    }
     QString hash = object.value(Dap::KeysParam::TX_HASH).toString();
 
     if(hash.isEmpty())

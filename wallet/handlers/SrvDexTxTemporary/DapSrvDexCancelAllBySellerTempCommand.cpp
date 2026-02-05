@@ -1,5 +1,6 @@
 #include "DapSrvDexCancelAllBySellerTempCommand.h"
 #include "Requests/RequestValidator/SrvDexTxTemporary/DapSrvDexCancelAllBySellerRequest.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 DapSrvDexCancelAllBySellerTempCommand::DapSrvDexCancelAllBySellerTempCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -39,6 +40,7 @@ QVariant DapSrvDexCancelAllBySellerTempCommand::respondToClient(const QVariant &
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultStruct.result);
+    DapTransactionBaseCommand::resultObjectUpdate(resultObject, paramsMap);
     addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);

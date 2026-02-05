@@ -1,5 +1,6 @@
 #include "DapSrvDexOrderRemoveTempCommand.h"
 #include "Requests/RequestValidator/SrvDexTxTemporary/DapSrvDexOrderRemoveRequest.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 DapSrvDexOrderRemoveTempCommand::DapSrvDexOrderRemoveTempCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -31,6 +32,7 @@ QVariant DapSrvDexOrderRemoveTempCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultStruct.result);
+    DapTransactionBaseCommand::resultObjectUpdate(resultObject, paramsMap);
     addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);

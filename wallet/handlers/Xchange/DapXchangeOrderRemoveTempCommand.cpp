@@ -1,6 +1,7 @@
 #include "DapXchangeOrderRemoveTempCommand.h"
 #include "Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
 #include "Helpers/CommandKeys.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 #include <QJsonObject>
 #include <QJsonDocument>
 
@@ -34,6 +35,7 @@ QVariant DapXchangeOrderRemoveTempCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultStruct.result);
+    DapTransactionBaseCommand::resultObjectUpdate(resultObject, paramsMap);
     addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);

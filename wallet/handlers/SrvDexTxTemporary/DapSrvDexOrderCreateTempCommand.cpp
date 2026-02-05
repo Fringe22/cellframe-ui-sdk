@@ -1,5 +1,6 @@
 #include "DapSrvDexOrderCreateTempCommand.h"
 #include "Requests/RequestValidator/SrvDexTxTemporary/DapSrvDexOrderCreateRequest.h"
+#include "Transactions/DapTransactionBaseCommand.h"
 
 DapSrvDexOrderCreateTempCommand::DapSrvDexOrderCreateTempCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -43,6 +44,7 @@ QVariant DapSrvDexOrderCreateTempCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultStruct.result);
+    DapTransactionBaseCommand::resultObjectUpdate(resultObject, paramsMap);
     addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);
