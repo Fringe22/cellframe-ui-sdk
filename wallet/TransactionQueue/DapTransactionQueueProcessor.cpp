@@ -31,15 +31,15 @@ static bool initializeProcessors()
     map["DapSharedTakeCommand"] = DapTransactionQueueProcessor::processSharedTake;
     map["DapTxSharedTake"] = DapTransactionQueueProcessor::processSharedTake;
 
-    // SrvDex (DEX v2) temporary commands
-    map["DapSrvDexOrderCreateTempCommand"] = DapTransactionQueueProcessor::processSrvDexOrder;
-    map["DapSrvDexOrderRemoveTempCommand"] = DapTransactionQueueProcessor::processSrvDexOrder;
-    map["DapSrvDexOrderUpdateTempCommand"] = DapTransactionQueueProcessor::processSrvDexOrder;
-    map["DapSrvDexPurchaseTempCommand"] = DapTransactionQueueProcessor::processSrvDexPurchase;
-    map["DapSrvDexPurchaseMultiTempCommand"] = DapTransactionQueueProcessor::processSrvDexPurchase;
-    map["DapSrvDexPurchaseAutoTempCommand"] = DapTransactionQueueProcessor::processSrvDexPurchase;
-    map["DapSrvDexCancelAllBySellerTempCommand"] = DapTransactionQueueProcessor::processSrvDexOrder;
-    map["DapSrvDexMigrateTempCommand"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    // SrvDex (DEX v2) transaction commands
+    map["DapTxSrvDexOrderCreate"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexOrderRemove"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexOrderUpdate"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexPurchase"] = DapTransactionQueueProcessor::processSrvDexPurchase;
+    map["DapTxSrvDexPurchaseMulti"] = DapTransactionQueueProcessor::processSrvDexPurchase;
+    map["DapTxSrvDexPurchaseAuto"] = DapTransactionQueueProcessor::processSrvDexPurchase;
+    map["DapTxSrvDexCancelAll"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexMigrate"] = DapTransactionQueueProcessor::processSrvDexOrder;
     map["DapXchangeOrderRemoveTempCommand"] = DapTransactionQueueProcessor::processSrvDexOrder;
 
     qDebug() << "[Queue] [DapTransactionQueueProcessor] Default processors initialized";

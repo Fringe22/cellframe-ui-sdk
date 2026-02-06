@@ -1,4 +1,5 @@
 #include "DapTxSrvDexOrderRemove.h"
+#include "CellframeNode.h"
 #include "Factory/DapWorkerFactory.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexOrderRemove] "
@@ -19,14 +20,14 @@ QByteArray DapTxSrvDexOrderRemove::preparationJson(const QVariant &data, QString
     };
 
     QVariantMap paramsMap = data.toMap();
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network    = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString orderHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString orderHash  = paramsMap.value(Dap::KeysParam::ORDER_HASH).toString();
+    QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
-    if (sourceUrl.isEmpty())
-        return getError("DapTxSrvDexOrderRemove requires parameter -sourceUrl");
+    if (nodeUrl.isEmpty())
+        return getError("DapTxSrvDexOrderRemove requires parameter -nodeUrl");
     if (network.isEmpty())
         return getError("DapTxSrvDexOrderRemove requires parameter -network");
     if (walletAddr.isEmpty())
@@ -36,22 +37,84 @@ QByteArray DapTxSrvDexOrderRemove::preparationJson(const QVariant &data, QString
     if (fee.isEmpty())
         return getError("DapTxSrvDexOrderRemove requires parameter -fee");
 
-    // TODO: Implement when srv_dex compose API is available
-    // Required command: srv_dex order remove -net <net> -order <hash> -w <wallet> -fee <fee>
+    // Build CLI command: srv_dex order remove -net <net> -order <hash> -unsigned -addr <addr> -fee <fee>
+    QString command = QString("srv_dex order remove -net %1 -order %2 -unsigned -addr %3 -fee %4")
+        .arg(network, orderHash, walletAddr, fee);
 
-    WARNING << "SrvDex order remove compose API not yet implemented";
-    return getError("SrvDex order remove compose API not yet implemented");
+    DEBUG << "Sending CLI command:" << command;
+
+    // Execute CLI request to node
+    std::string response = cellframe_node::getCellframeNodeInterface(
+        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+    QByteArray responseBytes = QByteArray::fromStdString(response);
+
+    // Parse JSON response
+    QJsonParseError parseError;
+    QJsonDocument responseDoc = QJsonDocument::fromJson(responseBytes, &parseError);
+    if (parseError.error != QJsonParseError::NoError || !responseDoc.isObject())
+    {
+        return getError(QString("Failed to parse node response: %1").arg(parseError.errorString()));
+    }
+
+    QJsonObject responseObj = responseDoc.object();
+
+    // Check for errors at top level
+    if (responseObj.contains("errors"))
+    {
+        QJsonArray errorsArray = responseObj.value("errors").toArray();
+        if (!errorsArray.isEmpty())
+        {
+            QJsonObject errorObj = errorsArray.first().toObject();
+            QString errorMsg = errorObj.value("message").toString();
+            return getError(errorMsg.isEmpty() ? "Unknown node error" : errorMsg);
+        }
+    }
+
+    QJsonArray resultArray = responseObj.value("result").toArray();
+    if (resultArray.isEmpty())
+    {
+        return getError("Empty result from node");
+    }
+
+    QJsonObject resultObj = resultArray.first().toObject();
+
+    // Check for errors inside result
+    if (resultObj.contains("errors"))
+    {
+        QJsonArray errorsArray = resultObj.value("errors").toArray();
+        if (!errorsArray.isEmpty())
+        {
+            QJsonObject errorObj = errorsArray.first().toObject();
+            QString errorMsg = errorObj.value("message").toString();
+            return getError(errorMsg.isEmpty() ? "Unknown node error" : errorMsg);
+        }
+    }
+
+    // Extract tx field
+    if (!resultObj.contains("tx"))
+    {
+        return getError("No 'tx' field in node response");
+    }
+
+    QJsonValue txValue = resultObj.value("tx");
+    QJsonDocument txDoc;
+    if (txValue.isObject())
+    {
+        txDoc = QJsonDocument(txValue.toObject());
+    }
+    else if (txValue.isString())
+    {
+        txDoc = QJsonDocument::fromJson(txValue.toString().toUtf8());
+    }
+    else
+    {
+        return getError("Unexpected 'tx' field format in node response");
+    }
+
+    if (txDoc.isNull())
+    {
+        return getError("Failed to parse 'tx' field from node response");
+    }
+
+    return txDoc.toJson(QJsonDocument::Compact);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
