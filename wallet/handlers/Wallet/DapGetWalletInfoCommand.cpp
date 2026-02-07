@@ -13,7 +13,8 @@ DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, Q
 QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
 {
     // Check if shutting down before starting any operations
-    if (isShuttingDown()) {
+    if(isShuttingDown())
+    {
         qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
         QJsonObject errorObj;
         errorObj.insert(ERROR_KEY, QString("Wallet info request aborted - application shutting down"));
@@ -28,7 +29,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     
     // Get nodeUrl from operation context (filled during routing) or params
     QString nodeUrl = m_opContext.nodeUrl;
-    if (nodeUrl.isEmpty()) {
+    if(nodeUrl.isEmpty())
+    {
         nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
     }
     
@@ -37,32 +39,35 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
         QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}
                                 ,{Dap::KeysParam::WALLET_ADDRESS, walletAddress}
                                 ,{Dap::KeysParam::NETWORK_NAME, network}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
-        auto result = DapWalletInfoResponse(operationContext()).getWalletInfo(request);
-        QString walletAddr = walletAddress.isEmpty() ? result.address : walletAddress;
-        QJsonArray tokenArray;
-        for(const auto& token: result.tokenList)
+                                ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+        auto fetchResult = DapWalletInfoResponse(operationContext()).getNetworkObject(request);
+        if(!fetchResult.success)
         {
-            QJsonObject tokenObj;
-            tokenObj.insert(Dap::JsonKeys::TOKEN_NAME, token.token );
-            tokenObj.insert(Dap::JsonKeys::BALANCE, token.coins);
-            tokenObj.insert(Dap::JsonKeys::DATOSHI, token.datoshi);
-            tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, "");
-            tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, "");
+            return QJsonObject();
+        }
+
+        // Apply available balance calculation (queue-aware) to each token
+        QJsonObject networkObj = fetchResult.networkJsonObject;
+        QString walletAddr = walletAddress.isEmpty()
+            ? networkObj.value(Dap::JsonKeys::ADDRESS).toString()
+            : walletAddress;
+        QJsonArray tokenArray = networkObj.value(Dap::JsonKeys::TOKENS).toArray();
+        QJsonArray updatedTokens;
+        for(const auto& tokenVal : tokenArray)
+        {
+            QJsonObject tokenObj = tokenVal.toObject();
             QString availableDatoshi, availableCoins;
-            if(getAvailableBalance(walletAddr, token.datoshi,
-                                    token.token, availableDatoshi, availableCoins))
+            if(getAvailableBalance(walletAddr,
+                                    tokenObj.value(Dap::JsonKeys::DATOSHI).toString(),
+                                    tokenObj.value(Dap::JsonKeys::TOKEN_NAME).toString(),
+                                    availableDatoshi, availableCoins))
             {
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, availableCoins);
                 tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, availableDatoshi);
             }
-            tokenArray.append(tokenObj);
+            updatedTokens.append(tokenObj);
         }
-        QJsonObject networkObj;
-        networkObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
-        networkObj.insert(Dap::JsonKeys::ADDRESS, result.address);
-        networkObj.insert(Dap::JsonKeys::NETWORK, network);
-        networkObj.insert(Dap::JsonKeys::SIGN_TYPE, result.walletSignType);
+        networkObj.insert(Dap::JsonKeys::TOKENS, updatedTokens);
         return networkObj;
     };
     
@@ -73,7 +78,8 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     resultObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
     
     // UI mode: specific network requested - use walletAddr directly (like backup version)
-    if(!network.isEmpty()) {
+    if(!network.isEmpty())
+    {
         // Single network request (UI mode)
         auto networkObj = getNetworkObject(walletName, walletAddr, network);
         resultObj.insert(Dap::JsonKeys::NETWORK, networkObj);

@@ -31,4 +31,5 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     dap-handlers-base
     dap-handlers-factory
     cellframe-node-interface
+    dap-wallet-requests
 )

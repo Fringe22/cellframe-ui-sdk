@@ -13,7 +13,8 @@ DapGetWalletInfoQueueCommand::DapGetWalletInfoQueueCommand(const QString &asServ
     , m_queueController(qobject_cast<DapTransactionQueueController*>(queueController))
 {
     // If queueController not passed via helper, use singleton
-    if (!m_queueController) {
+    if(!m_queueController)
+    {
         m_queueController = DapTransactionQueueController::getTransactionController();
         qDebug() << "[DapGetWalletInfoQueueCommand] Using singleton queueController:" << (m_queueController ? "OK" : "NULL");
     }
@@ -21,12 +22,7 @@ DapGetWalletInfoQueueCommand::DapGetWalletInfoQueueCommand(const QString &asServ
 
 bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
                                                        QString& availableDatoshi, QString& availableCoins)
-{
-    qDebug() << LOG_PREFIX << "=== CALCULATING AVAILABLE BALANCE ===";
-    qDebug() << LOG_PREFIX << "walletAddr:" << walletAddr;
-    qDebug() << LOG_PREFIX << "ticker:" << ticker;
-    qDebug() << LOG_PREFIX << "fullBalance (datoshi):" << datoshi;
-    
+{   
     if(!m_queueController)
     {
         qWarning() << LOG_PREFIX << "m_queueController is NULL! Returning false";
@@ -34,71 +30,42 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
     }
     
     auto queueData = m_queueController->getTransactionsInfo(walletAddr);
-    qDebug() << LOG_PREFIX << "Queue operations count:" << queueData.size();
 
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
-    qDebug() << LOG_PREFIX << "Initial balance (coins):" << res.toCoinsString();
     
     bool isHasDatoshi = false;
     int itemIndex = 0;
     
     for(const auto& item: queueData)
-    {
-        qDebug() << LOG_PREFIX << "Processing queue item[" << itemIndex << "]:";
-        qDebug() << LOG_PREFIX << "  item.ticker:" << item.ticker;
-        qDebug() << LOG_PREFIX << "  item.nativeTiker:" << item.nativeTiker;
-        qDebug() << LOG_PREFIX << "  item.value:" << item.value;
-        qDebug() << LOG_PREFIX << "  item.fee:" << item.fee;
-        qDebug() << LOG_PREFIX << "  item.netFee:" << item.netFee;
-        
+    {       
         if(ticker == item.nativeTiker)
         {
-            qDebug() << LOG_PREFIX << "  -> MATCH: ticker == nativeTiker, deducting fees";
             Dap::Coin feeValue = dap_uint256_scan_uninteger(item.fee.toStdString().data());
-            qDebug() << LOG_PREFIX << "     fee (coins):" << feeValue.toCoinsString();
             res = res - feeValue;
             isHasDatoshi = true;
             if(!item.netFee.isEmpty())
             {
                 Dap::Coin netFeeValue = item.netFee;
-                qDebug() << LOG_PREFIX << "     netFee (coins):" << netFeeValue.toCoinsString();
                 res = res - netFeeValue;
             }
-            qDebug() << LOG_PREFIX << "     balance after fee deduction:" << res.toCoinsString();
         }
         if(ticker == item.ticker)
         {
-            qDebug() << LOG_PREFIX << "  -> MATCH: ticker == item.ticker, deducting value";
             Dap::Coin value = item.value;
-            qDebug() << LOG_PREFIX << "     value (coins):" << value.toCoinsString();
             res = res - value;
             isHasDatoshi = true;
-            qDebug() << LOG_PREFIX << "     balance after value deduction:" << res.toCoinsString();
         }
-        
-        if(ticker != item.nativeTiker && ticker != item.ticker)
-        {
-            qDebug() << LOG_PREFIX << "  -> NO MATCH for ticker:" << ticker;
-        }
-        
+              
         itemIndex++;
     }
     
-    qDebug() << LOG_PREFIX << "isHasDatoshi (found matching operations):" << isHasDatoshi;
-    
     if(!isHasDatoshi)
     {
-        qDebug() << LOG_PREFIX << "No matching operations found, returning FALSE (no availableBalance to show)";
         return false;
     }
     
     availableDatoshi = res.toDatoshiString();
     availableCoins = res.toCoinsString();
-    
-    qDebug() << LOG_PREFIX << "=== RESULT ===";
-    qDebug() << LOG_PREFIX << "availableCoins:" << availableCoins;
-    qDebug() << LOG_PREFIX << "availableDatoshi:" << availableDatoshi;
-    qDebug() << LOG_PREFIX << "Returning TRUE";
     
     return true;
 }
@@ -106,20 +73,20 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
 QString DapGetWalletInfoQueueCommand::getWalletPath(const QString& walletName)
 {
     auto* router = CommandRouter::instance();
-    if (!router || !router->isInitialized())
+    if(!router || !router->isInitialized())
     {
         qWarning() << "[DapGetWalletInfoQueueCommand] CommandRouter not initialized for getWalletPath";
         return QString();
     }
     
     auto* wm = router->dataManager()->getWalletManager();
-    if (!wm)
+    if(!wm)
     {
         return QString();
     }
     
     const auto& walletsInfo = wm->getWalletsInfo();
-    if (!walletsInfo.contains(walletName))
+    if(!walletsInfo.contains(walletName))
     {
         return QString();
     }
@@ -130,20 +97,20 @@ QString DapGetWalletInfoQueueCommand::getWalletPath(const QString& walletName)
 bool DapGetWalletInfoQueueCommand::isNodeWallet(const QString& walletName)
 {
     auto* router = CommandRouter::instance();
-    if (!router || !router->isInitialized())
+    if(!router || !router->isInitialized())
     {
         qWarning() << "[DapGetWalletInfoQueueCommand] CommandRouter not initialized for isNodeWallet";
         return false;
     }
     
     auto* wm = router->dataManager()->getWalletManager();
-    if (!wm)
+    if(!wm)
     {
         return false;
     }
     
     const auto& walletsInfo = wm->getWalletsInfo();
-    if (!walletsInfo.contains(walletName))
+    if(!walletsInfo.contains(walletName))
     {
         return false;
     }

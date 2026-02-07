@@ -127,7 +127,7 @@ void DapWalletsManager::setCurrentWallet(const QPair<int, QString> &wallet)
     emit currentWalletChanged();
     
     // Emit signals for configuration save and model updates
-    if (!newWalletName.isEmpty())
+    if(!newWalletName.isEmpty())
     {
         emit walletConfigSaveRequired(newWalletName);
         emit walletModelUpdateRequired(newWalletName, m_currentNetwork);
@@ -248,7 +248,8 @@ void DapWalletsManager::cleareAndUpdate()
 void DapWalletsManager::startPolling()
 {
     qInfo() << "[DapWalletsManager] Starting wallet polling";
-    if (m_walletsApp) {
+    if(m_walletsApp)
+    {
         m_walletsApp->startPolling();
     }
     // Note: m_walletsNode uses initManager() triggered by networkListChanged signal
@@ -357,7 +358,10 @@ void DapWalletsManager::walletListChangedSlot()
                 walletList.insert(wallet.walletName, wallet);
             }
         }
-        m_walletsInfo = std::move(walletList);
+        {
+            QMutexLocker locker(&m_walletsInfoMutex);
+            m_walletsInfo = std::move(walletList);
+        }
 
         propagateAuthorizedWalletLists();
         emit walletListChanged();
@@ -412,8 +416,11 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
     {
         return;
     }
+
+    QMutexLocker locker(&m_walletsInfoMutex);
     if(!m_walletsInfo.contains(walletName))
     {
+        locker.unlock();
         walletListChangedSlot();
         WARNING << QString("The list does not contain the %1 wallet.").arg(walletName);
         return;
@@ -439,9 +446,11 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
     bool newWalletHasAllAddresses = hasAllAddresses(info);
     
     m_walletsInfo.insert(walletName, info);
+    locker.unlock();
+
     emit walletInfoChanged(walletName, networkName);
 
-    if (newWalletHasAllAddresses && !oldWalletHadAllAddresses)
+    if(newWalletHasAllAddresses && !oldWalletHadAllAddresses)
     {
         emit walletAllAddressesAssigned(walletName);
         qDebug() << QString("[DapWalletsManager] All addresses assigned for wallet: %1").arg(walletName);
@@ -502,4 +511,25 @@ void DapWalletsManager::onSubManagerAllWalletsInfoUpdated()
     {
         emit allWalletsInfoUpdated();
     }
+}
+
+QMap<QString, CommonWallet::WalletInfo> DapWalletsManager::getWalletsInfoCopy() const
+{
+    QMutexLocker locker(&m_walletsInfoMutex);
+    return m_walletsInfo;
+}
+
+void DapWalletsManager::updateWalletNetworkInfo(const QString& walletName, const QString& network,
+                                                 const CommonWallet::WalletNetworkInfo& netInfo)
+{
+    QMutexLocker locker(&m_walletsInfoMutex);
+    if(!m_walletsInfo.contains(walletName))
+    {
+        qWarning() << "[DapWalletsManager] updateWalletNetworkInfo: wallet not found:" << walletName;
+        return;
+    }
+    m_walletsInfo[walletName].walletInfo.insert(network, netInfo);
+    locker.unlock();
+
+    emit walletInfoChanged(walletName, network);
 }

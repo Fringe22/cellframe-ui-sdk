@@ -47,6 +47,10 @@ public:
     void setBackgroundUpdateKey();
 
     void setAuthtorizedList(QStringList list);
+
+    /// Stale data threshold for wallet network info (ms)
+    static constexpr int TIME_WALLET_INFO_UPDATE = 30000;
+
 public slots:
     virtual void updateListWallets() {}
 
@@ -87,7 +91,6 @@ protected:
     bool m_isFirstRespond = false;
     bool m_isRequestInfo = false;
 
-    const int TIME_WALLET_INFO_UPDATE = 30000;
     const int TIME_WALLET_LIST_UPDATE = 3000;
 
     UpdateType m_updateType = UpdateType::SINGLE;

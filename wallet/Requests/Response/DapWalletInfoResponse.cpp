@@ -1,5 +1,6 @@
 #include "DapWalletInfoResponse.h"
-// #include "CommandType.h"
+#include "Helpers/CommandKeys.h"
+#include <QDateTime>
 
 DapWalletInfoResponse::DapWalletInfoResponse(QObject *parent)
     : DapWalletInfoRequest(parent)
@@ -72,4 +73,61 @@ DapWalletSpace::WalletInfoType DapWalletInfoResponse::getWalletInfo(const QVaria
         }
     }
     return result;
+}
+
+WalletNetworkFetchResult DapWalletInfoResponse::getNetworkObject(const QVariantMap& params)
+{
+    WalletNetworkFetchResult fetchResult;
+
+    auto walletInfoType = getWalletInfo(params);
+    if(walletInfoType.address.isEmpty() && walletInfoType.tokenList.isEmpty())
+    {
+        return fetchResult;
+    }
+
+    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    // Build CommonWallet::WalletNetworkInfo for manager cache
+    CommonWallet::WalletNetworkInfo& netInfo = fetchResult.networkInfo;
+    netInfo.network = network;
+    netInfo.address = walletInfoType.address;
+    netInfo.isLoad = true;
+    netInfo.lastUpdated = QDateTime::currentMSecsSinceEpoch();
+
+    // Build JSON tokens array and WalletTokensInfo list simultaneously
+    QJsonArray tokenArray;
+    for(const auto& token : walletInfoType.tokenList)
+    {
+        // For WalletNetworkInfo
+        CommonWallet::WalletTokensInfo tokenInfo;
+        tokenInfo.tokenName = token.token;
+        tokenInfo.value = token.coins;
+        tokenInfo.datoshi = token.datoshi;
+        tokenInfo.ticker = token.token;
+        tokenInfo.network = network;
+        tokenInfo.isLoad = true;
+        netInfo.networkInfo.append(std::move(tokenInfo));
+
+        // For JSON response
+        QJsonObject tokenObj;
+        tokenObj.insert(Dap::JsonKeys::TOKEN_NAME, token.token);
+        tokenObj.insert(Dap::JsonKeys::BALANCE, token.coins);
+        tokenObj.insert(Dap::JsonKeys::DATOSHI, token.datoshi);
+        tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, QString());
+        tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, QString());
+        tokenArray.append(tokenObj);
+    }
+
+    // Build network JSON object
+    QJsonObject networkObj;
+    networkObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
+    networkObj.insert(Dap::JsonKeys::ADDRESS, walletInfoType.address);
+    networkObj.insert(Dap::JsonKeys::NETWORK, network);
+    networkObj.insert(Dap::JsonKeys::SIGN_TYPE, walletInfoType.walletSignType);
+
+    fetchResult.networkJsonObject = networkObj;
+    fetchResult.walletSignType = walletInfoType.walletSignType;
+    fetchResult.success = true;
+
+    return fetchResult;
 }
