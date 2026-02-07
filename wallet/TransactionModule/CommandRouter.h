@@ -82,6 +82,19 @@ private:
     void routeToApproval(IOperationProcessor* processor);
     void executeDirectly(IOperationProcessor* processor);
     
+    /**
+     * @brief Check if request has a valid signature that allows skipping user approval
+     * 
+     * Checks:
+     * 1. Session has pKeyHashCert (persistent session with certificate)
+     * 2. Command is in the session's allowed methods list
+     * 3. Request contains _signature and it is cryptographically valid
+     * 
+     * @param request Command request containing _signature in params
+     * @return true if signature is valid and approval can be skipped
+     */
+    bool isSignatureValid(const CommandExecution::CommandRequest& request) const;
+    
     static CommandRouter* s_instance;
     DapDataManager* m_dataManager = nullptr;
     DapOperationUIManager* m_uiManager = nullptr;

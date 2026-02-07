@@ -83,7 +83,7 @@ void DapWebServerController::onReadyRead()
           <<"Connection: keep-alive\r\n"
           <<"Access-Control-Allow-Origin: *\r\n"
           <<"Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE\r\n"
-          <<"Access-Control-Allow-Headers: Content-Type, Authorization\r\n"
+          <<"Access-Control-Allow-Headers: Content-Type, Authorization, X-Signature\r\n"
           <<"Access-Control-Allow-Private-Network: true\r\n"
           <<"Access-Control-Max-Age: 86400\r\n"
           <<"\r\n";
