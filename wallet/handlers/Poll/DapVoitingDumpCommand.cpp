@@ -15,8 +15,65 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
     QString errorMsg;
     if(!request["errors"].isNull())
     {
-        QJsonArray errArr = request["errors"].toArray();
-        QJsonObject errObj = errArr[0].toObject()["error"].toObject();
+        QJsonValue errValue = request["errors"];
+        if(errValue.isString())
+        {
+            errorMsg = errValue.toString();
+        }
+        else if(errValue.isArray())
+        {
+            QJsonArray errArr = errValue.toArray();
+            if(!errArr.isEmpty())
+            {
+                QJsonValue firstErr = errArr[0];
+                if(firstErr.isObject())
+                {
+                    QJsonObject firstErrObj = firstErr.toObject();
+                    if(firstErrObj.contains("error"))
+                    {
+                        QJsonValue innerErr = firstErrObj["error"];
+                        if(innerErr.isObject())
+                        {
+                            errorMsg = QJsonDocument(innerErr.toObject()).toJson(QJsonDocument::Compact);
+                        }
+                        else if(innerErr.isString())
+                        {
+                            errorMsg = innerErr.toString();
+                        }
+                        else
+                        {
+                            errorMsg = "Unknown error format in errors array.";
+                        }
+                    }
+                    else
+                    {
+                        errorMsg = QJsonDocument(firstErrObj).toJson(QJsonDocument::Compact);
+                    }
+                }
+                else if(firstErr.isString())
+                {
+                    errorMsg = firstErr.toString();
+                }
+                else
+                {
+                    errorMsg = "Unknown error format in errors array element.";
+                }
+            }
+            else
+            {
+                errorMsg = "Empty errors array received.";
+            }
+        }
+        else if(errValue.isObject())
+        {
+            errorMsg = QJsonDocument(errValue.toObject()).toJson(QJsonDocument::Compact);
+        }
+        else
+        {
+            errorMsg = "Unknown error format received.";
+        }
+
+        qWarning() << "[DapVoitingDumpCommand] Error from node:" << errorMsg;
     }
     else
     {
