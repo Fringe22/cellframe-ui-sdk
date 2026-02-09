@@ -207,6 +207,27 @@ bool DapGenericModel<ItemStruct>::updateModel(const QList<Item>& newItems)
 }
 
 template<typename ItemStruct>
+bool DapGenericModel<ItemStruct>::softUpdate(const QList<Item>& newItems)
+{
+    // Same items, possibly different order -> use layoutChanged (no flicker)
+    if (m_items.size() == newItems.size() && !m_items.isEmpty())
+    {
+        emit layoutAboutToBeChanged();
+        m_items = newItems;
+        emit layoutChanged();
+        return true;
+    }
+    
+    // Different size -> reset
+    beginResetModel();
+    m_items = newItems;
+    endResetModel();
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+    return true;
+}
+
+template<typename ItemStruct>
 int DapGenericModel<ItemStruct>::add(const Item& item)
 {
     int index = m_items.size();
