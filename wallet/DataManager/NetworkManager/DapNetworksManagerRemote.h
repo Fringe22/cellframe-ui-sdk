@@ -9,7 +9,7 @@ class DapNetworksManagerRemote : public DapNetworksManagerBase
     Q_OBJECT
 public:
     DapNetworksManagerRemote(DapDataManager *dataManager);
-    
+    ~DapNetworksManagerRemote();
     /**
      * @brief Start network polling. Call after system is Ready.
      */
