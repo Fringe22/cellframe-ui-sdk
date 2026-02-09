@@ -68,6 +68,26 @@ void CommandRouter::initialize(DapDataManager* dataManager)
     
     // Setup dispatcher with data manager as node config provider
     dispatcher->setNodeConfigProvider(dataManager);
+
+    // Setup existence checkers (lazy access -
+    // managers may not be created yet at init time)
+    dispatcher->setNetworkExistsChecker(
+        [dataManager](const QString& networkName) -> bool
+        {
+            auto* networkManager = dataManager->getNetworkManager();
+            if(!networkManager)
+                return true; // Allow if manager not ready yet
+            return dataManager->getNetworkList().contains(networkName);
+        });
+
+    dispatcher->setWalletExistsChecker(
+        [dataManager](const QString& walletName) -> bool
+        {
+            auto* walletManager = dataManager->getWalletManager();
+            if(!walletManager)
+                return true; // Allow if manager not ready yet
+            return walletManager->getWalletsInfo().contains(walletName);
+        });
     
     auto handler = [this](const CommandRequest& request,
                           const ICommandDescriptor* descriptor,
@@ -145,9 +165,17 @@ void CommandRouter::handlePrepareError(
     IOperationProcessor* processor, 
     const CommandRequest& request)
 {
-    Q_UNUSED(request)
+    QString error = processor->lastError();
     qWarning() << LOG_TAG << "Prepare failed for:" << processor->commandName()
-               << "error:" << processor->lastError();
+               << "error:" << error;
+
+    // Send error back to the caller
+    if(request.onError)
+    {
+        request.onError(-32602, error.isEmpty()
+            ? QString("Failed to prepare command '%1'").arg(processor->commandName())
+            : error);
+    }
 }
 
 void CommandRouter::routeToApproval(IOperationProcessor* processor)

@@ -54,17 +54,14 @@ QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
     // Thread-safe copy of wallets info
     auto walletsInfo = walletManager->getWalletsInfoCopy();
 
-    // Get wallet info (may be empty if wallet list not loaded yet)
-    CommonWallet::WalletInfo walletInfo;
-    if(walletsInfo.contains(walletName))
+    if(!walletsInfo.contains(walletName))
     {
-        walletInfo = walletsInfo[walletName];
+        QJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, QString("Wallet '%1' not found").arg(walletName));
+        return QJsonDocument(errorObj).toJson();
     }
-    else
-    {
-        // Wallet not in manager yet - create minimal info for fetch
-        walletInfo.walletName = walletName;
-    }
+
+    CommonWallet::WalletInfo walletInfo = walletsInfo[walletName];
 
     // Build networks array
     QJsonArray networksArray;

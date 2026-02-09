@@ -18,10 +18,6 @@ QVariant DapGetListWalletManager::respondToClient(const QVariant &args)
         QJsonObject walletObject;
         walletObject.insert("name", wallet.walletName);
         walletObject.insert("status", wallet.status);
-        if(!wallet.path.isEmpty())
-        {
-            walletObject.insert("path", wallet.path);
-        }
         walletsArray.append(std::move(walletObject));
     }
 

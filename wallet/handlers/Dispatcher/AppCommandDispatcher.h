@@ -138,6 +138,32 @@ public:
      * Must be called before using dispatcher for commands
      */
     void setNodeConfigProvider(INodeConfigProvider* provider) { m_nodeConfigProvider = provider; }
+
+    /**
+     * @brief Callback to check if network exists
+     * @param networkName Network name to check
+     * @return true if network exists
+     */
+    using NetworkExistsChecker = std::function<bool(const QString& networkName)>;
+
+    /**
+     * @brief Set network existence checker
+     * Called from application layer where network manager is available.
+     */
+    void setNetworkExistsChecker(NetworkExistsChecker checker) { m_networkExistsChecker = std::move(checker); }
+
+    /**
+     * @brief Callback to check if wallet exists in the wallet manager
+     * @param walletName Wallet name to check
+     * @return true if wallet exists
+     */
+    using WalletExistsChecker = std::function<bool(const QString& walletName)>;
+
+    /**
+     * @brief Set wallet existence checker
+     * Called from application layer where wallet manager is available.
+     */
+    void setWalletExistsChecker(WalletExistsChecker checker) { m_walletExistsChecker = std::move(checker); }
     
     /**
      * @brief Check if dispatcher is initialized (handlers registered)
@@ -185,7 +211,7 @@ private:
     
     // Pipeline
     void processRequest(CommandRequest request);
-    bool checkPermissions(const CommandRequest& request, const ICommandDescriptor* descriptor);
+    QString checkPermissions(const CommandRequest& request, const ICommandDescriptor* descriptor);
     void handleError(const CommandRequest& request, int code, const QString& message, int historyIndex = -1);
     
     QString generateRequestId();
@@ -198,6 +224,8 @@ private:
     
     CommandHandler m_writeHandler;
     CommandHandler m_readHandler;
+    NetworkExistsChecker m_networkExistsChecker;
+    WalletExistsChecker m_walletExistsChecker;
     
     int m_requestCounter = 0;
 };
