@@ -40,7 +40,7 @@ QVariant DapCheckUrlWithHttpClient::createErrorResponse(const QString &errorMess
 
 QString DapCheckUrlWithHttpClient::extractVersionFromUrl(const QString &url) const
 {
-    QRegularExpression versionRegex(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
+    QRegularExpression versionRegex(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk|ipa)$)");
     QRegularExpressionMatch versionMatch = versionRegex.match(url);
     
     if (versionMatch.hasMatch())

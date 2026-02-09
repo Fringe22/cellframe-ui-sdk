@@ -8,7 +8,8 @@
 
 DapNetworksManagerRemote::DapNetworksManagerRemote(DapDataManager *dataManager)
     : DapNetworksManagerBase(dataManager)
-    , m_netListTimer(new QTimer())
+    , m_netListTimer(new QTimer(this))
+    , m_requestTimeoutTimer(new QTimer(this))
 {
     // Timer connection setup only - no commands here!
     connect(m_netListTimer, &QTimer::timeout, this, &DapNetworksManagerRemote::requestNetworkList);
@@ -20,6 +21,16 @@ void DapNetworksManagerRemote::startPolling()
     qInfo() << "[DapNetworksManagerRemote] Starting network polling";
     requestNetworkList();
     m_netListTimer->start(10000);
+}
+
+DapNetworksManagerRemote::~DapNetworksManagerRemote()
+{
+    if (m_netListTimer) {
+        m_netListTimer->stop();
+    }
+    if (m_requestTimeoutTimer) {
+        m_requestTimeoutTimer->stop();
+    }
 }
 
 void DapNetworksManagerRemote::requestNetworkList()
@@ -36,6 +47,22 @@ void DapNetworksManagerRemote::requestNetworkList()
     }
 }
 
+void DapNetworksManagerRemote::onRequestTimeout()
+{
+    qWarning() << "[DapNetworksManagerRemote] Request timeout - no response received";
+    isSendRequest = false;  // Reset flag to allow new requests
+    
+    m_retryCount++;
+    if (m_retryCount < MAX_RETRY_COUNT) {
+        qDebug() << "[DapNetworksManagerRemote] Retry" << m_retryCount << "of" << MAX_RETRY_COUNT;
+        m_netListTimer->start(RETRY_INTERVAL_MS);  // Quick retry
+    } else {
+        qWarning() << "[DapNetworksManagerRemote] Max retries reached, will try again in 10 seconds";
+        m_retryCount = 0;
+        m_netListTimer->start(10000);  // Normal interval after max retries
+    }
+}
+
 void DapNetworksManagerRemote::requestNetworskInfo()
 {
     QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, getNetworkList()}};
@@ -48,24 +75,46 @@ void DapNetworksManagerRemote::requestNetworskInfo()
 
 void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
 {
+    m_requestTimeoutTimer->stop();  // Stop timeout timer - we got a response
     isSendRequest = false;
 
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonArray resultArr = replyObj[Dap::CommandParamKeys::RESULT_KEY].toArray();
-    // m_netListTimer->stop();
+    
+    // Check for error response
+    if (replyObj.contains("error") || rcvData.toByteArray().isEmpty()) {
+        qWarning() << "[DapNetworksManagerRemote] Error or empty response received";
+        m_retryCount++;
+        if (m_retryCount < MAX_RETRY_COUNT) {
+            qDebug() << "[DapNetworksManagerRemote] Retry" << m_retryCount << "of" << MAX_RETRY_COUNT;
+            m_netListTimer->start(RETRY_INTERVAL_MS);
+        } else {
+            m_retryCount = 0;
+            m_netListTimer->start(10000);
+        }
+        return;
+    }
+    
     if(resultArr.isEmpty())
     {
+        qDebug() << "[DapNetworksManagerRemote] Empty network list received";
         if(!getNetworkList().isEmpty())
         {
             netListClear();
         }
         else
         {
-            m_netListTimer->start(1000);
+            // No networks yet - retry quickly
+            m_netListTimer->start(RETRY_INTERVAL_MS);
         }
         return;
     }
+    
+    // Success! Reset retry count
+    m_retryCount = 0;
+    qDebug() << "[DapNetworksManagerRemote] Network list received:" << resultArr.size() << "networks";
+    
     QStringList netList;
     for(const auto& itemValue: std::as_const(resultArr))
     {
@@ -88,7 +137,7 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
             emit updateNetworkInfoSignal(networkItem);
         }
     }
-    m_netListTimer->start(30000);
+    m_netListTimer->start(30000);  // Normal interval on success
     requestNetworskInfo();
 }
 
@@ -122,11 +171,14 @@ void DapNetworksManagerRemote::networksStatesRespond(const QVariant &rcvData)
 
 void DapNetworksManagerRemote::clearAndUpdateDataSlot()
 {
+    qDebug() << "[DapNetworksManagerRemote] Clearing and updating data";
     m_newtworksInfo.clear();
     m_netListTimer->stop();
+    m_requestTimeoutTimer->stop();
     netListClear();
     m_netsLoadProgress.clear();
     isSendRequest = false;
+    m_retryCount = 0;
     requestNetworkList();
     m_netListTimer->start(10000);
 }
