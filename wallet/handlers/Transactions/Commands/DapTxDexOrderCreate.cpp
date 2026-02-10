@@ -88,15 +88,14 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant &data, QString &e
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    // Old xchange composer removed from SDK, use srv_dex CLI-based commands instead
     // json_object *l_json_obj = dap_chain_tx_compose_xchange_create(l_net_id,
     //                                                               l_net_name,
     //                                                               l_native_ticker,
     //                                                               l_url_str,
     //                                                               l_port,
     //                                                               NULL,
-    //                                                               l_token_sell,
     //                                                               l_token_buy,
+    //                                                               l_token_sell,
     //                                                               l_wallet_addr,
     //                                                               l_value_str,
     //                                                               l_rate_str,
