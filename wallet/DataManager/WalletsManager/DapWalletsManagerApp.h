@@ -66,8 +66,13 @@ private:
     
     bool m_isSingleInfoUpdateAddressPhase = false;
 
-    int m_walletListUpdateCount = 0;
-    int m_addressRequestCount = 0;
+    // Flags indicating that an async operation is currently in-flight.
+    // Used to defer wallet removal until all file I/O is complete.
+    // The wallet list is polled on a timer; address requests are triggered
+    // only when wallets without addresses appear. Both paths are guarded
+    // to ensure at most one request of each type is active at a time.
+    bool m_isWalletListUpdateInProgress = false;
+    bool m_isAddressRequestInProgress = false;
     QVariantMap m_pendingRemoveWalletList;
     bool m_hasPendingRemove = false;
 };

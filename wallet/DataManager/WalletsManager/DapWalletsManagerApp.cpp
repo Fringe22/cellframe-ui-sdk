@@ -26,7 +26,7 @@ void DapWalletsManagerApp::netListChangedSlot()
 
 void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
 {
-    m_walletListUpdateCount--;
+    m_isWalletListUpdateInProgress = false;
 
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
 
@@ -294,7 +294,7 @@ void DapWalletsManagerApp::updateAddressWallets()
 
 void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 {
-    m_addressRequestCount--;
+    m_isAddressRequestInProgress = false;
 
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
@@ -500,7 +500,13 @@ void DapWalletsManagerApp::updateListWallets()
         return;
     }
 
-    m_walletListUpdateCount++;
+    if (m_isWalletListUpdateInProgress)
+    {
+        qDebug() << "[DapWalletsManagerApp] Skipping updateListWallets: previous request still in progress";
+        return;
+    }
+
+    m_isWalletListUpdateInProgress = true;
 
     QStringList pathList;
     Q_ASSERT_X(!m_priorityPath.isEmpty(), "DapWalletsManagerApp", "No wallet path");
@@ -539,7 +545,7 @@ void DapWalletsManagerApp::requestWalletAddress(const QString &walletName, const
         return;
     }
 
-    m_addressRequestCount++;
+    m_isAddressRequestInProgress = true;
 
     QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, netList}, {Dap::KeysParam::WALLET_PATH, path}, {Dap::KeysParam::WALLET_NAME, walletName}};
 
@@ -583,11 +589,11 @@ void DapWalletsManagerApp::removeWallet(const QVariantMap &walletList)
     // Stop polling timer immediately to prevent new read operations
     m_walletsListTimer->stop();
 
-    if (m_walletListUpdateCount > 0 || m_addressRequestCount > 0)
+    if (m_isWalletListUpdateInProgress || m_isAddressRequestInProgress)
     {
         qDebug() << "[DapWalletsManagerApp] removeWallet: deferred, waiting for operations to finish."
-                 << "listUpdateCount:" << m_walletListUpdateCount
-                 << "addressRequestCount:" << m_addressRequestCount;
+                 << "walletListUpdate:" << m_isWalletListUpdateInProgress
+                 << "addressRequest:" << m_isAddressRequestInProgress;
         return;
     }
 
@@ -629,7 +635,7 @@ void DapWalletsManagerApp::rcvRemoveWallet(const QVariant &rcvData)
 
 void DapWalletsManagerApp::checkAndExecutePendingRemove()
 {
-    if (m_hasPendingRemove && m_walletListUpdateCount <= 0 && m_addressRequestCount <= 0)
+    if (m_hasPendingRemove && !m_isWalletListUpdateInProgress && !m_isAddressRequestInProgress)
     {
         executePendingRemove();
     }
