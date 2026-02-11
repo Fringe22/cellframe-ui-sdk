@@ -1,7 +1,6 @@
 #include "DapRunCmdCommand.h"
 #include "Factory/DapWorkerFactory.h"
 #include "RequestValidator/DapRunNodeCmdRequest.h"
-#include "RequestValidator/DapRunToolCmdRequest.h"
 
 DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -16,24 +15,11 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 
     QVariant resultVariant;
 
-    // In Remote mode, always use JSON-RPC (DapRunNodeCmdRequest) because
-    // toolCommand() returns empty for remote nodes.
-    QString nodeModeVal = paramsMap.value(Dap::KeysParam::NODE_MODE_KEY).toString();
-    int consoleModeVal = paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt();
-    bool isRemoteMode = (nodeModeVal == Dap::NodeMode::REMOTE_MODE);
-    bool useJsonRpc = isRemoteMode || (consoleModeVal > 0);
-
-    if (useJsonRpc)
-    {
-        resultVariant = DapRunNodeCmdRequest().requestToNode(paramsMap);
-    }
-    else
-    {
-        resultVariant = DapRunToolCmdRequest().requestToNode(paramsMap);
-    }
+    // Always use JSON-RPC (DapRunNodeCmdRequest) — RPC responses
+    // are the same regardless of remote/local mode.
+    resultVariant = DapRunNodeCmdRequest().requestToNode(paramsMap);
 
     QString result;
-    if(useJsonRpc)
     {
         auto respondDocument = QJsonDocument::fromJson(resultVariant.toByteArray());
         auto respondObject = respondDocument.object();
@@ -126,10 +112,6 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
         {
             result.remove(0, result.size() - 14000);
         }
-    }
-    else
-    {
-        result = resultVariant.toString();
     }
 
     QJsonArray response;
