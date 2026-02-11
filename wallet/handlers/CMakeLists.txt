@@ -46,6 +46,7 @@ add_library(${PROJECT_NAME} INTERFACE)
 target_link_libraries(${PROJECT_NAME} INTERFACE
     dap-handlers-base
     dap-handlers-factory
+    dap-command-registrar
     dap-handlers-dispatcher
     dap-handlers-misc
     dap-handlers-certificate
