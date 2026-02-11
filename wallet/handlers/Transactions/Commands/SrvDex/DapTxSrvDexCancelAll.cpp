@@ -25,6 +25,7 @@ QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &
     QString seller     = paramsMap.value(Dap::KeysParam::SELLER).toString();
     QString pair       = paramsMap.value(Dap::KeysParam::PAIR).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
+    QString side       = paramsMap.value(Dap::KeysParam::SIDE).toString();
     QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
 
     // Optional parameters
@@ -42,12 +43,14 @@ QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &
         return getError("DapTxSrvDexCancelAll requires parameter -pair");
     if (fee.isEmpty())
         return getError("DapTxSrvDexCancelAll requires parameter -fee");
+    if (side.isEmpty())
+        return getError("DapTxSrvDexCancelAll requires parameter -side");
 
     // Build CLI command: srv_dex cancel_all_by_seller -net <net> -pair <BASE/QUOTE>
-    //   -seller <addr> -unsigned -addr <addr> -fee <fee> [-limit <N>]
+    //   -seller <addr> -unsigned -addr <addr> -fee <fee> -side <ask|bid> [-limit <N>]
     QString command = QString("srv_dex cancel_all_by_seller -net %1 -pair %2 -seller %3"
-                              " -unsigned -addr %4 -fee %5")
-        .arg(network, pair, seller, walletAddr, fee);
+                              " -unsigned -addr %4 -fee %5 -side %6")
+        .arg(network, pair, seller, walletAddr, fee, side);
 
     if (!limit.isEmpty())
     {
