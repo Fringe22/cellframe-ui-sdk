@@ -92,6 +92,7 @@ protected:
         SECTION_FEE,
         SECTION_SRV,
         SECTION_SRV_XCHANGE,
+        SECTION_SRV_DEX,
         SECTION_SRV_STAKE_LOCK,
         SECTION_FROM_EMMISSION,
         SECTION_SRV_STAKE_POS_DELEGATE,
@@ -124,6 +125,7 @@ protected:
     const QString SECTION_FEE_MEMPOOL = "fee";
     const QString SECTION_SRV_MEMPOOL = "srv_pay";
     const QString SECTION_SRV_XCHANGE_MEMPOOL = "srv_xchange";
+    const QString SECTION_SRV_DEX_MEMPOOL = "srv_dex";
     const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock";
     const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission";
     const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate";
@@ -136,6 +138,7 @@ protected:
                                                              ,{SECTION_FEE_MEMPOOL, MemoolTypes::SECTION_FEE}
                                                              ,{SECTION_SRV_MEMPOOL, MemoolTypes::SECTION_SRV}
                                                              ,{SECTION_SRV_XCHANGE_MEMPOOL, MemoolTypes::SECTION_SRV_XCHANGE}
+                                                             ,{SECTION_SRV_DEX_MEMPOOL, MemoolTypes::SECTION_SRV_DEX}
                                                              ,{SECTION_SRV_STAKE_LOCK_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_LOCK}
                                                              ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}
                                                              ,{SECTION_SRV_EMIT_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_EMIT_DELEGATE}
@@ -145,6 +148,7 @@ protected:
 
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";
+    const QString SRV_DEX = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_DEX";
     const QString REWARD_HISTORY = "reward collecting";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QString TYPE_WALLET_SHARED = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED";
@@ -192,7 +196,8 @@ protected:
         XCHANGE,
         SRV_PAY,
         VOTE,
-        SHARED
+        SHARED,
+        DEX
     };
 };
 
