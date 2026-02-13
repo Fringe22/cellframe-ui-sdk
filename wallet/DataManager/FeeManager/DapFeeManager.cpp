@@ -1,6 +1,6 @@
 #include "DapFeeManager.h"
 #include "DapDataManager.h"
-#include "Dispatcher/AppCommandDispatcher.h"
+#include "Dispatcher/AppCommandRunner.h"
 #include "Core/SessionRegistry.h"
 #include <QPointer>
 
@@ -56,10 +56,7 @@ void DapFeeManager::requestFee(const QString &network)
     
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}};
 
-    QPointer<DapFeeManager> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetFeeCommand", request,
-            [self](const QVariant& result) { if (self) self->rcvFee(result); }));
+    AppCommandRunner::runSystem("DapGetFeeCommand", request, this, &DapFeeManager::rcvFee);
     m_rcvFeeTimeout->start(TIME_FEE_TIMEOUT);
 }
 

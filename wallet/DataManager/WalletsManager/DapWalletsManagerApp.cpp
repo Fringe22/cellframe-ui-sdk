@@ -3,7 +3,7 @@
 #include "DapDataManager.h"
 #include <QMap>
 #include "DapTransactionQueueController.h"
-#include "Dispatcher/AppCommandDispatcher.h"
+#include "Dispatcher/AppCommandRunner.h"
 #include "Core/SessionRegistry.h"
 #include "DapWalletInterface.h"
 
@@ -504,10 +504,7 @@ void DapWalletsManagerApp::updateListWallets()
 
     QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}};
 
-    QPointer<DapWalletsManagerApp> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetListWalletsAppCommand", request,
-            [self](const QVariant& result) { if (self) self->walletsListReceived(result); }));
+    AppCommandRunner::runSystem("DapGetListWalletsAppCommand", request, this, &DapWalletsManagerApp::walletsListReceived);
 }
 
 void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QString &network)
@@ -526,10 +523,7 @@ void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QS
         {Dap::KeysParam::NETWORK_NAME, network}
     };
 
-    QPointer<DapWalletsManagerApp> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetWalletInfoQueueCommand", request,
-            [self](const QVariant& result) { if (self) self->rcvWalletInfo(result); }));
+    AppCommandRunner::runSystem("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo);
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
@@ -542,10 +536,7 @@ void DapWalletsManagerApp::requestWalletAddress(const QString &walletName, const
         {Dap::KeysParam::WALLET_NAME, walletName}
     };
 
-    QPointer<DapWalletsManagerApp> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetWalletAddressCommand", request,
-            [self](const QVariant& result) { if (self) self->rcvWalletAddress(result); }));
+    AppCommandRunner::runSystem("DapGetWalletAddressCommand", request, this, &DapWalletsManagerApp::rcvWalletAddress);
 }
 
 void DapWalletsManagerApp::clearAndUpdateDataSlot()

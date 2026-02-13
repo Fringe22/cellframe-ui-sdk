@@ -3,7 +3,7 @@
 #include "CommandKeys.h"
 #include "DapDataManager.h"
 #include <QJsonArray>
-#include "Dispatcher/AppCommandDispatcher.h"
+#include "Dispatcher/AppCommandRunner.h"
 #include "Core/SessionRegistry.h"
 
 DapNetworksManagerRemote::DapNetworksManagerRemote(DapDataManager *dataManager)
@@ -40,10 +40,7 @@ void DapNetworksManagerRemote::requestNetworkList()
         isSendRequest = true;
         
         QVariantMap listRequest = {};
-        QPointer<DapNetworksManagerRemote> self = this;
-        CommandExecution::AppCommandDispatcher::instance()->dispatch(
-            CommandExecution::CommandRequest::forSystem("DapGetListNetworksCommand", listRequest,
-                [self](const QVariant& result) { if (self) self->networkListRespond(result); }));
+        AppCommandRunner::runSystem("DapGetListNetworksCommand", listRequest, this, &DapNetworksManagerRemote::networkListRespond);
     }
 }
 
@@ -67,10 +64,7 @@ void DapNetworksManagerRemote::requestNetworskInfo()
 {
     QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, getNetworkList()}};
 
-    QPointer<DapNetworksManagerRemote> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetNetworksStateCommand", request,
-            [self](const QVariant& result) { if (self) self->networksStatesRespond(result); }));
+    AppCommandRunner::runSystem("DapGetNetworksStateCommand", request, this, &DapNetworksManagerRemote::networksStatesRespond);
 }
 
 void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)

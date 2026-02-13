@@ -9,7 +9,7 @@
 #include "../DapTypes/DapExpConvert.h"
 #include "CommandKeys.h"
 #include "Factory/DapTaskRunner.h"
-#include "Dispatcher/AppCommandDispatcher.h"
+#include "Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "DataManager/DapDataManager.h"
 
@@ -178,13 +178,8 @@ void DapTransactionQueueController::updateInfoHash()
                 }
                 
                 // Execute mempool check via dispatcher for history recording
-                QPointer<DapTransactionQueueController> self = this;
-                CommandExecution::AppCommandDispatcher::instance()->dispatch(
-                    CommandExecution::CommandRequest::forSession("MempoolCheckCommand", request, session,
-                    [self](const QVariant& result) {
-                        if(self) self->transactionDataReceived(result);
-                        },
-                        nullptr));
+                AppCommandRunner::runWithSession("MempoolCheckCommand", request, session,
+                    this, &DapTransactionQueueController::transactionDataReceived);
             }
         }
     }
@@ -539,13 +534,8 @@ void DapTransactionQueueController::executeNextOperation(const QString& walletAd
         {Dap::KeysParam::NETWORK_NAME, network}
     };
     
-    QPointer<DapTransactionQueueController> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSession("DapGetWalletInfoCommand", request, session,
-        [self](const QVariant& result) {
-            if(self) self->walletInfoReceived(result);
-            },
-            nullptr));
+    AppCommandRunner::runWithSession("DapGetWalletInfoCommand", request, session,
+        this, &DapTransactionQueueController::walletInfoReceived);
 }
 
 void DapTransactionQueueController::clearCurrentOperation(const QString& walletAddr, RemovalReason reason)
