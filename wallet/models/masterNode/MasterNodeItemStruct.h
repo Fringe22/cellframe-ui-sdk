@@ -142,6 +142,11 @@ struct MasterNodeItem : public DapGenericItem
     {
         return std::tuple_size_v<decltype(fields())>;
     }
+
+    size_t hashCode() const override
+    {
+        return qHash(publicKey) ^ qHash(nodeAddress) ^ qHash(network);
+    }
 };
 
 Q_DECLARE_METATYPE(MasterNodeItem)

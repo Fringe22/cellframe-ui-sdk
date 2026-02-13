@@ -112,6 +112,11 @@ struct HistoryItem : public DapGenericItem
     {
         return std::tuple_size_v<decltype(fields())>;
     }
+
+    size_t hashCode() const override
+    {
+        return qHash(tx_hash) ^ qHash(network) ^ qHash(date_to_secs);
+    }
 };
 
 // Register the type with Qt's meta-object system

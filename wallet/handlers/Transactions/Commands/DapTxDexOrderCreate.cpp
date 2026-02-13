@@ -88,29 +88,24 @@ QByteArray DapTxDexOrderCreate::preparationJson(const QVariant &data, QString &e
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object *l_json_obj = dap_chain_tx_compose_xchange_create(l_net_id,
-                                                                  l_net_name,
-                                                                  l_native_ticker,
-                                                                  l_url_str,
-                                                                  l_port,
-                                                                  NULL,
-                                                                  l_token_buy,
-                                                                  l_token_sell,
-                                                                  l_wallet_addr,
-                                                                  l_value_str,
-                                                                  l_rate_str,
-                                                                  l_fee_str);
+    // json_object *l_json_obj = dap_chain_tx_compose_xchange_create(l_net_id,
+    //                                                               l_net_name,
+    //                                                               l_native_ticker,
+    //                                                               l_url_str,
+    //                                                               l_port,
+    //                                                               NULL,
+    //                                                               l_token_buy,
+    //                                                               l_token_sell,
+    //                                                               l_wallet_addr,
+    //                                                               l_value_str,
+    //                                                               l_rate_str,
+    //                                                               l_fee_str);
 
-    if (!l_json_obj)
-    {
-        return getError("Failed to create DEX order create transaction");
-    }
+    Q_UNUSED(l_net_id)
+    Q_UNUSED(l_native_ticker)
+    Q_UNUSED(l_url_str)
+    Q_UNUSED(l_port)
+    Q_UNUSED(l_wallet_addr)
 
-    QByteArray result(json_object_to_json_string(l_json_obj));
-    if (QString error = getJsonErrors(result); !error.isEmpty())
-    {
-        return getError(error);
-    }
-
-    return result;
+    return getError("Xchange order create composer removed, use srv_dex commands");
 }

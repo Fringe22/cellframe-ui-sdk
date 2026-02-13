@@ -9,12 +9,14 @@ file(GLOB_RECURSE ALL_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Response/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/RequestValidator/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/RequestValidator/SrvDex/*.cpp
 )
 
 file(GLOB_RECURSE ALL_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/*.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Response/*.h
     ${CMAKE_CURRENT_SOURCE_DIR}/RequestValidator/*.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/RequestValidator/SrvDex/*.h
 )
 
 list(FILTER ALL_SOURCES EXCLUDE REGEX "Test/.*")

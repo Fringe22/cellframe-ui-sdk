@@ -41,6 +41,7 @@
 #include "DapGetListTokensCommand.h"
 #include "Xchange/DapGetXchangeTxList.h"
 #include "Xchange/DapGetXchangeOrdersList.h"
+#include "Xchange/DapXchangeOrderRemoveTempCommand.h"
 #include "Xchange/DapGetXchangeTokenPair.h"
 #include "Xchange/DapGetXchangeTokenPriceAverage.h"
 #include "Xchange/DapGetXchangeTokenPriceHistory.h"
@@ -113,6 +114,29 @@
 #include "Web3Commands/DapGetListWalletManager.h"
 #include "Web3Commands/DapGetListNetworkManager.h"
 #include "Web3Commands/DapGetWalletOutputsCommand.h"
+
+// SrvDex Commands (srv_dex API)
+#include "SrvDex/DapGetSrvDexPairsCommand.h"
+#include "SrvDex/DapGetSrvDexOrdersCommand.h"
+#include "SrvDex/DapGetSrvDexOrderBookCommand.h"
+#include "SrvDex/DapGetSrvDexStatusCommand.h"
+#include "SrvDex/DapGetSrvDexMarketRateCommand.h"
+#include "SrvDex/DapGetSrvDexTvlCommand.h"
+#include "SrvDex/DapGetSrvDexSpreadCommand.h"
+#include "SrvDex/DapGetSrvDexVolumeCommand.h"
+#include "SrvDex/DapGetSrvDexSlippageCommand.h"
+#include "SrvDex/DapGetSrvDexHistoryCommand.h"
+#include "SrvDex/DapGetSrvDexFindMatchesCommand.h"
+
+// SrvDex Transaction Commands
+#include "Transactions/Commands/SrvDex/DapTxSrvDexOrderCreate.h"
+#include "Transactions/Commands/SrvDex/DapTxSrvDexOrderRemove.h"
+#include "Transactions/Commands/SrvDex/DapTxSrvDexOrderUpdate.h"
+#include "Transactions/Commands/SrvDex/DapTxSrvDexPurchase.h"
+#include "Transactions/Commands/SrvDex/DapTxSrvDexPurchaseMulti.h"
+#include "Transactions/Commands/SrvDex/DapTxSrvDexPurchaseAuto.h"
+#include "Transactions/Commands/SrvDex/DapTxSrvDexCancelAll.h"
+#include "Transactions/Commands/SrvDex/DapTxSrvDexMigrate.h"
 
 // VPN Commands
 #include "VPN/DapGetVpnServerListCommand.h"
@@ -208,6 +232,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetXchangeTokenPriceAverage>("DapGetXchangeTokenPriceAverage");
     DapWorkerAutoRegistrar<DapGetXchangeTokenPriceHistory>("DapGetXchangeTokenPriceHistory");
     DapWorkerAutoRegistrar<DapGetXchangeOrdersList>("DapGetXchangeOrdersList");
+    DapWorkerAutoRegistrar<DapXchangeOrderRemoveTempCommand>("DapXchangeOrderRemoveTempCommand");
     DapWorkerAutoRegistrar<DapGetXchangeTxList>("DapGetXchangeTxList");
     DapWorkerAutoRegistrar<MempoolCheckCommand>("MempoolCheckCommand");
     DapWorkerAutoRegistrar<DapGetNodeVersionCommand>("DapGetNodeVersionCommand");
@@ -222,6 +247,29 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapTxSharedSign>("DapTxSharedSign");
     DapWorkerAutoRegistrar<DapWalletSharedInfoCommand>("DapWalletSharedInfoCommand");
     DapWorkerAutoRegistrar<DapWalletSharedListCommand>("DapWalletSharedListCommand");
+
+    // SrvDex Commands Registration (srv_dex API)
+    DapWorkerAutoRegistrar<DapGetSrvDexPairsCommand>("DapGetSrvDexPairsCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexOrdersCommand>("DapGetSrvDexOrdersCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexOrderBookCommand>("DapGetSrvDexOrderBookCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexStatusCommand>("DapGetSrvDexStatusCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexMarketRateCommand>("DapGetSrvDexMarketRateCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexTvlCommand>("DapGetSrvDexTvlCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexSpreadCommand>("DapGetSrvDexSpreadCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexVolumeCommand>("DapGetSrvDexVolumeCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexSlippageCommand>("DapGetSrvDexSlippageCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexHistoryCommand>("DapGetSrvDexHistoryCommand");
+    DapWorkerAutoRegistrar<DapGetSrvDexFindMatchesCommand>("DapGetSrvDexFindMatchesCommand");
+
+    // SrvDex Transaction Commands Registration
+    DapWorkerAutoRegistrar<DapTxSrvDexOrderCreate>("DapTxSrvDexOrderCreate");
+    DapWorkerAutoRegistrar<DapTxSrvDexOrderRemove>("DapTxSrvDexOrderRemove");
+    DapWorkerAutoRegistrar<DapTxSrvDexOrderUpdate>("DapTxSrvDexOrderUpdate");
+    DapWorkerAutoRegistrar<DapTxSrvDexPurchase>("DapTxSrvDexPurchase");
+    DapWorkerAutoRegistrar<DapTxSrvDexPurchaseMulti>("DapTxSrvDexPurchaseMulti");
+    DapWorkerAutoRegistrar<DapTxSrvDexPurchaseAuto>("DapTxSrvDexPurchaseAuto");
+    DapWorkerAutoRegistrar<DapTxSrvDexCancelAll>("DapTxSrvDexCancelAll");
+    DapWorkerAutoRegistrar<DapTxSrvDexMigrate>("DapTxSrvDexMigrate");
 
     // TxCond Commands Registration
     DapWorkerAutoRegistrar<DapTxCondInfoCommand>("DapTxCondInfoCommand");

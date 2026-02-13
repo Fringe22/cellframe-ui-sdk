@@ -166,10 +166,34 @@ namespace Dap
         static const QString HASH_FORMAT;
         static const QString LOCAL_ONLY;
 
+        // SrvDex keys
+        static const QString PAIR;
+        static const QString SELLER;
+        static const QString BUYER;
+        static const QString TOKEN;
+        static const QString DEPTH;
+        static const QString BUCKET;
+        static const QString TO;
+        static const QString SIDE;
+        static const QString VERBOSE;
+        static const QString ORDERS;
+        static const QString MIN_RATE;
+        static const QString LIMIT;
+        static const QString ORDER_HASH;
+        static const QString TIMEFRAME;
+        static const QString MODE;
+        static const QString VIEW;
+        
+        // Fill policy and advanced order settings
+        static const QString FILL_POLICY;
+        static const QString MIN_FILL_VALUE;
+        static const QString MIN_FILL_PCT;
+        static const QString LEFTOVER_ENABLED;
+        static const QString LEFTOVER_RATE;
+
         // TxCond keys
         static const QString STATUS;
         // Pagination keys
-        static const QString LIMIT;
         static const QString OFFSET;
     };
 

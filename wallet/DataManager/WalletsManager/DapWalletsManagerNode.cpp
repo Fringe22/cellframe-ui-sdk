@@ -5,6 +5,7 @@
 #include "DapTransactionQueueController.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapWalletInterface.h"
+#include "NodeGlobals.h"
 
 DapWalletsManagerNode::DapWalletsManagerNode(DapDataManager *dataManager)
     : DapWalletsManagerBase(dataManager), m_walletsListTimer(new QTimer()), m_timerFeeUpdateWallet(new QTimer())
@@ -167,7 +168,10 @@ void DapWalletsManagerNode::updateData()
 
 void DapWalletsManagerNode::updateListWallets()
 {
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
+                           ? Dap::NodeMode::LOCAL_MODE
+                           : Dap::NodeMode::REMOTE_MODE;
+    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMode}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
 
     DapTaskRunner::run("DapGetListWalletsNodeCommand", request, this, &DapWalletsManagerNode::walletsListReceived);
 }
@@ -175,8 +179,10 @@ void DapWalletsManagerNode::updateListWallets()
 void DapWalletsManagerNode::requestWalletInfo(const QString &walletName, const QString &network)
 {
     m_isRequestInfo = true;
-    QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}, {Dap::KeysParam::NETWORK_NAME, network}, {Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
+                           ? Dap::NodeMode::LOCAL_MODE
+                           : Dap::NodeMode::REMOTE_MODE;
+    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMode}, {Dap::KeysParam::NETWORK_NAME, network}, {Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}};
     DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
     DapTaskRunner::run("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo, controller ? controller : nullptr);
 }

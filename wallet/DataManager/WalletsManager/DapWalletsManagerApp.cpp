@@ -299,6 +299,10 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 
     QJsonObject inObject = document.object();
     QString walletName = inObject.value(Dap::KeysParam::WALLET_NAME).toString();
+    
+    // Remove from pending requests set
+    m_pendingAddressRequests.remove(walletName);
+    
     QJsonArray netArray = inObject.value(Dap::KeysParam::RESULT_ARRAY).toArray();
     if (netArray.isEmpty())
     {
@@ -472,6 +476,7 @@ void DapWalletsManagerApp::cleareData()
     m_lastRequestInfoNetworkName.clear();
     m_isRequestInfo = false;
     m_isFirstRespond = false;
+    m_pendingAddressRequests.clear();
 }
 
 void DapWalletsManagerApp::updateData()
@@ -496,9 +501,28 @@ void DapWalletsManagerApp::updateListWallets()
 void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QString &network)
 {
     QString address = m_walletsInfo.value(walletName).walletInfo.value(network).address;
+    
     if (address.isEmpty())
     {
-        qDebug() << "[DapWalletsManagerApp] [requestWalletInfo] Unexpected problem, the address was not received earlier. Requesting it again.";
+        // Prevent duplicate address requests for the same wallet
+        if (m_pendingAddressRequests.contains(walletName))
+        {
+            qDebug() << "[DapWalletsManagerApp] [requestWalletInfo] Address request already pending for wallet" << walletName;
+            return;
+        }
+        
+        qDebug() << "[DapWalletsManagerApp] [requestWalletInfo] Address not loaded yet for wallet" << walletName << "network" << network << "- initiating address load";
+        
+        // Instead of just returning, initiate address loading
+        if (m_walletsInfo.contains(walletName) && !m_walletsInfo.value(walletName).path.isEmpty())
+        {
+            auto netList = m_dataManager->getNetworkList();
+            if (!netList.isEmpty())
+            {
+                m_pendingAddressRequests.insert(walletName);
+                requestWalletAddress(walletName, m_walletsInfo.value(walletName).path, netList);
+            }
+        }
         return;
     }
     m_isRequestInfo = true;
@@ -527,6 +551,7 @@ void DapWalletsManagerApp::clearAndUpdateDataSlot()
     m_walletListCash.clear();
     m_lastRequestInfoNetworkName.clear();
     m_isRequestInfo = false;
+    m_pendingAddressRequests.clear();
 
     updateListWallets();
     m_walletsListTimer->start(TIME_WALLET_LIST_UPDATE);

@@ -77,27 +77,23 @@ QByteArray DapTxDexPurchase::preparationJson(const QVariant &data, QString &erro
 
     dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object *l_json_obj = dap_chain_tx_compose_xchange_purchase(l_net_id,
-                                                                    l_net_name,
-                                                                    l_native_ticker,
-                                                                    l_url_str,
-                                                                    l_port,
-                                                                    NULL,
-                                                                    l_order_hash,
-                                                                    l_value,
-                                                                    l_fee,
-                                                                    l_wallet_addr);
+    // Old xchange composer removed from SDK, use srv_dex CLI-based commands instead
+    // json_object *l_json_obj = dap_chain_tx_compose_xchange_purchase(l_net_id,
+    //                                                                 l_net_name,
+    //                                                                 l_native_ticker,
+    //                                                                 l_url_str,
+    //                                                                 l_port,
+    //                                                                 NULL,
+    //                                                                 l_order_hash,
+    //                                                                 l_value,
+    //                                                                 l_fee,
+    //                                                                 l_wallet_addr);
 
-    if (!l_json_obj)
-    {
-        return getError("Failed to create DEX purchase transaction");
-    }
+    Q_UNUSED(l_net_id)
+    Q_UNUSED(l_native_ticker)
+    Q_UNUSED(l_url_str)
+    Q_UNUSED(l_port)
+    Q_UNUSED(l_wallet_addr)
 
-    QByteArray result(json_object_to_json_string(l_json_obj));
-    if (QString error = getJsonErrors(result); !error.isEmpty())
-    {
-        return getError(error);
-    }
-
-    return result;
+    return getError("Xchange purchase composer removed, use srv_dex commands");
 }
