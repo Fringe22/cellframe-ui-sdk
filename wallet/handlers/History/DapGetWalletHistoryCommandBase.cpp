@@ -256,13 +256,13 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                             }
                         }
                     }
-                    else if(service == "poll")
+                    else if(service == "poll" || service == "voting")
                     {
-                        if(action == "voting")
+                        if(action == "voting" || action == "create" || action == "open")
                         {
                             txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTING);
                         }
-                        else if(action == "vote")
+                        else if(action == "vote" || action == "use")
                         {
                             txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTE);
                         }
