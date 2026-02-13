@@ -25,9 +25,13 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
     // Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
     DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className);
 
-    if (!task) {
-        QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult]() {
-            if (onResult) {
+    if(!task)
+    {
+        qWarning() << "[DapTaskRunner] Failed to create worker:" << className;
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult]()
+        {
+            if(onResult)
+            {
                 onResult(QVariant("Invalid task name"));
             }
         }, Qt::QueuedConnection);
@@ -52,11 +56,11 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
                 this->deleteLater();
             });
 
-
     // Create a deep copy of param to avoid shared data issues in QtConcurrent
     QVariant paramCopy = param;
-    
-    (void)QtConcurrent::run([taskPtr, paramCopy, onResult]() {
+
+    (void)QtConcurrent::run([taskPtr, paramCopy]()
+    {
         taskPtr->replyToClient(paramCopy);
     });
 }

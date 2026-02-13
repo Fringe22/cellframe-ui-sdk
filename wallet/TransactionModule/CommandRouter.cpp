@@ -176,11 +176,19 @@ void CommandRouter::handlePrepareError(
             ? QString("Failed to prepare command '%1'").arg(processor->commandName())
             : error);
     }
+    else
+    {
+        qWarning() << LOG_TAG << "NO_CALLBACK onError is null for prepare error,"
+                   << "command:" << processor->commandName()
+                   << "requestId:" << request.requestId
+                   << "(error not delivered to caller)";
+    }
 }
 
 void CommandRouter::routeToApproval(IOperationProcessor* processor)
 {
-    qInfo() << LOG_TAG << "Routing to UI approval:" << processor->commandName();
+    qWarning() << LOG_TAG << "PENDING_APPROVAL routing to UI:" << processor->commandName()
+               << "(NO response until user approves/rejects)";
     
     if(!m_uiManager->setOperation(processor))
     {

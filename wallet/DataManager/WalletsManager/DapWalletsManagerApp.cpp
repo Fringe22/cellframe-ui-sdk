@@ -270,11 +270,18 @@ void DapWalletsManagerApp::updateAddressWallets()
         }
     }
 
-    auto walletList = getActiveWalletList();
-
-    for (const auto &wallet : walletList)
+    for (auto it = m_walletsInfo.begin(); it != m_walletsInfo.end(); ++it)
     {
-        auto &netInfoArray = m_walletsInfo[wallet].walletInfo;
+        const QString &wallet = it.key();
+        if (wallet == currWallet)
+        {
+            continue;
+        }
+        if (it.value().status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            continue;
+        }
+        auto &netInfoArray = it.value().walletInfo;
         if (netInfoArray.isEmpty() || !DapCommonMethods::isEqualStringList(netInfoArray.keys(), netList))
         {
             for (const auto &network : netList)
@@ -286,7 +293,7 @@ void DapWalletsManagerApp::updateAddressWallets()
         {
             if (netInfo.address.isEmpty())
             {
-                requestWalletAddress(wallet, m_walletsInfo.value(wallet).path, netInfoArray.keys());
+                requestWalletAddress(wallet, it.value().path, netInfoArray.keys());
                 return;
             }
         }

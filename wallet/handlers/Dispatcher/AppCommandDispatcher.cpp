@@ -203,6 +203,13 @@ QString AppCommandDispatcher::checkPermissions(const CommandRequest& request,
             .arg(descriptor->commandName());
     }
 
+    // System sessions skip existence and access checks
+    bool isSystem = (request.session->source() == SessionSource::Internal);
+    if(isSystem)
+    {
+        return QString();
+    }
+
     // Check network existence and access
     QString network = request.params.value(Dap::KeysParam::NETWORK_NAME).toString();
     if(!network.isEmpty())
@@ -264,14 +271,18 @@ void AppCommandDispatcher::handleError(const CommandRequest& request,
         CommandHistoryService::instance()->recordError(historyIndex, code, message);
     }
     
-    if (request.onError) {
+    if(request.onError) {
         request.onError(code, message);
-    } else if (request.onSuccess) {
+    } else if(request.onSuccess) {
         // Return error as JSON for backward compatibility
         QJsonObject errorObj;
         errorObj["error"] = message;
         errorObj["errorCode"] = code;
         request.onSuccess(QJsonDocument(errorObj).toJson());
+    } else {
+        qWarning() << LOG_TAG << "NO_CALLBACK both onError and onSuccess are null for"
+                   << request.commandName << "requestId:" << request.requestId
+                   << "error:" << message;
     }
     
     emit commandCompleted(request.requestId, false);

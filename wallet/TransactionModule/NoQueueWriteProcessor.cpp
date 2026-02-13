@@ -73,9 +73,11 @@ void NoQueueWriteProcessor::execute(ResultCallback callback)
         m_params,
         m_context,
         m_session,
-        [self, callback](const QVariant& result) {
-            if (!self) {
-                qWarning() << LOG_TAG << "Processor deleted before callback";
+        [self, callback, commandName = m_commandName](const QVariant& result) {
+            if(!self) {
+                qCritical() << LOG_TAG << "CALLBACK_LOST processor deleted before callback,"
+                            << "command:" << commandName
+                            << "(onSuccess will NOT be called - response lost!)";
                 return;
             }
             
