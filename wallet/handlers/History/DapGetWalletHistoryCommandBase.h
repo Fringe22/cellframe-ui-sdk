@@ -149,6 +149,10 @@ protected:
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";
     const QString SRV_DEX = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_DEX";
+    // DEX address patterns from tx_history CLI output
+    const QString DEX_ORDER_CREATE = "DEX order (create)";
+    const QString DEX_ORDER_CANCEL = "DEX order (cancel)";
+    const QString DEX_ADDRESS_SUFFIX = "(DEX)";
     const QString REWARD_HISTORY = "reward collecting";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QString TYPE_WALLET_SHARED = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED";
@@ -165,8 +169,10 @@ protected:
     const QString STATUS_KEY = "status";
     const QString WALLET_NAME_KEY = "wallet_name";
     const QString ATOM_KEY = "atom";
-    const QString FEE_KEY = "fee";                      // - - commission validator
-    const QString FEE_TOKEN_KEY = "fee_token";          // - token type for fee
+    const QString FEE_KEY = "fee";                      // - - network fee (DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE)
+    const QString FEE_TOKEN_KEY = "fee_token";          // - token type for network fee
+    const QString SERVICE_FEE_KEY = "service_fee";      // - service fee (DEX validator etc)
+    const QString SERVICE_FEE_TOKEN_KEY = "service_fee_token"; // - token type for service fee
     const QString M_VALUE_KEY = "m_value";
     const QString M_TOKEN = "m_token";
     const QString DIRECTION_KEY = "direction";
@@ -197,7 +203,8 @@ protected:
         SRV_PAY,
         VOTE,
         SHARED,
-        DEX
+        DEX,
+        SERVICE_FEE     // Service fee (DEX validator, etc) - separate token possible
     };
 };
 
