@@ -415,7 +415,7 @@ void DapWalletsManagerBase::rcvWalletInfoBase(const QVariant &rcvData)
     // Extract public key hash from address if not already set
     if (wallet.publicKeyHash.isEmpty() && !netWalletAddress.isEmpty())
     {
-        QString publicKeyHash = DapWalletInterface::getPublicKeyHashFromAddress(netWalletAddress);
+        QString publicKeyHash = QString::fromStdString(DapWalletInterface::getPublicKeyHashFromAddress(netWalletAddress.toStdString()));
         if (!publicKeyHash.isEmpty())
         {
             wallet.publicKeyHash = publicKeyHash;

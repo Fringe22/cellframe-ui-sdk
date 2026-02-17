@@ -23,7 +23,7 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     bool isCreated = false;
     if(!isNodeWallet)
     {
-        isCreated = DapWalletInterface::addPasswordWallet(path, walletName, password);
+        isCreated = DapWalletInterface::addPasswordWallet(path.toStdString(), walletName.toStdString(), password.toStdString());
     }
     else
     {

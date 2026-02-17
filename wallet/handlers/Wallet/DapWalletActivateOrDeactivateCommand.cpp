@@ -25,7 +25,7 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
         QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();
         QString ttl    = mapArgs[Dap::JsonKeys::TTL].toString();
 
-        auto result = DapWalletInterface::activateOrDeactivateWallet(name, path, target, ttl, pass).toString();
+        auto result = QString::fromStdString(DapWalletInterface::activateOrDeactivateWallet(name.toStdString(), path.toStdString(), target.toStdString(), ttl.toStdString(), pass.toStdString()));
 
         if((target == "activate"   && result == "activated") ||
            (target == "deactivate" && result == "deactivated"))

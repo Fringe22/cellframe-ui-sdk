@@ -112,7 +112,7 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
             unsigned int res = 0;
             for(const QString& net : allNetworks)
             {
-                QString address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
+                QString address = QString::fromStdString(DapWalletInterface::getWalletAddress(walletName.toStdString(), path.toStdString(), net.toStdString(), res));
                 if(address.isEmpty())
                 {
                     continue;

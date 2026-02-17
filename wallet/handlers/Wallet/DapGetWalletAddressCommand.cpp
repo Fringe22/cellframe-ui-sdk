@@ -22,7 +22,7 @@ QVariant DapGetWalletAddressCommand::respondToClient(const QVariant &args)
     QJsonArray resultArr;
     for(const auto &net: std::as_const(networkList))
     {
-        QString address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
+        QString address = QString::fromStdString(DapWalletInterface::getWalletAddress(walletName.toStdString(), path.toStdString(), net.toStdString(), res));
         if(address.isEmpty())
         {
             break;

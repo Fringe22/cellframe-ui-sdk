@@ -41,7 +41,7 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
     if(network.isEmpty()) return getErrorResult("The network is specified");
     if(currentNodeUrl.isEmpty()) return getErrorResult("The nodeUrl is specified");
     unsigned int res = 0;
-    if(QString address = DapWalletInterface::getWalletAddress(walletName, walletPath, network, res); !address.isEmpty())
+    if(QString address = QString::fromStdString(DapWalletInterface::getWalletAddress(walletName.toStdString(), walletPath.toStdString(), network.toStdString(), res)); !address.isEmpty())
     {
         paramsMap.insert(Dap::KeysParam::WALLET_ADDRESS, address);
     }
