@@ -1,4 +1,5 @@
 #include "DapMoveWalletCommand.h"
+#include "Factory/CommandRegistration.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -91,3 +92,5 @@ QString DapMoveWalletCommand::getWalletsDir()
 {
     return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapMoveWalletCommand, "wallet")

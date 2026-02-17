@@ -4,6 +4,10 @@ DapPollDumpRequest::DapPollDumpRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapPollDumpRequest::DapPollDumpRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapPollDumpRequest::requestToNode(const QVariantMap& a_params)
 {
     QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -12,8 +16,8 @@ QVariant DapPollDumpRequest::requestToNode(const QVariantMap& a_params)
 
     auto command = QString("poll dump -net %1 -hash %2").arg(net, hash);
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
-    if(nodeUrl.isEmpty())return getError(QString("The node url is not specified."));
+    QString nodeUrl = getNodeUrl(a_params);
+    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     return requestToNodeJSON(command, nodeUrl);
 }

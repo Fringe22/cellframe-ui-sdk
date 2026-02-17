@@ -1,4 +1,5 @@
 #include "DapTxSharedRefill.h"
+#include "Factory/CommandRegistration.h"
 #include "../base/DapAbstractTransactionCommand.h"
 #include "CommandKeys.h"
 #include "DapCommonMethods.h"
@@ -37,7 +38,7 @@ QByteArray DapTxSharedRefill::preparationJson(const QVariant &data, QString &err
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxSharedRefill requires parameter -sourceUrl");
@@ -110,3 +111,5 @@ QByteArray DapTxSharedRefill::preparationJson(const QVariant &data, QString &err
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxSharedRefill, "transaction")

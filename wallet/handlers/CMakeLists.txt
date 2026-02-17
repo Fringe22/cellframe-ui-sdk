@@ -6,11 +6,14 @@ find_package(Qt6 COMPONENTS Core Gui Network Core5Compat Test REQUIRED)
 # MODULAR STRUCTURE - each subdirectory is a separate library
 # ═══════════════════════════════════════════════════════════════════════════════
 
-# Core module (DapAbstractCommand) - must be first
+# Core module (DapAbstractCommand, IExecutionSession, CommandRegistry) - must be first
 add_subdirectory(Core)
 
 # Factory module (DapWorkerFactory, DapTaskRunner)
 add_subdirectory(Factory)
+
+# Dispatcher module (AppCommandDispatcher) - depends on Core and Factory
+add_subdirectory(Dispatcher)
 
 # Miscellaneous root-level commands
 add_subdirectory(Misc)
@@ -44,6 +47,8 @@ add_library(${PROJECT_NAME} INTERFACE)
 target_link_libraries(${PROJECT_NAME} INTERFACE
     dap-handlers-base
     dap-handlers-factory
+    dap-command-registrar
+    dap-handlers-dispatcher
     dap-handlers-misc
     dap-handlers-certificate
     dap-handlers-certificate-manager

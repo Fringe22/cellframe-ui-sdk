@@ -91,6 +91,11 @@ inline void setValue(qint64& field, const QVariant& value)
     field = value.toLongLong();
 }
 
+inline void setValue(int& field, const QVariant& value)
+{
+    field = value.toInt();
+}
+
 inline void setValue(bool& field, const QVariant& value)
 {
     field = value.toBool();

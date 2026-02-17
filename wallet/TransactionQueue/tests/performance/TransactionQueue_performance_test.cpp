@@ -19,6 +19,23 @@ class TransactionQueuePerformance : public QObject
 private:
     DapTransactionQueueController* m_controller = nullptr;
     QTemporaryDir m_tempDir;
+    
+    // Helper to create an operation context for testing
+    OperationContext makeOperation(
+        const QString& commandName,
+        const QVariantMap& params,
+        const QString& walletAddress,
+        const QString& queueHash)
+    {
+        OperationContext op;
+        op.commandName = commandName;
+        op.bootstrapParams = params;
+        op.effectiveParams = params;
+        op.walletAddress = walletAddress;
+        op.queueHash = queueHash;
+        op.createdAt = QDateTime::currentSecsSinceEpoch();
+        return op;
+    }
 
 private slots:
     void initTestCase()
@@ -52,13 +69,13 @@ private slots:
 
         for(int i = 0; i < count; i++)
         {
-            m_controller->addNewTransaction(
+            auto op = makeOperation(
                 QString("PerfCmd_%1").arg(i),
                 {{"index", i}},
                 QString("perf_wallet_%1").arg(i % 10),
-                "",
                 QString("perf_hash_%1").arg(i)
             );
+            m_controller->addOperation(op);
         }
 
         qint64 elapsed = timer.elapsed();
@@ -78,8 +95,10 @@ private slots:
         for(int i = 0; i < count; i++)
         {
             QJsonObject obj;
-            QVariantMap params = {{"amount", QString::number(i * 100)}};
-            DapTransactionQueueProcessor::process(obj, params, "TestCommand");
+            OperationContext ctx;
+            ctx.effectiveParams = {{"amount", QString::number(i * 100)}};
+            ctx.commandName = "TestCommand";
+            DapTransactionQueueProcessor::process(obj, ctx);
         }
 
         qint64 elapsed = timer.elapsed();
@@ -95,13 +114,13 @@ private slots:
         // Add transactions to multiple wallets
         for(int i = 0; i < 50; i++)
         {
-            m_controller->addNewTransaction(
+            auto op = makeOperation(
                 "LookupCmd",
                 {},
                 QString("lookup_wallet_%1").arg(i),
-                "",
                 QString("lookup_hash_%1").arg(i)
             );
+            m_controller->addOperation(op);
         }
 
         QElapsedTimer timer;
@@ -124,4 +143,3 @@ private slots:
 
 QTEST_APPLESS_MAIN(TransactionQueuePerformance)
 #include "TransactionQueue_performance_test.moc"
-

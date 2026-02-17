@@ -1,6 +1,6 @@
 #include "DapTxSrvDexCancelAll.h"
 #include "CellframeNode.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexCancelAll] "
 #define WARNING qWarning() << "[DapTxSrvDexCancelAll] "
@@ -26,13 +26,13 @@ QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &
     QString pair       = paramsMap.value(Dap::KeysParam::PAIR).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString side       = paramsMap.value(Dap::KeysParam::SIDE).toString();
-    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = m_opContext.nodeUrl;
 
     // Optional parameters
     QString limit = paramsMap.value(Dap::KeysParam::LIMIT).toString();
 
-    if (nodeUrl.isEmpty())
-        return getError("DapTxSrvDexCancelAll requires parameter -nodeUrl");
+    if (currentNodeUrl.isEmpty())
+        return getError("DapTxSrvDexCancelAll requires parameter -nodeUrl (from OperationContext)");
     if (network.isEmpty())
         return getError("DapTxSrvDexCancelAll requires parameter -network");
     if (walletAddr.isEmpty())
@@ -61,7 +61,7 @@ QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &
 
     // Execute CLI request to node
     std::string response = cellframe_node::getCellframeNodeInterface(
-        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
     QByteArray responseBytes = QByteArray::fromStdString(response);
 
     // Parse JSON response
@@ -134,3 +134,5 @@ QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &
 
     return txDoc.toJson(QJsonDocument::Compact);
 }
+
+REGISTER_COMMAND_WRITE(DapTxSrvDexCancelAll, "exchange")

@@ -1,5 +1,5 @@
 #include "DapGetTxHistoryByTx.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/DapTxHistoryByTxRequest.h"
 
 DapGetTxHistoryByTx::DapGetTxHistoryByTx(const QString &asServicename, QObject *parent)
@@ -11,7 +11,7 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto respondVar = DapTxHistoryByTxRequest().requestToNode(args.toMap());
+    auto respondVar = DapTxHistoryByTxRequest(operationContext()).requestToNode(args.toMap());
     auto respond = DapRequestBase::getJsonResult(respondVar,"DapGetTxHistoryByTx");
 
     auto returnError = [this, &args](const QJsonObject& object) -> QVariant
@@ -21,7 +21,6 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
         errorObject.insert(ERROR_KEY, object);
         errorObject.insert(RESULT_KEY, QJsonObject{{Dap::JsonKeys::TX_HASH, paramsMap.value(Dap::KeysParam::TX_HASH).toString()}
                                                    ,{Dap::JsonKeys::NETWORK_NAME, paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString()}});
-        addWeb3Result(errorObject, args);
 
         QJsonDocument resultDoc;
         resultDoc.setObject(errorObject);
@@ -93,10 +92,11 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
         trInfo.insert(Dap::JsonKeys::SIGN_TYPE, signType);
     
     resultObject.insert(RESULT_KEY, trInfo);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetTxHistoryByTx, "history")

@@ -1,5 +1,6 @@
 #include "DapRemoveTransactionsQueueCommand.h"
 #include "DapTransactionQueueController.h"
+#include "Factory/CommandRegistration.h"
 
 DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -13,9 +14,10 @@ QVariant DapRemoveTransactionsQueueCommand::respondToClient(const QVariant &args
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
 
     QJsonObject resultObject = controller->tryRemoveTransactions(args);
-    addWeb3Result(resultObject, args);
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveTransactionsQueueCommand, "transaction")

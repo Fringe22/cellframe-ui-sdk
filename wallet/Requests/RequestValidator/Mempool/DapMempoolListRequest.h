@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapMempoolListRequest:public DapRequestBase
+class DapMempoolListRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapMempoolListRequest(QObject *parent=nullptr);
+    DapMempoolListRequest(QObject *parent = nullptr);
+    explicit DapMempoolListRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

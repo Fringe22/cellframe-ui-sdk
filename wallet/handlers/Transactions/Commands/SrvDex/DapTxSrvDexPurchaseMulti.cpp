@@ -1,6 +1,6 @@
 #include "DapTxSrvDexPurchaseMulti.h"
 #include "CellframeNode.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexPurchaseMulti] "
 #define WARNING qWarning() << "[DapTxSrvDexPurchaseMulti] "
@@ -25,15 +25,15 @@ QByteArray DapTxSrvDexPurchaseMulti::preparationJson(const QVariant &data, QStri
     QString orders     = paramsMap.value(Dap::KeysParam::ORDERS).toString();
     QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = m_opContext.nodeUrl;
 
     // Optional parameters
     QString unit           = paramsMap.value(Dap::KeysParam::UNIT).toString();
     bool createLeftover    = paramsMap.value(Dap::KeysParam::LEFTOVER_ENABLED).toBool();
     QString leftoverRate   = paramsMap.value(Dap::KeysParam::LEFTOVER_RATE).toString();
 
-    if (nodeUrl.isEmpty())
-        return getError("DapTxSrvDexPurchaseMulti requires parameter -nodeUrl");
+    if (currentNodeUrl.isEmpty())
+        return getError("DapTxSrvDexPurchaseMulti requires parameter -nodeUrl (from OperationContext)");
     if (network.isEmpty())
         return getError("DapTxSrvDexPurchaseMulti requires parameter -network");
     if (walletAddr.isEmpty())
@@ -68,7 +68,7 @@ QByteArray DapTxSrvDexPurchaseMulti::preparationJson(const QVariant &data, QStri
 
     // Execute CLI request to node
     std::string response = cellframe_node::getCellframeNodeInterface(
-        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
     QByteArray responseBytes = QByteArray::fromStdString(response);
 
     // Parse JSON response
@@ -141,3 +141,5 @@ QByteArray DapTxSrvDexPurchaseMulti::preparationJson(const QVariant &data, QStri
 
     return txDoc.toJson(QJsonDocument::Compact);
 }
+
+REGISTER_COMMAND_WRITE(DapTxSrvDexPurchaseMulti, "exchange")

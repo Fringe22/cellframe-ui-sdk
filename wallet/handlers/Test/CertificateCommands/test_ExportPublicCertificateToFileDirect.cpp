@@ -433,12 +433,14 @@ void TestExportPublicCertificateToFileDirect::validateErrorResponse(const QJsonO
 
 void TestExportPublicCertificateToFileDirect::validateWeb3Response(const QJsonObject &response)
 {
-    qDebug() << "Validating Web3 response...";
+    qDebug() << "Validating command response (standard format)...";
     
-    QVERIFY2(response.contains("status") || response.contains("errorMessage"),
-             "Web3 response should contain result or error key");
+    // Command returns standard format: {"result": ...} or {"error": ...}
+    // Web3 postprocessing is done in Web3Method, not in command itself
+    QVERIFY2(response.contains("result") || response.contains("error"),
+             "Response should contain result or error key");
     
-    qDebug() << "Web3 response validation passed";
+    qDebug() << "Command response validation passed";
 }
 
 void TestExportPublicCertificateToFileDirect::validateExportResult(const QJsonObject &result) { /* Implementation */ }

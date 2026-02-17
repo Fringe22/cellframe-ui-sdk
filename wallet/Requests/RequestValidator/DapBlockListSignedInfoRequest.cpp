@@ -3,15 +3,18 @@
 
 DapBlockListSignedInfoRequest::DapBlockListSignedInfoRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapBlockListSignedInfoRequest::DapBlockListSignedInfoRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapBlockListSignedInfoRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     if(network.isEmpty()) return getError(QString("The network is not specified."));
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     QString pKeyHash = a_params.value(Dap::KeysParam::PKEY_HASH).toString();

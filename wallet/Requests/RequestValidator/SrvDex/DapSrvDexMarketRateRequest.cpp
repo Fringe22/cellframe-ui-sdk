@@ -2,8 +2,11 @@
 
 DapSrvDexMarketRateRequest::DapSrvDexMarketRateRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSrvDexMarketRateRequest::DapSrvDexMarketRateRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSrvDexMarketRateRequest::requestToNode(const QVariantMap& a_params)
 {
@@ -12,7 +15,7 @@ QVariant DapSrvDexMarketRateRequest::requestToNode(const QVariantMap& a_params)
     QString from = a_params.value(Dap::KeysParam::FROM).toString();
     QString to = a_params.value(Dap::KeysParam::TO).toString();
     QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if (network.isEmpty())
     {

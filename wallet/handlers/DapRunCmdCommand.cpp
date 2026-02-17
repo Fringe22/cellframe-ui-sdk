@@ -1,5 +1,5 @@
 #include "DapRunCmdCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/DapRunNodeCmdRequest.h"
 #include "RequestValidator/DapRunToolCmdRequest.h"
 
@@ -18,11 +18,11 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 
     if (paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
     {
-        resultVariant = DapRunNodeCmdRequest().requestToNode(paramsMap);
+        resultVariant = DapRunNodeCmdRequest(operationContext()).requestToNode(paramsMap);
     }
     else
     {
-        resultVariant = DapRunToolCmdRequest().requestToNode(paramsMap);
+        resultVariant = DapRunToolCmdRequest(operationContext()).requestToNode(paramsMap);
     }
 
     QString result;
@@ -87,3 +87,5 @@ void DapRunCmdCommand::forceStopAllOperations()
     // Additional cleanup specific to console commands if needed
     // For now, just ensure we don't start new operations
 }
+
+REGISTER_COMMAND_READ(DapRunCmdCommand, "general")

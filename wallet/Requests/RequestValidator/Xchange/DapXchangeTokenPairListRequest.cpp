@@ -4,10 +4,14 @@ DapXchangeTokenPairListRequest::DapXchangeTokenPairListRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapXchangeTokenPairListRequest::DapXchangeTokenPairListRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapXchangeTokenPairListRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if(network.isEmpty())
     {

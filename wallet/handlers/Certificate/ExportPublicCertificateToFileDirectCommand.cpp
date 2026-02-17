@@ -13,6 +13,7 @@ extern "C" {
 #include <QJsonDocument>
 #include <QFileInfo>
 #include <QDir>
+#include "Factory/CommandRegistration.h"
 
 ExportPublicCertificateToFileDirectCommand::ExportPublicCertificateToFileDirectCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -24,7 +25,6 @@ QVariant ExportPublicCertificateToFileDirectCommand::respondToClient(const QVari
     DapAbstractCommand::respondToClient(args);
 
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
 
     QString status = statusOK();
     QString errorMessage;
@@ -77,19 +77,10 @@ QVariant ExportPublicCertificateToFileDirectCommand::respondToClient(const QVari
             { "accessKeyType", DapCertificateType::Error }
         });
 
-        QJsonObject resultObj;
-        if(isWeb3)
-        {
-            resultObj = createErrorResult(errorMessage);
-            addWeb3Result(resultObj, paramsMap);
-        }
-        else
-        {
-            resultObj = createErrorResult(errorMessage);
-            QJsonObject resultWrapper;
-            resultWrapper.insert(RESULT_KEY, resultObj);
-            resultObj = resultWrapper;
-        }
+        QJsonObject resultObj = createErrorResult(errorMessage);
+        QJsonObject resultWrapper;
+        resultWrapper.insert(RESULT_KEY, resultObj);
+        resultObj = resultWrapper;
 
         QJsonDocument resultDoc(resultObj);
         return resultDoc.toJson();
@@ -177,7 +168,6 @@ QVariant ExportPublicCertificateToFileDirectCommand::respondToClient(const QVari
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
@@ -258,3 +248,5 @@ DapCertificateType::AccessKeyType ExportPublicCertificateToFileDirectCommand::ge
             return DapCertificateType::Error;
     }
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToFileDirectCommand, "certificate")

@@ -1,6 +1,7 @@
 #include "DapGetRewardCommand.h"
 #include "RequestValidator/SrvStake/DapSrvStakeRewardRequest.h"
 #include "Helpers/CommandKeys.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetRewardCommand::DapGetRewardCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -20,7 +21,7 @@ QVariant DapGetRewardCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject data;
 
-    auto requestDoc = DapSrvStakeRewardRequest().requestToNode(paramsMap);
+    auto requestDoc = DapSrvStakeRewardRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
     
     if (!request["errors"].isNull())
@@ -118,7 +119,8 @@ QVariant DapGetRewardCommand::respondToClient(const QVariant &args)
         resultObject.insert(ERROR_KEY, errorMsg);
     }
     
-    addWeb3Result(resultObject, args);
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 } 
+
+REGISTER_COMMAND_READ(DapGetRewardCommand, "staking")

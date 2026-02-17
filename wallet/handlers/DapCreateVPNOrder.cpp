@@ -1,5 +1,5 @@
 #include "DapCreateVPNOrder.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
 
 DapCreateVPNOrder::DapCreateVPNOrder(const QString &asServicename, QObject *parent)
@@ -14,7 +14,7 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
 
-    QByteArray resultArray(DapNetSrvOrderCreateRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(DapNetSrvOrderCreateRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
     QString result(resultArray);
     result.replace("\\n", " ");
     result.replace(QRegularExpression("[\\r\\n]+"), " ");
@@ -38,7 +38,6 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
         resultObject.insert(ERROR_KEY, result);
     }
     resultObject.insert(RESULT_KEY, mainResult);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc;
 
@@ -46,3 +45,5 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateVPNOrder, "vpn")

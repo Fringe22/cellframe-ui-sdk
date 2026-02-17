@@ -1,6 +1,7 @@
 #include "DapGetListTokensCommand.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapListTokensResponse.h"
+#include "Factory/CommandRegistration.h"
  
 DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -16,7 +17,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
     /// TODO: to refactor
     /// LOCAL - default
     QVariantMap request = args.toMap();
-    QStringList netlist = DapListNetworksResponse().getListNetworks(request);
+    QStringList netlist = DapListNetworksResponse(operationContext()).getListNetworks(request);
 
     for (const QString &net : std::as_const(netlist))
     {
@@ -28,7 +29,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
         QVariantMap netRequest = request;
         netRequest.insert(Dap::KeysParam::NETWORK_NAME, net);
 
-        auto result = DapListTokensResponse().getListTokens(netRequest);
+        auto result = DapListTokensResponse(operationContext()).getListTokens(netRequest);
 
         /*
              * 1 - token name
@@ -106,3 +107,5 @@ QString DapGetListTokensCommand::deleteZeros(QString balance)
 
     return balance;
 }
+
+REGISTER_COMMAND_READ(DapGetListTokensCommand, "general")

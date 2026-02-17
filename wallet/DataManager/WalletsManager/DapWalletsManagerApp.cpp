@@ -3,17 +3,24 @@
 #include "DapDataManager.h"
 #include <QMap>
 #include "DapTransactionQueueController.h"
-#include "Factory/DapTaskRunner.h"
+#include "Dispatcher/AppCommandRunner.h"
+#include "Core/SessionRegistry.h"
 #include "DapWalletInterface.h"
 
 DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QString &priorityPath, const QString &migratePath, const QStringList &otherPath)
     : DapWalletsManagerBase(dataManager), m_walletsListTimer(new QTimer()), m_timerAlarmUpdateWallet(new QTimer())
 {
     setWalletPaths(priorityPath, migratePath, otherPath);
+    // Timer connections only - no commands here!
     connect(m_walletsListTimer, &QTimer::timeout, this, &DapWalletsManagerApp::updateListWallets, Qt::QueuedConnection);
     connect(m_timerUpdateWallet, &QTimer::timeout, this, &DapWalletsManagerApp::updateCurrentWallet);
-
     connect(m_timerAlarmUpdateWallet, &QTimer::timeout, this, &DapWalletsManagerApp::alarmTimerSlot, Qt::QueuedConnection);
+    // NOTE: updateListWallets() and timer start moved to startPolling()
+}
+
+void DapWalletsManagerApp::startPolling()
+{
+    qInfo() << "[DapWalletsManagerApp] Starting wallet polling";
     updateListWallets();
     m_walletsListTimer->start(TIME_WALLET_LIST_UPDATE);
 }
@@ -263,11 +270,18 @@ void DapWalletsManagerApp::updateAddressWallets()
         }
     }
 
-    auto walletList = getActiveWalletList();
-
-    for (const auto &wallet : walletList)
+    for (auto it = m_walletsInfo.begin(); it != m_walletsInfo.end(); ++it)
     {
-        auto &netInfoArray = m_walletsInfo[wallet].walletInfo;
+        const QString &wallet = it.key();
+        if (wallet == currWallet)
+        {
+            continue;
+        }
+        if (it.value().status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            continue;
+        }
+        auto &netInfoArray = it.value().walletInfo;
         if (netInfoArray.isEmpty() || !DapCommonMethods::isEqualStringList(netInfoArray.keys(), netList))
         {
             for (const auto &network : netList)
@@ -279,7 +293,7 @@ void DapWalletsManagerApp::updateAddressWallets()
         {
             if (netInfo.address.isEmpty())
             {
-                requestWalletAddress(wallet, m_walletsInfo.value(wallet).path, netInfoArray.keys());
+                requestWalletAddress(wallet, it.value().path, netInfoArray.keys());
                 return;
             }
         }
@@ -493,9 +507,9 @@ void DapWalletsManagerApp::updateListWallets()
     pathList.append(m_migratePath);
     pathList.append(m_otherPaths);
 
-    QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}, {Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE}};
+    QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}};
 
-    DapTaskRunner::run("DapGetListWalletsAppCommand", request, this, &DapWalletsManagerApp::walletsListReceived);
+    AppCommandRunner::runSystem("DapGetListWalletsAppCommand", request, this, &DapWalletsManagerApp::walletsListReceived);
 }
 
 void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QString &network)
@@ -526,20 +540,27 @@ void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QS
         return;
     }
     m_isRequestInfo = true;
-    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-    QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::WALLET_ADDRESS, address}, {Dap::KeysParam::NETWORK_NAME, network}, {Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}, {Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+    
+    QVariantMap request = {
+        {Dap::KeysParam::WALLET_NAME, walletName},
+        {Dap::KeysParam::WALLET_ADDRESS, address},
+        {Dap::KeysParam::NETWORK_NAME, network}
+    };
 
-    DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
-    DapTaskRunner::run("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo, controller ? controller : nullptr);
+    AppCommandRunner::runSystem("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo);
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
 
 void DapWalletsManagerApp::requestWalletAddress(const QString &walletName, const QString &path, const QStringList &netList)
 {
-    QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, netList}, {Dap::KeysParam::WALLET_PATH, path}, {Dap::KeysParam::WALLET_NAME, walletName}};
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_LIST, netList},
+        {Dap::KeysParam::WALLET_PATH, path},
+        {Dap::KeysParam::WALLET_NAME, walletName}
+    };
 
-    DapTaskRunner::run("DapGetWalletAddressCommand", request, this, &DapWalletsManagerApp::rcvWalletAddress);
+    AppCommandRunner::runSystem("DapGetWalletAddressCommand", request, this, &DapWalletsManagerApp::rcvWalletAddress);
 }
 
 void DapWalletsManagerApp::clearAndUpdateDataSlot()

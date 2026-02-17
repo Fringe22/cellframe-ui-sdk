@@ -7,9 +7,9 @@ DapNotifyController::DapNotifyController(QObject * parent)
     connect(m_timerCheckNetPack, &QTimer::timeout, this, &DapNotifyController::timeoutNetRcv);
 }
 
-void DapNotifyController::init()
+void DapNotifyController::init(const NodeConfig& config)
 {
-    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+    if(config.isLocal())
     {
         qDebug()<<"Init notify channel";
         m_initTimer = new QTimer(this);

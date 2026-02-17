@@ -2,7 +2,7 @@
 #include "dap_common.h"
 #include <string>
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxCreate] "
 #define WARNING qWarning() << "[DapTxCreate] "
@@ -63,7 +63,7 @@ QByteArray DapTxCreate::preparationJson(const QVariant &data, QString &errorMess
     QString ticker = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
 
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxCreate requires parameter -sourceUrl");
@@ -158,3 +158,5 @@ QByteArray DapTxCreate::preparationJson(const QVariant &data, QString &errorMess
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxCreate, "transaction")

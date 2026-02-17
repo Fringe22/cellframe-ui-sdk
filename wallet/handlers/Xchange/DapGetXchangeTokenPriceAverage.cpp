@@ -4,6 +4,7 @@
 #include <cmath>
 #include "../DapTypes/DapCoin.h"
 #include "Response/DapXchangeAverageResponse.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -22,8 +23,8 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     QVariantMap request = paramsMap;
     request.insert(Dap::KeysParam::TOKEN_FROM, tokenTo);
     request.insert(Dap::KeysParam::TOKEN_TO, tokenFrom);
-    auto firstData = DapXchangeAverageResponse().getXchangeAverage(paramsMap);
-    auto secondData = DapXchangeAverageResponse().getXchangeAverage(request);
+    auto firstData = DapXchangeAverageResponse(operationContext()).getXchangeAverage(paramsMap);
+    auto secondData = DapXchangeAverageResponse(operationContext()).getXchangeAverage(request);
     if(firstData.second.isEmpty() ||
        secondData.second.isEmpty())
     {
@@ -98,8 +99,9 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
     resultObj.insert(RESULT_KEY,obj);
-    addWeb3Result(resultObj, args);
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeTokenPriceAverage, "exchange")

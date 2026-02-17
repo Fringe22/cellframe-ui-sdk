@@ -1,4 +1,5 @@
 #include "DapGetSrvDexOrderBookCommand.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexOrderBookRequest.h"
 
 DapGetSrvDexOrderBookCommand::DapGetSrvDexOrderBookCommand(const QString &asServicename, QObject *parent)
@@ -15,16 +16,16 @@ QVariant DapGetSrvDexOrderBookCommand::respondToClient(const QVariant &args)
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString pair = paramsMap.value(Dap::KeysParam::PAIR).toString();
     int depth = paramsMap.value(Dap::KeysParam::DEPTH, 10).toInt();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = nodeUrl();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::NODE_URL, nodeUrl},
+        {Dap::KeysParam::NODE_URL, currentNodeUrl},
         {Dap::KeysParam::PAIR, pair},
         {Dap::KeysParam::DEPTH, depth}
     };
     
-    auto resultJson = DapSrvDexOrderBookRequest().requestToNode(request);
+    auto resultJson = DapSrvDexOrderBookRequest(operationContext()).requestToNode(request);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexOrderBookCommand get orderbook");
 
     QJsonObject resultObject;
@@ -36,3 +37,4 @@ QVariant DapGetSrvDexOrderBookCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+REGISTER_COMMAND_READ(DapGetSrvDexOrderBookCommand, "exchange")

@@ -2,15 +2,18 @@
 
 DapSrvDexOrderBookRequest::DapSrvDexOrderBookRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSrvDexOrderBookRequest::DapSrvDexOrderBookRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSrvDexOrderBookRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
     int depth = a_params.value(Dap::KeysParam::DEPTH, 10).toInt();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if (network.isEmpty())
     {

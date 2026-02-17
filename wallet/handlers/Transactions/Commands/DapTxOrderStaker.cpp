@@ -1,6 +1,6 @@
 #include "DapTxOrderStaker.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxOrderStaker] "
 #define WARNING qWarning() << "[DapTxOrderStaker] "
@@ -40,7 +40,7 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant &data, QString &erro
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
     QString tax = paramsMap.value(Dap::KeysParam::TAX).toString();
 
     if (sourceUrl.isEmpty())
@@ -109,3 +109,5 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant &data, QString &erro
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxOrderStaker, "transaction")

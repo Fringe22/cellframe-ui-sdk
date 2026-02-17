@@ -2,15 +2,18 @@
 
 DapSrvDexFindMatchesRequest::DapSrvDexFindMatchesRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSrvDexFindMatchesRequest::DapSrvDexFindMatchesRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSrvDexFindMatchesRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString orderHash = a_params.value(Dap::KeysParam::ORDER_HASH).toString();
     QString walletAddress = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if (network.isEmpty())
     {

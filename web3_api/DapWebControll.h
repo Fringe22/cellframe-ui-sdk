@@ -69,7 +69,12 @@ public:
         TxSharedHold,
         TxSharedTake,
         TxSharedRefill,
-        TxSharedSign
+        TxSharedSign,
+        CondTxRefill,
+        CondTxRemove,
+        CondTxInfo,
+        CondTxList,
+        GetVpnServerList
     };
 
 public slots:

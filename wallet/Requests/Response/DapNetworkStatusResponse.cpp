@@ -5,6 +5,10 @@ DapNetworkStatusResponse::DapNetworkStatusResponse(QObject *parent)
     : DapNetworkStatusRequest(parent)
 {}
 
+DapNetworkStatusResponse::DapNetworkStatusResponse(const OperationContext& context, QObject *parent)
+    : DapNetworkStatusRequest(context, parent)
+{}
+
 NetworkSpace::NetworkStatus DapNetworkStatusResponse::getNetworkStatus(const QVariantMap &a_params, QString* errorMessage)
 {
     NetworkSpace::NetworkStatus result;

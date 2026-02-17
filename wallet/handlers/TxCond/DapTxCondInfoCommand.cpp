@@ -1,6 +1,7 @@
 #include "DapTxCondInfoCommand.h"
 #include "RequestValidator/TxCond/DapTxCondInfoRequest.h"
 #include "Helpers/CommandKeys.h"
+#include "Factory/CommandRegistration.h"
 
 DapTxCondInfoCommand::DapTxCondInfoCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCommand(asServiceName, parent)
@@ -16,7 +17,7 @@ QVariant DapTxCondInfoCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject mainResult;
 
-    auto requestDoc = DapTxCondInfoRequest().requestToNode(paramsMap);
+    auto requestDoc = DapTxCondInfoRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
 
     auto errorResult = collectNodeErrors(request);
@@ -48,6 +49,9 @@ QVariant DapTxCondInfoCommand::respondToClient(const QVariant &args)
             mainResult.insert(Dap::JsonKeys::TOKEN, dataObj.value(Dap::JsonKeys::TOKEN));
             mainResult.insert(Dap::JsonKeys::TX_FIRST, dataObj.value(Dap::JsonKeys::TX_FIRST));
             mainResult.insert(Dap::JsonKeys::TX_LAST, dataObj.value(Dap::JsonKeys::TX_LAST));
+            // Extended fields
+            mainResult.insert(Dap::JsonKeys::COND_PKEY_HASH, dataObj.value(Dap::JsonKeys::COND_PKEY_HASH));
+            mainResult.insert(Dap::JsonKeys::TS_EXPIRES, dataObj.value(Dap::JsonKeys::TS_EXPIRES));
         }
         else
         {
@@ -55,10 +59,11 @@ QVariant DapTxCondInfoCommand::respondToClient(const QVariant &args)
         }
     }
 
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
 
 
+
+REGISTER_COMMAND_READ(DapTxCondInfoCommand, "conditional")

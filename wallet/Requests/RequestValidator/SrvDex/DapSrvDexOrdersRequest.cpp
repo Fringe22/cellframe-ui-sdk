@@ -2,15 +2,18 @@
 
 DapSrvDexOrdersRequest::DapSrvDexOrdersRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSrvDexOrdersRequest::DapSrvDexOrdersRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSrvDexOrdersRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
     QString seller = a_params.value(Dap::KeysParam::SELLER).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if (network.isEmpty())
     {

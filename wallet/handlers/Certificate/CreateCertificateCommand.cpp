@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QMap>
+#include "Factory/CommandRegistration.h"
 
 CreateCertificateCommand::CreateCertificateCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -22,7 +23,6 @@ QVariant CreateCertificateCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     QString errorMessage;
     if(!validateCreateParams(paramsMap, errorMessage))
@@ -105,7 +105,6 @@ QVariant CreateCertificateCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
@@ -147,3 +146,5 @@ bool CreateCertificateCommand::addMetaDataToCert(const QString &certName, const 
 
     return true;
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(CreateCertificateCommand, "certificate")

@@ -1,5 +1,5 @@
 #include "DapGetHistoryExecutedCmdCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -38,3 +38,5 @@ QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetHistoryExecutedCmdCommand, "history")

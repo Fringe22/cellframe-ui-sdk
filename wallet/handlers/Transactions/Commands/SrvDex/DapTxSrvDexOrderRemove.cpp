@@ -1,6 +1,6 @@
 #include "DapTxSrvDexOrderRemove.h"
 #include "CellframeNode.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexOrderRemove] "
 #define WARNING qWarning() << "[DapTxSrvDexOrderRemove] "
@@ -24,10 +24,10 @@ QByteArray DapTxSrvDexOrderRemove::preparationJson(const QVariant &data, QString
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString orderHash  = paramsMap.value(Dap::KeysParam::ORDER_HASH).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = m_opContext.nodeUrl;
 
-    if (nodeUrl.isEmpty())
-        return getError("DapTxSrvDexOrderRemove requires parameter -nodeUrl");
+    if (currentNodeUrl.isEmpty())
+        return getError("DapTxSrvDexOrderRemove requires parameter -nodeUrl (from OperationContext)");
     if (network.isEmpty())
         return getError("DapTxSrvDexOrderRemove requires parameter -network");
     if (walletAddr.isEmpty())
@@ -45,7 +45,7 @@ QByteArray DapTxSrvDexOrderRemove::preparationJson(const QVariant &data, QString
 
     // Execute CLI request to node
     std::string response = cellframe_node::getCellframeNodeInterface(
-        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
     QByteArray responseBytes = QByteArray::fromStdString(response);
 
     // Parse JSON response
@@ -118,3 +118,5 @@ QByteArray DapTxSrvDexOrderRemove::preparationJson(const QVariant &data, QString
 
     return txDoc.toJson(QJsonDocument::Compact);
 }
+
+REGISTER_COMMAND_WRITE(DapTxSrvDexOrderRemove, "exchange")

@@ -4,16 +4,20 @@ DapListNetworksRequest::DapListNetworksRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapListNetworksRequest::DapListNetworksRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapListNetworksRequest::requestToNode(const QVariantMap& a_params)
 {
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from context (priority) or params (fallback)
+    QString url = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty())
-    {
+    if (url.isEmpty()) {
         return getError(QString("The node url is not specified."));
     }
 
     auto command = QString("net list");
 
-    return requestToNodeJSON(command, nodeUrl);
+    return requestToNodeJSON(command, url);
 }

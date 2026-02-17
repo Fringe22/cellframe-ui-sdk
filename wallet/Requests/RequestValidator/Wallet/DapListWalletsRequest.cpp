@@ -4,9 +4,13 @@ DapListWalletsRequest::DapListWalletsRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapListWalletsRequest::DapListWalletsRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapListWalletsRequest::requestToNode(const QVariantMap& a_params)
 {
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty())
     {
         return getError(QString("The node url is not specified."));

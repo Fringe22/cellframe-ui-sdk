@@ -2,6 +2,7 @@
 #include "Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
 #include <QRandomGenerator>
+#include "Factory/CommandRegistration.h"
 
 DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -15,7 +16,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     auto paramsMap = args.toMap();
 
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     QString ownerAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString status = paramsMap.value("status").toString();
     QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
@@ -25,7 +27,8 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
     }
     else if(netList.isEmpty())
     {
-        netList = DapListNetworksResponse().getListNetworks(paramsMap);
+        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
+        netList = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
     }
 
     QJsonObject obj;
@@ -35,10 +38,10 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         QJsonArray arrOrders;
 
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}
+                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}
                                ,{Dap::KeysParam::WALLET_ADDRESS, ownerAddr}
                                ,{"status", status}};
-        auto resultJson = DapXchangeOrdersRequest().requestToNode(request);
+        auto resultJson = DapXchangeOrdersRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
 
         auto result = resultStruct.result;
@@ -113,14 +116,14 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
             else
             {
                 // Old format: token_sell, token_buy, amount_coins, amount_datoshi, owner_addr, status, ts_created
-            orderObject.insert("sell_token", item.value("token_sell").toString());
-            orderObject.insert("buy_token", item.value("token_buy").toString());
+                orderObject.insert("sell_token", item.value("token_sell").toString());
+                orderObject.insert("buy_token", item.value("token_buy").toString());
                 orderObject.insert("amount", item.value("amount_coins").toVariant().toString());
                 orderObject.insert("amount_datoshi", item.value("amount_datoshi").toVariant().toString());
                 orderObject.insert("owner_addr", item.value("owner_addr").toString());
                 orderObject.insert("availability", item.value("status").toString());
                 orderObject.insert("proposed_amount", item.value("proposed_coins").toVariant().toString());
-            orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
+                orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
                 
                 // Parse date for old format
                 QDateTime date = QDateTime::fromString(item.value("ts_created").toString(), Qt::RFC2822Date).toLocalTime();
@@ -144,3 +147,5 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeOrdersList, "exchange")

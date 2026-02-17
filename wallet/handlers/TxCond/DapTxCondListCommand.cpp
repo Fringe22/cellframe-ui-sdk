@@ -1,6 +1,7 @@
 #include "DapTxCondListCommand.h"
 #include "RequestValidator/TxCond/DapTxCondListRequest.h"
 #include "Helpers/CommandKeys.h"
+#include "Factory/CommandRegistration.h"
 
 DapTxCondListCommand::DapTxCondListCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCommand(asServiceName, parent)
@@ -16,8 +17,17 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject mainResult;
 
-    auto requestDoc = DapTxCondListRequest().requestToNode(paramsMap);
+    auto requestDoc = DapTxCondListRequest(operationContext()).requestToNode(paramsMap);
     auto request = requestDoc.toJsonObject();
+
+    // Check for empty response (node may not be available)
+    QJsonArray resultArr = request.value("result").toArray();
+    bool nodeUnavailable = resultArr.isEmpty() && !request.contains("error") && !request.contains("errors");
+    if(nodeUnavailable)
+    {
+        qWarning() << "[DapTxCondListCommand] Empty response - node may not be available";
+        resultObject.insert(ERROR_KEY, QStringLiteral("Node may not be available"));
+    }
 
     auto errorResult = collectNodeErrors(request);
     if(errorResult.hasErrors)
@@ -33,8 +43,7 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        // Parse result array
-        QJsonArray resultArr = request.value("result").toArray();
+        // Parse result array (already extracted above)
         if(!resultArr.isEmpty())
         {
             QJsonObject dataObj = resultArr.first().toObject();
@@ -47,7 +56,7 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
 
             // Build parsed transactions array
             QJsonArray parsedTransactions;
-            for(const QJsonValue &txVal : transactionsArr)
+            for(const QJsonValue &txVal : std::as_const(transactionsArr))
             {
                 QJsonObject txObj = txVal.toObject();
                 QJsonObject parsedTx;
@@ -56,6 +65,13 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
                 parsedTx.insert(Dap::JsonKeys::STATUS, txObj.value(Dap::JsonKeys::STATUS));
                 parsedTx.insert(Dap::JsonKeys::TX_FIRST, txObj.value(Dap::JsonKeys::TX_FIRST));
                 parsedTx.insert(Dap::JsonKeys::TX_LAST, txObj.value(Dap::JsonKeys::TX_LAST));
+                // Extended fields
+                parsedTx.insert(Dap::JsonKeys::TICKER, txObj.value(Dap::JsonKeys::TICKER));
+                parsedTx.insert(Dap::JsonKeys::VALUE, txObj.value(Dap::JsonKeys::VALUE));
+                parsedTx.insert(Dap::JsonKeys::COINS, txObj.value(Dap::JsonKeys::COINS));
+                parsedTx.insert(Dap::JsonKeys::COND_PKEY_HASH, txObj.value(Dap::JsonKeys::COND_PKEY_HASH));
+                parsedTx.insert(Dap::JsonKeys::TS_EXPIRES, txObj.value(Dap::JsonKeys::TS_EXPIRES));
+                parsedTx.insert("ts_created", txObj.value("ts_created"));
 
                 parsedTransactions.append(parsedTx);
             }
@@ -73,10 +89,11 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
         }
     }
 
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
 
 
+
+REGISTER_COMMAND_READ(DapTxCondListCommand, "conditional")

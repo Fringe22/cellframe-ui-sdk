@@ -1,5 +1,6 @@
 #include "DapNodeDel.h"
 #include "RequestValidator/Node/DapNodeDelRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapNodeDel::DapNodeDel(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -12,7 +13,7 @@ QVariant DapNodeDel::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QByteArray resultArray(DapNodeDelRequest().requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(DapNodeDelRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
     QString result(resultArray);
 
     if(!result.isEmpty())
@@ -30,8 +31,9 @@ QVariant DapNodeDel::respondToClient(const QVariant &args)
     {
         resultObj.insert(ERROR_KEY, QString("Node is offline"));
     }
-    addWeb3Result(resultObj, args);
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapNodeDel, "node")

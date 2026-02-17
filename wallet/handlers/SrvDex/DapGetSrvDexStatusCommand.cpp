@@ -1,4 +1,5 @@
 #include "DapGetSrvDexStatusCommand.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexStatusRequest.h"
 
 DapGetSrvDexStatusCommand::DapGetSrvDexStatusCommand(const QString &asServicename, QObject *parent)
@@ -15,16 +16,16 @@ QVariant DapGetSrvDexStatusCommand::respondToClient(const QVariant &args)
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString pair = paramsMap.value(Dap::KeysParam::PAIR).toString();
     QString seller = paramsMap.value(Dap::KeysParam::SELLER).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = nodeUrl();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::NODE_URL, nodeUrl},
+        {Dap::KeysParam::NODE_URL, currentNodeUrl},
         {Dap::KeysParam::PAIR, pair},
         {Dap::KeysParam::SELLER, seller}
     };
     
-    auto resultJson = DapSrvDexStatusRequest().requestToNode(request);
+    auto resultJson = DapSrvDexStatusRequest(operationContext()).requestToNode(request);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexStatusCommand get status");
 
     QJsonObject resultObject;
@@ -36,3 +37,4 @@ QVariant DapGetSrvDexStatusCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+REGISTER_COMMAND_READ(DapGetSrvDexStatusCommand, "exchange")

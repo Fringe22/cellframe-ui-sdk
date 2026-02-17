@@ -1,5 +1,6 @@
 #include "DapTransactionsInfoQueueCommand.h"
 #include "DapTransactionQueueController.h"
+#include "Factory/CommandRegistration.h"
 
 DapTransactionsInfoQueueCommand::DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -41,15 +42,15 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
                 }
                 resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
                 resultObject.insert("walletAddr", walletAddr);
-                QString hash = walletQueue[i].hash;
-                resultObject.insert("status", hash.isEmpty() ? "in_queue" : "in_mempool");
-                if(!hash.isEmpty())
+                QString txHash = walletQueue[i].txHash;
+                resultObject.insert("status", txHash.isEmpty() ? "in_queue" : "in_mempool");
+                if(!txHash.isEmpty())
                 {
-                    resultObject.insert("txHash", hash);
+                    resultObject.insert("txHash", txHash);
                 }
-                resultObject.insert("command", walletQueue[i].nameCommand);
+                resultObject.insert("command", walletQueue[i].commandName);
                 resultObject.insert("placeQueue", i);
-                resultObject.insert("time", walletQueue[i].time);
+                resultObject.insert("time", walletQueue[i].createdAt);
                 found = true;
                 break;
             }
@@ -68,17 +69,17 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
                 resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
                 resultObject.insert("walletAddr", walletAddr);
                 resultObject.insert("status", "removed");
-                resultObject.insert("command", removed.nameCommand);
-                resultObject.insert("time", removed.time);
+                resultObject.insert("command", removed.commandName);
+                resultObject.insert("time", removed.createdAt);
                 resultObject.insert("removedAt", removed.removedAt);
 
                 auto reason = removed.reason;
                 resultObject.insert("reasonCode", DapTransactionQueueController::removalReasonToCode(reason));
                 resultObject.insert("reason", DapTransactionQueueController::removalReasonToString(reason));
 
-                if(!removed.hash.isEmpty())
+                if(!removed.txHash.isEmpty())
                 {
-                    resultObject.insert("txHash", removed.hash);
+                    resultObject.insert("txHash", removed.txHash);
                 }
                 found = true;
                 break;
@@ -87,7 +88,14 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
 
         if(!found)
         {
-            error = "The transaction with id " + queueHash + " was not found.";
+            // Transaction not found in queue or removed history
+            // Treat as removed by user (manual cleanup or external removal)
+            resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
+            resultObject.insert("walletAddr", walletAddr);
+            resultObject.insert("status", "removed");
+            resultObject.insert("reasonCode", DapTransactionQueueController::removalReasonToCode(
+                DapTransactionQueueController::RemovalReason::ManualRequest));
+            resultObject.insert("reason", "removed_by_user");
         }
     }
 
@@ -98,9 +106,10 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
     }
     mainObj.insert("result", resultObject);
 
-    addWeb3Result(mainObj, args);
 
     QJsonDocument resultDoc;
     resultDoc.setObject(mainObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapTransactionsInfoQueueCommand, "transaction")

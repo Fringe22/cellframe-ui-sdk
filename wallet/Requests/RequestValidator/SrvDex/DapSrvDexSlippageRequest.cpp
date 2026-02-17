@@ -2,8 +2,11 @@
 
 DapSrvDexSlippageRequest::DapSrvDexSlippageRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSrvDexSlippageRequest::DapSrvDexSlippageRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSrvDexSlippageRequest::requestToNode(const QVariantMap& a_params)
 {
@@ -12,7 +15,7 @@ QVariant DapSrvDexSlippageRequest::requestToNode(const QVariantMap& a_params)
     QString value = a_params.value(Dap::KeysParam::VALUE).toString();
     QString side = a_params.value(Dap::KeysParam::SIDE).toString();
     QString unit = a_params.value(Dap::KeysParam::UNIT).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if (network.isEmpty())
     {

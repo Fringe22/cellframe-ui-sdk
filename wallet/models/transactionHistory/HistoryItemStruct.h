@@ -36,6 +36,7 @@ struct HistoryItem : public DapGenericItem
     QString x_token;
     QString x_direction;
     QString wallet_addr;
+    int queue_position = -1;  // Position in queue (-1 = not in queue, used for sorting)
 
     // Default constructor
     HistoryItem() = default;
@@ -97,7 +98,8 @@ struct HistoryItem : public DapGenericItem
             std::make_pair("x_value", &HistoryItem::x_value),
             std::make_pair("x_token", &HistoryItem::x_token),
             std::make_pair("x_direction", &HistoryItem::x_direction),
-            std::make_pair("wallet_addr", &HistoryItem::wallet_addr)
+            std::make_pair("wallet_addr", &HistoryItem::wallet_addr),
+            std::make_pair("queue_position", &HistoryItem::queue_position)
         );
     }
 

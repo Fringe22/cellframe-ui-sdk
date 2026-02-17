@@ -3,6 +3,7 @@
 
 #include <QDebug>
 #include <QJsonDocument>
+#include "Factory/CommandRegistration.h"
 
 ExportPublicCertificateToMempoolCommand::ExportPublicCertificateToMempoolCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -16,7 +17,6 @@ QVariant ExportPublicCertificateToMempoolCommand::respondToClient(const QVariant
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     // TODO: Implement export to mempool logic
     qDebug() << "[ExportPublicCertificateToMempoolCommand] Export to mempool functionality not yet implemented";
@@ -79,7 +79,6 @@ QVariant ExportPublicCertificateToMempoolCommand::respondToClient(const QVariant
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     
     if (status == statusFAIL())
     {
@@ -93,3 +92,5 @@ QVariant ExportPublicCertificateToMempoolCommand::respondToClient(const QVariant
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToMempoolCommand, "certificate")

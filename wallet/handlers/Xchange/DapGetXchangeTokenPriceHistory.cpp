@@ -3,7 +3,7 @@
 #include <cmath>
 #include <QElapsedTimer>
 #include "../DapTypes/DapCoin.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
 
 DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent)
@@ -17,18 +17,19 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QJsonArray arrHistory;
     auto paramsMap = args.toMap();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString tokenFrom = paramsMap.value(Dap::KeysParam::TOKEN_FROM).toString();
     QString tokenTo = paramsMap.value(Dap::KeysParam::TOKEN_TO).toString();
 
-    auto updateHistoryList = [&arrHistory, &nodeUrl, &network, this](const QString& tokenFrom, const QString& tokenTo, bool isContrary = false)
+    auto updateHistoryList = [&arrHistory, &currentNodeUrl, &network, this](const QString& tokenFrom, const QString& tokenTo, bool isContrary = false)
     {
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
-                                ,{Dap::KeysParam::NODE_URL, nodeUrl}
+                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}
                                 ,{Dap::KeysParam::TOKEN_FROM, tokenFrom}
                                 ,{Dap::KeysParam::TOKEN_TO, tokenTo}};                                                        ///   network    tokenFrom    tokenTo     nodeMode
-        auto resultJson = DapXchangeTokenPairHistoryRequest().requestToNode(request);
+        auto resultJson = DapXchangeTokenPairHistoryRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;
@@ -172,3 +173,5 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeTokenPriceHistory, "history")

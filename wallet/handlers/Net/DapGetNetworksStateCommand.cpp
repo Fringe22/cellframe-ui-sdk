@@ -1,6 +1,7 @@
 #include "DapGetNetworksStateCommand.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapNetworkStatusResponse.h"
+#include "Factory/CommandRegistration.h"
 
 const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
     { "NET_STATE_OFFLINE", "OFFLINE"},
@@ -27,17 +28,16 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
 
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
-
-    NetworkSpace::NetworkStatus w3Result;
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
 
     QStringList listNetworks;
     QString errorMsg;
     QJsonArray netArr;
 
-    if(isWeb3)
+    // Determine which networks to query
+    if(!net.isEmpty())
     {
         listNetworks.append(net);
     }
@@ -47,69 +47,46 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        listNetworks = DapListNetworksResponse().getListNetworks(paramsMap);
+        // Pass nodeUrl for network list request
+        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
+        listNetworks = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
     }
 
     // Get state of each network
-    for(const QString &net : std::as_const(listNetworks))
+    for(const QString &netName : std::as_const(listNetworks))
     {
-        QJsonObject netOjb;
-        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
-        auto result = DapNetworkStatusResponse().getNetworkStatus(request, &errorMsg);
+        QJsonObject netObj;
+        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, netName}
+                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
+        auto result = DapNetworkStatusResponse(operationContext()).getNetworkStatus(request, &errorMsg);
 
         if(!errorMsg.isEmpty())
             qWarning() << "Error. There are problems in the output." << errorMsg;
 
-        netOjb.insert("name", result.network.isEmpty() ? net : result.network);
-        netOjb.insert("networkState", result.currantState);
-        netOjb.insert("targetState", result.targetState);
-        netOjb.insert("nodeAddress", result.currentAddress);
-        netOjb.insert("errorMessage", errorMsg);
-        netOjb.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
-        netOjb.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.activeLinks);
+        netObj.insert("name", result.network.isEmpty() ? netName : result.network);
+        netObj.insert("networkState", result.currantState);
+        netObj.insert("targetState", result.targetState);
+        netObj.insert("nodeAddress", result.currentAddress);
+        netObj.insert("errorMessage", errorMsg);
+        netObj.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
+        netObj.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.activeLinks);
 
-        netOjb.insert("displayNetworkState", convertState(result.currantState));
-        netOjb.insert("displayTargetState", convertState(result.targetState));
-        if(isWeb3)
-        {
-            netOjb.insert("syncPercent", result.syncPercent);
-        }
-        else
-        {
-            double percent = result.syncPercent.toInt();
-            percent *= 0.45f;
-            netOjb.insert("syncPercent", percent);
-        }
-        netArr.append(netOjb);
-
-        if(isWeb3)
-            w3Result = result;
+        netObj.insert("displayNetworkState", convertState(result.currantState));
+        netObj.insert("displayTargetState", convertState(result.targetState));
+        
+        // UI format: syncPercent with 0.45 modifier
+        double percent = result.syncPercent.toInt();
+        percent *= 0.45f;
+        netObj.insert("syncPercent", percent);
+        
+        // Raw value for Web3 postprocessing
+        netObj.insert("syncPercentRaw", result.syncPercent);
+        
+        netArr.append(netObj);
     }
 
     QJsonObject resultObj;
-
-    if(isWeb3)
-    {
-        if(!errorMsg.isEmpty())
-            resultObj.insert(ERROR_KEY, errorMsg);
-
-        QJsonObject sourceData = netArr[0].toObject();
-        QJsonObject data;
-        data.insert("active_links_count", w3Result.activeLinks);
-        data.insert("links_count", w3Result.totalLinks);
-        data.insert("node_address", w3Result.currentAddress);
-        data.insert("state", w3Result.currantState);
-        data.insert("target_state", w3Result.targetState);
-        data.insert("sync_percent", w3Result.syncPercent);
-
-        resultObj.insert(RESULT_KEY, data);
-        addWeb3Result(resultObj, args);
-    }
-    else
-    {
-        resultObj.insert(RESULT_KEY, netArr);
-    }
+    resultObj.insert(RESULT_KEY, netArr);
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
@@ -132,3 +109,5 @@ QString DapGetNetworksStateCommand::convertState(const QString &state)
 
     return state;
 }
+
+REGISTER_COMMAND_READ(DapGetNetworksStateCommand, "network")

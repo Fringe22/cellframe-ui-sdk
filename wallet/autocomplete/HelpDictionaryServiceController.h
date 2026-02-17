@@ -11,6 +11,7 @@
 #include <QRegularExpressionMatch>
 #include <QRegularExpressionMatchIterator>
 #include "Helpers/DapPathDefines.h"
+#include "DataManager/NodeConfig.h"
 
 #ifdef Q_OS_ANDROID
 #include <QtCore>

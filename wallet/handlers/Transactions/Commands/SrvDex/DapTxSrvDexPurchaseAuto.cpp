@@ -1,6 +1,6 @@
 #include "DapTxSrvDexPurchaseAuto.h"
 #include "CellframeNode.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexPurchaseAuto] "
 #define WARNING qWarning() << "[DapTxSrvDexPurchaseAuto] "
@@ -25,7 +25,7 @@ QByteArray DapTxSrvDexPurchaseAuto::preparationJson(const QVariant &data, QStrin
     QString tokenSell  = paramsMap.value(Dap::KeysParam::TOKEN_SELL).toString();
     QString tokenBuy   = paramsMap.value(Dap::KeysParam::TOKEN_BUY).toString();
     QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
-    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = m_opContext.nodeUrl;
 
     // Optional parameters
     QString unit           = paramsMap.value(Dap::KeysParam::UNIT).toString();
@@ -34,8 +34,8 @@ QByteArray DapTxSrvDexPurchaseAuto::preparationJson(const QVariant &data, QStrin
     bool createLeftover    = paramsMap.value(Dap::KeysParam::LEFTOVER_ENABLED).toBool();
     QString leftoverRate   = paramsMap.value(Dap::KeysParam::LEFTOVER_RATE).toString();
 
-    if (nodeUrl.isEmpty())
-        return getError("DapTxSrvDexPurchaseAuto requires parameter -nodeUrl");
+    if (currentNodeUrl.isEmpty())
+        return getError("DapTxSrvDexPurchaseAuto requires parameter -nodeUrl (from OperationContext)");
     if (network.isEmpty())
         return getError("DapTxSrvDexPurchaseAuto requires parameter -network");
     if (walletAddr.isEmpty())
@@ -79,7 +79,7 @@ QByteArray DapTxSrvDexPurchaseAuto::preparationJson(const QVariant &data, QStrin
 
     // Execute CLI request to node
     std::string response = cellframe_node::getCellframeNodeInterface(
-        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
     QByteArray responseBytes = QByteArray::fromStdString(response);
 
     // Parse JSON response
@@ -152,3 +152,5 @@ QByteArray DapTxSrvDexPurchaseAuto::preparationJson(const QVariant &data, QStrin
 
     return txDoc.toJson(QJsonDocument::Compact);
 }
+
+REGISTER_COMMAND_WRITE(DapTxSrvDexPurchaseAuto, "exchange")

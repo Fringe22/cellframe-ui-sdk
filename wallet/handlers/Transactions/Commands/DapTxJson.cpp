@@ -1,5 +1,5 @@
 #include "DapTxJson.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxJson] "
 #define WARNING qWarning() << "[DapTxJson] "
@@ -26,3 +26,5 @@ QByteArray DapTxJson::preparationJson(const QVariant& data,  QString& errorMessa
 
     return std::move(result);
 }
+
+REGISTER_COMMAND_WRITE(DapTxJson, "transaction")

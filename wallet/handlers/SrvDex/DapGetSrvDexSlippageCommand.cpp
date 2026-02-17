@@ -1,4 +1,5 @@
 #include "DapGetSrvDexSlippageCommand.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexSlippageRequest.h"
 
 DapGetSrvDexSlippageCommand::DapGetSrvDexSlippageCommand(const QString &asServicename, QObject *parent)
@@ -17,18 +18,18 @@ QVariant DapGetSrvDexSlippageCommand::respondToClient(const QVariant &args)
     QString value = paramsMap.value(Dap::KeysParam::VALUE).toString();
     QString side = paramsMap.value(Dap::KeysParam::SIDE).toString();
     QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = nodeUrl();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::NODE_URL, nodeUrl},
+        {Dap::KeysParam::NODE_URL, currentNodeUrl},
         {Dap::KeysParam::PAIR, pair},
         {Dap::KeysParam::VALUE, value},
         {Dap::KeysParam::SIDE, side},
         {Dap::KeysParam::UNIT, unit}
     };
     
-    auto resultJson = DapSrvDexSlippageRequest().requestToNode(request);
+    auto resultJson = DapSrvDexSlippageRequest(operationContext()).requestToNode(request);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexSlippageCommand get slippage");
 
     QJsonObject resultObject;
@@ -40,3 +41,4 @@ QVariant DapGetSrvDexSlippageCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+REGISTER_COMMAND_READ(DapGetSrvDexSlippageCommand, "exchange")

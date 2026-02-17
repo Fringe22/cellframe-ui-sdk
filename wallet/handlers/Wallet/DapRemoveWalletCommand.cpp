@@ -1,4 +1,5 @@
 #include "DapRemoveWalletCommand.h"
+#include "Factory/CommandRegistration.h"
 #include <QFile>
 #include <QDir>
 #include <QRegularExpression>
@@ -88,3 +89,5 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveWalletCommand, "wallet")

@@ -4,94 +4,92 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QVariantMap>
+#include <QDateTime>
 #include "DapHashGenerator.h"
 #include "DapAbstractCommand.h"
+#include "handlers/Core/SessionRegistry.h"
 
-#define DEBUG qDebug() << "[DapQueueTransactionChooser] "
-#define WARNING qWarning() << "[DapQueueTransactionChooser] "
+#define DEBUG qDebug() << "[DapQueueTransactionChooser]"
+#define WARNING qWarning() << "[DapQueueTransactionChooser]"
 
 DapQueueTransactionChooser::DapQueueTransactionChooser()
-    :QObject()
+    : QObject()
 {}
 
-bool DapQueueTransactionChooser::toQueueManager(const QString &transactionName, QVariantMap &paramsMap, QVariant& respond)
+void DapQueueTransactionChooser::finalizeContextForQueue(
+    OperationContext& opContext)
 {
+    // Generate queue hash if not set
+    if (opContext.queueHash.isEmpty()) {
+        opContext.queueHash = DapHashGenerator::getHash();
+    }
+    
+    // Set timestamps if not set
+    if (opContext.createdAt == 0) {
+        opContext.createdAt = QDateTime::currentSecsSinceEpoch();
+    }
+    if (opContext.startTime == 0) {
+        opContext.startTime = QDateTime::currentMSecsSinceEpoch();
+    }
+    
+    // Set session ID - default to UI session if not set elsewhere
+    if (opContext.sessionId.isEmpty()) {
+        opContext.sessionId = CommandExecution::SessionRegistry::UI_SESSION_ID;
+    }
+    
+    DEBUG << "Finalized context for queue:"
+          << "command=" << opContext.commandName
+          << "queueHash=" << opContext.queueHash
+          << "sessionId=" << opContext.sessionId
+          << "walletAddress=" << opContext.effectiveParams.value("walletAddress").toString();
+}
+
+bool DapQueueTransactionChooser::toQueueManager(
+    const QString& transactionName, 
+    const QVariantMap& params,
+    OperationContext& opContext,
+    QVariant& respond)
+{
+    Q_UNUSED(transactionName);  // Already in opContext.commandName
+    
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     Q_ASSERT_X(controller, "DapTransactionQueueController", "Not found");
 
-    if(paramsMap.isEmpty())
-    {
+    if (params.isEmpty()) {
         qWarning() << "[Queue] No arguments";
     }
-    QString queueHash = DapHashGenerator::getHash();
-    paramsMap.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
-
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    
+    // Wallet address from context (queue key)
+    QString walletAddr = opContext.walletAddress;
+    if (walletAddr.isEmpty()) {
+        WARNING << "No wallet address in operation context";
+        return false;
+    }
+    
     bool isReady = controller->isReady(walletAddr);
-    controller->addNewTransaction(transactionName, paramsMap, walletAddr, "", queueHash, !isReady);
-    if(isReady)
-    {
-        qDebug() << "[Queue] [DapQueueTransactionChooser] isReady";
+    
+    // Add operation to queue
+    controller->addOperation(opContext, !isReady);
+    
+    if (isReady) {
+        DEBUG << "Queue is ready, executing immediately";
         return true;
     }
-    else
-    {
-        qDebug() << "[Queue] [DapQueueTransactionChooser] Added a transaction to the queue";
-    }
+    
+    DEBUG << "Added to queue:" << opContext.queueHash << "sessionId:" << opContext.sessionId;
 
+    // Build queue response
     QJsonObject resultObj;
-
-    resultObj.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
-    resultObj.insert("idQueue", queueHash);
+    resultObj.insert(Dap::KeysParam::HASH_QUEUE_KEY, opContext.queueHash);
+    resultObj.insert("idQueue", opContext.queueHash);
     resultObj.insert("toQueue", true);
     resultObj.insert("success", true);
 
     QJsonDocument resultDoc;
     QJsonObject mainObject;
-
     mainObject.insert(Dap::JsonKeys::RESULT_KEY, resultObj);
-    DapAbstractCommand::addWeb3Result(mainObject, paramsMap);
     resultDoc.setObject(mainObject);
 
-    respond = std::move(resultDoc.toJson());
+    respond = resultDoc.toJson();
     return false;
 }
-
-bool DapQueueTransactionChooser::updateParams(const QString &commandTx, QVariantMap &request, const CommonWallet::WalletInfo &walletInfo)
-{
-    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
-    if(walletName.isEmpty())
-    {
-        WARNING << " wallet name is empty.";
-        return false;
-    }
-
-    const auto& wallet = walletInfo;
-
-    QString network = request.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(network.isEmpty())
-    {
-        WARNING << "The network was not found in the list.";
-        return false;
-    }
-    if(!wallet.walletInfo.contains(network))
-    {
-        WARNING << QString("There is no data about the wallet balance for the %1 network.").arg(network);
-        return false;
-    }
-    QString address = wallet.walletInfo.value(network).address;
-    if(address.isEmpty())
-    {
-        WARNING << "The wallet address for the network was not found.";
-        return false;
-    }
-    request.insert(Dap::KeysParam::WALLET_ADDRESS, address);
-    bool isNodeWallet = wallet.isNodeWallet;
-    if(!isNodeWallet)
-    {
-        request.insert(Dap::KeysParam::NEED_SIGN_KEY, "notSign");
-        request.insert(Dap::KeysParam::WALLET_PATH, wallet.path);
-    }
-    return true;
-}
-

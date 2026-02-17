@@ -1,6 +1,6 @@
 #include "DapTxSrvDexPurchase.h"
 #include "CellframeNode.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexPurchase] "
 #define WARNING qWarning() << "[DapTxSrvDexPurchase] "
@@ -25,15 +25,15 @@ QByteArray DapTxSrvDexPurchase::preparationJson(const QVariant &data, QString &e
     QString orderHash  = paramsMap.value(Dap::KeysParam::ORDER_HASH).toString();
     QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = m_opContext.nodeUrl;
 
     // Optional parameters
     QString unit           = paramsMap.value(Dap::KeysParam::UNIT).toString();
     bool createLeftover    = paramsMap.value(Dap::KeysParam::LEFTOVER_ENABLED).toBool();
     QString leftoverRate   = paramsMap.value(Dap::KeysParam::LEFTOVER_RATE).toString();
 
-    if (nodeUrl.isEmpty())
-        return getError("DapTxSrvDexPurchase requires parameter -nodeUrl");
+    if (currentNodeUrl.isEmpty())
+        return getError("DapTxSrvDexPurchase requires parameter -nodeUrl (from OperationContext)");
     if (network.isEmpty())
         return getError("DapTxSrvDexPurchase requires parameter -network");
     if (walletAddr.isEmpty())
@@ -67,7 +67,7 @@ QByteArray DapTxSrvDexPurchase::preparationJson(const QVariant &data, QString &e
 
     // Execute CLI request to node
     std::string response = cellframe_node::getCellframeNodeInterface(
-        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
     QByteArray responseBytes = QByteArray::fromStdString(response);
 
     // Parse JSON response
@@ -140,3 +140,5 @@ QByteArray DapTxSrvDexPurchase::preparationJson(const QVariant &data, QString &e
 
     return txDoc.toJson(QJsonDocument::Compact);
 }
+
+REGISTER_COMMAND_WRITE(DapTxSrvDexPurchase, "exchange")

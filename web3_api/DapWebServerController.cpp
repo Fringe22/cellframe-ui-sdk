@@ -20,71 +20,112 @@ DapWebServerController::~DapWebServerController()
 
 void DapWebServerController::startServer()
 {
-    if( !listen(QHostAddress::Any, port) )
+    if(!listen(QHostAddress::Any, port))
     {
         s_timer_restart->stop();
         s_timer_restart->start(5000);
 
-        qWarning()<<"Unable start Web3 API server" << errorString();
+        qWarning() << "[WebServer] Unable start Web3 API server" << errorString();
         emit web3ServerStartError(errorString());
     }
-    else{
+    else
+    {
         s_timer_restart->stop();
         connect(this, &QTcpServer::newConnection,
                 this, &DapWebServerController::onNewConnection,
                 Qt::QueuedConnection);
 
         serverStatus = true;
-        qInfo()<<"Web3 API server is started";
+        qInfo() << "[WebServer] Web3 API server is started on port" << port;
     }
 }
 
 void DapWebServerController::onNewConnection()
 {
-    qDebug()<<"New connection...";
-    QTcpSocket * _socket = nextPendingConnection();
+    while(hasPendingConnections())
+    {
+        QTcpSocket *_socket = nextPendingConnection();
+        if(!_socket)
+        {
+            continue;
+        }
 
-    if(_socket->state() != QAbstractSocket::ConnectedState)
-        return;
+        if(_socket->state() != QAbstractSocket::ConnectedState)
+        {
+            _socket->deleteLater();
+            continue;
+        }
 
-    s_tcpSocketList[_socket->socketDescriptor()] = _socket;
+        int socketId = static_cast<int>(_socket->socketDescriptor());
+        s_tcpSocketList[socketId] = _socket;
 
-    connect(_socket, &QTcpSocket::readyRead,
-          this, &DapWebServerController::onReadyRead,
-          Qt::QueuedConnection);
+        connect(_socket, &QTcpSocket::readyRead,
+                this, &DapWebServerController::onReadyRead,
+                Qt::QueuedConnection);
+
+        connect(_socket, &QTcpSocket::disconnected,
+                this, [this, socketId, _socket]()
+        {
+            if(s_tcpSocketList.value(socketId) == _socket)
+            {
+                s_tcpSocketList.remove(socketId);
+                _socket->deleteLater();
+            }
+        }, Qt::QueuedConnection);
+
+        if(_socket->bytesAvailable() > 0)
+        {
+            processSocketData(_socket);
+        }
+    }
 }
 
 void DapWebServerController::onReadyRead()
 {
-    QTcpSocket* _socket = dynamic_cast<QTcpSocket*>(sender());
-    if ( _socket == nullptr ||
-         _socket->state() != QAbstractSocket::ConnectedState) { return; }
+    QTcpSocket *_socket = qobject_cast<QTcpSocket*>(sender());
+    processSocketData(_socket);
+}
 
-//    qDebug()<<_socket->state();
+void DapWebServerController::processSocketData(QTcpSocket *_socket)
+{
+    if(!_socket || _socket->state() != QAbstractSocket::ConnectedState)
+    {
+        return;
+    }
 
-    int idUser = _socket->socketDescriptor();
+    int idUser = static_cast<int>(_socket->socketDescriptor());
+    if(!s_tcpSocketList.contains(idUser))
+    {
+        return;
+    }
 
-    QByteArray encodedString = s_tcpSocketList[idUser]->readAll();
+    QByteArray rawData = _socket->readAll();
+    if(rawData.isEmpty())
+    {
+        return;
+    }
 
-    QString request = QUrl::fromPercentEncoding(encodedString);
+    QString request = QString::fromUtf8(rawData);
 
-    if(    request.contains("OPTIONS")
+    if(request.contains("OPTIONS")
         || request.contains("Access-Control-Request-Method")
         || request.contains("Access-Control-Request-Private-Network"))
     {
-        qDebug()<<"Preflight web request";
-
-        QTextStream answer(s_tcpSocketList[idUser]);
+        QTextStream answer(_socket);
         answer.setAutoDetectUnicode(true);
         answer
           <<"HTTP/1.1 204 No Content\r\n"
           <<"Connection: keep-alive\r\n"
           <<"Access-Control-Allow-Origin: *\r\n"
           <<"Access-Control-Allow-Methods: POST, GET, OPTIONS, DELETE\r\n"
+          <<"Access-Control-Allow-Headers: Content-Type, Authorization, X-Signature\r\n"
+          <<"Access-Control-Allow-Private-Network: true\r\n"
+          <<"Access-Control-Max-Age: 86400\r\n"
           <<"\r\n";
-        s_tcpSocketList[idUser]->flush();
-        s_tcpSocketList[idUser]->close();
-        s_tcpSocketList.remove(s_tcpSocketList[idUser]->socketDescriptor());
+        answer.flush();
+        _socket->flush();
+        s_tcpSocketList.remove(idUser);
+        _socket->close();
         return;
     }
 
@@ -93,39 +134,47 @@ void DapWebServerController::onReadyRead()
 
 void DapWebServerController::sendResponce(QByteArray resp, int clientIndex)
 {
-    QTcpSocket *_socket = s_tcpSocketList[clientIndex];
-    if(_socket)
+    QTcpSocket *_socket = s_tcpSocketList.take(clientIndex);
+    if(!_socket)
     {
-        QTextStream answer(_socket);
-        answer.setAutoDetectUnicode(true);
-        answer
-          <<"HTTP/1.1 200 OK\r\n"
-          <<"Content-Type: application/json; charset=\"UTF-8\"\r\n"
-          <<"Access-Control-Allow-Origin: *\r\n"
-          <<"\r\n"
-          <<resp;
-        _socket->flush();
-        _socket->close();
-        s_tcpSocketList.remove(_socket->socketDescriptor());
-    }
-    else
-    {
-        qWarning() << "Socket not found for client index:" << clientIndex;
+        return;
     }
 
+    if(_socket->state() != QAbstractSocket::ConnectedState)
+    {
+        return;
+    }
+
+    QTextStream answer(_socket);
+    answer.setAutoDetectUnicode(true);
+    answer
+      <<"HTTP/1.1 200 OK\r\n"
+      <<"Content-Type: application/json; charset=\"UTF-8\"\r\n"
+      <<"Access-Control-Allow-Origin: *\r\n"
+      <<"Access-Control-Allow-Private-Network: true\r\n"
+      <<"\r\n"
+      <<resp;
+    answer.flush();
+    _socket->flush();
+    _socket->close();
 }
 
 void DapWebServerController::ignoreIt(int clientIndex)
 {
-    QTcpSocket *_socket = s_tcpSocketList[clientIndex];
-    s_tcpSocketList.remove(_socket->socketDescriptor());
-    _socket->abort();
+    QTcpSocket *_socket = s_tcpSocketList.take(clientIndex);
+    if(_socket)
+    {
+        _socket->abort();
+        _socket->deleteLater();
+    }
 }
 
 bool DapWebServerController::isLoopback(int clientIndex)
 {
+    if(!s_tcpSocketList.contains(clientIndex))
+    {
+        return false;
+    }
     QHostAddress addr = s_tcpSocketList[clientIndex]->peerAddress();
-    bool loopback = false;
-    if(addr.isLoopback() || addr.isLinkLocal()) loopback = true;
-    return loopback;
+    return addr.isLoopback() || addr.isLinkLocal();
 }

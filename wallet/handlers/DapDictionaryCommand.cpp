@@ -5,9 +5,9 @@
 #include "Response/DapListWalletsResponse.h"
 #include "Response/DapWalletInfoResponse.h"
 #include "Response/DapVersionResponse.h"
-#include "NodeGlobals.h"
 #include <QDataStream>
 #include <QByteArray>
+#include "Factory/CommandRegistration.h"
 
 DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCommand{asServiceName, parent}
@@ -18,7 +18,14 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
 
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
-    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    // Get nodeUrl from operation context (filled during command execution)
+    QString nodeUrl = m_opContext.nodeUrl;
+    if (nodeUrl.isEmpty()) {
+        qWarning() << "[DapDictionaryCommand] nodeUrl not available in context, skipping version update";
+        return;
+    }
+    
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, nodeUrl}};
     QString version = DapVersionResponse().getVersion(request);
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
@@ -43,11 +50,8 @@ DapDictionaryCommand::~DapDictionaryCommand()
 
 void DapDictionaryCommand::initRegularRequestController()
 {
-
-    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-    {
-        slotUpdateVersionNode();
-    }
+    // Note: Version update is now done in respondToClient() when context is available
+    // The check for LOCAL mode is no longer needed here as nodeUrl is in context
 }
 
 void DapDictionaryCommand::slotUpdateVersionNode()
@@ -62,7 +66,28 @@ QVariant DapDictionaryCommand::respondToClient(const QVariant &args)
         return {};
     }
     QJsonDocument result;
-    QStringList params = args.toStringList();
+    
+    // Extract action from QVariantMap (new format) or QStringList (legacy format)
+    QString action;
+    if (args.canConvert<QVariantMap>())
+    {
+        QVariantMap paramsMap = args.toMap();
+        action = paramsMap.value("action").toString();
+    }
+    else if (args.canConvert<QStringList>())
+    {
+        QStringList params = args.toStringList();
+        if (!params.isEmpty())
+        {
+            action = params[0];
+        }
+    }
+    
+    if (action.isEmpty())
+    {
+        qWarning() << "[DapDictionaryCommand] respondToClient called with empty or invalid params:" << args;
+        return {};
+    }
 
     auto getJsonWithHeader = [](const QString& head, const QJsonDocument& doc, const QString& versionNode = "") -> QJsonDocument
     {
@@ -77,24 +102,29 @@ QVariant DapDictionaryCommand::respondToClient(const QVariant &args)
         return QJsonDocument(result);
     };
 
-    if(params[0] == "getNewDictionary")
+    if(action == "getNewDictionary")
     {
         updateVersionNode(false);
         result = getJsonWithHeader("dictionary", m_dictionary->getNewJsonDictionary(), m_dictionary->getNodeVersion());
     }
-    else if (params[0] == "getDictionary")
+    else if (action == "getDictionary")
     {
         updateVersionNode(false);
         result = getJsonWithHeader("dictionary", m_dictionary->getJsonDictionary(), m_dictionary->getNodeVersion());
     }
-    else if(params[0] == "getData")
+    else if(action == "getData")
     {
         result = getJsonWithHeader("data", getData());
     }
-    else if(params[0] == "updateData")
+    else if(action == "updateData")
     {
         updateData();
         result = getJsonWithHeader("data", getData());
+    }
+    else
+    {
+        qWarning() << "[DapDictionaryCommand] Unknown action:" << action;
+        return {};
     }
 
     QByteArray resByte;
@@ -117,7 +147,7 @@ QJsonDocument DapDictionaryCommand::getData()
     };
 
     QJsonObject data;
-    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
 
     data["wallets"] = stringListToJson(DapListWalletsResponse().getListWallets_depricated(request).keys());
     /// TODO: to refactor
@@ -202,9 +232,8 @@ void DapDictionaryCommand::updateTokens()
 {
     QMap<QPair<QString, QString>, QStringList> result;
     QStringList walletList;
-    /// TODO: to refactor
-    /// LOCAL - default
-    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
     walletList = DapListWalletsResponse().getListWallets_depricated(request).keys();
 
     QStringList netList = DapListNetworksResponse().getListNetworks(request);
@@ -238,9 +267,8 @@ void DapDictionaryCommand::updateTokens()
 void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
-        /// TODO: to refactor
-    /// LOCAL - default
-    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
     QStringList netList = DapListNetworksResponse().getListNetworks(request);
 
     for(const QString& net: std::as_const(netList))
@@ -270,8 +298,8 @@ void DapDictionaryCommand::updateMempoolTokens()
 void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
-    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
-    QByteArray resultArray(DapNetListChainsRequest().requestToNode(request).toJsonDocument().toJson());
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
+    QByteArray resultArray(DapNetListChainsRequest(operationContext()).requestToNode(request).toJsonDocument().toJson());
     QString resultRequest(resultArray);
 
     resultRequest = resultRequest.remove("Networks:\n\t");
@@ -317,3 +345,5 @@ void DapDictionaryCommand::updateChains()
         m_chains = std::move(result);
     }
 }
+
+REGISTER_COMMAND_READ(DapDictionaryCommand, "general")

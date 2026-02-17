@@ -1,5 +1,6 @@
 #include "DapCreateWalletCommand.h"
 #include "DapWalletInterface.h"
+#include "Factory/CommandRegistration.h"
 
 const QString DapCreateWalletCommand::SUCCESS = "success";
 const QString DapCreateWalletCommand::MESSAGE = "message";
@@ -69,3 +70,5 @@ QVariant DapCreateWalletCommand::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateWalletCommand, "wallet")

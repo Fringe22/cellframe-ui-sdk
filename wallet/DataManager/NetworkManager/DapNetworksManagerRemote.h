@@ -10,6 +10,11 @@ class DapNetworksManagerRemote : public DapNetworksManagerBase
 public:
     DapNetworksManagerRemote(DapDataManager *dataManager);
     ~DapNetworksManagerRemote();
+    /**
+     * @brief Start network polling. Call after system is Ready.
+     */
+    void startPolling();
+    
     void netListClearAndUpdate() override;
 private slots:
     void clearAndUpdateDataSlot();

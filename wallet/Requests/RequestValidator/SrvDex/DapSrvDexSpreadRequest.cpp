@@ -2,15 +2,18 @@
 
 DapSrvDexSpreadRequest::DapSrvDexSpreadRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSrvDexSpreadRequest::DapSrvDexSpreadRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSrvDexSpreadRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
     bool verbose = a_params.value(Dap::KeysParam::VERBOSE, false).toBool();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     if (network.isEmpty())
     {

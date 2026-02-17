@@ -1,5 +1,5 @@
 #include "DapNetIdCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapNetworkIdRequest.h"
 
 DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent)
@@ -11,8 +11,10 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QVariantMap params = args.toMap();
+    // Add nodeUrl from operation context for request routing
+    params[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    auto respond = DapNetworkIdRequest().requestToNode(params);
+    auto respond = DapNetworkIdRequest(operationContext()).requestToNode(params);
 
     auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
 
@@ -24,7 +26,6 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
         qDebug() << "[DapNetIdCommand] Error: " << message;
         resultObj.insert(ERROR_KEY, message);
         QJsonDocument resultDoc;
-        addWeb3Result(resultObj, args);
         resultDoc.setObject(resultObj);
         return resultDoc.toJson();
     };
@@ -59,7 +60,8 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
         data.insert("id", id);
         resultObj.insert(RESULT_KEY, data);
     }
-    addWeb3Result(resultObj, args);
     resultDoc.setObject(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapNetIdCommand, "network")

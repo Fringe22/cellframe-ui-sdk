@@ -1,6 +1,8 @@
 #include "DapFeeManager.h"
 #include "DapDataManager.h"
-#include "Factory/DapTaskRunner.h"
+#include "Dispatcher/AppCommandRunner.h"
+#include "Core/SessionRegistry.h"
+#include <QPointer>
 
 DapFeeManager::DapFeeManager(DapDataManager *dataManager)
     : DapFeeManagerBase(dataManager)
@@ -51,12 +53,10 @@ void DapFeeManager::updateFee()
 void DapFeeManager::requestFee(const QString &network)
 {
     m_isRequestData = true;
-    QString currentMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
-                            ,{Dap::KeysParam::NODE_URL, m_dataManager->getUrlNode()}
-                           ,{Dap::KeysParam::NODE_MODE_KEY, currentMode}};
+    
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}};
 
-    DapTaskRunner::run("DapGetFeeCommand", request, this, &DapFeeManager::rcvFee);
+    AppCommandRunner::runSystem("DapGetFeeCommand", request, this, &DapFeeManager::rcvFee);
     m_rcvFeeTimeout->start(TIME_FEE_TIMEOUT);
 }
 

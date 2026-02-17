@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QMutex>
 #include "DapWalletsManagerApp.h"
 #include "DapWalletsManagerNode.h"
 
@@ -14,6 +15,11 @@ public:
     void removeNodeManager();
     void createAppManager(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
     void removeAppManager();
+    
+    /**
+     * @brief Start wallet polling. Call after system is Ready.
+     */
+    void startPolling();
 
     const QPair<int,QString>& getCurrentWallet() const { return m_currentWallet; }
     const QString& getCurrentNetwork() const { return m_currentNetwork; }
@@ -44,8 +50,38 @@ public:
     bool walletIsLoad(const QString &walletName) const;
 
     void updateAllWallets();
+    void stopAllWalletsUpdate();
     void updateAllWalletsInfo();
+    
+    /**
+     * @brief Check if background wallet update is in progress
+     * @return true if updating all wallets, false otherwise
+     */
+    bool isUpdatingAllWallets() const;
+    
+    /**
+     * @brief Check if background update timer is active
+     * @return true if background update mode is active, false otherwise
+     */
+    bool isBackgroundUpdateActive() const { return m_isBackGroundUpdate; }
+    
     int getIndexWallet(const QString& walletName) const;
+
+    /**
+     * @brief Thread-safe copy of wallets info for cross-thread access
+     * @return Deep copy of wallets info map
+     */
+    QMap<QString, CommonWallet::WalletInfo> getWalletsInfoCopy() const;
+
+    /**
+     * @brief Update network info for a specific wallet (thread-safe)
+     * Must be called from main thread or via QueuedConnection.
+     * @param walletName Wallet name
+     * @param network Network name
+     * @param netInfo New network info data
+     */
+    void updateWalletNetworkInfo(const QString& walletName, const QString& network,
+                                 const CommonWallet::WalletNetworkInfo& netInfo);
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();
@@ -77,5 +113,7 @@ private:
     QVariantList m_duplicateWallets;
 
     bool m_isBackGroundUpdate = false;
+
+    mutable QMutex m_walletsInfoMutex;
 };
 

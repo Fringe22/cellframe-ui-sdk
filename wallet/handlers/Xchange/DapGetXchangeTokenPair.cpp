@@ -1,6 +1,6 @@
 #include "DapGetXchangeTokenPair.h"
 #include "../DapTypes/DapCoin.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "Response/DapListNetworksResponse.h"
 
@@ -15,7 +15,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     QStringList netList;
     if(!net.isEmpty())
@@ -24,7 +25,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     }
     else if(netList.isEmpty())
     {
-        netList = DapListNetworksResponse().getListNetworks(paramsMap);
+        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
+        netList = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
     }
     else
     {
@@ -36,8 +38,8 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     for (const QString &net : netList)
     {
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
-        auto resultJson = DapXchangeTokenPairListRequest().requestToNode(request);
+                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
+        auto resultJson = DapXchangeTokenPairListRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
 
         auto result = resultStruct.result;
@@ -91,8 +93,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, arrPairs);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeTokenPair, "exchange")

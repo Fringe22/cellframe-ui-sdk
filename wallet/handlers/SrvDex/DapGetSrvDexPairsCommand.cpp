@@ -1,4 +1,5 @@
 #include "DapGetSrvDexPairsCommand.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexPairsRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
 
@@ -14,7 +15,7 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
     auto paramsMap = args.toMap();
 
     QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = nodeUrl();
     QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
     
     if (!net.isEmpty())
@@ -23,7 +24,7 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
     }
     else if (netList.isEmpty())
     {
-        netList = DapListNetworksResponse().getListNetworks(paramsMap);
+        netList = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
     }
 
     QJsonObject obj;
@@ -32,10 +33,10 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
     {
         QVariantMap request = {
             {Dap::KeysParam::NETWORK_NAME, network},
-            {Dap::KeysParam::NODE_URL, nodeUrl}
+            {Dap::KeysParam::NODE_URL, currentNodeUrl}
         };
         
-        auto resultJson = DapSrvDexPairsRequest().requestToNode(request);
+        auto resultJson = DapSrvDexPairsRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexPairsCommand get pairs");
 
         auto result = resultStruct.result;
@@ -69,3 +70,5 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetSrvDexPairsCommand, "exchange")

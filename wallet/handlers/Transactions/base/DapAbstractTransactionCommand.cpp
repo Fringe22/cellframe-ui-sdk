@@ -37,7 +37,6 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     auto getErrorResult = [this, &args](const QJsonObject& errorObject, const QJsonObject& result = QJsonObject()) -> QVariant
     {
         QJsonObject resultObject;
-        addWeb3Result(resultObject, args);
         resultObject.insert(ERROR_KEY, errorObject);
         QJsonObject infoObject;
         infoObject.insert(Dap::JsonKeys::SUCCESS, false);
@@ -190,7 +189,6 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
     }
     resultObjectUpdate(infoObject, paramsMap);
     QJsonObject resultObject;
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, infoObject);
 
     QJsonDocument resultDoc;
@@ -201,11 +199,12 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 {
     QVariantMap paramsMap = data.toMap();
-    QString dataPath = paramsMap.value(Dap::KeysParam::DATA_PATH).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();;
-
-    QString walletName     = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath     = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
+    
+    // Use OperationContext for routing/service data
+    QString dataPath = m_opContext.dataPath;
+    QString nodeUrl = m_opContext.nodeUrl;
+    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletPath = m_opContext.walletPath;
 
     QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     auto getError = [](const QString& error) -> QByteArray
@@ -289,10 +288,8 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
     }
 
-    // Check if transaction needs signing: both key exists AND value is true
-    // Note: DapTransactionProcessor may add isNeedSign=false for node wallets
-    bool isSignWallet = paramsMap.contains(Dap::KeysParam::NEED_SIGN_KEY) &&
-                        paramsMap.value(Dap::KeysParam::NEED_SIGN_KEY).toBool();
+    // Check if transaction needs signing from OperationContext
+    bool isSignWallet = m_opContext.needsSign;
     
     if(isSignWallet)
     {

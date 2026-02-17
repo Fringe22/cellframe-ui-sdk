@@ -8,9 +8,9 @@
 #include <QScopedPointer>
 #include "DapAbstractCommand.h"
 
-#define REGISTER_DAP_COMMAND(ClassName, ...) \
+#define REGISTER_DAP_COMMAND(ClassName) \
 namespace { \
-    static WorkerAutoRegistrar<ClassName, ##__VA_ARGS__> _auto_registrar_##ClassName; \
+    static DapWorkerAutoRegistrar<ClassName> _auto_registrar_##ClassName(#ClassName); \
 }
 
 

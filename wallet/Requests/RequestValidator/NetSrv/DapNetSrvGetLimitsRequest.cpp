@@ -4,6 +4,10 @@ DapNetSrvGetLimitsRequest::DapNetSrvGetLimitsRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapNetSrvGetLimitsRequest::DapNetSrvGetLimitsRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapNetSrvGetLimitsRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -18,7 +22,7 @@ QVariant DapNetSrvGetLimitsRequest::requestToNode(const QVariantMap& a_params)
     QString clHash = a_params.value(Dap::KeysParam::CL_HASH).toString();
     if(clHash.isEmpty()) return getError(QString("The cl_hash is not specified."));
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     auto command = QString("net_srv get_limits -net %1 -srv_uid %2 -provider_pkey_hash %3 -client_pkey_hash %4")

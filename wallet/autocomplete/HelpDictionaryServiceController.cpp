@@ -5,7 +5,6 @@
 #include <QHash>
 #include <QJsonArray>
 #include "CellframeNode.h"
-#include "NodeGlobals.h"
 #include "DapPathDefines.h"
 
 HelpDictionaryServiceController::HelpDictionaryServiceController(QObject *parent)
@@ -439,7 +438,8 @@ QMap<QString, QString> HelpDictionaryServiceController::getRawData()
 
 QString HelpDictionaryServiceController::requestToNode(QString cmd)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeCommand(cmd.toStdString(), false));
+    // Help dictionary is only available from local node (CLI commands)
+    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeCommand(cmd.toStdString(), false));
 }
 
 HelpDictionaryServiceController::TmpDataStruct::TmpDataStruct(const QString& name, TreeNode* node, const int layer, const int countOrList)

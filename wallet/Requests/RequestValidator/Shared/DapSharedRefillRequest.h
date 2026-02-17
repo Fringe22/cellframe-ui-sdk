@@ -8,6 +8,7 @@ class DapSharedRefillRequest : public DapRequestBase
     Q_OBJECT
 public:
     explicit DapSharedRefillRequest(QObject *parent = nullptr);
+    explicit DapSharedRefillRequest(const OperationContext& context, QObject *parent = nullptr);
 
     QVariant requestToNode(const QVariantMap &params) override;
 };

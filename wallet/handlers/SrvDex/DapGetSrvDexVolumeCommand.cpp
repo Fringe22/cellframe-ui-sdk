@@ -1,4 +1,5 @@
 #include "DapGetSrvDexVolumeCommand.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexVolumeRequest.h"
 
 DapGetSrvDexVolumeCommand::DapGetSrvDexVolumeCommand(const QString &asServicename, QObject *parent)
@@ -17,18 +18,18 @@ QVariant DapGetSrvDexVolumeCommand::respondToClient(const QVariant &args)
     QString from = paramsMap.value(Dap::KeysParam::FROM).toString();
     QString to = paramsMap.value(Dap::KeysParam::TO).toString();
     QString bucket = paramsMap.value(Dap::KeysParam::BUCKET).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = nodeUrl();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::NODE_URL, nodeUrl},
+        {Dap::KeysParam::NODE_URL, currentNodeUrl},
         {Dap::KeysParam::PAIR, pair},
         {Dap::KeysParam::FROM, from},
         {Dap::KeysParam::TO, to},
         {Dap::KeysParam::BUCKET, bucket}
     };
     
-    auto resultJson = DapSrvDexVolumeRequest().requestToNode(request);
+    auto resultJson = DapSrvDexVolumeRequest(operationContext()).requestToNode(request);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexVolumeCommand get volume");
 
     QJsonObject resultObject;
@@ -40,3 +41,4 @@ QVariant DapGetSrvDexVolumeCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+REGISTER_COMMAND_READ(DapGetSrvDexVolumeCommand, "exchange")

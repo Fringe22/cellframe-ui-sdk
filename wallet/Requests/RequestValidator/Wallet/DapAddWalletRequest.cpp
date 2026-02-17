@@ -4,6 +4,10 @@ DapAddWalletRequest::DapAddWalletRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapAddWalletRequest::DapAddWalletRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapAddWalletRequest::requestToNode(const QVariantMap& a_params)
 {
     QString walletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -27,7 +31,7 @@ QVariant DapAddWalletRequest::requestToNode(const QVariantMap& a_params)
     if(!password.isEmpty())
         command += " -password " + password;
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     return requestToNodeJSON(command, nodeUrl);

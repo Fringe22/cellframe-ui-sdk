@@ -7,6 +7,7 @@
 #include <QDebug>
 #include <QJsonDocument>
 #include <QFileInfo>
+#include "Factory/CommandRegistration.h"
 
 ExportPublicCertificateToFileCommand::ExportPublicCertificateToFileCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCertificateCommand(asServiceName, parent)
@@ -18,7 +19,6 @@ QVariant ExportPublicCertificateToFileCommand::respondToClient(const QVariant &a
     DapAbstractCommand::respondToClient(args);
     
     QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
     
     QString status = statusOK();
     QString errorMessage;
@@ -98,7 +98,6 @@ QVariant ExportPublicCertificateToFileCommand::respondToClient(const QVariant &a
         resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
     }
 
-    addWeb3Result(resultObj, paramsMap);
     
     if(status == statusFAIL())
     {
@@ -150,3 +149,5 @@ DapCertificateType::AccessKeyType ExportPublicCertificateToFileCommand::getAcces
     dap_cert_delete(certFile);
     return result;
 } 
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToFileCommand, "certificate")

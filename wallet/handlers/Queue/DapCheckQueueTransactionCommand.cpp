@@ -1,6 +1,6 @@
 #include "DapCheckQueueTransactionCommand.h"
 #include "DapTransactionQueueController.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include <QString>
 
 
@@ -32,7 +32,7 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
         {
             if(listTransaction[i].queueHash == queueHash)
             {
-                txHash = listTransaction[i].hash;
+                txHash = listTransaction[i].txHash;
                 count = i;
                 break;
             }
@@ -59,7 +59,8 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
     infoObject.insert("walletAddr", walletAddr);
 
     resultObject.insert(RESULT_KEY, infoObject);
-    addWeb3Result(resultObject, args);
     QJsonDocument resultDoc(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapCheckQueueTransactionCommand, "queue")

@@ -6,18 +6,40 @@
 #include <QRegularExpression>
 
 #include "Helpers/CommandKeys.h"
+#include "Helpers/OperationContext.h"
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
 
+// Forward declarations
+namespace CommandExecution {
+    class IExecutionSession;
+}
 
 class DapAbstractCommand : public QObject
 {
     Q_OBJECT
 public:
     const QString& getName() const {return m_sName;}
-
-    static void addWeb3Result(QJsonObject& result, const QVariant& args);
+    
+    /// Set execution session context
+    void setSession(CommandExecution::IExecutionSession* session) { m_session = session; }
+    
+    /// Get execution session context
+    CommandExecution::IExecutionSession* session() const { return m_session; }
+    
+    /// Set operation context (internal wallet data)
+    void setOperationContext(const OperationContext& ctx) { m_opContext = ctx; }
+    
+    /// Get operation context
+    OperationContext& operationContext() { return m_opContext; }
+    const OperationContext& operationContext() const { return m_opContext; }
+    
+    /// Get node URL from operation context (convenience accessor)
+    const QString& nodeUrl() const { return m_opContext.nodeUrl; }
+    
+    /// Get node mode from operation context (convenience accessor)  
+    const QString& nodeMode() const { return m_opContext.nodeMode; }
 
     /// Structure for collecting node errors
     struct NodeErrorResult
@@ -58,20 +80,24 @@ protected:
     virtual void initRegularRequestController() {}
     QString getParamsByKey(const QString& key, const  QStringList& params);
     static QString checkFeeInfo(QVariantMap& data);
-protected:
+
     /// Parent.
     QObject * m_parent {nullptr};
 
     /// Common result key for json-rpc
     const QString RESULT_KEY = "result";
 
-    const QString WEB3_KEY = "web3";
-
     const QString ERROR_KEY = "error";
     const QString WALLET_NON_ACTIVE_KEY = "non-Active";
 
     QString m_sName;
     bool m_shuttingDown = false; /// Flag to indicate if application is shutting down
+    
+    /// Execution session context (if command is run via session)
+    CommandExecution::IExecutionSession* m_session = nullptr;
+    
+    /// Operation context - internal wallet data (queueHash, fee, wallet enrichment)
+    OperationContext m_opContext;
 };
 
 #endif // DAPABSTRACTCOMMAND_H

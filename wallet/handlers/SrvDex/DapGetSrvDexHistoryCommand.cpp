@@ -1,4 +1,5 @@
 #include "DapGetSrvDexHistoryCommand.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexHistoryRequest.h"
 
 DapGetSrvDexHistoryCommand::DapGetSrvDexHistoryCommand(const QString &asServicename, QObject *parent)
@@ -20,7 +21,7 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
     QString bucket = paramsMap.value(Dap::KeysParam::BUCKET).toString();
     QString seller = paramsMap.value(Dap::KeysParam::SELLER).toString();
     QString buyer = paramsMap.value(Dap::KeysParam::BUYER).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = nodeUrl();
     QString view = paramsMap.value(Dap::KeysParam::VIEW).toString();
     QString type = paramsMap.value(Dap::KeysParam::TYPE).toString();
     QString limit = paramsMap.value(Dap::KeysParam::LIMIT).toString();
@@ -28,7 +29,7 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::NODE_URL, nodeUrl},
+        {Dap::KeysParam::NODE_URL, currentNodeUrl},
         {Dap::KeysParam::PAIR, pair},
         {Dap::KeysParam::ORDER_HASH, orderHash},
         {Dap::KeysParam::FROM, from},
@@ -42,7 +43,7 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::OFFSET, offset}
     };
     
-    auto resultJson = DapSrvDexHistoryRequest().requestToNode(request);
+    auto resultJson = DapSrvDexHistoryRequest(operationContext()).requestToNode(request);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexHistoryCommand get history");
 
     QJsonObject resultObject;
@@ -53,3 +54,5 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetSrvDexHistoryCommand, "exchange")

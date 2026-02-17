@@ -4,6 +4,10 @@ DapPollVoteRequest::DapPollVoteRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapPollVoteRequest::DapPollVoteRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapPollVoteRequest::requestToNode(const QVariantMap& a_params)
 {
     QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -20,8 +24,8 @@ QVariant DapPollVoteRequest::requestToNode(const QVariantMap& a_params)
         command += QString(" -cert %1").arg(cert);
     }
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
-    if(nodeUrl.isEmpty())return getError(QString("The node url is not specified."));
+    QString nodeUrl = getNodeUrl(a_params);
+    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     return requestToNodeJSON(command, nodeUrl);
 }

@@ -4,12 +4,16 @@ DapRemoveChainsRequest::DapRemoveChainsRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapRemoveChainsRequest::DapRemoveChainsRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapRemoveChainsRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty())return getError(QString("The node url is not specified."));
+    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     QString command("remove -chains");
     if(network.isEmpty())

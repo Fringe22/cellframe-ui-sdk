@@ -1,15 +1,17 @@
 #include "DapBaseManagerCommand.h"
+#include "TransactionModule/CommandRouter.h"
+#include "DataManager/DapDataManager.h"
 
 
-DapBaseManagerCommand::DapBaseManagerCommand(const QString &asServicename, QObject *dataManager)
+DapBaseManagerCommand::DapBaseManagerCommand(const QString &asServicename, QObject* /*unused*/)
     : DapAbstractCommand(asServicename)
-    , m_dataManager(qobject_cast<DapDataManager*>(dataManager))
 {
 }
 
-DapDataManager *DapBaseManagerCommand::getDataManager()
+IManagerProvider* DapBaseManagerCommand::getManagerProvider()
 {
-    Q_ASSERT_X(m_dataManager, "DapBaseManagerCommand", "no data manager added");
-    return m_dataManager;
+    auto* router = CommandRouter::instance();
+    Q_ASSERT_X(router->isInitialized(), "DapBaseManagerCommand", "CommandRouter not initialized");
+    return router->dataManager();
 }
 

@@ -1,5 +1,5 @@
 #include "DapExportLogCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 DapExportLogCommand::DapExportLogCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -136,3 +136,5 @@ QVariant DapExportLogCommand::respondToClient(const QVariant &args)
     
     return true;
 }
+
+REGISTER_COMMAND_READ(DapExportLogCommand, "general")

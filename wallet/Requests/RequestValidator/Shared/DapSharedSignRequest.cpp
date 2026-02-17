@@ -2,12 +2,15 @@
 
 DapSharedSignRequest::DapSharedSignRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSharedSignRequest::DapSharedSignRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSharedSignRequest::requestToNode(const QVariantMap &params)
 {
-    QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(params);
     if (nodeUrl.isEmpty())
         nodeUrl = "local"; // Default to LOCAL_MODE if not specified
 

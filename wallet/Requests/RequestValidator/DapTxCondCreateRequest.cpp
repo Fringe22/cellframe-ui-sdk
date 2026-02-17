@@ -4,6 +4,10 @@ DapTxCondCreateRequest::DapTxCondCreateRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapTxCondCreateRequest::DapTxCondCreateRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapTxCondCreateRequest::requestToNode(const QVariantMap& a_params)
 {
     QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -16,7 +20,7 @@ QVariant DapTxCondCreateRequest::requestToNode(const QVariantMap& a_params)
     QString unit = a_params.value(Dap::KeysParam::UNIT).toString();
     QString srv_uid = a_params.value(Dap::KeysParam::SRV_UID).toString();
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     QString command;

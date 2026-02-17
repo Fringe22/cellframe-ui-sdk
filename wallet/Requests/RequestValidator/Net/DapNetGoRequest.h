@@ -4,11 +4,12 @@
 
 #include "DapRequestBase.h"
 
-class DapNetGoRequest:public DapRequestBase
+class DapNetGoRequest : public DapRequestBase
 {
     Q_OBJECT
 public:
-    DapNetGoRequest(QObject *parent=nullptr);
+    DapNetGoRequest(QObject *parent = nullptr);
+    explicit DapNetGoRequest(const OperationContext& context, QObject *parent = nullptr);
 
-    QVariant requestToNode(const QVariantMap& a_parasms) override;
+    QVariant requestToNode(const QVariantMap& a_params) override;
 };

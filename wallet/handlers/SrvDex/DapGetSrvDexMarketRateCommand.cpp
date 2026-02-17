@@ -1,4 +1,5 @@
 #include "DapGetSrvDexMarketRateCommand.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexMarketRateRequest.h"
 
 DapGetSrvDexMarketRateCommand::DapGetSrvDexMarketRateCommand(const QString &asServicename, QObject *parent)
@@ -17,18 +18,18 @@ QVariant DapGetSrvDexMarketRateCommand::respondToClient(const QVariant &args)
     QString from = paramsMap.value(Dap::KeysParam::FROM).toString();
     QString to = paramsMap.value(Dap::KeysParam::TO).toString();
     QString bucket = paramsMap.value(Dap::KeysParam::BUCKET).toString();
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = nodeUrl();
 
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::NODE_URL, nodeUrl},
+        {Dap::KeysParam::NODE_URL, currentNodeUrl},
         {Dap::KeysParam::PAIR, pair},
         {Dap::KeysParam::FROM, from},
         {Dap::KeysParam::TO, to},
         {Dap::KeysParam::BUCKET, bucket}
     };
     
-    auto resultJson = DapSrvDexMarketRateRequest().requestToNode(request);
+    auto resultJson = DapSrvDexMarketRateRequest(operationContext()).requestToNode(request);
     auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexMarketRateCommand get market_rate");
 
     QJsonObject resultObject;
@@ -40,3 +41,4 @@ QVariant DapGetSrvDexMarketRateCommand::respondToClient(const QVariant &args)
     return resultDoc.toJson();
 }
 
+REGISTER_COMMAND_READ(DapGetSrvDexMarketRateCommand, "exchange")

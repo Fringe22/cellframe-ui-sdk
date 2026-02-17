@@ -1,6 +1,6 @@
 #include "DapTxSrvDexOrderUpdate.h"
 #include "CellframeNode.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexOrderUpdate] "
 #define WARNING qWarning() << "[DapTxSrvDexOrderUpdate] "
@@ -25,10 +25,10 @@ QByteArray DapTxSrvDexOrderUpdate::preparationJson(const QVariant &data, QString
     QString orderHash  = paramsMap.value(Dap::KeysParam::ORDER_HASH).toString();
     QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = m_opContext.nodeUrl;
 
-    if (nodeUrl.isEmpty())
-        return getError("DapTxSrvDexOrderUpdate requires parameter -nodeUrl");
+    if (currentNodeUrl.isEmpty())
+        return getError("DapTxSrvDexOrderUpdate requires parameter -nodeUrl (from OperationContext)");
     if (network.isEmpty())
         return getError("DapTxSrvDexOrderUpdate requires parameter -network");
     if (walletAddr.isEmpty())
@@ -48,7 +48,7 @@ QByteArray DapTxSrvDexOrderUpdate::preparationJson(const QVariant &data, QString
 
     // Execute CLI request to node
     std::string response = cellframe_node::getCellframeNodeInterface(
-        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
     QByteArray responseBytes = QByteArray::fromStdString(response);
 
     // Parse JSON response
@@ -121,3 +121,5 @@ QByteArray DapTxSrvDexOrderUpdate::preparationJson(const QVariant &data, QString
 
     return txDoc.toJson(QJsonDocument::Compact);
 }
+
+REGISTER_COMMAND_WRITE(DapTxSrvDexOrderUpdate, "exchange")

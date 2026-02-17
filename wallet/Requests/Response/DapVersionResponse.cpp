@@ -4,6 +4,10 @@ DapVersionResponse::DapVersionResponse(QObject *parent)
     : DapVersionRequest(parent)
 {}
 
+DapVersionResponse::DapVersionResponse(const OperationContext& context, QObject *parent)
+    : DapVersionRequest(context, parent)
+{}
+
 QString DapVersionResponse::getVersion(const QVariantMap &a_params)
 {
     auto resultJson = requestToNode(a_params);

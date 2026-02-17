@@ -1,5 +1,6 @@
 #include "DapMempoolListCommand.h"
 #include "Response/DapFeeResponse.h"
+#include "Factory/CommandRegistration.h"
 
 DapMempoolListCommand::DapMempoolListCommand(const QString &asServicename, QObject *parent)
     : DapGetWalletHistoryCommandBase(asServicename, parent)
@@ -22,7 +23,7 @@ QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
     auto chain = params.value(Dap::KeysParam::CHAIN).toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(params));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse(operationContext()).getFee(params));
 
     QString mempoolResult = getMempool(net, "", addr, chain, netInfo, hashSet, txHistory, params);
 
@@ -33,8 +34,9 @@ QVariant DapMempoolListCommand::respondToClient(const QVariant &args)
     }
 
     resultObject.insert(RESULT_KEY, txHistory);
-    addWeb3Result(resultObject, args);
     resultDoc.setObject(resultObject);
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapMempoolListCommand, "mempool")

@@ -1,6 +1,6 @@
 #include "DapTxDexOrderRemove.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxDexOrderRemove] "
 #define WARNING qWarning() << "[DapTxDexOrderRemove] "
@@ -37,7 +37,7 @@ QByteArray DapTxDexOrderRemove::preparationJson(const QVariant &data, QString &e
     QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if (sourceUrl.isEmpty())
         return getError("DapTxDexOrderRemove requires parameter -sourceUrl");
@@ -99,3 +99,5 @@ QByteArray DapTxDexOrderRemove::preparationJson(const QVariant &data, QString &e
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxDexOrderRemove, "transaction")

@@ -1,5 +1,6 @@
 #include "DapGetXchangeTxList.h"
 #include "RequestValidator/Xchange/DapXchangeTxListRequest.h"
+#include "Factory/CommandRegistration.h"
 
 DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -12,7 +13,8 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
 
     auto paramsMap = args.toMap();
 
-    QString nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    // Get nodeUrl from operation context
+    QString currentNodeUrl = nodeUrl();
     QVariantMap walletAddresses = paramsMap[Dap::KeysParam::WALLET_ADDRESSES].toMap();
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
     // auto params = args.toStringList();
@@ -23,9 +25,9 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     {
         QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS, walletAddresses[net].toString()}
                                 ,{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, nodeUrl}};
+                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
 
-        auto resultJson = DapXchangeTxListRequest().requestToNode(request);
+        auto resultJson = DapXchangeTxListRequest(operationContext()).requestToNode(request);
         auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTxList get list");
 
         auto result = resultStruct.result;
@@ -75,3 +77,5 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapGetXchangeTxList, "exchange")

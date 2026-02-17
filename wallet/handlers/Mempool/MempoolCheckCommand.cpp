@@ -1,5 +1,5 @@
 #include "MempoolCheckCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Mempool/DapMempoolCheckRequest.h"
 
 MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *parent)
@@ -13,10 +13,8 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     QJsonObject mempoolAnswer;
     QString errorMsg;
 
-    QVariantMap paramsMap = args.toMap();
-    bool isWeb3 = paramsMap.contains(Dap::KeysParam::WEB3);
-
-    auto requestDoc = DapMempoolCheckRequest().requestToNode(args.toMap());
+    // Pass operation context - Request has access to nodeUrl, nodeMode, etc.
+    auto requestDoc = DapMempoolCheckRequest(operationContext()).requestToNode(args.toMap());
     auto request = requestDoc.toJsonObject();
     if(!request["errors"].isNull())
     {
@@ -54,46 +52,13 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
         }
     }
 
-    if(isWeb3)
-    {
-        if(!errorMsg.isEmpty())
-        {
-            resultObj.insert(ERROR_KEY, errorMsg);
-        }
-        else
-        {
-            QJsonObject data;
+    if(!errorMsg.isEmpty())
+        qWarning() << "Error." << errorMsg;
 
-            data.insert("chain", mempoolAnswer["chain"].toString());
-            data.insert("find", mempoolAnswer["find"].toBool());
-            data.insert("hash", mempoolAnswer["datum_hash"].toString());
-            data.insert("net", mempoolAnswer["net"].toString());
-            data.insert("source", mempoolAnswer["source"].toString());
-
-            // Add atom info if present
-            if(mempoolAnswer.contains("atom"))
-            {
-                data.insert("atom", mempoolAnswer["atom"]);
-            }
-
-            // Add datum info if present
-            if(mempoolAnswer.contains("datum"))
-            {
-                data.insert("datum", mempoolAnswer["datum"]);
-            }
-
-            resultObj.insert(RESULT_KEY, data);
-        }
-        addWeb3Result(resultObj, args);
-    }
-    else
-    {
-        if(!errorMsg.isEmpty())
-            qWarning() << "Error." << errorMsg;
-
-        resultObj.insert(RESULT_KEY, mempoolAnswer);
-    }
+    resultObj.insert(RESULT_KEY, mempoolAnswer);
 
     QJsonDocument resultDoc(resultObj);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(MempoolCheckCommand, "mempool")

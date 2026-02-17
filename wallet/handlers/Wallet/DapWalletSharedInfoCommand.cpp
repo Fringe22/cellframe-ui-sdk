@@ -1,5 +1,5 @@
 #include "DapWalletSharedInfoCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "Requests/DapWalletSharedInfoRequest.h"
 
 DapWalletSharedInfoCommand::DapWalletSharedInfoCommand(const QString &asServicename, QObject *parent)
@@ -41,10 +41,11 @@ QVariant DapWalletSharedInfoCommand::respondToClient(const QVariant &args)
         mainResult.insert("data", QJsonValue::fromVariant(resultObj));
     }
 
-    addWeb3Result(resultObject, args);
     resultObject.insert(RESULT_KEY, mainResult);
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
 
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_READ(DapWalletSharedInfoCommand, "wallet")

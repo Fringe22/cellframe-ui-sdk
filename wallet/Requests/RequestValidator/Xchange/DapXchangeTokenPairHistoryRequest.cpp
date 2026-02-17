@@ -4,10 +4,14 @@ DapXchangeTokenPairHistoryRequest::DapXchangeTokenPairHistoryRequest(QObject *pa
     : DapRequestBase(parent)
 {}
 
+DapXchangeTokenPairHistoryRequest::DapXchangeTokenPairHistoryRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapXchangeTokenPairHistoryRequest::requestToNode(const QVariantMap& a_params)
 {
     QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
 
     QString tokenFrom = a_params.value(Dap::KeysParam::TOKEN_FROM).toString();
     QString tokenTo = a_params.value(Dap::KeysParam::TOKEN_TO).toString();

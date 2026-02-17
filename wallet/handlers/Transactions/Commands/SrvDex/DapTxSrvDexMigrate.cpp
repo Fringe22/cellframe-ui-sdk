@@ -1,6 +1,6 @@
 #include "DapTxSrvDexMigrate.h"
 #include "CellframeNode.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxSrvDexMigrate] "
 #define WARNING qWarning() << "[DapTxSrvDexMigrate] "
@@ -25,10 +25,10 @@ QByteArray DapTxSrvDexMigrate::preparationJson(const QVariant &data, QString &er
     QString from       = paramsMap.value(Dap::KeysParam::FROM).toString();
     QString rate       = paramsMap.value(Dap::KeysParam::RATE).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString nodeUrl    = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString currentNodeUrl = m_opContext.nodeUrl;
 
-    if (nodeUrl.isEmpty())
-        return getError("DapTxSrvDexMigrate requires parameter -nodeUrl");
+    if (currentNodeUrl.isEmpty())
+        return getError("DapTxSrvDexMigrate requires parameter -nodeUrl (from OperationContext)");
     if (network.isEmpty())
         return getError("DapTxSrvDexMigrate requires parameter -network");
     if (walletAddr.isEmpty())
@@ -48,7 +48,7 @@ QByteArray DapTxSrvDexMigrate::preparationJson(const QVariant &data, QString &er
 
     // Execute CLI request to node
     std::string response = cellframe_node::getCellframeNodeInterface(
-        nodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
+        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
     QByteArray responseBytes = QByteArray::fromStdString(response);
 
     // Parse JSON response
@@ -121,3 +121,5 @@ QByteArray DapTxSrvDexMigrate::preparationJson(const QVariant &data, QString &er
 
     return txDoc.toJson(QJsonDocument::Compact);
 }
+
+REGISTER_COMMAND_WRITE(DapTxSrvDexMigrate, "exchange")

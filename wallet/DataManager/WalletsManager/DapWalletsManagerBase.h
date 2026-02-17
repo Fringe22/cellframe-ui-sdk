@@ -3,6 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QTimer>
 #include "Helpers/CommandKeys.h"
 #include "Helpers/DapCommonMethods.h"
 #include "DataManager/DapAbstractDataManager.h"
@@ -34,11 +35,22 @@ public:
     bool isFirstRespond() { return m_isFirstRespond; }
 
     UpdateType getUpdateType() const { return m_updateType; }
+    
+    /**
+     * @brief Check if wallet update is in progress
+     * @return true if update is pending, false otherwise
+     */
+    bool isUpdatePending() const { return m_updatePending; }
 
     void startBackgroundUpdate();
+    void stopBackgroundUpdate();
     void setBackgroundUpdateKey();
 
     void setAuthtorizedList(QStringList list);
+
+    /// Stale data threshold for wallet network info (ms)
+    static constexpr int TIME_WALLET_INFO_UPDATE = 30000;
+
 public slots:
     virtual void updateListWallets() {}
 
@@ -83,6 +95,9 @@ protected:
     const int TIME_WALLET_LIST_UPDATE = 10000;
 
     UpdateType m_updateType = UpdateType::SINGLE;
+    
+    // Flag to track if update is in progress
+    bool m_updatePending = false;
 
     virtual void rcvWalletInfoBase(const QVariant &rcvData);
 };

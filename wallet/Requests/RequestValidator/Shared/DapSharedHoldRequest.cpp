@@ -2,18 +2,21 @@
 
 DapSharedHoldRequest::DapSharedHoldRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSharedHoldRequest::DapSharedHoldRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSharedHoldRequest::requestToNode(const QVariantMap &params)
 {
-    QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(params);
     if (nodeUrl.isEmpty())
         nodeUrl = "local"; // Default to LOCAL_MODE if not specified
 
     QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    QString token = params.value(Dap::KeysParam::TOKEN_NAME).toString();
     QString value = params.value(Dap::KeysParam::AMOUNT).toString();
     QString fee = params.value(Dap::KeysParam::FEE).toString();
     QString signsMinimum = params.value(Dap::KeysParam::SIGNS_MINIMUM).toString();

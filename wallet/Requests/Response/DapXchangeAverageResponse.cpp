@@ -5,6 +5,10 @@ DapXchangeAverageResponse::DapXchangeAverageResponse(QObject *parent)
     : DapXchangeAverageRequest(parent)
 {}
 
+DapXchangeAverageResponse::DapXchangeAverageResponse(const OperationContext& context, QObject *parent)
+    : DapXchangeAverageRequest(context, parent)
+{}
+
 QPair<qint64, QString> DapXchangeAverageResponse::getXchangeAverage(const QVariantMap &a_params)
 {
     auto nodeAverage = DapXchangeAverageRequest::requestToNode(a_params);

@@ -2,8 +2,11 @@
 
 DapSrvDexHistoryRequest::DapSrvDexHistoryRequest(QObject *parent)
     : DapRequestBase(parent)
-{
-}
+{}
+
+DapSrvDexHistoryRequest::DapSrvDexHistoryRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
 
 QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
 {
@@ -15,7 +18,7 @@ QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
     QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
     QString seller = a_params.value(Dap::KeysParam::SELLER).toString();
     QString buyer = a_params.value(Dap::KeysParam::BUYER).toString();
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     QString view = a_params.value(Dap::KeysParam::VIEW).toString();
     QString type = a_params.value(Dap::KeysParam::TYPE).toString();
     QString limit = a_params.value(Dap::KeysParam::LIMIT).toString();

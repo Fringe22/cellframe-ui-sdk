@@ -4,6 +4,10 @@ DapSrvStakeOrderCreateStakerRequest::DapSrvStakeOrderCreateStakerRequest(QObject
     : DapRequestBase(parent)
 {}
 
+DapSrvStakeOrderCreateStakerRequest::DapSrvStakeOrderCreateStakerRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapSrvStakeOrderCreateStakerRequest::requestToNode(const QVariantMap& a_params)
 {
     auto net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -12,8 +16,8 @@ QVariant DapSrvStakeOrderCreateStakerRequest::requestToNode(const QVariantMap& a
     auto value = a_params.value(Dap::KeysParam::AMOUNT).toString();
     auto tax = a_params.value(Dap::KeysParam::TAX).toString();
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
-    if(nodeUrl.isEmpty())return getError(QString("The node url is not specified."));
+    QString nodeUrl = getNodeUrl(a_params);
+    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
 
     auto command = QString("srv_stake order create staker -net %1 -w %2 -value %3 -fee %4 -tax %5")
                        .arg(net, walletName, value, fee, tax);

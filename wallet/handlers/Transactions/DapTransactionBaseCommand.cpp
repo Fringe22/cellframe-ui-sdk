@@ -13,6 +13,12 @@ QString DapTransactionBaseCommand::checkParams(QVariantMap &data)
         return "The network is not specified.";
     }
     QString network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    
+    // Add nodeUrl to data for nested Response calls (from operationContext)
+    if(!data.contains(Dap::KeysParam::NODE_URL) && !nodeUrl().isEmpty())
+    {
+        data.insert(Dap::KeysParam::NODE_URL, nodeUrl());
+    }
 
     if(data.contains(Dap::KeysParam::TOKEN_SELL) && !data.contains(Dap::KeysParam::TOKEN_NAME))
     {
@@ -50,13 +56,31 @@ QString DapTransactionBaseCommand::checkParams(QVariantMap &data)
 
 void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject, const QVariantMap &paramsMap)
 {
-    if(paramsMap.contains(Dap::KeysParam::HASH_QUEUE_KEY))
-    {
-        resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString());
+    // Delegate to static version with this command's context
+    resultObjectUpdate(resultObject, operationContext(), paramsMap);
+}
+
+void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject, 
+                                                   const OperationContext& ctx,
+                                                   const QVariantMap &paramsMap)
+{
+    // Prefer operation context, fallback to params for backward compatibility
+    QString queueHash = ctx.queueHash;
+    if (queueHash.isEmpty()) {
+        queueHash = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
     }
-    if(paramsMap.contains(Dap::KeysParam::WALLET_ADDRESS))
-    {
-        resultObject.insert(Dap::KeysParam::WALLET_ADDRESS, paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString());
+    
+    QString walletAddress = ctx.walletAddress;
+    if (walletAddress.isEmpty()) {
+        walletAddress = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    }
+    
+    // Add to result object
+    if (!queueHash.isEmpty()) {
+        resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
+    }
+    if (!walletAddress.isEmpty()) {
+        resultObject.insert(Dap::KeysParam::WALLET_ADDRESS, walletAddress);
     }
 }
 

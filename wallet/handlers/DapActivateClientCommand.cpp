@@ -1,4 +1,5 @@
 #include "DapActivateClientCommand.h"
+#include "Factory/CommandRegistration.h"
 
 /// Overloaded constructor.
 /// @param asServiceName Service name.
@@ -11,3 +12,5 @@ DapActivateClientCommand::DapActivateClientCommand(const QString &asServicename,
 }
 
 
+
+REGISTER_COMMAND_READ(DapActivateClientCommand, "general")

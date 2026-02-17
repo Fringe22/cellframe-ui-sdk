@@ -4,6 +4,10 @@ DapWalletInfoRequest::DapWalletInfoRequest(QObject *parent)
     : DapRequestBase(parent)
 {}
 
+DapWalletInfoRequest::DapWalletInfoRequest(const OperationContext& context, QObject *parent)
+    : DapRequestBase(context, parent)
+{}
+
 QVariant DapWalletInfoRequest::requestToNode(const QVariantMap& a_params)
 {
     QString command;
@@ -22,7 +26,7 @@ QVariant DapWalletInfoRequest::requestToNode(const QVariantMap& a_params)
         command = QString("wallet info -addr %1").arg(walletAddr);
     }
 
-    QString nodeUrl = a_params.value(Dap::KeysParam::NODE_URL).toString();
+    QString nodeUrl = getNodeUrl(a_params);
     if(nodeUrl.isEmpty())
     {
         return getError(QString("The node url is not specified."));

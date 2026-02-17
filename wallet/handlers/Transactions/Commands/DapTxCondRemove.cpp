@@ -1,4 +1,5 @@
 #include "DapTxCondRemove.h"
+#include "Factory/CommandRegistration.h"
 #include "../base/DapAbstractTransactionCommand.h"
 #include "CommandKeys.h"
 
@@ -40,7 +41,7 @@ QByteArray DapTxCondRemove::preparationJson(const QVariant &data, QString &error
     QString hashes = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString srvUid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
 
     if(sourceUrl.isEmpty())
         return getError("DapTxCondRemove requires parameter -sourceUrl");
@@ -113,3 +114,5 @@ QByteArray DapTxCondRemove::preparationJson(const QVariant &data, QString &error
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxCondRemove, "transaction")

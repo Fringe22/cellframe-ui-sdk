@@ -1,6 +1,6 @@
 #include "DapTxStakeTake.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 
 #define DEBUG qDebug() << "[DapTxStakeTake] "
 #define WARNING qWarning() << "[DapTxStakeTake] "
@@ -34,7 +34,7 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant &data, QString &errorM
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
+    QString sourceUrl = m_opContext.nodeUrl;
     QString chain = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
 
     if (sourceUrl.isEmpty())
@@ -99,3 +99,5 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant &data, QString &errorM
 
     return result;
 }
+
+REGISTER_COMMAND_WRITE(DapTxStakeTake, "transaction")

@@ -1,5 +1,5 @@
 #include "DapCreateOrderValidatorCommand.h"
-#include "Factory/DapWorkerFactory.h"
+#include "Factory/CommandRegistration.h"
 #include "RequestValidator/SrvStake/DapSrvStakeOrderCreateValidatorRequest.h"
 
 DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent)
@@ -10,14 +10,13 @@ DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &as
 QVariant DapCreateOrderValidatorCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto result = DapSrvStakeOrderCreateValidatorRequest().requestToNode(args.toMap());
+    auto result = DapSrvStakeOrderCreateValidatorRequest(operationContext()).requestToNode(args.toMap());
     QJsonObject reply = result.toJsonObject();
 
     auto returnError = [this, &args](const QJsonObject& object) -> QVariant
     {
         QJsonObject errorObject;
         errorObject.insert(ERROR_KEY, object);
-        addWeb3Result(errorObject, args);
 
         QJsonDocument resultDoc;
         resultDoc.setObject(errorObject);
@@ -71,9 +70,10 @@ QVariant DapCreateOrderValidatorCommand::respondToClient(const QVariant &args)
     }
 
     resultObject.insert(RESULT_KEY, std::move(respondObject));
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc;
     resultDoc.setObject(resultObject);
     return resultDoc.toJson();
 }
+
+REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateOrderValidatorCommand, "general")
