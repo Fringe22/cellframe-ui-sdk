@@ -777,14 +777,31 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     QString nativeTicker = op.nativeTicker;
     QString feeNet = op.feeNet;
     
-    if(DapExpConvert::isExp(valueStr)) valueStr = DapExpConvert::expToFixed(valueStr);
-    if(DapExpConvert::isDatoshi(valueStr)) valueStr = DapExpConvert::datoshiToCoins(valueStr);
+    // DIAGNOSTIC LOGGING: Operation context details
+    DEBUG << "[walletInfoReceived] === BALANCE CHECK DIAGNOSTICS ===";
+    DEBUG << "[walletInfoReceived] Operation:" << op.commandName << "queueHash:" << op.queueHash;
+    DEBUG << "[walletInfoReceived] tokenName (TOKEN_NAME):" << tokenName;
+    DEBUG << "[walletInfoReceived] amount (raw):" << params.value(Dap::KeysParam::AMOUNT).toString();
+    DEBUG << "[walletInfoReceived] nativeTicker (from op context):" << nativeTicker;
+    DEBUG << "[walletInfoReceived] feeNet (from op context):" << feeNet;
+    DEBUG << "[walletInfoReceived] fee (from params):" << params.value(Dap::KeysParam::FEE).toString();
     
+    // Log all effective params for debugging
+    DEBUG << "[walletInfoReceived] All effectiveParams keys:" << params.keys();
+    
+    if (DapExpConvert::isExp(valueStr.toStdString())) valueStr = QString::fromStdString(DapExpConvert::expToFixed(valueStr.toStdString()));
+    if (DapExpConvert::isDatoshi(valueStr.toStdString())) valueStr = QString::fromStdString(DapExpConvert::datoshiToCoins(valueStr.toStdString()));
+
+    DEBUG << "[walletInfoReceived] amount (converted):" << valueStr;
+
     QMap<QString, Dap::Coin> balances;
     for(const QJsonValue& tv : tokensArray)
     {
         QJsonObject t = tv.toObject();
-        balances[t["tokenName"].toString()] = Dap::Coin(t["balance"].toString());
+        QString tName = t["tokenName"].toString();
+        QString tBalance = t["balance"].toString();
+        balances[tName] = Dap::Coin(tBalance.toStdString());
+        DEBUG << "[walletInfoReceived]   - Token:" << tName << "balance:" << tBalance;
     }
     
     auto checkBalance = [&balances](const QString& ticker, const QString& amount) -> bool {
@@ -792,17 +809,33 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         {
             return false;
         }
-        return balances[ticker] > Dap::Coin(amount);
+        Dap::Coin required(amount.toStdString());
+        Dap::Coin available = balances[ticker];
+        bool result = available > required;
+        qDebug() << "[Queue] [checkBalance] Token:" << ticker
+                 << "available:" << QString::fromStdString(available.toCoinsString())
+                 << "required:" << QString::fromStdString(required.toCoinsString())
+                 << "result (available > required):" << result;
+        return result;
     };
     
-    // Check main value (skip if amount is empty or zero - e.g., for CondRemove which returns funds)
-    bool skipMainBalanceCheck = valueStr.isEmpty() || valueStr == "0" || valueStr == "0.0";
-    if(!skipMainBalanceCheck)
-    {
-        if(!checkBalance(tokenName, valueStr))
-        {
-            WARNING << "Insufficient funds for token:" << tokenName
-                    << "required:" << valueStr << "wallet:" << walletAddr;
+    // Check main value
+    DEBUG << "[walletInfoReceived] Checking main token balance...";
+    if (!checkBalance(tokenName, valueStr)) {
+        WARNING << "[walletInfoReceived] INSUFFICIENT FUNDS for token:" << tokenName
+                << "required:" << valueStr
+                << "available:" << (balances.contains(tokenName) ? QString::fromStdString(balances[tokenName].toCoinsString()) : "TOKEN NOT FOUND");
+        clearCurrentOperation(walletAddr, RemovalReason::InsufficientFunds);
+        return;
+    }
+    
+    // Check fees
+    DEBUG << "[walletInfoReceived] Checking fee balance... nativeTicker:" << nativeTicker << "feeNet:" << feeNet;
+    if (!nativeTicker.isEmpty() && !feeNet.isEmpty()) {
+        if (!checkBalance(nativeTicker, feeNet)) {
+            WARNING << "[walletInfoReceived] INSUFFICIENT FUNDS for fee: nativeTicker:" << nativeTicker
+                    << "required feeNet:" << feeNet
+                    << "available:" << (balances.contains(nativeTicker) ? QString::fromStdString(balances[nativeTicker].toCoinsString()) : "TOKEN NOT FOUND");
             clearCurrentOperation(walletAddr, RemovalReason::InsufficientFunds);
             return;
         }
@@ -891,7 +924,7 @@ QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransacti
         
         Command::QueueInfoConteiner info;
         QString valueStr = params.value(Dap::KeysParam::AMOUNT).toString();
-        if(DapExpConvert::isExp(valueStr)) valueStr = DapExpConvert::expToFixed(valueStr);
+        if (DapExpConvert::isExp(valueStr.toStdString())) valueStr = QString::fromStdString(DapExpConvert::expToFixed(valueStr.toStdString()));
         
         info.value = valueStr;
         info.ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();

@@ -185,13 +185,13 @@ bool QueuedWriteProcessor::enrichFeeData(DapDataManager* dm)
             finishWithError(7, m_lastError);
             return false;
         }
-        if (fee == "0" || fee == "0.0") {
-            fee = Dap::Coin("0.05").toDatoshiString();
+        if(fee == "0" || fee == "0.0") {
+            fee = QString::fromStdString(Dap::Coin("0.05").toDatoshiString());
         }
     } else {
         // Convert user-provided fee to datoshi
-        Dap::Coin coin(fee);
-        fee = coin.toDatoshiString();
+        Dap::Coin coin(fee.toStdString());
+        fee = QString::fromStdString(coin.toDatoshiString());
     }
     
     effective.insert(Dap::KeysParam::FEE, fee);
