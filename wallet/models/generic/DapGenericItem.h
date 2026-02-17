@@ -101,11 +101,6 @@ inline void setValue(bool& field, const QVariant& value)
     field = value.toBool();
 }
 
-inline void setValue(int& field, const QVariant& value)
-{
-    field = value.toInt();
-}
-
 inline void setValue(double& field, const QVariant& value)
 {
     field = value.toDouble();

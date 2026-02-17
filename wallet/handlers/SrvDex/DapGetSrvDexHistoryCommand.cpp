@@ -48,7 +48,6 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, resultStruct.result);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);
 

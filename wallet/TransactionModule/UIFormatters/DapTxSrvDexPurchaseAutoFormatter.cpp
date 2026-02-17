@@ -71,3 +71,4 @@ QJsonObject DapTxSrvDexPurchaseAutoFormatter::formatForQueueList(const Operation
     return item;
 }
 
+

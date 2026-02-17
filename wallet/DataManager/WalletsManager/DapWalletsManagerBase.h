@@ -50,6 +50,8 @@ public:
 
     /// Stale data threshold for wallet network info (ms)
     static constexpr int TIME_WALLET_INFO_UPDATE = 30000;
+    static constexpr int TIME_WALLET_LIST_UPDATE = 10000;
+    static constexpr int FULL_TIMEOUT_UPDATE = 300000;
 
 public slots:
     virtual void updateListWallets() {}
@@ -86,13 +88,8 @@ protected:
     QVariantList m_duplicateWallets;
     QString m_priorityWallet = "";
 
-    const int FULL_TIMEOUT_UPDATE = 300000;
-
     bool m_isFirstRespond = false;
     bool m_isRequestInfo = false;
-
-    const int TIME_WALLET_INFO_UPDATE = 30000;
-    const int TIME_WALLET_LIST_UPDATE = 10000;
 
     UpdateType m_updateType = UpdateType::SINGLE;
     

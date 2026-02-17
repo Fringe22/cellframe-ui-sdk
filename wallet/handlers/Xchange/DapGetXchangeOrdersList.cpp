@@ -141,7 +141,6 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     resultObject.insert(RESULT_KEY, obj);
-    addWeb3Result(resultObject, args);
 
     QJsonDocument resultDoc(resultObject);
 
