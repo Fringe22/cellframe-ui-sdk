@@ -78,10 +78,10 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
         args.insert(Dap::KeysParam::VALUE,        amount);
         QJsonDocument doc(args);
 
-        QVariantMap mapReq;
-        mapReq.insert("method", "wallet");
-        mapReq.insert("subcommand", "outputs");
-        mapReq.insert("arguments", doc.toJson());
+        std::map<std::string, std::string> mapReq;
+        mapReq["method"] = "wallet";
+        mapReq["subcommand"] = "outputs";
+        mapReq["arguments"] = doc.toJson().toStdString();
 
         auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
         return result.toUtf8();

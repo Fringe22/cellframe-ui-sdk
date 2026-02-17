@@ -475,9 +475,9 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
 
 QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeUrl)
 {
-    QVariantMap mapReq;
-    mapReq.insert("method", "mempool_add");
-    mapReq.insert("arguments", json);
+    std::map<std::string, std::string> mapReq;
+    mapReq["method"] = "mempool_add";
+    mapReq["arguments"] = json.toStdString();
 
     auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
     return result.toUtf8();

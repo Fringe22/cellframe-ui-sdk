@@ -26,9 +26,9 @@ QVariant DapTxCreateJsonRequest::requestToNode(const QVariantMap& a_params)
     txStruct.insert("tx_obj", jsonCommand.object());
 
     QJsonDocument doc(txStruct);
-    QVariantMap mapReq;
-    mapReq.insert("method", "tx_create_json");
-    mapReq.insert("arguments", doc.toJson());
+    std::map<std::string, std::string> mapReq;
+    mapReq["method"] = "tx_create_json";
+    mapReq["arguments"] = doc.toJson().toStdString();
 
     auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
     return result.toUtf8();
