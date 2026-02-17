@@ -2,6 +2,8 @@
 #include "Factory/CommandRegistration.h"
 #include "HttpClient.h"
 
+#include <map>
+#include <string>
 #include <QEventLoop>
 #include <QTimer>
 #include <QJsonDocument>
@@ -69,7 +71,7 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
         domainName.remove(0, 8);
 
     // Set up HttpClient without auto-redirects to get Location header
-    HttpClient client(domainName, 80); // Using HTTP port 80
+    HttpClient client(domainName.toStdString(), 80); // Using HTTP port 80
     client.setAutoRedirect(false); // Disable auto-redirects to get Location header
 
     // Set up variables for response

@@ -61,7 +61,7 @@ QVariantMap DapDefaultUIFormatter::format(const OperationContext& ctx)
         token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
     }
     if (!amount.isEmpty()) {
-        QString formattedAmount = Dap::Coin(amount).toCoinsString();
+        QString formattedAmount = QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString());
         bodyArray.append(makeBodyItem(AMOUNT_LABEL, formattedAmount, token));
     }
     
@@ -108,14 +108,14 @@ QVariantMap DapDefaultUIFormatter::format(const OperationContext& ctx)
     // Validator fee
     QString fee = params.value(Dap::KeysParam::FEE).toString();
     if (!fee.isEmpty()) {
-        QString formattedFee = Dap::Coin(fee).toCoinsString();
+        QString formattedFee = QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString());
         bodyArray.append(makeBodyItem(FEE_VALIDATOR_LABEL, formattedFee, nativeTicker));
     }
-    
+
     // Network fee
     QString feeNet = ctx.feeNet;
     if (!feeNet.isEmpty() && feeNet != "0" && feeNet != "0.0") {
-        QString formattedFeeNet = Dap::Coin(feeNet).toCoinsString();
+        QString formattedFeeNet = QString::fromStdString(Dap::Coin(feeNet.toStdString()).toCoinsString());
         bodyArray.append(makeBodyItem(FEE_NET_LABEL, formattedFeeNet, nativeTicker));
     }
     

@@ -42,21 +42,21 @@ QVariantMap DapTxSharedTakeFormatter::format(const OperationContext& ctx)
         if (amounts.length() == addresses.length()) {
             for (int i = 0; i < addresses.length(); i++) {
                 bodyArray.append(makeBodyItem(tr("Send to:"), addresses[i], QString(), true));
-                bodyArray.append(makeBodyItem(tr("Amount:"), Dap::Coin(amounts[i]).toCoinsString(), tokenTicker));
+                bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amounts[i].toStdString()).toCoinsString()), tokenTicker));
             }
         }
     } else if (!toAddr.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Send to:"), toAddr, QString(), true));
-        bodyArray.append(makeBodyItem(tr("Amount:"), Dap::Coin(amount).toCoinsString(), tokenTicker));
+        bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), tokenTicker));
     }
     
     QString fee = params.value(Dap::KeysParam::FEE).toString();
     QString nativeTicker = ctx.nativeTicker;
     if (!fee.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Validator fee:"), Dap::Coin(fee).toCoinsString(), nativeTicker));
+        bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
     if (!ctx.feeNet.isEmpty() && ctx.feeNet != "0.0" && ctx.feeNet != "0") {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), Dap::Coin(ctx.feeNet).toCoinsString(), nativeTicker));
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString()), nativeTicker));
     }
     
     formattedInfo.insert("head", head);

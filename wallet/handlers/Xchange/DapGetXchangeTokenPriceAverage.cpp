@@ -75,9 +75,9 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
                 // Safe to use Dap::Coin now
                 try
                 {
-                    Dap::Coin oneVal = QString("1.0");
-                    Dap::Coin priceVal = rateStr;
-                    rate = (oneVal/priceVal).toCoinsString();
+                    Dap::Coin oneVal("1.0");
+                    Dap::Coin priceVal(rateStr.toStdString());
+                    rate = QString::fromStdString((oneVal/priceVal).toCoinsString());
                 }
                 catch(...)
                 {
