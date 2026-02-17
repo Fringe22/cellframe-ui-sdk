@@ -424,7 +424,7 @@ QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const
     dap_chain_datum_tx_t *s_tx = NULL;
     dap_enc_key_t *s_key = NULL;
 
-    s_key = DapWalletInterface::getWalletKey(walletName, walletPath);
+    s_key = DapWalletInterface::getWalletKey(walletName.toStdString(), walletPath.toStdString());
     if(!s_key)
     {
         return QByteArray();

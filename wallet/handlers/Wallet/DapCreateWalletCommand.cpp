@@ -39,9 +39,9 @@ QVariant DapCreateWalletCommand::respondToClient(const QVariant &args)
     QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
     QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();
 
-    auto result = DapWalletInterface::createWallet(walletName, path, sign, hash, password);
+    auto result = DapWalletInterface::createWallet(walletName.toStdString(), path.toStdString(), sign.toStdString(), hash.toStdString(), password.toStdString());
     bool isSuccess = result.first;
-    QString message = result.second;
+    QString message = QString::fromStdString(result.second);
 
     QJsonObject resultObj;
 

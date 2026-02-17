@@ -1,6 +1,7 @@
 #include "DapGetListWalletsAppCommand.h"
 #include "DapWalletInterface.h"
 #include "Factory/CommandRegistration.h"
+#include <vector>
 
 DapGetListWalletsAppCommand::DapGetListWalletsAppCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -29,7 +30,10 @@ QVariant DapGetListWalletsAppCommand::respondToClient(const QVariant &args)
         resultObject.insert(Dap::JsonKeys::ERROR_KEY, errorObject);
     }
 
-    walletsArray = DapWalletInterface::getWalletList(pathList);
+    std::vector<std::string> pathVec;
+    for(const QString& p : pathList)
+        pathVec.push_back(p.toStdString());
+    walletsArray = QJsonDocument::fromJson(QByteArray::fromStdString(DapWalletInterface::getWalletList(pathVec))).array();
 
     QJsonDocument walletsDoc;
 
