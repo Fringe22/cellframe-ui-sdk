@@ -449,9 +449,9 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         else
                         {
                             // Sum multiple validator fees
-                            Dap::Coin existingFee(dataTransaction[typeHistoryData::VALIDATOR].value);
-                            Dap::Coin newFee(data.value);
-                            dataTransaction[typeHistoryData::VALIDATOR].value = (existingFee + newFee).toCoinsString();
+                            Dap::Coin existingFee(dataTransaction[typeHistoryData::VALIDATOR].value.toStdString());
+                            Dap::Coin newFee(data.value.toStdString());
+                            dataTransaction[typeHistoryData::VALIDATOR].value = QString::fromStdString((existingFee + newFee).toCoinsString());
                         }
 
                         if(action == "use")// vote //todo optimize
@@ -488,9 +488,9 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                             else
                             {
                                 // Sum multiple recv of same token
-                                Dap::Coin existingValue(dataTransaction[typeHistoryData::DEX].value);
-                                Dap::Coin newValue(data.value);
-                                dataTransaction[typeHistoryData::DEX].value = (existingValue + newValue).toCoinsString();
+                                Dap::Coin existingValue(dataTransaction[typeHistoryData::DEX].value.toStdString());
+                                Dap::Coin newValue(data.value.toStdString());
+                                dataTransaction[typeHistoryData::DEX].value = QString::fromStdString((existingValue + newValue).toCoinsString());
                             }
                         }
                         else
@@ -504,9 +504,9 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                             else
                             {
                                 // Sum multiple send of same token
-                                Dap::Coin existingValue(dataTransaction[typeHistoryData::XCHANGE].value);
-                                Dap::Coin newValue(data.value);
-                                dataTransaction[typeHistoryData::XCHANGE].value = (existingValue + newValue).toCoinsString();
+                                Dap::Coin existingValue(dataTransaction[typeHistoryData::XCHANGE].value.toStdString());
+                                Dap::Coin newValue(data.value.toStdString());
+                                dataTransaction[typeHistoryData::XCHANGE].value = QString::fromStdString((existingValue + newValue).toCoinsString());
                             }
                         }
                     }
@@ -548,9 +548,9 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                                 // Sum multiple service fees of same token
                                 if(dataTransaction[typeHistoryData::SERVICE_FEE].token == data.token)
                                 {
-                                    Dap::Coin existingFee(dataTransaction[typeHistoryData::SERVICE_FEE].value);
-                                    Dap::Coin newFee(data.value);
-                                    dataTransaction[typeHistoryData::SERVICE_FEE].value = (existingFee + newFee).toCoinsString();
+                                    Dap::Coin existingFee(dataTransaction[typeHistoryData::SERVICE_FEE].value.toStdString());
+                                    Dap::Coin newFee(data.value.toStdString());
+                                    dataTransaction[typeHistoryData::SERVICE_FEE].value = QString::fromStdString((existingFee + newFee).toCoinsString());
                                 }
                                 // If different token - keep first one (or could add secondary fee field)
                             }
@@ -901,14 +901,14 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 QString token;
                 for(const auto& item : typesInfo[MemoolTypes::SECTION_SRV_DEX])
                 {
-                    Dap::Coin itemCoins(item.coins);
+                    Dap::Coin itemCoins(item.coins.toStdString());
                     totalCoins = totalCoins + itemCoins;
                     if(token.isEmpty())
                     {
                         token = item.token;
                     }
                 }
-                txHeader.insert(VALUE_KEY, totalCoins.toCoinsString());
+                txHeader.insert(VALUE_KEY, QString::fromStdString(totalCoins.toCoinsString()));
                 txHeader.insert(TOKEN_KEY, token);
                 txHeader.insert(DIRECTION_KEY, action == "close" ? "from" : "to");
             }
