@@ -40,9 +40,6 @@ QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
     if(walletPath.isEmpty()) return getErrorResult(QString("The %1 wallet is not supported.").arg(walletName));
     if(network.isEmpty()) return getErrorResult("The network is specified");
     if(currentNodeUrl.isEmpty()) return getErrorResult("The nodeUrl is specified");
-    
-    // Add nodeUrl to paramsMap for nested Response calls
-    paramsMap.insert(Dap::KeysParam::NODE_URL, currentNodeUrl);
     unsigned int res = 0;
     if(QString address = DapWalletInterface::getWalletAddress(walletName, walletPath, network, res); !address.isEmpty())
     {
@@ -114,12 +111,11 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
 
     if(tokenNative == token)
     {
-        Dap::Coin coin_sumTxOuts(amount);
-        auto coin = coin_sumTxOuts.toCoinsString();
-        Dap::Coin coin_fee(fee.isEmpty() || fee == "0" ? "0.0" : fee);
-        Dap::Coin coin_feeNet(feeNet.isEmpty() || feeNet == "0" ? "0.0" : feeNet);
+        Dap::Coin coin_sumTxOuts(amount.toStdString());
+        Dap::Coin coin_fee((fee.isEmpty() || fee == "0" ? QString("0.0") : fee).toStdString());
+        Dap::Coin coin_feeNet((feeNet.isEmpty() || feeNet == "0" ? QString("0.0") : feeNet).toStdString());
         coin_sumTxOuts += coin_fee + coin_feeNet;
-        QString sumTxOuts = coin_sumTxOuts.toCoinsString();
+        QString sumTxOuts = QString::fromStdString(coin_sumTxOuts.toCoinsString());
 
         changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, sumTxOuts), sumTxOuts, tokenNative);
 
@@ -128,10 +124,10 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
     else
     {
         Dap::Coin coin_sumFees("0.0");
-        Dap::Coin coin_fee(fee.isEmpty() || fee == "0" ? "0.0" : fee);
-        Dap::Coin coin_feeNet(feeNet.isEmpty() || feeNet == "0" ? "0.0" : feeNet);
+        Dap::Coin coin_fee((fee.isEmpty() || fee == "0" ? QString("0.0") : fee).toStdString());
+        Dap::Coin coin_feeNet((feeNet.isEmpty() || feeNet == "0" ? QString("0.0") : feeNet).toStdString());
         coin_sumFees = coin_fee + coin_feeNet;
-        QString sumFees = coin_sumFees.toCoinsString();
+        QString sumFees = QString::fromStdString(coin_sumFees.toCoinsString());
 
         changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, sumFees), sumFees, tokenNative, false);
         changeToken       = walletOutputsProcessing(outputsReqeust(addr_from, net, token, amount), amount, token, false);
@@ -195,13 +191,13 @@ QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray&
 
     if(!sumOuts.isEmpty() && sumOuts != "0.0")
     {
-        Dap::Coin coin_sumTxOuts(amount);
-        Dap::Coin coin_sumOuts(sumOuts);
+        Dap::Coin coin_sumTxOuts(amount.toStdString());
+        Dap::Coin coin_sumOuts(sumOuts.toStdString());
         Dap::Coin coin_change("0.0");
 
         coin_change = coin_sumOuts - coin_sumTxOuts;
 
-        QString valueChange = coin_change.toCoinsString();
+        QString valueChange = QString::fromStdString(coin_change.toCoinsString());
 
         QJsonObject changeObject;
         changeObject.insert(Dap::KeysParam::TYPE_TX,         isNative ? "out" : "out_ext");

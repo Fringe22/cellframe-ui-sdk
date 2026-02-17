@@ -65,8 +65,8 @@ QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
             else
             {
                 QString fee = data.value(Dap::KeysParam::FEE).toString();
-                Dap::Coin coin(fee);
-                feeDatoshi = coin.toDatoshiString();
+                Dap::Coin coin(fee.toStdString());
+                feeDatoshi = QString::fromStdString(coin.toDatoshiString());
             }
             if(!data.contains(Dap::KeysParam::FEE))
             {

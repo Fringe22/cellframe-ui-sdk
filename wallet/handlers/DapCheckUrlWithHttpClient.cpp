@@ -2,6 +2,8 @@
 #include "Factory/CommandRegistration.h"
 #include "HttpClient.h"
 
+#include <map>
+#include <string>
 #include <QEventLoop>
 #include <QTimer>
 #include <QJsonDocument>
@@ -76,7 +78,7 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
         domainName.remove(0, 8);
 
     // Set up HttpClient without auto-redirects to get Location header
-    HttpClient client(domainName, 80); // Using HTTP port 80
+    HttpClient client(domainName.toStdString(), 80); // Using HTTP port 80
     client.setAutoRedirect(false); // Disable auto-redirects to get Location header
 
     // Set up variables for response
@@ -89,23 +91,23 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
 
     // Response callback with headers - receives everything in one place
     auto responseCallback = [&](const void *data, size_t dataSize, 
-                                const QMap<QString, QString> &headers, int status)
+                                const std::map<std::string, std::string> &headers, int status)
     {
         statusCode = status;
         DEBUG << "Response status code:" << status;
 
-        if (data && dataSize > 0)
+        if(data && dataSize > 0)
         {
             responseData = QByteArray(static_cast<const char *>(data), dataSize);
             DEBUG << "Response data size:" << dataSize;
         }
 
         // Extract Location header (case-insensitive)
-        for (auto it = headers.begin(); it != headers.end(); ++it)
+        for(const auto &header : headers)
         {
-            if (it.key().toLower() == "location")
+            if(QString::fromStdString(header.first).toLower() == "location")
             {
-                locationUrl = it.value();
+                locationUrl = QString::fromStdString(header.second);
                 DEBUG << "Found Location header:" << locationUrl;
                 break;
             }
@@ -116,22 +118,22 @@ QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
     };
 
     // Error callback
-    auto errorCallback = [&](int errorCode, const QString &errorMsg)
+    auto errorCallback = [&](int errorCode, const std::string &errorMsg)
     {
-        WARNING << "HTTP error:" << errorCode << errorMsg;
+        WARNING << "HTTP error:" << errorCode << QString::fromStdString(errorMsg);
         hasError = true;
         requestCompleted = true;
         eventLoop.quit();
     };
 
     // Prepare headers
-    QMap<QString, QString> headers;
+    std::map<std::string, std::string> headers;
     headers["Accept"] = "*/*";
     headers["User-Agent"] = "CellframeWallet/1.0";
 
     // Send GET request 
     DEBUG << "Sending GET request to" << domainName << httpPath;
-    client.Get(httpPath, headers, responseCallback, errorCallback);
+    client.Get(httpPath.toStdString(), headers, responseCallback, errorCallback);
 
     // Add timeout timer (30 seconds for version check)
     QTimer timeoutTimer;

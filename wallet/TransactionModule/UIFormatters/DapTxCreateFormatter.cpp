@@ -60,7 +60,7 @@ QVariantMap DapTxCreateFormatter::format(const OperationContext& ctx)
         }
     }
     QString ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-    bodyArray.append(makeBodyItem(AMOUNT_TEXT, Dap::Coin(amount).toCoinsString(), ticker));
+    bodyArray.append(makeBodyItem(AMOUNT_TEXT, QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), ticker));
     
     // Modify title for special cases
     if (addrTo == "null") {
@@ -77,13 +77,13 @@ QVariantMap DapTxCreateFormatter::format(const OperationContext& ctx)
     QString nativeTicker = ctx.nativeTicker;
     
     if (!fee.isEmpty()) {
-        bodyArray.append(makeBodyItem(FEE_VALIDATOR_TEXT, 
-                                       Dap::Coin(fee).toCoinsString(), 
+        bodyArray.append(makeBodyItem(FEE_VALIDATOR_TEXT,
+                                       QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()),
                                        nativeTicker));
     }
     if (!feeNet.isEmpty() && feeNet != "0" && feeNet != "0.0") {
-        bodyArray.append(makeBodyItem(FEE_NET_TEXT, 
-                                       Dap::Coin(feeNet).toCoinsString(), 
+        bodyArray.append(makeBodyItem(FEE_NET_TEXT,
+                                       QString::fromStdString(Dap::Coin(feeNet.toStdString()).toCoinsString()),
                                        nativeTicker));
     }
     

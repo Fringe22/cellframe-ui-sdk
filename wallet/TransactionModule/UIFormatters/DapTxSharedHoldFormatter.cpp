@@ -36,7 +36,7 @@ QVariantMap DapTxSharedHoldFormatter::format(const OperationContext& ctx)
     QString tokenTicker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
     QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
     bodyArray.append(makeBodyItem(tr("Amount:"), 
-                                   Dap::Coin(amount).toCoinsString(), 
+                                   QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), 
                                    tokenTicker));
     
     // Signs minimum (optional)
@@ -72,12 +72,12 @@ QVariantMap DapTxSharedHoldFormatter::format(const OperationContext& ctx)
     
     if (!fee.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Validator fee:"), 
-                                       Dap::Coin(fee).toCoinsString(), 
+                                       QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), 
                                        nativeTicker));
     }
     if (!feeNet.isEmpty() && feeNet != "0.0" && feeNet != "0") {
         bodyArray.append(makeBodyItem(tr("Network fee:"), 
-                                       Dap::Coin(feeNet).toCoinsString(), 
+                                       QString::fromStdString(Dap::Coin(feeNet.toStdString()).toCoinsString()), 
                                        nativeTicker));
     }
     

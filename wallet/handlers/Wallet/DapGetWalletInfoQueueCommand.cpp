@@ -32,6 +32,7 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
     auto queueData = m_queueController->getTransactionsInfo(walletAddr);
 
     Dap::Coin res = dap_uint256_scan_uninteger(datoshi.toStdString().data());
+    qDebug() << LOG_PREFIX << "Initial balance (coins):" << QString::fromStdString(res.toCoinsString());
     
     bool isHasDatoshi = false;
     int itemIndex = 0;
@@ -41,19 +42,25 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
         if(ticker == item.nativeTiker)
         {
             Dap::Coin feeValue = dap_uint256_scan_uninteger(item.fee.toStdString().data());
+            qDebug() << LOG_PREFIX << "     fee (coins):" << QString::fromStdString(feeValue.toCoinsString());
             res = res - feeValue;
             isHasDatoshi = true;
             if(!item.netFee.isEmpty())
             {
-                Dap::Coin netFeeValue = item.netFee;
+                Dap::Coin netFeeValue(item.netFee.toStdString());
+                qDebug() << LOG_PREFIX << "     netFee (coins):" << QString::fromStdString(netFeeValue.toCoinsString());
                 res = res - netFeeValue;
             }
+            qDebug() << LOG_PREFIX << "     balance after fee deduction:" << QString::fromStdString(res.toCoinsString());
         }
         if(ticker == item.ticker)
         {
-            Dap::Coin value = item.value;
+            qDebug() << LOG_PREFIX << "  -> MATCH: ticker == item.ticker, deducting value";
+            Dap::Coin value(item.value.toStdString());
+            qDebug() << LOG_PREFIX << "     value (coins):" << QString::fromStdString(value.toCoinsString());
             res = res - value;
             isHasDatoshi = true;
+            qDebug() << LOG_PREFIX << "     balance after value deduction:" << QString::fromStdString(res.toCoinsString());
         }
               
         itemIndex++;
@@ -64,8 +71,8 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
         return false;
     }
     
-    availableDatoshi = res.toDatoshiString();
-    availableCoins = res.toCoinsString();
+    availableDatoshi = QString::fromStdString(res.toDatoshiString());
+    availableCoins = QString::fromStdString(res.toCoinsString());
     
     return true;
 }

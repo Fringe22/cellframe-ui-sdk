@@ -2,6 +2,8 @@
 #include <QMetaObject>
 #include <QTimer>
 #include <atomic>
+#include <map>
+#include <string>
 #include "HttpClient.h"
 
 DapNodeInstallManager::DapNodeInstallManager(QObject *parent)
@@ -101,7 +103,7 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         QString host = urlObj.host();
         int port = urlObj.port(urlObj.scheme() == "https" ? 443 : 80);
 
-        HttpClient cli(host, port);
+        HttpClient cli(host.toStdString(), static_cast<uint16_t>(port));
         cli.setAutoRedirect(false);
 
         QEventLoop eventLoop;
@@ -111,8 +113,10 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         
         QTimer timeoutTimer;
         timeoutTimer.setSingleShot(true);
-        QObject::connect(&timeoutTimer, &QTimer::timeout, [&]() {
-            if (!requestCompleted.load()) {
+        QObject::connect(&timeoutTimer, &QTimer::timeout, [&]()
+        {
+            if(!requestCompleted.load())
+            {
                 qWarning() << "DapNodeInstallManager: HEAD request timed out after 10 seconds for URL:" << url;
                 requestCompleted = true;
                 eventLoop.quit();
@@ -127,45 +131,73 @@ void DapNodeInstallManager::checkUpdateNode(const QString& url)
         
         timeoutTimer.start(10000);
         
-        cli.Head(requestPath, QMap<QString, QString>(),
-            [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+        cli.Head(requestPath.toStdString(), std::map<std::string, std::string>(),
+            [&](const void *data, size_t dataSize, const std::map<std::string, std::string> &headers, int statusCode)
+            {
                 Q_UNUSED(data)
                 Q_UNUSED(dataSize)
-                
-                if (requestCompleted.exchange(true)) {
+
+                if(requestCompleted.exchange(true))
+                {
                     return;
                 }
-                
+
                 QMetaObject::invokeMethod(&timeoutTimer, "stop", Qt::QueuedConnection);
-                
-                if (statusCode == 200 || statusCode == 301 || statusCode == 308) {
-                    if (statusCode == 200) {
+
+                if(statusCode == 200 || statusCode == 301 || statusCode == 308)
+                {
+                    if(statusCode == 200)
+                    {
                         locationHeader = requestPath;
                         requestSuccess = true;
                     }
-                    else if (headers.contains("Location")) {
-                        locationHeader = headers["Location"];
-                        if (!locationHeader.isEmpty()) {
-                            requestSuccess = true;
-                        } else {
-                            qWarning() << "DapNodeInstallManager: Empty Location header in redirect response for URL:" << url;
+                    else
+                    {
+                        QString locValue;
+                        bool foundLocation = false;
+                        for(const auto& p : headers)
+                        {
+                            if(QString::fromStdString(p.first).toLower() == "location")
+                            {
+                                locValue = QString::fromStdString(p.second);
+                                foundLocation = true;
+                                break;
+                            }
                         }
-                    } else {
-                        qWarning() << "DapNodeInstallManager: No Location header for redirect status" << statusCode << "URL:" << url;
+                        if(foundLocation)
+                        {
+                            if(!locValue.isEmpty())
+                            {
+                                locationHeader = locValue;
+                                requestSuccess = true;
+                            }
+                            else
+                            {
+                                qWarning() << "DapNodeInstallManager: Empty Location header in redirect response for URL:" << url;
+                            }
+                        }
+                        else
+                        {
+                            qWarning() << "DapNodeInstallManager: No Location header for redirect status" << statusCode << "URL:" << url;
+                        }
                     }
-                } else {
+                }
+                else
+                {
                     qWarning() << "DapNodeInstallManager: Unexpected status code" << statusCode << "for URL:" << url;
                 }
-                
+
                 eventLoop.quit();
             },
-            [&](int errorCode, const QString &errorMsg) {
-                if (requestCompleted.exchange(true)) {
+            [&](int errorCode, const std::string &errorMsg)
+            {
+                if(requestCompleted.exchange(true))
+                {
                     return;
                 }
-                
+
                 QMetaObject::invokeMethod(&timeoutTimer, "stop", Qt::QueuedConnection);
-                qWarning() << "DapNodeInstallManager: HEAD request failed - Code:" << errorCode << "Message:" << errorMsg << "URL:" << url;
+                qWarning() << "DapNodeInstallManager: HEAD request failed - Code:" << errorCode << "Message:" << QString::fromStdString(errorMsg) << "URL:" << url;
                 eventLoop.quit();
             });
 

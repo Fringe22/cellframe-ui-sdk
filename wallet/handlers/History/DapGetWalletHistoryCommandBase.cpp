@@ -239,20 +239,18 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                             }
                             else if(validatorTiker == currentTiker && action == "close")
                             {
-
                                 QString validatorCoin = dataTransaction[typeHistoryData::VALIDATOR].value;
-
                                 QString valueCoin = txHeader.value(valueKey).toString();
-                                Dap::Coin value(valueCoin);
-                                Dap::Coin validator(validatorCoin);
+                                Dap::Coin value(valueCoin.toStdString());
+                                Dap::Coin validator(validatorCoin.toStdString());
                                 value = value - validator;
                                 if(isNet)
                                 {
                                     QString netCoin = dataTransaction[typeHistoryData::NET].value;
-                                    Dap::Coin netValue(netCoin);
+                                    Dap::Coin netValue(netCoin.toStdString());
                                     value = value - netValue;
                                 }
-                                txHeader.insert(valueKey,value.toCoinsString());
+                                txHeader.insert(valueKey, QString::fromStdString(value.toCoinsString()));
                             }
                         }
                     }

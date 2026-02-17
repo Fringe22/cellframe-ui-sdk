@@ -19,17 +19,17 @@ QJsonObject IUIFormatter::formatForQueueList(const OperationContext& ctx)
     
     // === Amount formatting ===
     QString valueTransaction = params.value(Dap::KeysParam::AMOUNT).toString();
-    if (DapExpConvert::isExp(valueTransaction)) {
-        valueTransaction = DapExpConvert::expToFixed(valueTransaction);
+    if (DapExpConvert::isExp(valueTransaction.toStdString())) {
+        valueTransaction = QString::fromStdString(DapExpConvert::expToFixed(valueTransaction.toStdString()));
     }
-    item["value"] = Dap::Coin(valueTransaction).toCoinsString();
-    
+    item["value"] = QString::fromStdString(Dap::Coin(valueTransaction.toStdString()).toCoinsString());
+
     // === Fee formatting ===
     QString fee = params.value(Dap::KeysParam::FEE).toString();
-    item["fee"] = Dap::Coin(fee).toCoinsString();
-    
+    item["fee"] = QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString());
+
     if (!ctx.feeNet.isEmpty()) {
-        item[Dap::KeysParam::FEE_NET] = Dap::Coin(ctx.feeNet).toCoinsString();
+        item[Dap::KeysParam::FEE_NET] = QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString());
     }
     if (!ctx.nativeTicker.isEmpty()) {
         item["fee_token"] = ctx.nativeTicker;
