@@ -90,6 +90,67 @@ void DapWalletsManager::removeAppManager()
     }
 }
 
+void DapWalletsManager::initCache(const QString &dataPath)
+{
+    if (!m_cache)
+    {
+        m_cache = new DapWalletCache(dataPath, this);
+    }
+
+    // If cleareAndUpdate() already loaded cache, skip redundant re-read
+    if (m_isCachedData && !m_walletsInfo.isEmpty())
+    {
+        DEBUG << "Cache already loaded by cleareAndUpdate(), skipping re-read";
+        return;
+    }
+
+    if (m_cache->hasCachedData())
+    {
+        auto cachedWallets = m_cache->load();
+        if (!cachedWallets.isEmpty())
+        {
+            m_walletsInfo = std::move(cachedWallets);
+            m_isCachedData = true;
+            DEBUG << "Loaded" << m_walletsInfo.size() << "wallets from cache";
+            emit walletListChanged();
+            emit cachedDataStateChanged(true);
+        }
+    }
+}
+
+void DapWalletsManager::fallbackToCache()
+{
+    if (m_isCachedData)
+    {
+        return; // Already in cached mode
+    }
+
+    // Current m_walletsInfo may still contain valid live data —
+    // keep it as-is and just mark it as "cached" so UI knows we're offline.
+    if (!m_walletsInfo.isEmpty())
+    {
+        m_isCachedData = true;
+        DEBUG << "Falling back to cached mode with" << m_walletsInfo.size() << "wallets (from live data)";
+        emit cachedDataStateChanged(true);
+        emit walletListChanged();
+        return;
+    }
+
+    // m_walletsInfo is empty — try to load from disk
+    if (m_cache && m_cache->hasCachedData())
+    {
+        auto cachedWallets = m_cache->load();
+        if (!cachedWallets.isEmpty())
+        {
+            m_walletsInfo = std::move(cachedWallets);
+            m_isCachedData = true;
+            DEBUG << "Loaded" << m_walletsInfo.size() << "wallets from disk cache (fallback)";
+            emit walletListChanged();
+            emit cachedDataStateChanged(true);
+        }
+    }
+}
+
 QString DapWalletsManager::getWalletNameByAddr(const QString &addr)
 {
     for(const auto& wallet: m_walletsInfo.keys())
@@ -235,13 +296,35 @@ void DapWalletsManager::cleareData()
     if(m_walletsNode) m_walletsNode->cleareData();
     if(m_walletsApp) m_walletsApp->cleareData();
     m_walletsInfo.clear();
+    // Do NOT delete cache file — only clear runtime data
     emit walletListChanged();
 }
 
 void DapWalletsManager::cleareAndUpdate()
 {
+    m_isCachedData = false;
+
+    // Clear sub-managers and runtime data WITHOUT emitting walletListChanged —
+    // we may immediately restore from cache, so avoid a redundant empty-list signal.
+    if(m_walletsNode) m_walletsNode->cleareData();
+    if(m_walletsApp) m_walletsApp->cleareData();
     m_walletsInfo.clear();
-    cleareData();
+
+    // Try to restore from cache before live data arrives
+    if (m_cache && m_cache->hasCachedData())
+    {
+        auto cachedWallets = m_cache->load();
+        if (!cachedWallets.isEmpty())
+        {
+            m_walletsInfo = std::move(cachedWallets);
+            m_isCachedData = true;
+            emit cachedDataStateChanged(true);
+        }
+    }
+
+    // Emit once — either cached data or empty list
+    emit walletListChanged();
+
     updateData();
 }
 
@@ -312,6 +395,15 @@ void DapWalletsManager::walletListChangedSlot()
     QVariantList duplicateWallets;
     if(isBaseDataRespond())
     {
+        // While in cache mode, don't overwrite rich cached data (balances, addresses)
+        // with skeleton data from file scan when no networks are available.
+        // When networks arrive, this slot fires again via networkListChanged signal.
+        if (m_isCachedData && m_dataManager->getNetworkList().isEmpty())
+        {
+            DEBUG << "Skipping wallet list update — cached mode, no networks yet";
+            return;
+        }
+
         QMap<QString, CommonWallet::WalletInfo> walletList;
         if(m_walletsApp)
         {
@@ -322,8 +414,13 @@ void DapWalletsManager::walletListChangedSlot()
             const auto&  walletListNode = m_walletsNode->getWalletsInfo();
             for(const auto& wallet: walletListNode)
             {
+                // Preserve path from app manager — node wallets in LOCAL mode
+                // don't carry a path, but the .dwallet file path is known
+                // to the app manager and is needed for caching.
+                QString appPath;
                 if(walletList.contains(wallet.walletName))
                 {
+                    appPath = walletList.value(wallet.walletName).path;
                     QJsonObject doubleWallet;
                     doubleWallet.insert("walletName", wallet.walletName);
                     doubleWallet.insert("walletPath", wallet.path);
@@ -331,10 +428,30 @@ void DapWalletsManager::walletListChangedSlot()
                 }
                 walletList.remove(wallet.walletName);
                 walletList.insert(wallet.walletName, wallet);
+                if (wallet.path.isEmpty() && !appPath.isEmpty())
+                {
+                    walletList[wallet.walletName].path = appPath;
+                }
             }
         }
-        m_walletsInfo = std::move(walletList);
 
+        // Only replace cached data when we actually have live data from at least one manager
+        bool hasLiveData = (m_walletsApp && m_walletsApp->isFirstRespond())
+                        || (m_walletsNode && m_walletsNode->isFirstRespond());
+        if (hasLiveData || !m_isCachedData)
+        {
+            m_walletsInfo = std::move(walletList);
+        }
+
+        // Transition from cache to live data
+        if (m_isCachedData && hasLiveData)
+        {
+            m_isCachedData = false;
+            emit cachedDataStateChanged(false);
+            DEBUG << "Transitioned from cached to live wallet data";
+        }
+
+        m_duplicateWallets = std::move(duplicateWallets);
         propagateAuthorizedWalletLists();
         emit walletListChanged();
 
@@ -413,9 +530,25 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
 
     bool oldWalletHadAllAddresses = hasAllAddresses(oldWalletInfo);
     bool newWalletHasAllAddresses = hasAllAddresses(info);
-    
+
+    // Preserve local path — node wallets in LOCAL mode don't carry a path,
+    // but the app manager (or cache) may have set it earlier.
+    QString preservedPath = oldWalletInfo.path;
+
     m_walletsInfo.insert(walletName, info);
+
+    if (m_walletsInfo[walletName].path.isEmpty() && !preservedPath.isEmpty())
+    {
+        m_walletsInfo[walletName].path = preservedPath;
+    }
+
     emit walletInfoChanged(walletName, networkName);
+
+    // Incrementally merge valid data into cache
+    if (m_cache && !m_isCachedData)
+    {
+        m_cache->merge(m_walletsInfo);
+    }
 
     if (newWalletHasAllAddresses && !oldWalletHadAllAddresses)
     {
@@ -426,6 +559,12 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
 
 bool DapWalletsManager::isBaseDataRespond()
 {
+    // If we have cached data and wallets info is not empty, allow UI to render
+    if (m_isCachedData && !m_walletsInfo.isEmpty())
+    {
+        return true;
+    }
+
     bool nodeResult = false;
     bool appResult = false;
     if(m_walletsNode)
@@ -475,8 +614,8 @@ void DapWalletsManager::onSubManagerAllWalletsInfoUpdated()
 {
     bool nodeFinished = !m_walletsNode || m_walletsNode->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
     bool appFinished = !m_walletsApp || m_walletsApp->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
-    
-    if(nodeFinished && appFinished)
+
+    if (nodeFinished && appFinished)
     {
         emit allWalletsInfoUpdated();
     }

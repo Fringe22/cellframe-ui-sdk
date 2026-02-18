@@ -20,11 +20,14 @@ private slots:
 private:
 
     void requestNetworskInfo();
+    /// Update connection state and emit isConnectedChanged when it changes.
+    void setRemoteConnected(bool connected);
 
 private:
     QTimer* m_netListTimer = nullptr;
     QTimer* m_requestTimeoutTimer = nullptr;  // Timeout for pending request
     bool isSendRequest{false};
+    bool m_isConnected{false};  // Track remote node reachability
     int m_retryCount{0};
     static constexpr int MAX_RETRY_COUNT = 3;
     static constexpr int REQUEST_TIMEOUT_MS = 15000;  // 15 seconds
