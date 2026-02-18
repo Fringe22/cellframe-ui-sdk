@@ -1,4 +1,5 @@
 #include "DapTxCondInfoCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/TxCond/DapTxCondInfoRequest.h"
 #include "Helpers/CommandKeys.h"
 #include "Factory/CommandRegistration.h"
@@ -17,8 +18,9 @@ QVariant DapTxCondInfoCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject mainResult;
 
-    auto requestDoc = DapTxCondInfoRequest(operationContext()).requestToNode(paramsMap);
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapTxCondInfoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
 
     auto errorResult = collectNodeErrors(request);
     if(errorResult.hasErrors)

@@ -1,25 +1,22 @@
 #include "DapNetworkStatusRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapNetworkStatusRequest::DapNetworkStatusRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapNetworkStatusRequest::DapNetworkStatusRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapNetworkStatusRequest::DapNetworkStatusRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapNetworkStatusRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapNetworkStatusRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(network.isEmpty())
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty())
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified."));
+        return getError("The node url is not specified.");
     }
-    QString command = QString("net -net %1 get status").arg(network);
+    std::string command = "net -net " + network + " get status";
     return requestToNodeJSON(command, nodeUrl);
 }

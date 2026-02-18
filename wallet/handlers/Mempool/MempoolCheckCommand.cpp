@@ -1,6 +1,7 @@
 #include "MempoolCheckCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Mempool/DapMempoolCheckRequest.h"
+#include "DapRequestBoundary.h"
 
 MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -14,8 +15,9 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     QString errorMsg;
 
     // Pass operation context - Request has access to nodeUrl, nodeMode, etc.
-    auto requestDoc = DapMempoolCheckRequest(operationContext()).requestToNode(args.toMap());
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapMempoolCheckRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
     if(!request["errors"].isNull())
     {
         auto errorValue = request.value("errors");
@@ -32,7 +34,9 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        auto resultValue = DapRequestBase::getJsonResult(requestDoc, "mempool check").result.toArray();
+        auto respond = DapRequestBase::getJsonResult(requestResult.get(), "mempool check");
+        QJsonDocument resultJsonDoc = Dap::toQJsonDocument(respond.result);
+        QJsonArray resultValue = resultJsonDoc.isArray() ? resultJsonDoc.array() : QJsonArray();
         if(resultValue.isEmpty())
         {
             errorMsg = QString("The %1 command's response is empty.").arg("mempool check");
@@ -44,7 +48,7 @@ QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
             if(!mempoolAnswer.value("errors").isNull())
             {
                 QJsonArray errArr = mempoolAnswer.value("errors").toArray();
-                if (!errArr.isEmpty())
+                if(!errArr.isEmpty())
                 {
                     errorMsg = errArr.first().toObject().value("message").toString();
                 }

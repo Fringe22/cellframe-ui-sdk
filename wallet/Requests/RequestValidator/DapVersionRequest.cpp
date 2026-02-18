@@ -1,20 +1,21 @@
 #include "DapVersionRequest.h"
 
-DapVersionRequest::DapVersionRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapVersionRequest::DapVersionRequest()
+    : DapRequestBase()
 {}
 
-DapVersionRequest::DapVersionRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
+DapVersionRequest::DapVersionRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-QVariant DapVersionRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapVersionRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    auto command = QString("version");
+    std::string command = "version";
 
     return requestToNodeJSON(command, nodeUrl);
 }

@@ -46,7 +46,7 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
     QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString(); 
     QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
     
-    QString sourceUrl = m_opContext.nodeUrl;
+    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     if(sourceUrl.isEmpty())
         return getError("DapTxCond requires parameter -sourceUrl");

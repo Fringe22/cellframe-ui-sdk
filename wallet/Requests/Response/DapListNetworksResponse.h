@@ -1,13 +1,14 @@
 #pragma once
 
-#include <QString>
+#include <string>
+#include <vector>
 
 #include "RequestValidator/Net/DapListNetworksRequest.h"
 
-class DapListNetworksResponse:public DapListNetworksRequest
+class DapListNetworksResponse : public DapListNetworksRequest
 {
 public:
-    DapListNetworksResponse(QObject *parent=nullptr);
+    DapListNetworksResponse() = default;
 
-    QStringList getListNetworks(const QVariantMap& a_params);
+    std::vector<std::string> getListNetworks(const Dap::ParamMap& a_params);
 };

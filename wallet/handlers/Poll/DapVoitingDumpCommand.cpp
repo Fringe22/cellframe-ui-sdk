@@ -1,4 +1,5 @@
 #include "DapVoitingDumpCommand.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Poll/DapPollDumpRequest.h"
 
@@ -10,8 +11,9 @@ QVariant DapVoitingDumpCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
     QJsonObject resultObject;
-    auto requestDoc = DapPollDumpRequest(operationContext()).requestToNode(args.toMap());
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapPollDumpRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
     QString errorMsg;
     if(!request["errors"].isNull())
     {

@@ -1,6 +1,7 @@
 #include "DapNetworkGoToCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapNetGoRequest.h"
+#include "DapRequestBoundary.h"
 
 #include <QRegularExpression>
 
@@ -21,13 +22,16 @@ QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
     // Add nodeUrl from operation context for request routing
     paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    auto resultJson = DapNetGoRequest(operationContext()).requestToNode(paramsMap);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeOrdersList get orders");
+    auto resultJson = DapNetGoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeOrdersList get orders");
     QString network, current, start;
-    if(!resultStruct.result.isNull() && resultStruct.result.isArray()
-        && resultStruct.result.toArray().first().isObject())
+
+    // Convert dap_json result to QJsonDocument for Qt-layer processing
+    QJsonDocument resultDoc_ = Dap::toQJsonDocument(resultStruct.result);
+    if(resultDoc_.isArray() && !resultDoc_.array().isEmpty()
+        && resultDoc_.array().first().isObject())
     {
-        QJsonObject resultObject = resultStruct.result.toArray().first().toObject();
+        QJsonObject resultObject = resultDoc_.array().first().toObject();
         network = resultObject.value("net").toString();
         current = resultObject.value("current").toString();
         start = resultObject.value("to").toString();

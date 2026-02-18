@@ -1,59 +1,42 @@
 #include "DapSharedTakeRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapSharedTakeRequest::DapSharedTakeRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSharedTakeRequest::DapSharedTakeRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSharedTakeRequest::DapSharedTakeRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSharedTakeRequest::requestToNode(const QVariantMap &params)
+Dap::DapJsonResult DapSharedTakeRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString nodeUrl = getNodeUrl(params);
-    if (nodeUrl.isEmpty())
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
         nodeUrl = "local"; // Default to LOCAL_MODE if not specified
 
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString txHash = params.value(Dap::KeysParam::TX_HASH).toString();
-    QString toAddr = params.value(Dap::KeysParam::ADDR).toString();
-    QString value = params.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString hashFormat = params.value(Dap::KeysParam::HASH_FORMAT).toString();
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string walletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string txHash = paramGet(a_params, Dap::KeysParam::TX_HASH);
+    std::string toAddr = paramGet(a_params, Dap::KeysParam::ADDR);
+    std::string value = paramGet(a_params, Dap::KeysParam::AMOUNT);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
+    std::string hashFormat = paramGet(a_params, Dap::KeysParam::HASH_FORMAT);
 
-    if (network.isEmpty())
-    {
-        return getError(QString("DapSharedTakeRequest requires parameter -net"));
-    }
-    if (walletName.isEmpty())
-    {
-        return getError(QString("DapSharedTakeRequest requires parameter -w"));
-    }
-    if (txHash.isEmpty())
-    {
-        return getError(QString("DapSharedTakeRequest requires parameter -tx"));
-    }
-    if (toAddr.isEmpty())
-    {
-        return getError(QString("DapSharedTakeRequest requires parameter -to_addr"));
-    }
-    if (value.isEmpty())
-    {
-        return getError(QString("DapSharedTakeRequest requires parameter -value"));
-    }
-    if (fee.isEmpty())
-    {
-        return getError(QString("DapSharedTakeRequest requires parameter -fee"));
-    }
+    if (network.empty())
+        return getError("DapSharedTakeRequest requires parameter -net");
+    if (walletName.empty())
+        return getError("DapSharedTakeRequest requires parameter -w");
+    if (txHash.empty())
+        return getError("DapSharedTakeRequest requires parameter -tx");
+    if (toAddr.empty())
+        return getError("DapSharedTakeRequest requires parameter -to_addr");
+    if (value.empty())
+        return getError("DapSharedTakeRequest requires parameter -value");
+    if (fee.empty())
+        return getError("DapSharedTakeRequest requires parameter -fee");
 
-    QString command = QString("wallet shared take -net %1 -w %2 -tx %3 -to_addr %4 -value %5 -fee %6")
-                          .arg(network, walletName, txHash, toAddr, value, fee);
+    std::string command = "wallet shared take -net " + network + " -w " + walletName + " -tx " + txHash
+                          + " -to_addr " + toAddr + " -value " + value + " -fee " + fee;
 
-    if (!hashFormat.isEmpty())
-    {
-        command += QString(" -H %1").arg(hashFormat);
-    }
+    if (!hashFormat.empty())
+        command += " -H " + hashFormat;
 
     return requestToNodeJSON(command, nodeUrl);
 }

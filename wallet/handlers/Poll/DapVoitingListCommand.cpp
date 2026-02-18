@@ -1,4 +1,5 @@
 #include "DapVoitingListCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Poll/DapPollListRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -9,28 +10,23 @@ DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObje
 QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto resultJson = DapPollListRequest(operationContext()).requestToNode(args.toMap());
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapVoitingListCommand");
+    auto resultJson = DapPollListRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapVoitingListCommand");
 
     auto result = resultStruct.result;
     auto error = resultStruct.error;
-    // auto result = resultStruct.result;
-    // QJsonObject reply = result.toJsonObject();
 
     QJsonObject resultObject;
 
-    if(!error.isNull())
+    if(!error.empty())
     {
-        if(error.isString() && !error.toString().isEmpty())
-        {
-            resultObject.insert(ERROR_KEY, error);
-
-            QJsonDocument resultDoc;
-            resultDoc.setObject(resultObject);
-            return resultDoc.toJson();
-        }
+        resultObject.insert(ERROR_KEY, QString::fromStdString(error));
+        QJsonDocument resultDoc;
+        resultDoc.setObject(resultObject);
+        return resultDoc.toJson();
     }
-    if(result.isNull())
+    QJsonDocument resultDoc_ = Dap::toQJsonDocument(result);
+    if(!result)
     {
         resultObject.insert(ERROR_KEY, "Error. Node gave an empty answer.");
 
@@ -38,9 +34,9 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
         resultDoc.setObject(resultObject);
         return resultDoc.toJson();
     }
-    if(!result.isArray())
+    if(!resultDoc_.isArray())
     {
-        resultObject.insert(ERROR_KEY, "Error. Answer is does't array.");
+        resultObject.insert(ERROR_KEY, "Error. Answer is not an array.");
 
         QJsonDocument resultDoc;
         resultDoc.setObject(resultObject);
@@ -48,7 +44,7 @@ QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
     }
     QJsonArray level1Array;
 
-    for(const auto& item: result.toArray())
+    for(const auto& item: resultDoc_.array())
     {
         if(item.isObject())
         {

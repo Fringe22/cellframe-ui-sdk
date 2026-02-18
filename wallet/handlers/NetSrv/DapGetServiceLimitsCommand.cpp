@@ -1,4 +1,5 @@
 #include "DapGetServiceLimitsCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/NetSrv/DapNetSrvGetLimitsRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -15,8 +16,8 @@ QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QJsonObject data;
 
-    auto respond = DapNetSrvGetLimitsRequest(operationContext()).requestToNode(paramsMap);
-    QByteArray byteArray = respond.toJsonDocument().toJson();
+    auto respond = DapNetSrvGetLimitsRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    QByteArray byteArray = Dap::toQJsonDocument(respond).toJson();
 
     QString result(byteArray);
 

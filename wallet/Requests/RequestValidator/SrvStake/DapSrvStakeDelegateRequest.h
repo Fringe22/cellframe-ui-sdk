@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapSrvStakeDelegateRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapSrvStakeDelegateRequest(QObject *parent = nullptr);
-    explicit DapSrvStakeDelegateRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSrvStakeDelegateRequest() = default;
+    explicit DapSrvStakeDelegateRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapSrvStakeDelegateRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

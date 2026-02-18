@@ -1,28 +1,23 @@
 #include "DapRemoveChainsRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapRemoveChainsRequest::DapRemoveChainsRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapRemoveChainsRequest::DapRemoveChainsRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapRemoveChainsRequest::DapRemoveChainsRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapRemoveChainsRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapRemoveChainsRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    QString command("remove -chains");
-    if(network.isEmpty())
-    {
+    std::string command = "remove -chains";
+    if (network.empty())
         command += " -all";
-    }
     else
-    {
-        command += QString(" -net %1").arg(network);
-    }
+        command += " -net " + network;
+
     return requestToNodeJSON(command, nodeUrl);
 }

@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapStakeLockTakeRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapStakeLockTakeRequest(QObject *parent = nullptr);
-    explicit DapStakeLockTakeRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapStakeLockTakeRequest() = default;
+    explicit DapStakeLockTakeRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapStakeLockTakeRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

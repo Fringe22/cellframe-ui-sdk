@@ -2,6 +2,7 @@
 
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapListNetworksRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -13,21 +14,21 @@ QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
     DapAbstractCommand::respondToClient(args);
     QVariantMap paramsMap = args.toMap();
 
-    QVariant respondVar;
-
     // Pass full operation context - Request has access to nodeUrl, nodeMode, etc.
-    respondVar = DapListNetworksRequest(operationContext()).requestToNode(paramsMap);
+    auto respondResult = DapListNetworksRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
 
-    auto respond = DapRequestBase::getJsonResult(respondVar,"net list");
-    QString errorMsg = DapRequestBase::getError(respond.error);
+    auto respond = DapRequestBase::getJsonResult(respondResult.get(), "net list");
+    QString errorMsg = QString::fromStdString(respond.error);
     if(!errorMsg.isEmpty())
     {
         qWarning() << "Get net list. Error:" << errorMsg;
     }
 
-    if(respond.result.isArray() && respond.result.toArray().first().isObject())
+    // Convert dap_json result to QJsonDocument for Qt-layer processing
+    QJsonDocument respondDoc = Dap::toQJsonDocument(respond.result);
+    if(respondDoc.isArray() && !respondDoc.array().isEmpty() && respondDoc.array().first().isObject())
     {
-        auto networksObject = respond.result.toArray()[0].toObject();
+        auto networksObject = respondDoc.array()[0].toObject();
         QJsonArray resultArr = networksObject["networks"].toArray();
 
         QJsonDocument resultDoc;

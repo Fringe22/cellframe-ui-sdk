@@ -1,17 +1,16 @@
 #ifndef DAPSHAREDREFILLREQUEST_H
 #define DAPSHAREDREFILLREQUEST_H
 
-#include "../../DapRequestBase.h"
+#include "DapRequestBase.h"
 
 class DapSharedRefillRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    explicit DapSharedRefillRequest(QObject *parent = nullptr);
-    explicit DapSharedRefillRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSharedRefillRequest() = default;
+    explicit DapSharedRefillRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap &params) override;
+    const char* className() const override { return "DapSharedRefillRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
 
 #endif // DAPSHAREDREFILLREQUEST_H
-

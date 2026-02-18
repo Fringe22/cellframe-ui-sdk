@@ -1,4 +1,5 @@
 #include "DapLedgerTxHashCommand.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/DapLedgerInfoRequest.h"
 
@@ -15,18 +16,19 @@ QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
 
     QString errorMsg;
 
-    auto respond = DapLedgerInfoRequest(operationContext()).requestToNode(paramsMap);
-    auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
+    auto respond = DapLedgerInfoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    auto respondStruct = DapRequestBase::getJsonResult(respond.get(), "ledger info");
+    QJsonDocument respondDoc = Dap::toQJsonDocument(respondStruct.result);
 
     QJsonObject result;
 
-    if(respondStruct.result.isNull())
+    if(!respondStruct.result)
     {
         errorMsg = "Error";
     }
     else
     {
-        result = respondStruct.result.toArray().first().toObject();
+        result = respondDoc.array().first().toObject();
     }
 
     QJsonObject resultObj;

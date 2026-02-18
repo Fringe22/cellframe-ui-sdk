@@ -1,21 +1,20 @@
 #include "DapRunToolCmdRequest.h"
 #include "CellframeNode.h"
+#include "Helpers/CommandKeys.h"
 
-DapRunToolCmdRequest::DapRunToolCmdRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapRunToolCmdRequest::DapRunToolCmdRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapRunToolCmdRequest::DapRunToolCmdRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapRunToolCmdRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapRunToolCmdRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if(nodeUrl.empty()) return getError("The node url is not specified.");
 
-    QString command = a_params.value(Dap::KeysParam::COMMAND_KEY).toString();
-    if(command.isEmpty()) return getError(QString("The command is not specified."));
+    std::string command = paramGet(a_params, Dap::KeysParam::COMMAND_KEY);
+    if(command.empty()) return getError("The command is not specified.");
 
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->toolCommand(command.toStdString()));
+    std::string response = cellframe_node::getCellframeNodeInterface(nodeUrl)->toolCommand(command);
+    dap_json_t* json = dap_json_parse_string(response.c_str());
+    return Dap::DapJsonResult(json, std::move(response));
 }

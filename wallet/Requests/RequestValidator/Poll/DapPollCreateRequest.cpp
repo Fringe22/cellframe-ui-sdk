@@ -1,45 +1,42 @@
 #include "DapPollCreateRequest.h"
+#include "CellframeNode.h"
+#include "Helpers/CommandKeys.h"
 
-DapPollCreateRequest::DapPollCreateRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapPollCreateRequest::DapPollCreateRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapPollCreateRequest::DapPollCreateRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapPollCreateRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapPollCreateRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString waletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString question = a_params.value(Dap::KeysParam::QUESTION).toString();
-    QString voteOption = a_params.value(Dap::KeysParam::VOTE_OPTIONS).toString();
-    QString fee = a_params.value(Dap::KeysParam::FEE).toString();
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string waletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string question = paramGet(a_params, Dap::KeysParam::QUESTION);
+    std::string voteOption = paramGet(a_params, Dap::KeysParam::VOTE_OPTIONS);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
 
-    auto command = QString("poll create -net %1 -w %2 -question %3 -options %4 -fee %5")
-                       .arg(net, waletName, question, voteOption, fee);
+    std::string command = "poll create -net " + net + " -w " + waletName + " -question " + question + " -options " + voteOption + " -fee " + fee;
 
-    if(a_params.contains(Dap::KeysParam::EXPIRE))
+    if (a_params.find(Dap::KeysParam::EXPIRE) != a_params.end())
     {
-        QString val = a_params.value(Dap::KeysParam::EXPIRE).toString();
-        command += QString(" -expire %1").arg(val);
+        std::string val = paramGet(a_params, Dap::KeysParam::EXPIRE);
+        command += " -expire " + val;
     }
-    if(a_params.contains(Dap::KeysParam::MAX_VOTES_COUNT))
+    if (a_params.find(Dap::KeysParam::MAX_VOTES_COUNT) != a_params.end())
     {
-        QString val = a_params.value(Dap::KeysParam::MAX_VOTES_COUNT).toString();
-        command += QString(" -max_votes_count %1").arg(val);
+        std::string val = paramGet(a_params, Dap::KeysParam::MAX_VOTES_COUNT);
+        command += " -max_votes_count " + val;
     }
-    if(a_params.contains(Dap::KeysParam::DELEGATED_KEY_REQUIRED))
+    if (a_params.find(Dap::KeysParam::DELEGATED_KEY_REQUIRED) != a_params.end())
     {
-        command += QString(" -delegated_key_required ");
+        command += " -delegated_key_required ";
     }
-    if(a_params.contains(Dap::KeysParam::VOTE_CHANGING_ALLOWED))
+    if (a_params.find(Dap::KeysParam::VOTE_CHANGING_ALLOWED) != a_params.end())
     {
-        command += QString(" -vote_changing_allowed");
+        command += " -vote_changing_allowed";
     }
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
     return requestToNodeJSON(command, nodeUrl);
 }

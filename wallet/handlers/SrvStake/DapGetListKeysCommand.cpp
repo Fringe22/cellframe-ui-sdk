@@ -1,4 +1,5 @@
 #include "DapGetListKeysCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/SrvStake/DapSrvStakeListKeysRequest.h"
 #include "Helpers/CommandKeys.h"
 #include "Factory/CommandRegistration.h"
@@ -21,8 +22,9 @@ QVariant DapGetListKeysCommand::respondToClient(const QVariant &args)
 
     QJsonObject data;
 
-    auto requestDoc = DapSrvStakeListKeysRequest(operationContext()).requestToNode(paramsMap);
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapSrvStakeListKeysRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
     if(!request["errors"].isNull())
     {
         QJsonArray errArr = request.value("errors").toArray();

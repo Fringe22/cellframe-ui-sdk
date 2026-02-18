@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapXchangeTxListRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapXchangeTxListRequest(QObject *parent = nullptr);
-    explicit DapXchangeTxListRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapXchangeTxListRequest() = default;
+    explicit DapXchangeTxListRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapXchangeTxListRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

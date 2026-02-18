@@ -1,4 +1,5 @@
 #include "DapCreateWalletNodeCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Wallet/DapAddWalletRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -35,8 +36,8 @@ QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
 
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
 
-    auto result = DapAddWalletRequest(operationContext()).requestToNode(paramsMap);
-    QJsonObject txObject = result.toJsonDocument().object();
+    auto result = DapAddWalletRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    QJsonObject txObject = Dap::toQJsonDocument(result).object();
 
     auto getError = [this](const QString& message) -> QVariant
     {

@@ -1,4 +1,5 @@
 #include "DapGetNodeIPCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -36,7 +37,7 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
     QString error;
     if(!nodeArray.isEmpty())
     {
-        QByteArray resultArray(DapNodeListRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
+        QByteArray resultArray(Dap::toQJsonDocument(DapNodeListRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
         QString result(resultArray);
 
         QMap<QString,QString> dumpInfo;

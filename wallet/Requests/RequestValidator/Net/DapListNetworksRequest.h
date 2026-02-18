@@ -1,17 +1,14 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapListNetworksRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapListNetworksRequest(QObject *parent = nullptr);
-    
-    /// Constructor with operation context (preferred)
-    explicit DapListNetworksRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapListNetworksRequest();
+    explicit DapListNetworksRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
+
+    const char* className() const override { return "DapListNetworksRequest"; }
 };

@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapRemoveChainsRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapRemoveChainsRequest(QObject *parent = nullptr);
-    explicit DapRemoveChainsRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapRemoveChainsRequest() = default;
+    explicit DapRemoveChainsRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapRemoveChainsRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

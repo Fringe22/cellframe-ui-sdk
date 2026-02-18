@@ -1,4 +1,5 @@
 #include "DapWalletSharedListCommand.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/DapWalletSharedListRequest.h"
 
@@ -17,10 +18,10 @@ QVariant DapWalletSharedListCommand::respondToClient(const QVariant &args)
 
     // Use Request class to execute command
     DapWalletSharedListRequest request;
-    QVariant result = request.requestToNode(paramsMap);
+    auto resultJson = request.requestToNode(Dap::toParamMap(paramsMap));
 
     // Parse JSON response properly (like in other Command classes)
-    QJsonDocument replyDoc = result.toJsonDocument();
+    QJsonDocument replyDoc = Dap::toQJsonDocument(resultJson);
     QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj["result"].toArray().first().toObject();
 

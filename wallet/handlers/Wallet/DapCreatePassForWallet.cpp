@@ -1,4 +1,5 @@
 #include "DapCreatePassForWallet.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Wallet/DapConvertWalletRequest.h"
 
@@ -27,8 +28,8 @@ QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
     }
     else
     {
-        QVariant v_res = DapConvertWalletRequest(operationContext()).requestToNode(paramsMap);
-        QByteArray byteArray = v_res.toJsonDocument().toJson();
+        auto v_res = DapConvertWalletRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+        QByteArray byteArray = Dap::toQJsonDocument(v_res).toJson();
 
         QString result(byteArray);
         if(result.contains(SUCCESSFULL_MESSAGE))

@@ -2,6 +2,7 @@
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapNetworkStatusResponse.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
     { "NET_STATE_OFFLINE", "OFFLINE"},
@@ -33,7 +34,7 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     QString currentNodeUrl = nodeUrl();
 
     QStringList listNetworks;
-    QString errorMsg;
+    std::string errorMsg;
     QJsonArray netArr;
 
     // Determine which networks to query
@@ -49,39 +50,49 @@ QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
     {
         // Pass nodeUrl for network list request
         paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
-        listNetworks = DapListNetworksResponse().getListNetworks(paramsMap);
+        auto networks = DapListNetworksResponse().getListNetworks(Dap::toParamMap(paramsMap));
+        for(const auto& n : networks)
+            listNetworks.append(QString::fromStdString(n));
     }
 
     // Get state of each network
     for(const QString &netName : std::as_const(listNetworks))
     {
         QJsonObject netObj;
-        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, netName}
-                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
+        Dap::ParamMap request = {{Dap::KeysParam::NETWORK_NAME, netName.toStdString()}
+                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl.toStdString()}};
         auto result = DapNetworkStatusResponse().getNetworkStatus(request, &errorMsg);
 
-        if(!errorMsg.isEmpty())
-            qWarning() << "Error. There are problems in the output." << errorMsg;
+        if(!errorMsg.empty())
+            qWarning() << "Error. There are problems in the output." << QString::fromStdString(errorMsg);
 
-        netObj.insert("name", result.network.isEmpty() ? netName : result.network);
-        netObj.insert("networkState", result.currantState);
-        netObj.insert("targetState", result.targetState);
-        netObj.insert("nodeAddress", result.currentAddress);
-        netObj.insert("errorMessage", errorMsg);
-        netObj.insert("linksCount", result.totalLinks.isEmpty() ? "0" : result.totalLinks);
-        netObj.insert("activeLinksCount", result.activeLinks.isEmpty() ? "0" : result.activeLinks);
+        QString qNetwork = QString::fromStdString(result.network);
+        QString qCurrantState = QString::fromStdString(result.currantState);
+        QString qTargetState = QString::fromStdString(result.targetState);
+        QString qCurrentAddress = QString::fromStdString(result.currentAddress);
+        QString qTotalLinks = QString::fromStdString(result.totalLinks);
+        QString qActiveLinks = QString::fromStdString(result.activeLinks);
+        QString qSyncPercent = QString::fromStdString(result.syncPercent);
 
-        netObj.insert("displayNetworkState", convertState(result.currantState));
-        netObj.insert("displayTargetState", convertState(result.targetState));
-        
+        netObj.insert("name", qNetwork.isEmpty() ? netName : qNetwork);
+        netObj.insert("networkState", qCurrantState);
+        netObj.insert("targetState", qTargetState);
+        netObj.insert("nodeAddress", qCurrentAddress);
+        netObj.insert("errorMessage", QString::fromStdString(errorMsg));
+        netObj.insert("linksCount", qTotalLinks.isEmpty() ? "0" : qTotalLinks);
+        netObj.insert("activeLinksCount", qActiveLinks.isEmpty() ? "0" : qActiveLinks);
+
+        netObj.insert("displayNetworkState", convertState(qCurrantState));
+        netObj.insert("displayTargetState", convertState(qTargetState));
+
         // UI format: syncPercent with 0.45 modifier
-        double percent = result.syncPercent.toInt();
+        double percent = qSyncPercent.toInt();
         percent *= 0.45f;
         netObj.insert("syncPercent", percent);
-        
+
         // Raw value for Web3 postprocessing
-        netObj.insert("syncPercentRaw", result.syncPercent);
-        
+        netObj.insert("syncPercentRaw", qSyncPercent);
+
         netArr.append(netObj);
     }
 

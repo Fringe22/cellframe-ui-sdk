@@ -44,8 +44,8 @@ public:
      */
     OperationContextBuilder& withSession(IExecutionSession* session) {
         m_session = session;
-        if (session) {
-            m_context.sessionId = session->sessionId();
+        if(session) {
+            m_context.sessionId = session->sessionId().toStdString();
         }
         return *this;
     }
@@ -67,11 +67,16 @@ public:
     }
     
     /**
-     * @brief Set bootstrap parameters
+     * @brief Set bootstrap parameters (converts QVariantMap to Dap::ParamMap at boundary)
      */
     OperationContextBuilder& withParams(const QVariantMap& params) {
-        m_context.bootstrapParams = params;
-        m_context.effectiveParams = params;
+        Dap::ParamMap cppParams;
+        for(auto it = params.constBegin(); it != params.constEnd(); ++it)
+        {
+            cppParams[it.key().toStdString()] = it.value().toString().toStdString();
+        }
+        m_context.bootstrapParams = cppParams;
+        m_context.effectiveParams = cppParams;
         return *this;
     }
     
@@ -79,7 +84,7 @@ public:
      * @brief Set node URL explicitly (optional - auto-filled by DapTaskRunner if empty)
      */
     OperationContextBuilder& withNodeUrl(const QString& nodeUrl) {
-        m_context.nodeUrl = nodeUrl;
+        m_context.nodeUrl = nodeUrl.toStdString();
         return *this;
     }
     
@@ -87,7 +92,7 @@ public:
      * @brief Set node mode explicitly (optional - auto-filled by DapTaskRunner if empty)
      */
     OperationContextBuilder& withNodeMode(const QString& nodeMode) {
-        m_context.nodeMode = nodeMode;
+        m_context.nodeMode = nodeMode.toStdString();
         return *this;
     }
     
@@ -95,7 +100,7 @@ public:
      * @brief Set data path (optional, has default)
      */
     OperationContextBuilder& withDataPath(const QString& dataPath) {
-        m_context.dataPath = dataPath;
+        m_context.dataPath = dataPath.toStdString();
         return *this;
     }
     
@@ -103,8 +108,8 @@ public:
      * @brief Set wallet info
      */
     OperationContextBuilder& withWallet(const QString& walletPath, const QString& walletAddress) {
-        m_context.walletPath = walletPath;
-        m_context.walletAddress = walletAddress;
+        m_context.walletPath = walletPath.toStdString();
+        m_context.walletAddress = walletAddress.toStdString();
         return *this;
     }
     
@@ -144,8 +149,7 @@ public:
 
 private:
     explicit OperationContextBuilder(const QString& commandName) {
-        m_context.commandName = commandName;
-        // nodeUrl and nodeMode will be filled by DapTaskRunner::start() if empty
+        m_context.commandName = commandName.toStdString();
         m_context.createdAt = QDateTime::currentMSecsSinceEpoch();
         m_session = nullptr;
     }
@@ -157,4 +161,3 @@ private:
 } // namespace CommandExecution
 
 #endif // OPERATION_CONTEXT_BUILDER_H
-

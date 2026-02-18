@@ -1,143 +1,250 @@
 #include "DapRequestBase.h"
 #include "CellframeNode.h"
-#include "CommandKeys.h"
+#include <DapLogCpp/DapLog.h>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapJsonCpp/DapJsonObject.h>
+#include <DapJsonCpp/DapJsonValue.h>
 
-DapRequestBase::DapRequestBase(QObject *parent)
-    : QObject(parent)
+#define LOG_TAG "DapRequestBase"
+
+DapRequestBase::DapRequestBase()
 {
 }
 
-DapRequestBase::DapRequestBase(const OperationContext& context, QObject *parent)
-    : QObject(parent)
-    , m_context(context)
+DapRequestBase::DapRequestBase(const OperationContext& context)
+    : m_context(context)
 {
 }
 
-QString DapRequestBase::getNodeUrl(const QVariantMap& params) const
+std::string DapRequestBase::getNodeUrl(const Dap::ParamMap& params) const
 {
     // Context nodeUrl takes priority, fallback to params for backward compatibility
-    if (!m_context.nodeUrl.isEmpty()) {
+    if(!m_context.nodeUrl.empty())
+    {
         return m_context.nodeUrl;
     }
-    return params.value(Dap::KeysParam::NODE_URL).toString();
+    auto it = params.find("nodeUrl");
+    if(it != params.end())
+    {
+        return it->second;
+    }
+    return {};
 }
 
-QVariant DapRequestBase::requestToNodeJSON(QString cmd, const QString& nodeUrl)
+Dap::DapJsonResult DapRequestBase::requestToNodeJSON(const std::string& cmd, const std::string& nodeUrl)
 {
-    QJsonParseError jsonError;
-    QByteArray byteArray = cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(cmd.toStdString(), true).c_str();
-    QString jsonString = QString::fromUtf8(byteArray);
-
-    QJsonDocument jsonDoc = QJsonDocument::fromJson(jsonString.toUtf8(), &jsonError);
-    return QVariant(jsonDoc);
+    std::string response = cellframe_node::getCellframeNodeInterface(nodeUrl)->nodeCommand(cmd, true);
+    if(response.empty())
+    {
+        return Dap::DapJsonResult(nullptr);
+    }
+    dap_json_t* json = dap_json_parse_string(response.c_str());
+    // Keep raw string alive: dap_json uses zero-copy immutable mode
+    // where input_buffer points directly into the original string
+    return Dap::DapJsonResult(json, std::move(response));
 }
 
-QVariant DapRequestBase::requestToNodeCLI(QString cmd, const QString& nodeUrl)
+std::string DapRequestBase::requestToNodeCLI(const std::string& cmd, const std::string& nodeUrl)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand(cmd.toStdString(), false));
+    return cellframe_node::getCellframeNodeInterface(nodeUrl)->nodeCommand(cmd, false);
 }
 
-QVariant DapRequestBase::getError(const QString &message)
+Dap::DapJsonResult DapRequestBase::getError(const std::string& message)
 {
-    QJsonObject error;
-    qDebug() << "[" << this->metaObject()->className() << "] " << message;
-    error.insert(Dap::JsonKeys::ERRORS_AS_NODE_KEY, message);
-    return QJsonDocument(error);
+    dapDebug() << "[" << className() << "] " << message;
+    DapJsonObject errObj;
+    errObj.insert("errors", DapJsonValue(message));
+    std::string jsonStr = DapJsonDocument(errObj).toJson();
+    dap_json_t* json = dap_json_parse_string(jsonStr.c_str());
+    return Dap::DapJsonResult(json, std::move(jsonStr));
 }
 
-Dap::JsonCommandsRespond DapRequestBase::getJsonResult(const QVariant& resultVar, const QString& command)
+Dap::JsonCommandsRespond DapRequestBase::getJsonResult(dap_json_t* a_resultJson, const std::string& a_command)
 {
-    const QString RESULT_TEXT_JSON = "result";
-    const QString ERROR_TEXT_JSON = "errors";
-
     Dap::JsonCommandsRespond respond;
-    QJsonDocument resultDocument = resultVar.toJsonDocument();
-    if(resultDocument.isNull())
-    {
-        qWarning() << "Couldn't get JsonDocument (" << command << ")";
-        return {};
-    }
-    QJsonObject resultObject = resultDocument.object();
-    QString error{""};
-    if(resultObject.contains(Dap::JsonKeys::ERRORS_AS_NODE_KEY) && resultObject[Dap::JsonKeys::ERRORS_AS_NODE_KEY].isString())
-    {
-        error = resultObject[Dap::JsonKeys::ERRORS_AS_NODE_KEY].toString();
 
-    }
-    else if(resultObject[RESULT_TEXT_JSON].toArray().first().toObject().contains(ERROR_TEXT_JSON))
+    if(!a_resultJson)
     {
-        auto errorObjectArray = resultObject[RESULT_TEXT_JSON].toArray().first().toObject()[ERROR_TEXT_JSON].toArray().first().toObject();
-        if(!errorObjectArray.isEmpty())
+        dapWarning() << "Couldn't get JsonDocument (" << a_command << ")";
+        return respond;
+    }
+
+    // Check for top-level "errors" string
+    const char* topError = dap_json_object_get_string(a_resultJson, "errors");
+    if(topError)
+    {
+        respond.error = topError;
+        respond.result = dap_json_object_get_object(a_resultJson, "result");
+        if(!respond.result)
         {
-            QString errorCode{""};
-            QString errorMessage{""};
+            dap_json_t* arr = dap_json_object_get_array(a_resultJson, "result");
+            respond.result = arr;
+        }
+        return respond;
+    }
 
-            QString resultError{""};
+    // Check for nested errors in result[0].errors[0]
+    dap_json_t* resultVal = dap_json_object_get_array(a_resultJson, "result");
+    if(!resultVal)
+    {
+        resultVal = dap_json_object_get_object(a_resultJson, "result");
+    }
 
-            if(errorObjectArray.contains("code"))
+    if(resultVal && dap_json_is_array(resultVal) && dap_json_array_length(resultVal) > 0)
+    {
+        dap_json_t* firstElem = dap_json_array_get_idx(resultVal, 0);
+        if(firstElem && dap_json_is_object(firstElem))
+        {
+            dap_json_t* errorsArr = dap_json_object_get_array(firstElem, "errors");
+            if(errorsArr && dap_json_array_length(errorsArr) > 0)
             {
-                errorCode = errorObjectArray["code"].toString();
-                resultError = resultError + " Code: " + errorCode;
-            }
-            else
-            {
-                qWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --"
-                           << command << "-- The -code- element was not found";
-            }
+                dap_json_t* errorObj = dap_json_array_get_idx(errorsArr, 0);
+                if(errorObj && dap_json_is_object(errorObj))
+                {
+                    std::string resultError;
 
-            if(errorObjectArray.contains("message"))
-            {
-                errorMessage = QString::number(errorObjectArray["message"].toInt());
-                resultError = resultError + " Message: " + errorMessage;
-            }
-            else
-            {
-                qWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --"
-                           << command << "-- The -message- element was not found";
-            }
+                    const char* code = dap_json_object_get_string(errorObj, "code");
+                    if(code)
+                    {
+                        resultError += " Code: ";
+                        resultError += code;
+                    }
+                    else
+                    {
+                        dapWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --" << a_command << "-- The -code- element was not found";
+                    }
 
-            if(resultError.isEmpty())
-            {
-                error = "There have been changes in the responses from the node.";
-                qWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --"
-                           << command << "-- The null element does not contain the error element.";
-            }
-            else
-            {
-                error = resultError;
+                    int msgVal = dap_json_object_get_int(errorObj, "message");
+                    if(dap_json_object_has_key(errorObj, "message"))
+                    {
+                        resultError += " Message: ";
+                        resultError += std::to_string(msgVal);
+                    }
+                    else
+                    {
+                        dapWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --" << a_command << "-- The -message- element was not found";
+                    }
+
+                    if(resultError.empty())
+                    {
+                        respond.error = "There have been changes in the responses from the node.";
+                        dapWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --" << a_command << "-- The null element does not contain the error element.";
+                    }
+                    else
+                    {
+                        respond.error = resultError;
+                    }
+                }
+                else
+                {
+                    respond.error = "There have been changes in the responses from the node.";
+                    dapWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --" << a_command << "-- The array is empty.";
+                }
             }
         }
-        else
-        {
-            error = "There have been changes in the responses from the node.";
-            qWarning() << "[DapRequestBase] [getJsonResult] Changed the error output for command --"
-                       << command << "-- The array is empty.";
-        }
     }
-    respond.result = resultObject[RESULT_TEXT_JSON];
-    respond.error = error;
+
+    respond.result = resultVal;
     return respond;
 }
 
-QString DapRequestBase::getError(const QJsonValue &json)
+Dap::JsonDocRespond DapRequestBase::getJsonResultDoc(const Dap::DapJsonResult& a_jsonResult, const std::string& a_command)
 {
-    if(json.isArray() && json.toArray().first().isObject())
+    Dap::JsonDocRespond respond;
+
+    if(a_jsonResult.rawString().empty())
     {
-        auto errObj = json.toArray()[0].toObject();
-        if(!errObj.contains("error")) return QString();
-        auto errMsg = errObj["error"].toObject();
-        if(!errMsg.contains("message")) return QString();
-        return errMsg["message"].toString();
+        dapWarning() << "Couldn't get JsonDocument (" << a_command << ")";
+        return respond;
     }
-    return QString();
+
+    DapJsonDocument doc = DapJsonDocument::fromJson(a_jsonResult.rawString());
+    if(doc.hasError() || doc.isNull())
+    {
+        dapWarning() << "Couldn't parse JsonDocument (" << a_command << "): " << doc.errorString();
+        return respond;
+    }
+
+    DapJsonObject root = doc.object();
+
+    // Check for top-level "errors" string
+    DapJsonValue topError = root.value("errors");
+    if(topError.isString())
+    {
+        respond.error = topError.toString();
+        respond.result = root.value("result");
+        return respond;
+    }
+
+    // Extract result (can be array or object)
+    DapJsonValue resultVal = root.value("result");
+
+    // Check for nested errors in result[0].errors[0]
+    if(resultVal.isArray())
+    {
+        DapJsonArray arr = resultVal.toArray();
+        if(arr.size() > 0)
+        {
+            DapJsonValue firstElem = arr.at(0);
+            if(firstElem.isObject())
+            {
+                DapJsonObject firstObj = firstElem.toObject();
+                DapJsonValue errorsVal = firstObj.value("errors");
+                if(errorsVal.isArray())
+                {
+                    DapJsonArray errorsArr = errorsVal.toArray();
+                    if(errorsArr.size() > 0)
+                    {
+                        DapJsonValue errorVal = errorsArr.at(0);
+                        if(errorVal.isObject())
+                        {
+                            DapJsonObject errObj = errorVal.toObject();
+                            std::string resultError;
+
+                            DapJsonValue code = errObj.value("code");
+                            if(!code.isNull())
+                            {
+                                resultError += " Code: ";
+                                resultError += code.toString();
+                            }
+                            else
+                            {
+                                dapWarning() << "[DapRequestBase] [getJsonResultDoc] Changed the error output for command --" << a_command << "-- The -code- element was not found";
+                            }
+
+                            DapJsonValue msg = errObj.value("message");
+                            if(!msg.isNull())
+                            {
+                                resultError += " Message: ";
+                                resultError += msg.toString();
+                            }
+                            else
+                            {
+                                dapWarning() << "[DapRequestBase] [getJsonResultDoc] Changed the error output for command --" << a_command << "-- The -message- element was not found";
+                            }
+
+                            if(resultError.empty())
+                            {
+                                respond.error = "There have been changes in the responses from the node.";
+                                dapWarning() << "[DapRequestBase] [getJsonResultDoc] Changed the error output for command --" << a_command << "-- The null element does not contain the error element.";
+                            }
+                            else
+                            {
+                                respond.error = resultError;
+                            }
+                        }
+                        else
+                        {
+                            respond.error = "There have been changes in the responses from the node.";
+                            dapWarning() << "[DapRequestBase] [getJsonResultDoc] Changed the error output for command --" << a_command << "-- The array is empty.";
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    respond.result = resultVal;
+    return respond;
 }
 
-bool DapRequestBase::testJsonBlock(bool expression, const QString& message, const QString& commentForLog)
-{
-    if(expression)
-    {
-        qWarning() << QString("[%1] The output of the node has changed or some kind of error has occurred.(%2)").arg(commentForLog).arg(message);
-        return false;
-    }
-    return true;
-}

@@ -2,6 +2,7 @@
 #include "DapCoin.h"
 #include "DapExpConvert.h"
 #include "Response/DapFeeResponse.h"
+#include "Helpers/DapRequestTypes.h"
 #include <functional>
 
 DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent)
@@ -54,27 +55,33 @@ QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
         QString network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
         QString nodeUrl = data.value(Dap::KeysParam::NODE_URL).toString();
 
-        auto fee = DapFeeResponse().getFee(data);
+        // Convert QVariantMap to Dap::ParamMap for C++ boundary
+        Dap::ParamMap cppParams;
+        for(auto it = data.constBegin(); it != data.constEnd(); ++it)
+        {
+            cppParams[it.key().toStdString()] = it.value().toString().toStdString();
+        }
+        auto fee = DapFeeResponse().getFee(cppParams);
         QString feeDatoshi;
-        if(!fee.validatorFeeList["median"].datoshi.isEmpty())
+        if(!fee.validatorFeeList["median"].datoshi.empty())
         {
             if(!data.contains(Dap::KeysParam::FEE))
             {
-                feeDatoshi = fee.validatorFeeList["median"].datoshi;
+                feeDatoshi = QString::fromStdString(fee.validatorFeeList["median"].datoshi);
             }
             else
             {
-                QString fee = data.value(Dap::KeysParam::FEE).toString();
-                Dap::Coin coin(fee.toStdString());
+                QString feeStr = data.value(Dap::KeysParam::FEE).toString();
+                Dap::Coin coin(feeStr.toStdString());
                 feeDatoshi = QString::fromStdString(coin.toDatoshiString());
             }
             if(!data.contains(Dap::KeysParam::FEE))
             {
                 data.insert(Dap::KeysParam::FEE,             feeDatoshi);
             }
-            data.insert(Dap::KeysParam::FEE_NET,         fee.netDatoshi);
-            data.insert(Dap::KeysParam::FEE_NET_ADDR,    fee.netAddr);
-            data.insert(Dap::KeysParam::TOKEN_NATIVE,    fee.valTicker);
+            data.insert(Dap::KeysParam::FEE_NET,         QString::fromStdString(fee.netDatoshi));
+            data.insert(Dap::KeysParam::FEE_NET_ADDR,    QString::fromStdString(fee.netAddr));
+            data.insert(Dap::KeysParam::TOKEN_NATIVE,    QString::fromStdString(fee.valTicker));
         }
         else if(!data.contains(Dap::KeysParam::FEE))
         {

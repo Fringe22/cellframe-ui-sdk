@@ -1,35 +1,34 @@
 #include "DapTxCondCreateRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapTxCondCreateRequest::DapTxCondCreateRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapTxCondCreateRequest::DapTxCondCreateRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapTxCondCreateRequest::DapTxCondCreateRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapTxCondCreateRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapTxCondCreateRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString token = a_params.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString waletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString cert = a_params.value(Dap::KeysParam::CERT_NAME).toString();
-    QString pkeyHash = a_params.value(Dap::KeysParam::PKEY_HASH).toString();
-    QString value = a_params.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee = a_params.value(Dap::KeysParam::FEE).toString();
-    QString unit = a_params.value(Dap::KeysParam::UNIT).toString();
-    QString srv_uid = a_params.value(Dap::KeysParam::SRV_UID).toString();
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string token = paramGet(a_params, Dap::KeysParam::TOKEN_NAME);
+    std::string waletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string cert = paramGet(a_params, Dap::KeysParam::CERT_NAME);
+    std::string pkeyHash = paramGet(a_params, Dap::KeysParam::PKEY_HASH);
+    std::string value = paramGet(a_params, Dap::KeysParam::AMOUNT);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
+    std::string unit = paramGet(a_params, Dap::KeysParam::UNIT);
+    std::string srv_uid = paramGet(a_params, Dap::KeysParam::SRV_UID);
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    QString command;
-    if (!pkeyHash.isEmpty()) {
-        command = QString("tx_cond_create -net %1 -token %2 -w %3 -pkey %4 -value %5 -fee %6 -unit %7 -srv_uid %8")
-                       .arg(net, token, waletName, pkeyHash, value, fee, unit, srv_uid);
+    std::string command;
+    if (!pkeyHash.empty()) {
+        command = "tx_cond_create -net " + net + " -token " + token + " -w " + waletName +
+                  " -pkey " + pkeyHash + " -value " + value + " -fee " + fee +
+                  " -unit " + unit + " -srv_uid " + srv_uid;
     } else {
-        command = QString("tx_cond_create -net %1 -token %2 -w %3 -cert %4 -value %5 -fee %6 -unit %7 -srv_uid %8")
-                       .arg(net, token, waletName, cert, value, fee, unit, srv_uid);
+        command = "tx_cond_create -net " + net + " -token " + token + " -w " + waletName +
+                  " -cert " + cert + " -value " + value + " -fee " + fee +
+                  " -unit " + unit + " -srv_uid " + srv_uid;
     }
 
     return requestToNodeJSON(command, nodeUrl);

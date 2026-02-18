@@ -1,13 +1,14 @@
 #pragma once
 
-#include <QString>
+#include <string>
 
 #include "RequestValidator/Wallet/DapWalletInfoRequest.h"
+#include "../../handlers/CommandType.h"
 
-class DapWalletInfoResponse:public DapWalletInfoRequest
+class DapWalletInfoResponse : public DapWalletInfoRequest
 {
 public:
-    DapWalletInfoResponse(QObject *parent=nullptr);
+    DapWalletInfoResponse() = default;
 
-    DapWalletSpace::WalletInfoType getWalletInfo(const QVariantMap& a_params);
+    DapWalletSpace::WalletInfoType getWalletInfo(const Dap::ParamMap& a_params);
 };

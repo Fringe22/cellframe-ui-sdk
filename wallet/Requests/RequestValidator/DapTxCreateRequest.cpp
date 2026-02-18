@@ -1,27 +1,25 @@
 #include "DapTxCreateRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapTxCreateRequest::DapTxCreateRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapTxCreateRequest::DapTxCreateRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapTxCreateRequest::DapTxCreateRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapTxCreateRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapTxCreateRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
-    
-    QString wallet_name = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString address = a_params.value(Dap::KeysParam::ADDR).toString();
-    QString token = a_params.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString value = a_params.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee = a_params.value(Dap::KeysParam::FEE).toString();
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("tx_create -net %1 -from_wallet %2 -to_addr %3 -token %4 -value %5 -fee %6 ")
-                       .arg(net, wallet_name, address, token, value, fee);
+    std::string wallet_name = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string address = paramGet(a_params, Dap::KeysParam::ADDR);
+    std::string token = paramGet(a_params, Dap::KeysParam::TOKEN_NAME);
+    std::string value = paramGet(a_params, Dap::KeysParam::AMOUNT);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+
+    std::string command = "tx_create -net " + net + " -from_wallet " + wallet_name +
+                         " -to_addr " + address + " -token " + token +
+                         " -value " + value + " -fee " + fee + " ";
 
     return requestToNodeJSON(command, nodeUrl);
 }

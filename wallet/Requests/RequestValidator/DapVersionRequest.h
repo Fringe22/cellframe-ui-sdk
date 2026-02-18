@@ -1,15 +1,14 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapVersionRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapVersionRequest(QObject *parent = nullptr);
-    explicit DapVersionRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapVersionRequest();
+    explicit DapVersionRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
+
+    const char* className() const override { return "DapVersionRequest"; }
 };

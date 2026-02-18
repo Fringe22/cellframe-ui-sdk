@@ -1,34 +1,31 @@
 #include "DapTxCondInfoRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapTxCondInfoRequest::DapTxCondInfoRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapTxCondInfoRequest::DapTxCondInfoRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapTxCondInfoRequest::DapTxCondInfoRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapTxCondInfoRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapTxCondInfoRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(net.isEmpty())
-        return getError(QString("The net is not specified."));
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if(net.empty())
+        return getError("The net is not specified.");
 
-    QString txHash = a_params.value(Dap::KeysParam::TX_HASH).toString();
-    if(txHash.isEmpty())
-        return getError(QString("The tx hash is not specified."));
+    std::string txHash = paramGet(a_params, Dap::KeysParam::TX_HASH);
+    if(txHash.empty())
+        return getError("The tx hash is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty())
-        return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if(nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    QString command = QString("tx_cond info -net %1 -tx %2").arg(net, txHash);
+    std::string command = "tx_cond info -net " + net + " -tx " + txHash;
 
     // Optional parameter: hash format
-    QString hashFormat = a_params.value(Dap::KeysParam::HASH_FORMAT).toString();
-    if(!hashFormat.isEmpty())
+    std::string hashFormat = paramGet(a_params, Dap::KeysParam::HASH_FORMAT);
+    if(!hashFormat.empty())
     {
-        command += QString(" -H %1").arg(hashFormat);
+        command += " -H " + hashFormat;
     }
 
     return requestToNodeJSON(command, nodeUrl);

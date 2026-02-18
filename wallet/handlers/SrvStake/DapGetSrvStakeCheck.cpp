@@ -1,4 +1,5 @@
 #include "DapGetSrvStakeCheck.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/SrvStake/DapSrvStakeCheckRequest.h"
 #include "Helpers/CommandKeys.h"
 #include "Factory/CommandRegistration.h"
@@ -16,8 +17,9 @@ QVariant DapGetSrvStakeCheck::respondToClient(const QVariant &args)
     QString errorMsg;
     QJsonObject resultObject;
 
-    auto requestDoc = DapSrvStakeCheckRequest(operationContext()).requestToNode(paramsMap);
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapSrvStakeCheckRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
     
     if(!request["errors"].isNull())
     {

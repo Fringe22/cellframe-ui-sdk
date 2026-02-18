@@ -14,11 +14,11 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
                "DapTaskRunner::start", 
                qPrintable(QString("Session is required for command: %1").arg(className)));
     
-    Q_ASSERT_X(!opContext.commandName.isEmpty(), 
+    Q_ASSERT_X(!opContext.commandName.empty(), 
                "DapTaskRunner::start", 
                qPrintable(QString("opContext.commandName is required for: %1").arg(className)));
     
-    Q_ASSERT_X(!opContext.sessionId.isEmpty(), 
+    Q_ASSERT_X(!opContext.sessionId.empty(), 
                "DapTaskRunner::start", 
                qPrintable(QString("opContext.sessionId is required for: %1").arg(className)));
     

@@ -1,26 +1,23 @@
 #include "DapXchangePurchaseRequest.h"
+#include "CellframeNode.h"
+#include "Helpers/CommandKeys.h"
 
-DapXchangePurchaseRequest::DapXchangePurchaseRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapXchangePurchaseRequest::DapXchangePurchaseRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapXchangePurchaseRequest::DapXchangePurchaseRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapXchangePurchaseRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapXchangePurchaseRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString hash = a_params.value(Dap::KeysParam::TX_HASH).toString();
-    QString waletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString fee = a_params.value(Dap::KeysParam::FEE).toString();
-    QString amount = a_params.value(Dap::KeysParam::AMOUNT).toString();
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string hash = paramGet(a_params, Dap::KeysParam::TX_HASH);
+    std::string waletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
+    std::string amount = paramGet(a_params, Dap::KeysParam::AMOUNT);
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("srv_xchange purchase -order %1 -net %2 -w %3 -value %4 -fee %5")
-                       .arg(hash, net, waletName, amount, fee);
+    std::string command = "srv_xchange purchase -order " + hash + " -net " + net + " -w " + waletName + " -value " + amount + " -fee " + fee;
 
     return requestToNodeJSON(command, nodeUrl);
 }

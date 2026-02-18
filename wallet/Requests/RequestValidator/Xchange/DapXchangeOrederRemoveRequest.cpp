@@ -1,25 +1,22 @@
 #include "DapXchangeOrederRemoveRequest.h"
+#include "CellframeNode.h"
+#include "Helpers/CommandKeys.h"
 
-DapXchangeOrederRemoveRequest::DapXchangeOrederRemoveRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapXchangeOrederRemoveRequest::DapXchangeOrederRemoveRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapXchangeOrederRemoveRequest::DapXchangeOrederRemoveRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapXchangeOrederRemoveRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapXchangeOrederRemoveRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString hash = a_params.value(Dap::KeysParam::TX_HASH).toString();
-    QString waletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString fee = a_params.value(Dap::KeysParam::FEE).toString();
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string hash = paramGet(a_params, Dap::KeysParam::TX_HASH);
+    std::string waletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("srv_xchange order remove -net %1 -order %2 -w %3 -fee %4")
-                       .arg(net, hash, waletName, fee);
+    std::string command = "srv_xchange order remove -net " + net + " -order " + hash + " -w " + waletName + " -fee " + fee;
 
     return requestToNodeJSON(command, nodeUrl);
 }

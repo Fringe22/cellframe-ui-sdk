@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapXchangeAverageRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapXchangeAverageRequest(QObject *parent = nullptr);
-    explicit DapXchangeAverageRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapXchangeAverageRequest() = default;
+    explicit DapXchangeAverageRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapXchangeAverageRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

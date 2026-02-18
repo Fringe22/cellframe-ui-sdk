@@ -5,6 +5,7 @@
 #include "../DapTypes/DapCoin.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -29,16 +30,16 @@ QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::NODE_URL, currentNodeUrl}
                                 ,{Dap::KeysParam::TOKEN_FROM, tokenFrom}
                                 ,{Dap::KeysParam::TOKEN_TO, tokenTo}};                                                        ///   network    tokenFrom    tokenTo     nodeMode
-        auto resultJson = DapXchangeTokenPairHistoryRequest(operationContext()).requestToNode(request);
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
+        auto resultJson = DapXchangeTokenPairHistoryRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeTokenPair get pair list");
 
-        auto result = resultStruct.result;
-        if(result.isNull())
+        QJsonDocument resultDoc = Dap::toQJsonDocument(resultStruct.result);
+        if(resultDoc.isNull())
         {
             qWarning() << "[DapGetXchangeTokenPriceHistory] Unknow problem";
             return;
         }
-        QJsonArray level1 = result.toArray();
+        QJsonArray level1 = resultDoc.toArray();
 
         if(level1.isEmpty())
         {

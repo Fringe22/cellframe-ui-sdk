@@ -1,4 +1,5 @@
 #include "DapNodeDumpCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeDumpRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -23,7 +24,7 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
-    QByteArray resultArray(DapNodeDumpRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(Dap::toQJsonDocument(DapNodeDumpRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
     QString result(resultArray);
 
     QJsonObject resultObj;

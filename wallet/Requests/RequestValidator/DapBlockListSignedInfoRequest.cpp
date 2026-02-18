@@ -1,27 +1,22 @@
 #include "DapBlockListSignedInfoRequest.h"
-#include "CommandKeys.h"
+#include "Helpers/CommandKeys.h"
 
-DapBlockListSignedInfoRequest::DapBlockListSignedInfoRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapBlockListSignedInfoRequest::DapBlockListSignedInfoRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapBlockListSignedInfoRequest::DapBlockListSignedInfoRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapBlockListSignedInfoRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapBlockListSignedInfoRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(network.isEmpty()) return getError(QString("The network is not specified."));
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (network.empty()) return getError("The network is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    QString pKeyHash = a_params.value(Dap::KeysParam::PKEY_HASH).toString();
-    if(pKeyHash.isEmpty()) return getError(QString("The pkey hash is not specified."));
+    std::string pKeyHash = paramGet(a_params, Dap::KeysParam::PKEY_HASH);
+    if (pKeyHash.empty()) return getError("The pkey hash is not specified.");
 
-    auto command = QString("block list signed -net %1 -chain main -pkey_hash %2")
-                       .arg(network, pKeyHash);
+    std::string command = "block list signed -net " + network + " -chain main -pkey_hash " + pKeyHash;
 
     return requestToNodeJSON(command, nodeUrl);
-} 
+}

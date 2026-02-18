@@ -1,4 +1,5 @@
 #include "DapBlockCountCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/DapBlockCountInfoRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -15,22 +16,23 @@ QVariant DapBlockCountCommand::respondToClient(const QVariant &args)
 
     QString errorMsg;
 
-    auto respond = DapBlockCountInfoRequest(operationContext()).requestToNode(paramsMap);
-    auto respondStruct = DapRequestBase::getJsonResult(respond, "block count");
+    auto respond = DapBlockCountInfoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    auto respondStruct = DapRequestBase::getJsonResult(respond.get(), "block count");
+    QJsonDocument respondDoc = Dap::toQJsonDocument(respondStruct.result);
 
     QJsonObject processedResult;
 
-    if(respondStruct.result.isNull())
+    if(!respondStruct.result)
     {
         errorMsg = "Error: result is null";
     }
-    else if(!respondStruct.result.isArray())
+    else if(!respondDoc.isArray())
     {
         errorMsg = "Error: result is not an array";
     }
     else
     {
-        QJsonArray resultArray = respondStruct.result.toArray();
+        QJsonArray resultArray = respondDoc.array();
         if(resultArray.isEmpty())
         {
             errorMsg = "Error: result array is empty";

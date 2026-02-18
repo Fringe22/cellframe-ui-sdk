@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapNetGoRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapNetGoRequest(QObject *parent = nullptr);
-    explicit DapNetGoRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapNetGoRequest() = default;
+    explicit DapNetGoRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapNetGoRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

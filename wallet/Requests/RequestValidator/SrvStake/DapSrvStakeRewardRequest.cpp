@@ -1,26 +1,22 @@
 #include "DapSrvStakeRewardRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapSrvStakeRewardRequest::DapSrvStakeRewardRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvStakeRewardRequest::DapSrvStakeRewardRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvStakeRewardRequest::DapSrvStakeRewardRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvStakeRewardRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvStakeRewardRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    auto net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if (net.isEmpty()) return getError(QString("The net is not specified."));
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (net.empty()) return getError("The net is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if (nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    QString nodeAddr = a_params.value(Dap::KeysParam::ADDR).toString();
-    if (nodeAddr.isEmpty()) return getError(QString("The node addr is not specified."));
+    std::string nodeAddr = paramGet(a_params, Dap::KeysParam::ADDR);
+    if (nodeAddr.empty()) return getError("The node addr is not specified.");
 
-    QString command = QString("srv_stake reward -net %1 -node_addr %2 -brief")
-                         .arg(net, nodeAddr);
+    std::string command = "srv_stake reward -net " + net + " -node_addr " + nodeAddr + " -brief";
 
     return requestToNodeJSON(command, nodeUrl);
-} 
+}

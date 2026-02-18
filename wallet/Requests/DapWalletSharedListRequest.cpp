@@ -1,64 +1,40 @@
 #include "DapWalletSharedListRequest.h"
-#include "DapRequestBase.h"
-#include "CommandKeys.h"
+#include "Helpers/CommandKeys.h"
 
-DapWalletSharedListRequest::DapWalletSharedListRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapWalletSharedListRequest::DapWalletSharedListRequest(const OperationContext& context)
+    : DapRequestBase(context)
+{}
+
+Dap::DapJsonResult DapWalletSharedListRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-}
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-QVariant DapWalletSharedListRequest::requestToNode(const QVariantMap &params)
-{
-    QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
-    if (nodeUrl.isEmpty())
-        return getError(QString("The node url is not specified."));
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string pkeyHash = paramGet(a_params, Dap::KeysParam::PKEY_HASH);
+    std::string addr = paramGet(a_params, Dap::KeysParam::ADDR);
+    std::string walletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string certName = paramGet(a_params, Dap::KeysParam::CERT_NAME);
+    std::string localOnly = paramGet(a_params, Dap::KeysParam::LOCAL_ONLY);
+    std::string hashFormat = paramGet(a_params, Dap::KeysParam::HASH_FORMAT);
 
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString pkeyHash = params.value(Dap::KeysParam::PKEY_HASH).toString();
-    QString addr = params.value(Dap::KeysParam::ADDR).toString();
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString certName = params.value(Dap::KeysParam::CERT_NAME).toString();
-    QString localOnly = params.value(Dap::KeysParam::LOCAL_ONLY).toString();
-    QString hashFormat = params.value(Dap::KeysParam::HASH_FORMAT).toString();
+    std::string command = "wallet shared list";
 
-    // Build CLI command
-    QString command = "wallet shared list";
-
-    if (!network.isEmpty())
-    {
-        command += QString(" -net %1").arg(network);
-    }
-
-    if (!pkeyHash.isEmpty())
-    {
-        command += QString(" -pkey %1").arg(pkeyHash);
-    }
-
-    if (!addr.isEmpty())
-    {
-        command += QString(" -addr %1").arg(addr);
-    }
-
-    if (!walletName.isEmpty())
-    {
-        command += QString(" -w %1").arg(walletName);
-    }
-
-    if (!certName.isEmpty())
-    {
-        command += QString(" -cert %1").arg(certName);
-    }
-
-    if (!localOnly.isEmpty())
-    {
+    if (!network.empty())
+        command += " -net " + network;
+    if (!pkeyHash.empty())
+        command += " -pkey " + pkeyHash;
+    if (!addr.empty())
+        command += " -addr " + addr;
+    if (!walletName.empty())
+        command += " -w " + walletName;
+    if (!certName.empty())
+        command += " -cert " + certName;
+    if (!localOnly.empty())
         command += " -local";
-    }
+    if (!hashFormat.empty())
+        command += " -H " + hashFormat;
 
-    if (!hashFormat.isEmpty())
-    {
-        command += QString(" -H %1").arg(hashFormat);
-    }
-
-    // Send command to node
     return requestToNodeJSON(command, nodeUrl);
 }

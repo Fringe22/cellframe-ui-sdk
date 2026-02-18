@@ -1,15 +1,16 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapNodeListRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapNodeListRequest(QObject *parent = nullptr);
-    explicit DapNodeListRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapNodeListRequest() = default;
+    explicit DapNodeListRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapNodeListRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
+
+    // Returns raw text content of "result" field from JSON-RPC response
+    std::string requestToNodeText(const Dap::ParamMap& a_params);
 };

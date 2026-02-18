@@ -1,4 +1,5 @@
 #include "DapRunCmdCommand.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/DapRunNodeCmdRequest.h"
 #include "RequestValidator/DapRunToolCmdRequest.h"
@@ -18,17 +19,17 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 
     if (paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
     {
-        resultVariant = DapRunNodeCmdRequest(operationContext()).requestToNode(paramsMap);
+        resultVariant = Dap::toQVariant(DapRunNodeCmdRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap)));
     }
     else
     {
-        resultVariant = DapRunToolCmdRequest(operationContext()).requestToNode(paramsMap);
+        resultVariant = Dap::toQVariant(DapRunToolCmdRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap)));
     }
 
     QString result;
     if(paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
     {
-        auto respondDocument = QJsonDocument::fromJson(resultVariant.toByteArray());
+        auto respondDocument = resultVariant.toJsonDocument();
         auto respondObject = respondDocument.object();
 
         if(respondObject.contains(Dap::JsonKeys::RESULT_KEY))
@@ -66,7 +67,7 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        result = resultVariant.toString();
+        result = QString(resultVariant.toJsonDocument().toJson());
     }
 
     QJsonArray response;

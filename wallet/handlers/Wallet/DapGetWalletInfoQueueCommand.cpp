@@ -51,32 +51,32 @@ bool DapGetWalletInfoQueueCommand::getAvailableBalance(const QString& walletAddr
         qDebug() << LOG_PREFIX << "  item.fee:" << item.fee;
         qDebug() << LOG_PREFIX << "  item.netFee:" << item.netFee;
         
-        if(ticker == item.nativeTiker)
+        if(ticker == QString::fromStdString(item.nativeTiker))
         {
             qDebug() << LOG_PREFIX << "  -> MATCH: ticker == nativeTiker, deducting fees";
-            Dap::Coin feeValue = dap_uint256_scan_uninteger(item.fee.toStdString().data());
+            Dap::Coin feeValue = dap_uint256_scan_uninteger(item.fee.data());
             qDebug() << LOG_PREFIX << "     fee (coins):" << QString::fromStdString(feeValue.toCoinsString());
             res = res - feeValue;
             isHasDatoshi = true;
-            if(!item.netFee.isEmpty())
+            if(!item.netFee.empty())
             {
-                Dap::Coin netFeeValue(item.netFee.toStdString());
+                Dap::Coin netFeeValue(item.netFee);
                 qDebug() << LOG_PREFIX << "     netFee (coins):" << QString::fromStdString(netFeeValue.toCoinsString());
                 res = res - netFeeValue;
             }
             qDebug() << LOG_PREFIX << "     balance after fee deduction:" << QString::fromStdString(res.toCoinsString());
         }
-        if(ticker == item.ticker)
+        if(ticker == QString::fromStdString(item.ticker))
         {
             qDebug() << LOG_PREFIX << "  -> MATCH: ticker == item.ticker, deducting value";
-            Dap::Coin value(item.value.toStdString());
+            Dap::Coin value(item.value);
             qDebug() << LOG_PREFIX << "     value (coins):" << QString::fromStdString(value.toCoinsString());
             res = res - value;
             isHasDatoshi = true;
             qDebug() << LOG_PREFIX << "     balance after value deduction:" << QString::fromStdString(res.toCoinsString());
         }
         
-        if(ticker != item.nativeTiker && ticker != item.ticker)
+        if(ticker != QString::fromStdString(item.nativeTiker) && ticker != QString::fromStdString(item.ticker))
         {
             qDebug() << LOG_PREFIX << "  -> NO MATCH for ticker:" << ticker;
         }

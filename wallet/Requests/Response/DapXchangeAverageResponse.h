@@ -1,13 +1,15 @@
 #pragma once
 
-#include <QString>
+#include <string>
+#include <utility>
+#include <cstdint>
 
 #include "RequestValidator/Xchange/DapXchangeAverageRequest.h"
 
-class DapXchangeAverageResponse:public DapXchangeAverageRequest
+class DapXchangeAverageResponse : public DapXchangeAverageRequest
 {
 public:
-    DapXchangeAverageResponse(QObject *parent=nullptr);
+    DapXchangeAverageResponse() = default;
 
-    QPair<qint64, QString> getXchangeAverage(const QVariantMap& a_params);
+    std::pair<int64_t, std::string> getXchangeAverage(const Dap::ParamMap& a_params);
 };

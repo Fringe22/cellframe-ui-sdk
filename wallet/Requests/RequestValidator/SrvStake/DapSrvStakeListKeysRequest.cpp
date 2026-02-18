@@ -1,22 +1,19 @@
 #include "DapSrvStakeListKeysRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapSrvStakeListKeysRequest::DapSrvStakeListKeysRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvStakeListKeysRequest::DapSrvStakeListKeysRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvStakeListKeysRequest::DapSrvStakeListKeysRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvStakeListKeysRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvStakeListKeysRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    auto net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(net.isEmpty()) return getError(QString("The net is not specified."));
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (net.empty()) return getError("The net is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    QString command = QString("srv_stake list keys -net %1").arg(net);
+    std::string command = "srv_stake list keys -net " + net;
 
     return requestToNodeJSON(command, nodeUrl);
 }

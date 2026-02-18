@@ -35,7 +35,7 @@ QByteArray DapTxVote::preparationJson(const QVariant &data, QString &errorMessag
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = m_opContext.nodeUrl;
+    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
     QString optionIndex = paramsMap.value(Dap::KeysParam::OPTION_IDX).toString();
     QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
 

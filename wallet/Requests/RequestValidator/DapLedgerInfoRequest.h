@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapLedgerInfoRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapLedgerInfoRequest(QObject *parent = nullptr);
-    explicit DapLedgerInfoRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapLedgerInfoRequest() = default;
+    explicit DapLedgerInfoRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapLedgerInfoRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

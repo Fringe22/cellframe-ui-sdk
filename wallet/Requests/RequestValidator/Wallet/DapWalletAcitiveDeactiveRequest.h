@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapWalletAcitiveDeactiveRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapWalletAcitiveDeactiveRequest(QObject *parent = nullptr);
-    explicit DapWalletAcitiveDeactiveRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapWalletAcitiveDeactiveRequest() = default;
+    explicit DapWalletAcitiveDeactiveRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapWalletAcitiveDeactiveRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

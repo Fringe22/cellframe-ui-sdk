@@ -1,33 +1,29 @@
 #include "DapConvertWalletRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapConvertWalletRequest::DapConvertWalletRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapConvertWalletRequest::DapConvertWalletRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapConvertWalletRequest::DapConvertWalletRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapConvertWalletRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapConvertWalletRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString walletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    if(walletName.isEmpty())
+    std::string walletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    if (walletName.empty())
     {
-        return getError(QString("The wallet name is not specified."));
+        return getError("The wallet name is not specified.");
     }
-    QString pass = a_params.value(Dap::KeysParam::WALLET_PASSWORD).toString();
-    if(pass.isEmpty())
+    std::string pass = paramGet(a_params, Dap::KeysParam::WALLET_PASSWORD);
+    if (pass.empty())
     {
-        return getError(QString("The password is not specified."));
+        return getError("The password is not specified.");
     }
 
-    auto command = QString("wallet convert -w %1 -password %2")
-                       .arg(walletName, pass);
+    std::string command = "wallet convert -w " + walletName + " -password " + pass;
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty())
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified."));
+        return getError("The node url is not specified.");
     }
 
     return requestToNodeJSON(command, nodeUrl);

@@ -1,28 +1,20 @@
 #include "DapXchangeTokenPairListRequest.h"
 
-DapXchangeTokenPairListRequest::DapXchangeTokenPairListRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapXchangeTokenPairListRequest::DapXchangeTokenPairListRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapXchangeTokenPairListRequest::DapXchangeTokenPairListRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapXchangeTokenPairListRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapXchangeTokenPairListRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(network.isEmpty())
-    {
-        return getError(QString("The network name is not specified"));
-    }
-    if(nodeUrl.isEmpty())
-    {
-        return getError(QString("The node url is not specified."));
-    }
+    if (network.empty())
+        return getError("The network name is not specified");
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    auto command = QString("srv_xchange token_pair -net %1 list all").arg(network);
+    std::string command = "srv_xchange token_pair -net " + network + " list all";
 
     return requestToNodeJSON(command, nodeUrl);
 }

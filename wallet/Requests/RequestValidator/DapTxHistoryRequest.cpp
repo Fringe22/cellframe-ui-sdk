@@ -1,52 +1,49 @@
 #include "DapTxHistoryRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapTxHistoryRequest::DapTxHistoryRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapTxHistoryRequest::DapTxHistoryRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapTxHistoryRequest::DapTxHistoryRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapTxHistoryRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapTxHistoryRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString address = a_params.value(Dap::KeysParam::ADDR).toString();
-    QString walletAddr = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string address = paramGet(a_params, Dap::KeysParam::ADDR);
+    std::string walletAddr = paramGet(a_params, Dap::KeysParam::WALLET_ADDRESS);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty())
+    if (nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified."));
-    }
-    
-    if(network.isEmpty())
-    {
-        return getError(QString("The network name is not specified"));
+        return getError("The node url is not specified.");
     }
 
-    if(!address.isEmpty() || !walletAddr.isEmpty())
+    if (network.empty())
     {
-        if(!walletAddr.isEmpty() && address.isEmpty())
+        return getError("The network name is not specified");
+    }
+
+    if (!address.empty() || !walletAddr.empty())
+    {
+        if (!walletAddr.empty() && address.empty())
         {
             address = walletAddr;
         }
     }
-    if(address.isEmpty())
+    if (address.empty())
     {
-        return getError(QString("The address is not specified"));
+        return getError("The address is not specified");
     }
 
-    auto command = QString("tx_history -net %1 -addr %2").arg(network, address);
+    std::string command = "tx_history -net " + network + " -addr " + address;
 
     // Add pagination parameters if specified
-    if(a_params.contains(Dap::KeysParam::LIMIT))
+    if (a_params.find(Dap::KeysParam::LIMIT) != a_params.end())
     {
-        command += QString(" -limit %1").arg(a_params.value(Dap::KeysParam::LIMIT).toInt());
+        command += " -limit " + paramGet(a_params, Dap::KeysParam::LIMIT);
     }
-    if(a_params.contains(Dap::KeysParam::OFFSET))
+    if (a_params.find(Dap::KeysParam::OFFSET) != a_params.end())
     {
-        command += QString(" -offset %1").arg(a_params.value(Dap::KeysParam::OFFSET).toInt());
+        command += " -offset " + paramGet(a_params, Dap::KeysParam::OFFSET);
     }
 
     return requestToNodeJSON(command, nodeUrl);

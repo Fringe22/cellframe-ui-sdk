@@ -1,24 +1,22 @@
 #pragma once
 
-#include <QString>
-#include <QJsonArray>
+#include <string>
+#include <vector>
+#include <map>
 
 #include "RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
 
-// Result structure for getOrdersList with error handling
 struct OrdersListResult
 {
-    QJsonArray orders;
-    QString error;
-    bool isNodeError = false; // true if node is unavailable
+    std::vector<std::map<std::string, std::string>> orders;
+    std::string error;
+    bool isNodeError = false;
 };
 
 class DapGetListOrdersResponse : public DapNetSrvFindOrderRequest
 {
 public:
-    DapGetListOrdersResponse(QObject *parent = nullptr);
+    DapGetListOrdersResponse() = default;
 
-    // Returns OrdersListResult with orders and optional error info
-    OrdersListResult getOrdersList(const QVariantMap& a_params);
+    OrdersListResult getOrdersList(const Dap::ParamMap& a_params);
 };
-

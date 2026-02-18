@@ -1,20 +1,21 @@
 #include "DapExitRequest.h"
 
-DapExitRequest::DapExitRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapExitRequest::DapExitRequest()
+    : DapRequestBase()
 {}
 
-DapExitRequest::DapExitRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
+DapExitRequest::DapExitRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-QVariant DapExitRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapExitRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    auto command = QString("exit");
+    std::string command = "exit";
 
     return requestToNodeJSON(command, nodeUrl);
 }

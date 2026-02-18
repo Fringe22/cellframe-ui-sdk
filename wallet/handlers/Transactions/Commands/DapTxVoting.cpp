@@ -42,7 +42,7 @@ QByteArray DapTxVoting::preparationJson(const QVariant &data, QString &errorMess
     QString expire = paramsMap.value(Dap::KeysParam::EXPIRE).toString();
     QString maxVotesCount = paramsMap.value(Dap::KeysParam::MAX_VOTES_COUNT).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = m_opContext.nodeUrl;
+    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     if (sourceUrl.isEmpty())
         return getError("DapTxVoting requires parameter -sourceUrl");

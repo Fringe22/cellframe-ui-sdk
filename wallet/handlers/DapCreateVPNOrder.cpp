@@ -1,4 +1,5 @@
 #include "DapCreateVPNOrder.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
 
@@ -14,7 +15,7 @@ QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
 
-    QByteArray resultArray(DapNetSrvOrderCreateRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(Dap::toQJsonDocument(DapNetSrvOrderCreateRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
     QString result(resultArray);
     result.replace("\\n", " ");
     result.replace(QRegularExpression("[\\r\\n]+"), " ");

@@ -1,17 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapMempoolCheckRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapMempoolCheckRequest(QObject *parent = nullptr);
-    
-    /// Constructor with operation context (preferred)
-    explicit DapMempoolCheckRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapMempoolCheckRequest() = default;
+    explicit DapMempoolCheckRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapMempoolCheckRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
