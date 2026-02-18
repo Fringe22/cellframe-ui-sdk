@@ -1,44 +1,31 @@
 #include "DapMempoolListRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapMempoolListRequest::DapMempoolListRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapMempoolListRequest::DapMempoolListRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapMempoolListRequest::DapMempoolListRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapMempoolListRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapMempoolListRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString chain = a_params.value(Dap::KeysParam::CHAIN).toString();
-    QString nodeUrl = getNodeUrl(a_params);
-    QString address = a_params.value(Dap::KeysParam::ADDR).toString();
-    QString walletAddr = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string chain = paramGet(a_params, Dap::KeysParam::CHAIN);
+    std::string nodeUrl = getNodeUrl(a_params);
+    std::string addr = paramGet(a_params, Dap::KeysParam::ADDR);
+    std::string walletAddr = paramGet(a_params, Dap::KeysParam::WALLET_ADDRESS);
 
-    if(nodeUrl.isEmpty())
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
+    if (network.empty()) return getError("The network name is not specified");
+
+    std::string command = "mempool list -net " + network;
+
+    if (!addr.empty() || !walletAddr.empty())
     {
-        return getError(QString("The node url is not specified."));
+        std::string address = addr.empty() ? walletAddr : addr;
+        command += " -addr " + address;
     }
 
-    if(network.isEmpty())
-    {
-        return getError(QString("The network name is not specified"));
-    }
-    auto command = QString("mempool list -net %1").arg(network);
-
-    if(!address.isEmpty() || !walletAddr.isEmpty())
-    {
-        if(!walletAddr.isEmpty() && address.isEmpty())
-        {
-            address = walletAddr;
-        }
-
-        command += QString(" -addr %1").arg(address);
-    }
-
-    if(!chain.isEmpty())
-        command += QString(" -chain %1").arg(chain);
+    if (!chain.empty())
+        command += " -chain " + chain;
 
     return requestToNodeJSON(command, nodeUrl);
 }

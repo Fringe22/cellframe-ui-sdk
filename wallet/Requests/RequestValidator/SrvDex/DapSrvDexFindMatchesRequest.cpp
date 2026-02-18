@@ -1,42 +1,35 @@
 #include "DapSrvDexFindMatchesRequest.h"
 
-DapSrvDexFindMatchesRequest::DapSrvDexFindMatchesRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexFindMatchesRequest::DapSrvDexFindMatchesRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexFindMatchesRequest::DapSrvDexFindMatchesRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexFindMatchesRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexFindMatchesRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString orderHash = a_params.value(Dap::KeysParam::ORDER_HASH).toString();
-    QString walletAddress = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string orderHash = paramGet(a_params, Dap::KeysParam::ORDER_HASH);
+    std::string walletAddress = paramGet(a_params, Dap::KeysParam::WALLET_ADDRESS);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (orderHash.isEmpty())
+    if(orderHash.empty())
     {
-        return getError(QString("The order hash is not specified"));
+        return getError("The order hash is not specified");
     }
-    if (walletAddress.isEmpty())
+    if(walletAddress.empty())
     {
-        return getError(QString("The wallet address is not specified"));
+        return getError("The wallet address is not specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex find_matches -net <net_name> -order <hash> -addr <wallet_addr>
-    QString command = QString("srv_dex find_matches -net %1 -order %2 -addr %3")
-        .arg(network, orderHash, walletAddress);
+    std::string command = "srv_dex find_matches -net " + network
+        + " -order " + orderHash + " -addr " + walletAddress;
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-

@@ -1,6 +1,7 @@
 #include "DapGetSrvDexVolumeCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexVolumeRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexVolumeCommand::DapGetSrvDexVolumeCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -29,11 +30,11 @@ QVariant DapGetSrvDexVolumeCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::BUCKET, bucket}
     };
     
-    auto resultJson = DapSrvDexVolumeRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexVolumeCommand get volume");
+    auto resultJson = DapSrvDexVolumeRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexVolumeCommand get volume");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

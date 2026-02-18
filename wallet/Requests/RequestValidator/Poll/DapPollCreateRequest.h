@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapPollCreateRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapPollCreateRequest(QObject *parent = nullptr);
-    explicit DapPollCreateRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapPollCreateRequest() = default;
+    explicit DapPollCreateRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapPollCreateRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

@@ -25,7 +25,7 @@ QByteArray DapTxSrvDexPurchaseAuto::preparationJson(const QVariant &data, QStrin
     QString tokenSell  = paramsMap.value(Dap::KeysParam::TOKEN_SELL).toString();
     QString tokenBuy   = paramsMap.value(Dap::KeysParam::TOKEN_BUY).toString();
     QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
-    QString currentNodeUrl = m_opContext.nodeUrl;
+    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     // Optional parameters
     QString unit           = paramsMap.value(Dap::KeysParam::UNIT).toString();

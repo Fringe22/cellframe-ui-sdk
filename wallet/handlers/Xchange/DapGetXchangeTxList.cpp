@@ -1,6 +1,7 @@
 #include "DapGetXchangeTxList.h"
 #include "RequestValidator/Xchange/DapXchangeTxListRequest.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -27,16 +28,16 @@ QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
                                 ,{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
 
-        auto resultJson = DapXchangeTxListRequest(operationContext()).requestToNode(request);
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTxList get list");
+        auto resultJson = DapXchangeTxListRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeTxList get list");
 
-        auto result = resultStruct.result;
-        if(result.isNull())
+        QJsonDocument resultDoc = Dap::toQJsonDocument(resultStruct.result);
+        if(resultDoc.isNull())
         {
             qWarning() << "[DapGetXchangeTxList] The result block is empty, possibly an error.";
             continue;
         }
-        QJsonArray level1 = result.toArray();
+        QJsonArray level1 = resultDoc.array();
 
         if(level1.isEmpty())
         {

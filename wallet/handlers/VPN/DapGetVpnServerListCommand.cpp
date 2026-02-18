@@ -2,6 +2,7 @@
 #include "Response/DapGetListOrdersResponse.h"
 #include "Response/DapGetNodeIPResponse.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 DapGetVpnServerListCommand::DapGetVpnServerListCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -19,13 +20,22 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
     QString errMsg;
     QString nodeErrorMsg;
 
-    OrdersListResult ordersResult = DapGetListOrdersResponse(operationContext()).getOrdersList(paramsMap);
-    QJsonArray orders = ordersResult.orders;
+    OrdersListResult ordersResult = DapGetListOrdersResponse().getOrdersList(Dap::toParamMap(paramsMap));
+
+    // Convert std::vector<std::map<std::string,std::string>> to QJsonArray
+    QJsonArray orders;
+    for(const auto& orderMap : ordersResult.orders)
+    {
+        QJsonObject obj;
+        for(const auto& [k, v] : orderMap)
+            obj.insert(QString::fromStdString(k), QString::fromStdString(v));
+        orders.append(obj);
+    }
 
     // Check for node error - add error but continue processing
     if(ordersResult.isNodeError)
     {
-        nodeErrorMsg = ordersResult.error;
+        nodeErrorMsg = QString::fromStdString(ordersResult.error);
         qWarning() << "[DapGetVpnServerListCommand] Node error:" << nodeErrorMsg;
     }
 
@@ -66,7 +76,14 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
 
     qDebug() << "[DapGetVpnServerListCommand] Requesting IPs for" << nodeAddresses.size() << "node addresses";
 
-    QMap<QString, QPair<QString, int>> nodeIpMap = DapGetNodeIPResponse(operationContext()).getNodeIPs(paramsMap);
+    auto cppNodeIpMap = DapGetNodeIPResponse().getNodeIPs(Dap::toParamMap(paramsMap));
+    QMap<QString, QPair<QString, int>> nodeIpMap;
+    for(const auto& [k, v] : cppNodeIpMap)
+    {
+        qDebug() << "[DapGetVpnServerListCommand] NodeIP entry:" << QString::fromStdString(k)
+                 << "->" << QString::fromStdString(v.first) << ":" << v.second;
+        nodeIpMap.insert(QString::fromStdString(k), {QString::fromStdString(v.first), v.second});
+    }
 
     if(nodeIpMap.isEmpty())
     {

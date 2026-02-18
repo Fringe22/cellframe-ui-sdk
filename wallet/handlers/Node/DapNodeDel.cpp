@@ -1,4 +1,5 @@
 #include "DapNodeDel.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeDelRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -13,7 +14,7 @@ QVariant DapNodeDel::respondToClient(const QVariant &args)
 
     QJsonObject resultObj;
 
-    QByteArray resultArray(DapNodeDelRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(Dap::toQJsonDocument(DapNodeDelRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
     QString result(resultArray);
 
     if(!result.isEmpty())

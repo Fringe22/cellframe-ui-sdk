@@ -1,4 +1,5 @@
 #include "DapWalletActivateOrDeactivateCommand.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Wallet/DapWalletAcitiveDeactiveRequest.h"
 
@@ -43,10 +44,11 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
     }
     else
     {
-        auto resultJson = DapWalletAcitiveDeactiveRequest(operationContext()).requestToNode(args.toMap());
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapWalletActivateOrDeactivateCommand");
+        auto resultJson = DapWalletAcitiveDeactiveRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapWalletActivateOrDeactivateCommand");
 
-        auto result = resultStruct.result;
+        QJsonDocument resultJsonDoc = Dap::toQJsonDocument(resultStruct.result);
+        QJsonValue result = resultJsonDoc.isArray() ? QJsonValue(resultJsonDoc.array()) : QJsonValue(resultJsonDoc.object());
 
         auto defaultError = [&resultObj, &result, target, this]() -> QVariant
         {

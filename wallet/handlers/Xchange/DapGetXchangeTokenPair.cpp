@@ -1,5 +1,6 @@
 #include "DapGetXchangeTokenPair.h"
 #include "../DapTypes/DapCoin.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "Response/DapListNetworksResponse.h"
@@ -26,7 +27,9 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     else if(netList.isEmpty())
     {
         paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
-        netList = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
+        auto networks = DapListNetworksResponse().getListNetworks(Dap::toParamMap(paramsMap));
+        for(const auto& n : networks)
+            netList.append(QString::fromStdString(n));
     }
     else
     {
@@ -39,16 +42,16 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
     {
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
-        auto resultJson = DapXchangeTokenPairListRequest(operationContext()).requestToNode(request);
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetXchangeTokenPair get pair list");
+        auto resultJson = DapXchangeTokenPairListRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeTokenPair get pair list");
 
-        auto result = resultStruct.result;
-        if(result.isNull())
+        QJsonDocument resultDoc_ = Dap::toQJsonDocument(resultStruct.result);
+        if(!resultStruct.result)
         {
             qWarning() << "Result is null";
             continue;
         }
-        QJsonArray level1 = result.toArray();
+        QJsonArray level1 = resultDoc_.array();
 
         if(level1.isEmpty())
         {

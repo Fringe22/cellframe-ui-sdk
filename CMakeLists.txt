@@ -25,6 +25,9 @@ add_library(${PROJECT_NAME} STATIC)
 # Add subdirectories for components
 add_subdirectory(websocket)  # Generic WebSocket module (must be before wallet)
 add_subdirectory(qrscanner)  # QR code scanning module
+add_subdirectory(../cpp-cellframe/DapLogCpp ${CMAKE_BINARY_DIR}/DapLogCpp)
+add_subdirectory(../cpp-cellframe/json_sdk_6.0/json ${CMAKE_BINARY_DIR}/dap_json)
+add_subdirectory(../cpp-cellframe/DapJsonCpp ${CMAKE_BINARY_DIR}/DapJsonCpp)
 add_subdirectory(wallet)
 add_subdirectory(web3_api)
 add_subdirectory(../cpp-cellframe/fs ${CMAKE_BINARY_DIR}/fs)

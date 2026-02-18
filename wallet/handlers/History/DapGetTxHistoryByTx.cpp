@@ -1,4 +1,5 @@
 #include "DapGetTxHistoryByTx.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/DapTxHistoryByTxRequest.h"
 
@@ -11,8 +12,9 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
 
-    auto respondVar = DapTxHistoryByTxRequest(operationContext()).requestToNode(args.toMap());
-    auto respond = DapRequestBase::getJsonResult(respondVar,"DapGetTxHistoryByTx");
+    auto respondVar = DapTxHistoryByTxRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
+    auto respond = DapRequestBase::getJsonResult(respondVar.get(), "DapGetTxHistoryByTx");
+    QJsonDocument respondDoc = Dap::toQJsonDocument(respond.result);
 
     auto returnError = [this, &args](const QJsonObject& object) -> QVariant
     {
@@ -29,10 +31,10 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
 
     QJsonObject resultObject;
     QJsonObject trInfo;
-    if(!respond.result.isArray()) return returnError({{"message", "no array"}});
-    if(respond.result.toArray().isEmpty()) return returnError({{"message", "Array is empty"}});
-    
-    QJsonArray resultArray = respond.result.toArray();
+    if(!respondDoc.isArray()) return returnError({{"message", "no array"}});
+    if(respondDoc.array().isEmpty()) return returnError({{"message", "Array is empty"}});
+
+    QJsonArray resultArray = respondDoc.array();
     QJsonObject firstTransaction = resultArray[0].toObject();
     
     trInfo.insert(Dap::KeysParam::HASH, firstTransaction.value("hash"));

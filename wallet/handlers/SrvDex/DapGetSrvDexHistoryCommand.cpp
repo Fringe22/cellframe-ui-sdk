@@ -1,6 +1,7 @@
 #include "DapGetSrvDexHistoryCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexHistoryRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexHistoryCommand::DapGetSrvDexHistoryCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -43,11 +44,11 @@ QVariant DapGetSrvDexHistoryCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::OFFSET, offset}
     };
     
-    auto resultJson = DapSrvDexHistoryRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexHistoryCommand get history");
+    auto resultJson = DapSrvDexHistoryRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexHistoryCommand get history");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

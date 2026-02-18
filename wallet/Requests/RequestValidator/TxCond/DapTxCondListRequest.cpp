@@ -1,66 +1,63 @@
 #include "DapTxCondListRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapTxCondListRequest::DapTxCondListRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapTxCondListRequest::DapTxCondListRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapTxCondListRequest::DapTxCondListRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapTxCondListRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapTxCondListRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(net.isEmpty())
-        return getError(QString("The net is not specified."));
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (net.empty())
+        return getError("The net is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty())
-        return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
     // One of wallet, address or pkey must be specified
-    QString walletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletAddr = a_params.value(Dap::KeysParam::ADDR).toString();
-    QString pkeyHash = a_params.value(Dap::KeysParam::PKEY_HASH).toString();
+    std::string walletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string walletAddr = paramGet(a_params, Dap::KeysParam::ADDR);
+    std::string pkeyHash = paramGet(a_params, Dap::KeysParam::PKEY_HASH);
 
-    QString command = QString("tx_cond list -net %1").arg(net);
+    std::string command = "tx_cond list -net " + net;
 
-    if(!walletName.isEmpty())
+    if (!walletName.empty())
     {
-        command += QString(" -w %1").arg(walletName);
+        command += " -w " + walletName;
     }
-    else if(!walletAddr.isEmpty())
+    else if (!walletAddr.empty())
     {
-        command += QString(" -addr %1").arg(walletAddr);
+        command += " -addr " + walletAddr;
     }
-    else if(!pkeyHash.isEmpty())
+    else if (!pkeyHash.empty())
     {
-        command += QString(" -pkey %1").arg(pkeyHash);
+        command += " -pkey " + pkeyHash;
     }
     else
     {
-        return getError(QString("One of wallet, address or pkey must be specified."));
+        return getError("One of wallet, address or pkey must be specified.");
     }
 
     // Optional parameter: status
-    QString status = a_params.value(Dap::KeysParam::STATUS).toString();
-    if(!status.isEmpty())
+    std::string status = paramGet(a_params, Dap::KeysParam::STATUS);
+    if (!status.empty())
     {
-        command += QString(" -status %1").arg(status);
+        command += " -status " + status;
     }
 
     // Optional parameter: hash format
-    QString hashFormat = a_params.value(Dap::KeysParam::HASH_FORMAT).toString();
-    if(!hashFormat.isEmpty())
+    std::string hashFormat = paramGet(a_params, Dap::KeysParam::HASH_FORMAT);
+    if (!hashFormat.empty())
     {
-        command += QString(" -H %1").arg(hashFormat);
+        command += " -H " + hashFormat;
     }
 
     // Optional parameter: filter by condition pkey hash
-    QString pkeyCert = a_params.value(Dap::KeysParam::PKEY_CERT).toString();
-    if(!pkeyCert.isEmpty())
+    std::string pkeyCert = paramGet(a_params, Dap::KeysParam::PKEY_CERT);
+    if (!pkeyCert.empty())
     {
-        command += QString(" -pkey_cert %1").arg(pkeyCert);
+        command += " -pkey_cert " + pkeyCert;
     }
 
     return requestToNodeJSON(command, nodeUrl);

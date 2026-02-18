@@ -1,39 +1,38 @@
 #pragma once
-#include <QObject>
-#include <QString>
-#include <QMap>
+#include <string>
+#include <map>
+#include <vector>
 
 namespace Command
 {
     struct QueueInfoConteiner
     {
-        QString walletAddr = QString();
-        QString ticker = QString();
-        QString nativeTiker = QString();
-        QString value = QString();
-        QString fee = QString();
-        QString netFee = QString();
+        std::string walletAddr;
+        std::string ticker;
+        std::string nativeTiker;
+        std::string value;
+        std::string fee;
+        std::string netFee;
     };
 }
-    Q_DECLARE_METATYPE(Command::QueueInfoConteiner)
 
 namespace DapWalletSpace
 {
 struct BalanceType
 {
-    QString coins = "";
-    QString datoshi = "";
-    QString token = "";
-    QString description = "";
+    std::string coins;
+    std::string datoshi;
+    std::string token;
+    std::string description;
 };
 
 struct WalletInfoType
 {
-    QString walletName = "";
-    QString address = "";
-    QString networkName = "";
-    QList<BalanceType> tokenList;
-    QString walletSignType = "";
+    std::string walletName;
+    std::string address;
+    std::string networkName;
+    std::vector<BalanceType> tokenList;
+    std::string walletSignType;
 };
 }
 
@@ -41,71 +40,55 @@ namespace NetworkSpace
 {
 struct NetworkStatus
 {
-    QString network = "";
-    QString currentAddress = "";
-    QString activeLinks = "";
-    QString totalLinks = "";
-    QString currantState = "";
-    QString targetState = "";
-    QString syncPercent = "";
+    std::string network;
+    std::string currentAddress;
+    std::string activeLinks;
+    std::string totalLinks;
+    std::string currantState;
+    std::string targetState;
+    std::string syncPercent;
 };
 
 struct ValidatorItem
 {
-    QString coin = "0.0";
-    QString datoshi = "0";
+    std::string coin  = "0.0";
+    std::string datoshi = "0";
 };
 
 struct FeeInfoStruct
 {
-    QString netCoins = "0.0";
-    QString netDatoshi = "0";
-    QString netTicker = "";
-    QString netAddr = "";
-    QString valTicker = "";
-    QMap<QString, ValidatorItem> validatorFeeList;
+    std::string netCoins   = "0.0";
+    std::string netDatoshi = "0";
+    std::string netTicker;
+    std::string netAddr;
+    std::string valTicker;
+    std::map<std::string, ValidatorItem> validatorFeeList;
 };
 }
-Q_DECLARE_METATYPE(NetworkSpace::FeeInfoStruct);
+
 namespace LedgerSpace
 {
 struct StatusToken
 {
-    QString hash = "";
-    QString signType = "";
-    QString bytes = "";
-    QMap<QString, QString*> respontStruct = {{"hash", &hash}
-                                              ,{"pkey_type", &signType}
-                                              ,{"bytes", &bytes}};
+    std::string hash;
+    std::string signType;
+    std::string bytes;
 };
 
-struct TokensData{
-
-    QString tokenName = "";
-    QString type = "";
-    QString flags = "";
-    QString supplyCurrent = "";
-    QString supplyTotal = "";
-    QString decimals = "";
-    QString tickerTokenFrom = "";
-    QString emissionRate = "";
-    QString totalEmission = "";
-    QString authValid = "";
-    QString authTotal = "";
-    QString descriprion = "";
-    QList<StatusToken> statusList;
-
-    QMap<QString, QString*> respontStruct = {{"Token name", &tokenName}
-                                              ,{"type", &type}
-                                              ,{"flags", &flags}
-                                              ,{"Supply current", &supplyCurrent}
-                                              ,{"Supply total", &supplyTotal}
-                                              ,{"Decimals", &decimals}
-                                              ,{"ticker_token_from", &tickerTokenFrom}
-                                              ,{"emission_rate", &emissionRate}
-                                              ,{"Total emissions", &totalEmission}
-                                              ,{"description", &descriprion}
-                                              ,{"Auth signs total", &authTotal}
-                                              ,{"Auth signs valid", &authValid}};
+struct TokensData
+{
+    std::string tokenName;
+    std::string type;
+    std::string flags;
+    std::string supplyCurrent;
+    std::string supplyTotal;
+    std::string decimals;
+    std::string tickerTokenFrom;
+    std::string emissionRate;
+    std::string totalEmission;
+    std::string authValid;
+    std::string authTotal;
+    std::string descriprion;
+    std::vector<StatusToken> statusList;
 };
 }

@@ -34,7 +34,7 @@ QByteArray DapTxStakeTake::preparationJson(const QVariant &data, QString &errorM
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString hash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = m_opContext.nodeUrl;
+    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
     QString chain = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
 
     if (sourceUrl.isEmpty())

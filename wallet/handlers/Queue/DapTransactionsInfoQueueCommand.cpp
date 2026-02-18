@@ -42,13 +42,13 @@ QVariant DapTransactionsInfoQueueCommand::respondToClient(const QVariant &args)
                 }
                 resultObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
                 resultObject.insert("walletAddr", walletAddr);
-                QString txHash = walletQueue[i].txHash;
+                QString txHash = QString::fromStdString(walletQueue[i].txHash);
                 resultObject.insert("status", txHash.isEmpty() ? "in_queue" : "in_mempool");
                 if(!txHash.isEmpty())
                 {
                     resultObject.insert("txHash", txHash);
                 }
-                resultObject.insert("command", walletQueue[i].commandName);
+                resultObject.insert("command", QString::fromStdString(walletQueue[i].commandName));
                 resultObject.insert("placeQueue", i);
                 resultObject.insert("time", walletQueue[i].createdAt);
                 found = true;

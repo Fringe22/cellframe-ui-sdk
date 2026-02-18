@@ -2,6 +2,7 @@
 #include "Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
 #include "Helpers/CommandKeys.h"
 #include "Transactions/DapTransactionBaseCommand.h"
+#include "DapRequestBoundary.h"
 #include <QJsonObject>
 #include <QJsonDocument>
 
@@ -28,11 +29,11 @@ QVariant DapXchangeOrderRemoveTempCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::NODE_URL, nodeUrl()}
     };
     
-    auto resultJson = DapXchangeOrederRemoveRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapXchangeOrderRemoveTempCommand");
+    auto resultJson = DapXchangeOrederRemoveRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapXchangeOrderRemoveTempCommand");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
     DapTransactionBaseCommand::resultObjectUpdate(resultObject, operationContext(), paramsMap);
 
     QJsonDocument resultDoc(resultObject);

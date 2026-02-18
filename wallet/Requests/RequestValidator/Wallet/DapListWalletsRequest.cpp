@@ -1,22 +1,21 @@
 #include "DapListWalletsRequest.h"
 
-DapListWalletsRequest::DapListWalletsRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapListWalletsRequest::DapListWalletsRequest()
+    : DapRequestBase()
 {}
 
-DapListWalletsRequest::DapListWalletsRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
+DapListWalletsRequest::DapListWalletsRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-QVariant DapListWalletsRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapListWalletsRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty())
-    {
-        return getError(QString("The node url is not specified."));
-    }
-    
-    QString command = QString("wallet list");
+    std::string nodeUrl = getNodeUrl(a_params);
+
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
+
+    std::string command = "wallet list";
 
     return requestToNodeJSON(command, nodeUrl);
 }

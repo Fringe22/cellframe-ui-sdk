@@ -3,6 +3,7 @@
 
 #include <QRegularExpression>
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 const QString DapGetNetworkStatusCommand::NAME = "name";
 const QString DapGetNetworkStatusCommand::STATE = "state";
@@ -33,19 +34,19 @@ QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
     // Add nodeUrl from operation context for request routing
     paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
     
-    QString errorMsg;
+    std::string errorMsg;
 
-    auto result = DapNetworkStatusResponse(operationContext()).getNetworkStatus(paramsMap, &errorMsg);
+    auto result = DapNetworkStatusResponse().getNetworkStatus(Dap::toParamMap(paramsMap), &errorMsg);
 
     QJsonObject resultObj({
-                                {NAME               , result.network},
-                                {STATE              , result.currantState},
-                                {TARGET_STATE       , result.targetState},
-                                {NODE_ADDRESS       , result.currentAddress}
+                                {NAME               , QString::fromStdString(result.network)},
+                                {STATE              , QString::fromStdString(result.currantState)},
+                                {TARGET_STATE       , QString::fromStdString(result.targetState)},
+                                {NODE_ADDRESS       , QString::fromStdString(result.currentAddress)}
                             });
 
-    resultObj.insert(ACTIVE_LINKS_COUNT, result.activeLinks);
-    resultObj.insert(LINKS_COUNT, result.totalLinks);
+    resultObj.insert(ACTIVE_LINKS_COUNT, QString::fromStdString(result.activeLinks));
+    resultObj.insert(LINKS_COUNT, QString::fromStdString(result.totalLinks));
 
 
     QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));

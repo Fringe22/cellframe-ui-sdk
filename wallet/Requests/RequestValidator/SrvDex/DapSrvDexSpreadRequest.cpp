@@ -1,53 +1,33 @@
 #include "DapSrvDexSpreadRequest.h"
 
-DapSrvDexSpreadRequest::DapSrvDexSpreadRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexSpreadRequest::DapSrvDexSpreadRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexSpreadRequest::DapSrvDexSpreadRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexSpreadRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexSpreadRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
-    bool verbose = a_params.value(Dap::KeysParam::VERBOSE, false).toBool();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string pair = paramGet(a_params, Dap::KeysParam::PAIR);
+    std::string verbose = paramGet(a_params, Dap::KeysParam::VERBOSE);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (pair.isEmpty())
+    if(pair.empty())
     {
-        return getError(QString("The pair is not specified"));
+        return getError("The pair is not specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex spread -net <net_name> -pair <BASE/QUOTE> [-verbose]
-    QString command = QString("srv_dex spread -net %1 -pair %2").arg(network, pair);
-    
-    if (verbose)
-    {
+    std::string command = "srv_dex spread -net " + network + " -pair " + pair;
+
+    if(!verbose.empty() && verbose != "0" && verbose != "false")
         command += " -verbose";
-    }
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

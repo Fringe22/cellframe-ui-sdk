@@ -1,15 +1,14 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapListWalletsRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapListWalletsRequest(QObject *parent = nullptr);
-    explicit DapListWalletsRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapListWalletsRequest();
+    explicit DapListWalletsRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
+
+    const char* className() const override { return "DapListWalletsRequest"; }
 };

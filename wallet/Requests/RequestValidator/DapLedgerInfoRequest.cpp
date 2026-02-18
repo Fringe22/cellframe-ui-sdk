@@ -1,26 +1,22 @@
 #include "DapLedgerInfoRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapLedgerInfoRequest::DapLedgerInfoRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapLedgerInfoRequest::DapLedgerInfoRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapLedgerInfoRequest::DapLedgerInfoRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapLedgerInfoRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapLedgerInfoRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(network.isEmpty()) return getError(QString("The network is not specified."));
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (network.empty()) return getError("The network is not specified.");
 
-    QString hash = a_params.value(Dap::KeysParam::TX_HASH).toString();
-    if(hash.isEmpty()) return getError(QString("The tx_hash is not specified."));
+    std::string hash = paramGet(a_params, Dap::KeysParam::TX_HASH);
+    if (hash.empty()) return getError("The tx_hash is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("ledger info -hash %1 -net %2")
-                       .arg(hash, network);
+    std::string command = "ledger info -hash " + hash + " -net " + network;
 
     return requestToNodeJSON(command, nodeUrl);
 }

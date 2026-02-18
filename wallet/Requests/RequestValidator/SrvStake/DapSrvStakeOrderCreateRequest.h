@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapSrvStakeOrderCreateRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapSrvStakeOrderCreateRequest(QObject *parent = nullptr);
-    explicit DapSrvStakeOrderCreateRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSrvStakeOrderCreateRequest() = default;
+    explicit DapSrvStakeOrderCreateRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapSrvStakeOrderCreateRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

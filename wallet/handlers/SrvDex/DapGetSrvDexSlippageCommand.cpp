@@ -1,6 +1,7 @@
 #include "DapGetSrvDexSlippageCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexSlippageRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexSlippageCommand::DapGetSrvDexSlippageCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -29,11 +30,11 @@ QVariant DapGetSrvDexSlippageCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::UNIT, unit}
     };
     
-    auto resultJson = DapSrvDexSlippageRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexSlippageCommand get slippage");
+    auto resultJson = DapSrvDexSlippageRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexSlippageCommand get slippage");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

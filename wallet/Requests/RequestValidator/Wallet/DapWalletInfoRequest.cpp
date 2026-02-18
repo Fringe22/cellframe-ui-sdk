@@ -1,35 +1,32 @@
 #include "DapWalletInfoRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapWalletInfoRequest::DapWalletInfoRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapWalletInfoRequest::DapWalletInfoRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapWalletInfoRequest::DapWalletInfoRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapWalletInfoRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapWalletInfoRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString command;
-    if(a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString().isEmpty())
+    std::string command;
+    if (paramGet(a_params, Dap::KeysParam::WALLET_ADDRESS).empty())
     {
-        QString walletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-        if(walletName.isEmpty()) return getError(QString("The wallet name is not specified"));
-        QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-        if(network.isEmpty()) return getError(QString("The network name is not specified"));
-        command = QString("wallet info -w %1 -net %2").arg(walletName, network);
+        std::string walletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+        if (walletName.empty()) return getError("The wallet name is not specified");
+        std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+        if (network.empty()) return getError("The network name is not specified");
+        command = "wallet info -w " + walletName + " -net " + network;
     }
     else
     {
-        QString walletAddr = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-        if(walletAddr.isEmpty()) return getError(QString("The walletAddr is not specified"));
-        command = QString("wallet info -addr %1").arg(walletAddr);
+        std::string walletAddr = paramGet(a_params, Dap::KeysParam::WALLET_ADDRESS);
+        if (walletAddr.empty()) return getError("The walletAddr is not specified");
+        command = "wallet info -addr " + walletAddr;
     }
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty())
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified."));
+        return getError("The node url is not specified.");
     }
 
     return requestToNodeJSON(command, nodeUrl);

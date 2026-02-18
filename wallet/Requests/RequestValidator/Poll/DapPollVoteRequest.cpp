@@ -1,31 +1,29 @@
 #include "DapPollVoteRequest.h"
+#include "CellframeNode.h"
+#include "Helpers/CommandKeys.h"
 
-DapPollVoteRequest::DapPollVoteRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapPollVoteRequest::DapPollVoteRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapPollVoteRequest::DapPollVoteRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapPollVoteRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapPollVoteRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString waletName = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString hash = a_params.value(Dap::KeysParam::TX_HASH).toString();
-    QString optionIdx = a_params.value(Dap::KeysParam::OPTION_IDX).toString();
-    QString fee = a_params.value(Dap::KeysParam::FEE).toString();
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string waletName = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string hash = paramGet(a_params, Dap::KeysParam::TX_HASH);
+    std::string optionIdx = paramGet(a_params, Dap::KeysParam::OPTION_IDX);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
 
-    auto command = QString("poll vote -net %1 -w %2 -hash %3 -option_idx %4 -fee %5")
-                       .arg(net, waletName, hash, optionIdx, fee);
-    if(a_params.contains(Dap::KeysParam::CERT_NAME))
+    std::string command = "poll vote -net " + net + " -w " + waletName + " -hash " + hash + " -option_idx " + optionIdx + " -fee " + fee;
+
+    if (a_params.find(Dap::KeysParam::CERT_NAME) != a_params.end())
     {
-        QString cert = a_params.value(Dap::KeysParam::CERT_NAME).toString();
-        command += QString(" -cert %1").arg(cert);
+        std::string cert = paramGet(a_params, Dap::KeysParam::CERT_NAME);
+        command += " -cert " + cert;
     }
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
     return requestToNodeJSON(command, nodeUrl);
 }

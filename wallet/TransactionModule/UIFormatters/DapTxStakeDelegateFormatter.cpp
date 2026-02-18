@@ -15,35 +15,35 @@ DapTxStakeDelegateFormatter::DapTxStakeDelegateFormatter(QObject* parent) : QObj
 
 QVariantMap DapTxStakeDelegateFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
     
     QString head = tr("Stake delegate transaction");
     
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
     
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
     bodyArray.append(makeBodyItem(tr("Wallet addr.:"), walletAddr, QString(), true));
     
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
     
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
-    QString nativeTicker = ctx.nativeTicker;
-    bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), 
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
+    bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()),
                                    QString("m%1").arg(nativeTicker)));
     
-    QString certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    QString certName = paramQ(params, Dap::KeysParam::CERT_NAME);
     bodyArray.append(makeBodyItem(tr("Certificate:"), certName));
     
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
     if (!fee.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
-    if (!ctx.feeNet.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString()), nativeTicker));
+    if (!ctx.feeNet.empty()) {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()), nativeTicker));
     }
     
     formattedInfo.insert("head", head);
@@ -56,8 +56,8 @@ QJsonObject DapTxStakeDelegateFormatter::formatForQueueList(const OperationConte
     QJsonObject item = IUIFormatter::formatForQueueList(ctx);
     
     // Stake delegate uses mCELL (not CELL)
-    if (!ctx.nativeTicker.isEmpty()) {
-        item["token"] = QString("m%1").arg(ctx.nativeTicker);
+    if (!ctx.nativeTicker.empty()) {
+        item["token"] = QString("m%1").arg(QString::fromStdString(ctx.nativeTicker));
     }
     
     return item;

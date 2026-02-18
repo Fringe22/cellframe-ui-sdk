@@ -1,27 +1,22 @@
 #include "DapNodeAddRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapNodeAddRequest::DapNodeAddRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapNodeAddRequest::DapNodeAddRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapNodeAddRequest::DapNodeAddRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapNodeAddRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapNodeAddRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
+    std::string port = paramGet(a_params, Dap::KeysParam::PORT);
 
-    if(network.isEmpty()) return getError(QString("The network name is not specified"));
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    if (network.empty()) return getError("The network name is not specified");
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("node add -net %1").arg(network);
-
-    if(a_params.contains(Dap::KeysParam::PORT))
-    {
-        command += QString(" -port %1").arg(a_params.value(Dap::KeysParam::PORT).toString());// port
-    }
+    std::string command = "node add -net " + network;
+    if (!port.empty())
+        command += " -port " + port;
 
     return requestToNodeJSON(command, nodeUrl);
 }

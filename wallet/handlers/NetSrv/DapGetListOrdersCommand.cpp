@@ -1,6 +1,7 @@
 #include "DapGetListOrdersCommand.h"
 #include "RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -30,22 +31,21 @@ QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
 
     for(const QString &net : listNetworks)
     {
-        QVariant resultJson;
         QJsonArray arrOrders;
 
         QVariantMap request = paramsMap;
         request.insert(Dap::KeysParam::NETWORK_NAME, net);
-        resultJson = DapNetSrvFindOrderRequest(operationContext()).requestToNode(request);
+        auto resultJson = DapNetSrvFindOrderRequest(operationContext()).requestToNode(Dap::toParamMap(request));
 
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetListOrdersCommand");
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetListOrdersCommand");
 
-        auto result = resultStruct.result;
-        if(result.isNull())
+        QJsonDocument resultDoc = Dap::toQJsonDocument(resultStruct.result);
+        if(resultDoc.isNull())
         {
             qWarning() << "Result is null";
             continue;
         }
-        QJsonArray level1 = result.toArray();
+        QJsonArray level1 = resultDoc.array();
 
         if(level1.isEmpty())
         {

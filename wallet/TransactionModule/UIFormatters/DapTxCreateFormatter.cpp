@@ -8,6 +8,7 @@
 #include "DapUIFormatterFactory.h"
 #include "DapCoin.h"
 #include "CommandKeys.h"
+#include <QJsonDocument>
 
 REGISTER_FORMATTER(DapTxCreateFormatter, "DapTxCreate")
 
@@ -18,78 +19,81 @@ DapTxCreateFormatter::DapTxCreateFormatter(QObject* parent)
 
 QVariantMap DapTxCreateFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
-    
+
     QString head = tr("Transfer of tokens to another wallet");
-    
-    // Wallet name
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(WALLET_NAME_TEXT, walletName));
-    
-    // Wallet address
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
     bodyArray.append(makeBodyItem(WALLET_ADDRESS_TEXT, walletAddr, QString(), true));
-    
-    // Network
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(NETWORK_TEXT, network));
-    
-    // Destination address
-    QString addrTo = params.value(Dap::KeysParam::ADDR_TO).toString();
-    if (addrTo.isEmpty()) {
-        // Fallback to ADDR for backward compatibility
-        addrTo = params.value(Dap::KeysParam::ADDR).toString();
+
+    QString addrTo = paramQ(params, Dap::KeysParam::ADDR_TO);
+    if(addrTo.isEmpty())
+    {
+        addrTo = paramQ(params, Dap::KeysParam::ADDR);
     }
-    if (addrTo.isEmpty()) {
-        // Try ADDRESSES_TO array
-        QJsonArray addrArray = params.value(Dap::KeysParam::ADDRESSES_TO).toJsonArray();
-        if (!addrArray.isEmpty()) {
-            addrTo = addrArray.first().toString();
+    if(addrTo.isEmpty())
+    {
+        QString addrJson = paramQ(params, Dap::KeysParam::ADDRESSES_TO);
+        if(!addrJson.isEmpty())
+        {
+            QJsonDocument doc = QJsonDocument::fromJson(addrJson.toUtf8());
+            if(doc.isArray() && !doc.array().isEmpty())
+                addrTo = doc.array().first().toString();
         }
     }
     bodyArray.append(makeBodyItem(SEND_TO_TEXT, addrTo, QString(), true));
-    
-    // Amount
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
-    if (amount.isEmpty()) {
-        QJsonArray amountArray = params.value(Dap::KeysParam::AMOUNT_LIST).toJsonArray();
-        if (!amountArray.isEmpty()) {
-            amount = amountArray.first().toString();
+
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
+    if(amount.isEmpty())
+    {
+        QString amountJson = paramQ(params, Dap::KeysParam::AMOUNT_LIST);
+        if(!amountJson.isEmpty())
+        {
+            QJsonDocument doc = QJsonDocument::fromJson(amountJson.toUtf8());
+            if(doc.isArray() && !doc.array().isEmpty())
+                amount = doc.array().first().toString();
         }
     }
-    QString ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString ticker = paramQ(params, Dap::KeysParam::TOKEN_NAME);
     bodyArray.append(makeBodyItem(AMOUNT_TEXT, QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), ticker));
-    
-    // Modify title for special cases
-    if (addrTo == "null") {
+
+    if(addrTo == "null")
+    {
         head = tr("Burning of tokens.");
     }
-    
-    if (params.contains(Dap::KeysParam::TSD_ARRAY)) {
+
+    if(params.count(Dap::KeysParam::TSD_ARRAY))
+    {
         head = tr("Bridge transaction or other custom transactions.");
     }
-    
-    // Fees
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString feeNet = ctx.feeNet;
-    QString nativeTicker = ctx.nativeTicker;
-    
-    if (!fee.isEmpty()) {
+
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
+
+    if(!fee.isEmpty())
+    {
         bodyArray.append(makeBodyItem(FEE_VALIDATOR_TEXT,
                                        QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()),
                                        nativeTicker));
     }
-    if (!feeNet.isEmpty() && feeNet != "0" && feeNet != "0.0") {
+    if(!ctx.feeNet.empty() && ctx.feeNet != "0" && ctx.feeNet != "0.0")
+    {
         bodyArray.append(makeBodyItem(FEE_NET_TEXT,
-                                       QString::fromStdString(Dap::Coin(feeNet.toStdString()).toCoinsString()),
+                                       QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()),
                                        nativeTicker));
     }
-    
+
     formattedInfo.insert("head", head);
     formattedInfo.insert("body", bodyArray.toVariantList());
-    
+
     return formattedInfo;
 }
 

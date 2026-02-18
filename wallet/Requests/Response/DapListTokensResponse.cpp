@@ -1,101 +1,104 @@
 #include "DapListTokensResponse.h"
-// #include "CommandType.h"
+#include "DapRequestTypes.h"
+#include "DapRequestBase.h"
 
-DapListTokensResponse::DapListTokensResponse(QObject *parent)
-    : DapListTokensRequest(parent)
-{}
+#include <DapLogCpp/DapLog.h>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapJsonCpp/DapJsonObject.h>
+#include <DapJsonCpp/DapJsonArray.h>
+#include <DapJsonCpp/DapJsonValue.h>
 
-DapListTokensResponse::DapListTokensResponse(const OperationContext& context, QObject *parent)
-    : DapListTokensRequest(context, parent)
-{}
+#define LOG_TAG "DapListTokensResponse"
 
-QMap<QString, LedgerSpace::TokensData> DapListTokensResponse::getListTokens(const QVariantMap &a_params)
+std::map<std::string, LedgerSpace::TokensData> DapListTokensResponse::getListTokens(const Dap::ParamMap& a_params)
 {
     auto respondCommand = DapListTokensRequest::requestToNode(a_params);
-    auto respondConvert = getJsonResult(respondCommand, "ledger list coins");
+    auto respondConvert = getJsonResultDoc(respondCommand, "ledger list coins");
 
-    QMap<QString, LedgerSpace::TokensData> result;
+    std::map<std::string, LedgerSpace::TokensData> result;
 
-    if(!respondConvert.error.toString().isEmpty())
+    if(!respondConvert.error.empty())
     {
-        qWarning()<<respondConvert.error.toString();
+        dapWarning() << respondConvert.error;
+        return result;
     }
-    else
-    {
-        for(auto token : respondConvert.result.toArray().first().toArray())
-        {
-            QJsonObject tokenObj = token.toObject();
-            LedgerSpace::TokensData tokenData;
-            QString key = "sig_pkeys";
-            if(tokenObj.contains("signatures_public_keys") )
-            {
-                key = "signatures_public_keys";
-            }
-            for(auto sign : tokenObj.value(key).toArray())
-            {
-                QJsonObject signObj = sign.toObject();
-                LedgerSpace::StatusToken status;
-                {
-                    QString size = "pkey_size";
-                    if(tokenObj.contains("bytes") )
-                    {
-                        size = "bytes";
-                    }
-                    status.bytes    = QString::number(signObj.value(size).toInt());
-                }
-                {
-                    QString hash = "pkey_hash";
-                    if(tokenObj.contains("hash") )
-                    {
-                        hash = "hash";
-                    }
-                    status.hash    = signObj.value(hash).toString();
-                }
 
+    if(!respondConvert.result.isArray())
+        return result;
+
+    DapJsonArray res = respondConvert.result.toArray();
+    if(res.isEmpty())
+        return result;
+
+    DapJsonValue level0Val = res.at(0);
+    if(!level0Val.isArray())
+        return result;
+
+    DapJsonArray level0 = level0Val.toArray();
+
+    for(int t = 0; t < level0.size(); ++t)
+    {
+        DapJsonValue tokenObjVal = level0.at(t);
+        if(!tokenObjVal.isObject())
+            continue;
+
+        DapJsonObject tokenObj = tokenObjVal.toObject();
+        LedgerSpace::TokensData tokenData;
+
+        std::string sigKey = "sig_pkeys";
+        if(tokenObj.contains("signatures_public_keys"))
+            sigKey = "signatures_public_keys";
+
+        DapJsonValue signsVal = tokenObj.value(sigKey);
+        if(signsVal.isArray())
+        {
+            std::string sizeKey = tokenObj.contains("bytes") ? "bytes" : "pkey_size";
+            std::string hashKey = tokenObj.contains("hash") ? "hash" : "pkey_hash";
+
+            DapJsonArray signsArray = signsVal.toArray();
+            for(int s = 0; s < signsArray.size(); ++s)
+            {
+                DapJsonValue signObjVal = signsArray.at(s);
+                if(!signObjVal.isObject()) continue;
+
+                DapJsonObject signObj = signObjVal.toObject();
+                LedgerSpace::StatusToken status;
+                status.bytes = std::to_string(signObj.value(sizeKey).toInt());
+                status.hash = signObj.value(hashKey).toString();
                 status.signType = signObj.value("pkey_type").toString();
 
-                tokenData.statusList.append(std::move(status));
+                tokenData.statusList.push_back(std::move(status));
             }
-
-            tokenData.tokenName       = tokenObj.value("token_name").toString();
-            {
-                QString key = "type";
-                if(tokenObj.contains("subtype") )
-                {
-                    key = "subtype";
-                }
-                tokenData.type            = tokenObj.value(key).toString();
-            }
-
-            tokenData.flags           = tokenObj.value("flags").toString();
-            tokenData.supplyCurrent   = tokenObj.value("supply_current").toString();
-            tokenData.supplyTotal     = tokenObj.value("supply_total").toString();
-            tokenData.decimals        = tokenObj.value("decimals").toString();
-            tokenData.tickerTokenFrom = tokenObj.value("ticker_token_from").toString(); // does's contains in reply
-            tokenData.emissionRate    = tokenObj.value("emission_rate").toString();     // does's contains in reply
-            tokenData.totalEmission   = QString::number(tokenObj.value("total_emissions").toInt());
-            {
-                QString key = "auth_sig_valid";
-                if(tokenObj.contains("auth_signs_valid") )
-                {
-                    key = "auth_signs_valid";
-                }
-                tokenData.authValid       = QString::number(tokenObj.value(key).toInt());
-            }
-            {
-                QString key = "auth_sig_total";
-                if(tokenObj.contains("auth_signs_total") )
-                {
-                    key = "auth_signs_total";
-                }
-                tokenData.authTotal       = QString::number(tokenObj.value(key).toInt());
-            }
-
-            tokenData.descriprion     = tokenObj.value("description").toString();
-
-            result.insert(tokenData.tokenName, tokenData);
         }
-    }
 
+        tokenData.tokenName = tokenObj.value("token_name").toString();
+
+        std::string typeKey = "type";
+        if(tokenObj.contains("subtype"))
+            typeKey = "subtype";
+        tokenData.type = tokenObj.value(typeKey).toString();
+
+        tokenData.flags = tokenObj.value("flags").toString();
+        tokenData.supplyCurrent = tokenObj.value("supply_current").toString();
+        tokenData.supplyTotal = tokenObj.value("supply_total").toString();
+        tokenData.decimals = tokenObj.value("decimals").toString();
+        tokenData.tickerTokenFrom = tokenObj.value("ticker_token_from").toString();
+        tokenData.emissionRate = tokenObj.value("emission_rate").toString();
+        tokenData.totalEmission = std::to_string(tokenObj.value("total_emissions").toInt());
+
+        std::string authValidKey = "auth_sig_valid";
+        if(tokenObj.contains("auth_signs_valid"))
+            authValidKey = "auth_signs_valid";
+        tokenData.authValid = std::to_string(tokenObj.value(authValidKey).toInt());
+
+        std::string authTotalKey = "auth_sig_total";
+        if(tokenObj.contains("auth_signs_total"))
+            authTotalKey = "auth_signs_total";
+        tokenData.authTotal = std::to_string(tokenObj.value(authTotalKey).toInt());
+
+        tokenData.descriprion = tokenObj.value("description").toString();
+
+        result[tokenData.tokenName] = std::move(tokenData);
+    }
     return result;
 }

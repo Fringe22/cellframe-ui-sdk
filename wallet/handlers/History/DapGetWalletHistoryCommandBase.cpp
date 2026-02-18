@@ -1,5 +1,6 @@
 #include "DapGetWalletHistoryCommandBase.h"
 #include "DapCoin.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Mempool/DapMempoolListRequest.h"
 #include "RequestValidator/DapTxHistoryRequest.h"
 #include <QElapsedTimer>
@@ -17,16 +18,17 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
     QElapsedTimer timer;
     timer.start();
 
-    QVariant resultDoc = DapTxHistoryRequest(operationContext()).requestToNode(params);
+    auto resultJson_ = DapTxHistoryRequest(operationContext()).requestToNode(Dap::toParamMap(params));
 
-    auto historyJson = DapRequestBase::getJsonResult(resultDoc, "DapGetWalletHistoryCommandBase get history");
+    auto historyJson = DapRequestBase::getJsonResult(resultJson_.get(), "DapGetWalletHistoryCommandBase get history");
 
-    if(!historyJson.error.toString().isEmpty())
-        return historyJson.error.toString();
+    if(!historyJson.error.empty())
+        return QString::fromStdString(historyJson.error);
 
     // 0 - tx data
     // 1 - statistics tx data
-    QJsonArray dataRes = historyJson.result.toArray();
+    QJsonDocument historyDoc = Dap::toQJsonDocument(historyJson.result);
+    QJsonArray dataRes = historyDoc.array();
 
     // 0     - address
     // 1     - limit
@@ -604,15 +606,16 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                                                    QJsonArray &txHistory, const QVariantMap &params)
 {
 
-    QVariant mempoolVariant = DapMempoolListRequest(operationContext()).requestToNode(params);
+    auto mempoolResult = DapMempoolListRequest(operationContext()).requestToNode(Dap::toParamMap(params));
 
-    auto mempoolJson = DapRequestBase::getJsonResult(mempoolVariant, "DapGetWalletHistoryCommandBase get mempool");
+    auto mempoolJson = DapRequestBase::getJsonResult(mempoolResult.get(), "DapGetWalletHistoryCommandBase get mempool");
 
-    if(!mempoolJson.result.isArray())
+    QJsonDocument mempoolDoc = Dap::toQJsonDocument(mempoolJson.result);
+    if(!mempoolDoc.isArray())
     {
         return QString("The result is not a list.");
     }
-    QJsonArray resultArray = mempoolJson.result.toArray();
+    QJsonArray resultArray = mempoolDoc.array();
     if(resultArray.isEmpty())
     {
         return QString("The result is empty..");
@@ -1048,9 +1051,9 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 DapGetWalletHistoryCommandBase::NetCommissionInfo DapGetWalletHistoryCommandBase::parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee)
 {
     NetCommissionInfo result;
-    result.value = fee.netCoins;
-    result.tokenName = fee.netTicker;
-    result.address = fee.netAddr;
+    result.value = QString::fromStdString(fee.netCoins);
+    result.tokenName = QString::fromStdString(fee.netTicker);
+    result.address = QString::fromStdString(fee.netAddr);
     return result;
 }
 DapGetWalletHistoryCommandBase::HistoryData::HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address)

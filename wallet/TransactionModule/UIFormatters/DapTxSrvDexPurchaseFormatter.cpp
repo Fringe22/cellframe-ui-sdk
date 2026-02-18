@@ -15,44 +15,44 @@ DapTxSrvDexPurchaseFormatter::DapTxSrvDexPurchaseFormatter(QObject* parent) : QO
 
 QVariantMap DapTxSrvDexPurchaseFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
     
     QString head = tr("DEX v2 purchase");
     
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
     
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
     bodyArray.append(makeBodyItem(tr("Wallet addr.:"), walletAddr, QString(), true));
     
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
     
-    QString orderHash = params.value(Dap::KeysParam::ORDER_HASH).toString();
+    QString orderHash = paramQ(params, Dap::KeysParam::ORDER_HASH);
     if (!orderHash.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Order:"), orderHash, QString(), true));
     }
     
-    QString tokenSell = params.value(Dap::KeysParam::TOKEN_SELL).toString();
-    QString tokenBuy = params.value(Dap::KeysParam::TOKEN_BUY).toString();
+    QString tokenSell = paramQ(params, Dap::KeysParam::TOKEN_SELL);
+    QString tokenBuy = paramQ(params, Dap::KeysParam::TOKEN_BUY);
     if (!tokenSell.isEmpty() && !tokenBuy.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Pair:"), tokenSell + "/" + tokenBuy));
     }
     
-    QString value = params.value(Dap::KeysParam::VALUE).toString();
+    QString value = paramQ(params, Dap::KeysParam::VALUE);
     if (!value.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Value:"), Dap::Coin(value).toCoinsString(), tokenSell));
+        bodyArray.append(makeBodyItem(tr("Value:"), QString::fromStdString(Dap::Coin(value.toStdString()).toCoinsString()), tokenSell));
     }
     
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString nativeTicker = ctx.nativeTicker;
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
     if (!fee.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Validator fee:"), Dap::Coin(fee).toCoinsString(), nativeTicker));
+        bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
-    if (!ctx.feeNet.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), Dap::Coin(ctx.feeNet).toCoinsString(), nativeTicker));
+    if (!ctx.feeNet.empty()) {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()), nativeTicker));
     }
     
     formattedInfo.insert("head", head);
@@ -65,13 +65,13 @@ QJsonObject DapTxSrvDexPurchaseFormatter::formatForQueueList(const OperationCont
     QJsonObject item = IUIFormatter::formatForQueueList(ctx);
     
     // Purchase: use TOKEN_SELL for what user is spending
-    QString tokenSell = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_SELL).toString();
+    QString tokenSell = paramQ(ctx.effectiveParams, Dap::KeysParam::TOKEN_SELL);
     if (!tokenSell.isEmpty()) {
         item["token"] = tokenSell;
     }
     
     // Add order hash for single order purchase
-    QString orderHash = ctx.effectiveParams.value(Dap::KeysParam::ORDER_HASH).toString();
+    QString orderHash = paramQ(ctx.effectiveParams, Dap::KeysParam::ORDER_HASH);
     if (!orderHash.isEmpty()) {
         item["order_hash"] = orderHash;
     }

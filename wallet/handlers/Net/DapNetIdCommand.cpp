@@ -1,6 +1,7 @@
 #include "DapNetIdCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapNetworkIdRequest.h"
+#include "DapRequestBoundary.h"
 
 DapNetIdCommand::DapNetIdCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -14,9 +15,9 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
     // Add nodeUrl from operation context for request routing
     params[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    auto respond = DapNetworkIdRequest(operationContext()).requestToNode(params);
+    auto respond = DapNetworkIdRequest(operationContext()).requestToNode(Dap::toParamMap(params));
 
-    auto respondStruct = DapRequestBase::getJsonResult(respond, "ledger info");
+    auto respondStruct = DapRequestBase::getJsonResult(respond.get(), "ledger info");
 
     QJsonObject result;
 
@@ -30,14 +31,16 @@ QVariant DapNetIdCommand::respondToClient(const QVariant &args)
         return resultDoc.toJson();
     };
 
-    if(!respondStruct.result.isNull())
+    // Convert dap_json result to QJsonDocument for Qt-layer processing
+    QJsonDocument respondDoc = Dap::toQJsonDocument(respondStruct.result);
+    if(respondDoc.isArray() && !respondDoc.array().isEmpty())
     {
-        result = respondStruct.result.toArray().first().toObject();
+        result = respondDoc.array().first().toObject();
     }
 
-    if(!respondStruct.error.isNull() && !respondStruct.error.toString().isEmpty())
+    if(!respondStruct.error.empty())
     {
-        return getError(respondStruct.error.toString());
+        return getError(QString::fromStdString(respondStruct.error));
     }
 
     QString id = result.value("id").toString();

@@ -1,6 +1,7 @@
 #include "DapGetSrvDexOrderBookCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexOrderBookRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexOrderBookCommand::DapGetSrvDexOrderBookCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -25,11 +26,11 @@ QVariant DapGetSrvDexOrderBookCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::DEPTH, depth}
     };
     
-    auto resultJson = DapSrvDexOrderBookRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexOrderBookCommand get orderbook");
+    auto resultJson = DapSrvDexOrderBookRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexOrderBookCommand get orderbook");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

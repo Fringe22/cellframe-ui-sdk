@@ -1,16 +1,29 @@
 #pragma once
 
-#include <QString>
+#include <string>
+#include <map>
+#include <vector>
 
 #include "RequestValidator/Wallet/DapListWalletsRequest.h"
+#include "Helpers/CommandKeys.h"
 
-class DapListWalletsResponse:public DapListWalletsRequest
+struct WalletListEntry
+{
+    std::string name;
+    std::string status;
+    std::string signs;
+    bool signDeprecated = false;
+};
+
+class DapListWalletsResponse : public DapListWalletsRequest
 {
 public:
-    DapListWalletsResponse(QObject *parent=nullptr);
-    explicit DapListWalletsResponse(const OperationContext& context, QObject *parent=nullptr);
-    ///Depricated
-    QMap<QString,QString> getListWallets_depricated(const QVariantMap& a_params);
+    DapListWalletsResponse() = default;
+    explicit DapListWalletsResponse(const OperationContext& context)
+        : DapListWalletsRequest(context) {}
 
-    QJsonArray getListWallets(const QVariantMap& a_params);
+    /// Deprecated
+    std::map<std::string, std::string> getListWallets_depricated(const Dap::ParamMap& a_params);
+
+    std::vector<WalletListEntry> getListWallets(const Dap::ParamMap& a_params);
 };

@@ -25,7 +25,7 @@ QByteArray DapTxSrvDexMigrate::preparationJson(const QVariant &data, QString &er
     QString from       = paramsMap.value(Dap::KeysParam::FROM).toString();
     QString rate       = paramsMap.value(Dap::KeysParam::RATE).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString currentNodeUrl = m_opContext.nodeUrl;
+    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     if (currentNodeUrl.isEmpty())
         return getError("DapTxSrvDexMigrate requires parameter -nodeUrl (from OperationContext)");

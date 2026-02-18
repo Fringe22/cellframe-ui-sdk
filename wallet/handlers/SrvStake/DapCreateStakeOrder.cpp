@@ -1,4 +1,5 @@
 #include "DapCreateStakeOrder.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/SrvStake/DapSrvStakeOrderCreateRequest.h"
 
@@ -23,8 +24,9 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
     QString status = "";
     QString hash = "";
 
-    auto requestDoc = DapSrvStakeOrderCreateRequest(operationContext()).requestToNode(args.toMap());
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapSrvStakeOrderCreateRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
 
     qDebug() << "[DapCreateStakeOrder] result: " << request;
     if(!request["errors"].isNull())

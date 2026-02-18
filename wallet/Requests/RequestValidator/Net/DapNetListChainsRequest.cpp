@@ -1,20 +1,21 @@
 #include "DapNetListChainsRequest.h"
 
-DapNetListChainsRequest::DapNetListChainsRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapNetListChainsRequest::DapNetListChainsRequest()
+    : DapRequestBase()
 {}
 
-DapNetListChainsRequest::DapNetListChainsRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
+DapNetListChainsRequest::DapNetListChainsRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-QVariant DapNetListChainsRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapNetListChainsRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    auto command = QString("net list chains");
+    std::string command = "net list chains";
 
     return requestToNodeJSON(command, nodeUrl);
 }

@@ -5,6 +5,7 @@
 #include "../DapTypes/DapCoin.h"
 #include "Response/DapXchangeAverageResponse.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -20,13 +21,14 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     QString tokenFrom = paramsMap.value(Dap::KeysParam::TOKEN_FROM).toString();
     QString tokenTo = paramsMap.value(Dap::KeysParam::TOKEN_TO).toString();
 
-    QVariantMap request = paramsMap;
-    request.insert(Dap::KeysParam::TOKEN_FROM, tokenTo);
-    request.insert(Dap::KeysParam::TOKEN_TO, tokenFrom);
-    auto firstData = DapXchangeAverageResponse(operationContext()).getXchangeAverage(paramsMap);
-    auto secondData = DapXchangeAverageResponse(operationContext()).getXchangeAverage(request);
-    if(firstData.second.isEmpty() ||
-       secondData.second.isEmpty())
+    Dap::ParamMap request = Dap::toParamMap(paramsMap);
+    Dap::ParamMap reverseRequest = request;
+    reverseRequest[Dap::KeysParam::TOKEN_FROM] = tokenTo.toStdString();
+    reverseRequest[Dap::KeysParam::TOKEN_TO] = tokenFrom.toStdString();
+    auto firstData = DapXchangeAverageResponse().getXchangeAverage(request);
+    auto secondData = DapXchangeAverageResponse().getXchangeAverage(reverseRequest);
+    if(firstData.second.empty() ||
+       secondData.second.empty())
     {
         return QJsonDocument();
     }
@@ -38,12 +40,12 @@ QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
     QString time;
     if(firstTime > secondTime)
     {
-        rate = firstData.second;
+        rate = QString::fromStdString(firstData.second);
         time = QString::number(firstData.first);
     }
     else
     {
-        QString rateStr = secondData.second;
+        QString rateStr = QString::fromStdString(secondData.second);
         
         // Strict validation to prevent heap corruption in Dap::Coin
         // Check for zero, empty, or invalid values

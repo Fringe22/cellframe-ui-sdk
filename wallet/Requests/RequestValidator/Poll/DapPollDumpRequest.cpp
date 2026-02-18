@@ -1,23 +1,22 @@
 #include "DapPollDumpRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapPollDumpRequest::DapPollDumpRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapPollDumpRequest::DapPollDumpRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapPollDumpRequest::DapPollDumpRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapPollDumpRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapPollDumpRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString hash = a_params.value(Dap::KeysParam::TX_HASH).toString();
-    if(hash.isEmpty() || net.isEmpty()) return getError(QString("No argument"));
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string hash = paramGet(a_params, Dap::KeysParam::TX_HASH);
+    if (hash.empty() || net.empty())
+        return getError("No argument");
 
-    auto command = QString("poll dump -net %1 -hash %2").arg(net, hash);
+    std::string command = "poll dump -net " + net + " -hash " + hash;
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
     return requestToNodeJSON(command, nodeUrl);
 }

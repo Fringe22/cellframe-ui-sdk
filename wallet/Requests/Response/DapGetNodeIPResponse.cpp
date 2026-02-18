@@ -1,54 +1,73 @@
 #include "DapGetNodeIPResponse.h"
-#include <QRegularExpression>
+#include <DapLogCpp/DapLog.h>
 
-DapGetNodeIPResponse::DapGetNodeIPResponse(QObject *parent)
-    : DapNodeListRequest(parent)
-{}
+#include <string>
+#include <sstream>
 
-DapGetNodeIPResponse::DapGetNodeIPResponse(const OperationContext& context, QObject *parent)
-    : DapNodeListRequest(context, parent)
-{}
+#define LOG_TAG "DapGetNodeIPResponse"
 
-QMap<QString, QPair<QString, int>> DapGetNodeIPResponse::getNodeIPs(const QVariantMap &a_params)
+static bool s_is_node_addr(const std::string& s)
 {
-    QMap<QString, QPair<QString, int>> result;
-
-    auto respondVar = DapNodeListRequest::requestToNode(a_params);
-
-    // Get raw result as string for regex parsing
-    QByteArray resultArray(respondVar.toJsonDocument().toJson());
-    QString resultStr(resultArray);
-
-    if(resultStr.isEmpty())
+    if(s.size() < 7 || s.find("::") == std::string::npos)
+        return false;
+    for(char c : s)
     {
-        qWarning() << "[DapGetNodeIPResponse] Empty response from node list";
+        if(!isxdigit(c) && c != ':')
+            return false;
+    }
+    return true;
+}
+
+static bool s_is_ipv4(const std::string& s)
+{
+    int dots = 0;
+    for(char c : s)
+    {
+        if(c == '.')
+            ++dots;
+        else if(!isdigit(c))
+            return false;
+    }
+    return dots == 3;
+}
+
+std::map<std::string, std::pair<std::string, int>> DapGetNodeIPResponse::getNodeIPs(const Dap::ParamMap& a_params)
+{
+    std::map<std::string, std::pair<std::string, int>> result;
+
+    std::string text = DapNodeListRequest::requestToNodeText(a_params);
+    if(text.empty())
+    {
+        dapWarning() << "[DapGetNodeIPResponse] Empty response from node list";
         return result;
     }
 
-    // Regex pattern to match: nodeAddr IP port timestamp
-    // Example: ABCD::1234::5678::90EF  192.168.1.1  8079  Wed, 01 Jan 2025 12:00:00 +0000
-    QRegularExpression regular(
-        R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))",
-        QRegularExpression::MultilineOption);
-
-    QRegularExpressionMatchIterator matchItr = regular.globalMatch(resultStr);
-
-    while(matchItr.hasNext())
+    std::istringstream stream(text);
+    std::string line;
+    while(std::getline(stream, line))
     {
-        QRegularExpressionMatch match = matchItr.next();
-        QString nodeAddr = match.captured(1);
-        QString ip = match.captured(4);
-        int port = match.captured(7).toInt();
+        if(line.empty())
+            continue;
 
-        result.insert(nodeAddr, qMakePair(ip, port));
+        std::istringstream ls(line);
+        std::string nodeAddr, ip;
+        int port = 0;
+
+        if(!(ls >> nodeAddr >> ip >> port))
+            continue;
+        if(!s_is_node_addr(nodeAddr) || !s_is_ipv4(ip) || port <= 0)
+            continue;
+
+        dapDebug() << "[DapGetNodeIPResponse] Parsed: addr='" << nodeAddr << "' ip='" << ip << "' port=" << port;
+        result[nodeAddr] = std::make_pair(ip, port);
     }
 
-    if(result.isEmpty())
+    dapInfo() << "[DapGetNodeIPResponse] Total parsed:" << result.size() << "nodes";
+
+    if(result.empty())
     {
-        qWarning() << "[DapGetNodeIPResponse] No valid node entries found in response";
+        dapWarning() << "[DapGetNodeIPResponse] No valid node entries found in response";
     }
 
     return result;
 }
-
-

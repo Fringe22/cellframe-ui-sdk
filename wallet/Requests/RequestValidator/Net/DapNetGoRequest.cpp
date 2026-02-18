@@ -1,26 +1,21 @@
 #include "DapNetGoRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapNetGoRequest::DapNetGoRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapNetGoRequest::DapNetGoRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapNetGoRequest::DapNetGoRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapNetGoRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapNetGoRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
-    QString netActiveType = a_params.value(Dap::KeysParam::NETWORK_ACTIVE_TYPE).toString();
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
+    std::string netActiveType = paramGet(a_params, Dap::KeysParam::NETWORK_ACTIVE_TYPE);
 
-    if(network.isEmpty()) return getError(QString("The network name is not specified"));
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
-    if(netActiveType.isEmpty()) return getError(QString("The netActiveType is not specified."));
+    if (network.empty()) return getError("The network name is not specified");
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
+    if (netActiveType.empty()) return getError("The netActiveType is not specified.");
 
-    auto command = QString("net -net %1 go %2")
-                       .arg(network, netActiveType);
-
+    std::string command = "net -net " + network + " go " + netActiveType;
 
     return requestToNodeJSON(command, nodeUrl);
 }

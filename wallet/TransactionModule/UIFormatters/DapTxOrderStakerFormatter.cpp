@@ -15,34 +15,34 @@ DapTxOrderStakerFormatter::DapTxOrderStakerFormatter(QObject* parent) : QObject(
 
 QVariantMap DapTxOrderStakerFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
     
     QString head = tr("Staker order creation transaction");
     
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
     
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
     bodyArray.append(makeBodyItem(tr("Wallet addr.:"), walletAddr, QString(), true));
     
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
     
-    QString nativeTicker = ctx.nativeTicker;
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
     bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), nativeTicker));
     
-    QString tax = params.value(Dap::KeysParam::TAX).toString();
+    QString tax = paramQ(params, Dap::KeysParam::TAX);
     bodyArray.append(makeBodyItem(tr("Tax:"), tax));
     
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
     if (!fee.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
-    if (!ctx.feeNet.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString()), nativeTicker));
+    if (!ctx.feeNet.empty()) {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()), nativeTicker));
     }
     
     formattedInfo.insert("head", head);
@@ -55,7 +55,7 @@ QJsonObject DapTxOrderStakerFormatter::formatForQueueList(const OperationContext
     QJsonObject item = IUIFormatter::formatForQueueList(ctx);
     
     // Staker orders use TOKEN_SELL as the primary token
-    QString tokenSell = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_SELL).toString();
+    QString tokenSell = paramQ(ctx.effectiveParams, Dap::KeysParam::TOKEN_SELL);
     item["token"] = tokenSell;
     
     return item;

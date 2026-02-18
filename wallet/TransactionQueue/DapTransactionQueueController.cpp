@@ -1,5 +1,7 @@
 #include "DapTransactionQueueController.h"
 #include "UIFormatters/DapUIFormatterFactory.h"
+#include "Helpers/OperationContext.h"
+#include "handlers/DapRequestBoundary.h"
 #include <QVariant>
 #include <QFile>
 #include <QDateTime>
@@ -139,7 +141,7 @@ void DapTransactionQueueController::tryStartTransactions()
         }
         
         QueuedOperation& op = list.first();
-        if(op.txHash.isEmpty())
+        if(op.txHash.empty())
         {
             clearCurrentOperation(walletAddr, RemovalReason::NoHash);
         }
@@ -153,26 +155,27 @@ void DapTransactionQueueController::updateInfoHash()
     for(const QString& walletAddr : m_queue.keys())
     {
         QueuedOperation& op = m_queue[walletAddr].first();
-        if(!op.txHash.isEmpty())
+        if(!op.txHash.empty())
         {
-            if(!op.txHash.contains(REGULAR_HASH))
+            if(!REGULAR_HASH.match(QString::fromStdString(op.txHash)).hasMatch())
             {
                 WARNING << QString("Invalid hash for %1 on wallet %2")
-                           .arg(op.commandName, walletAddr);
+                           .arg(QString::fromStdString(op.commandName), walletAddr);
                 clearCurrentOperation(walletAddr, RemovalReason::InvalidHash);
             }
             else
             {
-                QString network = op.effectiveParams.value(Dap::KeysParam::NETWORK_NAME).toString();
+                auto netIt = op.effectiveParams.find(Dap::KeysParam::NETWORK_NAME);
+                QString network = (netIt != op.effectiveParams.end()) ? QString::fromStdString(netIt->second) : QString();
                 QVariantMap request = {
                     {Dap::KeysParam::NETWORK_NAME, network},
-                    {Dap::KeysParam::TX_HASH, op.txHash},
-                    {Dap::KeysParam::NODE_URL, op.nodeUrl}
+                    {Dap::KeysParam::TX_HASH, QString::fromStdString(op.txHash)},
+                    {Dap::KeysParam::NODE_URL, QString::fromStdString(op.nodeUrl)}
                 };
-                
+
                 // Get session from operation or fallback to System session
                 // (this is background monitoring, not user-initiated)
-                auto* session = SessionRegistry::instance()->findSession(op.sessionId);
+                auto* session = SessionRegistry::instance()->findSession(QString::fromStdString(op.sessionId));
                 if(!session)
                 {
                     session = SessionRegistry::instance()->systemSession();
@@ -199,7 +202,8 @@ QJsonDocument DapTransactionQueueController::getJsonQueue() const
         QJsonArray opsArray;
         for(const QueuedOperation& op : it.value())
         {
-            opsArray.append(op.toJson());
+            QJsonObject obj = QJsonDocument::fromJson(QByteArray::fromStdString(op.toJsonString())).object();
+            opsArray.append(obj);
         }
         walletObj["operations"] = opsArray;
         mainArray.append(walletObj);
@@ -226,25 +230,26 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument& document)
         
         for(const QJsonValue& opValue : opsArray)
         {
-            QueuedOperation op = QueuedOperation::fromJson(opValue.toObject());
-            
+            QByteArray jsonBytes = QJsonDocument(opValue.toObject()).toJson(QJsonDocument::Compact);
+            QueuedOperation op = OperationContext::fromJsonString(std::string(jsonBytes.constData(), jsonBytes.size()));
+
             // Session validation on restore
             bool sessionValid = true;
-            if(!op.sessionId.isEmpty() && 
-                op.sessionId != CommandExecution::SessionRegistry::UI_SESSION_ID)
+            if(!op.sessionId.empty() &&
+                op.sessionId != CommandExecution::SessionRegistry::UI_SESSION_ID.toStdString())
             {
                 // Web3 session - check if still active
-                if(!sessionRegistry->isSessionActive(op.sessionId))
+                if(!sessionRegistry->isSessionActive(QString::fromStdString(op.sessionId)))
                 {
-                    INFO << "Session" << op.sessionId << "closed, cancelling operation:" << op.queueHash;
+                    INFO << "Session" << QString::fromStdString(op.sessionId) << "closed, cancelling operation:" << QString::fromStdString(op.queueHash);
                     sessionValid = false;
                     
                     // Record as removed
                     RemovedOperation removed;
-                    removed.commandName = op.commandName;
-                    removed.queueHash = op.queueHash;
-                    removed.sessionId = op.sessionId;
-                    removed.walletAddress = op.walletAddress;
+                    removed.commandName = QString::fromStdString(op.commandName);
+                    removed.queueHash = QString::fromStdString(op.queueHash);
+                    removed.sessionId = QString::fromStdString(op.sessionId);
+                    removed.walletAddress = QString::fromStdString(op.walletAddress);
                     removed.createdAt = op.createdAt;
                     removed.removedAt = QDateTime::currentSecsSinceEpoch();
                     removed.reason = RemovalReason::SessionClosed;
@@ -358,11 +363,11 @@ void DapTransactionQueueController::recordRemovedOperation(const QString& wallet
                                                            RemovalReason reason)
 {
     RemovedOperation removed;
-    removed.commandName = op.commandName;
-    removed.queueHash = op.queueHash;
-    removed.sessionId = op.sessionId;
-    removed.txHash = op.txHash;
-    removed.walletAddress = op.walletAddress;
+    removed.commandName = QString::fromStdString(op.commandName);
+    removed.queueHash = QString::fromStdString(op.queueHash);
+    removed.sessionId = QString::fromStdString(op.sessionId);
+    removed.txHash = QString::fromStdString(op.txHash);
+    removed.walletAddress = QString::fromStdString(op.walletAddress);
     removed.createdAt = op.createdAt;
     removed.removedAt = QDateTime::currentSecsSinceEpoch();
     removed.reason = reason;
@@ -442,14 +447,14 @@ void DapTransactionQueueController::setTransactionHash(const QString& walletAddr
 {
     if(!m_queue.contains(walletAddr)) return;
     
-    if(!hash.contains(REGULAR_HASH))
+    if(!REGULAR_HASH.match(hash).hasMatch())
     {
         WARNING << "Invalid hash for wallet" << walletAddr;
         clearCurrentOperation(walletAddr, RemovalReason::InvalidHash);
         return;
     }
-    
-    m_queue[walletAddr][0].txHash = hash;
+
+    m_queue[walletAddr][0].txHash = hash.toStdString();
     m_queue[walletAddr][0].startTime = QDateTime::currentSecsSinceEpoch();
     tryUpdateInfo();
     saveToFile();
@@ -461,22 +466,22 @@ bool DapTransactionQueueController::isReady(const QString& walletAddr)
     {
         return true;
     }
-    return m_queue.value(walletAddr).first().txHash.isEmpty();
+    return m_queue.value(walletAddr).first().txHash.empty();
 }
 
 void DapTransactionQueueController::addOperation(const QueuedOperation& op, bool signalUpdate)
 {
     QMutexLocker locker(&m_mutex);
     
-    INFO << "Adding operation:" << op.commandName << "wallet:" << op.walletAddress << "hash:" << op.queueHash;
+    INFO << "Adding operation:" << QString::fromStdString(op.commandName) << "wallet:" << QString::fromStdString(op.walletAddress) << "hash:" << QString::fromStdString(op.queueHash);
 
-    if(!op.txHash.isEmpty() && !op.txHash.contains(REGULAR_HASH))
+    if(!op.txHash.empty() && !REGULAR_HASH.match(QString::fromStdString(op.txHash)).hasMatch())
     {
-        WARNING << "[addOperation] Invalid hash in operation" << op.queueHash;
+        WARNING << "[addOperation] Invalid hash in operation" << QString::fromStdString(op.queueHash);
         return;
     }
-    
-    QString walletAddr = op.walletAddress;
+
+    QString walletAddr = QString::fromStdString(op.walletAddress);
     if(walletAddr.isEmpty())
     {
         WARNING << "[addOperation] No wallet address in operation";
@@ -504,30 +509,32 @@ void DapTransactionQueueController::executeNextOperation(const QString& walletAd
     if(m_queue.isEmpty() || !m_queue.contains(walletAddr)) return;
     
     QueuedOperation& op = m_queue[walletAddr].first();
-    if(!op.txHash.isEmpty() || op.isExecuting) return;
-    
+    if(!op.txHash.empty() || op.isExecuting) return;
+
     op.isExecuting = true;
-    
+
     // Find session
     auto* sessionRegistry = CommandExecution::SessionRegistry::instance();
-    auto* session = sessionRegistry->findSession(op.sessionId);
+    auto* session = sessionRegistry->findSession(QString::fromStdString(op.sessionId));
     
     if(!session)
     {
-        WARNING << "Session" << op.sessionId << "not found, cancelling operation";
+        WARNING << "Session" << QString::fromStdString(op.sessionId) << "not found, cancelling operation";
         clearCurrentOperation(walletAddr, RemovalReason::SessionClosed);
         return;
     }
-    
-    INFO << "Executing queued operation:" << op.commandName << "for wallet:" << walletAddr;
+
+    INFO << "Executing queued operation:" << QString::fromStdString(op.commandName) << "for wallet:" << walletAddr;
     
     Q_ASSERT_X(m_dataManager, "DapTransactionQueueController", 
                "DataManager not set. Call setDataManager() before executing operations.");
     const auto& config = m_dataManager->nodeConfig();
     
     // Get wallet info - need wallet_name and network for proper token balance
-    QString walletName = op.effectiveParams.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString network = op.effectiveParams.value(Dap::KeysParam::NETWORK_NAME).toString();
+    auto walletIt = op.effectiveParams.find(Dap::KeysParam::WALLET_NAME);
+    auto networkIt = op.effectiveParams.find(Dap::KeysParam::NETWORK_NAME);
+    QString walletName = (walletIt != op.effectiveParams.end()) ? QString::fromStdString(walletIt->second) : QString();
+    QString network = (networkIt != op.effectiveParams.end()) ? QString::fromStdString(networkIt->second) : QString();
     
     QVariantMap request = {
         {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
@@ -618,10 +625,10 @@ void DapTransactionQueueController::createTransactionRespond(const QVariant& rcv
         DEBUG << "Transaction error:" << obj["error"];
     }
 
-    QString walletAddr = op.walletAddress;
+    QString walletAddr = QString::fromStdString(op.walletAddress);
     if(walletAddr.isEmpty())
     {
-        WARNING << "walletAddress is empty in operation context, queueHash:" << op.queueHash;
+        WARNING << "walletAddress is empty in operation context, queueHash:" << QString::fromStdString(op.queueHash);
         return;
     }
 
@@ -672,14 +679,14 @@ QJsonArray DapTransactionQueueController::getHistoryInfo(const QString& addr)
     for(const QueuedOperation& op : m_queue.value(addr))
     {
         // Delegate formatting to UIFormatter - clean separation of concerns
-        QJsonObject item = DapUIFormatterFactory::instance()->formatForQueueList(op.commandName, op);
-        
+        QJsonObject item = DapUIFormatterFactory::instance()->formatForQueueList(QString::fromStdString(op.commandName), op);
+
         // Add queue-specific fields (position, tx status)
         item["queue_position"] = position++;
-        
+
         // Determine status: Pending (in mempool) vs Queued (waiting in queue)
-        bool inMempool = !op.txHash.isEmpty();
-        item["tx_hash"] = inMempool ? op.txHash : "UNKNOWN";
+        bool inMempool = !op.txHash.empty();
+        item["tx_hash"] = inMempool ? QString::fromStdString(op.txHash) : "UNKNOWN";
         item["status"] = inMempool ? "Pending" : "Queued";
         
         result.append(item);
@@ -731,7 +738,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         }
         
         const QueuedOperation& op = ops.first();
-        if(hash != op.txHash) continue;
+        if(hash != QString::fromStdString(op.txHash)) continue;
         
         if(!inMempool || isError || currentTime - op.startTime <= TIMEOUT_TRANSACTION)
         {
@@ -774,7 +781,8 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     if(tokensArray.isEmpty() && result.contains("networks"))
     {
         QJsonArray networksArr = result["networks"].toArray();
-        QString opNetwork = op.effectiveParams.value(Dap::KeysParam::NETWORK_NAME).toString();
+        auto netIt = op.effectiveParams.find(Dap::KeysParam::NETWORK_NAME);
+        QString opNetwork = (netIt != op.effectiveParams.end()) ? QString::fromStdString(netIt->second) : QString();
         for(const QJsonValue& netVal : networksArr)
         {
             QJsonObject netObj = netVal.toObject();
@@ -792,17 +800,17 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     }
     
     // Use effective params (contains enriched data)
-    const QVariantMap& params = op.effectiveParams;
-    
+    QVariantMap params = Dap::toVariantMap(op.effectiveParams);
+
     // Check balance
     QString tokenName = params.value(Dap::KeysParam::TOKEN_NAME).toString();
     QString valueStr = params.value(Dap::KeysParam::AMOUNT).toString();
-    QString nativeTicker = op.nativeTicker;
-    QString feeNet = op.feeNet;
+    QString nativeTicker = QString::fromStdString(op.nativeTicker);
+    QString feeNet = QString::fromStdString(op.feeNet);
     
     // DIAGNOSTIC LOGGING: Operation context details
     DEBUG << "[walletInfoReceived] === BALANCE CHECK DIAGNOSTICS ===";
-    DEBUG << "[walletInfoReceived] Operation:" << op.commandName << "queueHash:" << op.queueHash;
+    DEBUG << "[walletInfoReceived] Operation:" << QString::fromStdString(op.commandName) << "queueHash:" << QString::fromStdString(op.queueHash);
     DEBUG << "[walletInfoReceived] tokenName (TOKEN_NAME):" << tokenName;
     DEBUG << "[walletInfoReceived] amount (raw):" << params.value(Dap::KeysParam::AMOUNT).toString();
     DEBUG << "[walletInfoReceived] nativeTicker (from op context):" << nativeTicker;
@@ -876,24 +884,24 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
         }
     }
     
-    INFO << "Executing" << op.commandName << "for wallet" << walletAddr;
+    INFO << "Executing" << QString::fromStdString(op.commandName) << "for wallet" << walletAddr;
     
     // Execute the command with effective params
     // Find session for execution
-    auto* session = CommandExecution::SessionRegistry::instance()->findSession(op.sessionId);
-    
+    auto* session = CommandExecution::SessionRegistry::instance()->findSession(QString::fromStdString(op.sessionId));
+
     if(!session)
     {
-        WARNING << "Session" << op.sessionId << "not found for execution, cancelling";
+        WARNING << "Session" << QString::fromStdString(op.sessionId) << "not found for execution, cancelling";
         clearCurrentOperation(walletAddr, RemovalReason::SessionClosed);
         return;
     }
-    
+
     // op is already OperationContext - use it directly
     QueuedOperation opCopy = op;
     QPointer<DapTransactionQueueController> self = this;
-    
-    DapTaskRunner::runWithContext(op.commandName, op.effectiveParams, op, session,
+
+    DapTaskRunner::runWithContext(QString::fromStdString(op.commandName), Dap::toVariantMap(op.effectiveParams), op, session,
         [self, opCopy](const QVariant& result) {
             if(self) self->createTransactionRespond(result, opCopy);
         });
@@ -904,8 +912,8 @@ void DapTransactionQueueController::updateInfoTransaction(const QString& walletA
                                                           const QString& ledgerTs)
 {
     if(!m_queue.contains(walletAddr)) return;
-    
-    const QString& firstHash = m_queue.value(walletAddr).first().txHash;
+
+    QString firstHash = QString::fromStdString(m_queue.value(walletAddr).first().txHash);
     if(firstHash == hash)
     {
         if(ledgerTs.isEmpty() || ledgerTs == "DAP_LEDGER_TX_ALREADY_CACHED")
@@ -923,7 +931,7 @@ bool DapTransactionQueueController::isCurrentTransaction(const QString& walletAd
 {
     if(!m_queue.contains(walletAddr)) return false;
     const auto& ops = m_queue.value(walletAddr);
-    return !ops.isEmpty() && ops.first().txHash == hash && !hash.isEmpty();
+    return !ops.isEmpty() && QString::fromStdString(ops.first().txHash) == hash && !hash.isEmpty();
 }
 
 QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransactionsInfo(const QString& addr)
@@ -938,23 +946,23 @@ QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransacti
     const auto& operations = m_queue.value(addr);
     for(const QueuedOperation& op : operations)
     {
-        if(!op.txHash.isEmpty())
+        if(!op.txHash.empty())
         {
             continue;
         }
-        
-        const QVariantMap& params = op.effectiveParams;
+
+        QVariantMap params = Dap::toVariantMap(op.effectiveParams);
         
         Command::QueueInfoConteiner info;
         QString valueStr = params.value(Dap::KeysParam::AMOUNT).toString();
         if (DapExpConvert::isExp(valueStr.toStdString())) valueStr = QString::fromStdString(DapExpConvert::expToFixed(valueStr.toStdString()));
-        
-        info.value = valueStr;
-        info.ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-        info.fee = params.value(Dap::KeysParam::FEE).toString();
+
+        info.value = valueStr.toStdString();
+        info.ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString().toStdString();
+        info.fee = params.value(Dap::KeysParam::FEE).toString().toStdString();
         info.netFee = op.feeNet;
         info.nativeTiker = op.nativeTicker;
-        info.walletAddr = addr;
+        info.walletAddr = addr.toStdString();
         
         result.append(info);
     }
@@ -1017,7 +1025,7 @@ QJsonObject DapTransactionQueueController::tryRemoveTransactions(const QVariant&
         
         for(int i = 0; i < queue.size(); ++i)
         {
-            if(queue[i].queueHash != queueHash) continue;
+            if(QString::fromStdString(queue[i].queueHash) != queueHash) continue;
             
             if(i == 0 && !isHard)
             {

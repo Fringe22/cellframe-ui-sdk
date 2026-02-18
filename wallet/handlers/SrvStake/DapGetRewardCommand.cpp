@@ -1,4 +1,5 @@
 #include "DapGetRewardCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/SrvStake/DapSrvStakeRewardRequest.h"
 #include "Helpers/CommandKeys.h"
 #include "Factory/CommandRegistration.h"
@@ -21,8 +22,9 @@ QVariant DapGetRewardCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject data;
 
-    auto requestDoc = DapSrvStakeRewardRequest(operationContext()).requestToNode(paramsMap);
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapSrvStakeRewardRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
     
     if (!request["errors"].isNull())
     {

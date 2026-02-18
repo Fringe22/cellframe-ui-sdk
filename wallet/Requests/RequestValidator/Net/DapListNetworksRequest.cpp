@@ -1,23 +1,21 @@
 #include "DapListNetworksRequest.h"
 
-DapListNetworksRequest::DapListNetworksRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapListNetworksRequest::DapListNetworksRequest()
+    : DapRequestBase()
 {}
 
-DapListNetworksRequest::DapListNetworksRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
+DapListNetworksRequest::DapListNetworksRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-QVariant DapListNetworksRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapListNetworksRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    // Get nodeUrl from context (priority) or params (fallback)
-    QString url = getNodeUrl(a_params);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (url.isEmpty()) {
-        return getError(QString("The node url is not specified."));
-    }
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    auto command = QString("net list");
+    std::string command = "net list";
 
-    return requestToNodeJSON(command, url);
+    return requestToNodeJSON(command, nodeUrl);
 }

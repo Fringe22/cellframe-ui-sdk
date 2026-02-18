@@ -1,4 +1,5 @@
 #include "DapTxCondListCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/TxCond/DapTxCondListRequest.h"
 #include "Helpers/CommandKeys.h"
 #include "Factory/CommandRegistration.h"
@@ -17,8 +18,9 @@ QVariant DapTxCondListCommand::respondToClient(const QVariant &args)
     QJsonObject resultObject;
     QJsonObject mainResult;
 
-    auto requestDoc = DapTxCondListRequest(operationContext()).requestToNode(paramsMap);
-    auto request = requestDoc.toJsonObject();
+    auto requestResult = DapTxCondListRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
+    auto request = requestDoc.object();
 
     // Check for empty response (node may not be available)
     QJsonArray resultArr = request.value("result").toArray();

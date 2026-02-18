@@ -1,63 +1,45 @@
 #include "DapSrvDexSlippageRequest.h"
 
-DapSrvDexSlippageRequest::DapSrvDexSlippageRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexSlippageRequest::DapSrvDexSlippageRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexSlippageRequest::DapSrvDexSlippageRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexSlippageRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexSlippageRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
-    QString value = a_params.value(Dap::KeysParam::VALUE).toString();
-    QString side = a_params.value(Dap::KeysParam::SIDE).toString();
-    QString unit = a_params.value(Dap::KeysParam::UNIT).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string pair = paramGet(a_params, Dap::KeysParam::PAIR);
+    std::string value = paramGet(a_params, Dap::KeysParam::VALUE);
+    std::string side = paramGet(a_params, Dap::KeysParam::SIDE);
+    std::string unit = paramGet(a_params, Dap::KeysParam::UNIT);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (pair.isEmpty())
+    if(pair.empty())
     {
-        return getError(QString("The pair is not specified"));
+        return getError("The pair is not specified");
     }
-    if (value.isEmpty())
+    if(value.empty())
     {
-        return getError(QString("The value is not specified"));
+        return getError("The value is not specified");
     }
-    if (side.isEmpty())
+    if(side.empty())
     {
-        return getError(QString("The side (buy|sell) is not specified"));
+        return getError("The side (buy|sell) is not specified");
     }
-    if (unit.isEmpty())
+    if(unit.empty())
     {
-        return getError(QString("The unit (base|quote) is not specified"));
+        return getError("The unit (base|quote) is not specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex slippage -net <net_name> -pair <BASE/QUOTE> -value <VALUE> -side buy|sell -unit base|quote
-    QString command = QString("srv_dex slippage -net %1 -pair %2 -value %3 -side %4 -unit %5")
-                          .arg(network, pair, value, side, unit);
+    std::string command = "srv_dex slippage -net " + network + " -pair " + pair
+        + " -value " + value + " -side " + side + " -unit " + unit;
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

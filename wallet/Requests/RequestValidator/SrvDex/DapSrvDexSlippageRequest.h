@@ -1,28 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapSrvDexSlippageRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapSrvDexSlippageRequest(QObject *parent = nullptr);
-    DapSrvDexSlippageRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSrvDexSlippageRequest() = default;
+    explicit DapSrvDexSlippageRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapSrvDexSlippageRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-

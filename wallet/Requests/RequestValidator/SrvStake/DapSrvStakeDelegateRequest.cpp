@@ -1,26 +1,22 @@
 #include "DapSrvStakeDelegateRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapSrvStakeDelegateRequest::DapSrvStakeDelegateRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvStakeDelegateRequest::DapSrvStakeDelegateRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvStakeDelegateRequest::DapSrvStakeDelegateRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvStakeDelegateRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvStakeDelegateRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString wallet_name = a_params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString cert_name = a_params.value(Dap::KeysParam::CERT_NAME).toString();
-    QString value = a_params.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee = a_params.value(Dap::KeysParam::FEE).toString();
-    QString net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string wallet_name = paramGet(a_params, Dap::KeysParam::WALLET_NAME);
+    std::string cert_name = paramGet(a_params, Dap::KeysParam::CERT_NAME);
+    std::string value = paramGet(a_params, Dap::KeysParam::AMOUNT);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
 
-    auto command = QString("srv_stake delegate -cert %1 -net %2 -w %3 -value %4 -fee %5")
-                       .arg(cert_name, net, wallet_name, value, fee);
+    std::string command = "srv_stake delegate -cert " + cert_name + " -net " + net + " -w " + wallet_name + " -value " + value + " -fee " + fee;
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
     return requestToNodeJSON(command, nodeUrl);
 }

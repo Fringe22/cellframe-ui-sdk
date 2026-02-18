@@ -1,14 +1,16 @@
 #pragma once
 
-#include <QString>
+#include <string>
 
 #include "RequestValidator/Net/DapFeeRequest.h"
+#include "../../handlers/CommandType.h"
 
-class DapFeeResponse:public DapFeeRequest
+class DapFeeResponse : public DapFeeRequest
 {
 public:
-    DapFeeResponse(QObject *parent=nullptr);
-    explicit DapFeeResponse(const OperationContext& context, QObject *parent=nullptr);
+    DapFeeResponse() = default;
+    explicit DapFeeResponse(const OperationContext& context)
+        : DapFeeRequest(context) {}
 
-    NetworkSpace::FeeInfoStruct getFee(const QVariantMap& a_params);
+    NetworkSpace::FeeInfoStruct getFee(const Dap::ParamMap& a_params);
 };

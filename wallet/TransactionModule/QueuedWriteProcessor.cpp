@@ -36,16 +36,16 @@ QueuedWriteProcessor::QueuedWriteProcessor(
     , m_onError(request.onError)
 {
     // Initialize operation context
-    m_context.commandName = m_workerClassName;
-    m_context.bootstrapParams = request.params;
-    m_context.effectiveParams = request.params;  // Will be enriched in prepare()
-    m_context.nodeUrl = nodeConfig.nodeUrl;
-    m_context.nodeMode = nodeConfig.nodeMode;
-    m_context.requestId = request.requestId;
-    
+    m_context.commandName = m_workerClassName.toStdString();
+    m_context.bootstrapParams = Dap::toParamMap(request.params);
+    m_context.effectiveParams = Dap::toParamMap(request.params);  // Will be enriched in prepare()
+    m_context.nodeUrl = nodeConfig.nodeUrl.toStdString();
+    m_context.nodeMode = nodeConfig.nodeMode.toStdString();
+    m_context.requestId = request.requestId.toStdString();
+
     Q_ASSERT_X(m_session, "QueuedWriteProcessor", "Session is required for all commands");
     Q_ASSERT_X(descriptor, "QueuedWriteProcessor", "Descriptor is required for all commands");
-    m_context.sessionId = m_session->sessionId();
+    m_context.sessionId = m_session->sessionId().toStdString();
     
     qInfo() << LOG_TAG << "Created for:" << m_commandName;
 }
@@ -82,21 +82,24 @@ bool QueuedWriteProcessor::prepare(DapDataManager* dataManager)
     }
     
     // Set routing context
-    if (m_context.nodeUrl.isEmpty()) {
-        m_context.nodeUrl = dataManager->nodeConfig().nodeUrl;
+    if (m_context.nodeUrl.empty()) {
+        m_context.nodeUrl = dataManager->nodeConfig().nodeUrl.toStdString();
     }
-    if (m_context.nodeMode.isEmpty()) {
-        m_context.nodeMode = dataManager->nodeConfig().nodeMode;
+    if (m_context.nodeMode.empty()) {
+        m_context.nodeMode = dataManager->nodeConfig().nodeMode.toStdString();
     }
-    if (m_context.dataPath.isEmpty()) {
-        m_context.dataPath = dataManager->getDataPath();
+    if (m_context.dataPath.empty()) {
+        m_context.dataPath = dataManager->getDataPath().toStdString();
     }
-    
+
     m_prepared = true;
-    
+
+    auto feeIt = m_context.effectiveParams.find(Dap::KeysParam::FEE);
+    QString feeStr = (feeIt != m_context.effectiveParams.end())
+        ? QString::fromStdString(feeIt->second) : QString();
     qInfo() << LOG_TAG << "Enrichment complete:"
-            << "walletAddress=" << m_context.walletAddress
-            << "fee=" << m_context.effectiveParams.value(Dap::KeysParam::FEE).toString();
+            << "walletAddress=" << QString::fromStdString(m_context.walletAddress)
+            << "fee=" << feeStr;
     
     return true;
 }
@@ -156,19 +159,19 @@ bool QueuedWriteProcessor::enrichWalletData(DapDataManager* dm)
     }
     
     // Store in context
-    m_context.walletAddress = walletAddress;
+    m_context.walletAddress = walletAddress.toStdString();
     m_context.needsSign = !m_walletInfo.isNodeWallet;
     if (!m_walletInfo.isNodeWallet) {
-        m_context.walletPath = m_walletInfo.path;
+        m_context.walletPath = m_walletInfo.path.toStdString();
     }
-    
-    m_context.effectiveParams = effective;
+
+    m_context.effectiveParams = Dap::toParamMap(effective);
     return true;
 }
 
 bool QueuedWriteProcessor::enrichFeeData(DapDataManager* dm)
 {
-    QVariantMap effective = m_context.effectiveParams;
+    QVariantMap effective = Dap::toVariantMap(m_context.effectiveParams);
     QString network = effective.value(Dap::KeysParam::NETWORK_NAME).toString();
     
     auto feeManager = dm->getFeeManager();
@@ -195,13 +198,13 @@ bool QueuedWriteProcessor::enrichFeeData(DapDataManager* dm)
     }
     
     effective.insert(Dap::KeysParam::FEE, fee);
-    
+
     // Network fee data - runtime, cannot be changed by user
-    m_context.feeNet = feeInfo.netFee.value(Dap::FeeKeys::FEE_DATOSHI);
-    m_context.feeNetAddr = feeInfo.netFee.value(Dap::FeeKeys::FEE_ADDR);
-    m_context.nativeTicker = feeInfo.validatorFee.value(Dap::FeeKeys::FEE_TICKER);
-    
-    m_context.effectiveParams = effective;
+    m_context.feeNet = feeInfo.netFee.value(Dap::FeeKeys::FEE_DATOSHI).toStdString();
+    m_context.feeNetAddr = feeInfo.netFee.value(Dap::FeeKeys::FEE_ADDR).toStdString();
+    m_context.nativeTicker = feeInfo.validatorFee.value(Dap::FeeKeys::FEE_TICKER).toStdString();
+
+    m_context.effectiveParams = Dap::toParamMap(effective);
     return true;
 }
 
@@ -251,7 +254,7 @@ void QueuedWriteProcessor::sendToQueue(ResultCallback callback)
     
     DapQueueTransactionChooser::sendTxWithContext(
         m_workerClassName,
-        m_context.effectiveParams,
+        Dap::toVariantMap(m_context.effectiveParams),
         m_context,
         queueCallback
     );

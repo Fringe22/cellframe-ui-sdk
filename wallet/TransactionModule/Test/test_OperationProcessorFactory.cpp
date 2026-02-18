@@ -215,7 +215,7 @@ void TestOperationProcessorFactory::testQueuedWriteProcessorProperties()
     // Check operation context has basic data
     const auto& ctx = processor->operationContext();
     QCOMPARE(ctx.commandName, QString("DapTxCreate"));
-    QVERIFY2(!ctx.sessionId.isEmpty(), "Session ID should be set");
+    QVERIFY2(!ctx.sessionId.empty(), "Session ID should be set");
 }
 
 void TestOperationProcessorFactory::testNoQueueWriteProcessorProperties()

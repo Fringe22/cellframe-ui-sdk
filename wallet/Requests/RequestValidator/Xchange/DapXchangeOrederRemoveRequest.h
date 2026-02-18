@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapXchangeOrederRemoveRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapXchangeOrederRemoveRequest(QObject *parent = nullptr);
-    explicit DapXchangeOrederRemoveRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapXchangeOrederRemoveRequest() = default;
+    explicit DapXchangeOrederRemoveRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapXchangeOrederRemoveRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

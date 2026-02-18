@@ -36,10 +36,10 @@ public:
     const OperationContext& operationContext() const { return m_opContext; }
     
     /// Get node URL from operation context (convenience accessor)
-    const QString& nodeUrl() const { return m_opContext.nodeUrl; }
+    QString nodeUrl() const { return QString::fromStdString(m_opContext.nodeUrl); }
     
     /// Get node mode from operation context (convenience accessor)  
-    const QString& nodeMode() const { return m_opContext.nodeMode; }
+    QString nodeMode() const { return QString::fromStdString(m_opContext.nodeMode); }
 
     /// Structure for collecting node errors
     struct NodeErrorResult

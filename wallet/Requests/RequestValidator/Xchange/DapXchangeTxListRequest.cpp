@@ -1,27 +1,22 @@
 #include "DapXchangeTxListRequest.h"
 
-DapXchangeTxListRequest::DapXchangeTxListRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapXchangeTxListRequest::DapXchangeTxListRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapXchangeTxListRequest::DapXchangeTxListRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapXchangeTxListRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapXchangeTxListRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(network.isEmpty()) return getError(QString("The network name is not specified"));
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    if (network.empty()) return getError("The network name is not specified");
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("srv_xchange tx_list -net %1")
-                       .arg(network); // net
+    std::string command = "srv_xchange tx_list -net " + network;
 
-    if(QString address = a_params.value(Dap::KeysParam::WALLET_ADDRESS).toString(); !address.isEmpty())
-        command += QString(" -addr %1 ")
-                       .arg(address);
+    std::string address = paramGet(a_params, Dap::KeysParam::WALLET_ADDRESS);
+    if (!address.empty())
+        command += " -addr " + address + " ";
 
     return requestToNodeJSON(command, nodeUrl);
 }

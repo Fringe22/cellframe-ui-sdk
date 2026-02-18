@@ -1,4 +1,5 @@
 #include "DapAddNodeCommand.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Node/DapNodeAddRequest.h"
 
@@ -14,7 +15,7 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QVariantMap paramsMap = args.toMap();
 
-    QByteArray resultArray( DapNodeAddRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
+    QByteArray resultArray(Dap::toQJsonDocument(DapNodeAddRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
     QString result(resultArray);
     qDebug() << "[DapAddNodeCommand] result: " << result;
     if(!result.isEmpty())

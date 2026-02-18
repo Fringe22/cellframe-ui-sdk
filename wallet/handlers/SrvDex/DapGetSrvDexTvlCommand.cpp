@@ -1,6 +1,7 @@
 #include "DapGetSrvDexTvlCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexTvlRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexTvlCommand::DapGetSrvDexTvlCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -23,11 +24,11 @@ QVariant DapGetSrvDexTvlCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::TOKEN, token}
     };
     
-    auto resultJson = DapSrvDexTvlRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexTvlCommand get tvl");
+    auto resultJson = DapSrvDexTvlRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexTvlCommand get tvl");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

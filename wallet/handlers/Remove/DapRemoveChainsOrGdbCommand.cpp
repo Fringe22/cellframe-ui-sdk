@@ -1,4 +1,5 @@
 #include "DapRemoveChainsOrGdbCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Remove/DapRemoveChainsRequest.h"
 #include "RequestValidator/Remove/DapRemoveGDBRequest.h"
 #include "Factory/CommandRegistration.h"
@@ -17,20 +18,20 @@ QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
     QString result;
     if(flag == "chains")
     {
-        QByteArray resultChainArray(DapRemoveChainsRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultChainArray(Dap::toQJsonDocument(DapRemoveChainsRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
         result = QString(resultChainArray);
     }
     else if(flag == "gdb")
     {
-        QByteArray resultGDBArray(DapRemoveGDBRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultGDBArray(Dap::toQJsonDocument(DapRemoveGDBRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
         result = QString(resultGDBArray);
     }
     else
     {
-        QByteArray resultGDBArray(DapRemoveGDBRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultGDBArray(Dap::toQJsonDocument(DapRemoveGDBRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
         result = QString(resultGDBArray);
 
-        QByteArray resultChainArray(DapRemoveChainsRequest(operationContext()).requestToNode(paramsMap).toJsonDocument().toJson());
+        QByteArray resultChainArray(Dap::toQJsonDocument(DapRemoveChainsRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
         result += QString(resultChainArray);
     }
 

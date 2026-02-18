@@ -1,17 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapSrvDexFindMatchesRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapSrvDexFindMatchesRequest(QObject *parent = nullptr);
-    DapSrvDexFindMatchesRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSrvDexFindMatchesRequest() = default;
+    explicit DapSrvDexFindMatchesRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapSrvDexFindMatchesRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
-
-

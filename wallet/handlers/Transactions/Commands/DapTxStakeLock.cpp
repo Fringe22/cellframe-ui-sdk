@@ -44,7 +44,7 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant &data, QString &errorM
     QString reinvest = paramsMap.value(Dap::KeysParam::REINVEST).toString();
 
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = m_opContext.nodeUrl;
+    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
     QString chain = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
 
     if (sourceUrl.isEmpty())

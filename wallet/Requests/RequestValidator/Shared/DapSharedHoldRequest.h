@@ -1,17 +1,16 @@
 #ifndef DAPSHAREDHOLDREQUEST_H
 #define DAPSHAREDHOLDREQUEST_H
 
-#include "../../DapRequestBase.h"
+#include "DapRequestBase.h"
 
 class DapSharedHoldRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    explicit DapSharedHoldRequest(QObject *parent = nullptr);
-    explicit DapSharedHoldRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSharedHoldRequest() = default;
+    explicit DapSharedHoldRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap &params) override;
+    const char* className() const override { return "DapSharedHoldRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
 
 #endif // DAPSHAREDHOLDREQUEST_H
-

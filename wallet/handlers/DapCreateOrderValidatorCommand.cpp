@@ -1,4 +1,5 @@
 #include "DapCreateOrderValidatorCommand.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/SrvStake/DapSrvStakeOrderCreateValidatorRequest.h"
 
@@ -10,8 +11,9 @@ DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const QString &as
 QVariant DapCreateOrderValidatorCommand::respondToClient(const QVariant &args)
 {
     DapAbstractCommand::respondToClient(args);
-    auto result = DapSrvStakeOrderCreateValidatorRequest(operationContext()).requestToNode(args.toMap());
-    QJsonObject reply = result.toJsonObject();
+    auto resultJson = DapSrvStakeOrderCreateValidatorRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
+    QJsonDocument resultJsonDoc = Dap::toQJsonDocument(resultJson);
+    QJsonObject reply = resultJsonDoc.object();
 
     auto returnError = [this, &args](const QJsonObject& object) -> QVariant
     {

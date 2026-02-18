@@ -2,6 +2,7 @@
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexPairsRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexPairsCommand::DapGetSrvDexPairsCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -24,7 +25,9 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
     }
     else if (netList.isEmpty())
     {
-        netList = DapListNetworksResponse(operationContext()).getListNetworks(paramsMap);
+        auto cppNetworks = DapListNetworksResponse(operationContext()).getListNetworks(Dap::toParamMap(paramsMap));
+        for(const auto& n : cppNetworks)
+            netList.append(QString::fromStdString(n));
     }
 
     QJsonObject obj;
@@ -36,22 +39,20 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
             {Dap::KeysParam::NODE_URL, currentNodeUrl}
         };
         
-        auto resultJson = DapSrvDexPairsRequest(operationContext()).requestToNode(request);
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexPairsCommand get pairs");
+        auto resultJson = DapSrvDexPairsRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexPairsCommand get pairs");
 
-        auto result = resultStruct.result;
+        QJsonValue result = Dap::toQJsonValue(resultStruct.result);
         
-        // Result can be array or object
-        if (result.isArray() && !result.toArray().isEmpty())
+        if(result.isArray() && !result.toArray().isEmpty())
         {
-            // Take first element from array
             auto firstElement = result.toArray().first();
-            if (firstElement.isObject())
+            if(firstElement.isObject())
             {
                 obj.insert(network, firstElement.toObject());
             }
         }
-        else if (result.isObject())
+        else if(result.isObject())
         {
             obj.insert(network, result.toObject());
         }

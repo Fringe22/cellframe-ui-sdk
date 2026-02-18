@@ -1,27 +1,24 @@
 #include "DapListTokensRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapListTokensRequest::DapListTokensRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapListTokensRequest::DapListTokensRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapListTokensRequest::DapListTokensRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapListTokensRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapListTokensRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(network.isEmpty())
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    QString command = QString("ledger list coins -net %1").arg(network);
+    std::string command = "ledger list coins -net " + network;
 
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(nodeUrl.isEmpty())
+    if (nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified."));
+        return getError("The node url is not specified.");
     }
 
     return requestToNodeJSON(command, nodeUrl);

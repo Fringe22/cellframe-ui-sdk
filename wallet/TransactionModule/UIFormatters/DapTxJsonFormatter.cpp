@@ -8,6 +8,7 @@
 #include "DapUIFormatterFactory.h"
 #include "DapCoin.h"
 #include "CommandKeys.h"
+#include <QJsonDocument>
 
 REGISTER_FORMATTER(DapTxJsonFormatter, "DapTxJson")
 
@@ -15,54 +16,65 @@ DapTxJsonFormatter::DapTxJsonFormatter(QObject* parent) : QObject(parent) {}
 
 QVariantMap DapTxJsonFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
-    
+
     QString head = tr("JSON transaction creation");
-    
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
-    
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
     bodyArray.append(makeBodyItem(tr("Wallet addr.:"), walletAddr, QString(), true));
-    
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
-    
-    if (params.contains(Dap::KeysParam::ADDRESSES_TO)) {
-        QStringList addrToList = params.value(Dap::KeysParam::ADDRESSES_TO).toStringList();
-        QStringList amountList = params.value(Dap::KeysParam::AMOUNT_LIST).toStringList();
-        QString ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-        if (addrToList.size() == amountList.size()) {
-            for (int i = 0; i < addrToList.size(); i++) {
-                bodyArray.append(makeBodyItem(tr("Send to:"), addrToList[i], QString(), true));
-                bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amountList[i].toStdString()).toCoinsString()), ticker));
+
+    QString addrJson = paramQ(params, Dap::KeysParam::ADDRESSES_TO);
+    if(!addrJson.isEmpty())
+    {
+        QJsonArray addrArray = QJsonDocument::fromJson(addrJson.toUtf8()).array();
+        QString amountJson = paramQ(params, Dap::KeysParam::AMOUNT_LIST);
+        QJsonArray amountArray = QJsonDocument::fromJson(amountJson.toUtf8()).array();
+        QString ticker = paramQ(params, Dap::KeysParam::TOKEN_NAME);
+        if(addrArray.size() == amountArray.size())
+        {
+            for(int i = 0; i < addrArray.size(); i++)
+            {
+                bodyArray.append(makeBodyItem(tr("Send to:"), addrArray[i].toString(), QString(), true));
+                bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amountArray[i].toString().toStdString()).toCoinsString()), ticker));
             }
         }
     }
-    
-    if (params.contains(Dap::KeysParam::TSD_ARRAY)) {
-        QJsonArray tsdArray = params.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
-        for (const auto& itemValue : std::as_const(tsdArray)) {
+
+    QString tsdJson = paramQ(params, Dap::KeysParam::TSD_ARRAY);
+    if(!tsdJson.isEmpty())
+    {
+        QJsonArray tsdArray = QJsonDocument::fromJson(tsdJson.toUtf8()).array();
+        for(const auto& itemValue : std::as_const(tsdArray))
+        {
             QJsonObject item = itemValue.toObject();
             QString data = item.value("data").toString();
-            if (data == "BRIDGE") {
+            if(data == "BRIDGE")
+            {
                 head += "(BRIDGE)";
                 break;
             }
         }
     }
-    
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString nativeTicker = ctx.nativeTicker;
-    if (!fee.isEmpty()) {
+
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
+    if(!fee.isEmpty())
+    {
         bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
-    if (!ctx.feeNet.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString()), nativeTicker));
+    if(!ctx.feeNet.empty())
+    {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()), nativeTicker));
     }
-    
+
     formattedInfo.insert("head", head);
     formattedInfo.insert("body", bodyArray.toVariantList());
     return formattedInfo;

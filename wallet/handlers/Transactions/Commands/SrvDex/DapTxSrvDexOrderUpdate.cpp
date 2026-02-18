@@ -25,7 +25,7 @@ QByteArray DapTxSrvDexOrderUpdate::preparationJson(const QVariant &data, QString
     QString orderHash  = paramsMap.value(Dap::KeysParam::ORDER_HASH).toString();
     QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString currentNodeUrl = m_opContext.nodeUrl;
+    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     if (currentNodeUrl.isEmpty())
         return getError("DapTxSrvDexOrderUpdate requires parameter -nodeUrl (from OperationContext)");

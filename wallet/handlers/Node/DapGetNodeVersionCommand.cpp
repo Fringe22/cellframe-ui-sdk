@@ -2,6 +2,7 @@
 
 #include "Response/DapVersionResponse.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 DapGetNodeVersionCommand::DapGetNodeVersionCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -16,7 +17,7 @@ QVariant DapGetNodeVersionCommand::respondToClient(const QVariant &args)
     QJsonObject resultObj;
     QString errorMsg = "";
 
-    QString nodeVersion = DapVersionResponse(operationContext()).getVersion(paramsMap);
+    QString nodeVersion = QString::fromStdString(DapVersionResponse().getVersion(Dap::toParamMap(paramsMap)));
 
     if(nodeVersion.isEmpty())
         errorMsg = "Error. Can't get version of node";

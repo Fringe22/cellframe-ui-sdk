@@ -1,14 +1,17 @@
 #pragma once
 
-#include <QString>
+#include <string>
+#include <map>
 
 #include "RequestValidator/DapListTokensRequest.h"
+#include "../../handlers/CommandType.h"
 
-class DapListTokensResponse:public DapListTokensRequest
+class DapListTokensResponse : public DapListTokensRequest
 {
 public:
-    DapListTokensResponse(QObject *parent=nullptr);
-    explicit DapListTokensResponse(const OperationContext& context, QObject *parent=nullptr);
+    DapListTokensResponse() = default;
+    explicit DapListTokensResponse(const OperationContext& context)
+        : DapListTokensRequest(context) {}
 
-    QMap<QString, LedgerSpace::TokensData> getListTokens(const QVariantMap& a_params);
+    std::map<std::string, LedgerSpace::TokensData> getListTokens(const Dap::ParamMap& a_params);
 };

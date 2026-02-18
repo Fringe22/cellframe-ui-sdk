@@ -1,22 +1,19 @@
 #include "DapNetworkIdRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapNetworkIdRequest::DapNetworkIdRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapNetworkIdRequest::DapNetworkIdRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapNetworkIdRequest::DapNetworkIdRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapNetworkIdRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapNetworkIdRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(network.isEmpty()) return getError(QString("The network is not specified."));
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (network.empty()) return getError("The network is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("net -net %1 get id").arg(network);
+    std::string command = "net -net " + network + " get id";
 
     return requestToNodeJSON(command, nodeUrl);
 }

@@ -1,24 +1,21 @@
 #include "DapNodeDelRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapNodeDelRequest::DapNodeDelRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapNodeDelRequest::DapNodeDelRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapNodeDelRequest::DapNodeDelRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapNodeDelRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapNodeDelRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
-    QString address = a_params.value(Dap::KeysParam::ADDR).toString();
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
+    std::string address = paramGet(a_params, Dap::KeysParam::ADDR);
 
-    if(network.isEmpty()) return getError(QString("The network name is not specified"));
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
-    if(address.isEmpty()) return getError(QString("The address is not specified."));
+    if (network.empty()) return getError("The network name is not specified");
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
+    if (address.empty()) return getError("The address is not specified.");
 
-    auto command = QString("node del -net %1 -addr %2").arg(network, address);
+    std::string command = "node del -net " + network + " -addr " + address;
 
     return requestToNodeJSON(command, nodeUrl);
 }

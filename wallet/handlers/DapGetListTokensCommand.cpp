@@ -2,6 +2,7 @@
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapListTokensResponse.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
  
 DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -16,18 +17,22 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 
     /// TODO: to refactor
     /// LOCAL - default
-    QVariantMap request = args.toMap();
-    QStringList netlist = DapListNetworksResponse(operationContext()).getListNetworks(request);
+    Dap::ParamMap request = Dap::toParamMap(args.toMap());
+    QStringList netlist;
+    {
+        auto networks = DapListNetworksResponse().getListNetworks(request);
+        for(const auto& n : networks)
+            netlist.append(QString::fromStdString(n));
+    }
 
-    for (const QString &net : std::as_const(netlist))
+    for(const QString &net : std::as_const(netlist))
     {
         QJsonObject obj;
         obj.insert("network", net);
-//        qDebug()<<net;
         QJsonArray arrTokens;
 
-        QVariantMap netRequest = request;
-        netRequest.insert(Dap::KeysParam::NETWORK_NAME, net);
+        Dap::ParamMap netRequest = request;
+        netRequest[Dap::KeysParam::NETWORK_NAME] = net.toStdString();
 
         auto result = DapListTokensResponse(operationContext()).getListTokens(netRequest);
 
@@ -40,32 +45,32 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
              * 6 - auth signs
              */
 
-        for(const auto& item: result)
+        for(const auto& [key, item]: result)
         {
             QJsonObject tokenObject;
-            tokenObject.insert("name", item.tokenName);
-            tokenObject.insert("type", item.type);
-            tokenObject.insert("flags", item.flags);
+            tokenObject.insert("name", QString::fromStdString(item.tokenName));
+            tokenObject.insert("type", QString::fromStdString(item.type));
+            tokenObject.insert("flags", QString::fromStdString(item.flags));
 
-            tokenObject.insert("current_supply", item.supplyCurrent);
-            tokenObject.insert("total_supply", item.supplyTotal);
-            tokenObject.insert("decimals", item.decimals);
-            tokenObject.insert("auth_signs", item.authValid);
+            tokenObject.insert("current_supply", QString::fromStdString(item.supplyCurrent));
+            tokenObject.insert("total_supply", QString::fromStdString(item.supplyTotal));
+            tokenObject.insert("decimals", QString::fromStdString(item.decimals));
+            tokenObject.insert("auth_signs", QString::fromStdString(item.authValid));
 
-            tokenObject.insert("total_emissions", item.totalEmission);
+            tokenObject.insert("total_emissions", QString::fromStdString(item.totalEmission));
             QJsonObject tsdObj;
 
-            tsdObj.insert("tsd_ticker_from", item.tickerTokenFrom);
-            tsdObj.insert("tsd_rate", item.emissionRate);
+            tsdObj.insert("tsd_ticker_from", QString::fromStdString(item.tickerTokenFrom));
+            tsdObj.insert("tsd_rate", QString::fromStdString(item.emissionRate));
             tokenObject.insert("tsd", tsdObj);
             QJsonArray signaturesArray;
-            for(auto& status: item.statusList)
+            for(const auto& status: item.statusList)
             {
                 QJsonObject signatureObj;
 
-                signatureObj.insert("sign_key"  , status.hash);
-                signatureObj.insert("sign_type" , status.signType);
-                signatureObj.insert("sign_size" , status.bytes);
+                signatureObj.insert("sign_key"  , QString::fromStdString(status.hash));
+                signatureObj.insert("sign_type" , QString::fromStdString(status.signType));
+                signatureObj.insert("sign_size" , QString::fromStdString(status.bytes));
 
                 signaturesArray.append(signatureObj);
             }

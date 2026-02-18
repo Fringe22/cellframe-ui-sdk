@@ -1,6 +1,7 @@
 #include "DapGetSrvDexOrdersCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexOrdersRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexOrdersCommand::DapGetSrvDexOrdersCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -25,11 +26,11 @@ QVariant DapGetSrvDexOrdersCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::SELLER, seller}
     };
     
-    auto resultJson = DapSrvDexOrdersRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexOrdersCommand get orders");
+    auto resultJson = DapSrvDexOrdersRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexOrdersCommand get orders");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

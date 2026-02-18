@@ -26,7 +26,7 @@ QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &
     QString pair       = paramsMap.value(Dap::KeysParam::PAIR).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
     QString side       = paramsMap.value(Dap::KeysParam::SIDE).toString();
-    QString currentNodeUrl = m_opContext.nodeUrl;
+    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     // Optional parameters
     QString limit = paramsMap.value(Dap::KeysParam::LIMIT).toString();

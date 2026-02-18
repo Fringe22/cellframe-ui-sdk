@@ -1,6 +1,7 @@
 #include "DapGetSrvDexMarketRateCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexMarketRateRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexMarketRateCommand::DapGetSrvDexMarketRateCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -29,11 +30,11 @@ QVariant DapGetSrvDexMarketRateCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::BUCKET, bucket}
     };
     
-    auto resultJson = DapSrvDexMarketRateRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexMarketRateCommand get market_rate");
+    auto resultJson = DapSrvDexMarketRateRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexMarketRateCommand get market_rate");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

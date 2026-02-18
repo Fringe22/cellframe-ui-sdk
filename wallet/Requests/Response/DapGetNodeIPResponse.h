@@ -1,19 +1,17 @@
 #pragma once
 
-#include <QString>
-#include <QMap>
-#include <QPair>
+#include <string>
+#include <map>
+#include <utility>
 
 #include "RequestValidator/Node/DapNodeListRequest.h"
 
 class DapGetNodeIPResponse : public DapNodeListRequest
 {
 public:
-    DapGetNodeIPResponse(QObject *parent = nullptr);
-    explicit DapGetNodeIPResponse(const OperationContext& context, QObject *parent = nullptr);
+    DapGetNodeIPResponse() = default;
+    explicit DapGetNodeIPResponse(const OperationContext& context)
+        : DapNodeListRequest(context) {}
 
-    // Returns map: nodeAddr -> (IP, port)
-    QMap<QString, QPair<QString, int>> getNodeIPs(const QVariantMap& a_params);
+    std::map<std::string, std::pair<std::string, int>> getNodeIPs(const Dap::ParamMap& a_params);
 };
-
-

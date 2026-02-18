@@ -1,23 +1,19 @@
 #include "DapBlockCountInfoRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapBlockCountInfoRequest::DapBlockCountInfoRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapBlockCountInfoRequest::DapBlockCountInfoRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapBlockCountInfoRequest::DapBlockCountInfoRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapBlockCountInfoRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapBlockCountInfoRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(network.isEmpty()) return getError(QString("The network is not specified."));
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (network.empty()) return getError("The network is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("block count -net %1")
-                       .arg(network);
+    std::string command = "block count -net " + network;
 
     return requestToNodeJSON(command, nodeUrl);
-} 
+}

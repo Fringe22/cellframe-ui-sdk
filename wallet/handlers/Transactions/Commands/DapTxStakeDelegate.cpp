@@ -44,7 +44,7 @@ QByteArray DapTxStakeDelegate::preparationJson(const QVariant &data, QString &er
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = m_opContext.nodeUrl;
+    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
     QString nodeAddr = paramsMap.value(Dap::KeysParam::NODE_ADDR).toString();
 
     QString pathCert = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();

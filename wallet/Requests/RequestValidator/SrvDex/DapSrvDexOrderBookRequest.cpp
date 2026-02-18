@@ -1,49 +1,31 @@
 #include "DapSrvDexOrderBookRequest.h"
 
-DapSrvDexOrderBookRequest::DapSrvDexOrderBookRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexOrderBookRequest::DapSrvDexOrderBookRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexOrderBookRequest::DapSrvDexOrderBookRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexOrderBookRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexOrderBookRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
-    int depth = a_params.value(Dap::KeysParam::DEPTH, 10).toInt();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string pair = paramGet(a_params, Dap::KeysParam::PAIR);
+    std::string depthStr = paramGet(a_params, Dap::KeysParam::DEPTH);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (pair.isEmpty())
+    if(pair.empty())
     {
-        return getError(QString("The pair is not specified"));
+        return getError("The pair is not specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex orderbook -net <net_name> -pair <BASE/QUOTE> -depth <N>
-    QString command = QString("srv_dex orderbook -net %1 -pair %2 -depth %3")
-                          .arg(network, pair, QString::number(depth));
+    std::string depth = depthStr.empty() ? "10" : depthStr;
+    std::string command = "srv_dex orderbook -net " + network + " -pair " + pair + " -depth " + depth;
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

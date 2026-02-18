@@ -65,13 +65,13 @@ void DapTransactionBaseCommand::resultObjectUpdate(QJsonObject &resultObject,
                                                    const QVariantMap &paramsMap)
 {
     // Prefer operation context, fallback to params for backward compatibility
-    QString queueHash = ctx.queueHash;
-    if (queueHash.isEmpty()) {
+    QString queueHash = QString::fromStdString(ctx.queueHash);
+    if(queueHash.isEmpty()) {
         queueHash = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
     }
     
-    QString walletAddress = ctx.walletAddress;
-    if (walletAddress.isEmpty()) {
+    QString walletAddress = QString::fromStdString(ctx.walletAddress);
+    if(walletAddress.isEmpty()) {
         walletAddress = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     }
     

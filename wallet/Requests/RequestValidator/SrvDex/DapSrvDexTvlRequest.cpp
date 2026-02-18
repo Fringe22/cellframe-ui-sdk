@@ -1,47 +1,29 @@
 #include "DapSrvDexTvlRequest.h"
 
-DapSrvDexTvlRequest::DapSrvDexTvlRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexTvlRequest::DapSrvDexTvlRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexTvlRequest::DapSrvDexTvlRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexTvlRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexTvlRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString token = a_params.value(Dap::KeysParam::TOKEN).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string token = paramGet(a_params, Dap::KeysParam::TOKEN);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (token.isEmpty())
+    if(token.empty())
     {
-        return getError(QString("The token is not specified"));
+        return getError("The token is not specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex tvl -net <net_name> -token <ticker>
-    QString command = QString("srv_dex tvl -net %1 -token %2").arg(network, token);
+    std::string command = "srv_dex tvl -net " + network + " -token " + token;
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,14 +1,15 @@
 #pragma once
 
-#include <QString>
+#include <string>
 
 #include "RequestValidator/DapVersionRequest.h"
 
-class DapVersionResponse:public DapVersionRequest
+class DapVersionResponse : public DapVersionRequest
 {
 public:
-    DapVersionResponse(QObject *parent=nullptr);
-    explicit DapVersionResponse(const OperationContext& context, QObject *parent=nullptr);
+    DapVersionResponse() = default;
+    explicit DapVersionResponse(const OperationContext& context)
+        : DapVersionRequest(context) {}
 
-    QString getVersion(const QVariantMap& a_params);
+    std::string getVersion(const Dap::ParamMap& a_params);
 };

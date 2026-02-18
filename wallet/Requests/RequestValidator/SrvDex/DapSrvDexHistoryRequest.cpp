@@ -1,103 +1,63 @@
 #include "DapSrvDexHistoryRequest.h"
 
-DapSrvDexHistoryRequest::DapSrvDexHistoryRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexHistoryRequest::DapSrvDexHistoryRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexHistoryRequest::DapSrvDexHistoryRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexHistoryRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexHistoryRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
-    QString orderHash = a_params.value(Dap::KeysParam::ORDER_HASH).toString();
-    QString from = a_params.value(Dap::KeysParam::FROM).toString();
-    QString to = a_params.value(Dap::KeysParam::TO).toString();
-    QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
-    QString seller = a_params.value(Dap::KeysParam::SELLER).toString();
-    QString buyer = a_params.value(Dap::KeysParam::BUYER).toString();
-    QString nodeUrl = getNodeUrl(a_params);
-    QString view = a_params.value(Dap::KeysParam::VIEW).toString();
-    QString type = a_params.value(Dap::KeysParam::TYPE).toString();
-    QString limit = a_params.value(Dap::KeysParam::LIMIT).toString();
-    QString offset = a_params.value(Dap::KeysParam::OFFSET).toString();
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string pair = paramGet(a_params, Dap::KeysParam::PAIR);
+    std::string orderHash = paramGet(a_params, Dap::KeysParam::ORDER_HASH);
+    std::string from = paramGet(a_params, Dap::KeysParam::FROM);
+    std::string to = paramGet(a_params, Dap::KeysParam::TO);
+    std::string bucket = paramGet(a_params, Dap::KeysParam::BUCKET);
+    std::string seller = paramGet(a_params, Dap::KeysParam::SELLER);
+    std::string buyer = paramGet(a_params, Dap::KeysParam::BUYER);
+    std::string nodeUrl = getNodeUrl(a_params);
+    std::string view = paramGet(a_params, Dap::KeysParam::VIEW);
+    std::string type = paramGet(a_params, Dap::KeysParam::TYPE);
+    std::string limit = paramGet(a_params, Dap::KeysParam::LIMIT);
+    std::string offset = paramGet(a_params, Dap::KeysParam::OFFSET);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (pair.isEmpty() && orderHash.isEmpty())
+    if(pair.empty() && orderHash.empty())
     {
-        return getError(QString("Either pair or order hash must be specified"));
+        return getError("Either pair or order hash must be specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex history -net <net_name> [-pair <BASE/QUOTE> | -order <hash>] [-view events|ohlc|volume] [-type ...] [-from <ts>] [-to <ts>] [-seller <addr>] [-buyer <addr>]
-    QString command = QString("srv_dex history -net %1").arg(network);
-    
-    if (!orderHash.isEmpty())
-    {
-        command += QString(" -order %1").arg(orderHash);
-    }
-    else if (!pair.isEmpty())
-    {
-        command += QString(" -pair %1").arg(pair);
-    }
-    
-    if (!view.isEmpty())
-    {
-        command += QString(" -view %1").arg(view);
-    }
-    if (!type.isEmpty())
-    {
-        command += QString(" -type %1").arg(type);
-    }
-    if (!from.isEmpty())
-    {
-        command += QString(" -from %1").arg(from);
-    }
-    if (!to.isEmpty())
-    {
-        command += QString(" -to %1").arg(to);
-    }
-    if (!bucket.isEmpty())
-    {
-        command += QString(" -bucket %1").arg(bucket);
-    }
-    if (!seller.isEmpty())
-    {
-        command += QString(" -seller %1").arg(seller);
-    }
-    if (!buyer.isEmpty())
-    {
-        command += QString(" -buyer %1").arg(buyer);
-    }
-    if (!limit.isEmpty())
-    {
-        command += QString(" -limit %1").arg(limit);
-    }
-    if (!offset.isEmpty())
-    {
-        command += QString(" -offset %1").arg(offset);
-    }
+    std::string command = "srv_dex history -net " + network;
+
+    if(!orderHash.empty())
+        command += " -order " + orderHash;
+    else if(!pair.empty())
+        command += " -pair " + pair;
+
+    if(!view.empty())
+        command += " -view " + view;
+    if(!type.empty())
+        command += " -type " + type;
+    if(!from.empty())
+        command += " -from " + from;
+    if(!to.empty())
+        command += " -to " + to;
+    if(!bucket.empty())
+        command += " -bucket " + bucket;
+    if(!seller.empty())
+        command += " -seller " + seller;
+    if(!buyer.empty())
+        command += " -buyer " + buyer;
+    if(!limit.empty())
+        command += " -limit " + limit;
+    if(!offset.empty())
+        command += " -offset " + offset;
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

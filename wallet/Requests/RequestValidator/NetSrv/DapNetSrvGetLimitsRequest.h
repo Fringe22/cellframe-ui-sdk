@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapNetSrvGetLimitsRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapNetSrvGetLimitsRequest(QObject *parent = nullptr);
-    explicit DapNetSrvGetLimitsRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapNetSrvGetLimitsRequest() = default;
+    explicit DapNetSrvGetLimitsRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapNetSrvGetLimitsRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

@@ -1,21 +1,21 @@
 #include "DapPollListRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapPollListRequest::DapPollListRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapPollListRequest::DapPollListRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapPollListRequest::DapPollListRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapPollListRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapPollListRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    auto net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if(net.isEmpty()) return getError(QString("The network is not specified."));
-    auto command = QString("poll list -net %1").arg(net);
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    if (net.empty())
+        return getError("The network is not specified.");
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string command = "poll list -net " + net;
+
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
     return requestToNodeJSON(command, nodeUrl);
 }

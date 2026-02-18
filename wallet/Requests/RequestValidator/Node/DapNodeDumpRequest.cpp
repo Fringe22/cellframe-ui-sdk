@@ -1,22 +1,19 @@
 #include "DapNodeDumpRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapNodeDumpRequest::DapNodeDumpRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapNodeDumpRequest::DapNodeDumpRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapNodeDumpRequest::DapNodeDumpRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapNodeDumpRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapNodeDumpRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if(network.isEmpty()) return getError(QString("The network name is not specified"));
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    if (network.empty()) return getError("The network name is not specified");
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("node dump -net %1").arg(network);
+    std::string command = "node dump -net " + network;
 
     return requestToNodeJSON(command, nodeUrl);
 }

@@ -24,7 +24,7 @@ QByteArray DapTxSrvDexOrderRemove::preparationJson(const QVariant &data, QString
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString orderHash  = paramsMap.value(Dap::KeysParam::ORDER_HASH).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString currentNodeUrl = m_opContext.nodeUrl;
+    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     if (currentNodeUrl.isEmpty())
         return getError("DapTxSrvDexOrderRemove requires parameter -nodeUrl (from OperationContext)");

@@ -1,35 +1,42 @@
 #include "DapTxCreateJsonRequest.h"
 #include "CellframeNode.h"
+#include "Helpers/CommandKeys.h"
 
-DapTxCreateJsonRequest::DapTxCreateJsonRequest(QObject *parent)
-    : DapRequestBase(parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapJsonCpp/DapJsonObject.h>
+#include <DapJsonCpp/DapJsonValue.h>
+
+DapTxCreateJsonRequest::DapTxCreateJsonRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapTxCreateJsonRequest::DapTxCreateJsonRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapTxCreateJsonRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapTxCreateJsonRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QByteArray json = a_params.value(Dap::KeysParam::JSON).toByteArray();
-    QString nodeUrl = getNodeUrl(a_params);
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString chain   = a_params.value(Dap::KeysParam::CHAIN).toString();
+    std::string jsonStr = paramGet(a_params, Dap::KeysParam::JSON);
+    std::string nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string chain = paramGet(a_params, Dap::KeysParam::CHAIN);
 
+    if(jsonStr.empty()) return getError("The json is not specified");
+    if(nodeUrl.empty()) return getError("The node url is not specified.");
 
-    QJsonDocument jsonCommand = QJsonDocument::fromJson(a_params.value(Dap::KeysParam::JSON).toString().toUtf8());
-    if(json.isEmpty()) return getError(QString("The json is not specified"));
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
-    QJsonObject txStruct;
-    txStruct.insert(Dap::KeysParam::CHAIN, chain);
-    txStruct.insert(Dap::KeysParam::NET,    network);
-    txStruct.insert("tx_obj", jsonCommand.object());
+    DapJsonDocument txDoc = DapJsonDocument::fromJson(jsonStr);
+    if(txDoc.hasError() || txDoc.isNull())
+        return getError("Invalid JSON in tx_obj");
 
-    QJsonDocument doc(txStruct);
+    DapJsonObject txStruct;
+    txStruct.insert(Dap::KeysParam::CHAIN, DapJsonValue(chain));
+    txStruct.insert(Dap::KeysParam::NET, DapJsonValue(network));
+    txStruct.insert("tx_obj", txDoc.root());
+
+    std::string arguments = DapJsonDocument(txStruct).toJson();
+    if(arguments.empty()) return getError("Failed to serialize tx_struct");
+
     std::map<std::string, std::string> mapReq;
     mapReq["method"] = "tx_create_json";
-    mapReq["arguments"] = doc.toJson().toStdString();
+    mapReq["arguments"] = arguments;
 
-    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
-    return result.toUtf8();
+    std::string response = cellframe_node::getCellframeNodeInterface(nodeUrl)->nodeCommand_MAP(mapReq);
+    dap_json_t* json = dap_json_parse_string(response.c_str());
+    return Dap::DapJsonResult(json, std::move(response));
 }

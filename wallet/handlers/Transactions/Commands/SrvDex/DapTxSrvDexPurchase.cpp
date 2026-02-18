@@ -25,7 +25,7 @@ QByteArray DapTxSrvDexPurchase::preparationJson(const QVariant &data, QString &e
     QString orderHash  = paramsMap.value(Dap::KeysParam::ORDER_HASH).toString();
     QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
     QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString currentNodeUrl = m_opContext.nodeUrl;
+    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
 
     // Optional parameters
     QString unit           = paramsMap.value(Dap::KeysParam::UNIT).toString();

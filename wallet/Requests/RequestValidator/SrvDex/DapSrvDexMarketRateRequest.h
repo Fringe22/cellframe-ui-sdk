@@ -1,28 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapSrvDexMarketRateRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapSrvDexMarketRateRequest(QObject *parent = nullptr);
-    DapSrvDexMarketRateRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSrvDexMarketRateRequest() = default;
+    explicit DapSrvDexMarketRateRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapSrvDexMarketRateRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-

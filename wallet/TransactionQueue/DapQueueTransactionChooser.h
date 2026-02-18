@@ -50,10 +50,10 @@ public:
             };
 
             // Session MUST be set by the caller (via processor->setSession)
-            auto* session = CommandExecution::SessionRegistry::instance()->findSession(opContext.sessionId);
+            auto* session = CommandExecution::SessionRegistry::instance()->findSession(QString::fromStdString(opContext.sessionId));
             Q_ASSERT_X(session, "DapQueueTransactionChooser::sendTxWithContext",
                        qPrintable(QString("Session required for command: %1, sessionId: %2")
-                                  .arg(commandTx, opContext.sessionId)));
+                                  .arg(commandTx, QString::fromStdString(opContext.sessionId))));
             
             // Run with operation context - params stay clean
             DapTaskRunner::runWithContext(commandTx, request, opContext, session, std::move(queueCallback));
@@ -91,9 +91,9 @@ public:
         if(!success)
         {
             // Add wallet_address from operation context
-            if(!opContext.walletAddress.isEmpty())
+            if(!opContext.walletAddress.empty())
             {
-                resultObj["wallet_address"] = opContext.walletAddress;
+                resultObj["wallet_address"] = QString::fromStdString(opContext.walletAddress);
             }
             
             // Remove queueHash from error response

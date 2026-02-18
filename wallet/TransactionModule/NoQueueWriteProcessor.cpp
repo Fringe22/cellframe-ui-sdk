@@ -5,6 +5,7 @@
  */
 
 #include "NoQueueWriteProcessor.h"
+#include "handlers/DapRequestBoundary.h"
 #include "handlers/Core/ICommandDescriptor.h"
 #include "handlers/Core/IExecutionSession.h"
 #include "handlers/Factory/DapTaskRunner.h"
@@ -32,16 +33,16 @@ NoQueueWriteProcessor::NoQueueWriteProcessor(
     , m_onError(request.onError)
 {
     // Initialize operation context
-    m_context.commandName = request.commandName;
-    m_context.bootstrapParams = request.params;
-    m_context.effectiveParams = request.params;
-    m_context.nodeUrl = nodeConfig.nodeUrl;
-    m_context.nodeMode = nodeConfig.nodeMode;
-    m_context.requestId = request.requestId;
+    m_context.commandName = request.commandName.toStdString();
+    m_context.bootstrapParams = Dap::toParamMap(request.params);
+    m_context.effectiveParams = Dap::toParamMap(request.params);
+    m_context.nodeUrl = nodeConfig.nodeUrl.toStdString();
+    m_context.nodeMode = nodeConfig.nodeMode.toStdString();
+    m_context.requestId = request.requestId.toStdString();
     
     Q_ASSERT_X(m_session, "NoQueueWriteProcessor", "Session is required for all commands");
     Q_ASSERT_X(descriptor, "NoQueueWriteProcessor", "Descriptor is required for all commands");
-    m_context.sessionId = m_session->sessionId();
+    m_context.sessionId = m_session->sessionId().toStdString();
     
     qInfo() << LOG_TAG << "Created for:" << m_commandName;
 }

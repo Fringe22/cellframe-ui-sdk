@@ -1,407 +1,401 @@
 #pragma once
-#include <QString>
 
 namespace Dap
 {
 
     struct NodeMode
     {
-        static const QString LOCAL_MODE;
-        static const QString REMOTE_MODE;
-        static const QString LIGHT_MODE;
+        static constexpr const char* LOCAL_MODE  = "local";
+        static constexpr const char* REMOTE_MODE = "remote";
+        static constexpr const char* LIGHT_MODE  = "superLight";
     };
 
     struct CommandParamKeys
     {
-        static const QString RESULT_KEY;
-
-        static const QString COMMAND_KEY;
-        static const QString DATA_KEY;
-        static const QString WALLET_ADDRESS_KEY;
-        static const QString NETWORK_KEY;
-        static const QString WALLET_NAME_KEY;
-        static const QString LIMIT_KEY;
-        static const QString OFFSET_KEY;
-        static const QString NET_FEE_INFO_KEY;
+        static constexpr const char* RESULT_KEY       = "result";
+        static constexpr const char* COMMAND_KEY      = "command";
+        static constexpr const char* DATA_KEY         = "data";
+        static constexpr const char* WALLET_ADDRESS_KEY = "wallet_address";
+        static constexpr const char* NETWORK_KEY      = "network";
+        static constexpr const char* WALLET_NAME_KEY  = "wallet";
+        static constexpr const char* LIMIT_KEY        = "limit";
+        static constexpr const char* OFFSET_KEY       = "offset";
+        static constexpr const char* NET_FEE_INFO_KEY = "net_fee_info";
     };
 
     struct KeysParam
     {
-        static const QString NODE_MODE_KEY;
+        static constexpr const char* NODE_MODE_KEY       = "nodeMode";
 
         // Network
-        static const QString NETWORK_NAME;
-        static const QString NET;
-        static const QString NETWORK_ADDRESS;
-        static const QString CHAIN;
-        static const QString NETWORK_LIST;
-        static const QString NETWORK_ACTIVE_TYPE;
+        static constexpr const char* NETWORK_NAME        = "network";
+        static constexpr const char* NET                 = "net";
+        static constexpr const char* NETWORK_ADDRESS     = "network_address";
+        static constexpr const char* CHAIN               = "chain";
+        static constexpr const char* NETWORK_LIST        = "network_list";
+        static constexpr const char* NETWORK_ACTIVE_TYPE = "network_active_type";
 
-        static const QString NODE_URL;
-        static const QString IS_NODE_WALLET;
-        static const QString NODE_ADDR;
+        static constexpr const char* NODE_URL            = "nodeUrl";
+        static constexpr const char* IS_NODE_WALLET      = "isNodeWallet";
+        static constexpr const char* NODE_ADDR           = "nodeAddr";
         // Wallet
-        static const QString WALLET_NAME;
-        static const QString WALLET_ADDRESS;
-        static const QString WALLET_PATH;
-        static const QString WALLET_PASSWORD;
+        static constexpr const char* WALLET_NAME         = "wallet";
+        static constexpr const char* WALLET_ADDRESS      = "wallet_address";
+        static constexpr const char* WALLET_PATH         = "wallet_path";
+        static constexpr const char* WALLET_PASSWORD     = "wallet_password";
 
-        static const QString NEED_SIGN_KEY;
+        static constexpr const char* NEED_SIGN_KEY       = "isNeedSign";
 
         // TX
-        static const QString SUBTYPE;
-        static const QString TYPE_TX;
-        static const QString TYPE;
-        static const QString PREV_HASH;
-        static const QString OUT_PREV_IDX;
-        static const QString ADDR_FROM;
-        static const QString ADDR_TO;
-        static const QString ADDRESSES_TO;
-        static const QString ADDR;
-        static const QString VALUE;
-        static const QString AMOUNT;
-        static const QString AMOUNT_LIST;
-        static const QString AMOUNT_DATOSHI;
-        static const QString FEE;
-        static const QString FEE_DATOSHI;
-        static const QString FEE_NET;
-        static const QString FEE_NET_DATOSHI;
-        static const QString FEE_NET_ADDR;
-        static const QString FEE_NET_TIKER;
-        static const QString TOKEN_TICKER;
-        static const QString TOKEN_NAME;
-        static const QString TOKEN_NATIVE;
-        static const QString TOKEN_SELL;
-        static const QString TOKEN_BUY;
-        static const QString TOKEN_IN;
+        static constexpr const char* SUBTYPE             = "subtype";
+        static constexpr const char* TYPE_TX             = "type";
+        static constexpr const char* TYPE                = "type";
+        static constexpr const char* PREV_HASH           = "prev_hash";
+        static constexpr const char* OUT_PREV_IDX        = "out_prev_idx";
+        static constexpr const char* ADDR_FROM           = "addr_from";
+        static constexpr const char* ADDR_TO             = "addr_to";
+        static constexpr const char* ADDRESSES_TO        = "addresses_to";
+        static constexpr const char* ADDR                = "addr";
+        static constexpr const char* VALUE               = "value";
+        static constexpr const char* AMOUNT              = "amount";
+        static constexpr const char* AMOUNT_LIST         = "amountList";
+        static constexpr const char* AMOUNT_DATOSHI      = "amount_datoshi";
+        static constexpr const char* FEE                 = "fee";
+        static constexpr const char* FEE_DATOSHI         = "fee_datoshi";
+        static constexpr const char* FEE_NET             = "fee_net";
+        static constexpr const char* FEE_NET_DATOSHI     = "fee_net_datoshi";
+        static constexpr const char* FEE_NET_ADDR        = "fee_net_addr";
+        static constexpr const char* FEE_NET_TIKER       = "fee_net_tiker";
+        static constexpr const char* TOKEN_TICKER        = "token";
+        static constexpr const char* TOKEN_NAME          = "token_name";
+        static constexpr const char* TOKEN_NATIVE        = "token_native";
+        static constexpr const char* TOKEN_SELL          = "token_sell";
+        static constexpr const char* TOKEN_BUY           = "token_buy";
+        static constexpr const char* TOKEN_IN            = "tokenIn";
 
-        static const QString TX_HASH;
-        static const QString PR_HASH;
-        static const QString CL_HASH;
-        static const QString HASH;
-        static const QString PKEY_HASH;
-        static const QString SIGN;
-        static const QString SIGNATURES;
-        static const QString SIGN_TOTAL;
-        static const QString SIGN_EMISSION;
-        static const QString DECIMAL;
-        static const QString WEB3;
-        static const QString RESULT_ARRAY;
-        static const QString WALLET_ADDRESSES;
-        static const QString TOKEN_FROM;
-        static const QString TOKEN_TO;
+        static constexpr const char* TX_HASH             = "tx_hash";
+        static constexpr const char* PR_HASH             = "pr_hash";
+        static constexpr const char* CL_HASH             = "cl_hash";
+        static constexpr const char* HASH                = "hash";
+        static constexpr const char* PKEY_HASH           = "pkey_hash";
+        static constexpr const char* SIGN                = "sign";
+        static constexpr const char* SIGNATURES          = "signatures";
+        static constexpr const char* SIGN_TOTAL          = "signTotal";
+        static constexpr const char* SIGN_EMISSION       = "signEmission";
+        static constexpr const char* DECIMAL             = "decimal";
+        static constexpr const char* WEB3               = "web3";
+        static constexpr const char* RESULT_ARRAY        = "result_array";
+        static constexpr const char* WALLET_ADDRESSES    = "walletAddreses";
+        static constexpr const char* TOKEN_FROM          = "tokenFrom";
+        static constexpr const char* TOKEN_TO            = "tokenTo";
 
-        static const QString PATH_WALLETS_FROM;
-        static const QString PATH_WALLETS_TO;
-        static const QString PATH_WALLET;
-        static const QString PATH_LIST;
-        static const QString CUSTOM_PATHS;
+        static constexpr const char* PATH_WALLETS_FROM   = "pathWalletsFrom";
+        static constexpr const char* PATH_WALLETS_TO     = "pathWalletsTo";
+        static constexpr const char* PATH_WALLET         = "pathWallet";
+        static constexpr const char* PATH_LIST           = "pathList";
+        static constexpr const char* CUSTOM_PATHS        = "customPaths";
 
-    static const QString CERT_TYPE;
-    static const QString CERT_NAME;
-    static const QString CERT_NAME_NEW;
-    static const QString CERT_COMAND_NAMBER;
-    static const QString PATH_CERT;
-    static const QString PATH_CERT_DIST;
-    static const QString SIGN_CERT;
-    static const QString SEED;
+        static constexpr const char* CERT_TYPE           = "certType";
+        static constexpr const char* CERT_NAME           = "certName";
+        static constexpr const char* CERT_NAME_NEW       = "newCertName";
+        static constexpr const char* CERT_COMAND_NAMBER  = "certCommandNumber";
+        static constexpr const char* PATH_CERT           = "pathCert";
+        static constexpr const char* PATH_CERT_DIST      = "distPathCert";
+        static constexpr const char* SIGN_CERT           = "signCert";
+        static constexpr const char* SEED                = "seed";
 
-        static const QString TIME_STAKING;
-        static const QString REINVEST;
-        static const QString STAKE_NO_BASE_FLAG;
-        static const QString SRV_UID;
-        static const QString UNIT;
-        static const QString UNITS;
-        static const QString CATEGORY_CERT;
-        static const QString DIRECTION;
-        static const QString PRICE_MAX;
-        static const QString PRICE_MIN;
-        static const QString EXPIRE;
-        static const QString EXPIRES;
-        static const QString EXT;
-        static const QString REGION;
-        static const QString CONTINENT;
-        static const QString IP;
-        static const QString JSON_ARRAY;
-        static const QString JSON;
-        static const QString PORT;
-        static const QString DATE_SEC;
-        static const QString DATA_PATH;
-        static const QString TSD_ARRAY;
-        static const QString PATH;
-        static const QString STORAGE_KEY;
+        static constexpr const char* TIME_STAKING        = "timeStaking";
+        static constexpr const char* REINVEST            = "reinvest";
+        static constexpr const char* STAKE_NO_BASE_FLAG  = "stakeNoBaseFlag";
+        static constexpr const char* SRV_UID             = "srv_uid";
+        static constexpr const char* UNIT                = "unit";
+        static constexpr const char* UNITS               = "units";
+        static constexpr const char* CATEGORY_CERT       = "categoryCert";
+        static constexpr const char* DIRECTION           = "direction";
+        static constexpr const char* PRICE_MAX           = "price_max";
+        static constexpr const char* PRICE_MIN           = "price_min";
+        static constexpr const char* EXPIRE              = "expire";
+        static constexpr const char* EXPIRES             = "expires";
+        static constexpr const char* EXT                 = "ext";
+        static constexpr const char* REGION              = "region";
+        static constexpr const char* CONTINENT           = "continent";
+        static constexpr const char* IP                  = "ip";
+        static constexpr const char* JSON_ARRAY          = "jsonArray";
+        static constexpr const char* JSON                = "json";
+        static constexpr const char* PORT                = "port";
+        static constexpr const char* DATE_SEC            = "date_to_secs";
+        static constexpr const char* DATA_PATH           = "dataPath";
+        static constexpr const char* TSD_ARRAY           = "tsdArray";
+        static constexpr const char* PATH                = "filePath";
+        static constexpr const char* STORAGE_KEY         = "storegeKey";
 
-        static const QString QUESTION;
-        static const QString VOTE_OPTIONS;
-        static const QString MAX_VOTES_COUNT;
-        static const QString DELEGATED_KEY_REQUIRED;
-        static const QString VOTE_CHANGING_ALLOWED;
-        static const QString OPTION_IDX;
-        static const QString ID_QUEUE;
-        static const QString ADD_PARAM;
-        static const QString WEB3_METHOD;
-        static const QString RATE;
-        static const QString FROM;
-        static const QString VALUE_MIN;
-        static const QString VALUE_MAX;
-        static const QString TAX;
+        static constexpr const char* QUESTION                = "question";
+        static constexpr const char* VOTE_OPTIONS            = "voteOptions";
+        static constexpr const char* MAX_VOTES_COUNT         = "maxVotesCount";
+        static constexpr const char* DELEGATED_KEY_REQUIRED  = "delegatedKeyRequired";
+        static constexpr const char* VOTE_CHANGING_ALLOWED   = "voteChangingAllowed";
+        static constexpr const char* OPTION_IDX              = "optionIdx";
+        static constexpr const char* ID_QUEUE                = "idQueue";
+        static constexpr const char* ADD_PARAM               = "addParam";
+        static constexpr const char* WEB3_METHOD             = "method";
+        static constexpr const char* RATE                    = "rate";
+        static constexpr const char* FROM                    = "from";
+        static constexpr const char* VALUE_MIN               = "valueMin";
+        static constexpr const char* VALUE_MAX               = "valueMax";
+        static constexpr const char* TAX                     = "tax";
 
-        static const QString HASH_QUEUE_KEY;
-        static const QString SELF_KEY;
+        static constexpr const char* HASH_QUEUE_KEY          = "queueHash";
+        static constexpr const char* SELF_KEY                = "self";
 
-        static const QString COMMAND_KEY;
-        static const QString IS_CONSOLE_KEY;
-        static const QString CONSOLE_MODE_KEY;
-        static const QString TEST_EXPENSES;
+        static constexpr const char* COMMAND_KEY             = "commandKey";
+        static constexpr const char* IS_CONSOLE_KEY          = "isConsole";
+        static constexpr const char* CONSOLE_MODE_KEY        = "consoleMode";
+        static constexpr const char* TEST_EXPENSES           = "testExpenses";
 
-        static const QString FLAG;
-        static const QString TOTAL_SUPPLY;
-        static const QString DOMAIN_NAME;
-        static const QString DIRECTORY;
+        static constexpr const char* FLAG                    = "flag";
+        static constexpr const char* TOTAL_SUPPLY            = "totalSupply";
+        static constexpr const char* DOMAIN_NAME             = "domain_name";
+        static constexpr const char* DIRECTORY               = "directory";
 
         // Shared Funds keys
-        static const QString SIGNS_MINIMUM;
-        static const QString PKEY_HASHES;
-        static const QString TAG;
-        static const QString HASH_FORMAT;
-        static const QString LOCAL_ONLY;
+        static constexpr const char* SIGNS_MINIMUM           = "signs_minimum";
+        static constexpr const char* PKEY_HASHES             = "pkey_hashes";
+        static constexpr const char* TAG                     = "tag";
+        static constexpr const char* HASH_FORMAT             = "H";
+        static constexpr const char* LOCAL_ONLY              = "local";
 
         // SrvDex keys
-        static const QString PAIR;
-        static const QString SELLER;
-        static const QString BUYER;
-        static const QString TOKEN;
-        static const QString DEPTH;
-        static const QString BUCKET;
-        static const QString TO;
-        static const QString SIDE;
-        static const QString VERBOSE;
-        static const QString ORDERS;
-        static const QString MIN_RATE;
-        static const QString LIMIT;
-        static const QString ORDER_HASH;
-        static const QString TIMEFRAME;
-        static const QString MODE;
-        static const QString VIEW;
-        
+        static constexpr const char* PAIR                    = "pair";
+        static constexpr const char* SELLER                  = "seller";
+        static constexpr const char* BUYER                   = "buyer";
+        static constexpr const char* TOKEN                   = "token";
+        static constexpr const char* DEPTH                   = "depth";
+        static constexpr const char* BUCKET                  = "bucket";
+        static constexpr const char* TO                      = "to";
+        static constexpr const char* SIDE                    = "side";
+        static constexpr const char* VERBOSE                 = "verbose";
+        static constexpr const char* ORDERS                  = "orders";
+        static constexpr const char* MIN_RATE                = "min_rate";
+        static constexpr const char* LIMIT                   = "limit";
+        static constexpr const char* ORDER_HASH              = "order";
+        static constexpr const char* TIMEFRAME               = "time_frame";
+        static constexpr const char* MODE                    = "mode";
+        static constexpr const char* VIEW                    = "view";
+
         // Fill policy and advanced order settings
-        static const QString FILL_POLICY;
-        static const QString MIN_FILL_VALUE;
-        static const QString MIN_FILL_PCT;
-        static const QString LEFTOVER_ENABLED;
-        static const QString LEFTOVER_RATE;
+        static constexpr const char* FILL_POLICY             = "fill_policy";
+        static constexpr const char* MIN_FILL_VALUE          = "min_fill_value";
+        static constexpr const char* MIN_FILL_PCT            = "min_fill_pct";
+        static constexpr const char* LEFTOVER_ENABLED        = "leftover_enabled";
+        static constexpr const char* LEFTOVER_RATE           = "leftover_rate";
 
         // TxCond keys
-        static const QString STATUS;
-        static const QString ACTION;
-        static const QString PKEY_CERT;
+        static constexpr const char* STATUS                  = "status";
+        static constexpr const char* ACTION                  = "action";
+        static constexpr const char* PKEY_CERT               = "pkey_cert";
         // Pagination keys
-        static const QString OFFSET;
+        static constexpr const char* OFFSET                  = "offset";
     };
 
     struct CategoryCert
     {
-        static const QString PRIVATE;
-        static const QString PUBLIC;
-        static const QString USER_CERT;
+        static constexpr const char* PRIVATE   = "private";
+        static constexpr const char* PUBLIC    = "public";
+        static constexpr const char* USER_CERT = "user";
     };
 
     struct TypeVersionKeys
     {
-        static const QString GUI_VERSION;
-        static const QString NODE_VERSION;
+        static constexpr const char* GUI_VERSION  = "version";
+        static constexpr const char* NODE_VERSION = "version node";
     };
 
     struct CertKeys
     {
         // Keys from GetCertificateListCommand
-        static const QString FILE_NAME;
-        static const QString COMPLETE_BASE_NAME;
-        static const QString FILE_PATH;
-        static const QString DIRECTORY;
-        static const QString ACCESS_KEY_TYPE;
+        static constexpr const char* FILE_NAME            = "fileName";
+        static constexpr const char* COMPLETE_BASE_NAME   = "completeBaseName";
+        static constexpr const char* FILE_PATH            = "filePath";
+        static constexpr const char* DIRECTORY            = "directory";
+        static constexpr const char* ACCESS_KEY_TYPE      = "accessKeyType";
 
         // Keys from DumpCertificateCommand
-        static const QString NAME;
-        static const QString SIGNATURE;
-        static const QString PRIVATE_KEY_SIZE;
-        static const QString PUBLIC_KEY_SIZE;
-        static const QString PUBLIC_KEY;
-        static const QString META_SECTION_COUNT;
-        static const QString SIGNATURE_CHAIN_SIZE;
-        static const QString METADATA;
+        static constexpr const char* NAME                 = "name";
+        static constexpr const char* SIGNATURE            = "signature";
+        static constexpr const char* PRIVATE_KEY_SIZE     = "privateKeySize";
+        static constexpr const char* PUBLIC_KEY_SIZE      = "publicKeySize";
+        static constexpr const char* PUBLIC_KEY           = "publicKey";
+        static constexpr const char* META_SECTION_COUNT   = "metaSectionCount";
+        static constexpr const char* SIGNATURE_CHAIN_SIZE = "signatureChainSize";
+        static constexpr const char* METADATA             = "metadata";
 
         // Metadata object keys
-        static const QString METADATA_KEY;
-        static const QString METADATA_TYPE;
-        static const QString METADATA_LENGTH;
-        static const QString METADATA_VALUE;
+        static constexpr const char* METADATA_KEY         = "key";
+        static constexpr const char* METADATA_TYPE        = "type";
+        static constexpr const char* METADATA_LENGTH      = "length";
+        static constexpr const char* METADATA_VALUE       = "value";
     };
 
     struct JsonKeys
     {
-        static const QString WALLET_NAME;
-        static const QString WALLET_ADDRESS;
-        static const QString NETWORK_NAME;
-        static const QString PASSWORD;
-        static const QString TTL;
-        static const QString NAME;
-        static const QString NETWORK;
-        static const QString NETWORKS;
-        static const QString ADDRESS;
-        static const QString TOKENS;
-        static const QString TOKEN_NAME;
-        static const QString BALANCE;
-        static const QString DATOSHI;
-        static const QString AVAILABLE_COINS;
-        static const QString AVAILABLE_DATOSHI;
-        static const QString PATH;
-        static const QString STATUS;
-        static const QString SIGNS;
-        static const QString SIGN_DEPRICATED;
+        static constexpr const char* WALLET_NAME       = "walletName";
+        static constexpr const char* WALLET_ADDRESS    = "walletAddress";
+        static constexpr const char* NETWORK_NAME      = "networkName";
+        static constexpr const char* PASSWORD          = "password";
+        static constexpr const char* TTL               = "ttl";
+        static constexpr const char* NAME              = "name";
+        static constexpr const char* NETWORK           = "network";
+        static constexpr const char* NETWORKS          = "networks";
+        static constexpr const char* ADDRESS           = "address";
+        static constexpr const char* TOKENS            = "tokens";
+        static constexpr const char* TOKEN_NAME        = "tokenName";
+        static constexpr const char* BALANCE           = "balance";
+        static constexpr const char* DATOSHI           = "datoshi";
+        static constexpr const char* AVAILABLE_COINS   = "availableCoins";
+        static constexpr const char* AVAILABLE_DATOSHI = "availableDatoshi";
+        static constexpr const char* PATH              = "path";
+        static constexpr const char* STATUS            = "status";
+        static constexpr const char* SIGNS             = "signs";
+        static constexpr const char* SIGN_DEPRICATED   = "signDeprecated";
 
-        static const QString RESULT_KEY;
-        static const QString ERROR_KEY;
-        static const QString ERRORS_AS_NODE_KEY;
+        static constexpr const char* RESULT_KEY        = "result";
+        static constexpr const char* ERROR_KEY         = "error";
+        static constexpr const char* ERRORS_AS_NODE_KEY = "errors";
 
-        static const QString TX_HASH;
-        static const QString SUCCESS;
-        static const QString MESSAGE;
-        static const QString LAST_VERSION;
-        static const QString NUMBER_ERROR;
+        static constexpr const char* TX_HASH           = "tx_hash";
+        static constexpr const char* SUCCESS           = "success";
+        static constexpr const char* MESSAGE           = "message_key";
+        static constexpr const char* LAST_VERSION      = "last_version";
+        static constexpr const char* NUMBER_ERROR      = "number_error";
 
-        // ========================================
         // Stake and Validator Keys
-        // ========================================
-
-        // Total stake information keys
-        static const QString TOTAL_KEYS;
-        static const QString TOTAL_WEIGHT_COINS;
-        static const QString TOTAL_WEIGHT_STR;
-        static const QString TOTAL_EFFECTIVE_WEIGHT_COINS;
-        static const QString TOTAL_EFFECTIVE_WEIGHT;
-        static const QString KEY_DELEGATING_MIN_VALUE;
-        static const QString KEY_DELEGATING_MIN_VALUE_TICKER;
-        static const QString EACH_VALIDATOR_MAX_RELATED_WEIGHT;
+        static constexpr const char* TOTAL_KEYS                        = "total keys";
+        static constexpr const char* TOTAL_WEIGHT_COINS                = "total weight coins";
+        static constexpr const char* TOTAL_WEIGHT_STR                  = "total weight str";
+        static constexpr const char* TOTAL_EFFECTIVE_WEIGHT_COINS      = "total effective weight coins";
+        static constexpr const char* TOTAL_EFFECTIVE_WEIGHT            = "total effective weight";
+        static constexpr const char* KEY_DELEGATING_MIN_VALUE          = "key delegating min value";
+        static constexpr const char* KEY_DELEGATING_MIN_VALUE_TICKER   = "key delegating min value ticker";
+        static constexpr const char* EACH_VALIDATOR_MAX_RELATED_WEIGHT = "each validator max related weight";
 
         // Individual stake key information
-        static const QString PKEY_HASH;
-        static const QString STAKE_VALUE;
-        static const QString EFFECTIVE_VALUE;
-        static const QString RELATED_WEIGHT;
-        static const QString NODE_ADDR;
-        static const QString NODE_IP;
-        static const QString NODE_PORT;
-        static const QString SOVEREIGN_ADDR;
-        static const QString SOVEREIGN_TAX;
-        static const QString ACTIVE;
+        static constexpr const char* PKEY_HASH         = "pKey hash";
+        static constexpr const char* STAKE_VALUE       = "stake value";
+        static constexpr const char* EFFECTIVE_VALUE   = "effective value";
+        static constexpr const char* RELATED_WEIGHT    = "related weight";
+        static constexpr const char* NODE_ADDR         = "node addr";
+        static constexpr const char* NODE_IP           = "nodeIp";
+        static constexpr const char* NODE_PORT         = "nodePort";
+        static constexpr const char* SOVEREIGN_ADDR    = "sovereign addr";
+        static constexpr const char* SOVEREIGN_TAX     = "sovereign tax";
+        static constexpr const char* ACTIVE            = "active";
 
         // Transaction history keys
-        static const QString TX_CREATED;
-        static const QString TOKEN_TICKER;
-        static const QString FIRST_TRANSACTION;
-        static const QString RET_CODE_STR;
-        static const QString RET_CODE;
-        static const QString ACTION;
-        static const QString COINS;
-        static const QString SIGNER_NODE_ADDR;
-        static const QString SIGNING_ADDR;
-        static const QString PUBLIC_KEY_HASH;
-        static const QString SENDER_ADDR;
-        static const QString SIGN_TYPE;
+        static constexpr const char* TX_CREATED        = "tx_created";
+        static constexpr const char* TOKEN_TICKER      = "token_ticker";
+        static constexpr const char* FIRST_TRANSACTION = "first_transaction";
+        static constexpr const char* RET_CODE_STR      = "ret_code_str";
+        static constexpr const char* RET_CODE          = "ret_code";
+        static constexpr const char* ACTION            = "action";
+        static constexpr const char* COINS             = "coins";
+        static constexpr const char* SIGNER_NODE_ADDR  = "signer_node_addr";
+        static constexpr const char* SIGNING_ADDR      = "signing_addr";
+        static constexpr const char* PUBLIC_KEY_HASH   = "public_key_hash";
+        static constexpr const char* SENDER_ADDR       = "sender_addr";
+        static constexpr const char* SIGN_TYPE         = "sign_type";
 
         // SrvStake check keys
-        static const QString SRV_STAKE_AUTO_ONLINE;
-        static const QString SRV_STAKE_AUTO_PROC;
-        static const QString SRV_STAKE_AUTO_UPDATE;
-        static const QString SRV_STAKE_DATA_SIGNED;
-        static const QString SRV_STAKE_FOUND_CERT;
-        static const QString SRV_STAKE_ORDER;
-        static const QString SRV_STAKE_SIGN_CORRECT;
-        static const QString SRV_STAKE_SUMMARY;
-        static const QString SRV_STAKE_VERSION;
+        static constexpr const char* SRV_STAKE_AUTO_ONLINE  = "auto_online";
+        static constexpr const char* SRV_STAKE_AUTO_PROC    = "auto_proc";
+        static constexpr const char* SRV_STAKE_AUTO_UPDATE  = "auto_update";
+        static constexpr const char* SRV_STAKE_DATA_SIGNED  = "data_signed";
+        static constexpr const char* SRV_STAKE_FOUND_CERT   = "found_cert";
+        static constexpr const char* SRV_STAKE_ORDER        = "order";
+        static constexpr const char* SRV_STAKE_SIGN_CORRECT = "sign_correct";
+        static constexpr const char* SRV_STAKE_SUMMARY      = "summary";
+        static constexpr const char* SRV_STAKE_VERSION      = "version";
 
         // Block count keys
-        static const QString BLOCKS_COUNT;
+        static constexpr const char* BLOCKS_COUNT      = "blocksCount";
 
         // Block list keys
-        static const QString BLOCK_LIST;
-        static const QString BLOCK_NUMBER;
-        static const QString TS_CREATE;
-        static const QString TOTAL_BLOCKS;
+        static constexpr const char* BLOCK_LIST        = "blockList";
+        static constexpr const char* BLOCK_NUMBER      = "block_number";
+        static constexpr const char* TS_CREATE         = "ts_create";
+        static constexpr const char* TOTAL_BLOCKS      = "totalBlocks";
 
         // Rewards keys
-        static const QString VALIDATOR_ADDR;
-        static const QString REWARD_COINS_TX_OUT;
-        static const QString REWARD_VALUE_TX_OUT;
-        static const QString REWARD_COINS_TOTAL;
-        static const QString REWARD_VALUE_TOTAL;
-        static const QString REWARD_LIST;
+        static constexpr const char* VALIDATOR_ADDR        = "validator_addr";
+        static constexpr const char* REWARD_COINS_TX_OUT   = "reward_coins_tx_out";
+        static constexpr const char* REWARD_VALUE_TX_OUT   = "reward_value_tx_out";
+        static constexpr const char* REWARD_COINS_TOTAL    = "reward_coins_total";
+        static constexpr const char* REWARD_VALUE_TOTAL    = "reward_value_total";
+        static constexpr const char* REWARD_LIST           = "reward_list";
 
         // TxCond keys
-        static const QString SRV_UID;
-        static const QString TX_FIRST;
-        static const QString TX_LAST;
-        static const QString TOTAL_COUNT;
-        static const QString OWNER_ADDR;
-        static const QString OWNER_PKEY_HASH;
-        static const QString TOKEN;
+        static constexpr const char* SRV_UID           = "srv_uid";
+        static constexpr const char* TX_FIRST          = "tx_first";
+        static constexpr const char* TX_LAST           = "tx_last";
+        static constexpr const char* TOTAL_COUNT       = "total_count";
+        static constexpr const char* OWNER_ADDR        = "owner_addr";
+        static constexpr const char* OWNER_PKEY_HASH   = "owner_pkey_hash";
+        static constexpr const char* TOKEN             = "token";
 
         // TxCond list extended keys
-        static const QString COND_PKEY_HASH;
-        static const QString TS_EXPIRES;
-        static const QString TICKER;
-        static const QString VALUE;
+        static constexpr const char* COND_PKEY_HASH    = "cond_pkey_hash";
+        static constexpr const char* TS_EXPIRES        = "ts_expires";
+        static constexpr const char* TICKER            = "ticker";
+        static constexpr const char* VALUE             = "value";
 
         // TxCond history keys
-        static const QString HISTORY;
-        static const QString TOTAL_ENTRIES;
-        static const QString TOTAL_CHAIN_LENGTH;
-        static const QString CHANGE_DATOSHI;
-        static const QString CHANGE_COINS;
-        static const QString BALANCE_DATOSHI;
-        static const QString BALANCE_COINS;
-        static const QString TS_CREATED;
+        static constexpr const char* HISTORY           = "history";
+        static constexpr const char* TOTAL_ENTRIES     = "total_entries";
+        static constexpr const char* TOTAL_CHAIN_LENGTH = "total_chain_length";
+        static constexpr const char* CHANGE_DATOSHI    = "change_datoshi";
+        static constexpr const char* CHANGE_COINS      = "change_coins";
+        static constexpr const char* BALANCE_DATOSHI   = "balance_datoshi";
+        static constexpr const char* BALANCE_COINS     = "balance_coins";
+        static constexpr const char* TS_CREATED        = "ts_created";
     };
 
     struct WalletStatus
     {
-        static const QString NON_ACTIVE_KEY;
-        static const QString ACTIVE_KEY;
-        static const QString INVALID_KEY;
-        static const QString NON_PROTECT_KEY;
+        static constexpr const char* NON_ACTIVE_KEY  = "non-Active";
+        static constexpr const char* ACTIVE_KEY      = "Active";
+        static constexpr const char* INVALID_KEY     = "Invalid";
+        static constexpr const char* NON_PROTECT_KEY = "";
     };
 
     struct CommonKeys
     {
-        static const QString DEFAULT;
+        static constexpr const char* DEFAULT = "default";
     };
 
     struct FeeKeys
     {
         // Network fee keys
-        static const QString NETWORK_FEE;
-        static const QString FEE_COINS;
-        static const QString FEE_DATOSHI;
-        static const QString FEE_TICKER;
-        static const QString FEE_ADDR;
+        static constexpr const char* NETWORK_FEE        = "network_fee";
+        static constexpr const char* FEE_COINS          = "fee_coins";
+        static constexpr const char* FEE_DATOSHI        = "fee_datoshi";
+        static constexpr const char* FEE_TICKER         = "fee_ticker";
+        static constexpr const char* FEE_ADDR           = "fee_addr";
 
         // Validator fee keys
-        static const QString VALIDATOR_FEE;
-        static const QString MIN_FEE_COINS;
-        static const QString MIN_FEE_DATOSHI;
-        static const QString MAX_FEE_COINS;
-        static const QString MAX_FEE_DATOSHI;
-        static const QString AVERAGE_FEE_COINS;
-        static const QString AVERAGE_FEE_DATOSHI;
-        static const QString MEDIAN_FEE_COINS;
-        static const QString MEDIAN_FEE_DATOSHI;
+        static constexpr const char* VALIDATOR_FEE      = "validator_fee";
+        static constexpr const char* MIN_FEE_COINS      = "min_fee_coins";
+        static constexpr const char* MIN_FEE_DATOSHI    = "min_fee_datoshi";
+        static constexpr const char* MAX_FEE_COINS      = "max_fee_coins";
+        static constexpr const char* MAX_FEE_DATOSHI    = "max_fee_datoshi";
+        static constexpr const char* AVERAGE_FEE_COINS  = "average_fee_coins";
+        static constexpr const char* AVERAGE_FEE_DATOSHI = "average_fee_datoshi";
+        static constexpr const char* MEDIAN_FEE_COINS   = "median_fee_coins";
+        static constexpr const char* MEDIAN_FEE_DATOSHI = "median_fee_datoshi";
     };
 
     struct HistoryKeys
     {
-        static const QString POLL_VOTING;
-        static const QString POLL_VOTE;
+        static constexpr const char* POLL_VOTING = "Poll Create";
+        static constexpr const char* POLL_VOTE   = "Poll Vote";
     };
 
 }

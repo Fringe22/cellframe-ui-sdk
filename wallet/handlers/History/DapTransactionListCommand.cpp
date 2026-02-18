@@ -1,4 +1,5 @@
 #include "DapTransactionListCommand.h"
+#include "DapRequestBoundary.h"
 #include "Response/DapFeeResponse.h"
 #include "Factory/CommandRegistration.h"
 
@@ -22,7 +23,7 @@ QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
     QString addr = params.value(Dap::KeysParam::ADDR).toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(DapFeeResponse(operationContext()).getFee(params));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(Dap::toParamMap(params)));
 
     QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory, params);
 

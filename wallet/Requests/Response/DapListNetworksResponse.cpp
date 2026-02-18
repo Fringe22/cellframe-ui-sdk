@@ -1,35 +1,49 @@
 #include "DapListNetworksResponse.h"
+#include "DapRequestTypes.h"
+#include "DapRequestBase.h"
+#include <DapLogCpp/DapLog.h>
 
-DapListNetworksResponse::DapListNetworksResponse(QObject *parent)
-    : DapListNetworksRequest(parent)
-{}
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapJsonCpp/DapJsonObject.h>
+#include <DapJsonCpp/DapJsonArray.h>
+#include <DapJsonCpp/DapJsonValue.h>
 
-DapListNetworksResponse::DapListNetworksResponse(const OperationContext& context, QObject *parent)
-    : DapListNetworksRequest(context, parent)
-{}
+#define LOG_TAG "DapListNetworksResponse"
 
-QStringList DapListNetworksResponse::getListNetworks(const QVariantMap &a_params)
+std::vector<std::string> DapListNetworksResponse::getListNetworks(const Dap::ParamMap& a_params)
 {
     auto respondVar = DapListNetworksRequest::requestToNode(a_params);
-    auto respond = getJsonResult(respondVar,"net list");
-    QString errorMsg = getError(respond.error);
-    if(!errorMsg.isEmpty())
+    auto respond = getJsonResultDoc(respondVar, "net list");
+
+    if(!respond.error.empty())
     {
-        qWarning() << "[DapListNetworksResponse] Get net list. Error:" << errorMsg;
-        return QStringList();
+        dapWarning() << "[DapListNetworksResponse] Get net list. Error:" << respond.error;
+        return {};
     }
 
-    if(respond.result.isArray() && respond.result.toArray().first().isObject())
-    {
-        auto networksObject = respond.result.toArray()[0].toObject();
-        auto networksArray = networksObject["networks"].toArray();
-        QStringList listNetworks;
-        for(const auto& item: std::as_const(networksArray))
-        {
-            listNetworks.append(item.toString());
-        }
-        return listNetworks;
-    }
+    if(!respond.result.isArray())
+        return {};
 
-    return QStringList();
+    DapJsonArray resultArr = respond.result.toArray();
+    if(resultArr.isEmpty())
+        return {};
+
+    DapJsonValue firstElem = resultArr.at(0);
+    if(!firstElem.isObject())
+        return {};
+
+    DapJsonObject firstObj = firstElem.toObject();
+    DapJsonValue networksVal = firstObj.value("networks");
+    if(!networksVal.isArray())
+        return {};
+
+    DapJsonArray networksArray = networksVal.toArray();
+    std::vector<std::string> listNetworks;
+    for(int i = 0; i < networksArray.size(); ++i)
+    {
+        std::string s = networksArray.at(i).toString();
+        if(!s.empty())
+            listNetworks.push_back(s);
+    }
+    return listNetworks;
 }

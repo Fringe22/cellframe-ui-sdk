@@ -1,14 +1,16 @@
 #pragma once
 
-#include <QString>
+#include <string>
 
 #include "RequestValidator/Net/DapNetworkStatusRequest.h"
+#include "../../handlers/CommandType.h"
 
-class DapNetworkStatusResponse:public DapNetworkStatusRequest
+class DapNetworkStatusResponse : public DapNetworkStatusRequest
 {
 public:
-    DapNetworkStatusResponse(QObject *parent=nullptr);
-    explicit DapNetworkStatusResponse(const OperationContext& context, QObject *parent=nullptr);
+    DapNetworkStatusResponse() = default;
+    explicit DapNetworkStatusResponse(const OperationContext& context)
+        : DapNetworkStatusRequest(context) {}
 
-    NetworkSpace::NetworkStatus getNetworkStatus(const QVariantMap& a_params, QString* errorMessage = nullptr);
+    NetworkSpace::NetworkStatus getNetworkStatus(const Dap::ParamMap& a_params, std::string* errorMessage = nullptr);
 };

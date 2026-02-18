@@ -201,10 +201,10 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
     QVariantMap paramsMap = data.toMap();
     
     // Use OperationContext for routing/service data
-    QString dataPath = m_opContext.dataPath;
-    QString nodeUrl = m_opContext.nodeUrl;
+    QString dataPath = QString::fromStdString(m_opContext.dataPath);
+    QString nodeUrl = QString::fromStdString(m_opContext.nodeUrl);
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath = m_opContext.walletPath;
+    QString walletPath = QString::fromStdString(m_opContext.walletPath);
 
     QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
     auto getError = [](const QString& error) -> QByteArray

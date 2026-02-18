@@ -8,6 +8,7 @@
 #include <QDataStream>
 #include <QByteArray>
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
 
 DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject *parent)
     : DapAbstractCommand{asServiceName, parent}
@@ -19,14 +20,14 @@ DapDictionaryCommand::DapDictionaryCommand(const QString &asServiceName, QObject
 void DapDictionaryCommand::updateVersionNode(bool isUpdate)
 {
     // Get nodeUrl from operation context (filled during command execution)
-    QString nodeUrl = m_opContext.nodeUrl;
+    QString nodeUrl = QString::fromStdString(m_opContext.nodeUrl);
     if (nodeUrl.isEmpty()) {
         qWarning() << "[DapDictionaryCommand] nodeUrl not available in context, skipping version update";
         return;
     }
     
-    QVariantMap request = {{Dap::KeysParam::NODE_URL, nodeUrl}};
-    QString version = DapVersionResponse().getVersion(request);
+    Dap::ParamMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
+    QString version = QString::fromStdString(DapVersionResponse().getVersion(request));
     if(!version.isEmpty() && version != m_dictionary->getNodeVersion())
     {
         m_dictionary->setNodeVersion(std::move(version), isUpdate);
@@ -147,13 +148,24 @@ QJsonDocument DapDictionaryCommand::getData()
     };
 
     QJsonObject data;
-    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
+    Dap::ParamMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
 
-    data["wallets"] = stringListToJson(DapListWalletsResponse().getListWallets_depricated(request).keys());
+    {
+        auto walletMap = DapListWalletsResponse().getListWallets_depricated(request);
+        QStringList walletKeys;
+        for(const auto& [k, v] : walletMap)
+            walletKeys.append(QString::fromStdString(k));
+        data["wallets"] = stringListToJson(walletKeys);
+    }
     /// TODO: to refactor
     /// LOCAL - default
 
-    QStringList netlist = DapListNetworksResponse().getListNetworks(request);
+    QStringList netlist;
+    {
+        auto networks = DapListNetworksResponse().getListNetworks(request);
+        for(const auto& n : networks)
+            netlist.append(QString::fromStdString(n));
+    }
 
     data["networks"] = stringListToJson(netlist);
     data["pubCertName"] = stringListToJson(m_pubCertName);
@@ -233,23 +245,32 @@ void DapDictionaryCommand::updateTokens()
     QMap<QPair<QString, QString>, QStringList> result;
     QStringList walletList;
     
-    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
-    walletList = DapListWalletsResponse().getListWallets_depricated(request).keys();
+    Dap::ParamMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
+    {
+        auto walletMap = DapListWalletsResponse().getListWallets_depricated(request);
+        for(const auto& [k, v] : walletMap)
+            walletList.append(QString::fromStdString(k));
+    }
 
-    QStringList netList = DapListNetworksResponse().getListNetworks(request);
+    QStringList netList;
+    {
+        auto networks = DapListNetworksResponse().getListNetworks(request);
+        for(const auto& n : networks)
+            netList.append(QString::fromStdString(n));
+    }
 
     for(const QString& wallet: std::as_const(walletList))
     {
         for(const QString& net: std::as_const(netList))
         {
-            QVariantMap walletRequest = request;
-            walletRequest.insert(Dap::KeysParam::NETWORK_NAME, net);
-            walletRequest.insert(Dap::KeysParam::WALLET_NAME, wallet);
+            Dap::ParamMap walletRequest = request;
+            walletRequest[Dap::KeysParam::NETWORK_NAME] = net.toStdString();
+            walletRequest[Dap::KeysParam::WALLET_NAME] = wallet.toStdString();
             auto resultRequest = DapWalletInfoResponse().getWalletInfo(walletRequest);
             QStringList listTicker;
-            for(const auto& token: std::as_const(resultRequest.tokenList))
+            for(const auto& token: resultRequest.tokenList)
             {
-                listTicker.append(token.token);
+                listTicker.append(QString::fromStdString(token.token));
             }
 
             if(!listTicker.isEmpty())
@@ -268,17 +289,24 @@ void DapDictionaryCommand::updateMempoolTokens()
 {
     QMap<QString, QStringList> result;
     
-    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
-    QStringList netList = DapListNetworksResponse().getListNetworks(request);
+    Dap::ParamMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
+    QStringList netList;
+    {
+        auto networks = DapListNetworksResponse().getListNetworks(request);
+        for(const auto& n : networks)
+            netList.append(QString::fromStdString(n));
+    }
 
     for(const QString& net: std::as_const(netList))
     {
-        QVariantMap netRequest = request;
-        netRequest.insert(Dap::KeysParam::NETWORK_NAME, net);
+        Dap::ParamMap netRequest = request;
+        netRequest[Dap::KeysParam::NETWORK_NAME] = net.toStdString();
 
         auto resultRequest = DapListTokensResponse().getListTokens(netRequest);
 
-        QStringList listTicker = resultRequest.keys();
+        QStringList listTicker;
+        for(const auto& [k, v] : resultRequest)
+            listTicker.append(QString::fromStdString(k));
 
         if(!listTicker.isEmpty())
         {
@@ -298,8 +326,8 @@ void DapDictionaryCommand::updateMempoolTokens()
 void DapDictionaryCommand::updateChains()
 {
     QMap<QString, QStringList> result;
-    QVariantMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
-    QByteArray resultArray(DapNetListChainsRequest(operationContext()).requestToNode(request).toJsonDocument().toJson());
+    Dap::ParamMap request = {{Dap::KeysParam::NODE_URL, m_opContext.nodeUrl}};
+    QByteArray resultArray(Dap::toQJsonDocument(DapNetListChainsRequest(operationContext()).requestToNode(request)).toJson());
     QString resultRequest(resultArray);
 
     resultRequest = resultRequest.remove("Networks:\n\t");
@@ -324,7 +352,12 @@ void DapDictionaryCommand::updateChains()
         }
     };
 
-    QStringList netlist = DapListNetworksResponse().getListNetworks(request);
+    QStringList netlist;
+    {
+        auto networks = DapListNetworksResponse().getListNetworks(request);
+        for(const auto& n : networks)
+            netlist.append(QString::fromStdString(n));
+    }
 
     for (int i = 0; i < list.length(); ++i)
     {

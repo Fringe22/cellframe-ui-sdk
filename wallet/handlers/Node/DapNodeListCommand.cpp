@@ -1,4 +1,5 @@
 #include "DapNodeListCommand.h"
+#include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
 #include "Factory/CommandRegistration.h"
 
@@ -15,7 +16,7 @@ QVariant DapNodeListCommand::respondToClient(const QVariant &args)
 
     auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
-    QByteArray resultArray(DapNodeListRequest(operationContext()).requestToNode(args.toMap()).toJsonDocument().toJson());
+    QByteArray resultArray(Dap::toQJsonDocument(DapNodeListRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
     QString result(resultArray);
 
     QJsonObject resultObj;

@@ -40,7 +40,7 @@ QByteArray DapTxOrderStaker::preparationJson(const QVariant &data, QString &erro
     QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = m_opContext.nodeUrl;
+    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
     QString tax = paramsMap.value(Dap::KeysParam::TAX).toString();
 
     if (sourceUrl.isEmpty())

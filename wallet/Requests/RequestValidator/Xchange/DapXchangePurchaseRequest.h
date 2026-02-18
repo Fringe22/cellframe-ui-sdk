@@ -1,15 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapXchangePurchaseRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapXchangePurchaseRequest(QObject *parent = nullptr);
-    explicit DapXchangePurchaseRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapXchangePurchaseRequest() = default;
+    explicit DapXchangePurchaseRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapXchangePurchaseRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

@@ -7,6 +7,7 @@
 #include "DapDefaultUIFormatter.h"
 #include <QRegularExpression>
 #include <QDebug>
+#include <set>
 
 #define LOG_TAG "[DapDefaultUIFormatter]"
 
@@ -17,57 +18,59 @@ DapDefaultUIFormatter::DapDefaultUIFormatter(QObject* parent)
 
 QVariantMap DapDefaultUIFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
-    
+    const auto& params = ctx.effectiveParams;
+
     QVariantMap result;
     QJsonArray bodyArray;
-    
+
     // Title from command name
-    QString head = formatTitle(ctx.commandName);
-    
+    QString head = formatTitle(QString::fromStdString(ctx.commandName));
+
     // === Priority fields (shown first in specific order) ===
-    
-    // Wallet name
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-    if (!walletName.isEmpty()) {
+
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
+    if(!walletName.isEmpty())
+    {
         bodyArray.append(makeBodyItem(WALLET_NAME_LABEL, walletName));
     }
-    
-    // Wallet address
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    if (!walletAddr.isEmpty()) {
+
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
+    if(!walletAddr.isEmpty())
+    {
         bodyArray.append(makeBodyItem(WALLET_ADDRESS_LABEL, walletAddr, QString(), true));
     }
-    
-    // Network
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if (!network.isEmpty()) {
+
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
+    if(!network.isEmpty())
+    {
         bodyArray.append(makeBodyItem(NETWORK_LABEL, network));
     }
-    
-    // Destination address
-    QString addrTo = params.value(Dap::KeysParam::ADDR_TO).toString();
-    if (addrTo.isEmpty()) {
-        addrTo = params.value(Dap::KeysParam::ADDR).toString();
+
+    QString addrTo = paramQ(params, Dap::KeysParam::ADDR_TO);
+    if(addrTo.isEmpty())
+    {
+        addrTo = paramQ(params, Dap::KeysParam::ADDR);
     }
-    if (!addrTo.isEmpty()) {
+    if(!addrTo.isEmpty())
+    {
         bodyArray.append(makeBodyItem(ADDRESS_TO_LABEL, addrTo, QString(), true));
     }
-    
-    // Amount with token
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
-    QString token = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-    if (token.isEmpty()) {
-        token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
+
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
+    QString token = paramQ(params, Dap::KeysParam::TOKEN_NAME);
+    if(token.isEmpty())
+    {
+        token = paramQ(params, Dap::KeysParam::TOKEN_TICKER);
     }
-    if (!amount.isEmpty()) {
+    if(!amount.isEmpty())
+    {
         QString formattedAmount = QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString());
         bodyArray.append(makeBodyItem(AMOUNT_LABEL, formattedAmount, token));
     }
-    
+
     // === Remaining params (skip already shown and internal) ===
-    
-    static const QSet<QString> priorityKeys = {
+
+    static const std::set<std::string> priorityKeys = {
         Dap::KeysParam::WALLET_NAME,
         Dap::KeysParam::WALLET_ADDRESS,
         Dap::KeysParam::NETWORK_NAME,
@@ -82,49 +85,51 @@ QVariantMap DapDefaultUIFormatter::format(const OperationContext& ctx)
         Dap::KeysParam::NEED_SIGN_KEY,
         Dap::KeysParam::DATA_PATH
     };
-    
-    for (auto it = params.constBegin(); it != params.constEnd(); ++it) {
-        const QString& key = it.key();
-        
-        // Skip already shown and internal keys
-        if (priorityKeys.contains(key) || !shouldDisplayKey(key)) {
+
+    for(auto it = params.cbegin(); it != params.cend(); ++it)
+    {
+        const std::string& key = it->first;
+        QString qKey = QString::fromStdString(key);
+
+        if(priorityKeys.count(key) || !shouldDisplayKey(qKey))
+        {
             continue;
         }
-        
-        QString value = it.value().toString();
-        if (!value.isEmpty()) {
-            QString label = formatKeyLabel(key);
-            bool isCopyable = key.contains("addr", Qt::CaseInsensitive) ||
-                              key.contains("hash", Qt::CaseInsensitive) ||
-                              key.contains("pkey", Qt::CaseInsensitive);
+
+        QString value = QString::fromStdString(it->second);
+        if(!value.isEmpty())
+        {
+            QString label = formatKeyLabel(qKey);
+            bool isCopyable = qKey.contains("addr", Qt::CaseInsensitive) ||
+                              qKey.contains("hash", Qt::CaseInsensitive) ||
+                              qKey.contains("pkey", Qt::CaseInsensitive);
             bodyArray.append(makeBodyItem(label, value, QString(), isCopyable));
         }
     }
-    
+
     // === Fee section (shown last) ===
-    
-    QString nativeTicker = ctx.nativeTicker;
-    
-    // Validator fee
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    if (!fee.isEmpty()) {
+
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
+
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    if(!fee.isEmpty())
+    {
         QString formattedFee = QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString());
         bodyArray.append(makeBodyItem(FEE_VALIDATOR_LABEL, formattedFee, nativeTicker));
     }
 
-    // Network fee
-    QString feeNet = ctx.feeNet;
-    if (!feeNet.isEmpty() && feeNet != "0" && feeNet != "0.0") {
-        QString formattedFeeNet = QString::fromStdString(Dap::Coin(feeNet.toStdString()).toCoinsString());
+    if(!ctx.feeNet.empty() && ctx.feeNet != "0" && ctx.feeNet != "0.0")
+    {
+        QString formattedFeeNet = QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString());
         bodyArray.append(makeBodyItem(FEE_NET_LABEL, formattedFeeNet, nativeTicker));
     }
-    
+
     result.insert("head", head);
     result.insert("body", bodyArray.toVariantList());
-    
-    qDebug() << LOG_TAG << "Generated default markup for:" << ctx.commandName
+
+    qDebug() << LOG_TAG << "Generated default markup for:" << QString::fromStdString(ctx.commandName)
              << "fields:" << bodyArray.size();
-    
+
     return result;
 }
 

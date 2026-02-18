@@ -1,6 +1,7 @@
 #include "DapGetSrvDexFindMatchesCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexFindMatchesRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexFindMatchesCommand::DapGetSrvDexFindMatchesCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -25,11 +26,11 @@ QVariant DapGetSrvDexFindMatchesCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::WALLET_ADDRESS, walletAddress}
     };
     
-    auto resultJson = DapSrvDexFindMatchesRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexFindMatchesCommand");
+    auto resultJson = DapSrvDexFindMatchesRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexFindMatchesCommand");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

@@ -1,44 +1,63 @@
 #include "DapVersionResponse.h"
+#include "DapRequestTypes.h"
+#include "DapRequestBase.h"
+#include <DapLogCpp/DapLog.h>
 
-DapVersionResponse::DapVersionResponse(QObject *parent)
-    : DapVersionRequest(parent)
-{}
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapJsonCpp/DapJsonObject.h>
+#include <DapJsonCpp/DapJsonArray.h>
+#include <DapJsonCpp/DapJsonValue.h>
 
-DapVersionResponse::DapVersionResponse(const OperationContext& context, QObject *parent)
-    : DapVersionRequest(context, parent)
-{}
+#include <sstream>
+#include <algorithm>
 
-QString DapVersionResponse::getVersion(const QVariantMap &a_params)
+#define LOG_TAG "DapVersionResponse"
+
+static std::string trim(const std::string& s)
+{
+    auto start = s.find_first_not_of(" \t");
+    if(start == std::string::npos) return "";
+    auto end = s.find_last_not_of(" \t");
+    return s.substr(start, end - start + 1);
+}
+
+static std::string lastWord(const std::string& s)
+{
+    std::istringstream iss(s);
+    std::string word;
+    while(iss >> word) {}
+    return word;
+}
+
+std::string DapVersionResponse::getVersion(const Dap::ParamMap& a_params)
 {
     auto resultJson = requestToNode(a_params);
-    auto resultStruct = getJsonResult(resultJson, "getVersion");
+    auto resultStruct = getJsonResultDoc(resultJson, "getVersion");
 
-    auto result = resultStruct.result;
-    if(result.isNull())
+    if(resultStruct.result.isNull())
     {
-        qWarning() << "[getVersion] The result block is empty, possibly an error.";
+        dapWarning() << "[getVersion] The result block is empty, possibly an error.";
         return "";
     }
-    if(!result.isArray())
+    if(!resultStruct.result.isArray())
     {
-        qWarning() << "[getVersion] the output is not a list.";
+        dapWarning() << "[getVersion] the output is not a list.";
         return "";
     }
-    auto arrayRespond = result.toArray();
-    if(arrayRespond.isEmpty())
+    DapJsonArray arr = resultStruct.result.toArray();
+    if(arr.isEmpty())
     {
-        qWarning() << "[getVersion] array is empty.";
+        dapWarning() << "[getVersion] array is empty.";
         return "";
     }
-    auto object = arrayRespond[0].toObject();
-    if(object.contains("status"))
-    {
-        QString status = object.value("status").toString().trimmed();
-        QStringList list = status.split(" ");
-        if(!list.isEmpty())
-        {
-            return list.back();
-        }
-    }
+    DapJsonValue firstElem = arr.at(0);
+    if(!firstElem.isObject())
+        return "";
+
+    DapJsonObject obj = firstElem.toObject();
+    std::string status = trim(obj.value("status").toString());
+    if(!status.empty())
+        return lastWord(status);
+
     return "";
 }

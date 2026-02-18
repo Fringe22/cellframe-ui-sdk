@@ -1,31 +1,23 @@
 #include "DapMempoolCheckRequest.h"
+#include "Helpers/CommandKeys.h"
 
-DapMempoolCheckRequest::DapMempoolCheckRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapMempoolCheckRequest::DapMempoolCheckRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapMempoolCheckRequest::DapMempoolCheckRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapMempoolCheckRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapMempoolCheckRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    auto net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    auto hash = a_params.value(Dap::KeysParam::TX_HASH).toString();
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string hash = paramGet(a_params, Dap::KeysParam::TX_HASH);
 
-    if(net.isEmpty() || hash.isEmpty())
-    {
-        return getError(QString("No argument."));
-    }
+    if (net.empty() || hash.empty())
+        return getError("No argument.");
 
-    // Get nodeUrl from context (priority) or params (fallback)
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) {
-        return getError(QString("The node url is not specified."));
-    }
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty())
+        return getError("The node url is not specified.");
 
-    auto command = QString("mempool check -net %1 -datum %2")
-                       .arg(net, hash);
+    std::string command = "mempool check -net " + net + " -datum " + hash;
 
     return requestToNodeJSON(command, nodeUrl);
 }

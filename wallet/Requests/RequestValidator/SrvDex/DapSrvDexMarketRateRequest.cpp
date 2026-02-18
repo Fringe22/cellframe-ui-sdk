@@ -1,63 +1,39 @@
 #include "DapSrvDexMarketRateRequest.h"
 
-DapSrvDexMarketRateRequest::DapSrvDexMarketRateRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexMarketRateRequest::DapSrvDexMarketRateRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexMarketRateRequest::DapSrvDexMarketRateRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexMarketRateRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexMarketRateRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString pair = a_params.value(Dap::KeysParam::PAIR).toString();
-    QString from = a_params.value(Dap::KeysParam::FROM).toString();
-    QString to = a_params.value(Dap::KeysParam::TO).toString();
-    QString bucket = a_params.value(Dap::KeysParam::BUCKET).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string pair = paramGet(a_params, Dap::KeysParam::PAIR);
+    std::string from = paramGet(a_params, Dap::KeysParam::FROM);
+    std::string to = paramGet(a_params, Dap::KeysParam::TO);
+    std::string bucket = paramGet(a_params, Dap::KeysParam::BUCKET);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (pair.isEmpty())
+    if(pair.empty())
     {
-        return getError(QString("The pair is not specified"));
+        return getError("The pair is not specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex market_rate -net <net_name> -pair <BASE/QUOTE> [-from <T0>] [-to <T1>] [-bucket <sec>]
-    QString command = QString("srv_dex market_rate -net %1 -pair %2").arg(network, pair);
-    
-    if (!from.isEmpty())
-    {
-        command += QString(" -from %1").arg(from);
-    }
-    if (!to.isEmpty())
-    {
-        command += QString(" -to %1").arg(to);
-    }
-    if (!bucket.isEmpty())
-    {
-        command += QString(" -bucket %1").arg(bucket);
-    }
+    std::string command = "srv_dex market_rate -net " + network + " -pair " + pair;
+
+    if(!from.empty())
+        command += " -from " + from;
+    if(!to.empty())
+        command += " -to " + to;
+    if(!bucket.empty())
+        command += " -bucket " + bucket;
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -60,13 +60,13 @@ int CommandHistoryService::recordStart(const QString& requestId,
     entry.network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     entry.walletAddress = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     
-    // From operation context if provided
+    // From operation context if provided (convert std::string -> QString at boundary)
     if (opContext) {
-        entry.queueHash = opContext->queueHash;
-        entry.nodeUrl = opContext->nodeUrl;
-        entry.nodeMode = opContext->nodeMode;
+        entry.queueHash = QString::fromStdString(opContext->queueHash);
+        entry.nodeUrl = QString::fromStdString(opContext->nodeUrl);
+        entry.nodeMode = QString::fromStdString(opContext->nodeMode);
         if (entry.walletAddress.isEmpty()) {
-            entry.walletAddress = opContext->walletAddress;
+            entry.walletAddress = QString::fromStdString(opContext->walletAddress);
         }
     }
     

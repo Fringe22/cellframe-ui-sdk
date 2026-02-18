@@ -1,14 +1,13 @@
 #pragma once
 
-#include <QString>
 #include "DapRequestBase.h"
 
 class DapTxCondHistoryRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapTxCondHistoryRequest(QObject *parent = nullptr);
-    explicit DapTxCondHistoryRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapTxCondHistoryRequest() = default;
+    explicit DapTxCondHistoryRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapTxCondHistoryRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };

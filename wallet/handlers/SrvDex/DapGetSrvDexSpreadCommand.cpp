@@ -1,6 +1,7 @@
 #include "DapGetSrvDexSpreadCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexSpreadRequest.h"
+#include "DapRequestBoundary.h"
 
 DapGetSrvDexSpreadCommand::DapGetSrvDexSpreadCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -25,11 +26,11 @@ QVariant DapGetSrvDexSpreadCommand::respondToClient(const QVariant &args)
         {Dap::KeysParam::VERBOSE, verbose}
     };
     
-    auto resultJson = DapSrvDexSpreadRequest(operationContext()).requestToNode(request);
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson, "DapGetSrvDexSpreadCommand get spread");
+    auto resultJson = DapSrvDexSpreadRequest(operationContext()).requestToNode(Dap::toParamMap(request));
+    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexSpreadCommand get spread");
 
     QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, resultStruct.result);
+    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
 
     QJsonDocument resultDoc(resultObject);
 

@@ -1,42 +1,24 @@
 #include "DapSrvDexPairsRequest.h"
 
-DapSrvDexPairsRequest::DapSrvDexPairsRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvDexPairsRequest::DapSrvDexPairsRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvDexPairsRequest::DapSrvDexPairsRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvDexPairsRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvDexPairsRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    QString network = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString nodeUrl = getNodeUrl(a_params);
+    std::string network = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string nodeUrl = getNodeUrl(a_params);
 
-    if (network.isEmpty())
+    if(network.empty())
     {
-        return getError(QString("The network name is not specified"));
+        return getError("The network name is not specified");
     }
-    if (nodeUrl.isEmpty())
+    if(nodeUrl.empty())
     {
-        return getError(QString("The node url is not specified"));
+        return getError("The node url is not specified");
     }
 
-    // srv_dex pairs -net <net_name>
-    auto command = QString("srv_dex pairs -net %1").arg(network);
+    std::string command = "srv_dex pairs -net " + network;
 
     return requestToNodeJSON(command, nodeUrl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

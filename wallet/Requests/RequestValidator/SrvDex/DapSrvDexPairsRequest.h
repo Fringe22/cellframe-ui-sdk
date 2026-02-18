@@ -1,28 +1,13 @@
 #pragma once
 
-#include <QString>
-
 #include "DapRequestBase.h"
 
 class DapSrvDexPairsRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    DapSrvDexPairsRequest(QObject *parent = nullptr);
-    DapSrvDexPairsRequest(const OperationContext& context, QObject *parent = nullptr);
+    DapSrvDexPairsRequest() = default;
+    explicit DapSrvDexPairsRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap& a_params) override;
+    const char* className() const override { return "DapSrvDexPairsRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-

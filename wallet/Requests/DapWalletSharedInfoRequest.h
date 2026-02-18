@@ -5,11 +5,12 @@
 
 class DapWalletSharedInfoRequest : public DapRequestBase
 {
-    Q_OBJECT
 public:
-    explicit DapWalletSharedInfoRequest(QObject *parent = nullptr);
+    DapWalletSharedInfoRequest() = default;
+    explicit DapWalletSharedInfoRequest(const OperationContext& context);
 
-    QVariant requestToNode(const QVariantMap &params) override;
+    const char* className() const override { return "DapWalletSharedInfoRequest"; }
+    Dap::DapJsonResult requestToNode(const Dap::ParamMap& a_params) override;
 };
 
 #endif // DAPWALLETSHAREDINFOREREQUEST_H

@@ -1,172 +1,156 @@
 #include "DapListWalletsResponse.h"
-// #include "CommandType.h"
+#include "DapRequestTypes.h"
+#include "DapRequestBase.h"
+
+#include <DapLogCpp/DapLog.h>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapJsonCpp/DapJsonObject.h>
+#include <DapJsonCpp/DapJsonArray.h>
+#include <DapJsonCpp/DapJsonValue.h>
+
 #include "DapWalletInterface.h"
 
-DapListWalletsResponse::DapListWalletsResponse(QObject *parent)
-    : DapListWalletsRequest(parent)
-{}
+#define LOG_TAG "DapListWalletsResponse"
 
-DapListWalletsResponse::DapListWalletsResponse(const OperationContext& context, QObject *parent)
-    : DapListWalletsRequest(context, parent)
-{}
-
-///Depricated
-QMap<QString,QString> DapListWalletsResponse::getListWallets_depricated(const QVariantMap &a_params)
+static void parseWalletItem(const DapJsonObject& walletObject, std::map<std::string, std::string>& listWallets)
 {
-    QMap<QString, QString> listWallets;
+    std::string walletVal = walletObject.value("wallet").toString();
+    if(walletVal.empty()) return;
 
-    // Request
-    auto respondVar = DapListWalletsRequest::requestToNode(a_params);
-
-    // Parsing
-    auto respond = getJsonResult(respondVar,"wallet list");
-
-    QString errorMsg = getError(respond.error);
-    if(!errorMsg.isEmpty())
+    std::string tmpName = walletVal;
+    std::string walletName;
+    std::string suffix;
+    size_t dotPos = tmpName.find('.');
+    if(dotPos != std::string::npos)
     {
-        qWarning() << "Get wallet list. Error:" << errorMsg;
+        walletName = tmpName.substr(0, dotPos);
+        suffix = tmpName.substr(dotPos + 1);
+    }
+    if(suffix != "dwallet") return;
+
+    std::string statusStr = walletObject.value("status").toString();
+    if(statusStr.empty())
+    {
+        dapWarning() << "The result is not a list.";
+        return;
+    }
+    std::string status = statusStr;
+    if(status == "protected-inactive")
+        status = Dap::WalletStatus::NON_ACTIVE_KEY;
+    else if(status == "protected-active")
+        status = Dap::WalletStatus::ACTIVE_KEY;
+    else if(status == "unprotected")
+        status = "";
+    else
+        return;
+
+    listWallets[walletName] = status;
+}
+
+static bool parseWalletItemToEntry(const DapJsonObject& walletObject, WalletListEntry& entry)
+{
+    std::string walletVal = walletObject.value("wallet").toString();
+    if(walletVal.empty()) return false;
+
+    std::string tmpName = walletVal;
+    std::string suffix;
+    size_t dotPos = tmpName.find('.');
+    if(dotPos != std::string::npos)
+    {
+        entry.name = tmpName.substr(0, dotPos);
+        suffix = tmpName.substr(dotPos + 1);
+    }
+    if(suffix != "dwallet") return false;
+
+    std::string statusStr = walletObject.value("status").toString();
+    if(statusStr.empty())
+    {
+        dapWarning() << "The result is not a list.";
+        return false;
+    }
+    std::string status = statusStr;
+    if(status == "protected-inactive")
+        status = Dap::WalletStatus::NON_ACTIVE_KEY;
+    else if(status == "protected-active")
+        status = Dap::WalletStatus::ACTIVE_KEY;
+    else if(status == "unprotected")
+        status = "";
+    else
+        return false;
+
+    entry.status = status;
+    entry.signs = walletObject.value("signs").toString();
+    entry.signDeprecated = DapWalletInterface::isSignDeprecated(entry.signs);
+    return true;
+}
+
+std::map<std::string, std::string> DapListWalletsResponse::getListWallets_depricated(const Dap::ParamMap& a_params)
+{
+    std::map<std::string, std::string> listWallets;
+
+    auto respondVar = DapListWalletsRequest::requestToNode(a_params);
+    auto respond = getJsonResultDoc(respondVar, "wallet list");
+
+    if(!respond.error.empty())
+    {
+        dapWarning() << "Get wallet list. Error: " << respond.error;
         return listWallets;
     }
 
-    auto wallets = respond.result[0].toArray();
-    for(const auto& item: std::as_const(wallets))
+    if(!respond.result.isArray())
+        return listWallets;
+
+    DapJsonArray resultArr = respond.result.toArray();
+    if(resultArr.isEmpty())
+        return listWallets;
+
+    DapJsonValue walletsVal = resultArr.at(0);
+    if(!walletsVal.isArray())
+        return listWallets;
+
+    DapJsonArray wallets = walletsVal.toArray();
+    for(int i = 0; i < wallets.size(); ++i)
     {
-        auto walletObject = item.toObject();
-
-        // Support both "Wallet" (wallet list) and "wallet" (some node versions)
-        QString tmpName;
-        if(walletObject.contains("Wallet"))
-        {
-            tmpName = walletObject["Wallet"].toString();
-        }
-        else if(walletObject.contains("wallet"))
-        {
-            tmpName = walletObject["wallet"].toString();
-        }
-        else
-        {
-            continue;
-        }
-
-        auto tmpList = tmpName.split(".");
-        if(tmpList.size() != 2)
-        {
-            continue;
-        }
-        if(tmpList[1] != "dwallet")
-        {
-            continue;
-        }
-        QString walletName = tmpList.first();
-        if(!walletObject.contains("status"))
-        {
-            qWarning() << "The result is not a list.";
-            continue;
-        }
-        QString status = walletObject.value("status").toString();
-        if(status == "protected-inactive")
-        {
-            status = Dap::WalletStatus::NON_ACTIVE_KEY;
-        }
-        else if(status == "protected-active")
-        {
-            status = Dap::WalletStatus::ACTIVE_KEY;
-        }
-        else if(status == "unprotected")
-        {
-            status = "";
-        }
-        else
-        {
-            continue;
-        }
-        listWallets.insert(walletName, status);
+        DapJsonValue itemVal = wallets.at(i);
+        if(itemVal.isObject())
+            parseWalletItem(itemVal.toObject(), listWallets);
     }
-    return std::move(listWallets);
+    return listWallets;
 }
 
-QJsonArray DapListWalletsResponse::getListWallets(const QVariantMap &a_params)
+std::vector<WalletListEntry> DapListWalletsResponse::getListWallets(const Dap::ParamMap& a_params)
 {
-    QJsonArray walletsArray;
+    std::vector<WalletListEntry> walletsArray;
 
-    // Request
     auto respondVar = DapListWalletsRequest::requestToNode(a_params);
+    auto respond = getJsonResultDoc(respondVar, "wallet list");
 
-    // Parsing
-    auto respond = getJsonResult(respondVar,"wallet list");
-
-    QString errorMsg = getError(respond.error);
-    if(!errorMsg.isEmpty())
+    if(!respond.error.empty())
     {
-        qWarning() << "Get wallet list. Error:" << errorMsg;
+        dapWarning() << "Get wallet list. Error: " << respond.error;
         return walletsArray;
     }
 
-    auto wallets = respond.result[0].toArray();
-    for(const auto& item: std::as_const(wallets))
+    if(!respond.result.isArray())
+        return walletsArray;
+
+    DapJsonArray resultArr = respond.result.toArray();
+    if(resultArr.isEmpty())
+        return walletsArray;
+
+    DapJsonValue walletsVal = resultArr.at(0);
+    if(!walletsVal.isArray())
+        return walletsArray;
+
+    DapJsonArray wallets = walletsVal.toArray();
+    for(int i = 0; i < wallets.size(); ++i)
     {
-        auto walletObject = item.toObject();
+        DapJsonValue itemVal = wallets.at(i);
+        if(!itemVal.isObject()) continue;
 
-        // Support both "Wallet" (wallet list) and "wallet" (some node versions)
-        QString tmpName;
-        if(walletObject.contains("Wallet"))
-        {
-            tmpName = walletObject["Wallet"].toString();
-        }
-        else if(walletObject.contains("wallet"))
-        {
-            tmpName = walletObject["wallet"].toString();
-        }
-        else
-        {
-            continue;
-        }
-
-        auto tmpList = tmpName.split(".");
-        if(tmpList.size() != 2)
-        {
-            continue;
-        }
-        if(tmpList[1] != "dwallet")
-        {
-            continue;
-        }
-        QString walletName = tmpList.first();
-        if(!walletObject.contains("status"))
-        {
-            qWarning() << "The result is not a list.";
-            continue;
-        }
-        QString status = walletObject.value("status").toString();
-        if(status == "protected-inactive")
-        {
-            status = Dap::WalletStatus::NON_ACTIVE_KEY;
-        }
-        else if(status == "protected-active")
-        {
-            status = Dap::WalletStatus::ACTIVE_KEY;
-        }
-        else if(status == "unprotected")
-        {
-            status = "";
-        }
-        else
-        {
-            continue;
-        }
-        QJsonObject walletObj;
-        walletObj.insert(Dap::JsonKeys::NAME, walletName);
-        walletObj.insert(Dap::JsonKeys::STATUS, status);
-
-        QString signs = walletObject.value("signs").toString();
-        if(!signs.isEmpty())
-        {
-            walletObj.insert(Dap::JsonKeys::SIGNS, signs);
-            bool deprecated = DapWalletInterface::isSignDeprecated(signs.toStdString());
-            walletObj.insert(Dap::JsonKeys::SIGN_DEPRICATED, deprecated);
-        }
-
-        walletsArray.append(walletObj);
+        WalletListEntry entry;
+        if(parseWalletItemToEntry(itemVal.toObject(), entry))
+            walletsArray.push_back(std::move(entry));
     }
-    return std::move(walletsArray);
+    return walletsArray;
 }

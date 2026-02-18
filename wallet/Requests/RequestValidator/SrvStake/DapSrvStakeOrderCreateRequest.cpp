@@ -1,24 +1,21 @@
 #include "DapSrvStakeOrderCreateRequest.h"
+#include "CellframeNode.h"
+#include "Helpers/CommandKeys.h"
 
-DapSrvStakeOrderCreateRequest::DapSrvStakeOrderCreateRequest(QObject *parent)
-    : DapRequestBase(parent)
+DapSrvStakeOrderCreateRequest::DapSrvStakeOrderCreateRequest(const OperationContext& context)
+    : DapRequestBase(context)
 {}
 
-DapSrvStakeOrderCreateRequest::DapSrvStakeOrderCreateRequest(const OperationContext& context, QObject *parent)
-    : DapRequestBase(context, parent)
-{}
-
-QVariant DapSrvStakeOrderCreateRequest::requestToNode(const QVariantMap& a_params)
+Dap::DapJsonResult DapSrvStakeOrderCreateRequest::requestToNode(const Dap::ParamMap& a_params)
 {
-    auto net = a_params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    auto fee = a_params.value(Dap::KeysParam::FEE).toString();
-    auto cert = a_params.value(Dap::KeysParam::CERT_NAME).toString();
+    std::string net = paramGet(a_params, Dap::KeysParam::NETWORK_NAME);
+    std::string fee = paramGet(a_params, Dap::KeysParam::FEE);
+    std::string cert = paramGet(a_params, Dap::KeysParam::CERT_NAME);
 
-    QString nodeUrl = getNodeUrl(a_params);
-    if(nodeUrl.isEmpty()) return getError(QString("The node url is not specified."));
+    std::string nodeUrl = getNodeUrl(a_params);
+    if (nodeUrl.empty()) return getError("The node url is not specified.");
 
-    auto command = QString("srv_stake order create -net %1 -value %2 -cert %3")
-                       .arg(net, fee, cert);
+    std::string command = "srv_stake order create -net " + net + " -value " + fee + " -cert " + cert;
 
     return requestToNodeJSON(command, nodeUrl);
 }
