@@ -451,7 +451,6 @@ void DapWalletsManager::walletListChangedSlot()
             DEBUG << "Transitioned from cached to live wallet data";
         }
 
-        m_duplicateWallets = std::move(duplicateWallets);
         propagateAuthorizedWalletLists();
         emit walletListChanged();
 
