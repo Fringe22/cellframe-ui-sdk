@@ -26,10 +26,13 @@ void DapWalletsManagerApp::netListChangedSlot()
 
 void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
 {
+    m_isWalletListUpdateInProgress = false;
+
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
 
     if (m_walletListCash == byteArrayData)
     {
+        checkAndExecutePendingRemove();
         return;
     }
     m_walletListCash = byteArrayData;
@@ -40,6 +43,7 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
     if (document.isNull() || document.isEmpty())
     {
+        checkAndExecutePendingRemove();
         return;
     }
 
@@ -172,6 +176,8 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
         sendWalletListChanged();
     }
     updateAddressWallets();
+
+    checkAndExecutePendingRemove();
 }
 
 void DapWalletsManagerApp::setIsLoad(CommonWallet::WalletInfo &wallet, bool isLoad)
@@ -288,12 +294,15 @@ void DapWalletsManagerApp::updateAddressWallets()
 
 void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 {
+    m_isAddressRequestInProgress = false;
+
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
 
     if (document.isNull() || document.isEmpty())
     {
         qDebug() << "DapWalletsManagerApp::rcvWalletAddress stop1";
+        checkAndExecutePendingRemove();
         return;
     }
 
@@ -321,6 +330,7 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 
         updateAddressWallets();
         qDebug() << "DapWalletsManagerApp::rcvWalletAddress stop2";
+        checkAndExecutePendingRemove();
         return;
     }
     bool isUpdated = false;
@@ -376,6 +386,8 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
             updateInfoWallets();
         }
     }
+
+    checkAndExecutePendingRemove();
 }
 
 void DapWalletsManagerApp::rcvWalletInfo(const QVariant &rcvData)
@@ -482,6 +494,20 @@ void DapWalletsManagerApp::updateData()
 
 void DapWalletsManagerApp::updateListWallets()
 {
+    if (m_hasPendingRemove)
+    {
+        qDebug() << "[DapWalletsManagerApp] Skipping updateListWallets: wallet removal is pending";
+        return;
+    }
+
+    if (m_isWalletListUpdateInProgress)
+    {
+        qDebug() << "[DapWalletsManagerApp] Skipping updateListWallets: previous request still in progress";
+        return;
+    }
+
+    m_isWalletListUpdateInProgress = true;
+
     QStringList pathList;
     Q_ASSERT_X(!m_priorityPath.isEmpty(), "DapWalletsManagerApp", "No wallet path");
     pathList.append(m_priorityPath);
@@ -513,6 +539,14 @@ void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QS
 
 void DapWalletsManagerApp::requestWalletAddress(const QString &walletName, const QString &path, const QStringList &netList)
 {
+    if (m_hasPendingRemove)
+    {
+        qDebug() << "[DapWalletsManagerApp] Skipping requestWalletAddress: wallet removal is pending";
+        return;
+    }
+
+    m_isAddressRequestInProgress = true;
+
     QVariantMap request = {{Dap::KeysParam::NETWORK_LIST, netList}, {Dap::KeysParam::WALLET_PATH, path}, {Dap::KeysParam::WALLET_NAME, walletName}};
 
     DapTaskRunner::run("DapGetWalletAddressCommand", request, this, &DapWalletsManagerApp::rcvWalletAddress);
@@ -530,4 +564,79 @@ void DapWalletsManagerApp::clearAndUpdateDataSlot()
 
     updateListWallets();
     m_walletsListTimer->start(TIME_WALLET_LIST_UPDATE);
+}
+
+void DapWalletsManagerApp::removeWallet(const QVariantMap &walletList)
+{
+    QVariantMap validWallets;
+    for (const auto &wallet : walletList.keys())
+    {
+        if (m_walletsInfo.contains(wallet))
+        {
+            validWallets.insert(wallet, walletList.value(wallet));
+        }
+    }
+
+    if (validWallets.isEmpty())
+    {
+        qDebug() << "[DapWalletsManagerApp] removeWallet: no valid wallets found in the list";
+        return;
+    }
+
+    m_pendingRemoveWalletList = validWallets;
+    m_hasPendingRemove = true;
+
+    // Stop polling timer immediately to prevent new read operations
+    m_walletsListTimer->stop();
+
+    if (m_isWalletListUpdateInProgress || m_isAddressRequestInProgress)
+    {
+        qDebug() << "[DapWalletsManagerApp] removeWallet: deferred, waiting for operations to finish."
+                 << "walletListUpdate:" << m_isWalletListUpdateInProgress
+                 << "addressRequest:" << m_isAddressRequestInProgress;
+        return;
+    }
+
+    executePendingRemove();
+}
+
+void DapWalletsManagerApp::executePendingRemove()
+{
+    if (m_pendingRemoveWalletList.isEmpty() || !m_hasPendingRemove)
+    {
+        return;
+    }
+
+    qDebug() << "[DapWalletsManagerApp] executePendingRemove: deleting wallets" << m_pendingRemoveWalletList.keys();
+
+    // Ensure polling timer is stopped
+    m_walletsListTimer->stop();
+
+    QVariantMap request;
+    request.insert("walletList", m_pendingRemoveWalletList);
+    m_pendingRemoveWalletList.clear();
+    m_hasPendingRemove = false;
+
+    DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapWalletsManagerApp::rcvRemoveWallet);
+}
+
+void DapWalletsManagerApp::rcvRemoveWallet(const QVariant &rcvData)
+{
+    qDebug() << "[DapWalletsManagerApp] rcvRemoveWallet: removal done, restarting polling";
+
+    // Clear wallet list cache to force a full refresh on next poll
+    m_walletListCash.clear();
+
+    // Restart polling timer
+    m_walletsListTimer->start(TIME_WALLET_LIST_UPDATE);
+
+    emit walletRemoved(rcvData);
+}
+
+void DapWalletsManagerApp::checkAndExecutePendingRemove()
+{
+    if (m_hasPendingRemove && !m_isWalletListUpdateInProgress && !m_isAddressRequestInProgress)
+    {
+        executePendingRemove();
+    }
 }

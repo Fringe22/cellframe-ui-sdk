@@ -1,7 +1,5 @@
 #include "DapRemoveWalletCommand.h"
-#include <QFile>
-#include <QDir>
-#include <QRegularExpression>
+#include "DapWalletInterface.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
@@ -30,60 +28,31 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
     if(paramsMap.contains("walletList"))
     {
         QVariantMap walletsList = paramsMap.value("walletList").toMap();
+        int totalWallets = walletsList.count();
+        int successCount = 0;
+
         for(const auto& wallet: walletsList.keys())
         {
             QString path = walletsList.value(wallet).toString();
 
-            QDir directory(path);
-            if (!directory.exists()) {
-                qWarning() << "Directory not found:" << path;
+            // Use DapWalletInterface::deleteWallet which closes wallet via SDK before deletion
+            if(DapWalletInterface::deleteWallet(path, wallet))
+            {
+                ++successCount;
             }
             else
             {
-                QStringList files = directory.entryList(QDir::Files);
-                QStringList filesForRemove;
-
-                filesForRemove.append(QString("%1%2.dwallet").arg(path,wallet));
-
-                // find backups
-                QRegularExpression regex;
-                regex.setPattern(QString("^%1_\\d*\\.backup$").arg(wallet));
-                for(const auto &fileName: std::as_const(files))
-                {
-                    QRegularExpressionMatch match = regex.match(fileName);
-                    if(match.hasMatch())
-                    {
-                        filesForRemove.append(QString("%1%2").arg(path).arg(fileName));
-                    }
-                }
-
-                // remove all wallets
-                int success = 0;
-                for(auto filePath: filesForRemove)
-                {
-                    QFile file(filePath);
-                    if(file.remove())
-                    {
-                        ++success;
-                    }
-                    else
-                    {
-                        qWarning() << "Error. Can't remove file " << filePath << file.errorString();
-                    }
-                }
-
-                auto result = QString("%1/%2").arg(success).arg(filesForRemove.count());
-                resultObj.insert(MESSAGE,QJsonValue(result));
-
-                if(success == filesForRemove.count())
-                {
-                    isDeleted = true;
-                }
+                qWarning() << "[DapRemoveWalletCommand] Failed to delete wallet:" << wallet << "at path:" << path;
             }
         }
+
+        auto result = QString("%1/%2").arg(successCount).arg(totalWallets);
+        resultObj.insert(MESSAGE, QJsonValue(result));
+
+        isDeleted = (successCount == totalWallets);
     }
 
-    resultObj.insert(SUCCESS,QJsonValue(isDeleted));
+    resultObj.insert(SUCCESS, QJsonValue(isDeleted));
 
     QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
     return resultDoc.toJson();
