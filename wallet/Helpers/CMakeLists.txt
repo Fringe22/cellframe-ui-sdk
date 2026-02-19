@@ -30,6 +30,5 @@ target_link_libraries(${PROJECT_NAME}
     dap_crypto
     cellframe-node-interface
     dap-types
-    cellframe-ui-appservice
     dap_compose
 )

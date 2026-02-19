@@ -2,6 +2,7 @@
 
 #include "DapWalletsManagerBase.h"
 #include <QTimer>
+#include <QSet>
 
 class DapWalletsManagerApp : public DapWalletsManagerBase
 {
@@ -75,5 +76,9 @@ private:
     bool m_isAddressRequestInProgress = false;
     QVariantMap m_pendingRemoveWalletList;
     bool m_hasPendingRemove = false;
+
+    
+    // Track wallets with pending address requests to prevent duplicate requests
+    QSet<QString> m_pendingAddressRequests;
 };
 

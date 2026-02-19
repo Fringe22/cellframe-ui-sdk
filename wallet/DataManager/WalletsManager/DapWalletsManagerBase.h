@@ -80,7 +80,7 @@ protected:
     bool m_isRequestInfo = false;
 
     const int TIME_WALLET_INFO_UPDATE = 30000;
-    const int TIME_WALLET_LIST_UPDATE = 3000;
+    const int TIME_WALLET_LIST_UPDATE = 10000;
 
     UpdateType m_updateType = UpdateType::SINGLE;
 

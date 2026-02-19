@@ -31,6 +31,17 @@ static bool initializeProcessors()
     map["DapSharedTakeCommand"] = DapTransactionQueueProcessor::processSharedTake;
     map["DapTxSharedTake"] = DapTransactionQueueProcessor::processSharedTake;
 
+    // SrvDex (DEX v2) transaction commands
+    map["DapTxSrvDexOrderCreate"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexOrderRemove"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexOrderUpdate"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexPurchase"] = DapTransactionQueueProcessor::processSrvDexPurchase;
+    map["DapTxSrvDexPurchaseMulti"] = DapTransactionQueueProcessor::processSrvDexPurchase;
+    map["DapTxSrvDexPurchaseAuto"] = DapTransactionQueueProcessor::processSrvDexPurchase;
+    map["DapTxSrvDexCancelAll"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapTxSrvDexMigrate"] = DapTransactionQueueProcessor::processSrvDexOrder;
+    map["DapXchangeOrderRemoveTempCommand"] = DapTransactionQueueProcessor::processSrvDexOrder;
+
     qDebug() << "[Queue] [DapTransactionQueueProcessor] Default processors initialized";
     return true;
 }
@@ -68,4 +79,53 @@ void DapTransactionQueueProcessor::processSharedTake(QJsonObject &obj, const QVa
     QString token = params.value(Dap::KeysParam::TOKEN_TICKER).toString();
     obj.insert("token", token);
     obj.insert("wallet_name", "account");
+}
+
+void DapTransactionQueueProcessor::processSrvDexOrder(QJsonObject &obj, const QVariantMap &params)
+{
+    // For order operations: use TOKEN_SELL if available, otherwise TOKEN_BUY
+    QString tokenSell = params.value(Dap::KeysParam::TOKEN_SELL).toString();
+    if (!tokenSell.isEmpty())
+    {
+        obj.insert("token", tokenSell);
+    }
+    else
+    {
+        QString tokenBuy = params.value(Dap::KeysParam::TOKEN_BUY).toString();
+        if (!tokenBuy.isEmpty())
+        {
+            obj.insert("token", tokenBuy);
+        }
+    }
+    
+    // Add order hash for tracking if available
+    QString orderHash = params.value(Dap::KeysParam::ORDER_HASH).toString();
+    if (!orderHash.isEmpty())
+    {
+        obj.insert("order_hash", orderHash);
+    }
+}
+
+void DapTransactionQueueProcessor::processSrvDexPurchase(QJsonObject &obj, const QVariantMap &params)
+{
+    // For purchase operations: use TOKEN_SELL for what user is spending
+    QString tokenSell = params.value(Dap::KeysParam::TOKEN_SELL).toString();
+    if (!tokenSell.isEmpty())
+    {
+        obj.insert("token", tokenSell);
+    }
+    
+    // Add order hash for single order purchase
+    QString orderHash = params.value(Dap::KeysParam::ORDER_HASH).toString();
+    if (!orderHash.isEmpty())
+    {
+        obj.insert("order_hash", orderHash);
+    }
+    
+    // Add orders list for multi-order purchase
+    QString orders = params.value(Dap::KeysParam::ORDERS).toString();
+    if (!orders.isEmpty())
+    {
+        obj.insert("orders", orders);
+    }
 }

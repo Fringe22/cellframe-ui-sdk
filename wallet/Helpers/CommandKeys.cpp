@@ -277,6 +277,15 @@ const QString JsonKeys::REWARD_COINS_TOTAL                = "reward_coins_total"
 const QString JsonKeys::REWARD_VALUE_TOTAL                = "reward_value_total";
 const QString JsonKeys::REWARD_LIST                       = "reward_list";
 
+// TxCond keys
+const QString JsonKeys::SRV_UID                           = "srv_uid";
+const QString JsonKeys::TX_FIRST                          = "tx_first";
+const QString JsonKeys::TX_LAST                           = "tx_last";
+const QString JsonKeys::TOTAL_COUNT                       = "total_count";
+const QString JsonKeys::OWNER_ADDR                        = "owner_addr";
+const QString JsonKeys::OWNER_PKEY_HASH                   = "owner_pkey_hash";
+const QString JsonKeys::TOKEN                             = "token";
+
 const QString WalletStatus::NON_ACTIVE_KEY                = "non-Active";
 const QString WalletStatus::ACTIVE_KEY                    = "Active";
 const QString WalletStatus::INVALID_KEY                   = "Invalid";
@@ -312,8 +321,35 @@ const QString KeysParam::TAG                              = "tag";
 const QString KeysParam::HASH_FORMAT                      = "H";
 const QString KeysParam::LOCAL_ONLY                       = "local";
 
-// Pagination keys
+// SrvDex keys
+const QString KeysParam::PAIR                             = "pair";
+const QString KeysParam::SELLER                           = "seller";
+const QString KeysParam::BUYER                            = "buyer";
+const QString KeysParam::TOKEN                            = "token";
+const QString KeysParam::DEPTH                            = "depth";
+const QString KeysParam::BUCKET                           = "bucket";
+const QString KeysParam::TO                               = "to";
+const QString KeysParam::SIDE                             = "side";
+const QString KeysParam::VERBOSE                          = "verbose";
+const QString KeysParam::ORDERS                           = "orders";
+const QString KeysParam::MIN_RATE                         = "min_rate";
 const QString KeysParam::LIMIT                            = "limit";
+const QString KeysParam::ORDER_HASH                       = "order";
+const QString KeysParam::TIMEFRAME                        = "time_frame";
+const QString KeysParam::MODE                             = "mode";
+const QString KeysParam::VIEW                             = "view";
+
+// Fill policy and advanced order settings
+const QString KeysParam::FILL_POLICY                      = "fill_policy";
+const QString KeysParam::MIN_FILL_VALUE                   = "min_fill_value";
+const QString KeysParam::MIN_FILL_PCT                     = "min_fill_pct";
+const QString KeysParam::LEFTOVER_ENABLED                 = "leftover_enabled";
+const QString KeysParam::LEFTOVER_RATE                    = "leftover_rate";
+
+// TxCond keys
+const QString KeysParam::STATUS                           = "status";
+// Pagination keys
 const QString KeysParam::OFFSET                           = "offset";
 
 }
+

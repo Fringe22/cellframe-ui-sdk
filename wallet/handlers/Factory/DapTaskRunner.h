@@ -7,6 +7,7 @@
 #include <QMetaObject>
 #include <QSharedPointer>
 #include <QtCore/qmetaobject.h>
+#include <QThreadPool>
 #include <functional>
 #include <QDebug>
 #include <QCoreApplication>
@@ -16,6 +17,18 @@ class DapTaskRunner : public QObject
 {
     Q_OBJECT
 public:
+    /// Dedicated thread pool for node commands (avoids global QThreadPool starvation)
+    static QThreadPool* threadPool()
+    {
+        static QThreadPool pool;
+        static bool initialized = false;
+        if (!initialized) {
+            pool.setMaxThreadCount(16);
+            initialized = true;
+        }
+        return &pool;
+    }
+
     template <typename T>
     static void run(const QString& className, const QVariant& param,
                     T* receiver, void (T::*method)(const QVariant&),
