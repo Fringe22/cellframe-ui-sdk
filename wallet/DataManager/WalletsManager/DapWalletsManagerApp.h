@@ -16,6 +16,11 @@ public:
 
     void updateAllWalletsInfo() override;
 
+    void removeWallet(const QVariantMap& walletList);
+
+signals:
+    void walletRemoved(const QVariant& result);
+
 public slots:
     void updateListWallets() override;
 
@@ -31,6 +36,7 @@ private slots:
     void walletsListReceived(const QVariant &rcvData);
     void rcvWalletInfo(const QVariant &rcvData);
     void rcvWalletAddress(const QVariant &rcvData);
+    void rcvRemoveWallet(const QVariant &rcvData);
 
     void requestWalletAddress(const QString& walletName, const QString &path, const QStringList &netList);
     void alarmTimerSlot();
@@ -42,6 +48,9 @@ private:
 
     inline void updateWalletModel();
     bool areAllActiveWalletsAddressesLoaded() const;
+
+    void executePendingRemove();
+    void checkAndExecutePendingRemove();
 private:
     QTimer* m_walletsListTimer = nullptr;
 
@@ -56,5 +65,15 @@ private:
     const int TIME_ALARM_REQUEST = 30000;
     
     bool m_isSingleInfoUpdateAddressPhase = false;
+
+    // Flags indicating that an async operation is currently in-flight.
+    // Used to defer wallet removal until all file I/O is complete.
+    // The wallet list is polled on a timer; address requests are triggered
+    // only when wallets without addresses appear. Both paths are guarded
+    // to ensure at most one request of each type is active at a time.
+    bool m_isWalletListUpdateInProgress = false;
+    bool m_isAddressRequestInProgress = false;
+    QVariantMap m_pendingRemoveWalletList;
+    bool m_hasPendingRemove = false;
 };
 
