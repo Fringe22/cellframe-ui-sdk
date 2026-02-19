@@ -1,116 +1,73 @@
 #include "DapGetListTokensCommand.h"
-#include "Response/DapListNetworksResponse.h"
-#include "Response/DapListTokensResponse.h"
+#include "Requests/Response/DapListNetworksResponse.h"
+#include "Requests/Response/DapListTokensResponse.h"
 #include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
- 
-DapGetListTokensCommand::DapGetListTokensCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+DapGetListTokensCommand::DapGetListTokensCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
 }
 
-QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetListTokensCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapJsonArray array;
 
-    QJsonArray array;
+    Dap::ParamMap request = Dap::jsonObjectToParamMap(params);
+    auto networks = DapListNetworksResponse().getListNetworks(request);
 
-    /// TODO: to refactor
-    /// LOCAL - default
-    Dap::ParamMap request = Dap::toParamMap(args.toMap());
-    QStringList netlist;
+    for(const std::string& net : networks)
     {
-        auto networks = DapListNetworksResponse().getListNetworks(request);
-        for(const auto& n : networks)
-            netlist.append(QString::fromStdString(n));
-    }
-
-    for(const QString &net : std::as_const(netlist))
-    {
-        QJsonObject obj;
-        obj.insert("network", net);
-        QJsonArray arrTokens;
+        DapJsonObject obj;
+        obj.insert("network", DapJsonValue(net));
+        DapJsonArray arrTokens;
 
         Dap::ParamMap netRequest = request;
-        netRequest[Dap::KeysParam::NETWORK_NAME] = net.toStdString();
+        netRequest[Dap::KeysParam::NETWORK_NAME] = net;
 
         auto result = DapListTokensResponse(operationContext()).getListTokens(netRequest);
 
-        /*
-             * 1 - token name
-             * 2 - type
-             * 3 - flags
-             * 4 - supply
-             * 5 - decimals
-             * 6 - auth signs
-             */
-
-        for(const auto& [key, item]: result)
+        for(const auto& [key, item] : result)
         {
-            QJsonObject tokenObject;
-            tokenObject.insert("name", QString::fromStdString(item.tokenName));
-            tokenObject.insert("type", QString::fromStdString(item.type));
-            tokenObject.insert("flags", QString::fromStdString(item.flags));
+            (void)key;
+            DapJsonObject tokenObject;
+            tokenObject.insert("name", DapJsonValue(item.tokenName));
+            tokenObject.insert("type", DapJsonValue(item.type));
+            tokenObject.insert("flags", DapJsonValue(item.flags));
+            tokenObject.insert("current_supply", DapJsonValue(item.supplyCurrent));
+            tokenObject.insert("total_supply", DapJsonValue(item.supplyTotal));
+            tokenObject.insert("decimals", DapJsonValue(item.decimals));
+            tokenObject.insert("auth_signs", DapJsonValue(item.authValid));
+            tokenObject.insert("total_emissions", DapJsonValue(item.totalEmission));
 
-            tokenObject.insert("current_supply", QString::fromStdString(item.supplyCurrent));
-            tokenObject.insert("total_supply", QString::fromStdString(item.supplyTotal));
-            tokenObject.insert("decimals", QString::fromStdString(item.decimals));
-            tokenObject.insert("auth_signs", QString::fromStdString(item.authValid));
+            DapJsonObject tsdObj;
+            tsdObj.insert("tsd_ticker_from", DapJsonValue(item.tickerTokenFrom));
+            tsdObj.insert("tsd_rate", DapJsonValue(item.emissionRate));
+            tokenObject.insert("tsd", DapJsonValue(tsdObj));
 
-            tokenObject.insert("total_emissions", QString::fromStdString(item.totalEmission));
-            QJsonObject tsdObj;
-
-            tsdObj.insert("tsd_ticker_from", QString::fromStdString(item.tickerTokenFrom));
-            tsdObj.insert("tsd_rate", QString::fromStdString(item.emissionRate));
-            tokenObject.insert("tsd", tsdObj);
-            QJsonArray signaturesArray;
-            for(const auto& status: item.statusList)
+            DapJsonArray signaturesArray;
+            for(const auto& status : item.statusList)
             {
-                QJsonObject signatureObj;
-
-                signatureObj.insert("sign_key"  , QString::fromStdString(status.hash));
-                signatureObj.insert("sign_type" , QString::fromStdString(status.signType));
-                signatureObj.insert("sign_size" , QString::fromStdString(status.bytes));
-
-                signaturesArray.append(signatureObj);
+                DapJsonObject signatureObj;
+                signatureObj.insert("sign_key", DapJsonValue(status.hash));
+                signatureObj.insert("sign_type", DapJsonValue(status.signType));
+                signatureObj.insert("sign_size", DapJsonValue(status.bytes));
+                signaturesArray.append(DapJsonValue(signatureObj));
             }
-            tokenObject.insert("signatures", signaturesArray);
+            tokenObject.insert("signatures", DapJsonValue(signaturesArray));
 
-            arrTokens.append(tokenObject);
+            arrTokens.append(DapJsonValue(tokenObject));
         }
 
-        obj.insert("tokens", arrTokens);
-        array.append(obj);
+        obj.insert("tokens", DapJsonValue(arrTokens));
+        array.append(DapJsonValue(obj));
     }
 
-    QJsonDocument resultDoc;
-
-    resultDoc.setObject(QJsonObject({{RESULT_KEY, array}}));
-    return resultDoc.toJson();
-}
-
-QString DapGetListTokensCommand::deleteZeros(QString balance)
-{
-    if(balance == "0") return balance;
-    if(balance.length() > 19)
-        balance.insert(balance.length()-18,'.');
-    else{
-        int size = balance.length();
-        for(int i = 0; i < 18-size; i++)
-            balance.insert(0,'0');
-        balance.insert(0,'.');
-    }
-
-    while (balance.back() == '0')
-        balance.remove(balance.length()-1, 1);
-    if (balance.back() == '.')
-        balance.remove(balance.length()-1, 1);
-
-    balance.remove( QRegularExpression("^[0]*") );
-    if(balance.at(0) == '.')
-        balance.insert(0,'0');
-
-    return balance;
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(array));
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(DapGetListTokensCommand, "general")

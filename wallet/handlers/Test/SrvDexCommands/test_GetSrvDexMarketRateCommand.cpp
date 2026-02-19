@@ -4,6 +4,7 @@
 #include <QEventLoop>
 #include <QTimer>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 extern "C" {
 #include "dap_common.h"
@@ -40,11 +41,12 @@ void TestGetSrvDexMarketRateCommand::testBasicMarketRate()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createDefaultTestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     
     QJsonObject response = doc.object();
@@ -77,11 +79,12 @@ void TestGetSrvDexMarketRateCommand::testMarketRateWithTimeRange()
     testData[Dap::KeysParam::FROM] = "2024-01-01";
     testData[Dap::KeysParam::TO] = "2024-12-31";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     qDebug() << "MarketRate with time range:" << doc.toJson(QJsonDocument::Compact);
     
@@ -98,11 +101,12 @@ void TestGetSrvDexMarketRateCommand::testMarketRateWithBucket()
     QVariantMap testData = createDefaultTestData();
     testData[Dap::KeysParam::BUCKET] = "3600"; // 1 hour
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     qDebug() << "MarketRate with bucket:" << doc.toJson(QJsonDocument::Compact);
     
@@ -117,11 +121,12 @@ void TestGetSrvDexMarketRateCommand::testWeb3Response()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createWeb3TestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     
     QJsonObject response = doc.object();
@@ -142,10 +147,12 @@ void TestGetSrvDexMarketRateCommand::testMissingPair()
     testData[Dap::KeysParam::NETWORK_NAME] = "raiden";
     testData[Dap::KeysParam::NODE_URL] = "127.0.0.1:12345";
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     qDebug() << "Missing pair response:" << doc.toJson(QJsonDocument::Compact);
     
@@ -165,10 +172,12 @@ void TestGetSrvDexMarketRateCommand::testValidParameters()
     QVERIFY2(testData.contains(Dap::KeysParam::NODE_URL), "Should contain node URL");
     QVERIFY2(testData.contains(Dap::KeysParam::PAIR), "Should contain pair");
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     
     QJsonObject response = doc.object();
@@ -197,7 +206,7 @@ QVariantMap TestGetSrvDexMarketRateCommand::createWeb3TestData()
 
 DapGetSrvDexMarketRateCommand* TestGetSrvDexMarketRateCommand::createTestCommand(const QString &serviceName)
 {
-    return new DapGetSrvDexMarketRateCommand(serviceName);
+    return new DapGetSrvDexMarketRateCommand(serviceName.toStdString());
 }
 
 QTEST_MAIN(TestGetSrvDexMarketRateCommand)

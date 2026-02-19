@@ -2,31 +2,27 @@
 #include "WalletsManager/DapWalletsManager.h"
 #include "Factory/CommandRegistration.h"
 
-DapGetListWalletManager::DapGetListWalletManager(const QString &asServicename, QObject *dataManager)
-    : DapBaseManagerCommand(asServicename, dataManager)
+DapGetListWalletManager::DapGetListWalletManager(const std::string& name)
+    : DapBaseManagerCommand(name)
 {
 }
 
-QVariant DapGetListWalletManager::respondToClient(const QVariant &args)
+DapJsonValue DapGetListWalletManager::executeCommand(const DapJsonObject& /*params*/)
 {
-    DapAbstractCommand::respondToClient(args);
-
     auto walletsInfo = getManagerProvider()->getWalletManager()->getWalletsInfo();
-    QJsonArray walletsArray;
-    for(const auto& wallet: walletsInfo)
+    DapJsonArray walletsArray;
+    for(const auto& wallet : walletsInfo)
     {
-        QJsonObject walletObject;
-        walletObject.insert("name", wallet.walletName);
-        walletObject.insert("status", wallet.status);
-        walletsArray.append(std::move(walletObject));
+        DapJsonObject walletObject;
+        walletObject.insert("name", DapJsonValue(wallet.walletName.toStdString()));
+        walletObject.insert("status", DapJsonValue(wallet.status.toStdString()));
+        walletsArray.append(DapJsonValue(walletObject));
     }
 
-    QJsonObject resultObject;
-    QJsonDocument walletsDoc;
+    DapJsonObject resultObject;
+    resultObject.insert(Dap::JsonKeys::RESULT_KEY, DapJsonValue(walletsArray));
 
-    resultObject.insert(Dap::JsonKeys::RESULT_KEY, walletsArray);
-    walletsDoc.setObject(resultObject);
-    return walletsDoc.toJson();
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_READ(DapGetListWalletManager, "wallet")

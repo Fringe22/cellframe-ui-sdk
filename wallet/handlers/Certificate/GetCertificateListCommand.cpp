@@ -1,166 +1,157 @@
 #include "GetCertificateListCommand.h"
 #include "CertificateManager/DapCertificateType.h"
-#include "CellframeNodeConfig.h"
 #include "Helpers/CommandKeys.h"
+#include "Helpers/DapPathDefines.h"
 #include "dap_cert_file.h"
 #include "DapCertificateInterface.h"
-
-#include <QDebug>
-#include <QJsonDocument>
-#include <QDir>
-#include <QFileInfo>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <filesystem>
 #include "Factory/CommandRegistration.h"
 
-GetCertificateListCommand::GetCertificateListCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+#define LOG_TAG "GetCertificateListCommand"
+
+GetCertificateListCommand::GetCertificateListCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[GetCertificateListCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[GetCertificateListCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant GetCertificateListCommand::respondToClient(const QVariant &args)
+DapJsonValue GetCertificateListCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    QString status = statusOK();
-    QString errorMessage;
-    
-    qDebug() << "[GetCertificateListCommand] Executing get certificate list command";
+    std::string status = statusOK();
+    std::string errorMessage;
+    DapJsonArray result;
 
-    QString categoryFilter = paramsMap.value(Dap::KeysParam::CATEGORY_CERT).toString();
-    qDebug() << "[GetCertificateListCommand] categoryFilter:" << categoryFilter;
-    
-    QJsonArray result;
-    
-    auto parseDir = [&result, &categoryFilter, this](const QString& dirPath) -> bool
+    std::string categoryFilter = params.value(Dap::KeysParam::CATEGORY_CERT).toString();
+    dapDebug() << "[GetCertificateListCommand] categoryFilter:" << categoryFilter.c_str();
+
+    auto parseDir = [&](const std::string& dirPath) -> bool
     {
-        QDir dir(dirPath);
-        
-        if(!dir.exists()) {
-            qWarning() << "The directory does not exist:" << dirPath;
+        std::filesystem::path dir(dirPath);
+        if(!std::filesystem::exists(dir) || !std::filesystem::is_directory(dir))
+        {
+            dapWarning() << "The directory does not exist:" << dirPath.c_str();
             return false;
         }
-        
-        dir.setFilter(QDir::Files | QDir::Hidden);
-        dir.setSorting(QDir::Name);
-        
-        QFileInfoList list = dir.entryInfoList();
-        
-        foreach(const QFileInfo& info, list)
+
+        for(const auto& entry : std::filesystem::directory_iterator(dir))
         {
-            if(info.suffix() == "dcert") 
+            if(entry.path().extension() == ".dcert")
             {
-                QString currentFileName = info.fileName();
-                
-                for(int i = 0; i < result.size(); i++)
-                {
-                    QJsonObject existingCert = result.at(i).toObject();
-                    QString existingFileName = existingCert.value(Dap::CertKeys::FILE_NAME).toString();
-                }
-                
-                QJsonObject certInfo = getSimpleCertificateInfo(info);
+                std::string fileName = entry.path().filename().string();
+                std::string filePath = entry.path().string();
+                std::string directory = entry.path().parent_path().string();
+
+                DapJsonObject certInfo = getSimpleCertificateInfo(filePath, fileName, directory);
 
                 bool shouldAddCertificate = true;
-                if (!categoryFilter.isEmpty()) {
+                if(!categoryFilter.empty())
+                {
                     int accessType = certInfo.value(Dap::CertKeys::ACCESS_KEY_TYPE).toInt();
-                    
-                    if (categoryFilter == "private") {
+                    if(categoryFilter == "private")
+                    {
                         shouldAddCertificate = (accessType == DapCertificateType::PublicAndPrivate);
-                    } else if (categoryFilter == "public") {
+                    }
+                    else if(categoryFilter == "public")
+                    {
                         shouldAddCertificate = (accessType == DapCertificateType::Public);
                     }
                 }
-                
-                if (shouldAddCertificate) {
-                    result.append(certInfo);
+
+                if(shouldAddCertificate)
+                {
+                    result.append(DapJsonValue(certInfo));
                 }
             }
         }
-        
         return true;
     };
-    
-    if(paramsMap.contains(Dap::KeysParam::CUSTOM_PATHS)) 
+
+    if(params.contains(Dap::KeysParam::CUSTOM_PATHS))
     {
-        QVariantList customPaths = paramsMap.value(Dap::KeysParam::CUSTOM_PATHS).toList();
-        qDebug() << "[GetCertificateListCommand] Processing" << customPaths.size() << "custom paths";
-        
-        foreach (const QVariant& pathVariant, customPaths) {
-            QString customPath = pathVariant.toString();
-            if (!customPath.isEmpty()) {
-                qDebug() << "[GetCertificateListCommand] Processing custom path:" << customPath;
-                parseDir(customPath);
+        DapJsonValue pathsVal = params.value(Dap::KeysParam::CUSTOM_PATHS);
+        if(pathsVal.isArray())
+        {
+            DapJsonArray pathsArr = pathsVal.toArray();
+            dapDebug() << "[GetCertificateListCommand] Processing" << pathsArr.size() << "custom paths";
+            for(int i = 0; i < pathsArr.size(); ++i)
+            {
+                std::string customPath = pathsArr.at(i).toString();
+                if(!customPath.empty())
+                {
+                    dapDebug() << "[GetCertificateListCommand] Processing custom path:" << customPath.c_str();
+                    parseDir(customPath);
+                }
             }
         }
     }
     else
     {
-        QString privateCa = CellframeNodeConfig::instance()->getDefaultCADir();
-        QString publicCa = CellframeNodeConfig::instance()->getShareCADir();
+        std::string privateCa = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
+        std::string publicCa = Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR.toStdString();
         parseDir(privateCa);
         parseDir(publicCa);
-
-        qDebug() << "[GetCertificateListCommand] " << privateCa;
-        qDebug() << "[GetCertificateListCommand] " << publicCa;
+        dapDebug() << "[GetCertificateListCommand]" << privateCa.c_str();
+        dapDebug() << "[GetCertificateListCommand]" << publicCa.c_str();
     }
-    
-    QJsonObject resultObj;
-    
-    if (status == statusOK())
+
+    DapJsonObject resultObj;
+    if(status == statusOK())
     {
-        resultObj = createSuccessResult(result);
+        resultObj = createSuccessResult(DapJsonValue(result));
     }
     else
     {
         resultObj = createErrorResult(errorMessage);
     }
 
-    QJsonObject resultWrapper;
-    resultWrapper.insert(RESULT_KEY, resultObj);
-    resultObj = resultWrapper;
-    
+    DapJsonObject resultWrapper;
+    resultWrapper.insert(RESULT_KEY, DapJsonValue(resultObj));
+
     if(status == statusFAIL())
     {
-        qWarning() << "[GetCertificateListCommand] Failed to get certificate list:" << errorMessage;
+        dapWarning() << "[GetCertificateListCommand] Failed to get certificate list:" << errorMessage.c_str();
     }
     else
     {
-        qDebug() << "[GetCertificateListCommand] Successfully retrieved" << result.size() << "certificates";
+        dapDebug() << "[GetCertificateListCommand] Successfully retrieved" << result.size() << "certificates";
     }
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultWrapper);
 }
 
-QJsonObject GetCertificateListCommand::getSimpleCertificateInfo(const QFileInfo &info)
+DapJsonObject GetCertificateListCommand::getSimpleCertificateInfo(const std::string& filePath, const std::string& fileName, const std::string& directory)
 {
-    return QJsonObject({
-        { Dap::CertKeys::FILE_NAME, info.fileName() },
-        { Dap::CertKeys::COMPLETE_BASE_NAME, info.completeBaseName() },
-        { Dap::CertKeys::FILE_PATH, info.filePath() },
-        { Dap::CertKeys::DIRECTORY, info.path() },
-        { Dap::CertKeys::ACCESS_KEY_TYPE, getAccessKeyType(info.filePath()) }
-    });
+    DapJsonObject result;
+    result.insert(Dap::CertKeys::FILE_NAME, DapJsonValue(fileName));
+    size_t dotPos = fileName.rfind('.');
+    std::string completeBaseName = (dotPos != std::string::npos) ? fileName.substr(0, dotPos) : fileName;
+    result.insert(Dap::CertKeys::COMPLETE_BASE_NAME, DapJsonValue(completeBaseName));
+    result.insert(Dap::CertKeys::FILE_PATH, DapJsonValue(filePath));
+    result.insert(Dap::CertKeys::DIRECTORY, DapJsonValue(directory));
+    result.insert(Dap::CertKeys::ACCESS_KEY_TYPE, DapJsonValue(getAccessKeyType(filePath)));
+    return result;
 }
 
 DapCertificateType::AccessKeyType GetCertificateListCommand::convertAccessKeyType(DapCertificateInterface::AccessKeyType sdkType)
 {
-    switch(sdkType) {
-        case DapCertificateInterface::AccessKeyType::Public:
-            return DapCertificateType::Public;
-        case DapCertificateInterface::AccessKeyType::PublicAndPrivate:
-            return DapCertificateType::PublicAndPrivate;
-        case DapCertificateInterface::AccessKeyType::Error:
-        default:
-            return DapCertificateType::Error;
+    switch(sdkType)
+    {
+    case DapCertificateInterface::AccessKeyType::Public:
+        return DapCertificateType::Public;
+    case DapCertificateInterface::AccessKeyType::PublicAndPrivate:
+        return DapCertificateType::PublicAndPrivate;
+    case DapCertificateInterface::AccessKeyType::Error:
+    default:
+        return DapCertificateType::Error;
     }
 }
 
-DapCertificateType::AccessKeyType GetCertificateListCommand::getAccessKeyType(const QString &certFilePath)
+DapCertificateType::AccessKeyType GetCertificateListCommand::getAccessKeyType(const std::string& certFilePath)
 {
-    auto sdkResult = DapCertificateInterface::getAccessKeyType(certFilePath.toStdString());
+    auto sdkResult = DapCertificateInterface::getAccessKeyType(certFilePath);
     return convertAccessKeyType(sdkResult);
-} 
+}
 
 REGISTER_COMMAND_READ(GetCertificateListCommand, "certificate")

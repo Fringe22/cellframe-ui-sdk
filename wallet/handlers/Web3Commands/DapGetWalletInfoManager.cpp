@@ -7,48 +7,44 @@
 #include "DapGetWalletInfoManager.h"
 #include "WalletsManager/DapWalletsManager.h"
 #include "WalletsManager/DapWalletsManagerBase.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 #include "Response/DapWalletInfoResponse.h"
 #include "Response/DapListNetworksResponse.h"
 
-#include <QJsonDocument>
-#include <QJsonArray>
-#include <QJsonObject>
 #include <QDateTime>
 
-DapGetWalletInfoManager::DapGetWalletInfoManager(const QString &asServicename, QObject *dataManager)
-    : DapBaseManagerCommand(asServicename, dataManager)
+DapGetWalletInfoManager::DapGetWalletInfoManager(const std::string& name)
+    : DapBaseManagerCommand(name)
 {
 }
 
-QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
+DapJsonValue DapGetWalletInfoManager::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-
-    QVariantMap params = args.toMap();
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QVariantMap paramsMap = Dap::toQVariantMap(params);
+    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
 
     if(walletName.isEmpty())
     {
-        QJsonObject errorObj;
-        errorObj.insert(ERROR_KEY, QString("Wallet name is required"));
-        return QJsonDocument(errorObj).toJson();
+        DapJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, DapJsonValue(std::string("Wallet name is required")));
+        return DapJsonValue(errorObj);
     }
 
     auto walletManager = getManagerProvider()->getWalletManager();
     if(!walletManager)
     {
-        QJsonObject errorObj;
-        errorObj.insert(ERROR_KEY, QString("Wallet manager not available"));
-        return QJsonDocument(errorObj).toJson();
+        DapJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, DapJsonValue(std::string("Wallet manager not available")));
+        return DapJsonValue(errorObj);
     }
 
-    QString nodeUrl = QString::fromStdString(m_opContext.nodeUrl);
+    QString nodeUrl = QString::fromStdString(operationContext().nodeUrl);
     if(nodeUrl.isEmpty())
     {
-        nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
+        nodeUrl = paramsMap.value(Dap::KeysParam::NODE_URL).toString();
     }
 
     // Thread-safe copy of wallets info
@@ -56,15 +52,15 @@ QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
 
     if(!walletsInfo.contains(walletName))
     {
-        QJsonObject errorObj;
-        errorObj.insert(ERROR_KEY, QString("Wallet '%1' not found").arg(walletName));
-        return QJsonDocument(errorObj).toJson();
+        DapJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, DapJsonValue(("Wallet '" + walletName + "' not found").toStdString()));
+        return DapJsonValue(errorObj);
     }
 
     CommonWallet::WalletInfo walletInfo = walletsInfo[walletName];
 
     // Build networks array
-    QJsonArray networksArray;
+    DapJsonArray networksArray;
     QString firstAddress;
 
     if(!network.isEmpty())
@@ -76,17 +72,17 @@ QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
         if(hasFreshCache)
         {
             const auto& netInfo = walletInfo.walletInfo[network];
-            networksArray.append(buildNetworkObject(network, netInfo, walletInfo.walletSign));
+            networksArray.append(DapJsonValue(buildNetworkObject(network, netInfo, walletInfo.walletSign)));
             firstAddress = netInfo.address;
         }
         else
         {
             // No data or stale - fetch from node
-            QJsonObject netObj = fetchAndUpdateNetwork(walletManager, walletInfo, network, nodeUrl);
+            DapJsonObject netObj = fetchAndUpdateNetwork(walletManager, walletInfo, network, nodeUrl);
             if(!netObj.isEmpty())
             {
-                networksArray.append(netObj);
-                firstAddress = netObj.value(Dap::JsonKeys::ADDRESS).toString();
+                networksArray.append(DapJsonValue(netObj));
+                firstAddress = QString::fromStdString(netObj.value(Dap::JsonKeys::ADDRESS).toString());
             }
         }
     }
@@ -97,7 +93,9 @@ QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
         auto cppNetworks = DapListNetworksResponse(operationContext()).getListNetworks(netParams);
         QStringList allNetworks;
         for(const auto& n : cppNetworks)
+        {
             allNetworks.append(QString::fromStdString(n));
+        }
 
         for(const QString& net : allNetworks)
         {
@@ -107,7 +105,7 @@ QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
             if(hasFreshCache)
             {
                 const auto& netInfo = walletInfo.walletInfo[net];
-                networksArray.append(buildNetworkObject(net, netInfo, walletInfo.walletSign));
+                networksArray.append(DapJsonValue(buildNetworkObject(net, netInfo, walletInfo.walletSign)));
                 if(firstAddress.isEmpty())
                 {
                     firstAddress = netInfo.address;
@@ -115,13 +113,13 @@ QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
             }
             else
             {
-                QJsonObject netObj = fetchAndUpdateNetwork(walletManager, walletInfo, net, nodeUrl);
+                DapJsonObject netObj = fetchAndUpdateNetwork(walletManager, walletInfo, net, nodeUrl);
                 if(!netObj.isEmpty())
                 {
-                    networksArray.append(netObj);
+                    networksArray.append(DapJsonValue(netObj));
                     if(firstAddress.isEmpty())
                     {
-                        firstAddress = netObj.value(Dap::JsonKeys::ADDRESS).toString();
+                        firstAddress = QString::fromStdString(netObj.value(Dap::JsonKeys::ADDRESS).toString());
                     }
                 }
             }
@@ -129,21 +127,20 @@ QVariant DapGetWalletInfoManager::respondToClient(const QVariant &args)
     }
 
     // Build result object (same format as DapGetWalletInfoCommand)
-    QJsonObject resultObj;
-    resultObj.insert(Dap::JsonKeys::WALLET_NAME, walletName);
-    resultObj.insert(Dap::JsonKeys::WALLET_ADDRESS, firstAddress);
-    resultObj.insert(Dap::JsonKeys::NETWORK_NAME, network);
-    resultObj.insert("networks", networksArray);
+    DapJsonObject resultObj;
+    resultObj.insert(Dap::JsonKeys::WALLET_NAME, DapJsonValue(walletName.toStdString()));
+    resultObj.insert(Dap::JsonKeys::WALLET_ADDRESS, DapJsonValue(firstAddress.toStdString()));
+    resultObj.insert(Dap::JsonKeys::NETWORK_NAME, DapJsonValue(network.toStdString()));
+    resultObj.insert("networks", DapJsonValue(networksArray));
 
     if(!network.isEmpty() && !networksArray.isEmpty())
     {
-        resultObj.insert(Dap::JsonKeys::NETWORK, networksArray.first());
+        resultObj.insert(Dap::JsonKeys::NETWORK, networksArray.at(0));
     }
 
-    QJsonObject responseObj;
-    responseObj.insert(RESULT_KEY, resultObj);
-
-    return QJsonDocument(responseObj).toJson();
+    DapJsonObject responseObj;
+    responseObj.insert(RESULT_KEY, DapJsonValue(resultObj));
+    return DapJsonValue(responseObj);
 }
 
 bool DapGetWalletInfoManager::isNetworkInfoStale(const CommonWallet::WalletNetworkInfo& netInfo) const
@@ -180,10 +177,10 @@ QString DapGetWalletInfoManager::resolveWalletAddress(const CommonWallet::Wallet
     return QString();
 }
 
-QJsonObject DapGetWalletInfoManager::fetchAndUpdateNetwork(DapWalletsManager* walletManager,
-                                                            const CommonWallet::WalletInfo& walletInfo,
-                                                            const QString& network,
-                                                            const QString& nodeUrl)
+DapJsonObject DapGetWalletInfoManager::fetchAndUpdateNetwork(DapWalletsManager* walletManager,
+                                                             const CommonWallet::WalletInfo& walletInfo,
+                                                             const QString& network,
+                                                             const QString& nodeUrl)
 {
     QString walletName = walletInfo.walletName;
 
@@ -194,9 +191,9 @@ QJsonObject DapGetWalletInfoManager::fetchAndUpdateNetwork(DapWalletsManager* wa
              << "network:" << network
              << "address:" << (walletAddress.isEmpty() ? "by-name" : walletAddress);
 
-    Dap::ParamMap request = {{Dap::KeysParam::WALLET_NAME, walletName.toStdString()}
-                            ,{Dap::KeysParam::NETWORK_NAME, network.toStdString()}
-                            ,{Dap::KeysParam::NODE_URL, nodeUrl.toStdString()}};
+    Dap::ParamMap request = {{Dap::KeysParam::WALLET_NAME, walletName.toStdString()},
+                             {Dap::KeysParam::NETWORK_NAME, network.toStdString()},
+                             {Dap::KeysParam::NODE_URL, nodeUrl.toStdString()}};
 
     if(!walletAddress.isEmpty())
     {
@@ -208,7 +205,7 @@ QJsonObject DapGetWalletInfoManager::fetchAndUpdateNetwork(DapWalletsManager* wa
     {
         qWarning() << "[DapGetWalletInfoManager] Failed to fetch wallet info for"
                    << walletName << "network:" << network;
-        return QJsonObject();
+        return DapJsonObject();
     }
 
     // Build CommonWallet::WalletNetworkInfo for cache update
@@ -231,27 +228,27 @@ QJsonObject DapGetWalletInfoManager::fetchAndUpdateNetwork(DapWalletsManager* wa
     return buildNetworkObject(network, netInfo, QString::fromStdString(result.walletSignType));
 }
 
-QJsonObject DapGetWalletInfoManager::buildNetworkObject(const QString& network,
-                                                         const CommonWallet::WalletNetworkInfo& netInfo,
-                                                         const QString& signType)
+DapJsonObject DapGetWalletInfoManager::buildNetworkObject(const QString& network,
+                                                          const CommonWallet::WalletNetworkInfo& netInfo,
+                                                          const QString& signType)
 {
-    QJsonArray tokenArray;
+    DapJsonArray tokenArray;
     for(const auto& token : netInfo.networkInfo)
     {
-        QJsonObject tokenObj;
-        tokenObj.insert(Dap::JsonKeys::TOKEN_NAME, token.tokenName);
-        tokenObj.insert(Dap::JsonKeys::BALANCE, token.value);
-        tokenObj.insert(Dap::JsonKeys::DATOSHI, token.datoshi);
-        tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, token.availableCoins);
-        tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, token.availableDatoshi);
-        tokenArray.append(tokenObj);
+        DapJsonObject tokenObj;
+        tokenObj.insert(Dap::JsonKeys::TOKEN_NAME, DapJsonValue(token.tokenName.toStdString()));
+        tokenObj.insert(Dap::JsonKeys::BALANCE, DapJsonValue(token.value.toStdString()));
+        tokenObj.insert(Dap::JsonKeys::DATOSHI, DapJsonValue(token.datoshi.toStdString()));
+        tokenObj.insert(Dap::JsonKeys::AVAILABLE_COINS, DapJsonValue(token.availableCoins.toStdString()));
+        tokenObj.insert(Dap::JsonKeys::AVAILABLE_DATOSHI, DapJsonValue(token.availableDatoshi.toStdString()));
+        tokenArray.append(DapJsonValue(tokenObj));
     }
 
-    QJsonObject networkObj;
-    networkObj.insert(Dap::JsonKeys::NETWORK, network);
-    networkObj.insert(Dap::JsonKeys::ADDRESS, netInfo.address);
-    networkObj.insert(Dap::JsonKeys::SIGN_TYPE, signType);
-    networkObj.insert(Dap::JsonKeys::TOKENS, tokenArray);
+    DapJsonObject networkObj;
+    networkObj.insert(Dap::JsonKeys::NETWORK, DapJsonValue(network.toStdString()));
+    networkObj.insert(Dap::JsonKeys::ADDRESS, DapJsonValue(netInfo.address.toStdString()));
+    networkObj.insert(Dap::JsonKeys::SIGN_TYPE, DapJsonValue(signType.toStdString()));
+    networkObj.insert(Dap::JsonKeys::TOKENS, DapJsonValue(tokenArray));
 
     return networkObj;
 }

@@ -1,49 +1,54 @@
 #include "DapCreateStakeOrder.h"
-#include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/SrvStake/DapSrvStakeOrderCreateRequest.h"
+#include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapCreateStakeOrder::DapCreateStakeOrder(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapCreateStakeOrder"
+
+DapCreateStakeOrder::DapCreateStakeOrder(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
+DapJsonValue DapCreateStakeOrder::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();;
-    QJsonObject stakeOrderObject;
+    DapJsonObject stakeOrderObject;
 
-    if(paramsMap.contains(Dap::KeysParam::FROM))
+    if(params.contains(Dap::KeysParam::FROM))
     {
-        stakeOrderObject.insert(Dap::KeysParam::FROM, paramsMap.value(Dap::KeysParam::FROM).toString());
+        stakeOrderObject.insert(Dap::KeysParam::FROM, params.value(Dap::KeysParam::FROM));
     }
-    QString errorMsg;
 
-    QString status = "";
-    QString hash = "";
+    std::string errorMsg;
+    std::string status;
+    std::string hash;
 
-    auto requestResult = DapSrvStakeOrderCreateRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
-    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
-    auto request = requestDoc.object();
+    auto requestResult = DapSrvStakeOrderCreateRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
+    DapJsonDocument requestDoc = DapJsonDocument::fromJson(requestResult.rawString());
+    DapJsonObject request = requestDoc.object();
 
-    qDebug() << "[DapCreateStakeOrder] result: " << request;
-    if(!request["errors"].isNull())
+    dapDebug() << "[" LOG_TAG "] result: " << requestDoc.toJson();
+
+    if(!request.value("errors").isNull())
     {
-        QJsonArray errArr = request.value("errors").toArray();
-        QJsonObject errObj = errArr[0].toObject().value("error").toObject();
-        errorMsg = errObj.value("message").toString();
-        qDebug() << "[DapCreateStakeOrder] ERROR REQUEST: " << errorMsg;
+        DapJsonArray errArr = request.value("errors").toArray();
+        if(!errArr.isEmpty())
+        {
+            DapJsonObject errObj = errArr.at(0).toObject().value("error").toObject();
+            errorMsg = errObj.value("message").toString();
+        }
+        dapDebug() << "[" LOG_TAG "] ERROR REQUEST: " << errorMsg;
     }
     else if(!request.contains("result"))
     {
-        qWarning() << "[DapCreateStakeOrder][respondToClient] The result block was not found, the node output may have changed.";
+        dapWarning() << "[" LOG_TAG "] The result block was not found.";
         errorMsg = "The result block was not found, the node output may have changed.";
     }
     else
     {
-        QJsonArray result = request.value("result").toArray();
+        DapJsonArray result = request.value("result").toArray();
 
         if(result.isEmpty())
         {
@@ -51,40 +56,37 @@ QVariant DapCreateStakeOrder::respondToClient(const QVariant &args)
         }
         else
         {
-            QJsonObject firstValue = result[0].toObject();
-            if(firstValue.contains(ERRORS_KEY))
+            DapJsonObject firstValue = result.at(0).toObject();
+            if(firstValue.contains("errors"))
             {
-                qDebug() << "[DapCreateStakeOrder][respondToClient] error: " << firstValue;
-                errorMsg = firstValue.value(ERRORS_KEY).toString();
+                errorMsg = firstValue.value("errors").toString();
             }
-            status = firstValue.value(STUTUS_KEY).toString();
-            hash = firstValue.value(ORDER_HASH_KEY).toString();
+            status = firstValue.value("status").toString();
+            hash = firstValue.value("order_hash").toString();
         }
     }
 
     if(status == "success")
     {
-        stakeOrderObject.insert("success",QJsonValue(true));
-        stakeOrderObject.insert("message",QJsonValue("Stake order successfully created"));
-        stakeOrderObject.insert(TX_HASH, hash);
+        stakeOrderObject.insert("success", DapJsonValue(true));
+        stakeOrderObject.insert("message", DapJsonValue(std::string("Stake order successfully created")));
+        stakeOrderObject.insert("tx_hash", DapJsonValue(hash));
     }
     else
     {
-        stakeOrderObject.insert("success",QJsonValue(false));
-        stakeOrderObject.insert("message",QJsonValue(request));
+        stakeOrderObject.insert("success", DapJsonValue(false));
+        stakeOrderObject.insert("message", DapJsonValue(DapJsonObject(request)));
     }
 
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, stakeOrderObject);
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(stakeOrderObject));
 
-    if(!errorMsg.isEmpty())
+    if(!errorMsg.empty())
     {
-        resultObject.insert(ERROR_KEY, errorMsg);
+        resultObject.insert(ERROR_KEY, DapJsonValue(errorMsg));
     }
 
-    QJsonDocument resultDoc;
-    resultDoc.setObject(resultObject);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateStakeOrder, "staking")

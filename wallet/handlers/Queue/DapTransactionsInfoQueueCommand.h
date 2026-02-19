@@ -1,14 +1,11 @@
 #pragma once
+
 #include "DapAbstractCommand.h"
 
 class DapTransactionsInfoQueueCommand : public DapAbstractCommand
 {
 public:
+    explicit DapTransactionsInfoQueueCommand(const std::string& name);
 
-    explicit DapTransactionsInfoQueueCommand(const QString &asServicename, QObject *parent = nullptr);
-
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };

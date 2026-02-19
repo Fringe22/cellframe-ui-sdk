@@ -3,40 +3,39 @@
 
 #include "DapAbstractCommand.h"
 #include "Helpers/CommandKeys.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
 /**
  * @brief Base class for all certificate management commands
- * 
+ *
  * This abstract class provides common functionality for certificate operations
  * while maintaining compatibility with Web3 and excluding NODE_URL dependency.
  * Each specific certificate command inherits from this class.
  */
 class DapAbstractCertificateCommand : public DapAbstractCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit DapAbstractCertificateCommand(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapAbstractCertificateCommand(const std::string& name);
 
-protected:    
+protected:
     // Common helper methods
-    QVariantMap parseCommonParams(const QVariantMap &args);
-    QJsonObject createSuccessResult(const QVariant &data);
-    QJsonObject createErrorResult(const QString &errorMessage);
-    
+    DapJsonObject parseCommonParams(const DapJsonObject& args);
+    DapJsonObject createSuccessResult(const DapJsonValue& data);
+    DapJsonObject createErrorResult(const std::string& errorMessage);
+
     // Validation methods
-    bool isValidCertName(const QString &certName);
-    bool validateCreateParams(const QVariantMap &params, QString &errorMessage);
-    QString getToolsPath() const 
-    { 
-        return QString(); // Tools path ignored per current implementation
+    bool isValidCertName(const std::string& certName);
+    bool validateCreateParams(const DapJsonObject& params, std::string& errorMessage);
+    std::string getToolsPath() const
+    {
+        return {};
     }
-    
+
     // Node communication method
-    QString requestToNode(const QString& command);
-    
-    static QString statusOK() { return QString("OK"); }
-    static QString statusFAIL() { return QString("FAIL"); }
+    std::string requestToNode(const std::string& command);
+
+    static std::string statusOK() { return "OK"; }
+    static std::string statusFAIL() { return "FAIL"; }
 };
 
-#endif // DAPABSTRACTCERTIFICATECOMMAND_H 
+#endif // DAPABSTRACTCERTIFICATECOMMAND_H

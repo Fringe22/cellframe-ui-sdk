@@ -42,4 +42,6 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     dap-wallet-helpers
     dap-wallet-requests
     dap-types
+    dap-log-cpp
+    dap-json-cpp
 )

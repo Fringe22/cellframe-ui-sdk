@@ -1,42 +1,44 @@
 #include "DapGetNodeVersionCommand.h"
-
 #include "Response/DapVersionResponse.h"
 #include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapGetNodeVersionCommand::DapGetNodeVersionCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
-{}
+#define LOG_TAG "DapGetNodeVersionCommand"
 
-QVariant DapGetNodeVersionCommand::respondToClient(const QVariant &args)
+DapGetNodeVersionCommand::DapGetNodeVersionCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();
+}
 
-    QJsonObject data;
-    QJsonObject resultObj;
-    QString errorMsg = "";
+DapJsonValue DapGetNodeVersionCommand::executeCommand(const DapJsonObject& params)
+{
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QString nodeVersion = QString::fromStdString(DapVersionResponse().getVersion(Dap::toParamMap(paramsMap)));
+    std::string nodeVersion = DapVersionResponse().getVersion(Dap::jsonObjectToParamMap(p));
+    std::string errorMsg;
 
-    if(nodeVersion.isEmpty())
+    if(nodeVersion.empty())
         errorMsg = "Error. Can't get version of node";
 
-    if(!errorMsg.isEmpty())
+    DapJsonObject data;
+    if(!errorMsg.empty())
     {
-        data.insert(MESSAGE, QJsonValue(errorMsg));
+        data.insert(MESSAGE, errorMsg);
     }
     else
     {
-        data.insert(LAST_VERSION, QJsonValue(nodeVersion));
+        data.insert(LAST_VERSION, nodeVersion);
     }
 
-    if(!errorMsg.isEmpty())
+    DapJsonObject resultObj;
+    if(!errorMsg.empty())
         resultObj.insert(ERROR_KEY, errorMsg);
-    resultObj.insert(RESULT_KEY, data);
+    resultObj.insert(RESULT_KEY, DapJsonValue(data));
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(DapGetNodeVersionCommand, "node")

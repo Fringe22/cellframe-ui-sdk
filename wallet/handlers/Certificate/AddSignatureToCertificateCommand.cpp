@@ -1,31 +1,27 @@
 #include "AddSignatureToCertificateCommand.h"
 #include "Helpers/CommandKeys.h"
-
-#include <QDebug>
-#include <QJsonDocument>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 #include "Factory/CommandRegistration.h"
 
-AddSignatureToCertificateCommand::AddSignatureToCertificateCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+#define LOG_TAG "AddSignatureToCertificateCommand"
+
+AddSignatureToCertificateCommand::AddSignatureToCertificateCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[AddSignatureToCertificateCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[AddSignatureToCertificateCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant AddSignatureToCertificateCommand::respondToClient(const QVariant &args)
+DapJsonValue AddSignatureToCertificateCommand::executeCommand(const DapJsonObject&)
 {
-    // Call parent implementation
-    DapAbstractCommand::respondToClient(args);
-    
-    qWarning() << "[AddSignatureToCertificateCommand] Add signature to certificate command is not yet implemented";
-    QString errorMessage = "AddSignatureToCertificate command is not yet implemented";
-    
-    QJsonObject resultObj = createErrorResult(errorMessage);
-    
-    QJsonObject resultWrapper;
-    resultWrapper.insert(RESULT_KEY, resultObj);
-    resultObj = resultWrapper;
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
-} 
+    dapWarning() << "[AddSignatureToCertificateCommand] Add signature to certificate command is not yet implemented";
+    std::string errorMessage = "AddSignatureToCertificate command is not yet implemented";
+
+    DapJsonObject resultObj = createErrorResult(errorMessage);
+    DapJsonObject resultWrapper;
+    resultWrapper.insert(RESULT_KEY, DapJsonValue(resultObj));
+
+    return DapJsonValue(resultWrapper);
+}
+
 REGISTER_COMMAND_WRITE_NO_QUEUE(AddSignatureToCertificateCommand, "certificate")

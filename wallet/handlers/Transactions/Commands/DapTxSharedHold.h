@@ -1,17 +1,15 @@
 #ifndef DAPTXSHAREDHOLD_H
 #define DAPTXSHAREDHOLD_H
 
-#include <QObject>
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxSharedHold : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxSharedHold(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxSharedHold(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant &data, QString &errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSHAREDHOLD_H

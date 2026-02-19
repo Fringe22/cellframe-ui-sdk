@@ -1,20 +1,14 @@
 #ifndef DAPGETLISTNETWORKSCOMMAND_H
 #define DAPGETLISTNETWORKSCOMMAND_H
 
-#include <QProcess>
-
 #include "DapAbstractCommand.h"
 
 class DapGetListNetworksCommand : public DapAbstractCommand
 {
-
 public:
-    DapGetListNetworksCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetListNetworksCommand(const std::string& name);
 
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETLISTNETWORKSCOMMAND_H

@@ -1,34 +1,44 @@
 #include "DapNodeDumpCommand.h"
-#include "DapRequestBoundary.h"
-#include "RequestValidator/Node/DapNodeDumpRequest.h"
 #include "Factory/CommandRegistration.h"
+#include "RequestValidator/Node/DapNodeDumpRequest.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapNodeDumpCommand::DapNodeDumpCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapNodeDumpCommand"
+
+DapNodeDumpCommand::DapNodeDumpCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
+DapJsonValue DapNodeDumpCommand::executeCommand(const DapJsonObject& params)
 {
-    // Check if shutting down before starting any operations
-    if (isShuttingDown()) {
-        qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
-        QJsonObject errorObj;
-        errorObj.insert(ERROR_KEY, QString("Node dump operation aborted - application shutting down"));
-        return QJsonDocument(errorObj).toJson();
+    if(isShuttingDown())
+    {
+        dapWarning() << "[" << name() << "] Aborting executeCommand - application is shutting down";
+        DapJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, std::string("Node dump operation aborted - application shutting down"));
+        return DapJsonValue(errorObj);
     }
 
-    DapAbstractCommand::respondToClient(args);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QVariantMap paramsMap = args.toMap();
+    auto jsonResult = DapNodeDumpRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(p));
+    std::string result;
+    if(!jsonResult.rawString().empty())
+    {
+        DapJsonDocument doc = DapJsonDocument::fromJson(jsonResult.rawString());
+        if(!doc.isNull() && doc.isObject())
+        {
+            DapJsonValue resultVal = doc.object().value("result");
+            result = resultVal.toString();
+        }
+    }
 
-    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-
-    QByteArray resultArray(Dap::toQJsonDocument(DapNodeDumpRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
-    QString result(resultArray);
-
-    QJsonObject resultObj;
-    if(result.contains("node_addr"))
+    DapJsonObject resultObj;
+    if(result.find("node_addr") != std::string::npos)
     {
         resultObj.insert(RESULT_KEY, result);
     }
@@ -37,19 +47,13 @@ QVariant DapNodeDumpCommand::respondToClient(const QVariant &args)
         resultObj.insert(ERROR_KEY, result);
     }
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
 void DapNodeDumpCommand::forceStopAllOperations()
 {
-    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping node dump operation";
-    
-    // Set shutdown flag to prevent new operations
+    dapDebug() << "[" << name() << "] forceStopAllOperations() called - stopping node dump operation";
     m_shuttingDown = true;
-    
-    // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
-    // The actual timeout handling is done at the HTTP client level
 }
 
 REGISTER_COMMAND_READ(DapNodeDumpCommand, "node")

@@ -1,23 +1,16 @@
 #ifndef DAPGETSRVDEXSLIPPAGECOMMAND_H
 #define DAPGETSRVDEXSLIPPAGECOMMAND_H
 
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
+#include <string>
 
 #include "DapAbstractCommand.h"
 
 class DapGetSrvDexSlippageCommand : public DapAbstractCommand
 {
 public:
-    DapGetSrvDexSlippageCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetSrvDexSlippageCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETSRVDEXSLIPPAGECOMMAND_H
-

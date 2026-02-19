@@ -1,109 +1,81 @@
 #include "DapPkeyShowDirectCommand.h"
 #include "Helpers/CommandKeys.h"
-
-// Include necessary SDK headers
-extern "C" {
-#include "dap_cert.h"
-#include "dap_cert_file.h"
-#include "dap_common.h"
-}
-
-#include <QDebug>
-#include <QJsonDocument>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 #include "Factory/CommandRegistration.h"
 
-DapPkeyShowDirectCommand::DapPkeyShowDirectCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+#define LOG_TAG "DapPkeyShowDirectCommand"
+
+DapPkeyShowDirectCommand::DapPkeyShowDirectCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[DapPkeyShowDirectCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[DapPkeyShowDirectCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant DapPkeyShowDirectCommand::respondToClient(const QVariant &args)
+DapJsonValue DapPkeyShowDirectCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    QString status = statusOK();
-    QString errorMessage;
-    
-    QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
+    std::string status = statusOK();
+    std::string errorMessage;
+    std::string certPath = params.value(Dap::KeysParam::PATH_CERT).toString();
 
-    if(certPath.isEmpty())
+    if(certPath.empty())
     {
         errorMessage = "Certificate name or path is required";
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
 
-    qDebug() << "[DapPkeyShowDirectCommand] Getting public key for certificate:" << certPath;
-    
-    QString publicKeyResult = getPublicKeyDirect(certPath);
-    qInfo() << "certName pkey for cert " << certPath << "result:" << publicKeyResult.simplified();
-    
-    QJsonObject result;
-    if(!publicKeyResult.isEmpty() && publicKeyResult.contains("0x"))
+    dapDebug() << "[DapPkeyShowDirectCommand] Getting public key for certificate:" << certPath.c_str();
+
+    std::string publicKeyResult = getPublicKeyDirect(certPath);
+    dapInfo() << "certName pkey for cert" << certPath.c_str() << "result:" << publicKeyResult.c_str();
+
+    DapJsonObject result;
+    if(!publicKeyResult.empty() && publicKeyResult.find("0x") != std::string::npos)
     {
         status = statusOK();
-        
-        result = QJsonObject({
-            { "fileName", certPath },
-            { "hash", publicKeyResult }
-        });
+        result.insert("fileName", DapJsonValue(certPath));
+        result.insert("hash", DapJsonValue(publicKeyResult));
     }
     else
     {
         status = statusFAIL();
         errorMessage = "No such certificate was found";
-        
-        result = QJsonObject({{"fileName", certPath }});
+        result.insert("fileName", DapJsonValue(certPath));
     }
-    
-    QJsonObject resultObj;
-    
+
+    DapJsonObject resultObj;
     if(status == statusOK())
     {
-        resultObj.insert(RESULT_KEY, createSuccessResult(result));
+        resultObj.insert(RESULT_KEY, DapJsonValue(createSuccessResult(DapJsonValue(result))));
     }
     else
     {
-        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
+        resultObj.insert(ERROR_KEY, DapJsonValue(createErrorResult(errorMessage)));
     }
 
-    
     if(status == statusFAIL())
     {
-        qWarning() << "[DapPkeyShowDirectCommand] Failed to show public key:" << errorMessage;
+        dapWarning() << "[DapPkeyShowDirectCommand] Failed to show public key:" << errorMessage.c_str();
     }
-    else
-    {
-        qDebug() << "[DapPkeyShowDirectCommand] Successfully retrieved public key for:" << certPath;
-    }
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+
+    return DapJsonValue(resultObj);
 }
 
-QString DapPkeyShowDirectCommand::getPublicKeyDirect(const QString &certPath)
+std::string DapPkeyShowDirectCommand::getPublicKeyDirect(const std::string& certPath)
 {
-    // Convert QString to std::string for interface call
-    std::string stdCertPath = certPath.toStdString();
-    
-    qDebug() << "[DapPkeyShowDirectCommand] Getting public key using DapCertificateInterface for:" << certPath;
-    
-    // Use pure C++ interface to get public key (hex format to match original)
-    auto [success, publicKey] = DapCertificateInterface::getPublicKeyFromPath(stdCertPath, "hex");
-    
+    dapDebug() << "[DapPkeyShowDirectCommand] Getting public key using DapCertificateInterface for:" << certPath.c_str();
+
+    auto [success, publicKey] = DapCertificateInterface::getPublicKeyFromPath(certPath, "hex");
+
     if(!success)
     {
-        qWarning() << "[DapPkeyShowDirectCommand] Failed to get public key for certificate:" << certPath;
-        return QString();
+        dapWarning() << "[DapPkeyShowDirectCommand] Failed to get public key for certificate:" << certPath.c_str();
+        return {};
     }
-    
-    // Convert std::string result to QString
-    QString result = QString::fromStdString(publicKey);    
-    return result;
-} 
+
+    return publicKey;
+}
 
 REGISTER_COMMAND_READ(DapPkeyShowDirectCommand, "certificate")

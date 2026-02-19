@@ -1,40 +1,30 @@
 #include "DapGetSrvDexOrdersCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexOrdersRequest.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
 
-DapGetSrvDexOrdersCommand::DapGetSrvDexOrdersCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapGetSrvDexOrdersCommand"
+
+DapGetSrvDexOrdersCommand::DapGetSrvDexOrdersCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetSrvDexOrdersCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetSrvDexOrdersCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
+    requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    auto paramsMap = args.toMap();
+    auto resultJson = DapSrvDexOrdersRequest(operationContext()).requestToNode(requestMap);
+    auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetSrvDexOrdersCommand get orders");
 
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString pair = paramsMap.value(Dap::KeysParam::PAIR).toString();
-    QString seller = paramsMap.value(Dap::KeysParam::SELLER).toString();
-    QString currentNodeUrl = nodeUrl();
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, resultStruct.result);
 
-    QVariantMap request = {
-        {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::NODE_URL, currentNodeUrl},
-        {Dap::KeysParam::PAIR, pair},
-        {Dap::KeysParam::SELLER, seller}
-    };
-    
-    auto resultJson = DapSrvDexOrdersRequest(operationContext()).requestToNode(Dap::toParamMap(request));
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexOrdersCommand get orders");
-
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, Dap::toQJsonValue(resultStruct.result));
-
-    QJsonDocument resultDoc(resultObject);
-
-    return resultDoc.toJson();
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_READ(DapGetSrvDexOrdersCommand, "exchange")

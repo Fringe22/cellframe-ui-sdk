@@ -1,7 +1,5 @@
 project(dap-handlers-srvdex)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Network Core5Compat)
-
 add_library(${PROJECT_NAME} STATIC
     DapGetSrvDexPairsCommand.cpp
     DapGetSrvDexPairsCommand.h
@@ -33,9 +31,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    Qt6::Core
-    Qt6::Network
-    Qt6::Core5Compat
+    dap-log-cpp
+    dap-json-cpp
     dap-handlers-base
     dap-handlers-factory
 )

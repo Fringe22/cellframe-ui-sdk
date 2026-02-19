@@ -1,76 +1,74 @@
 #include "DapLedgerTxHashCommand.h"
-#include "DapRequestBoundary.h"
+#include "Requests/RequestValidator/DapLedgerInfoRequest.h"
+#include "Requests/DapRequestBase.h"
 #include "Factory/CommandRegistration.h"
-#include "RequestValidator/DapLedgerInfoRequest.h"
 
-DapLedgerTxHashCommand::DapLedgerTxHashCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+DapLedgerTxHashCommand::DapLedgerTxHashCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
 }
 
-QVariant DapLedgerTxHashCommand::respondToClient(const QVariant &args)
+DapJsonValue DapLedgerTxHashCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
+    requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    QVariantMap paramsMap = args.toMap();
+    auto respond = DapLedgerInfoRequest(operationContext()).requestToNode(requestMap);
+    auto respondStruct = DapRequestBase::getJsonResultDoc(respond, "ledger info");
 
-    QString errorMsg;
+    DapJsonObject resultObj;
+    std::string errorMsg;
 
-    auto respond = DapLedgerInfoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-    auto respondStruct = DapRequestBase::getJsonResult(respond.get(), "ledger info");
-    QJsonDocument respondDoc = Dap::toQJsonDocument(respondStruct.result);
+    DapJsonValue resultValue = respondStruct.result;
+    DapJsonObject result;
 
-    QJsonObject result;
-
-    if(!respondStruct.result)
+    if(resultValue.isNull())
     {
         errorMsg = "Error";
     }
-    else
+    else if(resultValue.isArray() && !resultValue.toArray().isEmpty())
     {
-        result = respondDoc.array().first().toObject();
+        result = resultValue.toArray().at(0).toObject();
     }
 
-    QJsonObject resultObj;
-    QJsonDocument resultDoc;
-
-    auto getErrorMessageFromData = [](const QJsonObject& resultToCheck){
-        const QString errsCode = "errors";
-        const QString msgsCode = "message";
-        if (resultToCheck.contains(errsCode) && resultToCheck[errsCode].isArray())
+    auto getErrorMessageFromData = [](const DapJsonObject& resultToCheck) -> std::string
+    {
+        if(resultToCheck.contains("errors") && resultToCheck.value("errors").isArray())
         {
-            auto arr = resultToCheck.value(errsCode).toArray();
-            if (!arr.isEmpty() && arr.first().isObject())
+            DapJsonArray arr = resultToCheck.value("errors").toArray();
+            if(!arr.isEmpty() && arr.at(0).isObject())
             {
-                auto msgsObj = arr.first().toObject();
-                if (msgsObj.contains(msgsCode) && msgsObj[msgsCode].isString())
+                DapJsonObject msgsObj = arr.at(0).toObject();
+                if(msgsObj.contains("message") && msgsObj.value("message").isString())
                 {
-                    return msgsObj[msgsCode].toString();
+                    return msgsObj.value("message").toString();
                 }
             }
         }
-        return QString();
+        return std::string();
     };
 
-    if(errorMsg.isEmpty())
+    if(errorMsg.empty())
     {
-        QString dataErrMsg = getErrorMessageFromData(result);
-        if (!dataErrMsg.isEmpty())
+        std::string dataErrMsg = getErrorMessageFromData(result);
+        if(!dataErrMsg.empty())
         {
-            resultObj.insert(ERROR_KEY, dataErrMsg);
+            resultObj.insert(ERROR_KEY, DapJsonValue(dataErrMsg));
         }
         else
         {
-            resultObj.insert(RESULT_KEY, result);
+            resultObj.insert(RESULT_KEY, DapJsonValue(result));
         }
     }
     else
     {
-        resultObj.insert(ERROR_KEY, errorMsg);
+        resultObj.insert(ERROR_KEY, DapJsonValue(errorMsg));
     }
 
-    resultDoc.setObject(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(DapLedgerTxHashCommand, "general")

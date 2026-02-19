@@ -1,67 +1,68 @@
 #include "DapGetFeeCommand.h"
 #include "Response/DapFeeResponse.h"
 #include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapGetFeeCommand::DapGetFeeCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetFeeCommand"
+
+DapGetFeeCommand::DapGetFeeCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetFeeCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QVariantMap params = args.toMap();
-    // Add nodeUrl from operation context for request routing
-    params[Dap::KeysParam::NODE_URL] = nodeUrl();
-    
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString errorMsg = "";
+    std::string network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string errorMsg;
 
-    QJsonObject feeNetworks;
+    DapJsonObject feeNetworks;
 
-    if(!network.isEmpty())
+    if(!network.empty())
     {
-        auto result = DapFeeResponse().getFee(Dap::toParamMap(params));
+        auto result = DapFeeResponse().getFee(Dap::jsonObjectToParamMap(p));
 
-        QJsonObject objRes;
-        QJsonObject objNet;
+        DapJsonObject objNet;
+        objNet.insert(Dap::FeeKeys::FEE_COINS, result.netCoins);
+        objNet.insert(Dap::FeeKeys::FEE_DATOSHI, result.netDatoshi);
+        objNet.insert(Dap::FeeKeys::FEE_TICKER, result.netTicker);
+        objNet.insert(Dap::FeeKeys::FEE_ADDR, result.netAddr);
 
-        objNet.insert(Dap::FeeKeys::FEE_COINS, QString::fromStdString(result.netCoins));
-        objNet.insert(Dap::FeeKeys::FEE_DATOSHI, QString::fromStdString(result.netDatoshi));
-        objNet.insert(Dap::FeeKeys::FEE_TICKER, QString::fromStdString(result.netTicker));
-        objNet.insert(Dap::FeeKeys::FEE_ADDR, QString::fromStdString(result.netAddr));
+        DapJsonObject objRes;
+        objRes.insert(Dap::FeeKeys::NETWORK_FEE, DapJsonValue(objNet));
 
-        objRes.insert(Dap::FeeKeys::NETWORK_FEE, objNet);
-
-        QJsonObject objValidator;
-
-        if(!result.validatorFeeList.contains("min") || !result.validatorFeeList.contains("max")
-            || !result.validatorFeeList.contains("average") || !result.validatorFeeList.contains("median"))
+        if(result.validatorFeeList.find("min") == result.validatorFeeList.end()
+            || result.validatorFeeList.find("max") == result.validatorFeeList.end()
+            || result.validatorFeeList.find("average") == result.validatorFeeList.end()
+            || result.validatorFeeList.find("median") == result.validatorFeeList.end())
         {
             errorMsg = "Error";
         }
         else
         {
             const auto& valList = result.validatorFeeList;
-            objValidator.insert(Dap::FeeKeys::MIN_FEE_COINS, QString::fromStdString(valList.at("min").coin));
-            objValidator.insert(Dap::FeeKeys::MIN_FEE_DATOSHI, QString::fromStdString(valList.at("min").datoshi));
-            objValidator.insert(Dap::FeeKeys::MAX_FEE_COINS, QString::fromStdString(valList.at("max").coin));
-            objValidator.insert(Dap::FeeKeys::MAX_FEE_DATOSHI, QString::fromStdString(valList.at("max").datoshi));
+            DapJsonObject objValidator;
+            objValidator.insert(Dap::FeeKeys::MIN_FEE_COINS, valList.at("min").coin);
+            objValidator.insert(Dap::FeeKeys::MIN_FEE_DATOSHI, valList.at("min").datoshi);
+            objValidator.insert(Dap::FeeKeys::MAX_FEE_COINS, valList.at("max").coin);
+            objValidator.insert(Dap::FeeKeys::MAX_FEE_DATOSHI, valList.at("max").datoshi);
 
-            QString average_fee_coins = QString::fromStdString(valList.at("average").coin);
+            std::string average_fee_coins = valList.at("average").coin;
             objValidator.insert(Dap::FeeKeys::AVERAGE_FEE_COINS, average_fee_coins == "0.0" ? "0.05" : average_fee_coins);
-            objValidator.insert(Dap::FeeKeys::AVERAGE_FEE_DATOSHI, average_fee_coins == "0.0" ? "50000000000000000" : QString::fromStdString(valList.at("average").datoshi));
+            objValidator.insert(Dap::FeeKeys::AVERAGE_FEE_DATOSHI, average_fee_coins == "0.0" ? "50000000000000000" : valList.at("average").datoshi);
 
-            QString median_fee_coins = QString::fromStdString(valList.at("median").coin);
+            std::string median_fee_coins = valList.at("median").coin;
             objValidator.insert(Dap::FeeKeys::MEDIAN_FEE_COINS, median_fee_coins == "0.0" ? "0.05" : median_fee_coins);
-            objValidator.insert(Dap::FeeKeys::MEDIAN_FEE_DATOSHI, median_fee_coins == "0.0" ? "50000000000000000" : QString::fromStdString(valList.at("median").datoshi));
+            objValidator.insert(Dap::FeeKeys::MEDIAN_FEE_DATOSHI, median_fee_coins == "0.0" ? "50000000000000000" : valList.at("median").datoshi);
 
-            objValidator.insert(Dap::FeeKeys::FEE_TICKER, QString::fromStdString(result.valTicker));
-            objRes.insert(Dap::FeeKeys::VALIDATOR_FEE, objValidator);
+            objValidator.insert(Dap::FeeKeys::FEE_TICKER, result.valTicker);
+            objRes.insert(Dap::FeeKeys::VALIDATOR_FEE, DapJsonValue(objValidator));
 
-            feeNetworks.insert(network, objRes);
+            feeNetworks.insert(network, DapJsonValue(objRes));
         }
     }
     else
@@ -69,20 +70,17 @@ QVariant DapGetFeeCommand::respondToClient(const QVariant &args)
         errorMsg = "Error. No have argument Network";
     }
 
-    QJsonObject resultObject;
-    QJsonDocument resultDoc;
-
-    if(!feeNetworks.isEmpty() && errorMsg.isEmpty())
+    DapJsonObject resultObject;
+    if(!feeNetworks.keys().empty() && errorMsg.empty())
     {
-        resultObject.insert(RESULT_KEY, feeNetworks);
+        resultObject.insert(RESULT_KEY, DapJsonValue(feeNetworks));
     }
     else
     {
-        resultObject.insert(RESULT_KEY, QString("Error"));
+        resultObject.insert(RESULT_KEY, DapJsonValue(std::string("Error")));
     }
 
-    resultDoc.setObject(resultObject);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_READ(DapGetFeeCommand, "network")

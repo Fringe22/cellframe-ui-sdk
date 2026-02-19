@@ -4,7 +4,6 @@
 #include <QStack>
 #include <QHash>
 #include <QJsonArray>
-#include "CellframeNode.h"
 #include "DapPathDefines.h"
 
 HelpDictionaryServiceController::HelpDictionaryServiceController(QObject *parent)
@@ -30,9 +29,9 @@ void HelpDictionaryServiceController::setNodeVersion(const QString& version, boo
 
 void HelpDictionaryServiceController::tryTestVersions()
 {
-    if(!m_nodeVersion.isEmpty() && m_nodeVersion != m_nodeVersionFromFile)
+    if(m_nodeVersion != m_nodeVersionFromFile)
     {
-        newDictionary();
+        emit dictionaryNeedsUpdate();
     }
 }
 
@@ -47,53 +46,55 @@ QJsonDocument HelpDictionaryServiceController::getJsonDictionary()
     {
         return QJsonDocument(m_treeDictionary->getJSONTree());
     }
-    else
-    {
-        return getNewJsonDictionary();
-    }
+
     return {};
 }
 
-bool HelpDictionaryServiceController::newDictionary()
+QJsonDocument HelpDictionaryServiceController::buildDictionaryFromRawData(const QMap<QString, QString>& rawData)
+{
+    if(rawData.isEmpty())
+    {
+        qWarning() << "Empty raw data for dictionary build";
+        return {};
+    }
+
+    if(!buildAndSave(rawData))
+    {
+        return {};
+    }
+
+    return QJsonDocument(m_treeDictionary->getJSONTree());
+}
+
+bool HelpDictionaryServiceController::buildAndSave(const QMap<QString, QString>& rawData)
 {
     if(m_nodeVersion.isEmpty())
     {
         return false;
     }
 
-    if(auto* node = creatDictionary())
+    if(auto* node = creatDictionary(rawData))
     {
         m_treeDictionary->setTree(node);
         if(!saveDictionary())
         {
-            qWarning() << "Dictionory is not saved";
+            qWarning() << "Dictionary is not saved";
         }
         m_nodeVersionFromFile = m_nodeVersion;
         return true;
     }
     else
     {
-        qWarning() << "couldn't create a dictionary";
+        qWarning() << "Couldn't create a dictionary";
     }
     return false;
 }
 
-QJsonDocument HelpDictionaryServiceController::getNewJsonDictionary()
-{
-    return newDictionary() ? QJsonDocument(m_treeDictionary->getJSONTree()) : QJsonDocument();
-}
-
 void HelpDictionaryServiceController::onInit()
 {
-    // TODO: For tests, if you need to forcibly get a new tree
-    //newDictionary();
     if(!m_treeDictionary->isTree())
     {
-        if(!loadDictionary())
-        {
-            newDictionary();
-        }
-        else
+        if(loadDictionary())
         {
             m_nodeVersion = m_nodeVersionFromFile;
         }
@@ -208,10 +209,8 @@ QVector<QPair<QString, int>> HelpDictionaryServiceController::findSubstrings(QSt
     return substrings;
 }
 
-TreeNode *HelpDictionaryServiceController::creatDictionary()
+TreeNode *HelpDictionaryServiceController::creatDictionary(const QMap<QString, QString>& rawData)
 {
-    QMap<QString, QString> rawData = getRawData();
-
     int counterIsLists = 0;
 
     TreeNode* resultNode = new TreeNode();
@@ -414,32 +413,6 @@ TreeNode *HelpDictionaryServiceController::creatDictionary()
         }
     }
     return std::move(resultNode);
-}
-
-QMap<QString, QString> HelpDictionaryServiceController::getRawData()
-{
-    QMap<QString, QString> result;
-    QString helpCmd = QString(CMD_HELP);
-    QString dataList = requestToNode(helpCmd);
-    QStringList list = dataList.split('\n');
-    QRegularExpression regularHelp(R"(^(\w+):)");
-    for(const auto &str: list)
-    {
-        QRegularExpressionMatch command = regularHelp.match(str);
-        auto lst = command.capturedTexts();
-        if(command.hasMatch() && !command.captured(1).isEmpty())
-        {
-            QString tmpResult = requestToNode(CMD_HELP + " " + command.captured(1));
-            result.insert(command.captured(1), std::move(tmpResult));
-        }
-    }
-    return result;
-}
-
-QString HelpDictionaryServiceController::requestToNode(QString cmd)
-{
-    // Help dictionary is only available from local node (CLI commands)
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->nodeCommand(cmd.toStdString(), false));
 }
 
 HelpDictionaryServiceController::TmpDataStruct::TmpDataStruct(const QString& name, TreeNode* node, const int layer, const int countOrList)

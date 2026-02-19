@@ -1,11 +1,10 @@
 #pragma once
 
 #include <functional>
-#include <QString>
-#include <QVariant>
-#include <QVariantList>
-#include <QDebug>
-#include <QScopedPointer>
+#include <map>
+#include <string>
+#include <memory>
+#include <cassert>
 #include "DapAbstractCommand.h"
 
 #define REGISTER_DAP_COMMAND(ClassName) \
@@ -13,48 +12,37 @@ namespace { \
     static DapWorkerAutoRegistrar<ClassName> _auto_registrar_##ClassName(#ClassName); \
 }
 
-
-class DapWorkerFactory: public QObject
+class DapWorkerFactory
 {
 public:
-    using Creator = std::function<DapAbstractCommand*(const QString&, QObject*)>;
+    using Creator = std::function<DapAbstractCommand*(const std::string&)>;
 
     static DapWorkerFactory* instance()
     {
-        static QScopedPointer<DapWorkerFactory> instance(new DapWorkerFactory);
-        return instance.data();
+        static std::unique_ptr<DapWorkerFactory> inst(new DapWorkerFactory);
+        return inst.get();
     }
 
-    void registerWorker(const QString& name, Creator creator);
+    void registerWorker(const std::string& name, Creator creator);
+    DapAbstractCommand* createWorker(const std::string& name) const;
+    ~DapWorkerFactory() = default;
 
-    DapAbstractCommand* createWorker(const QString& name, QObject* helper = nullptr) const;
-    ~DapWorkerFactory() override;
 private:
-    QMap<QString, Creator> m_creators;
+    std::map<std::string, Creator> m_creators;
     DapWorkerFactory() = default;
 };
 
-template<typename T, typename... ExtraArgs>
+template<typename T>
 class DapWorkerAutoRegistrar
 {
 public:
-    DapWorkerAutoRegistrar(const QString& name) {
-        DapWorkerFactory::instance()->registerWorker(name, [&name](const QString& serviceName, QObject* helper) -> DapAbstractCommand*
-                                                 {
-                                                     return createInstance(serviceName, helper);
-                                                 });
-    }
-
-private:
-    static DapAbstractCommand* createInstance(const QString& serviceName, QObject* helper)
+    DapWorkerAutoRegistrar(const char* name)
     {
-        return unpackAndCreate(serviceName, helper, std::index_sequence_for<ExtraArgs...>{});
-    }
-
-    template<std::size_t... I>
-    static DapAbstractCommand* unpackAndCreate(const QString& serviceName, QObject* helper, std::index_sequence<I...>)
-    {
-        return new T(serviceName, helper);
+        DapWorkerFactory::instance()->registerWorker(
+            name,
+            [](const std::string& serviceName) -> DapAbstractCommand*
+            {
+                return new T(serviceName);
+            });
     }
 };
-

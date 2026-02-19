@@ -1,26 +1,11 @@
-#ifndef DAPGETXCHANGETOKENPAIR_H
-#define DAPGETXCHANGETOKENPAIR_H
-
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
+#pragma once
 
 #include "DapAbstractCommand.h"
 
 class DapGetXchangeTokenPair : public DapAbstractCommand
 {
 public:
-    DapGetXchangeTokenPair(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetXchangeTokenPair(const std::string& name);
 
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
-private:
-    QString lastResult;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPGETXCHANGETOKENPAIR_H

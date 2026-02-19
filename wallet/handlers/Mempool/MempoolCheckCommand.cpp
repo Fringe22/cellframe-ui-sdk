@@ -1,68 +1,75 @@
 #include "MempoolCheckCommand.h"
 #include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Mempool/DapMempoolCheckRequest.h"
-#include "DapRequestBoundary.h"
+#include "Requests/DapRequestBase.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-MempoolCheckCommand::MempoolCheckCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
-{}
+#define LOG_TAG "MempoolCheckCommand"
 
-QVariant MempoolCheckCommand::respondToClient(const QVariant &args)
+MempoolCheckCommand::MempoolCheckCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
-    DapAbstractCommand::respondToClient(args);
-    QJsonObject resultObj;
-    QJsonObject mempoolAnswer;
-    QString errorMsg;
+}
 
-    // Pass operation context - Request has access to nodeUrl, nodeMode, etc.
-    auto requestResult = DapMempoolCheckRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
-    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
-    auto request = requestDoc.object();
-    if(!request["errors"].isNull())
+DapJsonValue MempoolCheckCommand::executeCommand(const DapJsonObject& params)
+{
+    DapJsonObject resultObj;
+    DapJsonObject mempoolAnswer;
+    std::string errorMsg;
+
+    auto requestResult = DapMempoolCheckRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
+    DapJsonDocument requestDoc = DapJsonDocument::fromJson(requestResult.rawString());
+    DapJsonObject request = requestDoc.object();
+
+    if(!request.value("errors").isNull())
     {
-        auto errorValue = request.value("errors");
+        DapJsonValue errorValue = request.value("errors");
         if(errorValue.isString())
         {
             errorMsg = errorValue.toString();
         }
         else
         {
-            QJsonArray errArr = errorValue.toArray();
-            QJsonObject errObj = errArr.first().toObject().value("error").toObject();
-            errorMsg = errObj.value("message").toString();
+            DapJsonArray errArr = errorValue.toArray();
+            if(!errArr.isEmpty())
+            {
+                DapJsonObject errObj = errArr.at(0).toObject().value("error").toObject();
+                errorMsg = errObj.value("message").toString();
+            }
         }
     }
     else
     {
-        auto respond = DapRequestBase::getJsonResult(requestResult.get(), "mempool check");
-        QJsonDocument resultJsonDoc = Dap::toQJsonDocument(respond.result);
-        QJsonArray resultValue = resultJsonDoc.isArray() ? resultJsonDoc.array() : QJsonArray();
-        if(resultValue.isEmpty())
+        auto respond = DapRequestBase::getJsonResultDoc(requestResult, "mempool check");
+        DapJsonValue resultValue = respond.result;
+        DapJsonArray resultValueArr = resultValue.isArray() ? resultValue.toArray() : DapJsonArray();
+        if(resultValueArr.isEmpty())
         {
-            errorMsg = QString("The %1 command's response is empty.").arg("mempool check");
+            errorMsg = "The mempool check command's response is empty.";
         }
         else
         {
-            mempoolAnswer = resultValue.first().toObject();
-
+            mempoolAnswer = resultValueArr.at(0).toObject();
             if(!mempoolAnswer.value("errors").isNull())
             {
-                QJsonArray errArr = mempoolAnswer.value("errors").toArray();
+                DapJsonArray errArr = mempoolAnswer.value("errors").toArray();
                 if(!errArr.isEmpty())
                 {
-                    errorMsg = errArr.first().toObject().value("message").toString();
+                    errorMsg = errArr.at(0).toObject().value("message").toString();
                 }
             }
         }
     }
 
-    if(!errorMsg.isEmpty())
-        qWarning() << "Error." << errorMsg;
+    if(!errorMsg.empty())
+    {
+        dapWarning() << "[" LOG_TAG "] Error." << errorMsg;
+    }
 
     resultObj.insert(RESULT_KEY, mempoolAnswer);
-
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(MempoolCheckCommand, "mempool")

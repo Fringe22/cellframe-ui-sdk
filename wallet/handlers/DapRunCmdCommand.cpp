@@ -1,92 +1,106 @@
 #include "DapRunCmdCommand.h"
-#include "DapRequestBoundary.h"
+#include "Requests/RequestValidator/DapRunNodeCmdRequest.h"
+#include "Requests/RequestValidator/DapRunToolCmdRequest.h"
 #include "Factory/CommandRegistration.h"
-#include "RequestValidator/DapRunNodeCmdRequest.h"
-#include "RequestValidator/DapRunToolCmdRequest.h"
 
-DapRunCmdCommand::DapRunCmdCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapRunCmdCommand"
+
+#include <algorithm>
+
+DapRunCmdCommand::DapRunCmdCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
-
 }
 
-QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
+void DapRunCmdCommand::forceStopAllOperations()
 {
-    DapAbstractCommand::respondToClient(args);
-    auto paramsMap = args.toMap();
+    dapDebug() << "[DapRunCmdCommand] Force stopping all operations due to shutdown";
+    DapAbstractCommand::forceStopAllOperations();
+}
 
-    QVariant resultVariant;
+DapJsonValue DapRunCmdCommand::executeCommand(const DapJsonObject& params)
+{
+    Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
+    paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    if (paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
+    Dap::DapJsonResult resultJson;
+    int consoleMode = params.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt(0);
+
+    if(consoleMode > 0)
     {
-        resultVariant = Dap::toQVariant(DapRunNodeCmdRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap)));
+        resultJson = DapRunNodeCmdRequest(operationContext()).requestToNode(paramsMap);
     }
     else
     {
-        resultVariant = Dap::toQVariant(DapRunToolCmdRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap)));
+        resultJson = DapRunToolCmdRequest(operationContext()).requestToNode(paramsMap);
     }
 
-    QString result;
-    if(paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
+    std::string result;
+
+    if(consoleMode > 0)
     {
-        auto respondDocument = resultVariant.toJsonDocument();
-        auto respondObject = respondDocument.object();
+        DapJsonDocument respondDoc = DapJsonDocument::fromJson(resultJson.rawString());
+        DapJsonObject respondObject = respondDoc.object();
 
         if(respondObject.contains(Dap::JsonKeys::RESULT_KEY))
         {
-            auto resultValue = respondObject.value(Dap::JsonKeys::RESULT_KEY);
+            DapJsonValue resultValue = respondObject.value(Dap::JsonKeys::RESULT_KEY);
             if(resultValue.isObject())
-                result = QJsonDocument(resultValue.toObject()).toJson(QJsonDocument::Indented);
+            {
+                result = DapJsonDocument(resultValue.toObject()).toJson(true);
+            }
             else if(resultValue.isArray())
-                result = QJsonDocument(resultValue.toArray()).toJson(QJsonDocument::Indented);
+            {
+                result = DapJsonDocument(resultValue.toArray()).toJson(true);
+            }
             else if(resultValue.isString())
-                result = resultValue.toString().toUtf8();
+            {
+                result = resultValue.toString();
+            }
             else
             {
-                result = QByteArray();
-                qWarning()<<"Unknown result type";
+                dapWarning() << "Unknown result type";
             }
         }
         else
         {
-            result = QJsonDocument(respondObject).toJson(QJsonDocument::Indented);
+            result = DapJsonDocument(respondObject).toJson(true);
         }
 
-        result.remove('[');
-        result.remove(']');
-        result.remove('(');
-        result.remove(')');
-        result.remove('{');
-        result.remove('}');
-        result = result.trimmed();
+        result.erase(std::remove(result.begin(), result.end(), '['), result.end());
+        result.erase(std::remove(result.begin(), result.end(), ']'), result.end());
+        result.erase(std::remove(result.begin(), result.end(), '('), result.end());
+        result.erase(std::remove(result.begin(), result.end(), ')'), result.end());
+        result.erase(std::remove(result.begin(), result.end(), '{'), result.end());
+        result.erase(std::remove(result.begin(), result.end(), '}'), result.end());
 
-        if(paramsMap.contains(Dap::KeysParam::IS_CONSOLE_KEY) && result.size() > 14000)
+        size_t start = result.find_first_not_of(" \t\n\r");
+        size_t end = result.find_last_not_of(" \t\n\r");
+        if(start != std::string::npos && end != std::string::npos)
         {
-            result.remove(0, result.size() - 14000);
+            result = result.substr(start, end - start + 1);
+        }
+
+        if(params.contains(Dap::KeysParam::IS_CONSOLE_KEY) && result.size() > 14000)
+        {
+            result = result.substr(result.size() - 14000);
         }
     }
     else
     {
-        result = QString(resultVariant.toJsonDocument().toJson());
+        result = resultJson.rawString();
     }
 
-    QJsonArray response;
-    response.append(QJsonValue(paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString()));
-    response.append(QJsonValue(result));
+    std::string command = params.value(Dap::KeysParam::COMMAND_KEY).toString();
 
-    return response;
-}
+    DapJsonArray response;
+    response.append(DapJsonValue(command));
+    response.append(DapJsonValue(result));
 
-void DapRunCmdCommand::forceStopAllOperations() 
-{
-    // Stop all console command operations during shutdown
-    qDebug() << "[DapRunCmdCommand] Force stopping all operations due to shutdown";
-    
-    // Set shutdown flag from base class
-    DapAbstractCommand::forceStopAllOperations();
-    
-    // Additional cleanup specific to console commands if needed
-    // For now, just ensure we don't start new operations
+    return DapJsonValue(response);
 }
 
 REGISTER_COMMAND_READ(DapRunCmdCommand, "general")

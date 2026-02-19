@@ -1,50 +1,40 @@
 #include "DapAbstractCommand.h"
 #include "DapCoin.h"
-#include "DapExpConvert.h"
 #include "Response/DapFeeResponse.h"
 #include "Helpers/DapRequestTypes.h"
+#include <algorithm>
 #include <functional>
 
-DapAbstractCommand::DapAbstractCommand(const QString &asServiceName, QObject *parent)
-    : QObject()
-    , m_parent(parent)
-    , m_sName(asServiceName)
+#define LOG_TAG "DapAbstractCommand"
+
+DapAbstractCommand::DapAbstractCommand(const std::string& name)
+    : m_name(name)
 {
-    connect(this, &DapAbstractCommand::toDataSignal, this, &DapAbstractCommand::replyToClient);
 }
 
-Q_DECLARE_METATYPE(QVariantMap);
-
-QVariant DapAbstractCommand::respondToClient(const QVariant &args)
+DapJsonValue DapAbstractCommand::executeCommand(const DapJsonObject& params)
 {
-    qDebug() << "[" << this->getName() << "] [respondToClient] " << args;
-    return QVariant();
+    dapDebug() << "[" << m_name << "] [executeCommand]";
+    return DapJsonValue();
 }
 
-void DapAbstractCommand::replyToClient(const QVariant &args)
+std::string DapAbstractCommand::getParamsByKey(const std::string& key, const std::vector<std::string>& params)
 {
-    QVariant result = respondToClient(args);
-
-    emit dataGetedSignal(std::move(result));
-}
-
-QString DapAbstractCommand::getParamsByKey(const QString& key, const  QStringList& params)
-{
-    if(!params.contains(key))
+    auto it = std::find(params.begin(), params.end(), key);
+    if(it == params.end())
     {
-        return QString();
+        return {};
     }
-    int index = params.indexOf(key);
-    int size = params.size();
-    if(index + 1 >=  size)
+    auto idx = static_cast<size_t>(std::distance(params.begin(), it));
+    if(idx + 1 >= params.size())
     {
-        qWarning() << "[DapAbstractCommand] There are not enough parameters";
-        return QString();
+        dapWarning() << "There are not enough parameters";
+        return {};
     }
-    return params[index + 1];
+    return params[idx + 1];
 }
 
-QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
+std::string DapAbstractCommand::checkFeeInfo(DapJsonObject& data)
 {
     if(!data.contains(Dap::KeysParam::FEE) || !data.contains(Dap::KeysParam::FEE_NET_ADDR))
     {
@@ -52,50 +42,42 @@ QString DapAbstractCommand::checkFeeInfo(QVariantMap &data)
         {
             return "The network is not specified.";
         }
-        QString network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
-        QString nodeUrl = data.value(Dap::KeysParam::NODE_URL).toString();
 
-        // Convert QVariantMap to Dap::ParamMap for C++ boundary
-        Dap::ParamMap cppParams;
-        for(auto it = data.constBegin(); it != data.constEnd(); ++it)
-        {
-            cppParams[it.key().toStdString()] = it.value().toString().toStdString();
-        }
+        Dap::ParamMap cppParams = Dap::jsonObjectToParamMap(data);
         auto fee = DapFeeResponse().getFee(cppParams);
-        QString feeDatoshi;
+        std::string feeDatoshi;
         if(!fee.validatorFeeList["median"].datoshi.empty())
         {
             if(!data.contains(Dap::KeysParam::FEE))
             {
-                feeDatoshi = QString::fromStdString(fee.validatorFeeList["median"].datoshi);
+                feeDatoshi = fee.validatorFeeList["median"].datoshi;
             }
             else
             {
-                QString feeStr = data.value(Dap::KeysParam::FEE).toString();
-                Dap::Coin coin(feeStr.toStdString());
-                feeDatoshi = QString::fromStdString(coin.toDatoshiString());
+                std::string feeStr = data.value(Dap::KeysParam::FEE).toString();
+                Dap::Coin coin(feeStr);
+                feeDatoshi = coin.toDatoshiString();
             }
             if(!data.contains(Dap::KeysParam::FEE))
             {
-                data.insert(Dap::KeysParam::FEE,             feeDatoshi);
+                data.insert(Dap::KeysParam::FEE, feeDatoshi);
             }
-            data.insert(Dap::KeysParam::FEE_NET,         QString::fromStdString(fee.netDatoshi));
-            data.insert(Dap::KeysParam::FEE_NET_ADDR,    QString::fromStdString(fee.netAddr));
-            data.insert(Dap::KeysParam::TOKEN_NATIVE,    QString::fromStdString(fee.valTicker));
+            data.insert(Dap::KeysParam::FEE_NET, fee.netDatoshi);
+            data.insert(Dap::KeysParam::FEE_NET_ADDR, fee.netAddr);
+            data.insert(Dap::KeysParam::TOKEN_NATIVE, fee.valTicker);
         }
         else if(!data.contains(Dap::KeysParam::FEE))
         {
             return "There is no information about the validator's commission";
         }
     }
-    return QString();
+    return {};
 }
 
-DapAbstractCommand::NodeErrorResult DapAbstractCommand::collectNodeErrors(const QJsonObject& request)
+DapAbstractCommand::NodeErrorResult DapAbstractCommand::collectNodeErrors(const DapJsonObject& request)
 {
     NodeErrorResult result;
 
-    // Check top-level errors (from Request validation)
     if(request.contains("errors"))
     {
         result.hasErrors = true;
@@ -110,58 +92,54 @@ DapAbstractCommand::NodeErrorResult DapAbstractCommand::collectNodeErrors(const 
         return result;
     }
 
-    // Check errors in result array
-    QJsonArray resultArr = request.value("result").toArray();
+    DapJsonArray resultArr = request.value("result").toArray();
     if(resultArr.isEmpty())
     {
         return result;
     }
 
-    // Recursive function to collect errors
-    std::function<void(const QJsonValue&, QJsonArray&)> collectErrors;
-    collectErrors = [&collectErrors](const QJsonValue& errorsValue, QJsonArray& outErrors)
+    std::function<void(const DapJsonValue&, DapJsonArray&)> collectErrors;
+    collectErrors = [&collectErrors](const DapJsonValue& errorsValue, DapJsonArray& outErrors)
     {
         if(errorsValue.isString())
         {
-            QJsonObject errObj;
+            DapJsonObject errObj;
             errObj.insert("message", errorsValue.toString());
-            outErrors.append(errObj);
+            outErrors.append(DapJsonValue(errObj));
         }
         else if(errorsValue.isArray())
         {
-            QJsonArray errArray = errorsValue.toArray();
-            for(int i = 0; i < errArray.count(); ++i)
+            DapJsonArray errArray = errorsValue.toArray();
+            for(int i = 0; i < errArray.size(); ++i)
             {
-                QJsonValue errItem = errArray.at(i);
+                DapJsonValue errItem = errArray.at(i);
                 if(errItem.isObject())
                 {
-                    QJsonObject errObj = errItem.toObject();
-                    // Check for nested errors
+                    DapJsonObject errObj = errItem.toObject();
                     if(errObj.contains("errors"))
                     {
                         collectErrors(errObj.value("errors"), outErrors);
                     }
                     else if(errObj.contains("message"))
                     {
-                        outErrors.append(errObj);
+                        outErrors.append(DapJsonValue(errObj));
                     }
                 }
                 else if(errItem.isString())
                 {
-                    QJsonObject errObj;
+                    DapJsonObject errObj;
                     errObj.insert("message", errItem.toString());
-                    outErrors.append(errObj);
+                    outErrors.append(DapJsonValue(errObj));
                 }
             }
         }
     };
 
-    // Iterate all result items and collect errors
-    for(int i = 0; i < resultArr.count(); ++i)
+    for(int i = 0; i < resultArr.size(); ++i)
     {
-        QJsonValue item = resultArr.at(i);
+        DapJsonValue item = resultArr.at(i);
         if(!item.isObject()) continue;
-        QJsonObject itemObj = item.toObject();
+        DapJsonObject itemObj = item.toObject();
 
         if(itemObj.contains("errors"))
         {
@@ -169,30 +147,31 @@ DapAbstractCommand::NodeErrorResult DapAbstractCommand::collectNodeErrors(const 
         }
     }
 
-    // Build message from collected errors
     if(!result.errors.isEmpty())
     {
         result.hasErrors = true;
-        QStringList messages;
-        for(int i = 0; i < result.errors.count(); ++i)
+        std::string messages;
+        for(int i = 0; i < result.errors.size(); ++i)
         {
-            QJsonObject errObj = result.errors.at(i).toObject();
-            QString errMsg = errObj.value("message").toString();
+            DapJsonObject errObj = result.errors.at(i).toObject();
+            std::string errMsg = errObj.value("message").toString();
             int errCode = errObj.value("code").toInt(-1);
 
+            if(!messages.empty())
+            {
+                messages += "; ";
+            }
             if(errCode >= 0)
             {
-                messages << QString("[%1] %2").arg(QString::number(errCode), errMsg);
+                messages += "[" + std::to_string(errCode) + "] " + errMsg;
             }
             else
             {
-                messages << errMsg;
+                messages += errMsg;
             }
         }
-        result.message = messages.join("; ");
+        result.message = messages;
     }
 
     return result;
 }
-
-// OperationContext serialization moved to Core/OperationContext.cpp

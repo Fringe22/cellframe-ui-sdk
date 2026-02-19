@@ -130,4 +130,108 @@ inline OperationContext buildContext(const QString& nodeUrl,
     return ctx;
 }
 
+// Forward declaration for mutual recursion with toJsonValue
+inline DapJsonValue toJsonValue(const QVariant& var);
+
+/**
+ * @brief Convert QVariantMap to DapJsonObject
+ *
+ * Recursively converts nested QVariantMaps/QVariantLists via toJsonValue.
+ */
+inline DapJsonObject toJsonObject(const QVariantMap& qmap)
+{
+    DapJsonObject result;
+    for(auto it = qmap.constBegin(); it != qmap.constEnd(); ++it)
+    {
+        result.insert(it.key().toStdString(), toJsonValue(it.value()));
+    }
+    return result;
+}
+
+/**
+ * @brief Convert QVariant to DapJsonValue (handles nested types recursively)
+ */
+inline DapJsonValue toJsonValue(const QVariant& var)
+{
+    if(var.isNull() || !var.isValid())
+        return DapJsonValue();
+
+    switch(var.typeId())
+    {
+    case QMetaType::Bool:
+        return DapJsonValue(var.toBool());
+    case QMetaType::Int:
+        return DapJsonValue(var.toInt());
+    case QMetaType::LongLong:
+        return DapJsonValue(var.toLongLong());
+    case QMetaType::Double:
+        return DapJsonValue(var.toDouble());
+    case QMetaType::QVariantMap:
+        return DapJsonValue(toJsonObject(var.toMap()));
+    case QMetaType::QVariantList:
+    {
+        DapJsonArray arr;
+        for(const auto& item : var.toList())
+            arr.append(toJsonValue(item));
+        return DapJsonValue(arr);
+    }
+    case QMetaType::QStringList:
+    {
+        DapJsonArray arr;
+        for(const auto& s : var.toStringList())
+            arr.append(DapJsonValue(s.toStdString()));
+        return DapJsonValue(arr);
+    }
+    default:
+        return DapJsonValue(var.toString().toStdString());
+    }
+}
+
+/**
+ * @brief Convert DapJsonValue to QVariant (for Qt layer / QML)
+ *
+ * Object/Array are serialized to QByteArray of JSON for backward
+ * compatibility: all existing consumers use .toByteArray() + QJsonDocument::fromJson().
+ */
+inline QVariant toQVariant(const DapJsonValue& val)
+{
+    switch(val.type())
+    {
+    case DapJsonValue::Null:
+        return QVariant();
+    case DapJsonValue::Bool:
+        return QVariant(val.toBool());
+    case DapJsonValue::Int:
+        return QVariant(val.toInt64());
+    case DapJsonValue::Double:
+        return QVariant(val.toDouble());
+    case DapJsonValue::String:
+        return QVariant(QString::fromStdString(val.toString()));
+    case DapJsonValue::Object:
+    {
+        DapJsonDocument doc(val.toObject());
+        return QVariant(QByteArray::fromStdString(doc.toJson()));
+    }
+    case DapJsonValue::Array:
+    {
+        DapJsonDocument doc(val.toArray());
+        return QVariant(QByteArray::fromStdString(doc.toJson()));
+    }
+    }
+    return QVariant();
+}
+
+/**
+ * @brief Convert DapJsonObject to QVariantMap
+ */
+inline QVariantMap toQVariantMap(const DapJsonObject& obj)
+{
+    QVariantMap result;
+    for(const auto& key : obj.keys())
+    {
+        result[QString::fromStdString(key)] = toQVariant(obj.value(key));
+    }
+    return result;
+}
+
 } // namespace Dap

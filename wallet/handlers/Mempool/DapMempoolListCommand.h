@@ -6,20 +6,9 @@
 class DapMempoolListCommand : public DapGetWalletHistoryCommandBase
 {
 public:
-    /// Overloaded constructor.
-    /// @param asServiceName Service name.
-    /// @param parent Parent.
-    /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    /// @param asCliPath The path to cli nodes.
-    DapMempoolListCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapMempoolListCommand(const std::string& name);
 
-public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1 Network array. Format "<network name 1>:<chain 1>:<address 1>/<network name 2>:<chain 2>:<address 2>/..."
-    /// @return Reply to client.
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPMEMPOOLLISTCOMMAND_H

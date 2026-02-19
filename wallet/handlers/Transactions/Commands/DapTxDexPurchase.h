@@ -1,21 +1,15 @@
 #ifndef DAPTXDEXPURCHASE_H
 #define DAPTXDEXPURCHASE_H
 
-#include <QObject>
-
-
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxDexPurchase : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxDexPurchase(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxDexPurchase(const std::string& name);
 
 protected:
-
-    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
-
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXDEXPURCHASE_H

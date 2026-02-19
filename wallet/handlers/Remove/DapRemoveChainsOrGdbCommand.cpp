@@ -1,42 +1,50 @@
 #include "DapRemoveChainsOrGdbCommand.h"
-#include "DapRequestBoundary.h"
 #include "RequestValidator/Remove/DapRemoveChainsRequest.h"
 #include "RequestValidator/Remove/DapRemoveGDBRequest.h"
 #include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
-DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapRemoveChainsOrGdbCommand"
+
+DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapRemoveChainsOrGdbCommand::respondToClient(const QVariant &args)
+DapJsonValue DapRemoveChainsOrGdbCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();
+    Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
+    std::string flag;
+    auto it = paramsMap.find(Dap::KeysParam::FLAG);
+    if(it != paramsMap.end())
+    {
+        flag = it->second;
+    }
 
-    QString flag = paramsMap.value(Dap::KeysParam::FLAG).toString();
-    QString result;
+    std::string result;
     if(flag == "chains")
     {
-        QByteArray resultChainArray(Dap::toQJsonDocument(DapRemoveChainsRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
-        result = QString(resultChainArray);
+        auto chainResult = DapRemoveChainsRequest(operationContext()).requestToNode(paramsMap);
+        result = DapJsonDocument::fromJson(chainResult.rawString()).toJson();
     }
     else if(flag == "gdb")
     {
-        QByteArray resultGDBArray(Dap::toQJsonDocument(DapRemoveGDBRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
-        result = QString(resultGDBArray);
+        auto gdbResult = DapRemoveGDBRequest(operationContext()).requestToNode(paramsMap);
+        result = DapJsonDocument::fromJson(gdbResult.rawString()).toJson();
     }
     else
     {
-        QByteArray resultGDBArray(Dap::toQJsonDocument(DapRemoveGDBRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
-        result = QString(resultGDBArray);
+        auto gdbResult = DapRemoveGDBRequest(operationContext()).requestToNode(paramsMap);
+        result = DapJsonDocument::fromJson(gdbResult.rawString()).toJson();
 
-        QByteArray resultChainArray(Dap::toQJsonDocument(DapRemoveChainsRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
-        result += QString(resultChainArray);
+        auto chainResult = DapRemoveChainsRequest(operationContext()).requestToNode(paramsMap);
+        result += DapJsonDocument::fromJson(chainResult.rawString()).toJson();
     }
 
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, result}});
-    return resultDoc.toJson();
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, result);
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveChainsOrGdbCommand, "general")

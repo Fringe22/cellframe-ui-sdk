@@ -1,29 +1,11 @@
-#ifndef DAPGETLISTKEYSCOMMAND_H
-#define DAPGETLISTKEYSCOMMAND_H
-
-#include <QObject>
-#include <QProcess>
-#include <QString>
-#include <QTextCodec>
-#include <QCoreApplication>
-#include <QFile>
-#include <QProcess>
-#include <QTimer>
+#pragma once
 
 #include "DapAbstractCommand.h"
 
 class DapGetListKeysCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetListKeysCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetListKeysCommand(const std::string& name);
 
-public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPGETLISTKEYSCOMMAND_H

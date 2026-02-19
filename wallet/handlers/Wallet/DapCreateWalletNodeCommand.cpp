@@ -1,91 +1,83 @@
 #include "DapCreateWalletNodeCommand.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Wallet/DapAddWalletRequest.h"
 #include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-const QString DapCreateWalletNodeCommand::SUCCESS = "success";
-const QString DapCreateWalletNodeCommand::MESSAGE = "message";
-const QString DapCreateWalletNodeCommand::WALLET_NAME = "walletName";
+#define LOG_TAG "DapCreateWalletNodeCommand"
 
-const QString DapCreateWalletNodeCommand::SIGNATURE_TYPE = "signatureType";
-const QString DapCreateWalletNodeCommand::USE_EXISTING = "useExisting";
-
-
-DapCreateWalletNodeCommand::DapCreateWalletNodeCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapCreateWalletNodeCommand::DapCreateWalletNodeCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapCreateWalletNodeCommand::respondToClient(const QVariant &args)
+DapJsonValue DapCreateWalletNodeCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    dapDebug() << "[" << name() << "] [executeCommand]";
+
+    std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+
+    auto result = DapAddWalletRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
+    DapJsonDocument requestDoc = DapJsonDocument::fromJson(result.rawString());
+    DapJsonObject txObject = requestDoc.object();
+
+    auto getError = [this, &walletName](const std::string& message) -> DapJsonValue
     {
-        QVariantMap logMap = args.toMap();
-        if(logMap.contains(Dap::KeysParam::WALLET_PASSWORD))
-        {
-            logMap[Dap::KeysParam::WALLET_PASSWORD] = "****";
-        }
-        if(logMap.contains(Dap::KeysParam::HASH))
-        {
-            logMap[Dap::KeysParam::HASH] = "0x****...****";
-        }
-
-        qDebug() << "[" << this->getName() << "] [respondToClient] " << logMap;
-    }
-    auto paramsMap = args.toMap();
-
-    QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
-
-    auto result = DapAddWalletRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-    QJsonObject txObject = Dap::toQJsonDocument(result).object();
-
-    auto getError = [this](const QString& message) -> QVariant
-    {
-        qWarning() << "[DapCreateWalletNodeCommand] " << message;
-        QJsonObject resultObj;
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(message));
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
-        return resultDoc.toJson();
+        dapWarning() << "[" LOG_TAG "] " << message;
+        DapJsonObject resultObj;
+        resultObj.insert(SUCCESS, DapJsonValue(false));
+        resultObj.insert(MESSAGE, DapJsonValue(message));
+        DapJsonObject outputObj;
+        outputObj.insert(RESULT_KEY, DapJsonValue(resultObj));
+        return DapJsonValue(outputObj);
     };
 
-    if(!txObject.contains("result")) return getError("The result item was not found.");
-    if(!txObject.value("result").isArray() || txObject.value("result").toArray().isEmpty())
+    if(!txObject.contains("result"))
+    {
+        return getError("The result item was not found.");
+    }
+    DapJsonArray level1 = txObject.value("result").toArray();
+    if(level1.isEmpty())
     {
         return getError("the first result attachment has been changed.");
     }
 
-    auto level1 = txObject.value("result").toArray();
-
-    if(!level1.first().isArray() || level1.first().toArray().isEmpty())
+    DapJsonArray level2 = level1.at(0).toArray();
+    if(level2.isEmpty())
     {
         return getError("the second result attachment has been changed.");
     }
-    auto level2 = level1.first().toArray();
-
-    if(!level2.first().isObject()) return getError("the second result level has been changed.");
-
-    QJsonObject resulObject = level2.first().toObject();
-    if(!resulObject.contains("status")) return getError("Status not found.");
-
-    QString status = resulObject.value("status").toString();
-    QJsonObject resultObj;
-    if(status.contains("successfully created") || status.contains("success"))
+    if(!level2.at(0).isObject())
     {
-        resultObj.insert(SUCCESS,QJsonValue(true));
-        resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
-        resultObj.insert(WALLET_NAME,QJsonValue(walletName));
-        qDebug() << "[DapCreateWalletNodeCommand] Wallet successfully created. wallet: " << walletName;
+        return getError("the second result level has been changed.");
+    }
+
+    DapJsonObject resulObject = level2.at(0).toObject();
+    if(!resulObject.contains("status"))
+    {
+        return getError("Status not found.");
+    }
+
+    std::string status = resulObject.value("status").toString();
+    DapJsonObject resultObj;
+    if(status.find("successfully created") != std::string::npos || status.find("success") != std::string::npos)
+    {
+        resultObj.insert(SUCCESS, DapJsonValue(true));
+        resultObj.insert(MESSAGE, DapJsonValue(std::string("Wallet successfully created")));
+        resultObj.insert(WALLET_NAME, DapJsonValue(walletName));
+        dapDebug() << "[" LOG_TAG "] Wallet successfully created. wallet: " << walletName;
     }
     else
     {
-        QString message = "Something went wrong.";
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(message));
-        qDebug() << QString("[DapCreateWalletNodeCommand] The wallet was not created. wallet: %1, messgae %2").arg(walletName,message);
+        resultObj.insert(SUCCESS, DapJsonValue(false));
+        resultObj.insert(MESSAGE, DapJsonValue(std::string("Something went wrong.")));
+        dapDebug() << "[" LOG_TAG "] The wallet was not created. wallet: " << walletName;
     }
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
-    return resultDoc.toJson();
+
+    DapJsonObject outputObj;
+    outputObj.insert(RESULT_KEY, DapJsonValue(resultObj));
+    return DapJsonValue(outputObj);
 }
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateWalletNodeCommand, "wallet")

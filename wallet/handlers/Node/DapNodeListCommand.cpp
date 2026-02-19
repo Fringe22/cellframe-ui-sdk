@@ -2,56 +2,56 @@
 #include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
 #include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <regex>
 
-DapNodeListCommand::DapNodeListCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapNodeListCommand"
+
+DapNodeListCommand::DapNodeListCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapNodeListCommand::respondToClient(const QVariant &args)
+DapJsonValue DapNodeListCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    Dap::ParamMap paramMap = Dap::jsonObjectToParamMap(params);
 
-    QVariantMap paramsMap = args.toMap();
+    std::string result = DapNodeListRequest(operationContext()).requestToNodeText(paramMap);
 
-    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+    DapJsonObject resultObj;
 
-    QByteArray resultArray(Dap::toQJsonDocument(DapNodeListRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
-    QString result(resultArray);
+    std::regex regular(
+        R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))");
 
-    QJsonObject resultObj;
+    auto matchBegin = std::sregex_iterator(result.begin(), result.end(), regular);
+    auto matchEnd = std::sregex_iterator();
 
-    QRegularExpression regular(
-        R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))", QRegularExpression::MultilineOption);
-    QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
-
-    if(matchItr.hasNext())
+    if(matchBegin != matchEnd)
     {
-        QJsonArray arr;
+        DapJsonArray arr;
 
-        while (matchItr.hasNext())
+        for(auto it = matchBegin; it != matchEnd; ++it)
         {
-            QRegularExpressionMatch match = matchItr.next();
-            auto list = match.capturedTexts();
-            QJsonObject obj;
+            std::smatch match = *it;
+            DapJsonObject obj;
 
-            obj.insert("node address", match.captured(1));
-            obj.insert("ipv4", match.captured(4));
-            obj.insert("port", match.captured(7));
-            obj.insert("date", match.captured(9));
+            obj.insert("node address", DapJsonValue(match[1].str()));
+            obj.insert("ipv4", DapJsonValue(match[4].str()));
+            obj.insert("port", DapJsonValue(match[7].str()));
+            obj.insert("date", DapJsonValue(match[9].str()));
 
-            arr.append(obj);
+            arr.append(DapJsonValue(obj));
         }
 
-        resultObj.insert(RESULT_KEY, arr);
+        resultObj.insert(RESULT_KEY, DapJsonValue(arr));
     }
     else
     {
-        resultObj.insert(ERROR_KEY, result);
+        resultObj.insert(ERROR_KEY, DapJsonValue(result));
     }
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(DapNodeListCommand, "node")

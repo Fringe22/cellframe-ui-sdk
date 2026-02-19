@@ -5,18 +5,16 @@
 
 /**
  * @brief Command to export public certificate to mempool
- * 
+ *
  * This command exports a public certificate to the network mempool.
  * It corresponds to DapCertificateCommands::ExportPublicCertificateToMempool.
  */
 class ExportPublicCertificateToMempoolCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit ExportPublicCertificateToMempoolCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit ExportPublicCertificateToMempoolCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
-#endif // EXPORTPUBLICCERTIFICATETOMEMPOOLCOMMAND_H 
+#endif // EXPORTPUBLICCERTIFICATETOMEMPOOLCOMMAND_H

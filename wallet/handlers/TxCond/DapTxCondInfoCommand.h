@@ -1,17 +1,11 @@
-#ifndef DAPTXCONDINFOCOMMAND_H
-#define DAPTXCONDINFOCOMMAND_H
+#pragma once
 
-#include <QObject>
 #include "DapAbstractCommand.h"
 
 class DapTxCondInfoCommand : public DapAbstractCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxCondInfoCommand(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxCondInfoCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPTXCONDINFOCOMMAND_H

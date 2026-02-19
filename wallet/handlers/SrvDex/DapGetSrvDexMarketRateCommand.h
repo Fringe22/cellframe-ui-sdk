@@ -1,23 +1,16 @@
 #ifndef DAPGETSRVDEXMARKETRATECOMMAND_H
 #define DAPGETSRVDEXMARKETRATECOMMAND_H
 
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
+#include <string>
 
 #include "DapAbstractCommand.h"
 
 class DapGetSrvDexMarketRateCommand : public DapAbstractCommand
 {
 public:
-    DapGetSrvDexMarketRateCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetSrvDexMarketRateCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETSRVDEXMARKETRATECOMMAND_H
-

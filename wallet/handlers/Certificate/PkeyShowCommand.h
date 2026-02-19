@@ -5,18 +5,16 @@
 
 /**
  * @brief Command to show private key information
- * 
+ *
  * This command displays private key details for a certificate.
  * It corresponds to DapCertificateCommands::PkeyShow.
  */
 class PkeyShowCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit PkeyShowCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit PkeyShowCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
-#endif // PKEYSHOWCOMMAND_H 
+#endif // PKEYSHOWCOMMAND_H

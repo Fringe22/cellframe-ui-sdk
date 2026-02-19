@@ -3,14 +3,18 @@
 
 #include "DapAbstractCertificateCommand.h"
 
+/**
+ * @brief Command to add signature to certificate
+ *
+ * This command adds a signature to an existing certificate.
+ * It corresponds to DapCertificateCommands::AddSignatureToCertificate.
+ */
 class AddSignatureToCertificateCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit AddSignatureToCertificateCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit AddSignatureToCertificateCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
-#endif // ADDSIGNATURETOCERTIFICATECOMMAND_H 
+#endif // ADDSIGNATURETOCERTIFICATECOMMAND_H

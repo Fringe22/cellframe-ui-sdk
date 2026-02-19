@@ -1,18 +1,15 @@
 #ifndef DAPTXSRVDEXORDERREMOVE_H
 #define DAPTXSRVDEXORDERREMOVE_H
 
-#include <QObject>
-
 #include "../../base/DapAbstractTransactionCommand.h"
 
 class DapTxSrvDexOrderRemove : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxSrvDexOrderRemove(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxSrvDexOrderRemove(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant& data, QString& errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSRVDEXORDERREMOVE_H

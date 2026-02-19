@@ -1,24 +1,24 @@
 #include "DapWorkerFactory.h"
+#include <DapLogCpp/DapLog.h>
 
-void DapWorkerFactory::registerWorker(const QString &name, Creator creator)
+#define LOG_TAG "DapWorkerFactory"
+
+void DapWorkerFactory::registerWorker(const std::string& name, Creator creator)
 {
-    if(!m_creators.contains(name))
+    if(m_creators.find(name) == m_creators.end())
     {
         m_creators[name] = std::move(creator);
     }
 }
 
-DapAbstractCommand *DapWorkerFactory::createWorker(const QString &name, QObject *helper) const
+DapAbstractCommand* DapWorkerFactory::createWorker(const std::string& name) const
 {
     auto it = m_creators.find(name);
-    if (it != m_creators.end()) {
-        return it.value()(name, helper);
+    if(it != m_creators.end())
+    {
+        return it->second(name);
     }
-    Q_ASSERT_X(false, "DapWorkerFactory", QString("%1 not found").arg(name).toStdString().c_str());
+    dapError() << name << "not found in DapWorkerFactory";
+    assert(false && "Command not found in DapWorkerFactory");
     return nullptr;
-}
-
-DapWorkerFactory::~DapWorkerFactory()
-{
-    qDebug() << "Factory destroyed.";
 }

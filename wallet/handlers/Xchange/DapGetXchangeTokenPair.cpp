@@ -1,64 +1,73 @@
 #include "DapGetXchangeTokenPair.h"
-#include "../DapTypes/DapCoin.h"
-#include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "Response/DapListNetworksResponse.h"
+#include "Requests/DapRequestBase.h"
+#include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapGetXchangeTokenPair::DapGetXchangeTokenPair(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetXchangeTokenPair"
+
+DapGetXchangeTokenPair::DapGetXchangeTokenPair(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
+DapJsonValue DapGetXchangeTokenPair::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    std::string currentNodeUrl = nodeUrl();
+    std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
 
-    auto paramsMap = args.toMap();
-
-    // Get nodeUrl from operation context
-    QString currentNodeUrl = nodeUrl();
-    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QStringList netList;
-    if(!net.isEmpty())
+    std::vector<std::string> netList;
+    if(!net.empty())
     {
-        netList.append(net);
+        netList.push_back(net);
     }
-    else if(netList.isEmpty())
+    else if(params.contains(Dap::KeysParam::NETWORK_LIST))
     {
-        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
-        auto networks = DapListNetworksResponse().getListNetworks(Dap::toParamMap(paramsMap));
-        for(const auto& n : networks)
-            netList.append(QString::fromStdString(n));
+        DapJsonArray netArr = params.value(Dap::KeysParam::NETWORK_LIST).toArray();
+        for(int i = 0; i < netArr.size(); ++i)
+        {
+            netList.push_back(netArr.at(i).toString());
+        }
     }
     else
     {
-        netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
+        DapJsonObject netParamsObj = params;
+        netParamsObj.insert(Dap::KeysParam::NODE_URL, DapJsonValue(currentNodeUrl));
+        auto networks = DapListNetworksResponse().getListNetworks(Dap::jsonObjectToParamMap(netParamsObj));
+        for(const auto& n : networks)
+        {
+            netList.push_back(n);
+        }
     }
 
-    QJsonArray arrPairs;
+    DapJsonArray arrPairs;
 
-    for (const QString &net : netList)
+    for(const auto& networkName : netList)
     {
-        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
-        auto resultJson = DapXchangeTokenPairListRequest(operationContext()).requestToNode(Dap::toParamMap(request));
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeTokenPair get pair list");
+        Dap::ParamMap request = {
+            {Dap::KeysParam::NETWORK_NAME, networkName},
+            {Dap::KeysParam::NODE_URL, currentNodeUrl}
+        };
+        auto resultJson = DapXchangeTokenPairListRequest(operationContext()).requestToNode(request);
+        auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetXchangeTokenPair get pair list");
 
-        QJsonDocument resultDoc_ = Dap::toQJsonDocument(resultStruct.result);
-        if(!resultStruct.result)
+        DapJsonValue resultValue = resultStruct.result;
+        if(resultValue.isNull() || !resultValue.isArray())
         {
-            qWarning() << "Result is null";
+            dapWarning() << "[" LOG_TAG "] Result is null";
             continue;
         }
-        QJsonArray level1 = resultDoc_.array();
 
+        DapJsonArray level1 = resultValue.toArray();
         if(level1.isEmpty())
         {
             continue;
         }
 
-        QJsonObject pairObject = level1[0].toObject();
+        DapJsonObject pairObject = level1.at(0).toObject();
         if(pairObject.isEmpty())
         {
             continue;
@@ -69,36 +78,35 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
             continue;
         }
 
-        QJsonArray pairArray = pairObject["tickers_pair"].toArray();
+        DapJsonArray pairArray = pairObject.value("tickers_pair").toArray();
 
-        for(const auto& itemValue: pairArray)
+        for(int i = 0; i < pairArray.size(); ++i)
         {
-            QJsonObject item = itemValue.toObject();
-            if(item.count() != 2)
+            DapJsonObject item = pairArray.at(i).toObject();
+            if(item.size() != 2)
             {
                 continue;
             }
             if(!item.contains("ticker_1") || !item.contains("ticker_2"))
             {
-                qWarning() << "[DapGetXchangeTokenPair] The keys for the tokens have been changed.";
+                dapWarning() << "[" LOG_TAG "] The keys for the tokens have been changed.";
                 continue;
             }
-            QJsonObject pair;
 
-            QString token_1 = item.value("ticker_1").toString();
-            QString token_2 = item.value("ticker_2").toString();
-            pair.insert(Dap::KeysParam::TOKEN_FROM, token_1);
-            pair.insert(Dap::KeysParam::TOKEN_TO, token_2);
-            pair.insert(Dap::KeysParam::NETWORK_NAME,  net);
-            arrPairs.append(pair);
+            std::string token_1 = item.value("ticker_1").toString();
+            std::string token_2 = item.value("ticker_2").toString();
+
+            DapJsonObject pair;
+            pair.insert(Dap::KeysParam::TOKEN_FROM, DapJsonValue(token_1));
+            pair.insert(Dap::KeysParam::TOKEN_TO, DapJsonValue(token_2));
+            pair.insert(Dap::KeysParam::NETWORK_NAME, DapJsonValue(networkName));
+            arrPairs.append(DapJsonValue(pair));
         }
     }
 
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, arrPairs);
-
-    QJsonDocument resultDoc(resultObject);
-    return resultDoc.toJson();
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(arrPairs));
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_READ(DapGetXchangeTokenPair, "exchange")

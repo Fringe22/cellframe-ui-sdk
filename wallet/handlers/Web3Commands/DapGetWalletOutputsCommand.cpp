@@ -2,80 +2,106 @@
 #include "CellframeNode.h"
 #include "DapCoin.h"
 #include "DapWalletInterface.h"
+#include "DapRequestBoundary.h"
 #include "Factory/CommandRegistration.h"
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #define DEBUG qDebug() << "[DapGetWalletOutputsCommand] "
 #define WARNING qWarning() << "[DapGetWalletOutputsCommand] "
 
-DapGetWalletOutputsCommand::DapGetWalletOutputsCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetWalletOutputsCommand::DapGetWalletOutputsCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetWalletOutputsCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetWalletOutputsCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-
-    QVariantMap paramsMap = args.toMap();
-    QJsonObject resultObject;
-    auto getErrorResult = [this, &args](const QString& errorMessage) -> QVariant
+    DapJsonObject paramsCopy = params;
+    std::string feeError = checkFeeInfo(paramsCopy);
+    if(!feeError.empty())
     {
-        QJsonObject resultObject;
-        WARNING << "Error: " << errorMessage;
+        DapJsonObject errorObj;
+        errorObj.insert("message", DapJsonValue(feeError));
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY, DapJsonValue(errorObj));
+        return DapJsonValue(resultObject);
+    }
 
-        resultObject.insert(ERROR_KEY, QJsonObject{{"message", errorMessage}});
-        WARNING << "Params: " << args.toMap();
-
-        QJsonDocument resultDoc;
-        resultDoc.setObject(resultObject);
-        return resultDoc.toJson();
-    };
-
+    QVariantMap paramsMap = Dap::toQVariantMap(paramsCopy);
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString walletPath = paramsMap.value(Dap::KeysParam::WALLET_PATH).toString();
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    // Get nodeUrl from operation context
-    QString currentNodeUrl = nodeUrl();
-    if(walletName.isEmpty()) return getErrorResult("The wallet name is specified");
-    if(walletPath.isEmpty()) return getErrorResult(QString("The %1 wallet is not supported.").arg(walletName));
-    if(network.isEmpty()) return getErrorResult("The network is specified");
-    if(currentNodeUrl.isEmpty()) return getErrorResult("The nodeUrl is specified");
+    QString currentNodeUrl = QString::fromStdString(nodeUrl());
+
+    if(walletName.isEmpty())
+    {
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY, DapJsonValue(std::string("The wallet name is specified")));
+        return DapJsonValue(resultObject);
+    }
+    if(walletPath.isEmpty())
+    {
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY,
+            DapJsonValue(("The " + walletName + " wallet is not supported.").toStdString()));
+        return DapJsonValue(resultObject);
+    }
+    if(network.isEmpty())
+    {
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY, DapJsonValue(std::string("The network is specified")));
+        return DapJsonValue(resultObject);
+    }
+    if(currentNodeUrl.isEmpty())
+    {
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY, DapJsonValue(std::string("The nodeUrl is specified")));
+        return DapJsonValue(resultObject);
+    }
+
     unsigned int res = 0;
-    if(QString address = QString::fromStdString(DapWalletInterface::getWalletAddress(walletName.toStdString(), walletPath.toStdString(), network.toStdString(), res)); !address.isEmpty())
+    QString address = QString::fromStdString(DapWalletInterface::getWalletAddress(
+        walletName.toStdString(), walletPath.toStdString(), network.toStdString(), res));
+    if(!address.isEmpty())
     {
         paramsMap.insert(Dap::KeysParam::WALLET_ADDRESS, address);
     }
     else
     {
-        return getErrorResult("The wallet address is not set.");
-    }
-
-    if(QString error = checkFeeInfo(paramsMap); !error.isEmpty())
-    {
-        return getErrorResult(error);
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY, DapJsonValue(std::string("The wallet address is not set.")));
+        return DapJsonValue(resultObject);
     }
 
     QString errorMessage;
-    QJsonArray result = calculateChange(paramsMap, currentNodeUrl, errorMessage);
-    if(!errorMessage.isEmpty()) return getErrorResult(errorMessage);
+    DapJsonArray result = calculateChange(paramsMap, currentNodeUrl, errorMessage);
+    if(!errorMessage.isEmpty())
+    {
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY, DapJsonValue(errorMessage.toStdString()));
+        return DapJsonValue(resultObject);
+    }
 
-    QJsonDocument walletsDoc;
-
-    resultObject.insert(Dap::JsonKeys::RESULT_KEY, result);
-    walletsDoc.setObject(resultObject);
-    return walletsDoc.toJson();
+    DapJsonObject resultObject;
+    resultObject.insert(Dap::JsonKeys::RESULT_KEY, DapJsonValue(result));
+    return DapJsonValue(resultObject);
 }
 
-QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, const QString &nodeUrl, QString& errorMessage)
+DapJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap& data,
+                                                         const QString& nodeUrl,
+                                                         QString& errorMessage)
 {
-    auto outputsReqeust = [nodeUrl](const QString& addr, const QString& net, const QString& token, const QString& amount) -> QByteArray
+    auto outputsRequest = [nodeUrl](const QString& addr, const QString& net,
+                                    const QString& token, const QString& amount) -> QByteArray
     {
-        //New Request
         QJsonObject args;
-        args.insert(Dap::KeysParam::ADDR,         addr);
-        args.insert(Dap::KeysParam::NET,          net);
+        args.insert(Dap::KeysParam::ADDR, addr);
+        args.insert(Dap::KeysParam::NET, net);
         args.insert(Dap::KeysParam::TOKEN_TICKER, token);
-        args.insert(Dap::KeysParam::VALUE,        amount);
+        args.insert(Dap::KeysParam::VALUE, amount);
         QJsonDocument doc(args);
 
         std::map<std::string, std::string> mapReq;
@@ -83,27 +109,28 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
         mapReq["subcommand"] = "outputs";
         mapReq["arguments"] = doc.toJson().toStdString();
 
-        auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
+        auto result = QString::fromStdString(
+            cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
         return result.toUtf8();
     };
 
-    QString addr_from    = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString net          = data.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString token        = data.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString tokenNative  = data.value(Dap::KeysParam::TOKEN_NATIVE).toString();
-    QString amount       = data.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee          = data.value(Dap::KeysParam::FEE).toString();
-    QString feeNet       = data.value(Dap::KeysParam::FEE_NET).toString();
+    QString addr_from = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    QString net = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString token = data.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString tokenNative = data.value(Dap::KeysParam::TOKEN_NATIVE).toString();
+    QString amount = data.value(Dap::KeysParam::AMOUNT).toString();
+    QString fee = data.value(Dap::KeysParam::FEE).toString();
+    QString feeNet = data.value(Dap::KeysParam::FEE_NET).toString();
 
     if(token.isEmpty())
     {
         errorMessage = "The token is specified";
-        return {};
+        return DapJsonArray();
     }
     if(amount.isEmpty())
     {
         errorMessage = "The amount is specified";
-        return {};
+        return DapJsonArray();
     }
 
     QByteArray changeTokenNative;
@@ -117,9 +144,16 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
         coin_sumTxOuts += coin_fee + coin_feeNet;
         QString sumTxOuts = QString::fromStdString(coin_sumTxOuts.toCoinsString());
 
-        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, sumTxOuts), sumTxOuts, tokenNative);
+        changeTokenNative = walletOutputsProcessing(
+            outputsRequest(addr_from, net, tokenNative, sumTxOuts), sumTxOuts, tokenNative);
 
-        return QJsonDocument::fromJson(changeTokenNative).array();
+        QJsonDocument doc = QJsonDocument::fromJson(changeTokenNative);
+        DapJsonArray arr;
+        for(const QJsonValue& v : doc.array())
+        {
+            arr.append(Dap::toJsonValue(v.toVariant()));
+        }
+        return arr;
     }
     else
     {
@@ -129,22 +163,31 @@ QJsonArray DapGetWalletOutputsCommand::calculateChange(const QVariantMap &data, 
         coin_sumFees = coin_fee + coin_feeNet;
         QString sumFees = QString::fromStdString(coin_sumFees.toCoinsString());
 
-        changeTokenNative = walletOutputsProcessing(outputsReqeust(addr_from, net, tokenNative, sumFees), sumFees, tokenNative, false);
-        changeToken       = walletOutputsProcessing(outputsReqeust(addr_from, net, token, amount), amount, token, false);
+        changeTokenNative = walletOutputsProcessing(
+            outputsRequest(addr_from, net, tokenNative, sumFees), sumFees, tokenNative, false);
+        changeToken = walletOutputsProcessing(
+            outputsRequest(addr_from, net, token, amount), amount, token, false);
 
         QJsonArray nativeTokenChangeArray = QJsonDocument::fromJson(changeTokenNative).array();
         QJsonArray tokenChangeArray = QJsonDocument::fromJson(changeToken).array();
 
-        for(auto item: tokenChangeArray)
+        DapJsonArray arr;
+        for(const QJsonValue& v : nativeTokenChangeArray)
         {
-            nativeTokenChangeArray.append(item);
+            arr.append(Dap::toJsonValue(v.toVariant()));
         }
-
-        return nativeTokenChangeArray;
+        for(const QJsonValue& v : tokenChangeArray)
+        {
+            arr.append(Dap::toJsonValue(v.toVariant()));
+        }
+        return arr;
     }
 }
 
-QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray& resultOutputs, const QString& amount , const QString& token, bool isNative)
+QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray& resultOutputs,
+                                                               const QString& amount,
+                                                               const QString& token,
+                                                               bool isNative)
 {
     QJsonDocument doc = QJsonDocument::fromJson(resultOutputs);
     QJsonObject obj = doc.object();
@@ -152,8 +195,8 @@ QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray&
 
     if(obj["result"].isObject())
     {
-        QJsonObject resultObj = obj["result"].toObject();
-        resultObj = resultObj["result"].toObject();
+        QJsonObject resultObjInner = obj["result"].toObject();
+        resultObj = resultObjInner["result"].toObject();
     }
     else if(obj["result"].isArray())
     {
@@ -163,30 +206,29 @@ QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray&
     }
     else
     {
-        qWarning()<<"Error. Don't parse wallet ouputs. RcvData: " << resultOutputs;
+        qWarning() << "Error. Don't parse wallet outputs. RcvData:" << resultOutputs;
         return QByteArray();
     }
 
     if(!resultObj.contains("outs") || !resultObj["outs"].isArray())
     {
-        qWarning()<<"Error. Empty outs. RcvData: " << resultOutputs;
+        qWarning() << "Error. Empty outs. RcvData:" << resultOutputs;
         return QByteArray();
     }
 
     QJsonArray resultArray;
-    QString sumOuts        = resultObj["total_value_coins"].toString();
+    QString sumOuts = resultObj["total_value_coins"].toString();
     QString sumOutsDatoshi = resultObj["total_value_datoshi"].toString();
-    QString addr           = resultObj["wallet_addr"].toString();
+    QString addr = resultObj["wallet_addr"].toString();
 
-    for(auto item : resultObj["outs"].toArray())
+    for(const auto& item : resultObj["outs"].toArray())
     {
         QJsonObject objOut = item.toObject();
-        QJsonObject resultObj;
-        resultObj.insert(Dap::KeysParam::TYPE_TX,      "in");
-        resultObj.insert(Dap::KeysParam::PREV_HASH,    objOut[Dap::KeysParam::PREV_HASH].toString());
-        resultObj.insert(Dap::KeysParam::OUT_PREV_IDX, objOut[Dap::KeysParam::OUT_PREV_IDX].toInt());
-
-        resultArray.append(resultObj);
+        QJsonObject outObj;
+        outObj.insert(Dap::KeysParam::TYPE_TX, "in");
+        outObj.insert(Dap::KeysParam::PREV_HASH, objOut[Dap::KeysParam::PREV_HASH].toString());
+        outObj.insert(Dap::KeysParam::OUT_PREV_IDX, objOut[Dap::KeysParam::OUT_PREV_IDX].toInt());
+        resultArray.append(outObj);
     }
 
     if(!sumOuts.isEmpty() && sumOuts != "0.0")
@@ -200,10 +242,10 @@ QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray&
         QString valueChange = QString::fromStdString(coin_change.toCoinsString());
 
         QJsonObject changeObject;
-        changeObject.insert(Dap::KeysParam::TYPE_TX,         isNative ? "out" : "out_ext");
-        changeObject.insert(Dap::KeysParam::VALUE,           valueChange);
-        changeObject.insert(Dap::KeysParam::ADDR,            addr);
-        changeObject.insert(Dap::KeysParam::TOKEN_TICKER,    token);
+        changeObject.insert(Dap::KeysParam::TYPE_TX, isNative ? "out" : "out_ext");
+        changeObject.insert(Dap::KeysParam::VALUE, valueChange);
+        changeObject.insert(Dap::KeysParam::ADDR, addr);
+        changeObject.insert(Dap::KeysParam::TOKEN_TICKER, token);
 
         resultArray.append(changeObject);
     }

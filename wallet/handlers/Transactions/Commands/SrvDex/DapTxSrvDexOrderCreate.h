@@ -1,18 +1,15 @@
 #ifndef DAPTXSRVDEXORDERCREATE_H
 #define DAPTXSRVDEXORDERCREATE_H
 
-#include <QObject>
-
 #include "../../base/DapAbstractTransactionCommand.h"
 
 class DapTxSrvDexOrderCreate : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxSrvDexOrderCreate(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxSrvDexOrderCreate(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant& data, QString& errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSRVDEXORDERCREATE_H

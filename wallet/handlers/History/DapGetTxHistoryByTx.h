@@ -1,19 +1,14 @@
 #ifndef DAPGETTXHISTORYBYTX_H
 #define DAPGETTXHISTORYBYTX_H
 
-#include <QProcess>
-#include <QString>
-
 #include "DapAbstractCommand.h"
 
 class DapGetTxHistoryByTx : public DapAbstractCommand
 {
 public:
-    explicit DapGetTxHistoryByTx(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetTxHistoryByTx(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
-#endif // DAPGETTXHISTORYBYTX_H 
+#endif // DAPGETTXHISTORYBYTX_H

@@ -1,93 +1,76 @@
 #include "DapTxSharedRefill.h"
 #include "Factory/CommandRegistration.h"
-#include "../base/DapAbstractTransactionCommand.h"
-#include "CommandKeys.h"
-#include "DapCommonMethods.h"
+#include "Helpers/CommandKeys.h"
 
 extern "C"
 {
 #include "dap_chain_tx_compose.h"
 }
 
-DapTxSharedRefill::DapTxSharedRefill(const QString &asServiceName, QObject *parent)
-    : DapAbstractTransactionCommand(asServiceName, parent)
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapTxSharedRefill"
+
+DapTxSharedRefill::DapTxSharedRefill(const std::string& name)
+    : DapAbstractTransactionCommand(name)
 {
 }
 
-QByteArray DapTxSharedRefill::preparationJson(const QVariant &data, QString &errorMessage)
+std::string DapTxSharedRefill::preparationJson(const DapJsonObject& data, std::string& errorMessage)
 {
-    auto getError = [&errorMessage](const QString &message) -> QByteArray
+    auto getError = [&errorMessage](const std::string& message) -> std::string
     {
         errorMessage = message;
-        return QByteArray();
+        dapWarning() << "[" LOG_TAG "] " << errorMessage;
+        return std::string();
     };
 
-    QVariantMap paramsMap = data.toMap();
+    std::string network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string walletAddr = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    std::string value = data.value(Dap::KeysParam::AMOUNT).toString();
+    std::string fee = data.value(Dap::KeysParam::FEE).toString();
+    std::string txHash = data.value(Dap::KeysParam::TX_HASH).toString();
+    std::string sourceUrl = operationContext().nodeUrl;
 
-    const char *l_net_name = NULL;        //-net
-    const char *l_url_str = NULL;         //-url
-    const char *l_wallet_addr_str = NULL; //-addr
-    const char *l_value_str = NULL;       //-value
-    const char *l_fee_str = NULL;         //-fee
-    const char *l_tx_hash_str = NULL;     //-tx
-
-    uint16_t l_port = 0;
-
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
-
-    if (sourceUrl.isEmpty())
+    if(sourceUrl.empty())
         return getError("DapTxSharedRefill requires parameter -sourceUrl");
-    if (network.isEmpty())
+    if(network.empty())
         return getError("DapTxSharedRefill requires parameter -network");
-    if (walletAddr.isEmpty())
+    if(walletAddr.empty())
         return getError("DapTxSharedRefill requires parameter -wallet address");
-    if (value.isEmpty())
+    if(value.empty())
         return getError("DapTxSharedRefill requires parameter -value");
-    if (fee.isEmpty())
+    if(fee.empty())
         return getError("DapTxSharedRefill requires parameter -fee");
-    if (txHash.isEmpty())
+    if(txHash.empty())
         return getError("DapTxSharedRefill requires parameter -tx");
 
-    QStringList urlList = getUrl(sourceUrl);
-    if (urlList.size() == 1)
+    std::vector<std::string> urlList = getUrl(sourceUrl);
+    if(urlList.size() == 1)
         return getError(urlList[0]);
-    else if (urlList.isEmpty())
+    else if(urlList.empty())
         return getError("The node url is not specified.");
 
-    l_port = urlList[1].toInt();
-    QString url = resolveIpFromName(urlList[0]);
+    uint16_t l_port = static_cast<uint16_t>(std::stoi(urlList[1]));
+    std::string url = resolveIpFromName(urlList[0]);
 
-    std::string urlStd = url.toUtf8().constData();
-    std::string networkStd = network.toUtf8().constData();
-    std::string walletAddrStd = walletAddr.toUtf8().constData();
-    std::string valueStd = value.toUtf8().constData();
-    std::string feeStd = fee.toUtf8().constData();
-    std::string txHashStd = txHash.toUtf8().constData();
+    const char* l_net_name = network.c_str();
+    const char* l_url_str = url.c_str();
+    const char* l_wallet_addr_str = walletAddr.c_str();
+    const char* l_value_str = value.c_str();
+    const char* l_fee_str = fee.c_str();
+    const char* l_tx_hash_str = txHash.c_str();
 
-    // Standard variable names
-    l_net_name = networkStd.c_str();
-    l_url_str = urlStd.c_str();
-    l_wallet_addr_str = walletAddrStd.c_str();
-    l_value_str = valueStd.c_str();
-    l_fee_str = feeStd.c_str();
-    l_tx_hash_str = txHashStd.c_str();
+    auto it = s_netMap.find(network);
+    if(it == s_netMap.end())
+        return getError("Unknown network: " + network);
+    dap_chain_net_id_t l_net_id = {.uint64 = it->second.netId};
+    const char* l_native_ticker = it->second.nativeTicker;
 
-    dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
-    const char *l_native_ticker = m_netMap.value(network).second;
+    dap_chain_addr_t* l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
+    const char* l_cert_path = nullptr;
 
-    // Convert wallet address string to dap_chain_addr_t
-    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
-
-    // Certificate path for encryption (NULL for unencrypted connection)
-    const char *l_cert_path = NULL;
-
-    // Call SDK compose function
-    json_object *l_json_obj = dap_chain_tx_compose_wallet_shared_refill(l_net_id,
+    json_object* l_json_obj = dap_chain_tx_compose_wallet_shared_refill(l_net_id,
                                                                         l_net_name,
                                                                         l_native_ticker,
                                                                         l_url_str,
@@ -98,13 +81,15 @@ QByteArray DapTxSharedRefill::preparationJson(const QVariant &data, QString &err
                                                                         l_fee_str,
                                                                         l_tx_hash_str);
 
-    if (!l_json_obj)
+    if(!l_json_obj)
     {
         return getError("Failed to create shared refill transaction");
     }
 
-    QByteArray result(json_object_to_json_string(l_json_obj));
-    if (QString error = getJsonErrors(result); !error.isEmpty())
+    std::string result(json_object_to_json_string(l_json_obj));
+    json_object_put(l_json_obj);
+    std::string error = getJsonErrors(result);
+    if(!error.empty())
     {
         return getError(error);
     }

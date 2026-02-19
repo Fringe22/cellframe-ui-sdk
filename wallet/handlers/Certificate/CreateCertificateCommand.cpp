@@ -1,146 +1,143 @@
 #include "CreateCertificateCommand.h"
 #include "Helpers/CommandKeys.h"
-#include "CellframeNodeConfig.h"
+#include "Helpers/DapPathDefines.h"
 #include "../CertificateManager/DapCertificateType.h"
 #include "dap_cert.h"
 #include "dap_enc_key.h"
-
-#include <QDebug>
-#include <QFileInfo>
-#include <QJsonDocument>
-#include <QMap>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 #include "Factory/CommandRegistration.h"
+#include <sys/stat.h>
 
-CreateCertificateCommand::CreateCertificateCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+#define LOG_TAG "CreateCertificateCommand"
+
+CreateCertificateCommand::CreateCertificateCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[CreateCertificateCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[CreateCertificateCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant CreateCertificateCommand::respondToClient(const QVariant &args)
+DapJsonValue CreateCertificateCommand::executeCommand(const DapJsonObject& params)
 {
-    // Call parent implementation
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    QString errorMessage;
-    if(!validateCreateParams(paramsMap, errorMessage))
+    std::string errorMessage;
+    if(!validateCreateParams(params, errorMessage))
     {
-        qWarning() << "[CreateCertificateCommand] Parameter validation failed:" << errorMessage;
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        dapWarning() << "[CreateCertificateCommand] Parameter validation failed:" << errorMessage.c_str();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
 
-    QString certName = paramsMap.value("certName").toString();
-    QString certSign = paramsMap.value("signCert").toString();
+    std::string certName = params.value("certName").toString();
+    if(certName.empty())
+        certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    std::string certSign = params.value("signCert").toString();
+    if(certSign.empty())
+        certSign = params.value(Dap::KeysParam::SIGN_CERT).toString();
 
-    qDebug() << "[CreateCertificateCommand] Creating certificate:" << certName << "with signature type:" << certSign;
+    dapDebug() << "[CreateCertificateCommand] Creating certificate:" << certName.c_str() << "with signature type:" << certSign.c_str();
 
-    QString status = statusOK();
-    QJsonObject data;
-    
-    QVariantMap metaData = paramsMap.value("metaData").toMap();
+    std::string status = statusOK();
+    DapJsonObject data;
 
-    QString certPath = QString("%1/%2.dcert").arg(CellframeNodeConfig::instance()->getDefaultCADir(), certName);
-    QFileInfo info(certPath);
-    
-    if(info.exists())
+    std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
+    std::string certPath = defaultCaDir + "/" + certName + ".dcert";
+
+    struct stat st;
+    bool exists = (stat(certPath.c_str(), &st) == 0);
+
+    if(exists)
     {
-        errorMessage = QString("Certificate is exists");
+        errorMessage = "Certificate is exists";
         status = statusFAIL();
-        data.insert("fileName", certName);
+        data.insert("fileName", DapJsonValue(certName));
     }
     else
     {
-        QString createCommand = QString("cert create %1 %2").arg(certName, certSign);
-        QString seed = paramsMap.value(Dap::KeysParam::SEED).toString();
-
-        if(!seed.isEmpty())
+        std::string createCommand = "cert create " + certName + " " + certSign;
+        std::string seed = params.value(Dap::KeysParam::SEED).toString();
+        if(!seed.empty())
         {
-            createCommand += QString(" -seed %1").arg(seed);
+            createCommand += " -seed " + seed;
         }
 
-        qInfo() << "[CreateCertificateCommand] command:" << createCommand;
-        
-        QString result = requestToNode(createCommand);
-        qInfo() << "[CreateCertificateCommand] result:" << result.simplified();
-        
-        info.refresh();
-        
-        if(info.exists()) 
+        dapInfo() << "[CreateCertificateCommand] command:" << createCommand.c_str();
+
+        std::string result = requestToNode(createCommand);
+        dapInfo() << "[CreateCertificateCommand] result:" << result.c_str();
+
+        exists = (stat(certPath.c_str(), &st) == 0);
+        if(exists)
         {
-            qDebug() << "[CreateCertificateCommand] add cert metaData" << metaData.size();
-            
-            if(!metaData.isEmpty())
+            DapJsonObject metaDataObj;
+            if(params.contains("metaData"))
             {
-                addMetaDataToCert(certName, metaData);
+                DapJsonValue metaVal = params.value("metaData");
+                if(metaVal.isObject())
+                    metaDataObj = metaVal.toObject();
+            }
+            if(!metaDataObj.isEmpty())
+            {
+                addMetaDataToCert(certName, metaDataObj);
             }
 
-            data.insert("fileName", info.fileName());
-            data.insert("completeBaseName", info.completeBaseName());
-            data.insert("filePath", info.filePath());
-            data.insert("dirType", DapCertificateType::DefaultDir);
-            data.insert("accessKeyType", DapCertificateType::PublicAndPrivate);
-            
-            qDebug() << "[CreateCertificateCommand] Successfully created certificate:" << certName;
-        } 
-        else 
-        {
-            errorMessage = QString("Certificate not created");
-            status = statusFAIL();
-            data.insert("fileName", certName);
-        }
-    }
-    
-    QJsonObject resultObj;
-    
-    if(status == statusOK())
-    {
-        resultObj.insert(RESULT_KEY, createSuccessResult(data));
-    }
-    else
-    {
-        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
-    }
+            size_t lastSlash = certPath.rfind('/');
+            std::string fileName = (lastSlash != std::string::npos) ? certPath.substr(lastSlash + 1) : certPath;
+            size_t dotPos = fileName.rfind('.');
+            std::string completeBaseName = (dotPos != std::string::npos) ? fileName.substr(0, dotPos) : fileName;
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
-}
+            data.insert("fileName", DapJsonValue(fileName));
+            data.insert("completeBaseName", DapJsonValue(completeBaseName));
+            data.insert("filePath", DapJsonValue(certPath));
+            data.insert("dirType", DapJsonValue(DapCertificateType::DefaultDir));
+            data.insert("accessKeyType", DapJsonValue(DapCertificateType::PublicAndPrivate));
 
-bool CreateCertificateCommand::addMetaDataToCert(const QString &certName, const QVariantMap& metaData)
-{
-    qDebug() << "[CreateCertificateCommand] Adding metadata to certificate:" << certName;
-    
-#ifndef Q_OS_IOS
-    auto iterator = metaData.constBegin();
-    while (iterator != metaData.constEnd()) {
-        QString value = iterator.value().toString();
-        
-        QString command = QString("cert add_metadata %1 %2")
-                                   .arg(certName).arg(QString("%1:%2:%3:%4")    //  key:type:length:value
-                                                                          .arg(iterator.key())
-                                                                          .arg(DAP_CERT_META_STRING)
-                                                                          .arg(value.size())
-                                                                          .arg(value)
-                                                                       );
-
-        qDebug() << "[CreateCertificateCommand] Adding metadata command:" << command;
-        
-        QString result = requestToNode(command);
-        
-        if(result.contains("error") || result.contains("failed"))
-        {
-            qWarning() << "[CreateCertificateCommand] Failed to add metadata:" << iterator.key() << "=" << value;
-            qWarning() << "[CreateCertificateCommand] Node response:" << result;
+            dapDebug() << "[CreateCertificateCommand] Successfully created certificate:" << certName.c_str();
         }
         else
         {
-            qDebug() << "[CreateCertificateCommand] Successfully added metadata:" << iterator.key() << "=" << value;
+            errorMessage = "Certificate not created";
+            status = statusFAIL();
+            data.insert("fileName", DapJsonValue(certName));
         }
-        
-        ++iterator;
+    }
+
+    DapJsonObject resultObj;
+    if(status == statusOK())
+    {
+        resultObj.insert(RESULT_KEY, DapJsonValue(createSuccessResult(DapJsonValue(data))));
+    }
+    else
+    {
+        resultObj.insert(ERROR_KEY, DapJsonValue(createErrorResult(errorMessage)));
+    }
+
+    return DapJsonValue(resultObj);
+}
+
+bool CreateCertificateCommand::addMetaDataToCert(const std::string& certName, const DapJsonObject& metaData)
+{
+    dapDebug() << "[CreateCertificateCommand] Adding metadata to certificate:" << certName.c_str();
+
+#ifndef Q_OS_IOS
+    for(const auto& key : metaData.keys())
+    {
+        std::string value = metaData.value(key).toString();
+        std::string command = "cert add_metadata " + certName + " " + key + ":"
+            + std::to_string(DAP_CERT_META_STRING) + ":" + std::to_string(value.size()) + ":" + value;
+
+        dapDebug() << "[CreateCertificateCommand] Adding metadata command:" << command.c_str();
+
+        std::string result = requestToNode(command);
+        if(result.find("error") != std::string::npos || result.find("failed") != std::string::npos)
+        {
+            dapWarning() << "[CreateCertificateCommand] Failed to add metadata:" << key.c_str() << "=" << value.c_str();
+            dapWarning() << "[CreateCertificateCommand] Node response:" << result.c_str();
+        }
+        else
+        {
+            dapDebug() << "[CreateCertificateCommand] Successfully added metadata:" << key.c_str() << "=" << value.c_str();
+        }
     }
 #endif
 

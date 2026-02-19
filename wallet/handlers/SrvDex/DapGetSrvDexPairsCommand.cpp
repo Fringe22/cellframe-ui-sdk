@@ -2,51 +2,67 @@
 #include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexPairsRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
 
-DapGetSrvDexPairsCommand::DapGetSrvDexPairsCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapGetSrvDexPairsCommand"
+
+DapGetSrvDexPairsCommand::DapGetSrvDexPairsCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetSrvDexPairsCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string currentNodeUrl = nodeUrl();
 
-    auto paramsMap = args.toMap();
-
-    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString currentNodeUrl = nodeUrl();
-    QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
-    
-    if (!net.isEmpty())
+    std::vector<std::string> netList;
+    if(params.contains(Dap::KeysParam::NETWORK_LIST))
     {
-        netList.append(net);
+        DapJsonValue listVal = params.value(Dap::KeysParam::NETWORK_LIST);
+        if(listVal.isArray())
+        {
+            DapJsonArray arr = listVal.toArray();
+            for(int i = 0; i < arr.size(); ++i)
+            {
+                std::string s = arr.at(i).toString();
+                if(!s.empty())
+                    netList.push_back(s);
+            }
+        }
     }
-    else if (netList.isEmpty())
+
+    if(!net.empty())
     {
-        auto cppNetworks = DapListNetworksResponse(operationContext()).getListNetworks(Dap::toParamMap(paramsMap));
+        netList.push_back(net);
+    }
+    else if(netList.empty())
+    {
+        auto cppNetworks = DapListNetworksResponse(operationContext()).getListNetworks(Dap::jsonObjectToParamMap(params));
         for(const auto& n : cppNetworks)
-            netList.append(QString::fromStdString(n));
+            netList.push_back(n);
     }
 
-    QJsonObject obj;
+    DapJsonObject obj;
 
-    for (const QString &network : std::as_const(netList))
+    for(const std::string& network : netList)
     {
-        QVariantMap request = {
+        Dap::ParamMap request = {
             {Dap::KeysParam::NETWORK_NAME, network},
             {Dap::KeysParam::NODE_URL, currentNodeUrl}
         };
-        
-        auto resultJson = DapSrvDexPairsRequest(operationContext()).requestToNode(Dap::toParamMap(request));
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetSrvDexPairsCommand get pairs");
 
-        QJsonValue result = Dap::toQJsonValue(resultStruct.result);
-        
+        auto resultJson = DapSrvDexPairsRequest(operationContext()).requestToNode(request);
+        auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetSrvDexPairsCommand get pairs");
+
+        DapJsonValue result = resultStruct.result;
+
         if(result.isArray() && !result.toArray().isEmpty())
         {
-            auto firstElement = result.toArray().first();
+            DapJsonValue firstElement = result.toArray().at(0);
             if(firstElement.isObject())
             {
                 obj.insert(network, firstElement.toObject());
@@ -58,17 +74,15 @@ QVariant DapGetSrvDexPairsCommand::respondToClient(const QVariant &args)
         }
         else
         {
-            qWarning() << "[DapGetSrvDexPairsCommand] Invalid response format";
+            dapWarning() << "[DapGetSrvDexPairsCommand] Invalid response format";
             continue;
         }
     }
 
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, obj);
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(obj));
 
-    QJsonDocument resultDoc(resultObject);
-
-    return resultDoc.toJson();
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_READ(DapGetSrvDexPairsCommand, "exchange")

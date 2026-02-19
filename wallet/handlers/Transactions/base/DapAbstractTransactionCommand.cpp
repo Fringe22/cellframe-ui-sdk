@@ -1,140 +1,194 @@
 #include "DapAbstractTransactionCommand.h"
 #include "dap_chain_tx_compose.h"
 #include "CellframeNode.h"
-
-#include <QFile>
-#include <QHostInfo>
+#include "Helpers/CommandKeys.h"
 #include "dap_chain_datum_tx_items.h"
 
-#define DEBUG qDebug() << "[DapAbstractTransactionCommand] "
-#define WARNING qWarning() << "[DapAbstractTransactionCommand] "
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <fstream>
+#include <functional>
+#include <cstring>
+#include <vector>
+#include <algorithm>
 
-void saveJsonToFile(const QJsonDocument &doc, const QString &filePath) {
-    QFile file(filePath);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        WARNING << "Error file:" << file.errorString();
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#pragma comment(lib, "ws2_32.lib")
+#else
+#include <sys/socket.h>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#endif
+
+#define LOG_TAG "DapAbstractTransactionCommand"
+
+namespace
+{
+void saveJsonToFile(const std::string& jsonStr, const std::string& filePath)
+{
+    std::ofstream file(filePath);
+    if(!file.is_open())
+    {
+        dapWarning() << "[" LOG_TAG "] Error opening file:" << filePath;
         return;
     }
-
-    QTextStream out(&file);
-    out << doc.toJson(QJsonDocument::Indented);
-    file.close();
+    file << jsonStr;
 }
 
-DapAbstractTransactionCommand::DapAbstractTransactionCommand(const QString &asServiceName, QObject *parent)
-    : DapTransactionBaseCommand(asServiceName, parent)
-{}
+const std::map<std::string, DapAbstractTransactionCommand::NetInfo> makeNetMap()
+{
+    return {
+        {"riemann",  {0x000000000000dddd, "tKEL"}},
+        {"raiden",   {0x000000000000bbbb, "tCELL"}},
+        {"KelVPN",   {0x1807202300000000, "KEL"}},
+        {"Backbone", {0x0404202200000000, "CELL"}},
+        {"mileena",  {0x000000000000cccc, "tMIL"}},
+        {"subzero",  {0x000000000000acca, "tCELL"}}
+    };
+}
+
+const std::map<std::string, DapAbstractTransactionCommand::ChainsInfo> makeChainsIdMap()
+{
+    return {
+        {"riemann",  {{.uint64 = 0}, {.uint64 = 1}}},
+        {"raiden",   {{.uint64 = 0}, {.uint64 = 1}}},
+        {"KelVPN",   {{.uint64 = 0}, {.uint64 = 1}}},
+        {"Backbone", {{.uint64 = 0}, {.uint64 = 2}}},
+        {"mileena",  {{.uint64 = 0}, {.uint64 = 1}}},
+        {"subzero",  {{.uint64 = 0}, {.uint64 = 1}}}
+    };
+}
+} // namespace
+
+const std::map<std::string, DapAbstractTransactionCommand::NetInfo> DapAbstractTransactionCommand::s_netMap = makeNetMap();
+const std::map<std::string, DapAbstractTransactionCommand::ChainsInfo> DapAbstractTransactionCommand::s_chainsIdMap = makeChainsIdMap();
+
+DapAbstractTransactionCommand::DapAbstractTransactionCommand(const std::string& name)
+    : DapTransactionBaseCommand(name)
+{
+}
 
 DapAbstractTransactionCommand::~DapAbstractTransactionCommand()
-{}
-
-QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();
-    QString message = checkParams(paramsMap);
+}
 
-    auto getErrorResult = [this, &args](const QJsonObject& errorObject, const QJsonObject& result = QJsonObject()) -> QVariant
+DapJsonValue DapAbstractTransactionCommand::executeCommand(const DapJsonObject& params)
+{
+    DapJsonObject paramsCopy = params;
+    std::string message = checkParams(paramsCopy);
+
+    auto getErrorResult = [this, &paramsCopy](const DapJsonObject& errorObject,
+                                              const DapJsonObject& result = DapJsonObject()) -> DapJsonValue
     {
-        QJsonObject resultObject;
-        resultObject.insert(ERROR_KEY, errorObject);
-        QJsonObject infoObject;
-        infoObject.insert(Dap::JsonKeys::SUCCESS, false);
-
+        DapJsonObject resultObject;
+        resultObject.insert(ERROR_KEY, DapJsonValue(errorObject));
+        DapJsonObject infoObject;
+        infoObject.insert(Dap::JsonKeys::SUCCESS, DapJsonValue(false));
         infoObject.insert("message", errorObject.value("message"));
-        resultObjectUpdate(infoObject, args.toMap());
-        resultObject.insert(RESULT_KEY, infoObject);
-        DEBUG << "The transaction has not been sent!";
-        DEBUG << "message: " << errorObject.value("message").toString();
-        DEBUG << "Params: " << args.toMap();
+        resultObjectUpdate(infoObject, paramsCopy);
+        resultObject.insert(RESULT_KEY, DapJsonValue(infoObject));
+        dapDebug() << "[" LOG_TAG "] The transaction has not been sent!";
+        dapDebug() << "[" LOG_TAG "] message:" << errorObject.value("message").toString();
         if(!result.isEmpty())
         {
-            WARNING << "Result: " << QString(QByteArray(QJsonDocument(result).toJson()));
+            dapWarning() << "[" LOG_TAG "] Result:" << DapJsonDocument(result).toJson();
         }
-
-        QJsonDocument resultDoc;
-        resultDoc.setObject(resultObject);
-        return resultDoc.toJson();
+        return DapJsonValue(resultObject);
     };
 
-    if(!message.isEmpty() && message != "OK")
+    if(!message.empty() && message != "OK")
     {
-        return getErrorResult(QJsonObject({{"message", message}}));
+        DapJsonObject errObj;
+        errObj.insert("message", DapJsonValue(message));
+        return getErrorResult(errObj);
     }
 
-    QJsonObject txObject = QJsonDocument::fromJson(createTx(paramsMap)).object();
+    std::string createTxResult = createTx(paramsCopy);
+    DapJsonDocument txDoc = DapJsonDocument::fromJson(createTxResult);
+    DapJsonObject txObject = txDoc.object();
 
     if(txObject.isEmpty())
     {
-        return getErrorResult(QJsonObject({{"message", "No response has been received from the node"}}), txObject);
+        DapJsonObject errObj;
+        errObj.insert("message", DapJsonValue(std::string("No response has been received from the node")));
+        return getErrorResult(errObj, txObject);
     }
     if(txObject.contains("error"))
     {
-        QString errorMessage = txObject.value("error").toString();
-        return getErrorResult(QJsonObject({{"message",errorMessage}}), txObject);
+        std::string errorMessage = txObject.value("error").toString();
+        DapJsonObject errObj;
+        errObj.insert("message", DapJsonValue(errorMessage));
+        return getErrorResult(errObj, txObject);
     }
     if(!txObject.contains("result"))
     {
-        return getErrorResult(QJsonObject({{"message","There is no result block in the response."}}), txObject);
+        DapJsonObject errObj;
+        errObj.insert("message", DapJsonValue(std::string("There is no result block in the response.")));
+        return getErrorResult(errObj, txObject);
     }
-    auto resultBlock = txObject.value("result");
+    DapJsonValue resultBlock = txObject.value("result");
     if(!resultBlock.isArray() || resultBlock.toArray().isEmpty())
     {
-        return getErrorResult(QJsonObject({{"message","There have been changes in the output of the node."}}), txObject);
+        DapJsonObject errObj;
+        errObj.insert("message", DapJsonValue(std::string("There have been changes in the output of the node.")));
+        return getErrorResult(errObj, txObject);
     }
 
-    // Collect errors from all result items
-    QJsonArray resultArray = resultBlock.toArray();
-    QJsonArray allErrors;
-    QJsonObject detailsObj;
+    DapJsonArray resultArray = resultBlock.toArray();
+    DapJsonArray allErrors;
+    DapJsonObject detailsObj;
 
-    // Recursive lambda to collect errors
-    std::function<void(const QJsonValue&)> collectErrors = [&allErrors, &collectErrors](const QJsonValue& errorsValue)
+    std::function<void(const DapJsonValue&)> collectErrors;
+    collectErrors = [&allErrors, &collectErrors](const DapJsonValue& errorsValue)
     {
         if(errorsValue.isString())
         {
-            QJsonObject errObj;
-            errObj.insert("message", errorsValue.toString());
-            allErrors.append(errObj);
+            DapJsonObject errObj;
+            errObj.insert("message", errorsValue);
+            allErrors.append(DapJsonValue(errObj));
         }
         else if(errorsValue.isArray())
         {
-            for(const QJsonValue& errItem : errorsValue.toArray())
+            DapJsonArray errArray = errorsValue.toArray();
+            for(int i = 0; i < errArray.size(); ++i)
             {
+                DapJsonValue errItem = errArray.at(i);
                 if(errItem.isObject())
                 {
-                    QJsonObject errObj = errItem.toObject();
-                    // Check for nested errors
+                    DapJsonObject errObj = errItem.toObject();
                     if(errObj.contains("errors"))
                     {
                         collectErrors(errObj.value("errors"));
                     }
                     else if(errObj.contains("message"))
                     {
-                        allErrors.append(errObj);
+                        allErrors.append(errItem);
                     }
                 }
                 else if(errItem.isString())
                 {
-                    QJsonObject errObj;
-                    errObj.insert("message", errItem.toString());
-                    allErrors.append(errObj);
+                    DapJsonObject errObj;
+                    errObj.insert("message", errItem);
+                    allErrors.append(DapJsonValue(errObj));
                 }
             }
         }
     };
 
-    for(const QJsonValue& item : resultArray)
+    for(int i = 0; i < resultArray.size(); ++i)
     {
+        DapJsonValue item = resultArray.at(i);
         if(!item.isObject()) continue;
-        QJsonObject itemObj = item.toObject();
+        DapJsonObject itemObj = item.toObject();
 
         if(itemObj.contains("errors"))
         {
             collectErrors(itemObj.value("errors"));
         }
 
-        // Collect additional details (total_items, tx_create, valid_items)
         if(itemObj.contains("total_items"))
         {
             detailsObj.insert("total_items", itemObj.value("total_items"));
@@ -151,103 +205,116 @@ QVariant DapAbstractTransactionCommand::respondToClient(const QVariant &args)
 
     if(!allErrors.isEmpty())
     {
-        // Build error message from all collected errors
-        QString message;
+        std::string messageStr;
         int count = 1;
-        for(const QJsonValue& errValue : allErrors)
+        for(int i = 0; i < allErrors.size(); ++i)
         {
-            QJsonObject errObj = errValue.toObject();
-            QString errMsg = errObj.value("message").toString();
+            DapJsonObject errObj = allErrors.at(i).toObject();
+            std::string errMsg = errObj.value("message").toString();
             int errCode = errObj.value("code").toInt(-1);
 
+            if(!messageStr.empty())
+            {
+                messageStr += " ";
+            }
             if(errCode >= 0)
             {
-                message += QString(" %1) [%2] %3.").arg(QString::number(count), QString::number(errCode), errMsg);
+                messageStr += std::to_string(count) + ") [" + std::to_string(errCode) + "] " + errMsg + ".";
             }
             else
             {
-                message += QString(" %1) %2.").arg(QString::number(count), errMsg);
+                messageStr += std::to_string(count) + ") " + errMsg + ".";
             }
             count++;
         }
 
-        detailsObj.insert("errors", allErrors);
-        return getErrorResult(QJsonObject({{"message", message.trimmed()}, {"details", detailsObj}}), txObject);
+        detailsObj.insert("errors", DapJsonValue(allErrors));
+        DapJsonObject errObj;
+        errObj.insert("message", DapJsonValue(messageStr));
+        errObj.insert("details", DapJsonValue(detailsObj));
+        return getErrorResult(errObj, txObject);
     }
 
-    QJsonObject resultTxObject = resultArray.first().toObject();
+    DapJsonObject resultTxObject = resultArray.at(0).toObject();
 
-    QJsonObject infoObject;
+    DapJsonObject infoObject;
     if(resultTxObject.contains("hash"))
     {
         infoObject.insert(Dap::JsonKeys::TX_HASH, resultTxObject.value("hash"));
-        infoObject.insert(Dap::JsonKeys::SUCCESS, true);
+        infoObject.insert(Dap::JsonKeys::SUCCESS, DapJsonValue(true));
     }
     else
     {
-        infoObject.insert(Dap::JsonKeys::SUCCESS, false);
+        infoObject.insert(Dap::JsonKeys::SUCCESS, DapJsonValue(false));
     }
-    resultObjectUpdate(infoObject, paramsMap);
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, infoObject);
+    resultObjectUpdate(infoObject, paramsCopy);
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(infoObject));
 
-    QJsonDocument resultDoc;
-    resultDoc.setObject(resultObject);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObject);
 }
 
-QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
+std::string DapAbstractTransactionCommand::createTx(const DapJsonObject& data)
 {
-    QVariantMap paramsMap = data.toMap();
-    
-    // Use OperationContext for routing/service data
-    QString dataPath = QString::fromStdString(m_opContext.dataPath);
-    QString nodeUrl = QString::fromStdString(m_opContext.nodeUrl);
-    QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
-    QString walletPath = QString::fromStdString(m_opContext.walletPath);
+    std::string dataPath = operationContext().dataPath;
+    std::string nodeUrlStr = operationContext().nodeUrl;
+    std::string walletName = data.value(Dap::KeysParam::WALLET_NAME).toString();
+    std::string walletPath = operationContext().walletPath;
+    std::string networkName = data.value(Dap::KeysParam::NETWORK_NAME).toString();
 
-    QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    auto getError = [](const QString& error) -> QByteArray
+    auto getError = [](const std::string& error) -> std::string
     {
-        QJsonObject txStruct;
-        txStruct.insert(Dap::JsonKeys::ERROR_KEY, error);
-        QJsonDocument doc(txStruct);
-        return doc.toJson();
+        DapJsonObject txStruct;
+        txStruct.insert(Dap::JsonKeys::ERROR_KEY, DapJsonValue(error));
+        return DapJsonDocument(txStruct).toJson();
     };
-    QString errorMessage;
-    QByteArray jsonTx = preparationJson(data, errorMessage);
 
-    if(jsonTx.isEmpty()) return getError(errorMessage);
-    saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJson.json");
+    std::string errorMessage;
+    std::string jsonTx = preparationJson(data, errorMessage);
 
-    if(paramsMap.contains(Dap::KeysParam::TSD_ARRAY))
+    if(jsonTx.empty()) return getError(errorMessage);
+    if(!dataPath.empty())
     {
-        QJsonArray tsdArray;
-        tsdArray = paramsMap.value(Dap::KeysParam::TSD_ARRAY).toJsonArray();
-        if(tsdArray.isEmpty())
+        saveJsonToFile(jsonTx, dataPath + "/" + name() + "_TxJson.json");
+    }
+
+    if(data.contains(Dap::KeysParam::TSD_ARRAY))
+    {
+        DapJsonArray tsdArray;
+        DapJsonValue tsdVal = data.value(Dap::KeysParam::TSD_ARRAY);
+        if(tsdVal.isArray())
         {
-            auto doc = QJsonDocument::fromJson(paramsMap.value(Dap::KeysParam::TSD_ARRAY).toString().toUtf8());
-            if(doc.isNull())
+            tsdArray = tsdVal.toArray();
+        }
+        else if(tsdVal.isString())
+        {
+            DapJsonDocument doc = DapJsonDocument::fromJson(tsdVal.toString());
+            if(doc.hasError() || doc.isNull())
             {
-                return getError(QString("TSD section creation failed, doc is null"));
+                return getError("TSD section creation failed, doc is null");
+            }
+            if(!doc.isArray())
+            {
+                return getError("TSD section creation failed");
             }
             tsdArray = doc.array();
-
-            if(tsdArray.isEmpty())
-            {
-                return getError(QString("TSD section creation failed"));
-            }
+        }
+        if(tsdArray.isEmpty())
+        {
+            return getError("TSD section creation failed");
         }
 
-        auto countDataItems = [](const QByteArray& json)->int
+        auto countDataItems = [](const std::string& json) -> int
         {
-            QJsonObject obj = QJsonDocument::fromJson(json).object();
+            DapJsonDocument objDoc = DapJsonDocument::fromJson(json);
+            if(objDoc.hasError() || !objDoc.isObject()) return -1;
+            DapJsonObject obj = objDoc.object();
             if(!obj.contains("items")) return -1;
-            QJsonArray items = obj.value("items").toArray();
+            DapJsonArray items = obj.value("items").toArray();
             int count = 0;
-            for(const auto& it: items)
+            for(int i = 0; i < items.size(); ++i)
             {
-                QJsonObject itemObj = it.toObject();
+                DapJsonObject itemObj = items.at(i).toObject();
                 if(itemObj.value("type").toString() == "data")
                 {
                     count++;
@@ -264,12 +331,15 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
 
         jsonTx = addTsdSection(jsonTx, tsdArray, errorMessage);
 
-        if(!errorMessage.isEmpty())
+        if(!errorMessage.empty())
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty()) return getError("Let Json after adding tsd.");
-        saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TSD_TxJson.json");
+        if(jsonTx.empty()) return getError("Let Json after adding tsd.");
+        if(!dataPath.empty())
+        {
+            saveJsonToFile(jsonTx, dataPath + "/" + name() + "_TSD_TxJson.json");
+        }
 
         int afterDataCount = countDataItems(jsonTx);
         if(afterDataCount < 0)
@@ -278,249 +348,273 @@ QByteArray DapAbstractTransactionCommand::createTx(const QVariant &data)
         }
 
         int diffCount = afterDataCount - beforeDataCount;
-        if(diffCount != tsdArray.size())
+        if(diffCount != static_cast<int>(tsdArray.size()))
         {
-            return getError(QString("TSD section creation failed: expected to add %1 data sections, but added %2 (before %3, after %4)")
-                            .arg(QString::number(tsdArray.size()),
-                                 QString::number(diffCount),
-                                 QString::number(beforeDataCount),
-                                 QString::number(afterDataCount)));
+            return getError("TSD section creation failed: expected to add " +
+                            std::to_string(tsdArray.size()) + " data sections, but added " +
+                            std::to_string(diffCount) + " (before " + std::to_string(beforeDataCount) +
+                            ", after " + std::to_string(afterDataCount) + ")");
         }
     }
 
-    // Check if transaction needs signing from OperationContext
-    bool isSignWallet = m_opContext.needsSign;
-    
+    bool isSignWallet = operationContext().needsSign;
+
     if(isSignWallet)
     {
-        // Regular wallet: full client-side signing
         errorMessage.clear();
         jsonTx = signTx(jsonTx, walletName, walletPath, networkName, errorMessage);
-        if(!errorMessage.isEmpty())
+        if(!errorMessage.empty())
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty())
+        if(jsonTx.empty())
         {
-            QString detailedError = QString("Transaction signing failed: signTx() returned empty result. "
-                                           "Wallet: '%1', Network: '%2', Path: '%3'. "
-                                           "Check wallet permissions and signature configuration.")
-                                   .arg(walletName, networkName, walletPath);
-            return getError(detailedError);
+            return getError("Transaction signing failed: signTx() returned empty result. "
+                           "Check wallet permissions and signature configuration.");
         }
-        saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonSigned.json");
+        if(!dataPath.empty())
+        {
+            saveJsonToFile(jsonTx, dataPath + "/" + name() + "_TxJsonSigned.json");
+        }
     }
     else
     {
-        // Node wallet: add sign section for node-side signing
         errorMessage.clear();
         jsonTx = addSignSection(jsonTx, walletName, errorMessage);
-        if(!errorMessage.isEmpty())
+        if(!errorMessage.empty())
         {
             return getError(errorMessage);
         }
-        if(jsonTx.isEmpty())
+        if(jsonTx.empty())
         {
-            QString detailedError = QString("Adding sign section failed for node wallet. "
-                                           "Wallet: '%1', Network: '%2'.")
-                                   .arg(walletName, networkName);
-            return getError(detailedError);
+            return getError("Adding sign section failed for node wallet.");
         }
-        saveJsonToFile(QJsonDocument::fromJson(jsonTx), dataPath + "/" + getName() + "_TxJsonWithSign.json");
+        if(!dataPath.empty())
+        {
+            saveJsonToFile(jsonTx, dataPath + "/" + name() + "_TxJsonWithSign.json");
+        }
     }
 
+    DapJsonObject txStruct;
+    DapJsonDocument txDoc = DapJsonDocument::fromJson(jsonTx);
+    txStruct.insert(Dap::KeysParam::CHAIN, DapJsonValue(std::string("main")));
+    txStruct.insert(Dap::KeysParam::NET, DapJsonValue(networkName));
+    txStruct.insert("tx_obj", txDoc.root());
 
-    QJsonObject txStruct;
-    QJsonObject resultObject = QJsonDocument::fromJson(jsonTx).object();
-    txStruct.insert(Dap::KeysParam::CHAIN, "main");
-    txStruct.insert(Dap::KeysParam::NET,    networkName);
-    txStruct.insert("tx_obj", resultObject);
-
-    QJsonDocument doc(txStruct);
-    return sendTx(doc.toJson(), nodeUrl);
+    std::string arguments = DapJsonDocument(txStruct).toJson();
+    return sendTx(arguments, nodeUrlStr);
 }
 
-QByteArray DapAbstractTransactionCommand::addTsdSection(const QByteArray &txJson, const QJsonArray &tsdArray, QString& errorMessage)
+std::string DapAbstractTransactionCommand::addTsdSection(const std::string& txJson,
+                                                         const DapJsonArray& tsdArray,
+                                                         std::string& errorMessage)
 {
-    dap_chain_datum_tx_t *s_tx = NULL;
-    struct json_object *s_json = json_tokener_parse(txJson.data());
-    json_object *l_jobj_errors = json_object_new_array();
-    if (dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
+    dap_chain_datum_tx_t* s_tx = NULL;
+    struct json_object* s_json = json_tokener_parse(txJson.c_str());
+    json_object* l_jobj_errors = json_object_new_array();
+    if(dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0)
+    {
         const char* l_errors = json_object_to_json_string(l_jobj_errors);
         if(l_errors)
         {
-            errorMessage = QString::fromUtf8(l_errors);
-            errorMessage.remove('[');
-            errorMessage.remove(']');
-            errorMessage.remove('"');
-            errorMessage = errorMessage.trimmed();
-            if(!errorMessage.isEmpty()) return QByteArray();
+            errorMessage = l_errors;
+            size_t pos;
+            while((pos = errorMessage.find('[')) != std::string::npos) errorMessage.erase(pos, 1);
+            while((pos = errorMessage.find(']')) != std::string::npos) errorMessage.erase(pos, 1);
+            while((pos = errorMessage.find('"')) != std::string::npos) errorMessage.erase(pos, 1);
+            if(!errorMessage.empty()) return std::string();
         }
-        qInfo()<<"Successfully datum processing";
+        dapInfo() << "Successfully datum processing";
     }
     else
     {
-        const char* l_errors = json_object_to_json_string(l_jobj_errors);
-        qWarning()<<"Can't create datum";
-        return QByteArray();
+        dapWarning() << "Can't create datum";
+        json_object_put(l_jobj_errors);
+        return std::string();
     }
 
-    for(const auto& tsdValue: tsdArray)
+    for(int i = 0; i < tsdArray.size(); ++i)
     {
-        QJsonObject tsdItem = tsdValue.toObject();
-        QString data = tsdItem.value("data").toString();
-        int typeTsd = tsdItem.value("type_tsd").toInt();
+        DapJsonObject tsdItem = tsdArray.at(i).toObject();
+        std::string dataStr = tsdItem.value("data").toString();
+        int typeTsd = tsdItem.value("type_tsd").toInt(0);
 
-        std::string dataStd = data.toUtf8().constData();
-        char* l_data = dataStd.data();
-        dap_chain_tx_tsd_t *l_tsd = dap_chain_datum_tx_item_tsd_create(l_data, typeTsd, strlen(l_data));
+        std::vector<char> dataBuf(dataStr.begin(), dataStr.end());
+        dataBuf.push_back('\0');
+        dap_chain_tx_tsd_t* l_tsd = dap_chain_datum_tx_item_tsd_create(
+            dataBuf.data(), typeTsd, dataStr.size());
         dap_chain_datum_tx_add_item(&s_tx, l_tsd);
-
     }
-    json_object *s_out_json = json_object_new_object();
-    char *s_out = NULL;
+    json_object* s_out_json = json_object_new_object();
+    char* s_out = NULL;
     if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
     {
-        const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
+        const char* s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
         s_out = dap_strdup(s_out_buf);
         json_object_put(s_out_json);
     }
 
     dap_chain_datum_tx_delete(s_tx);
+    json_object_put(l_jobj_errors);
 
-    return s_out;
+    return s_out ? std::string(s_out) : std::string();
 }
 
-QByteArray DapAbstractTransactionCommand::addSignSection(const QByteArray &txJson, const QString &walletName, QString &errorMessage)
+std::string DapAbstractTransactionCommand::addSignSection(const std::string& txJson,
+                                                         const std::string& walletName,
+                                                         std::string& errorMessage)
 {
-    QJsonParseError parseError;
-    QJsonDocument doc = QJsonDocument::fromJson(txJson, &parseError);
-    if(parseError.error != QJsonParseError::NoError || !doc.isObject())
+    DapJsonDocument doc = DapJsonDocument::fromJson(txJson);
+    if(doc.hasError() || !doc.isObject())
     {
-        errorMessage = QString("Invalid JSON: %1").arg(parseError.errorString());
-        return QByteArray();
+        errorMessage = "Invalid JSON";
+        return std::string();
     }
 
-    QJsonObject obj = doc.object();
+    DapJsonObject obj = doc.object();
     if(!obj.contains("items") || !obj.value("items").isArray())
     {
-        errorMessage = QString("JSON structure validation failed: missing 'items' field");
-        return QByteArray();
+        errorMessage = "JSON structure validation failed: missing 'items' field";
+        return std::string();
     }
 
-    QJsonArray items = obj.value("items").toArray();
-    QJsonObject signItem;
-    signItem.insert("type", "sign");
-    signItem.insert("wallet", walletName);
-    items.append(signItem);
-    obj.insert("items", items);
+    DapJsonArray items = obj.value("items").toArray();
+    DapJsonObject signItem;
+    signItem.insert("type", DapJsonValue(std::string("sign")));
+    signItem.insert("wallet", DapJsonValue(walletName));
+    items.append(DapJsonValue(signItem));
+    obj.insert("items", DapJsonValue(items));
 
-    QJsonDocument outDoc(obj);
-    return outDoc.toJson(QJsonDocument::Indented);
+    return DapJsonDocument(obj).toJson(true);
 }
 
-QByteArray DapAbstractTransactionCommand::signTx(const QByteArray &txJson, const QString &walletName, const QString &walletPath, const QString &network, QString& errorMessage)
+std::string DapAbstractTransactionCommand::signTx(const std::string& txJson,
+                                                 const std::string& walletName,
+                                                 const std::string& walletPath,
+                                                 const std::string& network,
+                                                 std::string& errorMessage)
 {
-    dap_chain_datum_tx_t *s_tx = NULL;
-    dap_enc_key_t *s_key = NULL;
+    (void)network;
+    dap_chain_datum_tx_t* s_tx = NULL;
+    dap_enc_key_t* s_key = NULL;
 
-    s_key = DapWalletInterface::getWalletKey(walletName.toStdString(), walletPath.toStdString());
+    s_key = DapWalletInterface::getWalletKey(walletName, walletPath);
     if(!s_key)
     {
-        return QByteArray();
+        return std::string();
     }
 
-    //Datum ptocessing
-    struct json_object *s_json = json_tokener_parse(txJson.data());
-    json_object *l_jobj_errors = json_object_new_array();
-    if (dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0){
+    struct json_object* s_json = json_tokener_parse(txJson.c_str());
+    json_object* l_jobj_errors = json_object_new_array();
+    if(dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0)
+    {
         const char* l_errors = json_object_to_json_string(l_jobj_errors);
         if(l_errors)
         {
-            errorMessage = QString::fromUtf8(l_errors);
-            errorMessage.remove('[');
-            errorMessage.remove(']');
-            errorMessage.remove('"');
-            errorMessage = errorMessage.trimmed();
-            if(!errorMessage.isEmpty()) return QByteArray();
+            errorMessage = l_errors;
+            size_t pos;
+            while((pos = errorMessage.find('[')) != std::string::npos) errorMessage.erase(pos, 1);
+            while((pos = errorMessage.find(']')) != std::string::npos) errorMessage.erase(pos, 1);
+            while((pos = errorMessage.find('"')) != std::string::npos) errorMessage.erase(pos, 1);
+            if(!errorMessage.empty())
+            {
+                dap_enc_key_delete(s_key);
+                return std::string();
+            }
         }
-        qInfo()<<"Successfully datum processing";
+        dapInfo() << "Successfully datum processing";
     }
     else
     {
-        const char* l_errors = json_object_to_json_string(l_jobj_errors);
-        qWarning()<<"Can't create datum";
-        return QByteArray();
+        dapWarning() << "Can't create datum";
+        dap_enc_key_delete(s_key);
+        json_object_put(l_jobj_errors);
+        return std::string();
     }
 
-    //Sign datum
     dap_chain_datum_tx_add_sign_item(&s_tx, s_key);
     dap_enc_key_delete(s_key);
 
-    //Convert signed datum to char
-    json_object *s_out_json = json_object_new_object();
-    char *s_out = NULL;
+    json_object* s_out_json = json_object_new_object();
+    char* s_out = NULL;
     if(!dap_chain_net_tx_to_json(s_tx, s_out_json))
     {
-        const char *s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
+        const char* s_out_buf = json_object_to_json_string_ext(s_out_json, JSON_C_TO_STRING_PRETTY);
         s_out = dap_strdup(s_out_buf);
         json_object_put(s_out_json);
     }
 
     dap_chain_datum_tx_delete(s_tx);
+    json_object_put(l_jobj_errors);
 
-    return s_out;
+    return s_out ? std::string(s_out) : std::string();
 }
 
-
-QByteArray DapAbstractTransactionCommand::sendTx(const QByteArray &json, const QString &nodeUrl)
+std::string DapAbstractTransactionCommand::sendTx(const std::string& json, const std::string& nodeUrl)
 {
     std::map<std::string, std::string> mapReq;
     mapReq["method"] = "mempool_add";
-    mapReq["arguments"] = json.toStdString();
+    mapReq["arguments"] = json;
 
-    auto result = QString::fromStdString(cellframe_node::getCellframeNodeInterface(nodeUrl.toStdString())->nodeCommand_MAP(mapReq));
-    return result.toUtf8();
+    return cellframe_node::getCellframeNodeInterface(nodeUrl)->nodeCommand_MAP(mapReq);
 }
 
-QStringList DapAbstractTransactionCommand::getUrl(const QString &sourceUrl)
+std::vector<std::string> DapAbstractTransactionCommand::getUrl(const std::string& sourceUrl)
 {
-    QStringList result;
-    auto getResultList = [](const QString &str) -> QStringList
+    std::vector<std::string> result;
+    auto getResultList = [](std::string str) -> std::vector<std::string>
     {
-        QString sourceUrl = str;
-        sourceUrl.remove('[');
-        sourceUrl.remove(']');
-        QStringList urlList = sourceUrl.split(':');
-        int size = urlList.size();
-        QString url = (size == 1 || size == 2) ? urlList.first() : "";
-        QString port = "80"; //8081 - old
-        bool testNumber = false;
+        str.erase(std::remove(str.begin(), str.end(), '['), str.end());
+        str.erase(std::remove(str.begin(), str.end(), ']'), str.end());
+        std::vector<std::string> urlList;
+        size_t start = 0;
+        size_t pos;
+        while((pos = str.find(':')) != std::string::npos)
+        {
+            urlList.push_back(str.substr(start, pos - start));
+            str = str.substr(pos + 1);
+            start = 0;
+        }
+        urlList.push_back(str);
+        int size = static_cast<int>(urlList.size());
+        std::string url = (size == 1 || size == 2) ? urlList[0] : "";
+        std::string port = "80";
+        bool testNumber = true;
         if(size == 2)
         {
-            urlList[1].toInt(&testNumber);
+            try
+            {
+                size_t end;
+                std::stoi(urlList[1], &end);
+                testNumber = (end == urlList[1].size());
+            }
+            catch(...)
+            {
+                testNumber = false;
+            }
         }
-        if(size == 2 && !url.isEmpty() && !urlList[1].isEmpty() && testNumber)
+        if(size == 2 && !url.empty() && !urlList[1].empty() && testNumber)
         {
             port = urlList[1];
         }
-        else if(size < 1 || size > 2 || url.isEmpty() || (size == 2 && !testNumber))
+        else if(size < 1 || size > 2 || url.empty() || (size == 2 && !testNumber))
         {
             return {"An unspecified url format"};
         }
-        return QStringList() << url << port;
+        return {url, port};
     };
 
     if(sourceUrl == Dap::NodeMode::LOCAL_MODE)
     {
-        QString listenAddress = QString::fromStdString(cellframe_node::getCellframeNodeInterface(sourceUrl.toStdString())->configValue("cellframe-node", "cli-server", "listen-address"));
-        if(listenAddress.isEmpty())
+        std::string listenAddress = cellframe_node::getCellframeNodeInterface(sourceUrl)->configValue(
+            "cellframe-node", "cli-server", "listen-address");
+        if(listenAddress.empty())
         {
             return {"Node is not configured for TCP data exchange."};
         }
         result = getResultList(listenAddress);
     }
-    else if(sourceUrl.isEmpty())
+    else if(sourceUrl.empty())
     {
         return {"The node url is not specified."};
     }
@@ -531,44 +625,76 @@ QStringList DapAbstractTransactionCommand::getUrl(const QString &sourceUrl)
     return result;
 }
 
-
-QString DapAbstractTransactionCommand::getJsonErrors(const QByteArray &json)
+std::string DapAbstractTransactionCommand::getJsonErrors(const std::string& json)
 {
-    auto object = QJsonDocument::fromJson(json).object();
+    DapJsonDocument objectDoc = DapJsonDocument::fromJson(json);
+    if(objectDoc.hasError() || !objectDoc.isObject()) return std::string();
+    DapJsonObject object = objectDoc.object();
     if(object.contains("errors") && object.value("errors").isArray())
     {
-        QJsonArray errorArray = object.value("errors").toArray();
+        DapJsonArray errorArray = object.value("errors").toArray();
         if(!errorArray.isEmpty())
         {
-            QJsonObject firstError = errorArray[0].toObject();
-            QString message = firstError.value("message").toString();
-            QString code = QString::number(firstError.value("code").toInt());
-            return QString("Error code: %1 message: %2").arg(code, message);
+            DapJsonObject firstError = errorArray.at(0).toObject();
+            std::string message = firstError.value("message").toString();
+            int code = firstError.value("code").toInt(-1);
+            return "Error code: " + std::to_string(code) + " message: " + message;
         }
     }
-    return QString();
+    return std::string();
 }
 
-QString DapAbstractTransactionCommand::resolveIpFromName(const QString &domainName)
+std::string DapAbstractTransactionCommand::resolveIpFromName(const std::string& domainName)
 {
-    QHostAddress potentialIp(domainName);
-    if (!potentialIp.isNull())
+#ifdef _WIN32
+    struct addrinfo hints = {};
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    struct addrinfo* res = nullptr;
+    if(getaddrinfo(domainName.c_str(), nullptr, &hints, &res) != 0)
     {
-        qDebug()<<"[DapAbstractTransactionCommand::resolveIpFromName] Input data it is IP: " <<domainName;
-        return domainName; // This is IP address
+        dapWarning() << "[" LOG_TAG "::resolveIpFromName] Error resolving:" << domainName;
+        return domainName;
     }
-
-    QHostInfo info = QHostInfo::fromName(domainName);
-    for (const QHostAddress &addr : info.addresses())
+    char ipStr[INET6_ADDRSTRLEN];
+    std::string result = domainName;
+    for(struct addrinfo* p = res; p != nullptr; p = p->ai_next)
     {
-        if (addr.protocol() == QAbstractSocket::IPv4Protocol || addr.protocol() == QAbstractSocket::IPv6Protocol)
+        void* addr = (p->ai_family == AF_INET)
+            ? (void*)&((struct sockaddr_in*)p->ai_addr)->sin_addr
+            : (void*)&((struct sockaddr_in6*)p->ai_addr)->sin6_addr;
+        if(inet_ntop(p->ai_family, addr, ipStr, sizeof(ipStr)))
         {
-            qDebug()<<"[DapAbstractTransactionCommand::resolveIpFromName] Success recieve IP: " << addr.toString();
-            return addr.toString(); // Return first valid IP
+            result = ipStr;
+            break;
         }
     }
-
-    qWarning()<<"[DapAbstractTransactionCommand::resolveIpFromName] Error recieve IP. Input data: " << domainName << ". Error string: " << info.errorString();
-
-    return domainName; //TODO: error or empty?
+    freeaddrinfo(res);
+    return result;
+#else
+    struct addrinfo hints = {};
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    struct addrinfo* res = nullptr;
+    if(getaddrinfo(domainName.c_str(), nullptr, &hints, &res) != 0)
+    {
+        dapWarning() << "[" LOG_TAG "::resolveIpFromName] Error resolving:" << domainName;
+        return domainName;
+    }
+    char ipStr[INET6_ADDRSTRLEN];
+    std::string result = domainName;
+    for(struct addrinfo* p = res; p != nullptr; p = p->ai_next)
+    {
+        void* addr = (p->ai_family == AF_INET)
+            ? (void*)&((struct sockaddr_in*)p->ai_addr)->sin_addr
+            : (void*)&((struct sockaddr_in6*)p->ai_addr)->sin6_addr;
+        if(inet_ntop(p->ai_family, addr, ipStr, sizeof(ipStr)))
+        {
+            result = ipStr;
+            break;
+        }
+    }
+    freeaddrinfo(res);
+    return result;
+#endif
 }

@@ -4,8 +4,7 @@
 #include "DapAbstractCertificateCommand.h"
 #include "DapCertificateInterface.h"
 #include "CertificateManager/DapCertificateType.h"
-
-#include <QFileInfo>
+#include <string>
 
 extern "C" {
 #include "dap_cert.h"
@@ -13,16 +12,14 @@ extern "C" {
 
 class ExportPublicCertificateToFileDirectCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit ExportPublicCertificateToFileDirectCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit ExportPublicCertificateToFileDirectCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    DapCertificateType::AccessKeyType getAccessKeyType(const QString &certFilePath);
-    QString exportPublicCertificateToFileDirect(const QString &sourceCertPath, const QString &newCertName, const QString &targetDirectory);
+    DapCertificateType::AccessKeyType getAccessKeyType(const std::string& certFilePath);
+    std::string exportPublicCertificateToFileDirect(const std::string& sourceCertPath, const std::string& newCertName, const std::string& targetDirectory);
 };
 
 #endif // EXPORTPUBLICCERTIFICATETOFILEDIRECTCOMMAND_H

@@ -3,28 +3,25 @@
 
 #include "DapAbstractCertificateCommand.h"
 #include "CertificateManager/DapCertificateType.h"
-
-#include <QFileInfo>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <string>
 
 /**
  * @brief Command to export public certificate to file
- * 
+ *
  * This command exports a public certificate to a specified file.
  * It corresponds to DapCertificateCommands::ExportPublicCertificateToFile.
  */
 class ExportPublicCertificateToFileCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit ExportPublicCertificateToFileCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit ExportPublicCertificateToFileCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    // Helper methods for certificate processing
-    QJsonObject getSimpleCertificateInfo(const QFileInfo &info, const DapCertificateType::DirType& dirType);
-    DapCertificateType::AccessKeyType getAccessKeyType(const QString &certFilePath);
+    DapJsonObject getSimpleCertificateInfo(const std::string& filePath, DapCertificateType::DirType dirType);
+    DapCertificateType::AccessKeyType getAccessKeyType(const std::string& certFilePath);
 };
 
-#endif // EXPORTPUBLICCERTIFICATETOFILECOMMAND_H 
+#endif // EXPORTPUBLICCERTIFICATETOFILECOMMAND_H

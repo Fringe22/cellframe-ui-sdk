@@ -18,6 +18,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core
     dap-handlers-base
+    dap-log-cpp
+    dap-json-cpp
 )
 
 # Separate target for command registration to avoid circular dependencies

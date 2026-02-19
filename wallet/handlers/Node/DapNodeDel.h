@@ -1,17 +1,14 @@
-#pragma once
-
-#include <QObject>
-#include <QString>
-
+#ifndef DAPNODEDEL_H
+#define DAPNODEDEL_H
 
 #include "DapAbstractCommand.h"
 
 class DapNodeDel : public DapAbstractCommand
 {
 public:
-    explicit DapNodeDel(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapNodeDel(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
+
+#endif // DAPNODEDEL_H

@@ -1,21 +1,15 @@
 #ifndef DAPTXCOND_H
 #define DAPTXCOND_H
 
-#include <QObject>
-
-
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxCond : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxCond(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxCond(const std::string& name);
 
 protected:
-
-    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
-
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXCOND_H

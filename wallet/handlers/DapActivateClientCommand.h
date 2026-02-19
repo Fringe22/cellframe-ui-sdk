@@ -11,8 +11,6 @@
 #ifndef DAPACTIVATECLIENTCOMMAND_H
 #define DAPACTIVATECLIENTCOMMAND_H
 
-#include <QObject>
-
 #include "DapAbstractCommand.h"
 
 class DapActivateClientCommand : public DapAbstractCommand
@@ -20,9 +18,10 @@ class DapActivateClientCommand : public DapAbstractCommand
 public:
     /// Overloaded constructor.
     /// @param asServiceName Service name.
-    /// @param parent Parent.
     /// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-    DapActivateClientCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapActivateClientCommand(const std::string& asServicename);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPACTIVATECLIENTCOMMAND_H

@@ -1,17 +1,17 @@
 #ifndef DAPTXSHAREDSIGN_H
 #define DAPTXSHAREDSIGN_H
 
-#include <QObject>
+#pragma once
+
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxSharedSign : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxSharedSign(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxSharedSign(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant &data, QString &errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSHAREDSIGN_H

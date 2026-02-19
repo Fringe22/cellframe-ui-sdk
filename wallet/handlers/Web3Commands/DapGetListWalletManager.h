@@ -4,11 +4,8 @@
 
 class DapGetListWalletManager : public DapBaseManagerCommand
 {
-    Q_OBJECT
 public:
-    DapGetListWalletManager(const QString &asServicename, QObject* dataManager = nullptr);
+    explicit DapGetListWalletManager(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-

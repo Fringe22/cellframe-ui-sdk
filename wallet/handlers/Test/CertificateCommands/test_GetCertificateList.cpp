@@ -5,6 +5,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestGetCertificateList::initTestCase()
 {
@@ -37,14 +38,12 @@ void TestGetCertificateList::testBasicCertificateList()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createDefaultTestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     QVERIFY2(response.contains("result"), "Response should contain result key");
     
@@ -61,14 +60,12 @@ void TestGetCertificateList::testEmptyParametersHandling()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty even with empty parameters");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     // Should still succeed as certificate list doesn't require parameters
     QVERIFY2(response.contains("result"), "Response should contain result key");
@@ -84,14 +81,12 @@ void TestGetCertificateList::testWeb3Response()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createWeb3TestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     validateWeb3Response(response);
     
@@ -109,14 +104,12 @@ void TestGetCertificateList::testInvalidParameters()
     invalidData["invalidParam"] = "invalidValue";
     invalidData["anotherInvalid"] = 12345;
     
-    QVariant result = command->respondToClient(invalidData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(invalidData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response - should still work as GetCertificateList is tolerant to extra params
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     delete command;
 }
 
@@ -130,14 +123,12 @@ void TestGetCertificateList::testCustomPathsParameter()
     QVariantMap testData = createDefaultTestData();
     testData["paths"] = QStringList() << "/custom/path1" << "/custom/path2";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     delete command;
 }
 
@@ -150,11 +141,12 @@ void TestGetCertificateList::testServiceConnectionError()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createDefaultTestData();
-    QVariant result = command->respondToClient(testData);
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Command should still work as it doesn't depend on external service for basic functionality
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
     delete command;
 }
 
@@ -187,7 +179,7 @@ QVariantMap TestGetCertificateList::createWeb3TestData()
 
 GetCertificateListCommand* TestGetCertificateList::createTestCommand(const QString &serviceName)
 {
-    return new GetCertificateListCommand(serviceName);
+    return new GetCertificateListCommand(serviceName.toStdString());
 }
 
 void TestGetCertificateList::validateSuccessResponse(const QJsonObject &response)

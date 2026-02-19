@@ -1,17 +1,15 @@
 #ifndef DAPTXCONDREMOVE_H
 #define DAPTXCONDREMOVE_H
 
-#include <QObject>
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxCondRemove : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxCondRemove(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxCondRemove(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant &data, QString &errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXCONDREMOVE_H

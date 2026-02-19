@@ -2,15 +2,13 @@
 #define DAPNODERESTART_H
 
 #include "DapAbstractCommand.h"
-#include <QProcess>
 
 class DapNodeRestart : public DapAbstractCommand
 {
 public:
-    DapNodeRestart(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapNodeRestart(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPNODERESTART_H

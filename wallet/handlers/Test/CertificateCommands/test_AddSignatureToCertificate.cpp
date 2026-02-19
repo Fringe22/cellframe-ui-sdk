@@ -3,6 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestAddSignatureToCertificate::initTestCase()
 {
@@ -35,13 +36,13 @@ void TestAddSignatureToCertificate::testNotImplementedError()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createDefaultTestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateNotImplementedError(response);
@@ -57,13 +58,13 @@ void TestAddSignatureToCertificate::testWeb3NotImplementedError()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createWeb3TestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateWeb3Response(response);
@@ -79,9 +80,12 @@ void TestAddSignatureToCertificate::testEmptyParameters()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     delete command;
 }
@@ -97,10 +101,13 @@ void TestAddSignatureToCertificate::testWithParameters()
     testData[Dap::KeysParam::CERT_NAME] = "test_cert";
     testData["signatureCert"] = "signature_cert";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
+
     delete command;
 }
 
@@ -112,11 +119,11 @@ void TestAddSignatureToCertificate::testStandardResponseFormat()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createDefaultTestData();
-    QVariant result = command->respondToClient(testData);
-    
-    // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     QVERIFY2(response.contains("result"), "Standard response should contain result key");
@@ -132,11 +139,11 @@ void TestAddSignatureToCertificate::testWeb3ResponseFormat()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createWeb3TestData();
-    QVariant result = command->respondToClient(testData);
-    
-    // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateWeb3Response(response);
@@ -161,7 +168,7 @@ QVariantMap TestAddSignatureToCertificate::createWeb3TestData()
 
 AddSignatureToCertificateCommand* TestAddSignatureToCertificate::createTestCommand(const QString &serviceName)
 {
-    return new AddSignatureToCertificateCommand(serviceName);
+    return new AddSignatureToCertificateCommand(serviceName.toStdString());
 }
 
 void TestAddSignatureToCertificate::validateNotImplementedError(const QJsonObject &response)

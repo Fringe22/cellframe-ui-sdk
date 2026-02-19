@@ -1,55 +1,50 @@
 #include "DapNetworkGoToCommand.h"
 #include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapNetGoRequest.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include "Requests/DapRequestBase.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-#include <QRegularExpression>
+#define LOG_TAG "DapNetworkGoToCommand"
 
-const QString DapNetworkGoToCommand::NETWORK_NAME = "name";
-const QString DapNetworkGoToCommand::STATE = "state";
-const QString DapNetworkGoToCommand::TARGET_STATE = "targetState";
-
-DapNetworkGoToCommand::DapNetworkGoToCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapNetworkGoToCommand::DapNetworkGoToCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapNetworkGoToCommand::respondToClient(const QVariant &args)
+DapJsonValue DapNetworkGoToCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();
-    // Add nodeUrl from operation context for request routing
-    paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    auto resultJson = DapNetGoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeOrdersList get orders");
-    QString network, current, start;
+    auto resultJson = DapNetGoRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(p));
+    auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetXchangeOrdersList get orders");
 
-    // Convert dap_json result to QJsonDocument for Qt-layer processing
-    QJsonDocument resultDoc_ = Dap::toQJsonDocument(resultStruct.result);
-    if(resultDoc_.isArray() && !resultDoc_.array().isEmpty()
-        && resultDoc_.array().first().isObject())
+    std::string network, current, start;
+
+    if(resultStruct.result.isArray() && !resultStruct.result.toArray().isEmpty()
+        && resultStruct.result.toArray().at(0).isObject())
     {
-        QJsonObject resultObject = resultDoc_.array().first().toObject();
+        DapJsonObject resultObject = resultStruct.result.toArray().at(0).toObject();
         network = resultObject.value("net").toString();
         current = resultObject.value("current").toString();
         start = resultObject.value("to").toString();
     }
 
-    if(network.isEmpty() || current.isEmpty() || start.isEmpty())
+    DapJsonObject resultObj;
+    if(network.empty() || current.empty() || start.empty())
     {
-        QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, {}}});
-        return resultDoc.toJson();
+        resultObj.insert(RESULT_KEY, DapJsonValue());
+        return DapJsonValue(resultObj);
     }
 
-    QJsonObject resultObj{
-        {NETWORK_NAME, network},
-        {STATE       , current},
-        {TARGET_STATE, start}
-    };
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
-    return resultDoc.toJson();
+    DapJsonObject dataObj;
+    dataObj.insert(NETWORK_NAME, network);
+    dataObj.insert(STATE, current);
+    dataObj.insert(TARGET_STATE, start);
+    resultObj.insert(RESULT_KEY, DapJsonValue(dataObj));
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(DapNetworkGoToCommand, "network")

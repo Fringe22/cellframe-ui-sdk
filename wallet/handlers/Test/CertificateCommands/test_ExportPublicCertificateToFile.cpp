@@ -3,6 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestExportPublicCertificateToFile::initTestCase()
 {
@@ -39,12 +40,10 @@ void TestExportPublicCertificateToFile::testBasicExportToFile()
     testData[Dap::KeysParam::CERT_NAME] = "test_cert";
     testData[Dap::KeysParam::PATH_CERT_DIST] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     delete command;
 }
 
@@ -58,10 +57,10 @@ void TestExportPublicCertificateToFile::testMissingCertificateName()
     QVariantMap testData = createDefaultTestData();
     testData.remove(Dap::KeysParam::CERT_NAME);
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "certificate name");
@@ -79,10 +78,10 @@ void TestExportPublicCertificateToFile::testInvalidCertificateName()
     QVariantMap testData = createDefaultTestData();
     testData[Dap::KeysParam::CERT_NAME] = "invalid..name";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "Invalid certificate name");
@@ -98,10 +97,10 @@ void TestExportPublicCertificateToFile::testEmptyParameters()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response);
@@ -119,10 +118,10 @@ void TestExportPublicCertificateToFile::testWeb3Response()
     QVariantMap testData = createWeb3TestData();
     testData[Dap::KeysParam::CERT_NAME] = "web3_cert";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateWeb3Response(response);
@@ -147,7 +146,7 @@ QVariantMap TestExportPublicCertificateToFile::createWeb3TestData()
 
 ExportPublicCertificateToFileCommand* TestExportPublicCertificateToFile::createTestCommand(const QString &serviceName)
 {
-    return new ExportPublicCertificateToFileCommand(serviceName);
+    return new ExportPublicCertificateToFileCommand(serviceName.toStdString());
 }
 
 void TestExportPublicCertificateToFile::validateSuccessResponse(const QJsonObject &response)

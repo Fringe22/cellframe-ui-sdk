@@ -5,18 +5,16 @@
 
 /**
  * @brief Command to delete a certificate
- * 
- * This command removes a certificate from the system.
+ *
+ * This command deletes a certificate file from the system.
  * It corresponds to DapCertificateCommands::DeleteCertificate.
  */
 class DeleteCertificateCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit DeleteCertificateCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit DeleteCertificateCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
-#endif // DELETECERTIFICATECOMMAND_H 
+#endif // DELETECERTIFICATECOMMAND_H

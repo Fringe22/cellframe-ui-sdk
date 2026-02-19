@@ -3,19 +3,17 @@
 
 #include "DapAbstractCertificateCommand.h"
 #include "DapCertificateInterface.h"
-#include "dap_cert.h"
+#include <string>
 
 class DapPkeyShowDirectCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit DapPkeyShowDirectCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit DapPkeyShowDirectCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    QString getPublicKeyDirect(const QString &certNameOrPath);
+    std::string getPublicKeyDirect(const std::string& certNameOrPath);
 };
 
-#endif // DAPPKEYSHOWDIRECTCOMMAND_H 
+#endif // DAPPKEYSHOWDIRECTCOMMAND_H

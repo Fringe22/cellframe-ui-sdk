@@ -1,82 +1,70 @@
 #include "DapRemoveWalletCommand.h"
 #include "Factory/CommandRegistration.h"
-#include <QFile>
-#include <QDir>
-#include <QRegularExpression>
+#include "Helpers/CommandKeys.h"
+#include <DapLogCpp/DapLog.h>
+#include <filesystem>
+#include <regex>
 
-#if defined (Q_OS_MACOS)
-#include "dap_common.h"
-#endif
+#define LOG_TAG "DapRemoveWalletCommand"
 
-#ifdef Q_OS_WIN
-#include "registry.h"
-#endif
-
-const QString DapRemoveWalletCommand::SUCCESS = "success";
-const QString DapRemoveWalletCommand::MESSAGE = "message";
-
-
-DapRemoveWalletCommand::DapRemoveWalletCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapRemoveWalletCommand::DapRemoveWalletCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
+DapJsonValue DapRemoveWalletCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-
-    QVariantMap paramsMap = args.toMap();
     bool isDeleted = false;
-    QJsonObject resultObj;
-    if(paramsMap.contains("walletList"))
-    {
-        QVariantMap walletsList = paramsMap.value("walletList").toMap();
-        for(const auto& wallet: walletsList.keys())
-        {
-            QString path = walletsList.value(wallet).toString();
+    DapJsonObject resultObj;
 
-            QDir directory(path);
-            if (!directory.exists()) {
-                qWarning() << "Directory not found:" << path;
+    if(params.contains("walletList"))
+    {
+        DapJsonObject walletsList = params.value("walletList").toObject();
+        for(const auto& key : walletsList.keys())
+        {
+            std::string path = walletsList.value(key).toString();
+            std::string wallet = key;
+
+            std::filesystem::path dirPath(path);
+            if(!std::filesystem::exists(dirPath) || !std::filesystem::is_directory(dirPath))
+            {
+                dapWarning() << "[" LOG_TAG "] Directory not found:" << path;
             }
             else
             {
-                QStringList files = directory.entryList(QDir::Files);
-                QStringList filesForRemove;
+                std::vector<std::filesystem::path> filesForRemove;
+                filesForRemove.push_back(dirPath / (wallet + ".dwallet"));
 
-                filesForRemove.append(QString("%1%2.dwallet").arg(path,wallet));
-
-                // find backups
-                QRegularExpression regex;
-                regex.setPattern(QString("^%1_\\d*\\.backup$").arg(wallet));
-                for(const auto &fileName: std::as_const(files))
+                std::regex backupRegex("^" + wallet + "_\\d*\\.backup$");
+                for(const auto& entry : std::filesystem::directory_iterator(dirPath))
                 {
-                    QRegularExpressionMatch match = regex.match(fileName);
-                    if(match.hasMatch())
+                    if(entry.is_regular_file())
                     {
-                        filesForRemove.append(QString("%1%2").arg(path).arg(fileName));
+                        std::string fileName = entry.path().filename().string();
+                        if(std::regex_match(fileName, backupRegex))
+                        {
+                            filesForRemove.push_back(entry.path());
+                        }
                     }
                 }
 
-                // remove all wallets
                 int success = 0;
-                for(auto filePath: filesForRemove)
+                for(const auto& filePath : filesForRemove)
                 {
-                    QFile file(filePath);
-                    if(file.remove())
+                    if(std::filesystem::remove(filePath))
                     {
                         ++success;
                     }
                     else
                     {
-                        qWarning() << "Error. Can't remove file " << filePath << file.errorString();
+                        dapWarning() << "[" LOG_TAG "] Error. Can't remove file " << filePath.string();
                     }
                 }
 
-                auto result = QString("%1/%2").arg(success).arg(filesForRemove.count());
-                resultObj.insert(MESSAGE,QJsonValue(result));
+                std::string resultStr = std::to_string(success) + "/" + std::to_string(static_cast<int>(filesForRemove.size()));
+                resultObj.insert(MESSAGE, DapJsonValue(resultStr));
 
-                if(success == filesForRemove.count())
+                if(success == static_cast<int>(filesForRemove.size()))
                 {
                     isDeleted = true;
                 }
@@ -84,10 +72,11 @@ QVariant DapRemoveWalletCommand::respondToClient(const QVariant &args)
         }
     }
 
-    resultObj.insert(SUCCESS,QJsonValue(isDeleted));
+    resultObj.insert(SUCCESS, DapJsonValue(isDeleted));
 
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
-    return resultDoc.toJson();
+    DapJsonObject outputObj;
+    outputObj.insert(RESULT_KEY, DapJsonValue(resultObj));
+    return DapJsonValue(outputObj);
 }
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveWalletCommand, "wallet")

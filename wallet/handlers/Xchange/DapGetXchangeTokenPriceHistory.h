@@ -1,27 +1,11 @@
-#ifndef DAPGETXCHANGETOKENPRICEHISTORY_H
-#define DAPGETXCHANGETOKENPRICEHISTORY_H
-
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
-#include <QDateTime>
-#include <QLocale>
+#pragma once
 
 #include "DapAbstractCommand.h"
 
 class DapGetXchangeTokenPriceHistory : public DapAbstractCommand
 {
-
 public:
-    DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetXchangeTokenPriceHistory(const std::string& name);
 
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPGETXCHANGETOKENPRICEHISTORY_H

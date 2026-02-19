@@ -1,66 +1,77 @@
 #include "DapGetXchangeOrdersList.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
 #include "Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
-#include <QRandomGenerator>
+#include "Requests/DapRequestBase.h"
 #include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapGetXchangeOrdersList::DapGetXchangeOrdersList(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetXchangeOrdersList"
+
+DapGetXchangeOrdersList::DapGetXchangeOrdersList(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
+DapJsonValue DapGetXchangeOrdersList::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string currentNodeUrl = nodeUrl();
+    std::string ownerAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    std::string status = params.value("status").toString();
 
-    auto paramsMap = args.toMap();
-
-    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    // Get nodeUrl from operation context
-    QString currentNodeUrl = nodeUrl();
-    QString ownerAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString status = paramsMap.value("status").toString();
-    QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
-    if(!net.isEmpty())
+    std::vector<std::string> netList;
+    if(params.contains(Dap::KeysParam::NETWORK_LIST))
     {
-        netList.append(net);
-    }
-    else if(netList.isEmpty())
-    {
-        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
-        auto networks = DapListNetworksResponse().getListNetworks(Dap::toParamMap(paramsMap));
-        for(const auto& n : networks)
-            netList.append(QString::fromStdString(n));
-    }
-
-    QJsonObject obj;
-
-    for (const QString &net : std::as_const(netList))
-    {
-        QJsonArray arrOrders;
-
-        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
-        auto resultJson = DapXchangeOrdersRequest(operationContext()).requestToNode(Dap::toParamMap(request));
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeOrdersList get orders");
-
-        QJsonDocument resultDoc_ = Dap::toQJsonDocument(resultStruct.result);
-        if(!resultDoc_.isArray())
+        DapJsonArray netArr = params.value(Dap::KeysParam::NETWORK_LIST).toArray();
+        for(int i = 0; i < netArr.size(); ++i)
         {
-            qWarning() << "[DapGetXchangeOrdersList] Unknown problem";
+            netList.push_back(netArr.at(i).toString());
+        }
+    }
+    if(!net.empty())
+    {
+        netList.push_back(net);
+    }
+    else if(netList.empty())
+    {
+        DapJsonObject netParamsObj = params;
+        netParamsObj.insert(Dap::KeysParam::NODE_URL, DapJsonValue(currentNodeUrl));
+        auto networks = DapListNetworksResponse().getListNetworks(Dap::jsonObjectToParamMap(netParamsObj));
+        for(const auto& n : networks)
+        {
+            netList.push_back(n);
+        }
+    }
+
+    DapJsonObject obj;
+
+    for(const auto& networkName : netList)
+    {
+        Dap::ParamMap request = {
+            {Dap::KeysParam::NETWORK_NAME, networkName},
+            {Dap::KeysParam::NODE_URL, currentNodeUrl}
+        };
+        auto resultJson = DapXchangeOrdersRequest(operationContext()).requestToNode(request);
+        auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetXchangeOrdersList get orders");
+
+        DapJsonValue resultValue = resultStruct.result;
+        if(!resultValue.isArray())
+        {
+            dapWarning() << "[" LOG_TAG "] Unknown problem";
             continue;
         }
-        auto resaltArray = resultDoc_.array();
+        DapJsonArray resaltArray = resultValue.toArray();
         if(resaltArray.isEmpty())
         {
-            qWarning() << "[DapGetXchangeOrdersList] resaltArray.isEmpty()";
+            dapWarning() << "[" LOG_TAG "] resaltArray.isEmpty()";
             continue;
         }
-        auto firstObject = resaltArray.first().toObject();
-        
-        // Check for both "orders" (lowercase) and "ORDERS" (uppercase) - srv_xchange returns uppercase
-        QJsonArray ordersArray;
+
+        DapJsonObject firstObject = resaltArray.at(0).toObject();
+
+        DapJsonArray ordersArray;
         if(firstObject.contains("orders"))
         {
             ordersArray = firstObject.value("orders").toArray();
@@ -71,81 +82,68 @@ QVariant DapGetXchangeOrdersList::respondToClient(const QVariant &args)
         }
         else
         {
-            qWarning() << "[DapGetXchangeOrdersList] !firstObject.contains(orders/ORDERS)";
+            dapWarning() << "[" LOG_TAG "] !firstObject.contains(orders/ORDERS)";
             continue;
         }
-        for(const auto& itemValue: ordersArray)
+
+        DapJsonArray arrOrders;
+        for(int i = 0; i < ordersArray.size(); ++i)
         {
-            QJsonObject item = itemValue.toObject();
-            
-            // Check for new format (sell_token/buy_token) or old format (token_sell/token_buy)
+            DapJsonObject item = ordersArray.at(i).toObject();
+
             bool isNewFormat = item.contains("sell_token") && item.contains("buy_token");
             bool isOldFormat = item.contains("token_sell") && item.contains("token_buy");
-            
-            if (!isNewFormat && !isOldFormat)
+
+            if(!isNewFormat && !isOldFormat)
             {
-                qWarning() << "[DapGetXchangeOrdersList] Unknown order format - missing token fields";
+                dapWarning() << "[" LOG_TAG "] Unknown order format - missing token fields";
                 continue;
             }
-            
-            if (!item.contains("order_hash") || !item.contains("rate"))
+
+            if(!item.contains("order_hash") || !item.contains("rate"))
             {
-                qWarning() << "[DapGetXchangeOrdersList] Missing required fields (order_hash, rate)";
+                dapWarning() << "[" LOG_TAG "] Missing required fields (order_hash, rate)";
                 continue;
             }
-            
-            QJsonObject orderObject;
-            orderObject.insert("order_hash", item.value("order_hash").toString());
-            orderObject.insert("order_root", item.value("order_root").toString());
-            orderObject.insert("rate", item.value("rate").toVariant().toString());
-            orderObject.insert("network", net);
-            
-            if (isNewFormat)
+
+            DapJsonObject orderObject;
+            orderObject.insert("order_hash", item.value("order_hash"));
+            orderObject.insert("order_root", item.value("order_root"));
+            orderObject.insert("rate", DapJsonValue(item.value("rate").toString()));
+            orderObject.insert("network", DapJsonValue(networkName));
+
+            if(isNewFormat)
             {
-                // New format: sell_token, buy_token, remain_coins, remain_datoshi, seller_addr, availability, pair
-                orderObject.insert("sell_token", item.value("sell_token").toString());
-                orderObject.insert("buy_token", item.value("buy_token").toString());
-                orderObject.insert("amount", item.value("remain_coins").toString());
-                orderObject.insert("amount_datoshi", item.value("remain_datoshi").toString());
-                orderObject.insert("owner_addr", item.value("seller_addr").toString());
-                orderObject.insert("availability", item.value("availability").toString());
-                orderObject.insert("pair", item.value("pair").toString());
-                // No proposed amount or filled percent in new format
-                orderObject.insert("proposed_amount", item.value("remain_coins").toString());
-                orderObject.insert("filled", "0");
+                orderObject.insert("sell_token", item.value("sell_token"));
+                orderObject.insert("buy_token", item.value("buy_token"));
+                orderObject.insert("amount", item.value("remain_coins"));
+                orderObject.insert("amount_datoshi", item.value("remain_datoshi"));
+                orderObject.insert("owner_addr", item.value("seller_addr"));
+                orderObject.insert("availability", item.value("availability"));
+                orderObject.insert("pair", item.value("pair"));
+                orderObject.insert("proposed_amount", item.value("remain_coins"));
+                orderObject.insert("filled", DapJsonValue(std::string("0")));
             }
             else
             {
-                // Old format: token_sell, token_buy, amount_coins, amount_datoshi, owner_addr, status, ts_created
-                orderObject.insert("sell_token", item.value("token_sell").toString());
-                orderObject.insert("buy_token", item.value("token_buy").toString());
-                orderObject.insert("amount", item.value("amount_coins").toVariant().toString());
-                orderObject.insert("amount_datoshi", item.value("amount_datoshi").toVariant().toString());
-                orderObject.insert("owner_addr", item.value("owner_addr").toString());
-                orderObject.insert("availability", item.value("status").toString());
-                orderObject.insert("proposed_amount", item.value("proposed_coins").toVariant().toString());
-                orderObject.insert("filled", QString::number(item.value("filled_percent").toInt()));
-                
-                // Parse date for old format
-                QDateTime date = QDateTime::fromString(item.value("ts_created").toString(), Qt::RFC2822Date).toLocalTime();
-                if (date.isValid())
-                {
-                    orderObject.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
-                    orderObject.insert("created_unix", QString::number(date.toSecsSinceEpoch()));
-                }
+                orderObject.insert("sell_token", item.value("token_sell"));
+                orderObject.insert("buy_token", item.value("token_buy"));
+                orderObject.insert("amount", item.value("amount_coins"));
+                orderObject.insert("amount_datoshi", item.value("amount_datoshi"));
+                orderObject.insert("owner_addr", item.value("owner_addr"));
+                orderObject.insert("availability", item.value("status"));
+                orderObject.insert("proposed_amount", item.value("proposed_coins"));
+                orderObject.insert("filled", DapJsonValue(std::to_string(item.value("filled_percent").toInt())));
             }
 
-            arrOrders.append(orderObject);
+            arrOrders.append(DapJsonValue(orderObject));
         }
-        obj.insert(net, arrOrders);
+        obj.insert(networkName, DapJsonValue(arrOrders));
     }
 
-    QJsonObject resultObject;
-    resultObject.insert(RESULT_KEY, obj);
-
-    QJsonDocument resultDoc(resultObject);
-
-    return resultDoc.toJson();
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(obj));
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_READ(DapGetXchangeOrdersList, "exchange")

@@ -117,4 +117,32 @@ struct JsonDocRespond
     std::string error;              ///< Error message (empty if no error)
 };
 
+/**
+ * @brief Convert DapJsonObject to ParamMap (pure C++)
+ *
+ * All values converted to std::string via DapJsonValue::toString().
+ */
+inline ParamMap jsonObjectToParamMap(const DapJsonObject& obj)
+{
+    ParamMap result;
+    for(const auto& key : obj.keys())
+    {
+        result[key] = obj.value(key).toString();
+    }
+    return result;
+}
+
+/**
+ * @brief Convert ParamMap to DapJsonObject (pure C++)
+ */
+inline DapJsonObject paramMapToJsonObject(const ParamMap& map)
+{
+    DapJsonObject result;
+    for(const auto& [key, value] : map)
+    {
+        result.insert(key, DapJsonValue(value));
+    }
+    return result;
+}
+
 } // namespace Dap

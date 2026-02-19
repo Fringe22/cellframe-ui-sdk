@@ -1,27 +1,40 @@
 #include "DapNodeDel.h"
-#include "DapRequestBoundary.h"
-#include "RequestValidator/Node/DapNodeDelRequest.h"
 #include "Factory/CommandRegistration.h"
+#include "RequestValidator/Node/DapNodeDelRequest.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapNodeDel::DapNodeDel(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapNodeDel"
+
+DapNodeDel::DapNodeDel(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapNodeDel::respondToClient(const QVariant &args)
+DapJsonValue DapNodeDel::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QJsonObject resultObj;
-
-    QByteArray resultArray(Dap::toQJsonDocument(DapNodeDelRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
-    QString result(resultArray);
-
-    if(!result.isEmpty())
+    auto jsonResult = DapNodeDelRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(p));
+    std::string result;
+    if(!jsonResult.rawString().empty())
     {
-        if(result.contains("deleted"))
+        DapJsonDocument doc = DapJsonDocument::fromJson(jsonResult.rawString());
+        if(!doc.isNull() && doc.isObject())
         {
-            resultObj.insert(RESULT_KEY, QString("successfully"));
+            DapJsonValue resultVal = doc.object().value("result");
+            result = resultVal.toString();
+        }
+    }
+
+    DapJsonObject resultObj;
+    if(!result.empty())
+    {
+        if(result.find("deleted") != std::string::npos)
+        {
+            resultObj.insert(RESULT_KEY, std::string("successfully"));
         }
         else
         {
@@ -30,11 +43,10 @@ QVariant DapNodeDel::respondToClient(const QVariant &args)
     }
     else
     {
-        resultObj.insert(ERROR_KEY, QString("Node is offline"));
+        resultObj.insert(ERROR_KEY, std::string("Node is offline"));
     }
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(DapNodeDel, "node")

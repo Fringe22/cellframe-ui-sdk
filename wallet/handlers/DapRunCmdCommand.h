@@ -1,20 +1,16 @@
 #ifndef DAPRUNCMDCOMMAND_H
 #define DAPRUNCMDCOMMAND_H
 
-#include <QProcess>
-
 #include "DapAbstractCommand.h"
 
 class DapRunCmdCommand : public DapAbstractCommand
 {
 public:
-    DapRunCmdCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapRunCmdCommand(const std::string& asServicename);
 
-    /// Force stop all background operations immediately (called during shutdown)
     void forceStopAllOperations() override;
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPRUNCMDCOMMAND_H

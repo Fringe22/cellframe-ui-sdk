@@ -1,170 +1,160 @@
 #include "DapTxSrvDexOrderCreate.h"
 #include "CellframeNode.h"
 #include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
 
-#define DEBUG qDebug() << "[DapTxSrvDexOrderCreate] "
-#define WARNING qWarning() << "[DapTxSrvDexOrderCreate] "
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapTxSrvDexOrderCreate::DapTxSrvDexOrderCreate(const QString &asServiceName, QObject *parent)
-    : DapAbstractTransactionCommand(asServiceName, parent)
+#define LOG_TAG "DapTxSrvDexOrderCreate"
+
+DapTxSrvDexOrderCreate::DapTxSrvDexOrderCreate(const std::string& name)
+    : DapAbstractTransactionCommand(name)
 {
 }
 
-QByteArray DapTxSrvDexOrderCreate::preparationJson(const QVariant &data, QString &errorMessage)
+std::string DapTxSrvDexOrderCreate::preparationJson(const DapJsonObject& data, std::string& errorMessage)
 {
-    auto getError = [&errorMessage](const QString &message) -> QByteArray
+    auto getError = [&errorMessage](const std::string& message) -> std::string
     {
         errorMessage = message;
-        WARNING << errorMessage;
-        return QByteArray();
+        dapWarning() << "[" LOG_TAG "] " << errorMessage;
+        return std::string();
     };
 
-    QVariantMap paramsMap = data.toMap();
-    QString network    = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString tokenSell  = paramsMap.value(Dap::KeysParam::TOKEN_SELL).toString();
-    QString tokenBuy   = paramsMap.value(Dap::KeysParam::TOKEN_BUY).toString();
-    QString value      = paramsMap.value(Dap::KeysParam::VALUE).toString();
-    QString rate       = paramsMap.value(Dap::KeysParam::RATE).toString();
-    QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
+    std::string network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string walletAddr = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    std::string tokenSell = data.value(Dap::KeysParam::TOKEN_SELL).toString();
+    std::string tokenBuy = data.value(Dap::KeysParam::TOKEN_BUY).toString();
+    std::string value = data.value(Dap::KeysParam::VALUE).toString();
+    std::string rate = data.value(Dap::KeysParam::RATE).toString();
+    std::string fee = data.value(Dap::KeysParam::FEE).toString();
+    std::string currentNodeUrl = operationContext().nodeUrl;
 
-    if (currentNodeUrl.isEmpty())
+    if(currentNodeUrl.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -nodeUrl (from OperationContext)");
-    if (network.isEmpty())
+    if(network.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -network");
-    if (walletAddr.isEmpty())
+    if(walletAddr.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -wallet address");
-    if (tokenSell.isEmpty())
+    if(tokenSell.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -token_sell");
-    if (tokenBuy.isEmpty())
+    if(tokenBuy.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -token_buy");
-    if (value.isEmpty())
+    if(value.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -value");
-    if (fee.isEmpty())
+    if(fee.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -fee");
-    if (rate.isEmpty())
+    if(rate.empty())
         return getError("DapTxSrvDexOrderCreate requires parameter -rate");
 
-    // Build CLI command: srv_dex order create -net <net> -token_sell <ticker> -token_buy <ticker>
-    //   -unsigned -addr <addr> -value <value> -rate <rate> -fee <fee>
-    //   [-fill_policy AON|min|min_from_origin] [-min_fill_pct <0-100>] [-min_fill_value <amount>]
-    QString command = QString("srv_dex order create -net %1 -token_sell %2 -token_buy %3"
-                              " -unsigned -addr %4 -value %5 -rate %6 -fee %7")
-        .arg(network, tokenSell, tokenBuy, walletAddr, value, rate, fee);
+    std::string command = "srv_dex order create -net " + network + " -token_sell " + tokenSell +
+                          " -token_buy " + tokenBuy + " -unsigned -addr " + walletAddr +
+                          " -value " + value + " -rate " + rate + " -fee " + fee;
 
-    // Optional fill policy parameters
-    QString fillPolicy   = paramsMap.value(Dap::KeysParam::FILL_POLICY).toString();
-    QString minFillValue = paramsMap.value(Dap::KeysParam::MIN_FILL_VALUE).toString();
+    std::string fillPolicy = data.value(Dap::KeysParam::FILL_POLICY).toString();
+    std::string minFillValue = data.value(Dap::KeysParam::MIN_FILL_VALUE).toString();
 
-    if (!fillPolicy.isEmpty() && fillPolicy != "any")
+    if(!fillPolicy.empty() && fillPolicy != "any")
     {
-        if (fillPolicy == "aon")
+        if(fillPolicy == "aon")
         {
             command += " -fill_policy AON";
         }
-        else if (fillPolicy == "min")
+        else if(fillPolicy == "min")
         {
             command += " -fill_policy min";
-            if (!minFillValue.isEmpty())
+            if(!minFillValue.empty())
             {
-                command += QString(" -min_fill_value %1").arg(minFillValue);
+                command += " -min_fill_value " + minFillValue;
             }
         }
-        else if (fillPolicy == "min_percent")
+        else if(fillPolicy == "min_percent")
         {
             command += " -fill_policy min";
-            if (!minFillValue.isEmpty())
+            if(!minFillValue.empty())
             {
-                command += QString(" -min_fill_pct %1").arg(minFillValue);
+                command += " -min_fill_pct " + minFillValue;
             }
         }
-        else if (fillPolicy == "min_from_origin")
+        else if(fillPolicy == "min_from_origin")
         {
             command += " -fill_policy min_from_origin";
-            if (!minFillValue.isEmpty())
+            if(!minFillValue.empty())
             {
-                command += QString(" -min_fill_pct %1").arg(minFillValue);
+                command += " -min_fill_pct " + minFillValue;
             }
         }
     }
 
-    DEBUG << "Sending CLI command:" << command;
+    dapDebug() << "[" LOG_TAG "] Sending CLI command:" << command;
 
-    // Execute CLI request to node
-    std::string response = cellframe_node::getCellframeNodeInterface(
-        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
-    QByteArray responseBytes = QByteArray::fromStdString(response);
+    std::string response = cellframe_node::getCellframeNodeInterface(currentNodeUrl)->nodeCommand(command, true);
 
-    // Parse JSON response
-    QJsonParseError parseError;
-    QJsonDocument responseDoc = QJsonDocument::fromJson(responseBytes, &parseError);
-    if (parseError.error != QJsonParseError::NoError || !responseDoc.isObject())
+    DapJsonDocument responseDoc = DapJsonDocument::fromJson(response);
+    if(responseDoc.hasError() || !responseDoc.isObject())
     {
-        return getError(QString("Failed to parse node response: %1").arg(parseError.errorString()));
+        return getError("Failed to parse node response: " + responseDoc.errorString());
     }
 
-    QJsonObject responseObj = responseDoc.object();
+    DapJsonObject responseObj = responseDoc.object();
 
-    // Check for errors
-    if (responseObj.contains("errors"))
+    if(responseObj.contains("errors"))
     {
-        QJsonArray errorsArray = responseObj.value("errors").toArray();
-        if (!errorsArray.isEmpty())
+        DapJsonArray errorsArray = responseObj.value("errors").toArray();
+        if(!errorsArray.isEmpty())
         {
-            QJsonObject errorObj = errorsArray.first().toObject();
-            QString errorMsg = errorObj.value("message").toString();
-            return getError(errorMsg.isEmpty() ? "Unknown node error" : errorMsg);
+            DapJsonObject errorObj = errorsArray.at(0).toObject();
+            std::string errorMsg = errorObj.value("message").toString();
+            return getError(errorMsg.empty() ? "Unknown node error" : errorMsg);
         }
     }
 
-    QJsonArray resultArray = responseObj.value("result").toArray();
-    if (resultArray.isEmpty())
+    DapJsonArray resultArray = responseObj.value("result").toArray();
+    if(resultArray.isEmpty())
     {
         return getError("Empty result from node");
     }
 
-    QJsonObject resultObj = resultArray.first().toObject();
+    DapJsonObject resultObj = resultArray.at(0).toObject();
 
-    // Check for errors inside result
-    if (resultObj.contains("errors"))
+    if(resultObj.contains("errors"))
     {
-        QJsonArray errorsArray = resultObj.value("errors").toArray();
-        if (!errorsArray.isEmpty())
+        DapJsonArray errorsArray = resultObj.value("errors").toArray();
+        if(!errorsArray.isEmpty())
         {
-            QJsonObject errorObj = errorsArray.first().toObject();
-            QString errorMsg = errorObj.value("message").toString();
-            return getError(errorMsg.isEmpty() ? "Unknown node error" : errorMsg);
+            DapJsonObject errorObj = errorsArray.at(0).toObject();
+            std::string errorMsg = errorObj.value("message").toString();
+            return getError(errorMsg.empty() ? "Unknown node error" : errorMsg);
         }
     }
 
-    // Extract tx field
-    if (!resultObj.contains("tx"))
+    if(!resultObj.contains("tx"))
     {
         return getError("No 'tx' field in node response");
     }
 
-    QJsonValue txValue = resultObj.value("tx");
-    QJsonDocument txDoc;
-    if (txValue.isObject())
+    DapJsonValue txValue = resultObj.value("tx");
+    std::string txJson;
+    if(txValue.isObject())
     {
-        txDoc = QJsonDocument(txValue.toObject());
+        txJson = DapJsonDocument(txValue.toObject()).toJson(false);
     }
-    else if (txValue.isString())
+    else if(txValue.isString())
     {
-        txDoc = QJsonDocument::fromJson(txValue.toString().toUtf8());
+        txJson = txValue.toString();
     }
     else
     {
         return getError("Unexpected 'tx' field format in node response");
     }
 
-    if (txDoc.isNull())
+    if(txJson.empty())
     {
         return getError("Failed to parse 'tx' field from node response");
     }
 
-    return txDoc.toJson(QJsonDocument::Compact);
+    return txJson;
 }
 
 REGISTER_COMMAND_WRITE(DapTxSrvDexOrderCreate, "exchange")

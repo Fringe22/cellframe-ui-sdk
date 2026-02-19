@@ -1,14 +1,11 @@
 #pragma once
 
 #include "DapAbstractCommand.h"
-#include <QRegularExpression>
 
 class DapCreateOrderValidatorCommand : public DapAbstractCommand
 {
 public:
-    explicit DapCreateOrderValidatorCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapCreateOrderValidatorCommand(const std::string& asServicename);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };

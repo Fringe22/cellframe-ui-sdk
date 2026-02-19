@@ -1,23 +1,25 @@
 #include "DapRemoveTransactionsQueueCommand.h"
 #include "DapTransactionQueueController.h"
 #include "Factory/CommandRegistration.h"
+#include "DapRequestBoundary.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <QJsonDocument>
 
-DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapRemoveTransactionsQueueCommand"
+
+DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapRemoveTransactionsQueueCommand::respondToClient(const QVariant &args)
+DapJsonValue DapRemoveTransactionsQueueCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-
-    QJsonObject resultObject = controller->tryRemoveTransactions(args);
-    QJsonDocument resultDoc;
-    resultDoc.setObject(resultObject);
-    return resultDoc.toJson();
-
+    QVariant qParams = Dap::toQVariant(DapJsonValue(params));
+    QJsonObject resultObject = controller->tryRemoveTransactions(qParams);
+    DapJsonDocument dapDoc = DapJsonDocument::fromJson(
+        QJsonDocument(resultObject).toJson(QJsonDocument::Compact).toStdString());
+    return DapJsonValue(dapDoc.object());
 }
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveTransactionsQueueCommand, "transaction")

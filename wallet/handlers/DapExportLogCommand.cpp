@@ -1,140 +1,117 @@
 #include "DapExportLogCommand.h"
 #include "Factory/CommandRegistration.h"
 
-DapExportLogCommand::DapExportLogCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
-{
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
+#define LOG_TAG "DapExportLogCommand"
+
+#include <fstream>
+#include <filesystem>
+#include <array>
+
+namespace fs = std::filesystem;
+
+DapExportLogCommand::DapExportLogCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
+{
 }
 
-QVariant DapExportLogCommand::respondToClient(const QVariant &args)
+DapJsonValue DapExportLogCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    std::string sourcePath;
+    std::string targetPath;
 
-    QStringList params = args.toStringList();
-
-    // Validate parameters
-    if (params.size() < 2)
+    if(params.contains("params") && params.value("params").isArray())
     {
-        qWarning() << "DapExportLogCommand: Invalid parameters count";
-        return false;
-    }
-
-    QString sourcePath = params[0];
-    QString targetPath = params[1];
-
-    // Check source file existence
-    QFileInfo sourceInfo(sourcePath);
-    if (!sourceInfo.exists())
-    {
-        qWarning() << "Source log file does not exist:" << sourcePath;
-        return false;  // Preserve target file
-    }
-
-    if (!sourceInfo.isFile())
-    {
-        qWarning() << "Source path is not a file:" << sourcePath;
-        return false;
-    }
-
-    // Check source file read permissions
-    if (!sourceInfo.isReadable())
-    {
-        qWarning() << "Source file is not readable:" << sourcePath;
-        return false;
-    }
-
-    // Check target directory permissions
-    QFileInfo targetInfo(targetPath);
-    QDir targetDir = targetInfo.dir();
-    
-    if (!targetDir.exists())
-    {
-        qWarning() << "Target directory does not exist:" << targetDir.path();
-        return false;
-    }
-
-    // Check if target directory is writable using QFileInfo
-    QFileInfo targetDirInfo(targetDir.path());
-    if (!targetDirInfo.isWritable())
-    {
-        qWarning() << "Target directory is not writable:" << targetDir.path();
-        return false;
-    }
-
-    // If target file exists, check if it's writable
-    if (targetInfo.exists() && !targetInfo.isWritable())
-    {
-        qWarning() << "Target file exists but is not writable:" << targetPath;
-        return false;
-    }
-
-    // Simple and reliable file copy
-    QFile sourceFile(sourcePath);
-    QFile targetFile(targetPath);
-    
-    if (!sourceFile.open(QIODevice::ReadOnly))
-    {
-        qWarning() << "Cannot open source file for reading:" << sourceFile.errorString();
-        return false;
-    }
-    
-    if (!targetFile.open(QIODevice::WriteOnly))
-    {
-        qWarning() << "Cannot open target file for writing:" << targetFile.errorString();
-        sourceFile.close();
-        return false;
-    }
-    
-    // Copy data in chunks
-    const qint64 bufferSize = 8192;  // 8KB chunks
-    char buffer[bufferSize];
-    qint64 totalBytes = 0;
-    
-    while (!sourceFile.atEnd())
-    {
-        qint64 bytesRead = sourceFile.read(buffer, bufferSize);
-        if (bytesRead < 0)
+        DapJsonArray arr = params.value("params").toArray();
+        if(arr.size() >= 2)
         {
-            qWarning() << "Error reading source file:" << sourceFile.errorString();
-            sourceFile.close();
-            targetFile.close();
-            return false;
+            sourcePath = arr.at(0).toString();
+            targetPath = arr.at(1).toString();
         }
-        
-        qint64 bytesWritten = targetFile.write(buffer, bytesRead);
-        if (bytesWritten != bytesRead)
-        {
-            qWarning() << "Error writing target file:" << targetFile.errorString();
-            sourceFile.close();
-            targetFile.close();
-            return false;
-        }
-        
-        totalBytes += bytesWritten;
     }
-    
+    else
+    {
+        sourcePath = params.value("sourcePath").toString();
+        targetPath = params.value("targetPath").toString();
+    }
+
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(false));
+
+    if(sourcePath.empty() || targetPath.empty())
+    {
+        dapWarning() << "DapExportLogCommand: Invalid parameters - need sourcePath and targetPath";
+        return DapJsonValue(resultObj);
+    }
+
+    fs::path source(sourcePath);
+    fs::path target(targetPath);
+
+    if(!fs::exists(source))
+    {
+        dapWarning() << "Source log file does not exist:" << sourcePath;
+        return DapJsonValue(resultObj);
+    }
+    if(!fs::is_regular_file(source))
+    {
+        dapWarning() << "Source path is not a file:" << sourcePath;
+        return DapJsonValue(resultObj);
+    }
+
+    fs::path targetDir = target.parent_path();
+    if(!fs::exists(targetDir))
+    {
+        dapWarning() << "Target directory does not exist:" << targetDir.string();
+        return DapJsonValue(resultObj);
+    }
+
+    std::ifstream sourceFile(source, std::ios::binary);
+    if(!sourceFile)
+    {
+        dapWarning() << "Cannot open source file for reading:" << sourcePath;
+        return DapJsonValue(resultObj);
+    }
+
+    std::ofstream targetFile(target, std::ios::binary);
+    if(!targetFile)
+    {
+        dapWarning() << "Cannot open target file for writing:" << targetPath;
+        return DapJsonValue(resultObj);
+    }
+
+    const size_t bufferSize = 8192;
+    std::array<char, bufferSize> buffer;
+    size_t totalBytes = 0;
+
+    while(sourceFile.read(buffer.data(), bufferSize) || sourceFile.gcount() > 0)
+    {
+        std::streamsize bytesRead = sourceFile.gcount();
+        if(bytesRead <= 0)
+        {
+            break;
+        }
+
+        targetFile.write(buffer.data(), bytesRead);
+        if(!targetFile)
+        {
+            dapWarning() << "Error writing target file:" << targetPath;
+            return DapJsonValue(resultObj);
+        }
+        totalBytes += static_cast<size_t>(bytesRead);
+
+        if(sourceFile.eof())
+        {
+            break;
+        }
+    }
+
     sourceFile.close();
     targetFile.close();
-    
-    // Force flush and sync to ensure files are properly closed
-    sourceFile.flush();
-    targetFile.flush();
-    
-    // Additional verification
-    if (sourceFile.isOpen())
-    {
-        qWarning() << "Source file is still open after close!";
-        sourceFile.close();
-    }
-    
-    if (targetFile.isOpen())
-    {
-        qWarning() << "Target file is still open after close!";
-        targetFile.close();
-    }
-    
-    return true;
+
+    resultObj.insert(RESULT_KEY, DapJsonValue(true));
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(DapExportLogCommand, "general")

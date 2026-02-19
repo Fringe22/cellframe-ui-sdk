@@ -5,25 +5,24 @@ DapTaskRunner::DapTaskRunner(QObject *parent)
     : QObject(parent)
 {}
 
-void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, 
+void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult,
                           CommandExecution::IExecutionSession* session,
                           const OperationContext& opContext)
 {
-    // === STRICT REQUIREMENTS: Session and Context MUST be provided ===
-    Q_ASSERT_X(session != nullptr, 
-               "DapTaskRunner::start", 
+    Q_ASSERT_X(session != nullptr,
+               "DapTaskRunner::start",
                qPrintable(QString("Session is required for command: %1").arg(className)));
-    
-    Q_ASSERT_X(!opContext.commandName.empty(), 
-               "DapTaskRunner::start", 
+
+    Q_ASSERT_X(!opContext.commandName.empty(),
+               "DapTaskRunner::start",
                qPrintable(QString("opContext.commandName is required for: %1").arg(className)));
-    
-    Q_ASSERT_X(!opContext.sessionId.empty(), 
-               "DapTaskRunner::start", 
+
+    Q_ASSERT_X(!opContext.sessionId.empty(),
+               "DapTaskRunner::start",
                qPrintable(QString("opContext.sessionId is required for: %1").arg(className)));
-    
-    // Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
-    DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className);
+
+    std::string cmdName = className.toStdString();
+    DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(cmdName);
 
     if(!task)
     {
@@ -38,28 +37,50 @@ void DapTaskRunner::start(const QString &className, const QVariant &param, Callb
         deleteLater();
         return;
     }
-    
+
     task->setSession(session);
     task->setOperationContext(opContext);
 
-    QSharedPointer<DapAbstractCommand> taskPtr(task);
+    std::shared_ptr<DapAbstractCommand> taskPtr(task);
 
-    connect(taskPtr.data(), &DapAbstractCommand::dataGetedSignal,
-            this, [this, onResult](const QVariant& reply) {
-                QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult, reply]()
-                {
-                    if(onResult)
-                    {
-                        onResult(reply);
-                    }
-                }, Qt::QueuedConnection);
-                this->deleteLater();
-            });
+    DapJsonObject jsonParams = Dap::toJsonObject(param.toMap());
 
-    // Create a deep copy of param to avoid shared data issues in QtConcurrent
-    QVariant paramCopy = param;
-    
-    (void)QtConcurrent::run(threadPool(), [taskPtr, paramCopy]() {
-        taskPtr->replyToClient(paramCopy);
+    (void)QtConcurrent::run(threadPool(), [taskPtr, jsonParams, onResult, this]()
+    {
+        QVariant qResult;
+        try
+        {
+            DapJsonValue result = taskPtr->executeCommand(jsonParams);
+            qResult = Dap::toQVariant(result);
+            qDebug() << "[DapTaskRunner] Command completed:"
+                     << QString::fromStdString(taskPtr->name())
+                     << "resultType:" << qResult.typeName()
+                     << "size:" << qResult.toByteArray().size();
+        }
+        catch(const std::exception& e)
+        {
+            qCritical() << "[DapTaskRunner] Exception in executeCommand:" << e.what()
+                        << "command:" << QString::fromStdString(taskPtr->name());
+            QJsonObject err;
+            err["error"] = QString("Exception: %1").arg(e.what());
+            qResult = QVariant(QJsonDocument(err).toJson(QJsonDocument::Compact));
+        }
+        catch(...)
+        {
+            qCritical() << "[DapTaskRunner] Unknown exception in executeCommand,"
+                        << "command:" << QString::fromStdString(taskPtr->name());
+            QJsonObject err;
+            err["error"] = QString("Unknown exception");
+            qResult = QVariant(QJsonDocument(err).toJson(QJsonDocument::Compact));
+        }
+
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult, qResult, this]()
+        {
+            if(onResult)
+            {
+                onResult(qResult);
+            }
+            this->deleteLater();
+        }, Qt::QueuedConnection);
     });
 }

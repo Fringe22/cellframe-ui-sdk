@@ -14,9 +14,9 @@
 #include "DapCheckUrlWithHttpClient.h"
 #include "DapCreateOrderValidatorCommand.h"
 #include "DapCreateVPNOrder.h"
-#include "DapDictionaryCommand.h"
 #include "DapExportLogCommand.h"
 #include "DapGetHistoryExecutedCmdCommand.h"
+#include "DapHelpDictionaryCommand.h"
 #include "DapGetListTokensCommand.h"
 #include "DapLedgerTxHashCommand.h"
 #include "DapRunCmdCommand.h"
@@ -180,9 +180,9 @@ void DapCommandRegistrar::registerAllCommands()
     UnifiedCommandRegistrar<DapBlockCountCommand>("DapBlockCountCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapBlockListSignedCommand>("DapBlockListSignedCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapCheckUrlWithHttpClient>("DapCheckUrlWithHttpClient", CommandType::Read, "general", ApprovalRequirement::None);
-    UnifiedCommandRegistrar<DapDictionaryCommand>("DapDictionaryCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapExportLogCommand>("DapExportLogCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapGetListTokensCommand>("DapGetListTokensCommand", CommandType::Read, "general", ApprovalRequirement::None);
+    UnifiedCommandRegistrar<DapHelpDictionaryCommand>("DapHelpDictionaryCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapRunCmdCommand>("DapRunCmdCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapUpdateLogsCommand>("DapUpdateLogsCommand", CommandType::Read, "general", ApprovalRequirement::None);

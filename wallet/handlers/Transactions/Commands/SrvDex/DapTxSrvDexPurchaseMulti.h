@@ -1,31 +1,15 @@
 #ifndef DAPTXSRVDEXPURCHASEMULTI_H
 #define DAPTXSRVDEXPURCHASEMULTI_H
 
-#include <QObject>
-
 #include "../../base/DapAbstractTransactionCommand.h"
 
 class DapTxSrvDexPurchaseMulti : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxSrvDexPurchaseMulti(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxSrvDexPurchaseMulti(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant& data, QString& errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSRVDEXPURCHASEMULTI_H
-
-
-
-
-
-
-
-
-
-
-
-
-

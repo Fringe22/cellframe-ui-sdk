@@ -1,44 +1,44 @@
 #include "DapGetServiceLimitsCommand.h"
-#include "DapRequestBoundary.h"
 #include "RequestValidator/NetSrv/DapNetSrvGetLimitsRequest.h"
 #include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <regex>
 
-DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetServiceLimitsCommand"
+
+DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetServiceLimitsCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();
+    auto respond = DapNetSrvGetLimitsRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
+    std::string result = respond.rawString();
 
-    QJsonObject resultObj;
-    QJsonObject data;
-
-    auto respond = DapNetSrvGetLimitsRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-    QByteArray byteArray = Dap::toQJsonDocument(respond).toJson();
-
-    QString result(byteArray);
+    DapJsonObject resultObj;
+    DapJsonObject data;
 
     bool isBadData = false;
 
-    QRegularExpression regularSEC(R"(SEC: (\S+))");
-    QRegularExpressionMatch matchSEC = regularSEC.match(result);
-    if(matchSEC.hasMatch())
+    std::regex regularSEC(R"(SEC: (\S+))");
+    std::smatch matchSEC;
+    if(std::regex_search(result, matchSEC, regularSEC))
     {
-        data.insert("SEC", matchSEC.captured(1));
+        data.insert("SEC", matchSEC.str(1));
     }
     else
     {
         isBadData = true;
     }
 
-    QRegularExpression regularBYTES(R"(BYTES: (\S+))");
-    QRegularExpressionMatch matchBYTES = regularBYTES.match(result);
-    if(matchBYTES.hasMatch())
+    std::regex regularBYTES(R"(BYTES: (\S+))");
+    std::smatch matchBYTES;
+    if(std::regex_search(result, matchBYTES, regularBYTES))
     {
-        data.insert("BYTES", matchBYTES.captured(1));
+        data.insert("BYTES", matchBYTES.str(1));
     }
     else
     {
@@ -54,8 +54,7 @@ QVariant DapGetServiceLimitsCommand::respondToClient(const QVariant &args)
         resultObj.insert(RESULT_KEY, data);
     }
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
 REGISTER_COMMAND_READ(DapGetServiceLimitsCommand, "network")

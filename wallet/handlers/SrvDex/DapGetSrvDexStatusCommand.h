@@ -1,23 +1,16 @@
 #ifndef DAPGETSRVDEXSTATUSCOMMAND_H
 #define DAPGETSRVDEXSTATUSCOMMAND_H
 
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
+#include <string>
 
 #include "DapAbstractCommand.h"
 
 class DapGetSrvDexStatusCommand : public DapAbstractCommand
 {
 public:
-    DapGetSrvDexStatusCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetSrvDexStatusCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETSRVDEXSTATUSCOMMAND_H
-

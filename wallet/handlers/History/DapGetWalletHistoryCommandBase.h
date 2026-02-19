@@ -18,7 +18,6 @@
 
 class DapGetWalletHistoryCommandBase : public DapAbstractCommand
 {
-    Q_OBJECT
 public:
     using ItemInfo = QMap<QString,QString>;
 
@@ -29,8 +28,7 @@ public:
         QString tokenName = "";
     };
 
-
-    DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent = nullptr);
+    DapGetWalletHistoryCommandBase(const std::string& name);
 
     QString getHistory(const QString& net, const QString& walletName, QString &walletAddr,
                        const NetCommissionInfo &netInfo,
@@ -48,9 +46,6 @@ public:
 public:
     /// Force stop all background operations immediately (called during shutdown)  
     void forceStopAllOperations() override;
-
-signals:
-    void queuedUpdated();
 
 protected:
     virtual void mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs = "") {}

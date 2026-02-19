@@ -1,19 +1,10 @@
-#ifndef DAPGETWALLETINFOCOMMAND_H
-#define DAPGETWALLETINFOCOMMAND_H
+#pragma once
 
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QDataStream>
-#include <QBuffer>
-#include <QTextCodec>
-
-#include "CommandType.h"
 #include "DapAbstractCommand.h"
 
 /**
  * @brief Base command for getting wallet info
- * 
+ *
  * @note This class uses Template Method pattern with virtual methods:
  * - getAvailableBalance() - overridden in DapGetWalletInfoQueueCommand for queue support
  * - getWalletPath()/isNodeWallet() - overridden for wallet integration
@@ -21,23 +12,17 @@
 class DapGetWalletInfoCommand : public DapAbstractCommand
 {
 public:
-    DapGetWalletInfoCommand(const QString &asServicename, QObject *parent = nullptr);
-    
-    /// Force stop all background operations immediately (called during shutdown)
+    explicit DapGetWalletInfoCommand(const std::string& name);
+
     void forceStopAllOperations() override;
-    
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 protected:
-    virtual bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
-                             QString& availableDatoshi, QString& availableCoins);
-    
-    /// Get wallet path from IManagerProvider for app wallets (default: empty)
-    virtual QString getWalletPath(const QString& walletName);
-    
-    /// Check if wallet is a node wallet (default: false)
-    virtual bool isNodeWallet(const QString& walletName);
-};
+    virtual bool getAvailableBalance(const std::string& walletAddr, const std::string& datoshi, const std::string& ticker,
+                                    std::string& availableDatoshi, std::string& availableCoins);
 
-#endif // DAPGETWALLETINFOCOMMAND_H
+    virtual std::string getWalletPath(const std::string& walletName);
+
+    virtual bool isNodeWallet(const std::string& walletName);
+};

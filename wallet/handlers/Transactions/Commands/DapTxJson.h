@@ -1,21 +1,15 @@
 #ifndef DAPTXJSON_H
 #define DAPTXJSON_H
 
-#include <QObject>
-
-
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxJson : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxJson(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxJson(const std::string& name);
 
 protected:
-
-    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
-
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXJSON_H

@@ -1,16 +1,17 @@
-#pragma once
-
-#include <QObject>
+#ifndef DAPGETNODEVERSIONCOMMAND_H
+#define DAPGETNODEVERSIONCOMMAND_H
 
 #include "DapAbstractCommand.h"
 
 class DapGetNodeVersionCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetNodeVersionCommand(const QString &asServicename, QObject *parent = nullptr);
-public slots:
+    static constexpr const char* MESSAGE = "message";
+    static constexpr const char* LAST_VERSION = "lastVersion";
 
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-    const QString MESSAGE = "message";
-    const QString LAST_VERSION = "lastVersion";
+    explicit DapGetNodeVersionCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
+
+#endif // DAPGETNODEVERSIONCOMMAND_H

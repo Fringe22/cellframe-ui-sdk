@@ -1,75 +1,70 @@
 #include "CreateCertificateDirectCommand.h"
 #include "Helpers/CommandKeys.h"
-#include "CellframeNodeConfig.h"
+#include "Helpers/DapPathDefines.h"
 #include "../CertificateManager/DapCertificateType.h"
 
-// Additional SDK headers
 extern "C" {
 #include "dap_common.h"
 }
 
-#include <QDebug>
-#include <QFileInfo>
-#include <QJsonDocument>
-#include <QDateTime>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <sys/stat.h>
+#include <filesystem>
 #include "Factory/CommandRegistration.h"
 
-CreateCertificateDirectCommand::CreateCertificateDirectCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+#define LOG_TAG "CreateCertificateDirectCommand"
+
+CreateCertificateDirectCommand::CreateCertificateDirectCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[CreateCertificateDirectCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[CreateCertificateDirectCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
+DapJsonValue CreateCertificateDirectCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    QString status = statusOK();
-    QString errorMessage;
-    
-    if(!validateCreateParams(paramsMap, errorMessage))
+    std::string errorMessage;
+    if(!validateCreateParams(params, errorMessage))
     {
-        qWarning() << "[CreateCertificateDirectCommand] Parameter validation failed:" << errorMessage;
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        dapWarning() << "[CreateCertificateDirectCommand] Parameter validation failed:" << errorMessage.c_str();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
-    
-    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    QString certSign = paramsMap.value(Dap::KeysParam::SIGN_CERT).toString();
-    QString path = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
 
-    qDebug() << "[CreateCertificateDirectCommand] Creating certificate:" << certName 
-             << "with signature type:" << certSign << "in directory:" << path;
-    
-    QJsonObject data;
-    QString certPath = path + QDir::separator() + certName + ".dcert";
-    QFileInfo info(certPath);
+    std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    std::string certSign = params.value(Dap::KeysParam::SIGN_CERT).toString();
+    std::string path = params.value(Dap::KeysParam::PATH_CERT).toString();
 
-    if(info.exists())
+    dapDebug() << "[CreateCertificateDirectCommand] Creating certificate:" << certName.c_str()
+        << "with signature type:" << certSign.c_str() << "in directory:" << path.c_str();
+
+    std::string status = statusOK();
+    DapJsonObject data;
+    std::string certPath = path + "/" + certName + ".dcert";
+    bool exists = std::filesystem::exists(certPath);
+
+    if(exists)
     {
-        errorMessage = QString("Certificate is exists");
+        errorMessage = "Certificate is exists";
         status = statusFAIL();
-        data.insert("fileName", certName);
+        data.insert("fileName", DapJsonValue(certName));
     }
     else
     {
         dap_enc_key_type_t keyType = signTypeToKeyType(certSign);
         if(keyType == DAP_ENC_KEY_TYPE_INVALID)
         {
-            errorMessage = QString("Unsupported signature type: %1").arg(certSign);
+            errorMessage = "Unsupported signature type: " + certSign;
             status = statusFAIL();
-            data.insert("fileName", certName);
+            data.insert("fileName", DapJsonValue(certName));
         }
         else
         {
-            // Check if seed is provided for certificate creation with seed
-            QString seed = paramsMap.value(Dap::KeysParam::SEED).toString();
-            dap_cert_t *cert = nullptr;
-            
-            if(!seed.isEmpty())
+            std::string seed = params.value(Dap::KeysParam::SEED).toString();
+            dap_cert_t* cert = nullptr;
+
+            if(!seed.empty())
             {
                 cert = createCertificateDirectWithSeed(certName, keyType, seed);
             }
@@ -77,225 +72,185 @@ QVariant CreateCertificateDirectCommand::respondToClient(const QVariant &args)
             {
                 cert = createCertificateDirect(certName, keyType);
             }
-            
+
             if(!cert)
             {
-                errorMessage = QString("Failed to create certificate");
+                errorMessage = "Failed to create certificate";
                 status = statusFAIL();
-                data.insert("fileName", certName);
+                data.insert("fileName", DapJsonValue(certName));
             }
             else
             {
-                qDebug() << "[CreateCertificateDirectCommand] Certificate created in memory, adding metadata...";
-                
-                QVariantMap metaData = paramsMap.value("metaData").toMap();
-                if(!metaData.isEmpty())
+                dapDebug() << "[CreateCertificateDirectCommand] Certificate created in memory, adding metadata...";
+
+                DapJsonObject metaDataObj;
+                if(params.contains("metaData"))
                 {
-                    if(!addMetadataDirect(cert, metaData))
+                    DapJsonValue metaVal = params.value("metaData");
+                    if(metaVal.isObject())
+                        metaDataObj = metaVal.toObject();
+                }
+                if(!metaDataObj.isEmpty())
+                {
+                    if(!addMetadataDirect(cert, metaDataObj))
                     {
-                        qWarning() << "[CreateCertificateDirectCommand] Failed to add metadata";
+                        dapWarning() << "[CreateCertificateDirectCommand] Failed to add metadata";
                     }
                 }
-                               
+
                 if(saveCertificateDirect(cert, certName, path))
                 {
-                    info.refresh();
+                    std::filesystem::path p(certPath);
+                    data.insert("fileName", DapJsonValue(p.filename().string()));
+                    data.insert("completeBaseName", DapJsonValue(p.stem().string()));
+                    data.insert("filePath", DapJsonValue(std::filesystem::absolute(p).string()));
+                    data.insert("dirType", DapJsonValue(DapCertificateType::DefaultDir));
+                    data.insert("accessKeyType", DapJsonValue(DapCertificateType::PublicAndPrivate));
 
-                    data.insert("fileName", info.fileName());
-                    data.insert("completeBaseName", info.completeBaseName());
-                    data.insert("filePath", info.filePath());
-                    data.insert("dirType", DapCertificateType::DefaultDir);
-                    data.insert("accessKeyType", DapCertificateType::PublicAndPrivate);
-                    
-                    qDebug() << "[CreateCertificateDirectCommand] Successfully created certificate:" << certName;
+                    dapDebug() << "[CreateCertificateDirectCommand] Successfully created certificate:" << certName.c_str();
                 }
                 else
                 {
-                    errorMessage = QString("Certificate not created");
+                    errorMessage = "Certificate not created";
                     status = statusFAIL();
-                    data.insert("fileName", certName);
+                    data.insert("fileName", DapJsonValue(certName));
                 }
             }
         }
     }
-    QJsonObject resultObj;
-    
+
+    DapJsonObject resultObj;
     if(status == statusOK())
     {
-        resultObj.insert(RESULT_KEY, createSuccessResult(data));
+        resultObj.insert(RESULT_KEY, DapJsonValue(createSuccessResult(DapJsonValue(data))));
     }
     else
     {
-        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
+        resultObj.insert(ERROR_KEY, DapJsonValue(createErrorResult(errorMessage)));
     }
 
-    
     if(status == statusFAIL())
     {
-        qWarning() << "[CreateCertificateDirectCommand] Failed to create certificate:" << errorMessage;
+        dapWarning() << "[CreateCertificateDirectCommand] Failed to create certificate:" << errorMessage.c_str();
     }
-    else
-    {
-        qDebug() << "[CreateCertificateDirectCommand] Successfully processed certificate creation for:" << certName;
-    }
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+
+    return DapJsonValue(resultObj);
 }
 
-dap_cert_t* CreateCertificateDirectCommand::createCertificateDirect(const QString &certName, dap_enc_key_type_t keyType)
+dap_cert_t* CreateCertificateDirectCommand::createCertificateDirect(const std::string& certName, dap_enc_key_type_t keyType)
 {
-    std::string stdCertName = certName.toStdString();
-    
-    auto result = DapCertificateInterface::createCertificate(stdCertName, keyType);
-    
+    auto result = DapCertificateInterface::createCertificate(certName, keyType);
+
     if(!result.success)
     {
-        qWarning() << "[CreateCertificateDirectCommand] Failed to generate certificate:" << certName 
-                   << "Error:" << QString::fromStdString(result.errorMessage);
+        dapWarning() << "[CreateCertificateDirectCommand] Failed to generate certificate:" << certName.c_str()
+            << "Error:" << result.errorMessage.c_str();
         return nullptr;
     }
-    
-    qDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate in memory:" << certName;
+
+    dapDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate in memory:" << certName.c_str();
     return result.certificate;
 }
 
-dap_cert_t* CreateCertificateDirectCommand::createCertificateDirectWithSeed(const QString &certName, dap_enc_key_type_t keyType, const QString &seed)
+dap_cert_t* CreateCertificateDirectCommand::createCertificateDirectWithSeed(const std::string& certName, dap_enc_key_type_t keyType, const std::string& seed)
 {
-    std::string stdCertName = certName.toStdString();
-    std::string stdSeed = seed.toStdString();
-       
-    auto result = DapCertificateInterface::createCertificateWithSeed(stdCertName, keyType, stdSeed);
-    
+    auto result = DapCertificateInterface::createCertificateWithSeed(certName, keyType, seed);
+
     if(!result.success)
     {
-        qWarning() << "[CreateCertificateDirectCommand] Failed to generate certificate with seed:" << certName 
-                   << "Error:" << QString::fromStdString(result.errorMessage);
+        dapWarning() << "[CreateCertificateDirectCommand] Failed to generate certificate with seed:" << certName.c_str()
+            << "Error:" << result.errorMessage.c_str();
         return nullptr;
     }
-    
-    qDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate with seed:" << certName;
+
+    dapDebug() << "[CreateCertificateDirectCommand] Successfully generated certificate with seed:" << certName.c_str();
     return result.certificate;
 }
 
-bool CreateCertificateDirectCommand::addMetadataDirect(dap_cert_t *cert, const QVariantMap &metadata)
+bool CreateCertificateDirectCommand::addMetadataDirect(dap_cert_t* cert, const DapJsonObject& metadata)
 {
     if(!cert || metadata.isEmpty())
     {
         return true;
     }
-    
-    qDebug() << "[CreateCertificateDirectCommand] Adding" << metadata.size() << "metadata items";
 
-    DapCertificateInterface::MetadataMap stdMetadata = qtMapToStdMap(metadata);
+    dapDebug() << "[CreateCertificateDirectCommand] Adding metadata items";
 
+    DapCertificateInterface::MetadataMap stdMetadata = jsonObjectToMetadataMap(metadata);
     auto result = DapCertificateInterface::addMetadata(cert, stdMetadata);
-    
+
     if(!result.success)
     {
-        qWarning() << "[CreateCertificateDirectCommand] Failed to add metadata:" 
-                   << QString::fromStdString(result.errorMessage);
+        dapWarning() << "[CreateCertificateDirectCommand] Failed to add metadata:" << result.errorMessage.c_str();
         return false;
     }
-    
-    qDebug() << "[CreateCertificateDirectCommand] Successfully added all metadata";
+
+    dapDebug() << "[CreateCertificateDirectCommand] Successfully added all metadata";
     return true;
 }
 
-bool CreateCertificateDirectCommand::saveCertificateDirect(dap_cert_t *cert, const QString &certName, const QString &certDir)
+bool CreateCertificateDirectCommand::saveCertificateDirect(dap_cert_t* cert, const std::string& certName, const std::string& certDir)
 {
     if(!cert)
     {
-        qWarning() << "[CreateCertificateDirectCommand] Cannot save null certificate";
+        dapWarning() << "[CreateCertificateDirectCommand] Cannot save null certificate";
         return false;
     }
 
-    if(certDir.isEmpty())
+    if(certDir.empty())
     {
-        qWarning() << "[CreateCertificateDirectCommand] Certificate directory path is empty";
+        dapWarning() << "[CreateCertificateDirectCommand] Certificate directory path is empty";
         return false;
     }
 
-    std::string stdCertDir = certDir.toStdString();
+    auto result = DapCertificateInterface::saveCertificate(cert, certDir);
 
-    auto result = DapCertificateInterface::saveCertificate(cert, stdCertDir);
-    
     if(!result.success)
     {
-        qWarning() << "[CreateCertificateDirectCommand] Failed to save certificate:" << certName
-                   << "to directory:" << certDir << "Error:" << QString::fromStdString(result.errorMessage);
+        dapWarning() << "[CreateCertificateDirectCommand] Failed to save certificate:" << certName.c_str()
+            << "to directory:" << certDir.c_str() << "Error:" << result.errorMessage.c_str();
         return false;
     }
-    
-    qDebug() << "[CreateCertificateDirectCommand] Successfully saved certificate:" << certName 
-             << "to directory:" << certDir;
+
+    dapDebug() << "[CreateCertificateDirectCommand] Successfully saved certificate:" << certName.c_str() << "to directory:" << certDir.c_str();
     return true;
 }
 
-dap_enc_key_type_t CreateCertificateDirectCommand::signTypeToKeyType(const QString &signType)
+dap_enc_key_type_t CreateCertificateDirectCommand::signTypeToKeyType(const std::string& signType)
 {
     if(signType == "sig_dil")
-    {
         return DAP_ENC_KEY_TYPE_SIG_DILITHIUM;
-    }
-    else if(signType == "sig_falcon")
-    {
+    if(signType == "sig_falcon")
         return DAP_ENC_KEY_TYPE_SIG_FALCON;
-    }
-    else if(signType == "sig_sphincs")
-    {
+    if(signType == "sig_sphincs")
         return DAP_ENC_KEY_TYPE_SIG_SPHINCSPLUS;
-    }
-    else
-    {
-        qWarning() << "[CreateCertificateDirectCommand] Unknown signature type:" << signType;
-        return DAP_ENC_KEY_TYPE_INVALID;
-    }
+
+    dapWarning() << "[CreateCertificateDirectCommand] Unknown signature type:" << signType.c_str();
+    return DAP_ENC_KEY_TYPE_INVALID;
 }
 
-DapCertificateInterface::MetadataMap CreateCertificateDirectCommand::qtMapToStdMap(const QVariantMap &qtMap)
+DapCertificateInterface::MetadataMap CreateCertificateDirectCommand::jsonObjectToMetadataMap(const DapJsonObject& obj)
 {
     DapCertificateInterface::MetadataMap stdMap;
-    
-    for (auto it = qtMap.constBegin(); it != qtMap.constEnd(); ++it)
+
+    for(const auto& key : obj.keys())
     {
-        std::string key = it.key().toStdString();
-        DapCertificateInterface::MetadataValue value = qtVariantToStdVariant(it.value());
-        stdMap[key] = value;
+        stdMap[key] = jsonValueToMetadataValue(obj.value(key));
     }
-    
+
     return stdMap;
 }
 
-DapCertificateInterface::MetadataValue CreateCertificateDirectCommand::qtVariantToStdVariant(const QVariant &qtValue)
+DapCertificateInterface::MetadataValue CreateCertificateDirectCommand::jsonValueToMetadataValue(const DapJsonValue& val)
 {
-    switch (qtValue.typeId())
-    {
-        case QMetaType::QString:
-            return std::string(qtValue.toString().toStdString());
-        
-        case QMetaType::Bool:
-            return qtValue.toBool();
-        
-        case QMetaType::Int:
-        case QMetaType::UInt:
-        case QMetaType::LongLong:
-        case QMetaType::ULongLong:
-            return qtValue.toInt();
-        
-        case QMetaType::QDateTime:
-            return static_cast<std::time_t>(qtValue.toDateTime().toSecsSinceEpoch());
-        
-        case QMetaType::QByteArray:
-        {
-            QByteArray byteArray = qtValue.toByteArray();
-            std::vector<uint8_t> stdVector(byteArray.begin(), byteArray.end());
-            return stdVector;
-        }
-        
-        default:
-            return std::string(qtValue.toString().toStdString());
-    }
-} 
+    if(val.isBool())
+        return val.toBool();
+    if(val.isDouble())
+        return static_cast<int>(val.toDouble());
+    if(val.isInt())
+        return static_cast<int>(val.toInt64());
+
+    return val.toString();
+}
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(CreateCertificateDirectCommand, "certificate")

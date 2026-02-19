@@ -1,67 +1,50 @@
 #include "DapGetNetworkStatusCommand.h"
 #include "Response/DapNetworkStatusResponse.h"
-
-#include <QRegularExpression>
 #include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-const QString DapGetNetworkStatusCommand::NAME = "name";
-const QString DapGetNetworkStatusCommand::STATE = "state";
-const QString DapGetNetworkStatusCommand::TARGET_STATE = "targetState";
-const QString DapGetNetworkStatusCommand::ACTIVE_LINKS_COUNT = "activeLinksCount";
-const QString DapGetNetworkStatusCommand::LINKS_COUNT = "linksCount";
-const QString DapGetNetworkStatusCommand::NODE_ADDRESS = "nodeAddress";
+#define LOG_TAG "DapGetNetworkStatusCommand"
 
-DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapGetNetworkStatusCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetNetworkStatusCommand::executeCommand(const DapJsonObject& params)
 {
-    // Check if shutting down before starting any operations
-    if (isShuttingDown()) {
-        qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
-        QJsonObject errorObj;
-        errorObj.insert(ERROR_KEY, QString("Network status request aborted - application shutting down"));
-        return QJsonDocument(errorObj).toJson();
+    if(isShuttingDown())
+    {
+        dapWarning() << "[" << name() << "] Aborting executeCommand - application is shutting down";
+        DapJsonObject errorObj;
+        errorObj.insert(ERROR_KEY, std::string("Network status request aborted - application shutting down"));
+        return DapJsonValue(errorObj);
     }
 
-    DapAbstractCommand::respondToClient(args);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QVariantMap paramsMap = args.toMap();
-    // Add nodeUrl from operation context for request routing
-    paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
-    
     std::string errorMsg;
+    auto result = DapNetworkStatusResponse().getNetworkStatus(Dap::jsonObjectToParamMap(p), &errorMsg);
 
-    auto result = DapNetworkStatusResponse().getNetworkStatus(Dap::toParamMap(paramsMap), &errorMsg);
+    DapJsonObject resultObj;
+    resultObj.insert(NAME, result.network);
+    resultObj.insert(STATE, result.currantState);
+    resultObj.insert(TARGET_STATE, result.targetState);
+    resultObj.insert(NODE_ADDRESS, result.currentAddress);
+    resultObj.insert(ACTIVE_LINKS_COUNT, result.activeLinks);
+    resultObj.insert(LINKS_COUNT, result.totalLinks);
 
-    QJsonObject resultObj({
-                                {NAME               , QString::fromStdString(result.network)},
-                                {STATE              , QString::fromStdString(result.currantState)},
-                                {TARGET_STATE       , QString::fromStdString(result.targetState)},
-                                {NODE_ADDRESS       , QString::fromStdString(result.currentAddress)}
-                            });
-
-    resultObj.insert(ACTIVE_LINKS_COUNT, QString::fromStdString(result.activeLinks));
-    resultObj.insert(LINKS_COUNT, QString::fromStdString(result.totalLinks));
-
-
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
-    return resultDoc.toJson();
+    DapJsonObject responseObj;
+    responseObj.insert(RESULT_KEY, DapJsonValue(resultObj));
+    return DapJsonValue(responseObj);
 }
 
 void DapGetNetworkStatusCommand::forceStopAllOperations()
 {
-    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping network status request";
-    
-    // Set shutdown flag to prevent new operations
+    dapDebug() << "[" << name() << "] forceStopAllOperations() called - stopping network status request";
     m_shuttingDown = true;
-    
-    // Note: HTTP requests to node are synchronous and handled by CellframeNodeHttpClient
-    // The actual timeout handling is done at the HTTP client level
 }
 
 REGISTER_COMMAND_READ(DapGetNetworkStatusCommand, "network")

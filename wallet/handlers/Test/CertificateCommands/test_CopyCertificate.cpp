@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QFile>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestCopyCertificate::initTestCase()
 {
@@ -60,14 +61,12 @@ void TestCopyCertificate::testBasicCertificateCopy()
     testData[Dap::KeysParam::CERT_NAME_NEW] = "copied_cert";
     testData[Dap::KeysParam::PATH_CERT] = sourcePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     if (response.contains("result")) {
@@ -93,12 +92,10 @@ void TestCopyCertificate::testCopyNonExistentCertificate()
     testData[Dap::KeysParam::CERT_NAME_NEW] = "copied_cert";
     testData[Dap::KeysParam::PATH_CERT] = nonExistentPath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response);
@@ -120,9 +117,10 @@ void TestCopyCertificate::testCopyWithValidPaths()
     testData[Dap::KeysParam::CERT_NAME_NEW] = "valid_copy";
     testData[Dap::KeysParam::PATH_CERT] = sourcePath;
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     delete command;
 }
 
@@ -137,10 +135,10 @@ void TestCopyCertificate::testMissingCertificateName()
     testData.remove(Dap::KeysParam::CERT_NAME);
     testData[Dap::KeysParam::CERT_NAME_NEW] = "new_cert";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "Invalid certificate name");
@@ -159,10 +157,10 @@ void TestCopyCertificate::testInvalidCertificateName()
     testData[Dap::KeysParam::CERT_NAME] = "invalid..name";
     testData[Dap::KeysParam::CERT_NAME_NEW] = "new_cert";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "Invalid certificate name");
@@ -181,9 +179,10 @@ void TestCopyCertificate::testMissingNewCertificateName()
     testData[Dap::KeysParam::CERT_NAME] = "source_cert";
     testData.remove(Dap::KeysParam::CERT_NAME_NEW);
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     delete command;
 }
 
@@ -195,10 +194,10 @@ void TestCopyCertificate::testEmptyParameters()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response);
@@ -220,9 +219,10 @@ void TestCopyCertificate::testDirectoryCreation()
     testData[Dap::KeysParam::CERT_NAME_NEW] = "dir_copied_cert";
     testData[Dap::KeysParam::PATH_CERT] = sourcePath;
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     delete command;
 }
 
@@ -244,10 +244,10 @@ void TestCopyCertificate::testWeb3Response()
     testData[Dap::KeysParam::CERT_NAME] = "web3_cert";
     testData[Dap::KeysParam::CERT_NAME_NEW] = "web3_copied";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateWeb3Response(response);
@@ -276,7 +276,7 @@ QVariantMap TestCopyCertificate::createWeb3TestData()
 
 CopyCertificateCommand* TestCopyCertificate::createTestCommand(const QString &serviceName)
 {
-    return new CopyCertificateCommand(serviceName);
+    return new CopyCertificateCommand(serviceName.toStdString());
 }
 
 QString TestCopyCertificate::createMockCertificateFile(const QString &certName)

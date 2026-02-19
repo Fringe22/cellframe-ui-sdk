@@ -35,6 +35,7 @@ private:
     QString m_nodeVersion = "";
 
     QStringList m_wallets;
+    QStringList m_nodeWallets;
     QStringList m_networks;
     QStringList m_pubCertName;
     QStringList m_privCertName;
@@ -44,6 +45,8 @@ private:
     QMap<QPair<QString, QString>, QStringList> m_tokensTicker;
     // net, tickers
     QMap<QString, QStringList> m_mempoolTokensTicker;
+    // <wallet, network>, addresses
+    QMap<QPair<QString, QString>, QStringList> m_walletAddresses;
 };
 
 #endif // HELPDICTIONARYCONTROLLER_H

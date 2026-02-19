@@ -1,26 +1,14 @@
-#pragma once
-
-#include <QObject>
-#include <QProcess>
-#include <QString>
-#include <QTextCodec>
-#include <QCoreApplication>
-#include <QFile>
-#include <QProcess>
-#include <QTimer>
+#ifndef DAPNODELISTCOMMAND_H
+#define DAPNODELISTCOMMAND_H
 
 #include "DapAbstractCommand.h"
 
 class DapNodeListCommand : public DapAbstractCommand
 {
 public:
-    explicit DapNodeListCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapNodeListCommand(const std::string& name);
 
-public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
+
+#endif // DAPNODELISTCOMMAND_H

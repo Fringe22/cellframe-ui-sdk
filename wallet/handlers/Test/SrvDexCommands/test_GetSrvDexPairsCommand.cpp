@@ -7,6 +7,7 @@
 #include <QEventLoop>
 #include <QTimer>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 extern "C" {
 #include "dap_common.h"
@@ -51,19 +52,18 @@ void TestGetSrvDexPairsCommand::cleanupTestCase()
 void TestGetSrvDexPairsCommand::testBasicPairsList()
 {
     qDebug() << "\n=== Testing Basic Pairs List Retrieval ===";
-    
+
     auto command = createTestCommand();
     QVERIFY2(command != nullptr, "Test command should be created successfully");
-    
+
     QVariantMap testData = createDefaultTestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
+
     QJsonObject response = doc.object();
     qDebug() << "Response:" << doc.toJson(QJsonDocument::Compact);
     
@@ -111,14 +111,13 @@ void TestGetSrvDexPairsCommand::testEmptyParametersHandling()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    // Parse JSON response - should return error for missing network
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
+
     // With empty params, should have error or empty result
     QJsonObject response = doc.object();
     qDebug() << "Empty params response:" << doc.toJson(QJsonDocument::Compact);
@@ -134,12 +133,14 @@ void TestGetSrvDexPairsCommand::testWeb3Response()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap testData = createWeb3TestData();
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
+
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     
     QJsonObject response = doc.object();
@@ -162,11 +163,12 @@ void TestGetSrvDexPairsCommand::testMissingNetwork()
     testData[Dap::KeysParam::NODE_URL] = "127.0.0.1:12345";
     // Missing NETWORK_NAME
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     qDebug() << "Missing network response:" << doc.toJson(QJsonDocument::Compact);
     
@@ -184,11 +186,12 @@ void TestGetSrvDexPairsCommand::testMissingNodeUrl()
     testData[Dap::KeysParam::NETWORK_NAME] = "raiden";
     // Missing NODE_URL
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     
     // Should have error about missing node URL
@@ -210,11 +213,13 @@ void TestGetSrvDexPairsCommand::testValidParameters()
     // Verify all required parameters are present
     QVERIFY2(testData.contains(Dap::KeysParam::NETWORK_NAME), "Should contain network name");
     QVERIFY2(testData.contains(Dap::KeysParam::NODE_URL), "Should contain node URL");
-    
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     QVERIFY2(!doc.isNull(), "Response should be valid JSON");
     
     QJsonObject response = doc.object();
@@ -233,14 +238,13 @@ void TestGetSrvDexPairsCommand::testInvalidNetworkName()
     QVariantMap testData = createDefaultTestData();
     testData[Dap::KeysParam::NETWORK_NAME] = "InvalidNetworkName123";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
+
     qDebug() << "Invalid network response:" << doc.toJson(QJsonDocument::Compact);
     
     delete command;
@@ -265,7 +269,7 @@ QVariantMap TestGetSrvDexPairsCommand::createWeb3TestData()
 
 DapGetSrvDexPairsCommand* TestGetSrvDexPairsCommand::createTestCommand(const QString &serviceName)
 {
-    return new DapGetSrvDexPairsCommand(serviceName);
+    return new DapGetSrvDexPairsCommand(serviceName.toStdString());
 }
 
 void TestGetSrvDexPairsCommand::validateSuccessResponse(const QJsonObject &response)

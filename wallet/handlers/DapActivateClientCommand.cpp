@@ -1,16 +1,18 @@
 #include "DapActivateClientCommand.h"
 #include "Factory/CommandRegistration.h"
 
-/// Overloaded constructor.
-/// @param asServiceName Service name.
-/// @param parent Parent.
-/// @details The parent must be either DapRPCSocket or DapRPCLocalServer.
-DapActivateClientCommand::DapActivateClientCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
-{
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
+DapActivateClientCommand::DapActivateClientCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
+{
 }
 
-
+DapJsonValue DapActivateClientCommand::executeCommand(const DapJsonObject& params)
+{
+    (void)params;
+    return DapJsonValue();
+}
 
 REGISTER_COMMAND_READ(DapActivateClientCommand, "general")

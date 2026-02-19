@@ -1,48 +1,59 @@
 #include "DapGetWalletAddressCommand.h"
 #include "DapWalletInterface.h"
 #include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
-DapGetWalletAddressCommand::DapGetWalletAddressCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetWalletAddressCommand::DapGetWalletAddressCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetWalletAddressCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetWalletAddressCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    std::vector<std::string> networkList;
+    if(params.contains(Dap::KeysParam::NETWORK_LIST))
+    {
+        DapJsonArray netArr = params.value(Dap::KeysParam::NETWORK_LIST).toArray();
+        for(int i = 0; i < netArr.size(); ++i)
+        {
+            networkList.push_back(netArr.at(i).toString());
+        }
+    }
 
-    QVariantMap params = args.toMap();
-
-    QStringList networkList = params.value(Dap::KeysParam::NETWORK_LIST).toStringList();
-    QString path = params.value(Dap::KeysParam::WALLET_PATH).toString();
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    std::string path = params.value(Dap::KeysParam::WALLET_PATH).toString();
+    std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
 
     unsigned int res = 0;
 
-    QJsonArray resultArr;
-    for(const auto &net: std::as_const(networkList))
+    DapJsonArray resultArr;
+    for(const auto& net : networkList)
     {
-        QString address = QString::fromStdString(DapWalletInterface::getWalletAddress(walletName.toStdString(), path.toStdString(), net.toStdString(), res));
-        if(address.isEmpty())
+        std::string address = DapWalletInterface::getWalletAddress(walletName, path, net, res);
+        if(address.empty())
         {
             break;
         }
-        QJsonObject netAddr;
-        netAddr.insert(Dap::KeysParam::NETWORK_NAME, net);
-        netAddr.insert(Dap::KeysParam::WALLET_ADDRESS, address);
-        resultArr.append(netAddr);
+        DapJsonObject netAddr;
+        netAddr.insert(Dap::KeysParam::NETWORK_NAME, DapJsonValue(net));
+        netAddr.insert(Dap::KeysParam::WALLET_ADDRESS, DapJsonValue(address));
+        resultArr.append(DapJsonValue(netAddr));
     }
-    QJsonObject resultObject;
-    resultObject.insert(Dap::KeysParam::WALLET_NAME, walletName);
-    resultObject.insert(Dap::KeysParam::RESULT_ARRAY, resultArr);
-    QJsonObject mainObject;
-    mainObject.insert(RESULT_KEY, resultObject);
+
+    DapJsonObject resultObject;
+    resultObject.insert(Dap::KeysParam::WALLET_NAME, DapJsonValue(walletName));
+    resultObject.insert(Dap::KeysParam::RESULT_ARRAY, DapJsonValue(resultArr));
+
+    DapJsonObject mainObject;
+    mainObject.insert(RESULT_KEY, DapJsonValue(resultObject));
     if(resultArr.isEmpty() && res == 2)
     {
-        mainObject.insert(ERROR_KEY, QJsonObject{{Dap::JsonKeys::MESSAGE, "Wallet not found"},{Dap::JsonKeys::STATUS, static_cast<int>(res)}});
+        DapJsonObject errObj;
+        errObj.insert(Dap::JsonKeys::MESSAGE, DapJsonValue(std::string("Wallet not found")));
+        errObj.insert(Dap::JsonKeys::STATUS, DapJsonValue(static_cast<int>(res)));
+        mainObject.insert(ERROR_KEY, DapJsonValue(errObj));
     }
-    QJsonDocument resultDoc(mainObject);
-    return resultDoc.toJson();
+    return DapJsonValue(mainObject);
 }
 
 REGISTER_COMMAND_READ(DapGetWalletAddressCommand, "wallet")

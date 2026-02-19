@@ -1,52 +1,51 @@
 #include "DeleteCertificateCommand.h"
 #include "Helpers/CommandKeys.h"
-
-#include <QDebug>
-#include <QJsonDocument>
-#include <QFile>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <filesystem>
+#include <system_error>
 #include "Factory/CommandRegistration.h"
 
-DeleteCertificateCommand::DeleteCertificateCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+#define LOG_TAG "DeleteCertificateCommand"
+
+DeleteCertificateCommand::DeleteCertificateCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
 }
 
-QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
+DapJsonValue DeleteCertificateCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    QString errorMessage;
-    
-    QString status = statusOK();
-    
-    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
-    
-    if (!isValidCertName(certName))
+    std::string errorMessage;
+    std::string status = statusOK();
+    std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    std::string certPath = params.value(Dap::KeysParam::PATH_CERT).toString();
+
+    if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
 
-    qDebug() << "[DeleteCertificateCommand] Deleting certificate:" << certName << "at path:" << certPath;
-    
-    QJsonObject result;
-    QFile cert(certPath);
-    
-    if(cert.exists())
+    dapDebug() << "[DeleteCertificateCommand] Deleting certificate:" << certName.c_str() << "at path:" << certPath.c_str();
+
+    DapJsonObject result;
+    bool exists = std::filesystem::exists(certPath);
+
+    if(exists)
     {
-        if (!cert.remove()) {
+        std::error_code ec;
+        if(!std::filesystem::remove(certPath, ec))
+        {
             status = statusFAIL();
-            errorMessage = QString("File is not deleted. %1").arg(cert.errorString());
-            qWarning() << errorMessage;
+            errorMessage = "File is not deleted. " + ec.message();
+            dapWarning() << errorMessage.c_str();
         }
         else
         {
             status = statusOK();
-            errorMessage = "";
+            errorMessage.clear();
         }
     }
     else
@@ -54,36 +53,27 @@ QVariant DeleteCertificateCommand::respondToClient(const QVariant &args)
         status = statusFAIL();
         errorMessage = "File does not exist";
     }
-    
-    result = QJsonObject({
-        { "status", status },
-        { "errorMessage", errorMessage },
-        { "deletedFilePath", certPath }
-    });
-    
-    QJsonObject resultObj;
-    
+
+    result.insert("status", DapJsonValue(status));
+    result.insert("errorMessage", DapJsonValue(errorMessage));
+    result.insert("deletedFilePath", DapJsonValue(certPath));
+
+    DapJsonObject resultObj;
     if(status == statusOK())
     {
-        resultObj.insert(RESULT_KEY, createSuccessResult(result));
+        resultObj.insert(RESULT_KEY, DapJsonValue(createSuccessResult(DapJsonValue(result))));
     }
     else
     {
-        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
+        resultObj.insert(ERROR_KEY, DapJsonValue(createErrorResult(errorMessage)));
     }
 
-    
-    if (status == statusFAIL())
+    if(status == statusFAIL())
     {
-        qWarning() << "[DeleteCertificateCommand] Failed to delete certificate:" << errorMessage;
+        dapWarning() << "[DeleteCertificateCommand] Failed to delete certificate:" << errorMessage.c_str();
     }
-    else
-    {
-        qDebug() << "[DeleteCertificateCommand] Successfully deleted certificate:" << certName;
-    }
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
-} 
+
+    return DapJsonValue(resultObj);
+}
 
 REGISTER_COMMAND_WRITE_NO_QUEUE(DeleteCertificateCommand, "certificate")

@@ -5,46 +5,44 @@
 class DapVoitingDumpCommand : public DapAbstractCommand
 {
 public:
-    explicit DapVoitingDumpCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapVoitingDumpCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    const QString HASH_NODE_KEY = "poll_tx";
-    const QString RESULTS_NODE_KEY = "results";
-    const QString QUESTION_NODE_KEY = "question";
+    static constexpr const char* HASH_NODE_KEY = "poll_tx";
+    static constexpr const char* RESULTS_NODE_KEY = "results";
+    static constexpr const char* QUESTION_NODE_KEY = "question";
 
-    const QString OPTION_ID_NODE_KEY = "option_id";
-    const QString VOTE_TX_NODE_KEY = "option_text";
-    const QString VOTING_POWER_NODE_KEY = "votes_count";
-    const QString VOTE_SHARE_NODE_KEY = "votes_percent";
-    const QString VOTE_SUM_NODE_KEY = "votes_sum";
-    const QString VOTE_SUM_DATOSHI_NODE_KEY = "votes_sum_datoshi";
-    const QString VOTE_SUM_WEIGHT_NODE_KEY = "votes_sum_weight";
+    static constexpr const char* OPTION_ID_NODE_KEY = "option_id";
+    static constexpr const char* VOTE_TX_NODE_KEY = "option_text";
+    static constexpr const char* VOTING_POWER_NODE_KEY = "votes_count";
+    static constexpr const char* VOTE_SHARE_NODE_KEY = "votes_percent";
+    static constexpr const char* VOTE_SUM_NODE_KEY = "votes_sum";
+    static constexpr const char* VOTE_SUM_DATOSHI_NODE_KEY = "votes_sum_datoshi";
+    static constexpr const char* VOTE_SUM_WEIGHT_NODE_KEY = "votes_sum_weight";
 
-    const QString VOTES_COUNT_NODE_KEY = "votes_count";
-    const QString TOTAL_SUM_NODE_KEY = "total_sum";
-    const QString TOTAL_SUM_DATOSHI_NODE_KEY = "total_sum_datoshi";
-    const QString TOKEN_NODE_KEY = "token";
+    static constexpr const char* VOTES_COUNT_NODE_KEY = "votes_count";
+    static constexpr const char* TOTAL_SUM_NODE_KEY = "total_sum";
+    static constexpr const char* TOTAL_SUM_DATOSHI_NODE_KEY = "total_sum_datoshi";
+    static constexpr const char* TOKEN_NODE_KEY = "token";
 
+    static constexpr const char* HASH_KEY = "hash";
+    static constexpr const char* QUESTION_KEY = "question";
+    static constexpr const char* MESSAGE_KEY = "message";
 
-    const QString HASH_KEY = "hash";
-    const QString QUESTION_KEY = "question";
-    const QString MESSAGE_KEY = "message";
+    static constexpr const char* MUMBER_KEY = "number";
+    static constexpr const char* OPTION_KEY = "option";
+    static constexpr const char* COUNT_KEY = "count";
+    static constexpr const char* PERCENT_KEY = "percent";
+    static constexpr const char* VOTES_KEY = "votes";
+    static constexpr const char* COIN_KEY = "coin";
+    static constexpr const char* DATOSHI_KEY = "datoshi";
+    static constexpr const char* WEIGHT_KEY = "weight";
 
-    const QString MUMBER_KEY = "number";
-    const QString OPTION_KEY = "option";
-    const QString COUNT_KEY = "count";
-    const QString PERCENT_KEY = "percent";
-    const QString VOTES_KEY = "votes";
-    const QString COIN_KEY = "coin";
-    const QString DATOSHI_KEY = "datoshi";
-    const QString WEIGHT_KEY = "weight";
-
-    const QString OPTIONS_KEY = "options";
-    const QString TOTAL_NAMBER_KEY = "totalNamber";
-    const QString TOTAL_COINS_KEY = "totalCoins";
-    const QString TOTAL_DATOSHI_KEY = "totalDatoshi";
-    const QString TOKEN_KEY = "token";
+    static constexpr const char* OPTIONS_KEY = "options";
+    static constexpr const char* TOTAL_NAMBER_KEY = "totalNamber";
+    static constexpr const char* TOTAL_COINS_KEY = "totalCoins";
+    static constexpr const char* TOTAL_DATOSHI_KEY = "totalDatoshi";
+    static constexpr const char* TOKEN_KEY = "token";
 };

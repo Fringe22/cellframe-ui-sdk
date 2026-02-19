@@ -1,31 +1,15 @@
 #ifndef DAPTXSRVDEXCANCELALL_H
 #define DAPTXSRVDEXCANCELALL_H
 
-#include <QObject>
-
 #include "../../base/DapAbstractTransactionCommand.h"
 
 class DapTxSrvDexCancelAll : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxSrvDexCancelAll(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxSrvDexCancelAll(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant& data, QString& errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSRVDEXCANCELALL_H
-
-
-
-
-
-
-
-
-
-
-
-
-

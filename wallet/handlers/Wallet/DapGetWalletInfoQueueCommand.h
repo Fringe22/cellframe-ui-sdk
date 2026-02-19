@@ -1,10 +1,9 @@
 #ifndef DAPGETWALLETINFOQUEUECOMMAND_H
 #define DAPGETWALLETINFOQUEUECOMMAND_H
 
-#include <QPointer>
-
 #include "DapGetWalletInfoCommand.h"
-#include "DapTransactionQueueController.h"
+
+class DapTransactionQueueController;
 
 /**
  * @brief Extended wallet info command with transaction queue and CommandRouter support
@@ -17,21 +16,15 @@
 class DapGetWalletInfoQueueCommand : public DapGetWalletInfoCommand
 {
 public:
-    DapGetWalletInfoQueueCommand(const QString &asServicename, QObject *queueController = nullptr, QObject *parent = nullptr);
+    explicit DapGetWalletInfoQueueCommand(const std::string& name);
 
 protected:
-    /// Calculate available balance considering pending transactions in queue
-    bool getAvailableBalance(const QString& walletAddr, const QString& datoshi, const QString& ticker,
-                             QString& availableDatoshi, QString& availableCoins) override;
-    
-    /// Get wallet path from CommandRouter/WalletManager
-    QString getWalletPath(const QString& walletName) override;
-    
-    /// Check if wallet is a node wallet via CommandRouter
-    bool isNodeWallet(const QString& walletName) override;
+    bool getAvailableBalance(const std::string& walletAddr, const std::string& datoshi, const std::string& ticker,
+                             std::string& availableDatoshi, std::string& availableCoins) override;
 
-private:
-    QPointer<DapTransactionQueueController> m_queueController = nullptr;
+    std::string getWalletPath(const std::string& walletName) override;
+
+    bool isNodeWallet(const std::string& walletName) override;
 };
 
 #endif // DAPGETWALLETINFOQUEUECOMMAND_H

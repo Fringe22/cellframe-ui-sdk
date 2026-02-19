@@ -1,138 +1,114 @@
 #include "DapTxSrvDexCancelAll.h"
 #include "CellframeNode.h"
 #include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
 
-#define DEBUG qDebug() << "[DapTxSrvDexCancelAll] "
-#define WARNING qWarning() << "[DapTxSrvDexCancelAll] "
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapTxSrvDexCancelAll::DapTxSrvDexCancelAll(const QString &asServiceName, QObject *parent)
-    : DapAbstractTransactionCommand(asServiceName, parent)
+#define LOG_TAG "DapTxSrvDexCancelAll"
+
+static std::string extractTxFromResponse(const std::string& response, std::string& errorMessage)
+{
+    DapJsonDocument responseDoc = DapJsonDocument::fromJson(response);
+    if(responseDoc.hasError() || !responseDoc.isObject())
+    {
+        errorMessage = "Failed to parse node response: " + responseDoc.errorString();
+        return std::string();
+    }
+    DapJsonObject responseObj = responseDoc.object();
+    if(responseObj.contains("errors"))
+    {
+        DapJsonArray errorsArray = responseObj.value("errors").toArray();
+        if(!errorsArray.isEmpty())
+        {
+            errorMessage = errorsArray.at(0).toObject().value("message").toString();
+            if(errorMessage.empty()) errorMessage = "Unknown node error";
+            return std::string();
+        }
+    }
+    DapJsonArray resultArray = responseObj.value("result").toArray();
+    if(resultArray.isEmpty())
+    {
+        errorMessage = "Empty result from node";
+        return std::string();
+    }
+    DapJsonObject resultObj = resultArray.at(0).toObject();
+    if(resultObj.contains("errors"))
+    {
+        DapJsonArray errorsArray = resultObj.value("errors").toArray();
+        if(!errorsArray.isEmpty())
+        {
+            errorMessage = errorsArray.at(0).toObject().value("message").toString();
+            if(errorMessage.empty()) errorMessage = "Unknown node error";
+            return std::string();
+        }
+    }
+    if(!resultObj.contains("tx"))
+    {
+        errorMessage = "No 'tx' field in node response";
+        return std::string();
+    }
+    DapJsonValue txValue = resultObj.value("tx");
+    if(txValue.isObject())
+        return DapJsonDocument(txValue.toObject()).toJson(false);
+    if(txValue.isString())
+        return txValue.toString();
+    errorMessage = "Unexpected 'tx' field format";
+    return std::string();
+}
+
+DapTxSrvDexCancelAll::DapTxSrvDexCancelAll(const std::string& name)
+    : DapAbstractTransactionCommand(name)
 {
 }
 
-QByteArray DapTxSrvDexCancelAll::preparationJson(const QVariant &data, QString &errorMessage)
+std::string DapTxSrvDexCancelAll::preparationJson(const DapJsonObject& data, std::string& errorMessage)
 {
-    auto getError = [&errorMessage](const QString &message) -> QByteArray
+    auto getError = [&errorMessage](const std::string& message) -> std::string
     {
         errorMessage = message;
-        WARNING << errorMessage;
-        return QByteArray();
+        dapWarning() << "[" LOG_TAG "] " << errorMessage;
+        return std::string();
     };
 
-    QVariantMap paramsMap = data.toMap();
-    QString network    = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString seller     = paramsMap.value(Dap::KeysParam::SELLER).toString();
-    QString pair       = paramsMap.value(Dap::KeysParam::PAIR).toString();
-    QString fee        = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString side       = paramsMap.value(Dap::KeysParam::SIDE).toString();
-    QString currentNodeUrl = QString::fromStdString(m_opContext.nodeUrl);
+    std::string network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string walletAddr = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    std::string seller = data.value(Dap::KeysParam::SELLER).toString();
+    std::string pair = data.value(Dap::KeysParam::PAIR).toString();
+    std::string fee = data.value(Dap::KeysParam::FEE).toString();
+    std::string side = data.value(Dap::KeysParam::SIDE).toString();
+    std::string currentNodeUrl = operationContext().nodeUrl;
 
-    // Optional parameters
-    QString limit = paramsMap.value(Dap::KeysParam::LIMIT).toString();
+    std::string limit = data.value(Dap::KeysParam::LIMIT).toString();
 
-    if (currentNodeUrl.isEmpty())
+    if(currentNodeUrl.empty())
         return getError("DapTxSrvDexCancelAll requires parameter -nodeUrl (from OperationContext)");
-    if (network.isEmpty())
+    if(network.empty())
         return getError("DapTxSrvDexCancelAll requires parameter -network");
-    if (walletAddr.isEmpty())
+    if(walletAddr.empty())
         return getError("DapTxSrvDexCancelAll requires parameter -wallet address");
-    if (seller.isEmpty())
+    if(seller.empty())
         return getError("DapTxSrvDexCancelAll requires parameter -seller");
-    if (pair.isEmpty())
+    if(pair.empty())
         return getError("DapTxSrvDexCancelAll requires parameter -pair");
-    if (fee.isEmpty())
+    if(fee.empty())
         return getError("DapTxSrvDexCancelAll requires parameter -fee");
-    if (side.isEmpty())
+    if(side.empty())
         return getError("DapTxSrvDexCancelAll requires parameter -side");
 
-    // Build CLI command: srv_dex cancel_all_by_seller -net <net> -pair <BASE/QUOTE>
-    //   -seller <addr> -unsigned -addr <addr> -fee <fee> -side <ask|bid> [-limit <N>]
-    QString command = QString("srv_dex cancel_all_by_seller -net %1 -pair %2 -seller %3"
-                              " -unsigned -addr %4 -fee %5 -side %6")
-        .arg(network, pair, seller, walletAddr, fee, side);
+    std::string command = "srv_dex cancel_all_by_seller -net " + network + " -pair " + pair +
+                          " -seller " + seller + " -unsigned -addr " + walletAddr + " -fee " + fee + " -side " + side;
+    if(!limit.empty())
+        command += " -limit " + limit;
 
-    if (!limit.isEmpty())
-    {
-        command += QString(" -limit %1").arg(limit);
-    }
+    dapDebug() << "[" LOG_TAG "] Sending CLI command:" << command;
 
-    DEBUG << "Sending CLI command:" << command;
-
-    // Execute CLI request to node
-    std::string response = cellframe_node::getCellframeNodeInterface(
-        currentNodeUrl.toStdString())->nodeCommand(command.toStdString(), true);
-    QByteArray responseBytes = QByteArray::fromStdString(response);
-
-    // Parse JSON response
-    QJsonParseError parseError;
-    QJsonDocument responseDoc = QJsonDocument::fromJson(responseBytes, &parseError);
-    if (parseError.error != QJsonParseError::NoError || !responseDoc.isObject())
-    {
-        return getError(QString("Failed to parse node response: %1").arg(parseError.errorString()));
-    }
-
-    QJsonObject responseObj = responseDoc.object();
-
-    // Check for errors at top level
-    if (responseObj.contains("errors"))
-    {
-        QJsonArray errorsArray = responseObj.value("errors").toArray();
-        if (!errorsArray.isEmpty())
-        {
-            QJsonObject errorObj = errorsArray.first().toObject();
-            QString errorMsg = errorObj.value("message").toString();
-            return getError(errorMsg.isEmpty() ? "Unknown node error" : errorMsg);
-        }
-    }
-
-    QJsonArray resultArray = responseObj.value("result").toArray();
-    if (resultArray.isEmpty())
-    {
-        return getError("Empty result from node");
-    }
-
-    QJsonObject resultObj = resultArray.first().toObject();
-
-    // Check for errors inside result
-    if (resultObj.contains("errors"))
-    {
-        QJsonArray errorsArray = resultObj.value("errors").toArray();
-        if (!errorsArray.isEmpty())
-        {
-            QJsonObject errorObj = errorsArray.first().toObject();
-            QString errorMsg = errorObj.value("message").toString();
-            return getError(errorMsg.isEmpty() ? "Unknown node error" : errorMsg);
-        }
-    }
-
-    // Extract tx field
-    if (!resultObj.contains("tx"))
-    {
-        return getError("No 'tx' field in node response");
-    }
-
-    QJsonValue txValue = resultObj.value("tx");
-    QJsonDocument txDoc;
-    if (txValue.isObject())
-    {
-        txDoc = QJsonDocument(txValue.toObject());
-    }
-    else if (txValue.isString())
-    {
-        txDoc = QJsonDocument::fromJson(txValue.toString().toUtf8());
-    }
-    else
-    {
-        return getError("Unexpected 'tx' field format in node response");
-    }
-
-    if (txDoc.isNull())
-    {
-        return getError("Failed to parse 'tx' field from node response");
-    }
-
-    return txDoc.toJson(QJsonDocument::Compact);
+    std::string response = cellframe_node::getCellframeNodeInterface(currentNodeUrl)->nodeCommand(command, true);
+    std::string txJson = extractTxFromResponse(response, errorMessage);
+    if(!errorMessage.empty())
+        return getError(errorMessage);
+    return txJson;
 }
 
 REGISTER_COMMAND_WRITE(DapTxSrvDexCancelAll, "exchange")

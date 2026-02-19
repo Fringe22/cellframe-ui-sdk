@@ -1,83 +1,74 @@
 #include "DapVoitingListCommand.h"
-#include "DapRequestBoundary.h"
 #include "RequestValidator/Poll/DapPollListRequest.h"
 #include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
+#include "Requests/DapRequestBase.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapVoitingListCommand::DapVoitingListCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
-{}
+#define LOG_TAG "DapVoitingListCommand"
 
-QVariant DapVoitingListCommand::respondToClient(const QVariant &args)
+DapVoitingListCommand::DapVoitingListCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
-    DapAbstractCommand::respondToClient(args);
-    auto resultJson = DapPollListRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
-    auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapVoitingListCommand");
+}
+
+DapJsonValue DapVoitingListCommand::executeCommand(const DapJsonObject& params)
+{
+    auto resultJson = DapPollListRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
+    auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapVoitingListCommand");
 
     auto result = resultStruct.result;
     auto error = resultStruct.error;
 
-    QJsonObject resultObject;
+    DapJsonObject resultObject;
 
     if(!error.empty())
     {
-        resultObject.insert(ERROR_KEY, QString::fromStdString(error));
-        QJsonDocument resultDoc;
-        resultDoc.setObject(resultObject);
-        return resultDoc.toJson();
+        resultObject.insert(ERROR_KEY, error);
+        return DapJsonValue(resultObject);
     }
-    QJsonDocument resultDoc_ = Dap::toQJsonDocument(result);
-    if(!result)
+    if(result.isNull())
     {
         resultObject.insert(ERROR_KEY, "Error. Node gave an empty answer.");
-
-        QJsonDocument resultDoc;
-        resultDoc.setObject(resultObject);
-        return resultDoc.toJson();
+        return DapJsonValue(resultObject);
     }
-    if(!resultDoc_.isArray())
+    if(!result.isArray())
     {
         resultObject.insert(ERROR_KEY, "Error. Answer is not an array.");
-
-        QJsonDocument resultDoc;
-        resultDoc.setObject(resultObject);
-        return resultDoc.toJson();
+        return DapJsonValue(resultObject);
     }
-    QJsonArray level1Array;
 
-    for(const auto& item: resultDoc_.array())
+    DapJsonArray level1Array;
+    DapJsonArray resultArr = result.toArray();
+    for(int i = 0; i < resultArr.size(); ++i)
     {
+        DapJsonValue item = resultArr.at(i);
         if(item.isObject())
         {
-            QJsonObject object = item.toObject();
-            if(!object.contains("polls"))
+            DapJsonObject object = item.toObject();
+            if(object.contains("polls"))
             {
-                continue;
+                level1Array = object.value("polls").toArray();
+                break;
             }
-            level1Array = object.value("polls").toArray();
-            break;
         }
     }
 
-    QJsonArray resultArray;
+    DapJsonArray resultArray;
     if(!level1Array.isEmpty())
     {
-        for(auto item: std::as_const(level1Array))
+        for(int i = 0; i < level1Array.size(); ++i)
         {
-            QJsonObject vote = item.toObject();
-
-            QJsonObject object;
-            object.insert("hash",     vote["poll_tx"].toString());
-            object.insert("question", vote["question"].toString());
-            resultArray.append(std::move(object));
+            DapJsonObject vote = level1Array.at(i).toObject();
+            DapJsonObject object;
+            object.insert("hash", vote.value("poll_tx").toString());
+            object.insert("question", vote.value("question").toString());
+            resultArray.append(DapJsonValue(object));
         }
     }
-    // Always return array (empty if no votes found) for consistent API response
-    resultObject.insert(RESULT_KEY, std::move(resultArray));
-
-
-    QJsonDocument resultDoc;
-    resultDoc.setObject(resultObject);
-    return resultDoc.toJson();
+    resultObject.insert(RESULT_KEY, resultArray);
+    return DapJsonValue(resultObject);
 }
 
 REGISTER_COMMAND_READ(DapVoitingListCommand, "voting")
