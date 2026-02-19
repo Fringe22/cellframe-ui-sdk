@@ -264,6 +264,16 @@ void DapWalletsManager::updateWalletInfo(const QString& walletName)
     {
         return;
     }
+
+    // In cached mode, don't request wallet info from sub-managers.
+    // The cached data already has complete balances — sub-manager responses
+    // would overwrite it with incomplete skeleton data.
+    if (m_isCachedData)
+    {
+        DEBUG << "Skipping wallet info request in cached mode for" << updateWalletName;
+        return;
+    }
+
     if(m_walletsNode && m_isBackGroundUpdate) m_walletsNode->setBackgroundUpdateKey();
     if(m_walletsApp && m_isBackGroundUpdate) m_walletsApp->setBackgroundUpdateKey();
 
@@ -438,6 +448,7 @@ void DapWalletsManager::walletListChangedSlot()
         // Only replace cached data when we actually have live data from at least one manager
         bool hasLiveData = (m_walletsApp && m_walletsApp->isFirstRespond())
                         || (m_walletsNode && m_walletsNode->isFirstRespond());
+
         if (hasLiveData || !m_isCachedData)
         {
             m_walletsInfo = std::move(walletList);
@@ -512,6 +523,14 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
     }
     if(m_walletsInfo.value(walletName).isNodeWallet != info.isNodeWallet)
     {
+        return;
+    }
+
+    // In cached mode, don't overwrite cached data with sub-manager responses.
+    // These may be stale/incomplete responses from requests sent before Reset.
+    if (m_isCachedData)
+    {
+        DEBUG << "Ignoring wallet info update in cached mode for" << walletName;
         return;
     }
     
