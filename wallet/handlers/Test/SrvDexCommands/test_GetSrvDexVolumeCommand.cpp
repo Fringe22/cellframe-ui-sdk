@@ -5,11 +5,9 @@
 #include "Helpers/CommandKeys.h"
 #include "DapRequestBoundary.h"
 
-extern "C" {
 #include "dap_common.h"
 #include "dap_events.h"
 #include "dap_client_http.h"
-}
 
 void TestGetSrvDexVolumeCommand::initTestCase()
 {

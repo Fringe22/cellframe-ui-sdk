@@ -3,9 +3,7 @@
 #include "Helpers/DapPathDefines.h"
 #include "../CertificateManager/DapCertificateType.h"
 
-extern "C" {
 #include "dap_common.h"
-}
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>

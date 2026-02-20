@@ -5,11 +5,9 @@
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
 
-extern "C" {
 #include "dap_cert.h"
 #include "dap_cert_file.h"
 #include "dap_common.h"
-}
 
 #define LOG_TAG "ExportPublicCertificateToFileDirectCommand"
 

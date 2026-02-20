@@ -7,9 +7,7 @@
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
 
-extern "C" {
 #include "dap_cert.h"
-}
 
 #define LOG_TAG "ExportPublicCertificateToFileCommand"
 

@@ -1,10 +1,7 @@
 #include "DapTxSharedSign.h"
 #include "Helpers/CommandKeys.h"
 
-extern "C"
-{
 #include "dap_chain_tx_compose.h"
-}
 
 #include <DapLogCpp/DapLog.h>
 

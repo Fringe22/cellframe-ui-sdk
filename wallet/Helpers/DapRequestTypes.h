@@ -3,13 +3,7 @@
 #include <map>
 #include <cstdio>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 #include "dap_json.h"
-#ifdef __cplusplus
-}
-#endif
 
 #include <DapJsonCpp/DapJsonDocument.h>
 

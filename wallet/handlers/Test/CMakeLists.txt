@@ -7,6 +7,7 @@ endif()
 set(HANDLERS_TEST_INCLUDED TRUE)
 
 find_package(Qt6 COMPONENTS Core Test Network Core5Compat REQUIRED)
+find_package(ZLIB REQUIRED)
 
 set(CMAKE_BUILD_TYPE Debug)
 add_compile_options(-g)
@@ -41,6 +42,7 @@ target_link_libraries(${TEST_LIB_NAME}
     dap_crypto
     cellframe-ui-appservice
     dap_compose
+    ZLIB::ZLIB
 )
 
 target_include_directories(${TEST_LIB_NAME}

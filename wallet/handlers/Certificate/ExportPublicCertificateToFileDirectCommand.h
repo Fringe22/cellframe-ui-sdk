@@ -6,9 +6,7 @@
 #include "CertificateManager/DapCertificateType.h"
 #include <string>
 
-extern "C" {
 #include "dap_cert.h"
-}
 
 class ExportPublicCertificateToFileDirectCommand : public DapAbstractCertificateCommand
 {

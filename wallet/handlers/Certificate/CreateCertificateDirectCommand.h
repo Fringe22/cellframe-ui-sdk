@@ -4,10 +4,8 @@
 #include "DapAbstractCertificateCommand.h"
 #include "../../../cpp-cellframe/SDKInterface/DapCertificateInterface.h"
 
-extern "C" {
 #include "dap_enc_key.h"
 #include "dap_cert.h"
-}
 
 class CreateCertificateDirectCommand : public DapAbstractCertificateCommand
 {
