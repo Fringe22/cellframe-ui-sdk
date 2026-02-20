@@ -2,7 +2,6 @@
 #include "Helpers/DapRequestTypes.h"
 #include "Helpers/CommandKeys.h"
 #include "RequestValidator/TxCond/DapTxCondInfoRequest.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -15,6 +14,7 @@ DapTxCondInfoCommand::DapTxCondInfoCommand(const std::string& name)
 
 DapJsonValue DapTxCondInfoCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject resultObject;
     DapJsonObject mainResult;
 
@@ -62,5 +62,3 @@ DapJsonValue DapTxCondInfoCommand::executeCommand(const DapJsonObject& params)
     resultObject.insert(RESULT_KEY, DapJsonValue(mainResult));
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapTxCondInfoCommand, "conditional")

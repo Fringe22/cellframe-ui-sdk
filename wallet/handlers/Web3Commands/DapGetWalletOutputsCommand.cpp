@@ -3,7 +3,6 @@
 #include "DapCoin.h"
 #include "DapWalletInterface.h"
 #include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -19,6 +18,7 @@ DapGetWalletOutputsCommand::DapGetWalletOutputsCommand(const std::string& name)
 
 DapJsonValue DapGetWalletOutputsCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject paramsCopy = params;
     std::string feeError = checkFeeInfo(paramsCopy);
     if(!feeError.empty())
@@ -253,5 +253,3 @@ QByteArray DapGetWalletOutputsCommand::walletOutputsProcessing(const QByteArray&
     QJsonDocument docResult(resultArray);
     return docResult.toJson();
 }
-
-REGISTER_COMMAND_READ(DapGetWalletOutputsCommand, "wallet")

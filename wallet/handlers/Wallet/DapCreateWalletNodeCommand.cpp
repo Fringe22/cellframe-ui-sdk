@@ -1,7 +1,6 @@
 #include "DapCreateWalletNodeCommand.h"
 #include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Wallet/DapAddWalletRequest.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -14,6 +13,7 @@ DapCreateWalletNodeCommand::DapCreateWalletNodeCommand(const std::string& name)
 
 DapJsonValue DapCreateWalletNodeCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     dapDebug() << "[" << name() << "] [executeCommand]";
 
     std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -79,5 +79,3 @@ DapJsonValue DapCreateWalletNodeCommand::executeCommand(const DapJsonObject& par
     outputObj.insert(RESULT_KEY, DapJsonValue(resultObj));
     return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateWalletNodeCommand, "wallet")

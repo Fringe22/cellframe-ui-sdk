@@ -1,6 +1,5 @@
 #include "DapGetWalletAddressCommand.h"
 #include "DapWalletInterface.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 
@@ -11,6 +10,7 @@ DapGetWalletAddressCommand::DapGetWalletAddressCommand(const std::string& name)
 
 DapJsonValue DapGetWalletAddressCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::vector<std::string> networkList;
     if(params.contains(Dap::KeysParam::NETWORK_LIST))
     {
@@ -55,5 +55,3 @@ DapJsonValue DapGetWalletAddressCommand::executeCommand(const DapJsonObject& par
     }
     return DapJsonValue(mainObject);
 }
-
-REGISTER_COMMAND_READ(DapGetWalletAddressCommand, "wallet")

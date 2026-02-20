@@ -4,7 +4,6 @@
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "CopyCertificateCommand"
 
@@ -16,6 +15,7 @@ CopyCertificateCommand::CopyCertificateCommand(const std::string& name)
 
 DapJsonValue CopyCertificateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string status = statusOK();
     std::string errorMessage;
     std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
@@ -138,5 +138,3 @@ bool CopyCertificateCommand::validateCopyParams(const DapJsonObject& params, std
 
     return true;
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(CopyCertificateCommand, "certificate")

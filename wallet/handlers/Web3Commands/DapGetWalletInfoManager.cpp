@@ -8,7 +8,6 @@
 #include "WalletsManager/DapWalletsManager.h"
 #include "WalletsManager/DapWalletsManagerBase.h"
 #include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 #include "Response/DapWalletInfoResponse.h"
 #include "Response/DapListNetworksResponse.h"
@@ -22,6 +21,7 @@ DapGetWalletInfoManager::DapGetWalletInfoManager(const std::string& name)
 
 DapJsonValue DapGetWalletInfoManager::executeCommand(const DapJsonObject& params)
 {
+    DapBaseManagerCommand::executeCommand(params);
     QVariantMap paramsMap = Dap::toQVariantMap(params);
     QString walletName = paramsMap.value(Dap::KeysParam::WALLET_NAME).toString();
     QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -252,5 +252,3 @@ DapJsonObject DapGetWalletInfoManager::buildNetworkObject(const QString& network
 
     return networkObj;
 }
-
-REGISTER_COMMAND_READ(DapGetWalletInfoManager, "wallet")

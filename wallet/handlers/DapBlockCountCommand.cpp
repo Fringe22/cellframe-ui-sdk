@@ -1,7 +1,6 @@
 #include "DapBlockCountCommand.h"
 #include "Requests/RequestValidator/DapBlockCountInfoRequest.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -13,6 +12,7 @@ DapBlockCountCommand::DapBlockCountCommand(const std::string& asServicename)
 
 DapJsonValue DapBlockCountCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -80,5 +80,3 @@ DapJsonValue DapBlockCountCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapBlockCountCommand, "general")

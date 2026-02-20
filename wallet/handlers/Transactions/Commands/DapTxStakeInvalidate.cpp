@@ -1,6 +1,5 @@
 #include "DapTxStakeInvalidate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -88,5 +87,3 @@ std::string DapTxStakeInvalidate::preparationJson(const DapJsonObject& data, std
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxStakeInvalidate, "transaction")

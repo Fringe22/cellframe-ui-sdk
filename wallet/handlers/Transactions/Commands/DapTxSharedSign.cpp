@@ -1,5 +1,4 @@
 #include "DapTxSharedSign.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 extern "C"
@@ -79,5 +78,3 @@ std::string DapTxSharedSign::preparationJson(const DapJsonObject& data, std::str
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSharedSign, "transaction")

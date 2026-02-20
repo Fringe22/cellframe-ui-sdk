@@ -1,5 +1,4 @@
 #include "DapTxSharedRefill.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 extern "C"
@@ -96,5 +95,3 @@ std::string DapTxSharedRefill::preparationJson(const DapJsonObject& data, std::s
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSharedRefill, "transaction")

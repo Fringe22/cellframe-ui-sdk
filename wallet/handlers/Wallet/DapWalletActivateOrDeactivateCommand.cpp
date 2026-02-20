@@ -1,6 +1,5 @@
 #include "DapWalletActivateOrDeactivateCommand.h"
 #include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Wallet/DapWalletAcitiveDeactiveRequest.h"
 #include "DapWalletInterface.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -15,6 +14,7 @@ DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const
 
 DapJsonValue DapWalletActivateOrDeactivateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string target = params.value(Dap::CommandParamKeys::COMMAND_KEY).toString();
     bool isNodeWalletFlag = params.value(Dap::KeysParam::IS_NODE_WALLET).toBool();
 
@@ -127,5 +127,3 @@ DapJsonValue DapWalletActivateOrDeactivateCommand::executeCommand(const DapJsonO
     wrapper.insert(RESULT_KEY, DapJsonValue(resultObj));
     return DapJsonValue(wrapper);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapWalletActivateOrDeactivateCommand, "wallet")

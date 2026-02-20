@@ -27,7 +27,7 @@ QueuedWriteProcessor::QueuedWriteProcessor(
     QObject* parent)
     : QObject(parent)
     , m_commandName(request.commandName)
-    , m_workerClassName(descriptor ? descriptor->workerClassName() : request.commandName)
+    , m_workerClassName(descriptor ? QString::fromStdString(descriptor->workerClassName()) : request.commandName)
     , m_userParams(request.params)
     , m_session(request.session)
     , m_descriptor(descriptor)
@@ -57,8 +57,9 @@ QueuedWriteProcessor::~QueuedWriteProcessor()
 
 QString QueuedWriteProcessor::displayName() const
 {
-    if (!m_descriptor->description().isEmpty()) {
-        return m_descriptor->description();
+    if(!m_descriptor->description().empty())
+    {
+        return QString::fromStdString(m_descriptor->description());
     }
     return m_commandName;
 }

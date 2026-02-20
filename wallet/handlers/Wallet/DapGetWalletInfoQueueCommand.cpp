@@ -1,6 +1,5 @@
 #include "DapGetWalletInfoQueueCommand.h"
 #include "DapCoin.h"
-#include "Factory/CommandRegistration.h"
 #include <QString>
 #include "TransactionModule/CommandRouter.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
@@ -14,6 +13,11 @@
 DapGetWalletInfoQueueCommand::DapGetWalletInfoQueueCommand(const std::string& name)
     : DapGetWalletInfoCommand(name)
 {
+}
+
+DapJsonValue DapGetWalletInfoQueueCommand::executeCommand(const DapJsonObject& params)
+{
+    return DapGetWalletInfoCommand::executeCommand(params);
 }
 
 bool DapGetWalletInfoQueueCommand::getAvailableBalance(const std::string& walletAddr, const std::string& datoshi, const std::string& ticker,
@@ -117,5 +121,3 @@ bool DapGetWalletInfoQueueCommand::isNodeWallet(const std::string& walletName)
 
     return walletsInfo.value(QString::fromStdString(walletName)).isNodeWallet;
 }
-
-REGISTER_COMMAND_READ(DapGetWalletInfoQueueCommand, "wallet")

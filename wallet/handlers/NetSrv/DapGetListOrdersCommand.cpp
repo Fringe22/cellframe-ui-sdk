@@ -1,6 +1,5 @@
 #include "DapGetListOrdersCommand.h"
 #include "RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Requests/DapRequestBase.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -37,6 +36,7 @@ DapGetListOrdersCommand::DapGetListOrdersCommand(const std::string& name)
 
 DapJsonValue DapGetListOrdersCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
     DapJsonObject objOrders;
     std::string errMsg;
@@ -155,5 +155,3 @@ DapJsonValue DapGetListOrdersCommand::executeCommand(const DapJsonObject& params
     resultObj.insert(RESULT_KEY, objOrders);
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetListOrdersCommand, "network")

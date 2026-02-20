@@ -1,7 +1,6 @@
 #include "DapLedgerTxHashCommand.h"
 #include "Requests/RequestValidator/DapLedgerInfoRequest.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -13,6 +12,7 @@ DapLedgerTxHashCommand::DapLedgerTxHashCommand(const std::string& asServicename)
 
 DapJsonValue DapLedgerTxHashCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -70,5 +70,3 @@ DapJsonValue DapLedgerTxHashCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapLedgerTxHashCommand, "general")

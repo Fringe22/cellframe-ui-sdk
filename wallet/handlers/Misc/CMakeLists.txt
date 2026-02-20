@@ -5,7 +5,6 @@ find_package(Qt6 REQUIRED COMPONENTS Core)
 # Root-level handler files (miscellaneous commands)
 #       It is compiled in main app instead
 set(MISC_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/../DapActivateClientCommand.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapBlockCountCommand.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapBlockListSignedCommand.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapCheckUrlWithHttpClient.cpp
@@ -23,7 +22,6 @@ set(MISC_SOURCES
 
 set(MISC_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/../CommandType.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/../DapActivateClientCommand.h
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapBlockCountCommand.h
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapBlockListSignedCommand.h
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapCheckUrlWithHttpClient.h

@@ -1,5 +1,4 @@
 #include "DapGetSrvDexMarketRateCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexMarketRateRequest.h"
 #include "Helpers/DapRequestTypes.h"
 
@@ -15,6 +14,7 @@ DapGetSrvDexMarketRateCommand::DapGetSrvDexMarketRateCommand(const std::string& 
 
 DapJsonValue DapGetSrvDexMarketRateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -26,5 +26,3 @@ DapJsonValue DapGetSrvDexMarketRateCommand::executeCommand(const DapJsonObject& 
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvDexMarketRateCommand, "exchange")

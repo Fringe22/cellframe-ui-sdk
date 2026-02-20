@@ -1,5 +1,4 @@
 #include "DapNodeRestart.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/DapExitRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -14,6 +13,7 @@ DapNodeRestart::DapNodeRestart(const std::string& name)
 
 DapJsonValue DapNodeRestart::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap p = Dap::jsonObjectToParamMap(params);
     p[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -23,5 +23,3 @@ DapJsonValue DapNodeRestart::executeCommand(const DapJsonObject& params)
     resultObj.insert(RESULT_KEY, DapJsonValue(std::string("")));
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapNodeRestart, "node")

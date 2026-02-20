@@ -1,6 +1,5 @@
 #include "DapTxSrvDexPurchase.h"
 #include "CellframeNode.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -112,5 +111,3 @@ std::string DapTxSrvDexPurchase::preparationJson(const DapJsonObject& data, std:
         return getError(errorMessage);
     return txJson;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSrvDexPurchase, "exchange")

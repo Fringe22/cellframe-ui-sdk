@@ -6,7 +6,6 @@
 #include "dap_enc_key.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
-#include "Factory/CommandRegistration.h"
 #include <sys/stat.h>
 
 #define LOG_TAG "CreateCertificateCommand"
@@ -19,6 +18,7 @@ CreateCertificateCommand::CreateCertificateCommand(const std::string& name)
 
 DapJsonValue CreateCertificateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string errorMessage;
     if(!validateCreateParams(params, errorMessage))
     {
@@ -143,5 +143,3 @@ bool CreateCertificateCommand::addMetaDataToCert(const std::string& certName, co
 
     return true;
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(CreateCertificateCommand, "certificate")

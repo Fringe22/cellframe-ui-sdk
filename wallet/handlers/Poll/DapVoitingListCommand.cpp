@@ -1,6 +1,5 @@
 #include "DapVoitingListCommand.h"
 #include "RequestValidator/Poll/DapPollListRequest.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Requests/DapRequestBase.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -15,6 +14,7 @@ DapVoitingListCommand::DapVoitingListCommand(const std::string& name)
 
 DapJsonValue DapVoitingListCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     auto resultJson = DapPollListRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
     auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapVoitingListCommand");
 
@@ -70,5 +70,3 @@ DapJsonValue DapVoitingListCommand::executeCommand(const DapJsonObject& params)
     resultObject.insert(RESULT_KEY, resultArray);
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapVoitingListCommand, "voting")

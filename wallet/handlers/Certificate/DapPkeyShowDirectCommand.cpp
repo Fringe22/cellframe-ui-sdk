@@ -2,7 +2,6 @@
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "DapPkeyShowDirectCommand"
 
@@ -14,6 +13,7 @@ DapPkeyShowDirectCommand::DapPkeyShowDirectCommand(const std::string& name)
 
 DapJsonValue DapPkeyShowDirectCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string status = statusOK();
     std::string errorMessage;
     std::string certPath = params.value(Dap::KeysParam::PATH_CERT).toString();
@@ -77,5 +77,3 @@ std::string DapPkeyShowDirectCommand::getPublicKeyDirect(const std::string& cert
 
     return publicKey;
 }
-
-REGISTER_COMMAND_READ(DapPkeyShowDirectCommand, "certificate")

@@ -1,7 +1,6 @@
 #include "DapGetVpnServerListCommand.h"
 #include "Response/DapGetListOrdersResponse.h"
 #include "Response/DapGetNodeIPResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -17,6 +16,7 @@ DapGetVpnServerListCommand::DapGetVpnServerListCommand(const std::string& name)
 
 DapJsonValue DapGetVpnServerListCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
     paramsMap[Dap::KeysParam::SRV_UID] = "1";
 
@@ -198,5 +198,3 @@ DapJsonValue DapGetVpnServerListCommand::executeCommand(const DapJsonObject& par
     resultObj.insert(RESULT_KEY, serversArray);
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetVpnServerListCommand, "vpn")

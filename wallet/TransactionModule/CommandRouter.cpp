@@ -116,8 +116,8 @@ void CommandRouter::route(
                "CommandRouter::route",
                "DataManager not set. Call initialize() before routing.");
     
-    QString workerClass = descriptor->workerClassName();
-    const auto* realDescriptor = CommandExecution::CommandRegistry::instance()->findCommand(workerClass);
+    QString workerClass = QString::fromStdString(descriptor->workerClassName());
+    const auto* realDescriptor = CommandExecution::CommandRegistry::instance()->findCommand(workerClass.toStdString());
     if(!realDescriptor)
     {
         realDescriptor = descriptor;

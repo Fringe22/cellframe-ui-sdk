@@ -1,7 +1,6 @@
 #include "DapRunCmdCommand.h"
 #include "Requests/RequestValidator/DapRunNodeCmdRequest.h"
 #include "Requests/RequestValidator/DapRunToolCmdRequest.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -23,6 +22,7 @@ void DapRunCmdCommand::forceStopAllOperations()
 
 DapJsonValue DapRunCmdCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
     paramsMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -102,5 +102,3 @@ DapJsonValue DapRunCmdCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(response);
 }
-
-REGISTER_COMMAND_READ(DapRunCmdCommand, "general")

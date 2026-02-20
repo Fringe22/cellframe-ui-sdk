@@ -130,6 +130,19 @@ inline OperationContext buildContext(const QString& nodeUrl,
     return ctx;
 }
 
+/**
+ * @brief Convert ParamMap to DapJsonObject (Qt-free path)
+ */
+inline DapJsonObject toJsonObject(const ParamMap& pmap)
+{
+    DapJsonObject result;
+    for(const auto& [key, value] : pmap)
+    {
+        result.insert(key, DapJsonValue(value));
+    }
+    return result;
+}
+
 // Forward declaration for mutual recursion with toJsonValue
 inline DapJsonValue toJsonValue(const QVariant& var);
 

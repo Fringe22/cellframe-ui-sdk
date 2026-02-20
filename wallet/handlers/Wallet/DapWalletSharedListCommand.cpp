@@ -1,5 +1,4 @@
 #include "DapWalletSharedListCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Requests/DapWalletSharedListRequest.h"
 #include "Requests/DapRequestBase.h"
@@ -12,6 +11,7 @@ DapWalletSharedListCommand::DapWalletSharedListCommand(const std::string& name)
 
 DapJsonValue DapWalletSharedListCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapWalletSharedListRequest request;
     auto resultJson = request.requestToNode(Dap::jsonObjectToParamMap(params));
 
@@ -40,5 +40,3 @@ DapJsonValue DapWalletSharedListCommand::executeCommand(const DapJsonObject& par
     resultObject.insert(RESULT_KEY, DapJsonValue(mainResult));
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapWalletSharedListCommand, "wallet")

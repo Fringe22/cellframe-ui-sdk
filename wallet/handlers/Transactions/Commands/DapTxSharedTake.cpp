@@ -1,5 +1,4 @@
 #include "DapTxSharedTake.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 extern "C"
@@ -101,5 +100,3 @@ std::string DapTxSharedTake::preparationJson(const DapJsonObject& data, std::str
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSharedTake, "transaction")

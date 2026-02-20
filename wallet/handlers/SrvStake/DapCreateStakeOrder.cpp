@@ -1,7 +1,6 @@
 #include "DapCreateStakeOrder.h"
 #include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/SrvStake/DapSrvStakeOrderCreateRequest.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -14,6 +13,7 @@ DapCreateStakeOrder::DapCreateStakeOrder(const std::string& name)
 
 DapJsonValue DapCreateStakeOrder::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject stakeOrderObject;
 
     if(params.contains(Dap::KeysParam::FROM))
@@ -88,5 +88,3 @@ DapJsonValue DapCreateStakeOrder::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateStakeOrder, "staking")

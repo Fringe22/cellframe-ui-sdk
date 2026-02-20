@@ -7,9 +7,8 @@
 #ifndef ICOMMAND_DESCRIPTOR_H
 #define ICOMMAND_DESCRIPTOR_H
 
-#include <QString>
-#include <QStringList>
-#include <QVariantMap>
+#include <string>
+#include <vector>
 
 namespace CommandExecution {
 
@@ -61,7 +60,7 @@ public:
      * For DapAbstractCommand: class name (e.g., "DapTxCreate")
      * For Web3Method: method name (e.g., "cellframe_sendTransaction")
      */
-    virtual QString commandName() const = 0;
+    virtual std::string commandName() const = 0;
     
     /**
      * @brief Alternative names for the command
@@ -69,7 +68,7 @@ public:
      * Allows backward compatibility and aliasing.
      * E.g., "SendTransaction" -> "cellframe_sendTransaction"
      */
-    virtual QStringList aliases() const { return {}; }
+    virtual std::vector<std::string> aliases() const { return {}; }
     
     /**
      * @brief Command execution type (Read/Write)
@@ -97,12 +96,12 @@ public:
      * Used for UI organization and permission grouping.
      * Examples: "wallet", "transaction", "network", "certificate"
      */
-    virtual QString category() const { return "general"; }
+    virtual std::string category() const { return "general"; }
     
     /**
      * @brief Human-readable description
      */
-    virtual QString description() const { return QString(); }
+    virtual std::string description() const { return {}; }
     
     /**
      * @brief Check if command should use transaction queue
@@ -130,7 +129,7 @@ public:
      * For Web3Method, this returns commandClass().
      * For native commands, returns the command name itself.
      */
-    virtual QString workerClassName() const { return commandName(); }
+    virtual std::string workerClassName() const { return commandName(); }
 };
 
 /**
@@ -142,12 +141,12 @@ public:
 class CommandDescriptor : public ICommandDescriptor {
 public:
     CommandDescriptor(
-        const QString& name,
+        const std::string& name,
         CommandType type,
-        const QString& category = "general",
+        const std::string& category = "general",
         ApprovalRequirement approval = ApprovalRequirement::Optional,
-        const QString& description = QString(),
-        const QStringList& aliases = {},
+        const std::string& description = {},
+        const std::vector<std::string>& aliases = {},
         bool useQueue = true,
         bool enrichment = true
     ) : m_name(name)
@@ -160,22 +159,22 @@ public:
       , m_enrichment(enrichment)
     {}
     
-    QString commandName() const override { return m_name; }
-    QStringList aliases() const override { return m_aliases; }
+    std::string commandName() const override { return m_name; }
+    std::vector<std::string> aliases() const override { return m_aliases; }
     CommandType type() const override { return m_type; }
     ApprovalRequirement approvalRequirement() const override { return m_approval; }
-    QString category() const override { return m_category; }
-    QString description() const override { return m_description; }
+    std::string category() const override { return m_category; }
+    std::string description() const override { return m_description; }
     bool usesTransactionQueue() const override { return m_useQueue && m_type == CommandType::Write; }
     bool requiresEnrichment() const override { return m_enrichment && m_type == CommandType::Write; }
     
 private:
-    QString m_name;
+    std::string m_name;
     CommandType m_type;
-    QString m_category;
+    std::string m_category;
     ApprovalRequirement m_approval;
-    QString m_description;
-    QStringList m_aliases;
+    std::string m_description;
+    std::vector<std::string> m_aliases;
     bool m_useQueue;
     bool m_enrichment;
 };

@@ -1,6 +1,5 @@
 #include "DapTxSrvDexOrderRemove.h"
 #include "CellframeNode.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -100,5 +99,3 @@ std::string DapTxSrvDexOrderRemove::preparationJson(const DapJsonObject& data, s
         return getError(errorMessage);
     return txJson;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSrvDexOrderRemove, "exchange")

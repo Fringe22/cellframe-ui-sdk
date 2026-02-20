@@ -1,6 +1,5 @@
 #include "DapGetNetworkStatusCommand.h"
 #include "Response/DapNetworkStatusResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -14,6 +13,7 @@ DapGetNetworkStatusCommand::DapGetNetworkStatusCommand(const std::string& name)
 
 DapJsonValue DapGetNetworkStatusCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     if(isShuttingDown())
     {
         dapWarning() << "[" << name() << "] Aborting executeCommand - application is shutting down";
@@ -46,5 +46,3 @@ void DapGetNetworkStatusCommand::forceStopAllOperations()
     dapDebug() << "[" << name() << "] forceStopAllOperations() called - stopping network status request";
     m_shuttingDown = true;
 }
-
-REGISTER_COMMAND_READ(DapGetNetworkStatusCommand, "network")

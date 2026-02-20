@@ -1,5 +1,4 @@
 #include "DapSaveHistoryExecutedCmdCommand.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -18,6 +17,7 @@ DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const std::st
 
 DapJsonValue DapSaveHistoryExecutedCmdCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string command = params.value(Dap::KeysParam::COMMAND_KEY).toString();
     std::string filePath = params.value(Dap::KeysParam::PATH).toString();
 
@@ -51,5 +51,3 @@ DapJsonValue DapSaveHistoryExecutedCmdCommand::executeCommand(const DapJsonObjec
 
     return DapJsonValue();
 }
-
-REGISTER_COMMAND_READ(DapSaveHistoryExecutedCmdCommand, "history")

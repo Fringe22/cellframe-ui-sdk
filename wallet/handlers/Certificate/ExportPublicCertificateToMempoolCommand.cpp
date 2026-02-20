@@ -2,7 +2,6 @@
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "ExportPublicCertificateToMempoolCommand"
 
@@ -14,6 +13,7 @@ ExportPublicCertificateToMempoolCommand::ExportPublicCertificateToMempoolCommand
 
 DapJsonValue ExportPublicCertificateToMempoolCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string errorMessage = "Export to mempool functionality not yet implemented";
     std::string status = statusOK();
     std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
@@ -63,5 +63,3 @@ DapJsonValue ExportPublicCertificateToMempoolCommand::executeCommand(const DapJs
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToMempoolCommand, "certificate")

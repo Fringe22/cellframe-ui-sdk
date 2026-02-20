@@ -1,7 +1,6 @@
 #include "DapBlockListSignedCommand.h"
 #include "Requests/RequestValidator/DapBlockListSignedInfoRequest.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -13,6 +12,7 @@ DapBlockListSignedCommand::DapBlockListSignedCommand(const std::string& asServic
 
 DapJsonValue DapBlockListSignedCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -106,5 +106,3 @@ DapJsonValue DapBlockListSignedCommand::executeCommand(const DapJsonObject& para
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapBlockListSignedCommand, "general")

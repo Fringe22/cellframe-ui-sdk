@@ -1,5 +1,4 @@
 #include "DapUpdateLogsCommand.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -19,6 +18,7 @@ DapUpdateLogsCommand::DapUpdateLogsCommand(const std::string& asServicename,
 
 DapJsonValue DapUpdateLogsCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     bool hasBufferSize = false;
     if(params.contains("bufferSize"))
     {
@@ -86,5 +86,3 @@ void DapUpdateLogsCommand::readLogFile()
     }
     dapLogFile.close();
 }
-
-REGISTER_COMMAND_READ(DapUpdateLogsCommand, "general")

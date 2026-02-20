@@ -1,5 +1,4 @@
 #include "DapNetIdCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapNetworkIdRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Requests/DapRequestBase.h"
@@ -15,6 +14,7 @@ DapNetIdCommand::DapNetIdCommand(const std::string& name)
 
 DapJsonValue DapNetIdCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -57,5 +57,3 @@ DapJsonValue DapNetIdCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapNetIdCommand, "network")

@@ -1,7 +1,6 @@
 #include "DapTxVoting.h"
 #include "dap_chain_net_srv_voting.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -106,5 +105,3 @@ std::string DapTxVoting::preparationJson(const DapJsonObject& data, std::string&
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxVoting, "transaction")

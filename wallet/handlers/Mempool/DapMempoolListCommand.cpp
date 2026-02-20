@@ -1,6 +1,5 @@
 #include "DapMempoolListCommand.h"
 #include "Response/DapFeeResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "DapRequestBoundary.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -15,6 +14,7 @@ DapMempoolListCommand::DapMempoolListCommand(const std::string& name)
 
 DapJsonValue DapMempoolListCommand::executeCommand(const DapJsonObject& params)
 {
+    DapGetWalletHistoryCommandBase::executeCommand(params);
     QVariantMap qParams = Dap::toQVariantMap(params);
 
     dapInfo() << "[" LOG_TAG "] Get mempool list" << params.keys().size() << "params";
@@ -64,5 +64,3 @@ DapJsonValue DapMempoolListCommand::executeCommand(const DapJsonObject& params)
     resultObject.insert(RESULT_KEY, txHistory);
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapMempoolListCommand, "mempool")

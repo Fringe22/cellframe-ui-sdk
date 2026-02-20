@@ -6,9 +6,11 @@
 
 #include "DapCommandRegistrar.h"
 #include "CommandRegistration.h"
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapCommandRegistrar"
 
 // Root level commands
-#include "DapActivateClientCommand.h"
 #include "DapBlockCountCommand.h"
 #include "DapBlockListSignedCommand.h"
 #include "DapCheckUrlWithHttpClient.h"
@@ -171,12 +173,11 @@ using namespace CommandExecution;
 
 void DapCommandRegistrar::registerAllCommands()
 {
-    qDebug() << "[DapCommandRegistrar] Registering all commands...";
+    dapInfo() << "[DapCommandRegistrar] Registering all commands...";
 
     // ======================== READ commands ========================
 
     // Root level - general
-    UnifiedCommandRegistrar<DapActivateClientCommand>("DapActivateClientCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapBlockCountCommand>("DapBlockCountCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapBlockListSignedCommand>("DapBlockListSignedCommand", CommandType::Read, "general", ApprovalRequirement::None);
     UnifiedCommandRegistrar<DapCheckUrlWithHttpClient>("DapCheckUrlWithHttpClient", CommandType::Read, "general", ApprovalRequirement::None);
@@ -319,39 +320,39 @@ void DapCommandRegistrar::registerAllCommands()
     // ======================== WRITE commands (no queue) ========================
 
     // Certificate - write
-    UnifiedCommandRegistrar<AddSignatureToCertificateCommand>("AddSignatureToCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<CopyCertificateCommand>("CopyCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<CreateCertificateCommand>("CreateCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<CreateCertificateDirectCommand>("CreateCertificateDirectCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DeleteCertificateCommand>("DeleteCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<ExportPublicCertificateToFileCommand>("ExportPublicCertificateToFileCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<ExportPublicCertificateToFileDirectCommand>("ExportPublicCertificateToFileDirectCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<ExportPublicCertificateToMempoolCommand>("ExportPublicCertificateToMempoolCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, QString(), false);
+    UnifiedCommandRegistrar<AddSignatureToCertificateCommand>("AddSignatureToCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<CopyCertificateCommand>("CopyCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<CreateCertificateCommand>("CreateCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<CreateCertificateDirectCommand>("CreateCertificateDirectCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DeleteCertificateCommand>("DeleteCertificateCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<ExportPublicCertificateToFileCommand>("ExportPublicCertificateToFileCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<ExportPublicCertificateToFileDirectCommand>("ExportPublicCertificateToFileDirectCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<ExportPublicCertificateToMempoolCommand>("ExportPublicCertificateToMempoolCommand", CommandType::Write, "certificate", ApprovalRequirement::Optional, "", false);
 
     // Root level - write no queue
-    UnifiedCommandRegistrar<DapCreateOrderValidatorCommand>("DapCreateOrderValidatorCommand", CommandType::Write, "general", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapCreateVPNOrder>("DapCreateVPNOrder", CommandType::Write, "vpn", ApprovalRequirement::Optional, QString(), false);
+    UnifiedCommandRegistrar<DapCreateOrderValidatorCommand>("DapCreateOrderValidatorCommand", CommandType::Write, "general", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapCreateVPNOrder>("DapCreateVPNOrder", CommandType::Write, "vpn", ApprovalRequirement::Optional, "", false);
 
     // Node - write
-    UnifiedCommandRegistrar<DapNodeDel>("DapNodeDel", CommandType::Write, "node", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapNodeRestart>("DapNodeRestart", CommandType::Write, "node", ApprovalRequirement::Optional, QString(), false);
+    UnifiedCommandRegistrar<DapNodeDel>("DapNodeDel", CommandType::Write, "node", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapNodeRestart>("DapNodeRestart", CommandType::Write, "node", ApprovalRequirement::Optional, "", false);
 
     // Remove
-    UnifiedCommandRegistrar<DapRemoveChainsOrGdbCommand>("DapRemoveChainsOrGdbCommand", CommandType::Write, "general", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapRemoveTransactionsQueueCommand>("DapRemoveTransactionsQueueCommand", CommandType::Write, "transaction", ApprovalRequirement::Optional, QString(), false);
+    UnifiedCommandRegistrar<DapRemoveChainsOrGdbCommand>("DapRemoveChainsOrGdbCommand", CommandType::Write, "general", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapRemoveTransactionsQueueCommand>("DapRemoveTransactionsQueueCommand", CommandType::Write, "transaction", ApprovalRequirement::Optional, "", false);
 
     // SrvStake - write
-    UnifiedCommandRegistrar<DapCreateStakeOrder>("DapCreateStakeOrder", CommandType::Write, "staking", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapSrvStakeRemove>("DapSrvStakeRemove", CommandType::Write, "staking", ApprovalRequirement::Optional, QString(), false);
+    UnifiedCommandRegistrar<DapCreateStakeOrder>("DapCreateStakeOrder", CommandType::Write, "staking", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapSrvStakeRemove>("DapSrvStakeRemove", CommandType::Write, "staking", ApprovalRequirement::Optional, "", false);
 
     // Wallet - write
-    UnifiedCommandRegistrar<DapCreatePassForWallet>("DapCreatePassForWallet", CommandType::Write, "wallet", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapCreateWalletCommand>("DapCreateWalletCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapCreateWalletNodeCommand>("DapCreateWalletNodeCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapMigrateWalletsCommand>("DapMigrateWalletsCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapMoveWalletCommand>("DapMoveWalletCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapRemoveWalletCommand>("DapRemoveWalletCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, QString(), false);
-    UnifiedCommandRegistrar<DapWalletActivateOrDeactivateCommand>("DapWalletActivateOrDeactivateCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, QString(), false);
+    UnifiedCommandRegistrar<DapCreatePassForWallet>("DapCreatePassForWallet", CommandType::Write, "wallet", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapCreateWalletCommand>("DapCreateWalletCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapCreateWalletNodeCommand>("DapCreateWalletNodeCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapMigrateWalletsCommand>("DapMigrateWalletsCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapMoveWalletCommand>("DapMoveWalletCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapRemoveWalletCommand>("DapRemoveWalletCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, "", false);
+    UnifiedCommandRegistrar<DapWalletActivateOrDeactivateCommand>("DapWalletActivateOrDeactivateCommand", CommandType::Write, "wallet", ApprovalRequirement::Optional, "", false);
 
-    qDebug() << "[DapCommandRegistrar] All commands registered successfully";
+    dapInfo() << "[DapCommandRegistrar] All commands registered successfully";
 }

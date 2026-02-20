@@ -1,6 +1,5 @@
 #include "DapCreateWalletCommand.h"
 #include "DapWalletInterface.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -13,6 +12,7 @@ DapCreateWalletCommand::DapCreateWalletCommand(const std::string& name)
 
 DapJsonValue DapCreateWalletCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     dapDebug() << "[" << name() << "] [executeCommand]";
 
     std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -44,5 +44,3 @@ DapJsonValue DapCreateWalletCommand::executeCommand(const DapJsonObject& params)
     outputObj.insert(RESULT_KEY, DapJsonValue(resultObj));
     return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateWalletCommand, "wallet")

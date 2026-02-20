@@ -1,6 +1,7 @@
 #pragma once
 
 #include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/DapRequestBoundary.h"
 #include "DapTransactionQueueController.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "CommandKeys.h"
@@ -35,28 +36,26 @@ public:
         if (toQueueManager(commandTx, request, opContext, respond))
         {
             // Queue is ready - execute command
-            auto queueCallback = [callback, opContext](const QVariant& result)
+            auto queueCallback = [callback, opContext](const DapJsonValue& jsonResult)
             {
+                QVariant result = Dap::toQVariant(jsonResult);
                 DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
                 Q_ASSERT_X(controller, "DapTransactionQueueController", "Not found");
                 controller->createTransactionRespond(result, opContext);
-                
+
                 if(callback)
                 {
-                    // Process result to add wallet_address on error and remove queueHash
                     QVariant processedResult = processTransactionResult(result, opContext);
                     callback(processedResult);
                 }
             };
 
-            // Session MUST be set by the caller (via processor->setSession)
             auto* session = CommandExecution::SessionRegistry::instance()->findSession(QString::fromStdString(opContext.sessionId));
             Q_ASSERT_X(session, "DapQueueTransactionChooser::sendTxWithContext",
                        qPrintable(QString("Session required for command: %1, sessionId: %2")
                                   .arg(commandTx, QString::fromStdString(opContext.sessionId))));
-            
-            // Run with operation context - params stay clean
-            DapTaskRunner::runWithContext(commandTx, request, opContext, session, std::move(queueCallback));
+
+            DapTaskRunner::run(commandTx.toStdString(), Dap::toJsonObject(request), opContext, session, std::move(queueCallback));
         }
         else
         {

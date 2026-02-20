@@ -1,6 +1,5 @@
 #include "DapGetNodeVersionCommand.h"
 #include "Response/DapVersionResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -14,6 +13,7 @@ DapGetNodeVersionCommand::DapGetNodeVersionCommand(const std::string& name)
 
 DapJsonValue DapGetNodeVersionCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -40,5 +40,3 @@ DapJsonValue DapGetNodeVersionCommand::executeCommand(const DapJsonObject& param
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetNodeVersionCommand, "node")

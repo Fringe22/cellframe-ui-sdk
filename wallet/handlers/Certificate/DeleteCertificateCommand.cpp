@@ -4,7 +4,6 @@
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
 #include <system_error>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "DeleteCertificateCommand"
 
@@ -15,6 +14,7 @@ DeleteCertificateCommand::DeleteCertificateCommand(const std::string& name)
 
 DapJsonValue DeleteCertificateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string errorMessage;
     std::string status = statusOK();
     std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
@@ -75,5 +75,3 @@ DapJsonValue DeleteCertificateCommand::executeCommand(const DapJsonObject& param
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DeleteCertificateCommand, "certificate")

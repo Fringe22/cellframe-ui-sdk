@@ -18,6 +18,8 @@ class DapGetWalletInfoQueueCommand : public DapGetWalletInfoCommand
 public:
     explicit DapGetWalletInfoQueueCommand(const std::string& name);
 
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
+
 protected:
     bool getAvailableBalance(const std::string& walletAddr, const std::string& datoshi, const std::string& ticker,
                              std::string& availableDatoshi, std::string& availableCoins) override;

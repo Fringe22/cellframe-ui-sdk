@@ -1,5 +1,4 @@
 #include "DapMoveWalletCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -14,6 +13,7 @@ DapMoveWalletCommand::DapMoveWalletCommand(const std::string& name)
 
 DapJsonValue DapMoveWalletCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string currWalletAddr = params.value(Dap::KeysParam::PATH_WALLETS_FROM).toString();
     std::string walletAddr = params.value(Dap::KeysParam::PATH_WALLETS_TO).toString();
 
@@ -81,5 +81,3 @@ DapJsonValue DapMoveWalletCommand::executeCommand(const DapJsonObject& params)
     result.insert(RESULT_KEY, DapJsonValue(resulObject));
     return DapJsonValue(result);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapMoveWalletCommand, "wallet")

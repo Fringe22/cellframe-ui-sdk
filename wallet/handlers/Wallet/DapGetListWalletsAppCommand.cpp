@@ -1,6 +1,5 @@
 #include "DapGetListWalletsAppCommand.h"
 #include "DapWalletInterface.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <vector>
@@ -12,6 +11,7 @@ DapGetListWalletsAppCommand::DapGetListWalletsAppCommand(const std::string& name
 
 DapJsonValue DapGetListWalletsAppCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonArray walletsArray;
     DapJsonObject resultObject;
 
@@ -45,5 +45,3 @@ DapJsonValue DapGetListWalletsAppCommand::executeCommand(const DapJsonObject& pa
     resultObject.insert(RESULT_KEY, DapJsonValue(walletsArray));
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetListWalletsAppCommand, "wallet")

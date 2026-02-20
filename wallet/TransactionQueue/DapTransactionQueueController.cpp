@@ -901,9 +901,11 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     QueuedOperation opCopy = op;
     QPointer<DapTransactionQueueController> self = this;
 
-    DapTaskRunner::runWithContext(QString::fromStdString(op.commandName), Dap::toVariantMap(op.effectiveParams), op, session,
-        [self, opCopy](const QVariant& result) {
-            if(self) self->createTransactionRespond(result, opCopy);
+    DapTaskRunner::run(op.commandName, Dap::toJsonObject(op.effectiveParams), op, session,
+        [self, opCopy](const DapJsonValue& jsonResult)
+        {
+            if(self)
+                self->createTransactionRespond(Dap::toQVariant(jsonResult), opCopy);
         });
 }
 

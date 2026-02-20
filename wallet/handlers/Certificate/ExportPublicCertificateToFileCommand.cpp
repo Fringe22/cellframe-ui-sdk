@@ -6,7 +6,6 @@
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
-#include "Factory/CommandRegistration.h"
 
 extern "C" {
 #include "dap_cert.h"
@@ -21,6 +20,7 @@ ExportPublicCertificateToFileCommand::ExportPublicCertificateToFileCommand(const
 
 DapJsonValue ExportPublicCertificateToFileCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string status = statusOK();
     std::string errorMessage;
     std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
@@ -140,5 +140,3 @@ DapCertificateType::AccessKeyType ExportPublicCertificateToFileCommand::getAcces
     dap_cert_delete(certFile);
     return res;
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToFileCommand, "certificate")

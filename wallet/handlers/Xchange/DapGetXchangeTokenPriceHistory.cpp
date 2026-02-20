@@ -2,7 +2,6 @@
 #include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 #include "DapCoin.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -46,6 +45,7 @@ static bool isValidRateStr(const std::string& s)
 
 DapJsonValue DapGetXchangeTokenPriceHistory::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string currentNodeUrl = nodeUrl();
     std::string network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     std::string tokenFrom = params.value(Dap::KeysParam::TOKEN_FROM).toString();
@@ -161,5 +161,3 @@ DapJsonValue DapGetXchangeTokenPriceHistory::executeCommand(const DapJsonObject&
     outputObj.insert(RESULT_KEY, DapJsonValue(resultObject));
     return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeTokenPriceHistory, "history")

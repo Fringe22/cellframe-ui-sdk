@@ -1,7 +1,6 @@
 #include "DapNodeListCommand.h"
 #include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 #include <regex>
@@ -15,6 +14,7 @@ DapNodeListCommand::DapNodeListCommand(const std::string& name)
 
 DapJsonValue DapNodeListCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap paramMap = Dap::jsonObjectToParamMap(params);
 
     std::string result = DapNodeListRequest(operationContext()).requestToNodeText(paramMap);
@@ -53,5 +53,3 @@ DapJsonValue DapNodeListCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapNodeListCommand, "node")

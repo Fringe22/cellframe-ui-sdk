@@ -3,7 +3,6 @@
 #include "Requests/RequestValidator/Xchange/DapXchangeOrdersRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -16,6 +15,7 @@ DapGetXchangeOrdersList::DapGetXchangeOrdersList(const std::string& name)
 
 DapJsonValue DapGetXchangeOrdersList::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     std::string currentNodeUrl = nodeUrl();
     std::string ownerAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
@@ -145,5 +145,3 @@ DapJsonValue DapGetXchangeOrdersList::executeCommand(const DapJsonObject& params
     resultObject.insert(RESULT_KEY, DapJsonValue(obj));
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeOrdersList, "exchange")

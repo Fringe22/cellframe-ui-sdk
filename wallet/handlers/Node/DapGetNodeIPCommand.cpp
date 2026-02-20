@@ -1,5 +1,4 @@
 #include "DapGetNodeIPCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -16,6 +15,7 @@ DapGetNodeIPCommand::DapGetNodeIPCommand(const std::string& name)
 
 DapJsonValue DapGetNodeIPCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -131,5 +131,3 @@ DapJsonValue DapGetNodeIPCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetNodeIPCommand, "node")

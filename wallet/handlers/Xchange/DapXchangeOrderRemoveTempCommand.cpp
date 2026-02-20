@@ -1,5 +1,4 @@
 #include "DapXchangeOrderRemoveTempCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Helpers/CommandKeys.h"
 #include "Requests/RequestValidator/Xchange/DapXchangeOrederRemoveRequest.h"
@@ -13,6 +12,7 @@ DapXchangeOrderRemoveTempCommand::DapXchangeOrderRemoveTempCommand(const std::st
 
 DapJsonValue DapXchangeOrderRemoveTempCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     std::string wallet = params.value(Dap::KeysParam::WALLET_NAME).toString();
     std::string hash = params.value(Dap::KeysParam::TX_HASH).toString();
@@ -53,5 +53,3 @@ DapJsonValue DapXchangeOrderRemoveTempCommand::executeCommand(const DapJsonObjec
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapXchangeOrderRemoveTempCommand, "exchange")

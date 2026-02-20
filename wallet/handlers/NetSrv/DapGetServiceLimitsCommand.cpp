@@ -1,6 +1,5 @@
 #include "DapGetServiceLimitsCommand.h"
 #include "RequestValidator/NetSrv/DapNetSrvGetLimitsRequest.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -15,6 +14,7 @@ DapGetServiceLimitsCommand::DapGetServiceLimitsCommand(const std::string& name)
 
 DapJsonValue DapGetServiceLimitsCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     auto respond = DapNetSrvGetLimitsRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
     std::string result = respond.rawString();
 
@@ -56,5 +56,3 @@ DapJsonValue DapGetServiceLimitsCommand::executeCommand(const DapJsonObject& par
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetServiceLimitsCommand, "network")

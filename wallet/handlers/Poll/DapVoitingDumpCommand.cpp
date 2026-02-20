@@ -1,5 +1,4 @@
 #include "DapVoitingDumpCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Poll/DapPollDumpRequest.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -14,6 +13,7 @@ DapVoitingDumpCommand::DapVoitingDumpCommand(const std::string& name)
 
 DapJsonValue DapVoitingDumpCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject resultObject;
     auto requestResult = DapPollDumpRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
     DapJsonDocument requestDoc = DapJsonDocument::fromJson(requestResult.rawString());
@@ -198,5 +198,3 @@ DapJsonValue DapVoitingDumpCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapVoitingDumpCommand, "voting")

@@ -1,5 +1,4 @@
 #include "DapGetSrvDexOrderBookCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexOrderBookRequest.h"
 #include "Helpers/DapRequestTypes.h"
 
@@ -15,6 +14,7 @@ DapGetSrvDexOrderBookCommand::DapGetSrvDexOrderBookCommand(const std::string& na
 
 DapJsonValue DapGetSrvDexOrderBookCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -26,5 +26,3 @@ DapJsonValue DapGetSrvDexOrderBookCommand::executeCommand(const DapJsonObject& p
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvDexOrderBookCommand, "exchange")

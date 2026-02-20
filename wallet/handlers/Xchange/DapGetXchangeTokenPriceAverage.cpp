@@ -1,7 +1,6 @@
 #include "DapGetXchangeTokenPriceAverage.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Response/DapXchangeAverageResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "DapCoin.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -36,6 +35,7 @@ static bool isValidRate(const std::string& rateStr)
 
 DapJsonValue DapGetXchangeTokenPriceAverage::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     std::string tokenFrom = params.value(Dap::KeysParam::TOKEN_FROM).toString();
     std::string tokenTo = params.value(Dap::KeysParam::TOKEN_TO).toString();
@@ -100,5 +100,3 @@ DapJsonValue DapGetXchangeTokenPriceAverage::executeCommand(const DapJsonObject&
     resultObj.insert(RESULT_KEY, DapJsonValue(obj));
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeTokenPriceAverage, "exchange")

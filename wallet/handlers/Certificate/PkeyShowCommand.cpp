@@ -2,7 +2,6 @@
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "PkeyShowCommand"
 
@@ -14,6 +13,7 @@ PkeyShowCommand::PkeyShowCommand(const std::string& name)
 
 DapJsonValue PkeyShowCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string status = statusOK();
     std::string errorMessage;
     std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
@@ -63,5 +63,3 @@ DapJsonValue PkeyShowCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(PkeyShowCommand, "certificate")

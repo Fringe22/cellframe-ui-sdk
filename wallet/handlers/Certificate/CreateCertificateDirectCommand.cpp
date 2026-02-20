@@ -11,7 +11,6 @@ extern "C" {
 #include <DapLogCpp/DapLog.h>
 #include <sys/stat.h>
 #include <filesystem>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "CreateCertificateDirectCommand"
 
@@ -23,6 +22,7 @@ CreateCertificateDirectCommand::CreateCertificateDirectCommand(const std::string
 
 DapJsonValue CreateCertificateDirectCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string errorMessage;
     if(!validateCreateParams(params, errorMessage))
     {
@@ -252,5 +252,3 @@ DapCertificateInterface::MetadataValue CreateCertificateDirectCommand::jsonValue
 
     return val.toString();
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(CreateCertificateDirectCommand, "certificate")

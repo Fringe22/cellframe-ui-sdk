@@ -1,7 +1,6 @@
 #include "DapTxCond.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -117,5 +116,3 @@ std::string DapTxCond::preparationJson(const DapJsonObject& data, std::string& e
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxCond, "transaction")

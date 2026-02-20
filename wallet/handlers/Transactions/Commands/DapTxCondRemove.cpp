@@ -1,5 +1,4 @@
 #include "DapTxCondRemove.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 extern "C"
@@ -53,5 +52,3 @@ std::string DapTxCondRemove::preparationJson(const DapJsonObject& data, std::str
 
     return getError("Failed to create conditional transaction removal");
 }
-
-REGISTER_COMMAND_WRITE(DapTxCondRemove, "transaction")

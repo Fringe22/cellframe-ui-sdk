@@ -1,6 +1,5 @@
 #include "DapTxSrvDexOrderUpdate.h"
 #include "CellframeNode.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -103,5 +102,3 @@ std::string DapTxSrvDexOrderUpdate::preparationJson(const DapJsonObject& data, s
         return getError(errorMessage);
     return txJson;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSrvDexOrderUpdate, "exchange")

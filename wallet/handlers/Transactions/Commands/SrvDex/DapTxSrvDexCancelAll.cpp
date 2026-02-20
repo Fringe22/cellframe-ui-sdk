@@ -1,6 +1,5 @@
 #include "DapTxSrvDexCancelAll.h"
 #include "CellframeNode.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -110,5 +109,3 @@ std::string DapTxSrvDexCancelAll::preparationJson(const DapJsonObject& data, std
         return getError(errorMessage);
     return txJson;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSrvDexCancelAll, "exchange")

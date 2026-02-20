@@ -1,7 +1,6 @@
 #include "DapGetTxHistoryByTx.h"
 #include "Helpers/CommandKeys.h"
 #include "RequestValidator/DapTxHistoryByTxRequest.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 
 DapGetTxHistoryByTx::DapGetTxHistoryByTx(const std::string& name)
@@ -11,6 +10,7 @@ DapGetTxHistoryByTx::DapGetTxHistoryByTx(const std::string& name)
 
 DapJsonValue DapGetTxHistoryByTx::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap paramMap = Dap::jsonObjectToParamMap(params);
     auto respondVar = DapTxHistoryByTxRequest(operationContext()).requestToNode(paramMap);
     auto respond = DapRequestBase::getJsonResultDoc(respondVar, "DapGetTxHistoryByTx");
@@ -99,5 +99,3 @@ DapJsonValue DapGetTxHistoryByTx::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetTxHistoryByTx, "history")

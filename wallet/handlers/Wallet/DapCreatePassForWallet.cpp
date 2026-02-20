@@ -1,5 +1,4 @@
 #include "DapCreatePassForWallet.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Wallet/DapConvertWalletRequest.h"
 #include "DapWalletInterface.h"
@@ -15,6 +14,7 @@ DapCreatePassForWallet::DapCreatePassForWallet(const std::string& name)
 
 DapJsonValue DapCreatePassForWallet::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     dapDebug() << "[" << name() << "] [executeCommand]";
 
     std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
@@ -41,5 +41,3 @@ DapJsonValue DapCreatePassForWallet::executeCommand(const DapJsonObject& params)
     resultObj.insert(RESULT_KEY, DapJsonValue(isCreated ? std::string("Success") : std::string("Error, password is not created")));
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreatePassForWallet, "wallet")

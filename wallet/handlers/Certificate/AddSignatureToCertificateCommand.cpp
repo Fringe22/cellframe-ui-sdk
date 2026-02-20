@@ -2,7 +2,6 @@
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "AddSignatureToCertificateCommand"
 
@@ -12,8 +11,9 @@ AddSignatureToCertificateCommand::AddSignatureToCertificateCommand(const std::st
     dapDebug() << "[AddSignatureToCertificateCommand] Initialized with service name:" << name.c_str();
 }
 
-DapJsonValue AddSignatureToCertificateCommand::executeCommand(const DapJsonObject&)
+DapJsonValue AddSignatureToCertificateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     dapWarning() << "[AddSignatureToCertificateCommand] Add signature to certificate command is not yet implemented";
     std::string errorMessage = "AddSignatureToCertificate command is not yet implemented";
 
@@ -23,5 +23,3 @@ DapJsonValue AddSignatureToCertificateCommand::executeCommand(const DapJsonObjec
 
     return DapJsonValue(resultWrapper);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(AddSignatureToCertificateCommand, "certificate")

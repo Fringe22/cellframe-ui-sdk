@@ -1,5 +1,4 @@
 #include "DapGetSrvDexVolumeCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexVolumeRequest.h"
 #include "Helpers/DapRequestTypes.h"
 
@@ -15,6 +14,7 @@ DapGetSrvDexVolumeCommand::DapGetSrvDexVolumeCommand(const std::string& name)
 
 DapJsonValue DapGetSrvDexVolumeCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -26,5 +26,3 @@ DapJsonValue DapGetSrvDexVolumeCommand::executeCommand(const DapJsonObject& para
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvDexVolumeCommand, "exchange")

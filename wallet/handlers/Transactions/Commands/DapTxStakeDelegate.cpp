@@ -1,6 +1,5 @@
 #include "DapTxStakeDelegate.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -108,5 +107,3 @@ std::string DapTxStakeDelegate::preparationJson(const DapJsonObject& data, std::
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxStakeDelegate, "transaction")

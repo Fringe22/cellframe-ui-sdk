@@ -1,5 +1,4 @@
 #include "DapAddNodeCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Node/DapNodeAddRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -14,6 +13,7 @@ DapAddNodeCommand::DapAddNodeCommand(const std::string& name)
 
 DapJsonValue DapAddNodeCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -56,5 +56,3 @@ void DapAddNodeCommand::forceStopAllOperations()
     dapDebug() << "[DapAddNodeCommand] Force stopping all operations due to shutdown";
     DapAbstractCommand::forceStopAllOperations();
 }
-
-REGISTER_COMMAND_READ(DapAddNodeCommand, "node")

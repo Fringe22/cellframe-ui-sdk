@@ -1,5 +1,4 @@
 #include "DapGetSrvDexSpreadCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexSpreadRequest.h"
 #include "Helpers/DapRequestTypes.h"
 
@@ -15,6 +14,7 @@ DapGetSrvDexSpreadCommand::DapGetSrvDexSpreadCommand(const std::string& name)
 
 DapJsonValue DapGetSrvDexSpreadCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -26,5 +26,3 @@ DapJsonValue DapGetSrvDexSpreadCommand::executeCommand(const DapJsonObject& para
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvDexSpreadCommand, "exchange")

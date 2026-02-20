@@ -1,7 +1,6 @@
 #include "ExportPublicCertificateToFileDirectCommand.h"
 #include "CellframeNodeConfig.h"
 #include "CertificateManager/DapCertificateType.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
@@ -23,6 +22,7 @@ ExportPublicCertificateToFileDirectCommand::ExportPublicCertificateToFileDirectC
 
 DapJsonValue ExportPublicCertificateToFileDirectCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string status = statusOK();
     std::string errorMessage;
 
@@ -232,5 +232,3 @@ DapCertificateType::AccessKeyType ExportPublicCertificateToFileDirectCommand::ge
             return DapCertificateType::Error;
     }
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToFileDirectCommand, "certificate")

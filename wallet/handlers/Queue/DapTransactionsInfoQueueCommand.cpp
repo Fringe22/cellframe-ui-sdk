@@ -1,8 +1,6 @@
 #include "DapTransactionsInfoQueueCommand.h"
 #include "DapTransactionQueueController.h"
 #include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
-
 DapTransactionsInfoQueueCommand::DapTransactionsInfoQueueCommand(const std::string& name)
     : DapAbstractCommand(name)
 {
@@ -10,6 +8,7 @@ DapTransactionsInfoQueueCommand::DapTransactionsInfoQueueCommand(const std::stri
 
 DapJsonValue DapTransactionsInfoQueueCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     QVariantMap paramsMap = Dap::toQVariantMap(params);
 
@@ -110,5 +109,3 @@ DapJsonValue DapTransactionsInfoQueueCommand::executeCommand(const DapJsonObject
 
     return DapJsonValue(mainObj);
 }
-
-REGISTER_COMMAND_READ(DapTransactionsInfoQueueCommand, "transaction")

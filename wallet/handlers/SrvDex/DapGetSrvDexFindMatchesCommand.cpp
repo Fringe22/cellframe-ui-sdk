@@ -1,5 +1,4 @@
 #include "DapGetSrvDexFindMatchesCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexFindMatchesRequest.h"
 #include "Helpers/DapRequestTypes.h"
 
@@ -15,6 +14,7 @@ DapGetSrvDexFindMatchesCommand::DapGetSrvDexFindMatchesCommand(const std::string
 
 DapJsonValue DapGetSrvDexFindMatchesCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -26,5 +26,3 @@ DapJsonValue DapGetSrvDexFindMatchesCommand::executeCommand(const DapJsonObject&
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvDexFindMatchesCommand, "exchange")

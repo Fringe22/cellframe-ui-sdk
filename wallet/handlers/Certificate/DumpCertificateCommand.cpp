@@ -7,7 +7,6 @@
 #include "DapCertificateInterface.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "DumpCertificateCommand"
 
@@ -19,6 +18,7 @@ DumpCertificateCommand::DumpCertificateCommand(const std::string& name)
 
 DapJsonValue DumpCertificateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string status = statusOK();
     std::string errorMessage;
     std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
@@ -133,5 +133,3 @@ std::string DumpCertificateCommand::resolveCertificatePath(const std::string& ce
 
     return path;
 }
-
-REGISTER_COMMAND_READ(DumpCertificateCommand, "certificate")

@@ -29,7 +29,7 @@ bool IExecutionSession::canExecuteCommand(const ICommandDescriptor* descriptor) 
     
     // Check category restrictions
     QStringList categories = allowedCategories();
-    if (!categories.isEmpty() && !categories.contains(descriptor->category())) {
+    if (!categories.isEmpty() && !categories.contains(QString::fromStdString(descriptor->category()))) {
         return false;
     }
     
@@ -215,7 +215,7 @@ bool ExecutionSessionBase::canExecuteCommand(const ICommandDescriptor* descripto
         QuotaCheckResult result = quota->check(descriptor, QVariantMap{});
         if (result.decision == QuotaDecision::Denied) {
             qWarning() << LOG_TAG << "Quota" << quota->quotaType() 
-                      << "denied command" << descriptor->commandName()
+                      << "denied command" << QString::fromStdString(descriptor->commandName())
                       << ":" << result.message;
             return false;
         }
@@ -263,7 +263,7 @@ QuotaCheckResult ExecutionSessionBase::checkQuotas(const ICommandDescriptor* des
         // Early exit if denied
         if (result.decision == QuotaDecision::Denied) {
             qWarning() << LOG_TAG << "Quota" << quota->quotaType() 
-                      << "denied" << descriptor->commandName()
+                      << "denied" << QString::fromStdString(descriptor->commandName())
                       << ":" << result.message;
             return result;
         }
@@ -271,7 +271,7 @@ QuotaCheckResult ExecutionSessionBase::checkQuotas(const ICommandDescriptor* des
         // Log auto-approve
         if (quotaResult.decision == QuotaDecision::AutoApproved) {
             qDebug() << LOG_TAG << "Quota" << quota->quotaType() 
-                    << "allows auto-approve for" << descriptor->commandName();
+                    << "allows auto-approve for" << QString::fromStdString(descriptor->commandName());
         }
     }
     

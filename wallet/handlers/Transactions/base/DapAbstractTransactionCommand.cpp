@@ -77,6 +77,7 @@ DapAbstractTransactionCommand::~DapAbstractTransactionCommand()
 
 DapJsonValue DapAbstractTransactionCommand::executeCommand(const DapJsonObject& params)
 {
+    DapTransactionBaseCommand::executeCommand(params);
     DapJsonObject paramsCopy = params;
     std::string message = checkParams(paramsCopy);
 
@@ -412,23 +413,26 @@ std::string DapAbstractTransactionCommand::addTsdSection(const std::string& txJs
     dap_chain_datum_tx_t* s_tx = NULL;
     struct json_object* s_json = json_tokener_parse(txJson.c_str());
     json_object* l_jobj_errors = json_object_new_array();
-    if(dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0)
+    int l_parse_result = dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL);
+
+    const char* l_errors = json_object_to_json_string(l_jobj_errors);
+    if(l_errors && std::string(l_errors) != "[]")
     {
-        const char* l_errors = json_object_to_json_string(l_jobj_errors);
-        if(l_errors)
-        {
-            errorMessage = l_errors;
-            size_t pos;
-            while((pos = errorMessage.find('[')) != std::string::npos) errorMessage.erase(pos, 1);
-            while((pos = errorMessage.find(']')) != std::string::npos) errorMessage.erase(pos, 1);
-            while((pos = errorMessage.find('"')) != std::string::npos) errorMessage.erase(pos, 1);
-            if(!errorMessage.empty()) return std::string();
-        }
-        dapInfo() << "Successfully datum processing";
+        dapWarning() << "[" LOG_TAG "::addTsdSection] datum warnings:" << l_errors;
+    }
+
+    if(l_parse_result == 0)
+    {
+        dapInfo() << "[" LOG_TAG "::addTsdSection] Successfully datum processing";
     }
     else
     {
-        dapWarning() << "Can't create datum";
+        errorMessage = "Can't create datum from TX JSON";
+        if(l_errors && std::string(l_errors) != "[]")
+        {
+            errorMessage += std::string(": ") + l_errors;
+        }
+        dapWarning() << "[" LOG_TAG "::addTsdSection]" << errorMessage;
         json_object_put(l_jobj_errors);
         return std::string();
     }
@@ -501,32 +505,35 @@ std::string DapAbstractTransactionCommand::signTx(const std::string& txJson,
     s_key = DapWalletInterface::getWalletKey(walletName, walletPath);
     if(!s_key)
     {
+        errorMessage = "Failed to get wallet key for '" + walletName + "'";
         return std::string();
     }
 
     struct json_object* s_json = json_tokener_parse(txJson.c_str());
     json_object* l_jobj_errors = json_object_new_array();
-    if(dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL) == 0)
+    int l_parse_result = dap_chain_tx_datum_from_json(s_json, NULL, l_jobj_errors, &s_tx, NULL, NULL);
+
+    // Log warnings from l_jobj_errors but do not treat them as fatal.
+    // Warnings like "Sanity check error" from dap_chain_net_srv_stake_get_fee_validators
+    // are expected when a_net is NULL (wallet client has no local chain data).
+    const char* l_errors = json_object_to_json_string(l_jobj_errors);
+    if(l_errors && std::string(l_errors) != "[]")
     {
-        const char* l_errors = json_object_to_json_string(l_jobj_errors);
-        if(l_errors)
-        {
-            errorMessage = l_errors;
-            size_t pos;
-            while((pos = errorMessage.find('[')) != std::string::npos) errorMessage.erase(pos, 1);
-            while((pos = errorMessage.find(']')) != std::string::npos) errorMessage.erase(pos, 1);
-            while((pos = errorMessage.find('"')) != std::string::npos) errorMessage.erase(pos, 1);
-            if(!errorMessage.empty())
-            {
-                dap_enc_key_delete(s_key);
-                return std::string();
-            }
-        }
-        dapInfo() << "Successfully datum processing";
+        dapWarning() << "[" LOG_TAG "::signTx] datum warnings:" << l_errors;
+    }
+
+    if(l_parse_result == 0)
+    {
+        dapInfo() << "[" LOG_TAG "::signTx] Successfully datum processing";
     }
     else
     {
-        dapWarning() << "Can't create datum";
+        errorMessage = "Can't create datum from TX JSON";
+        if(l_errors && std::string(l_errors) != "[]")
+        {
+            errorMessage += std::string(": ") + l_errors;
+        }
+        dapWarning() << "[" LOG_TAG "::signTx]" << errorMessage;
         dap_enc_key_delete(s_key);
         json_object_put(l_jobj_errors);
         return std::string();

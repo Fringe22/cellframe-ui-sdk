@@ -3,7 +3,6 @@
 #include "DapWalletInterface.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapWalletInfoResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Helpers/CommandKeys.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -18,6 +17,7 @@ DapGetWalletInfoCommand::DapGetWalletInfoCommand(const std::string& name)
 
 DapJsonValue DapGetWalletInfoCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     if(isShuttingDown())
     {
         dapWarning() << "[" << name() << "] Aborting executeCommand - application is shutting down";
@@ -164,5 +164,3 @@ bool DapGetWalletInfoCommand::isNodeWallet(const std::string& walletName)
     (void)walletName;
     return false;
 }
-
-REGISTER_COMMAND_READ(DapGetWalletInfoCommand, "wallet")

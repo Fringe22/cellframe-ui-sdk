@@ -1,5 +1,4 @@
 #include "DapRemoveWalletCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
@@ -14,6 +13,7 @@ DapRemoveWalletCommand::DapRemoveWalletCommand(const std::string& name)
 
 DapJsonValue DapRemoveWalletCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     bool isDeleted = false;
     DapJsonObject resultObj;
 
@@ -78,5 +78,3 @@ DapJsonValue DapRemoveWalletCommand::executeCommand(const DapJsonObject& params)
     outputObj.insert(RESULT_KEY, DapJsonValue(resultObj));
     return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveWalletCommand, "wallet")

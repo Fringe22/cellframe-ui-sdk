@@ -1,5 +1,4 @@
 #include "MempoolCheckCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Mempool/DapMempoolCheckRequest.h"
 #include "Requests/DapRequestBase.h"
@@ -15,6 +14,7 @@ MempoolCheckCommand::MempoolCheckCommand(const std::string& name)
 
 DapJsonValue MempoolCheckCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject resultObj;
     DapJsonObject mempoolAnswer;
     std::string errorMsg;
@@ -71,5 +71,3 @@ DapJsonValue MempoolCheckCommand::executeCommand(const DapJsonObject& params)
     resultObj.insert(RESULT_KEY, mempoolAnswer);
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(MempoolCheckCommand, "mempool")

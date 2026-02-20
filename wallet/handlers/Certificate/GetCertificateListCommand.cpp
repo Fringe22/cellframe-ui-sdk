@@ -7,7 +7,6 @@
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
-#include "Factory/CommandRegistration.h"
 
 #define LOG_TAG "GetCertificateListCommand"
 
@@ -19,6 +18,7 @@ GetCertificateListCommand::GetCertificateListCommand(const std::string& name)
 
 DapJsonValue GetCertificateListCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCertificateCommand::executeCommand(params);
     std::string status = statusOK();
     std::string errorMessage;
     DapJsonArray result;
@@ -153,5 +153,3 @@ DapCertificateType::AccessKeyType GetCertificateListCommand::getAccessKeyType(co
     auto sdkResult = DapCertificateInterface::getAccessKeyType(certFilePath);
     return convertAccessKeyType(sdkResult);
 }
-
-REGISTER_COMMAND_READ(GetCertificateListCommand, "certificate")

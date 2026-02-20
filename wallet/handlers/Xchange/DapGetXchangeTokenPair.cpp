@@ -3,7 +3,6 @@
 #include "RequestValidator/Xchange/DapXchangeTokenPairListRequest.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -16,6 +15,7 @@ DapGetXchangeTokenPair::DapGetXchangeTokenPair(const std::string& name)
 
 DapJsonValue DapGetXchangeTokenPair::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string currentNodeUrl = nodeUrl();
     std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
 
@@ -108,5 +108,3 @@ DapJsonValue DapGetXchangeTokenPair::executeCommand(const DapJsonObject& params)
     resultObject.insert(RESULT_KEY, DapJsonValue(arrPairs));
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeTokenPair, "exchange")

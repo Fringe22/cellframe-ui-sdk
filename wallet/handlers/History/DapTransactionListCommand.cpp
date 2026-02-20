@@ -3,7 +3,6 @@
 #include "Helpers/CommandKeys.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Response/DapFeeResponse.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -16,6 +15,7 @@ DapTransactionListCommand::DapTransactionListCommand(const std::string& name)
 
 DapJsonValue DapTransactionListCommand::executeCommand(const DapJsonObject& params)
 {
+    DapGetWalletHistoryCommandBase::executeCommand(params);
     QVariantMap qParams = Dap::toQVariantMap(params);
     dapInfo() << "Get transaction list";
 
@@ -44,5 +44,3 @@ DapJsonValue DapTransactionListCommand::executeCommand(const DapJsonObject& para
     DapJsonDocument dapDoc = DapJsonDocument::fromJson(qtDoc.toJson(QJsonDocument::Compact).toStdString());
     return DapJsonValue(dapDoc.object());
 }
-
-REGISTER_COMMAND_READ(DapTransactionListCommand, "history")

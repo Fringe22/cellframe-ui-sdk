@@ -1,7 +1,6 @@
 #include "DapGetListTokensCommand.h"
 #include "Requests/Response/DapListNetworksResponse.h"
 #include "Requests/Response/DapListTokensResponse.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -13,6 +12,7 @@ DapGetListTokensCommand::DapGetListTokensCommand(const std::string& asServicenam
 
 DapJsonValue DapGetListTokensCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonArray array;
 
     Dap::ParamMap request = Dap::jsonObjectToParamMap(params);
@@ -69,5 +69,3 @@ DapJsonValue DapGetListTokensCommand::executeCommand(const DapJsonObject& params
     resultObj.insert(RESULT_KEY, DapJsonValue(array));
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetListTokensCommand, "general")

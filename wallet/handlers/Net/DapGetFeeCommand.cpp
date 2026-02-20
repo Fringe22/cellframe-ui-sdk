@@ -1,6 +1,5 @@
 #include "DapGetFeeCommand.h"
 #include "Response/DapFeeResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -14,6 +13,7 @@ DapGetFeeCommand::DapGetFeeCommand(const std::string& name)
 
 DapJsonValue DapGetFeeCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -82,5 +82,3 @@ DapJsonValue DapGetFeeCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetFeeCommand, "network")

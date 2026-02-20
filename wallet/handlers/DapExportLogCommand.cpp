@@ -1,5 +1,4 @@
 #include "DapExportLogCommand.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -19,6 +18,7 @@ DapExportLogCommand::DapExportLogCommand(const std::string& asServicename)
 
 DapJsonValue DapExportLogCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string sourcePath;
     std::string targetPath;
 
@@ -113,5 +113,3 @@ DapJsonValue DapExportLogCommand::executeCommand(const DapJsonObject& params)
     resultObj.insert(RESULT_KEY, DapJsonValue(true));
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapExportLogCommand, "general")

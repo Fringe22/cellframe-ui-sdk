@@ -7,6 +7,7 @@
 #ifndef COMMAND_REGISTRATION_H
 #define COMMAND_REGISTRATION_H
 
+#include <string>
 #include "Core/ICommandDescriptor.h"
 #include "Core/CommandRegistry.h"
 #include "DapWorkerFactory.h"
@@ -22,24 +23,26 @@
 namespace CommandExecution {
 
 template<typename CommandClass>
-class UnifiedCommandRegistrar {
+class UnifiedCommandRegistrar
+{
 public:
-    UnifiedCommandRegistrar(const QString& name,
+    UnifiedCommandRegistrar(const std::string& name,
                             CommandType type,
-                            const QString& category,
+                            const std::string& category,
                             ApprovalRequirement approval = ApprovalRequirement::Optional,
-                            const QString& description = QString(),
+                            const std::string& description = {},
                             bool useQueue = true)
     {
-        std::string stdName = name.toStdString();
-        DapWorkerFactory::instance()->registerWorker(stdName,
-            [](const std::string& serviceName) -> DapAbstractCommand* {
+        DapWorkerFactory::instance()->registerWorker(name,
+            [](const std::string& serviceName) -> DapAbstractCommand*
+            {
                 return new CommandClass(serviceName);
             });
 
         CommandRegistry::instance()->registerCommand(
             std::make_unique<CommandDescriptor>(
-                name, type, category, approval, description, QStringList{}, useQueue
+                name, type, category, approval, description,
+                std::vector<std::string>{}, useQueue
             )
         );
     }
@@ -58,18 +61,6 @@ public:
             ); \
     }
 
-#define REGISTER_COMMAND_READ_DESC(ClassName, category, description) \
-    namespace { \
-        static CommandExecution::UnifiedCommandRegistrar<ClassName> \
-            _unified_##ClassName##_registrar( \
-                #ClassName, \
-                CommandExecution::CommandType::Read, \
-                category, \
-                CommandExecution::ApprovalRequirement::None, \
-                description \
-            ); \
-    }
-
 #define REGISTER_COMMAND_WRITE(ClassName, category) \
     namespace { \
         static CommandExecution::UnifiedCommandRegistrar<ClassName> \
@@ -81,18 +72,6 @@ public:
             ); \
     }
 
-#define REGISTER_COMMAND_WRITE_DESC(ClassName, category, description) \
-    namespace { \
-        static CommandExecution::UnifiedCommandRegistrar<ClassName> \
-            _unified_##ClassName##_registrar( \
-                #ClassName, \
-                CommandExecution::CommandType::Write, \
-                category, \
-                CommandExecution::ApprovalRequirement::Optional, \
-                description \
-            ); \
-    }
-
 #define REGISTER_COMMAND_WRITE_NO_QUEUE(ClassName, category) \
     namespace { \
         static CommandExecution::UnifiedCommandRegistrar<ClassName> \
@@ -101,20 +80,7 @@ public:
                 CommandExecution::CommandType::Write, \
                 category, \
                 CommandExecution::ApprovalRequirement::Optional, \
-                QString(), \
-                false \
-            ); \
-    }
-
-#define REGISTER_COMMAND_WRITE_NO_QUEUE_DESC(ClassName, category, description) \
-    namespace { \
-        static CommandExecution::UnifiedCommandRegistrar<ClassName> \
-            _unified_##ClassName##_registrar( \
-                #ClassName, \
-                CommandExecution::CommandType::Write, \
-                category, \
-                CommandExecution::ApprovalRequirement::Optional, \
-                description, \
+                std::string(), \
                 false \
             ); \
     }
@@ -142,11 +108,6 @@ public:
                     std::make_unique<DescriptorClass>()); \
             } \
         } _custom_##ClassName##_registrar; \
-    }
-
-#define REGISTER_DAP_COMMAND_LEGACY(ClassName) \
-    namespace { \
-        static DapWorkerAutoRegistrar<ClassName> _auto_registrar_##ClassName(#ClassName); \
     }
 
 #endif // COMMAND_REGISTRATION_H

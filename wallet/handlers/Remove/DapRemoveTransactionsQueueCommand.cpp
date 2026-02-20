@@ -1,6 +1,5 @@
 #include "DapRemoveTransactionsQueueCommand.h"
 #include "DapTransactionQueueController.h"
-#include "Factory/CommandRegistration.h"
 #include "DapRequestBoundary.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <QJsonDocument>
@@ -14,6 +13,7 @@ DapRemoveTransactionsQueueCommand::DapRemoveTransactionsQueueCommand(const std::
 
 DapJsonValue DapRemoveTransactionsQueueCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     QVariant qParams = Dap::toQVariant(DapJsonValue(params));
     QJsonObject resultObject = controller->tryRemoveTransactions(qParams);
@@ -21,5 +21,3 @@ DapJsonValue DapRemoveTransactionsQueueCommand::executeCommand(const DapJsonObje
         QJsonDocument(resultObject).toJson(QJsonDocument::Compact).toStdString());
     return DapJsonValue(dapDoc.object());
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveTransactionsQueueCommand, "transaction")

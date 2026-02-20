@@ -1,5 +1,4 @@
 #include "DapTxCondRefill.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 extern "C"
@@ -54,5 +53,3 @@ std::string DapTxCondRefill::preparationJson(const DapJsonObject& data, std::str
     (void)urlList;
     return getError("Failed to create conditional transaction refill");
 }
-
-REGISTER_COMMAND_WRITE(DapTxCondRefill, "transaction")

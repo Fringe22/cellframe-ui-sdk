@@ -1,5 +1,4 @@
 #include "DapWalletSharedInfoCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Requests/DapWalletSharedInfoRequest.h"
 #include "Requests/DapRequestBase.h"
@@ -12,6 +11,7 @@ DapWalletSharedInfoCommand::DapWalletSharedInfoCommand(const std::string& name)
 
 DapJsonValue DapWalletSharedInfoCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapWalletSharedInfoRequest request;
     auto resultJson = request.requestToNode(Dap::jsonObjectToParamMap(params));
 
@@ -40,5 +40,3 @@ DapJsonValue DapWalletSharedInfoCommand::executeCommand(const DapJsonObject& par
     resultObject.insert(RESULT_KEY, DapJsonValue(mainResult));
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapWalletSharedInfoCommand, "wallet")

@@ -1,6 +1,5 @@
 #include "DapGetListWalletsNodeCommand.h"
 #include "Response/DapListWalletsResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 
@@ -11,6 +10,7 @@ DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const std::string& na
 
 DapJsonValue DapGetListWalletsNodeCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     auto walletEntries = DapListWalletsResponse().getListWallets(Dap::jsonObjectToParamMap(params));
 
     DapJsonArray walletsArray;
@@ -28,5 +28,3 @@ DapJsonValue DapGetListWalletsNodeCommand::executeCommand(const DapJsonObject& p
     resultObject.insert(RESULT_KEY, DapJsonValue(walletsArray));
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetListWalletsNodeCommand, "wallet")

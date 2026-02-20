@@ -14,7 +14,7 @@ DapAbstractCommand::DapAbstractCommand(const std::string& name)
 
 DapJsonValue DapAbstractCommand::executeCommand(const DapJsonObject& params)
 {
-    dapDebug() << "[" << m_name << "] [executeCommand]";
+    dapInfo() << "[" << m_name << "] executeCommand";
     return DapJsonValue();
 }
 

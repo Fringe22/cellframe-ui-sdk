@@ -1,6 +1,6 @@
 project(dap-handlers-base)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Network Core5Compat)
+find_package(Qt6 REQUIRED COMPONENTS Core)
 
 # Base command class and core execution infrastructure
 add_library(${PROJECT_NAME} STATIC
@@ -37,8 +37,6 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core
-    Qt6::Network
-    Qt6::Core5Compat
     dap-wallet-helpers
     dap-wallet-requests
     dap-types

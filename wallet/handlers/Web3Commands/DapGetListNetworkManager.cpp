@@ -1,13 +1,13 @@
 #include "DapGetListNetworkManager.h"
-#include "Factory/CommandRegistration.h"
 
 DapGetListNetworkManager::DapGetListNetworkManager(const std::string& name)
     : DapBaseManagerCommand(name)
 {
 }
 
-DapJsonValue DapGetListNetworkManager::executeCommand(const DapJsonObject& /*params*/)
+DapJsonValue DapGetListNetworkManager::executeCommand(const DapJsonObject& params)
 {
+    DapBaseManagerCommand::executeCommand(params);
     auto netList = getManagerProvider()->getNetworkList();
     DapJsonArray networksArray;
     for(const auto& network : netList)
@@ -20,5 +20,3 @@ DapJsonValue DapGetListNetworkManager::executeCommand(const DapJsonObject& /*par
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetListNetworkManager, "web3")

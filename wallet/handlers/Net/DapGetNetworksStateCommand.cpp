@@ -1,7 +1,6 @@
 #include "DapGetNetworksStateCommand.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapNetworkStatusResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -28,6 +27,7 @@ DapGetNetworksStateCommand::DapGetNetworksStateCommand(const std::string& name)
 
 DapJsonValue DapGetNetworksStateCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -126,5 +126,3 @@ std::string DapGetNetworksStateCommand::convertState(const std::string& state)
 
     return state;
 }
-
-REGISTER_COMMAND_READ(DapGetNetworksStateCommand, "network")

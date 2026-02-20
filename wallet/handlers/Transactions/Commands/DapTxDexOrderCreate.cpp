@@ -1,5 +1,4 @@
 #include "DapTxDexOrderCreate.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -21,5 +20,3 @@ std::string DapTxDexOrderCreate::preparationJson(const DapJsonObject& data, std:
     };
     return getError("Xchange order create composer removed, use srv_dex commands");
 }
-
-REGISTER_COMMAND_WRITE(DapTxDexOrderCreate, "transaction")

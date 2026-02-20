@@ -1,5 +1,4 @@
 #include "DapTxSharedHold.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 extern "C"
@@ -109,5 +108,3 @@ std::string DapTxSharedHold::preparationJson(const DapJsonObject& data, std::str
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxSharedHold, "transaction")

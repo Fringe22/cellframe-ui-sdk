@@ -1,5 +1,4 @@
 #include "DapTxJson.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -25,5 +24,3 @@ std::string DapTxJson::preparationJson(const DapJsonObject& data, std::string& e
     std::string json = data.value(Dap::KeysParam::JSON).toString();
     return json;
 }
-
-REGISTER_COMMAND_WRITE(DapTxJson, "transaction")

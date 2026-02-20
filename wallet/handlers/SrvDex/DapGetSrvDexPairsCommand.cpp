@@ -1,5 +1,4 @@
 #include "DapGetSrvDexPairsCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexPairsRequest.h"
 #include "Requests/Response/DapListNetworksResponse.h"
 #include "Helpers/DapRequestTypes.h"
@@ -16,6 +15,7 @@ DapGetSrvDexPairsCommand::DapGetSrvDexPairsCommand(const std::string& name)
 
 DapJsonValue DapGetSrvDexPairsCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
     std::string currentNodeUrl = nodeUrl();
 
@@ -84,5 +84,3 @@ DapJsonValue DapGetSrvDexPairsCommand::executeCommand(const DapJsonObject& param
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvDexPairsCommand, "exchange")

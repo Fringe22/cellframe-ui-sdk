@@ -1,7 +1,6 @@
 #include "DapTxStakeLock.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -103,5 +102,3 @@ std::string DapTxStakeLock::preparationJson(const DapJsonObject& data, std::stri
     json_object_put(l_json_obj);
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxStakeLock, "transaction")

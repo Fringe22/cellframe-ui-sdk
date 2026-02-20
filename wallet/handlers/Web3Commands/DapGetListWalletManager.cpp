@@ -1,14 +1,14 @@
 #include "DapGetListWalletManager.h"
 #include "WalletsManager/DapWalletsManager.h"
-#include "Factory/CommandRegistration.h"
 
 DapGetListWalletManager::DapGetListWalletManager(const std::string& name)
     : DapBaseManagerCommand(name)
 {
 }
 
-DapJsonValue DapGetListWalletManager::executeCommand(const DapJsonObject& /*params*/)
+DapJsonValue DapGetListWalletManager::executeCommand(const DapJsonObject& params)
 {
+    DapBaseManagerCommand::executeCommand(params);
     auto walletsInfo = getManagerProvider()->getWalletManager()->getWalletsInfo();
     DapJsonArray walletsArray;
     for(const auto& wallet : walletsInfo)
@@ -24,5 +24,3 @@ DapJsonValue DapGetListWalletManager::executeCommand(const DapJsonObject& /*para
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetListWalletManager, "wallet")

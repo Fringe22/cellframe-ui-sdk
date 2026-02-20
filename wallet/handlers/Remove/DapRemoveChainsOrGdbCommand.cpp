@@ -1,7 +1,6 @@
 #include "DapRemoveChainsOrGdbCommand.h"
 #include "RequestValidator/Remove/DapRemoveChainsRequest.h"
 #include "RequestValidator/Remove/DapRemoveGDBRequest.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 
@@ -14,6 +13,7 @@ DapRemoveChainsOrGdbCommand::DapRemoveChainsOrGdbCommand(const std::string& name
 
 DapJsonValue DapRemoveChainsOrGdbCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
     std::string flag;
     auto it = paramsMap.find(Dap::KeysParam::FLAG);
@@ -46,5 +46,3 @@ DapJsonValue DapRemoveChainsOrGdbCommand::executeCommand(const DapJsonObject& pa
     resultObj.insert(RESULT_KEY, result);
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapRemoveChainsOrGdbCommand, "general")

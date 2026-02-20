@@ -2,7 +2,6 @@
 #include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Xchange/DapXchangeTxListRequest.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -15,6 +14,7 @@ DapGetXchangeTxList::DapGetXchangeTxList(const std::string& name)
 
 DapJsonValue DapGetXchangeTxList::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string currentNodeUrl = nodeUrl();
     std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
 
@@ -89,5 +89,3 @@ DapJsonValue DapGetXchangeTxList::executeCommand(const DapJsonObject& params)
     outputObj.insert(RESULT_KEY, DapJsonValue(resultObject));
     return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeTxList, "exchange")

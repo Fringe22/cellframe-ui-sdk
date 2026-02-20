@@ -9,8 +9,6 @@
 #include "Core/INodeConfigProvider.h"
 #include "Core/CommandHistoryService.h"
 #include "DataManager/NodeConfig.h"
-#include "Factory/DapTaskRunner.h"
-#include "Factory/OperationContextBuilder.h"
 #include "Helpers/CommandKeys.h"
 
 #include <QDebug>
@@ -111,7 +109,7 @@ void AppCommandDispatcher::dispatch(const CommandRequest& request) {
 
 void AppCommandDispatcher::processRequest(CommandRequest request) {
     // Step 1: Find command descriptor
-    const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(request.commandName);
+    const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(request.commandName.toStdString());
     
     Q_ASSERT_X(descriptor != nullptr, "AppCommandDispatcher::processRequest",
                qPrintable(QString("Unknown command: %1. Register it in CommandRegistry.").arg(request.commandName)));
@@ -198,9 +196,9 @@ QString AppCommandDispatcher::checkPermissions(const CommandRequest& request,
     if(!request.session->canExecuteCommand(descriptor))
     {
         qWarning() << LOG_TAG << "Session" << request.session->sessionId()
-                   << "cannot execute" << descriptor->commandName();
+                   << "cannot execute" << QString::fromStdString(descriptor->commandName());
         return QString("Command '%1' is not allowed for this session")
-            .arg(descriptor->commandName());
+            .arg(QString::fromStdString(descriptor->commandName()));
     }
 
     // System sessions skip existence and access checks

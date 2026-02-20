@@ -1,5 +1,4 @@
 #include "DapTxDexPurchase.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -21,5 +20,3 @@ std::string DapTxDexPurchase::preparationJson(const DapJsonObject& data, std::st
     };
     return getError("Xchange purchase composer removed, use srv_dex commands");
 }
-
-REGISTER_COMMAND_WRITE(DapTxDexPurchase, "transaction")

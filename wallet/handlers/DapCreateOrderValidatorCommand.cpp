@@ -1,7 +1,6 @@
 #include "DapCreateOrderValidatorCommand.h"
 #include "Requests/RequestValidator/SrvStake/DapSrvStakeOrderCreateValidatorRequest.h"
 #include "Requests/DapRequestBase.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -13,6 +12,7 @@ DapCreateOrderValidatorCommand::DapCreateOrderValidatorCommand(const std::string
 
 DapJsonValue DapCreateOrderValidatorCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -86,5 +86,3 @@ DapJsonValue DapCreateOrderValidatorCommand::executeCommand(const DapJsonObject&
 
     return returnError(makeErrorMsg("Error. Unknown error."));
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateOrderValidatorCommand, "general")

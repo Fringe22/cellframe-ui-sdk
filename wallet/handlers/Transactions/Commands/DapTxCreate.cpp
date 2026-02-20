@@ -1,7 +1,6 @@
 #include "DapTxCreate.h"
 #include "dap_common.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <string>
@@ -132,5 +131,3 @@ std::string DapTxCreate::preparationJson(const DapJsonObject& data, std::string&
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxCreate, "transaction")

@@ -1,5 +1,4 @@
 #include "DapHelpDictionaryCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/DapHelpDictionaryRequest.h"
 #include "Requests/DapRequestBase.h"
 
@@ -107,6 +106,7 @@ std::string DapHelpDictionaryCommand::nodeText(DapHelpDictionaryRequest& request
 
 DapJsonValue DapHelpDictionaryCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     (void)params;
     dapInfo() << "executeCommand started, nodeUrl:" << nodeUrl();
 
@@ -193,5 +193,3 @@ std::map<std::string, std::string> DapHelpDictionaryCommand::fetchHelpData(DapHe
 
     return result;
 }
-
-REGISTER_COMMAND_READ(DapHelpDictionaryCommand, "general")

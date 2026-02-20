@@ -1,5 +1,4 @@
 #include "DapNodeDel.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Node/DapNodeDelRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -14,6 +13,7 @@ DapNodeDel::DapNodeDel(const std::string& name)
 
 DapJsonValue DapNodeDel::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -48,5 +48,3 @@ DapJsonValue DapNodeDel::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapNodeDel, "node")

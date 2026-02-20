@@ -2,7 +2,6 @@
 #include "Helpers/DapRequestTypes.h"
 #include "Helpers/CommandKeys.h"
 #include "RequestValidator/SrvStake/DapSrvStakeCheckRequest.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -30,6 +29,7 @@ DapGetSrvStakeCheck::DapGetSrvStakeCheck(const std::string& name)
 
 DapJsonValue DapGetSrvStakeCheck::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string errorMsg;
     DapJsonObject data;
 
@@ -99,5 +99,3 @@ DapJsonValue DapGetSrvStakeCheck::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvStakeCheck, "staking")

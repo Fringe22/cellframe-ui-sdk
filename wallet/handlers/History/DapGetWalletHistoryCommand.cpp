@@ -1,7 +1,6 @@
 #include "DapGetWalletHistoryCommand.h"
 #include "Helpers/CommandKeys.h"
 #include "Response/DapFeeResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "DapRequestBoundary.h"
 #include "DapTransactionQueueController.h"
 #include <DapLogCpp/DapLog.h>
@@ -15,6 +14,7 @@ DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const std::string& name)
 
 DapJsonValue DapGetWalletHistoryCommand::executeCommand(const DapJsonObject& params)
 {
+    DapGetWalletHistoryCommandBase::executeCommand(params);
     if(isShuttingDown())
     {
         dapWarning() << "[" << name().c_str() << "] Aborting executeCommand - application is shutting down";
@@ -82,5 +82,3 @@ void DapGetWalletHistoryCommand::forceStopAllOperations()
     dapDebug() << "[" << name().c_str() << "] forceStopAllOperations() called - stopping wallet history command";
     DapGetWalletHistoryCommandBase::forceStopAllOperations();
 }
-
-REGISTER_COMMAND_READ(DapGetWalletHistoryCommand, "wallet")

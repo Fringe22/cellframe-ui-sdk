@@ -1,5 +1,4 @@
 #include "DapCheckUrlWithHttpClient.h"
-#include "Factory/CommandRegistration.h"
 #include "HttpClient.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -61,6 +60,7 @@ std::string DapCheckUrlWithHttpClient::extractVersionFromUrl(const std::string& 
 
 DapJsonValue DapCheckUrlWithHttpClient::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     if(isShuttingDown())
     {
         dapWarning() << "[" << LOG_TAG << "] Aborting request - application is shutting down";
@@ -193,5 +193,3 @@ DapJsonValue DapCheckUrlWithHttpClient::executeCommand(const DapJsonObject& para
 
     return createSuccessResponse(version);
 }
-
-REGISTER_COMMAND_READ(DapCheckUrlWithHttpClient, "general")

@@ -1,5 +1,4 @@
 #include "DapGetSrvDexSlippageCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Requests/RequestValidator/SrvDex/DapSrvDexSlippageRequest.h"
 #include "Helpers/DapRequestTypes.h"
 
@@ -15,6 +14,7 @@ DapGetSrvDexSlippageCommand::DapGetSrvDexSlippageCommand(const std::string& name
 
 DapJsonValue DapGetSrvDexSlippageCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -26,5 +26,3 @@ DapJsonValue DapGetSrvDexSlippageCommand::executeCommand(const DapJsonObject& pa
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetSrvDexSlippageCommand, "exchange")

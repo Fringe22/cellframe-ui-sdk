@@ -1,6 +1,5 @@
 #include "DapCreateVPNOrder.h"
 #include "Requests/RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
-#include "Factory/CommandRegistration.h"
 
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
@@ -14,6 +13,7 @@ DapCreateVPNOrder::DapCreateVPNOrder(const std::string& asServicename)
 
 DapJsonValue DapCreateVPNOrder::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
     requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
@@ -49,5 +49,3 @@ DapJsonValue DapCreateVPNOrder::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateVPNOrder, "vpn")

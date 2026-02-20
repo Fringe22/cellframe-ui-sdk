@@ -1,5 +1,4 @@
 #include "DapNodeDumpCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Node/DapNodeDumpRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -14,6 +13,7 @@ DapNodeDumpCommand::DapNodeDumpCommand(const std::string& name)
 
 DapJsonValue DapNodeDumpCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     if(isShuttingDown())
     {
         dapWarning() << "[" << name() << "] Aborting executeCommand - application is shutting down";
@@ -55,5 +55,3 @@ void DapNodeDumpCommand::forceStopAllOperations()
     dapDebug() << "[" << name() << "] forceStopAllOperations() called - stopping node dump operation";
     m_shuttingDown = true;
 }
-
-REGISTER_COMMAND_READ(DapNodeDumpCommand, "node")

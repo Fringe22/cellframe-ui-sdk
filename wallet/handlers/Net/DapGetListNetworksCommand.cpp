@@ -1,5 +1,4 @@
 #include "DapGetListNetworksCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapListNetworksRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Requests/DapRequestBase.h"
@@ -15,6 +14,7 @@ DapGetListNetworksCommand::DapGetListNetworksCommand(const std::string& name)
 
 DapJsonValue DapGetListNetworksCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -39,5 +39,3 @@ DapJsonValue DapGetListNetworksCommand::executeCommand(const DapJsonObject& para
 
     return DapJsonValue();
 }
-
-REGISTER_COMMAND_READ(DapGetListNetworksCommand, "network")

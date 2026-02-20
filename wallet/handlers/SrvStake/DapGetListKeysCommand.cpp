@@ -2,7 +2,6 @@
 #include "Helpers/DapRequestTypes.h"
 #include "Helpers/CommandKeys.h"
 #include "RequestValidator/SrvStake/DapSrvStakeListKeysRequest.h"
-#include "Factory/CommandRegistration.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>
 
@@ -15,6 +14,7 @@ DapGetListKeysCommand::DapGetListKeysCommand(const std::string& name)
 
 DapJsonValue DapGetListKeysCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
 
     std::string errorMsg;
@@ -114,5 +114,3 @@ DapJsonValue DapGetListKeysCommand::executeCommand(const DapJsonObject& params)
 
     return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetListKeysCommand, "staking")

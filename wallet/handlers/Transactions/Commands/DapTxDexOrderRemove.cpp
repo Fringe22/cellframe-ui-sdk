@@ -1,6 +1,5 @@
 #include "DapTxDexOrderRemove.h"
 #include "dap_chain_tx_compose.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 
 #include <DapLogCpp/DapLog.h>
@@ -86,5 +85,3 @@ std::string DapTxDexOrderRemove::preparationJson(const DapJsonObject& data, std:
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxDexOrderRemove, "transaction")

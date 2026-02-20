@@ -1,5 +1,4 @@
 #include "DapMigrateWalletsCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "Helpers/CommandKeys.h"
 #include "CellframeNode.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -15,6 +14,7 @@ DapMigrateWalletsCommand::DapMigrateWalletsCommand(const std::string& name)
 
 DapJsonValue DapMigrateWalletsCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     std::string fromPathValue = params.value(Dap::KeysParam::PATH_WALLETS_FROM).toString();
     std::string toPathValue = params.value(Dap::KeysParam::PATH_WALLETS_TO).toString();
 
@@ -103,5 +103,3 @@ DapJsonValue DapMigrateWalletsCommand::executeCommand(const DapJsonObject& param
     outputObj.insert(RESULT_KEY, DapJsonValue(std::string("Success")));
     return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapMigrateWalletsCommand, "wallet")

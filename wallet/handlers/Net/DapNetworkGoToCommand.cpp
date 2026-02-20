@@ -1,5 +1,4 @@
 #include "DapNetworkGoToCommand.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapNetGoRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include "Requests/DapRequestBase.h"
@@ -15,6 +14,7 @@ DapNetworkGoToCommand::DapNetworkGoToCommand(const std::string& name)
 
 DapJsonValue DapNetworkGoToCommand::executeCommand(const DapJsonObject& params)
 {
+    DapAbstractCommand::executeCommand(params);
     DapJsonObject p = params;
     p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
@@ -46,5 +46,3 @@ DapJsonValue DapNetworkGoToCommand::executeCommand(const DapJsonObject& params)
     resultObj.insert(RESULT_KEY, DapJsonValue(dataObj));
     return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapNetworkGoToCommand, "network")
