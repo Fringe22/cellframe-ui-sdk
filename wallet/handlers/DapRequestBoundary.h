@@ -176,7 +176,7 @@ inline DapJsonValue toJsonValue(const QVariant& var)
     case QMetaType::Int:
         return DapJsonValue(var.toInt());
     case QMetaType::LongLong:
-        return DapJsonValue(var.toLongLong());
+        return DapJsonValue(static_cast<int64_t>(var.toLongLong()));
     case QMetaType::Double:
         return DapJsonValue(var.toDouble());
     case QMetaType::QVariantMap:
@@ -215,7 +215,7 @@ inline QVariant toQVariant(const DapJsonValue& val)
     case DapJsonValue::Bool:
         return QVariant(val.toBool());
     case DapJsonValue::Int:
-        return QVariant(val.toInt64());
+        return QVariant(static_cast<qlonglong>(val.toInt64()));
     case DapJsonValue::Double:
         return QVariant(val.toDouble());
     case DapJsonValue::String:

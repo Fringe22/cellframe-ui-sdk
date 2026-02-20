@@ -54,7 +54,7 @@ DapJsonValue DapTransactionsInfoQueueCommand::executeCommand(const DapJsonObject
                 }
                 resultObject.insert("command", DapJsonValue(walletQueue[i].commandName));
                 resultObject.insert("placeQueue", DapJsonValue(i));
-                resultObject.insert("time", DapJsonValue(walletQueue[i].createdAt));
+                resultObject.insert("time", DapJsonValue(static_cast<int64_t>(walletQueue[i].createdAt)));
                 found = true;
                 break;
             }
@@ -74,8 +74,8 @@ DapJsonValue DapTransactionsInfoQueueCommand::executeCommand(const DapJsonObject
                 resultObject.insert("walletAddr", DapJsonValue(walletAddr.toStdString()));
                 resultObject.insert("status", DapJsonValue(std::string("removed")));
                 resultObject.insert("command", DapJsonValue(removed.commandName.toStdString()));
-                resultObject.insert("time", DapJsonValue(removed.createdAt));
-                resultObject.insert("removedAt", DapJsonValue(removed.removedAt));
+                resultObject.insert("time", DapJsonValue(static_cast<int64_t>(removed.createdAt)));
+                resultObject.insert("removedAt", DapJsonValue(static_cast<int64_t>(removed.removedAt)));
                 auto reason = removed.reason;
                 resultObject.insert("reasonCode", DapJsonValue(DapTransactionQueueController::removalReasonToCode(reason)));
                 resultObject.insert("reason", DapJsonValue(DapTransactionQueueController::removalReasonToString(reason).toStdString()));

@@ -52,8 +52,8 @@ DapJsonValue DapGetNodeIPCommand::executeCommand(const DapJsonObject& params)
         std::map<std::string, std::string> dumpInfo;
         std::map<std::string, std::string> dumpPorts;
         std::regex regular(
-            R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))",
-            std::regex::multiline);
+            R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))");
+
         auto matchBegin = std::sregex_iterator(result.begin(), result.end(), regular);
         auto matchEnd = std::sregex_iterator();
 
