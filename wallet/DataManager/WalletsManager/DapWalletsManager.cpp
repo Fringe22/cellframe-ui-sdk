@@ -451,6 +451,35 @@ void DapWalletsManager::walletListChangedSlot()
 
         if (hasLiveData || !m_isCachedData)
         {
+            // Preserve rich cached data when transitioning to live mode before full info arrives from node.
+            // Node managers often return skeleton data (name/path only) without addresses/balances/pkey.
+            for (auto it = walletList.begin(); it != walletList.end(); ++it)
+            {
+                if (m_walletsInfo.contains(it.key()))
+                {
+                    const auto &existing = m_walletsInfo.value(it.key());
+                    // Preserve walletInfo (network data with addresses/balances)
+                    if (it->walletInfo.isEmpty() && !existing.walletInfo.isEmpty())
+                    {
+                        it->walletInfo = existing.walletInfo;
+                    }
+                    // Preserve publicKeyHash if new data doesn't have it
+                    if (it->publicKeyHash.isEmpty() && !existing.publicKeyHash.isEmpty())
+                    {
+                        it->publicKeyHash = existing.publicKeyHash;
+                    }
+                    // Preserve walletSign if new data doesn't have it
+                    if (it->walletSign.isEmpty() && !existing.walletSign.isEmpty())
+                    {
+                        it->walletSign = existing.walletSign;
+                    }
+                    // Preserve path if new data doesn't have it (node wallets lack path)
+                    if (it->path.isEmpty() && !existing.path.isEmpty())
+                    {
+                        it->path = existing.path;
+                    }
+                }
+            }
             m_walletsInfo = std::move(walletList);
         }
 
@@ -459,7 +488,7 @@ void DapWalletsManager::walletListChangedSlot()
         {
             m_isCachedData = false;
             emit cachedDataStateChanged(false);
-            DEBUG << "Transitioned from cached to live wallet data";
+            DEBUG << "Transitioned from cached to live wallet data — signal emitted";
         }
 
         propagateAuthorizedWalletLists();

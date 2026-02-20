@@ -28,6 +28,7 @@ private:
     QTimer* m_requestTimeoutTimer = nullptr;  // Timeout for pending request
     bool isSendRequest{false};
     bool m_isConnected{false};  // Track remote node reachability
+    bool m_forceNextUpdate{false};  // Force next networkListRespond to process even if list unchanged
     int m_retryCount{0};
     static constexpr int MAX_RETRY_COUNT = 3;
     static constexpr int REQUEST_TIMEOUT_MS = 15000;  // 15 seconds

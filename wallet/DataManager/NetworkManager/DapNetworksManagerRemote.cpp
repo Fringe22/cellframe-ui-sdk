@@ -132,7 +132,10 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
         QString network = itemValue.toString();
         netList.append(network);
     }
-    if(!DapCommonMethods::isEqualStringList(getNetworkList(), netList))
+    // Force update if flag is set (e.g. after reconnection), or if list actually changed
+    bool shouldUpdate = m_forceNextUpdate || !DapCommonMethods::isEqualStringList(getNetworkList(), netList);
+    m_forceNextUpdate = false;  // Reset flag
+    if(shouldUpdate)
     {
         QStringList toRemoveList = DapCommonMethods::getDifference(getNetworkList(), netList);
         if(!toRemoveList.isEmpty())
@@ -209,5 +212,14 @@ void DapNetworksManagerRemote::setRemoteConnected(bool connected)
     m_isConnected = connected;
     qInfo() << "[DapNetworksManagerRemote] Connection state changed:"
             << (connected ? "CONNECTED" : "DISCONNECTED");
+
+    // When connection is lost, set flag to force update on reconnect.
+    // We don't call netListClear() here because it triggers wallet list refresh
+    // which can inadvertently reset the current wallet selection.
+    if (!connected)
+    {
+        m_forceNextUpdate = true;
+    }
+
     emit isConnectedChanged(connected);
 }
