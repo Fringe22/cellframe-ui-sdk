@@ -173,6 +173,11 @@ using namespace CommandExecution;
 
 void DapCommandRegistrar::registerAllCommands()
 {
+    static bool registered = false;
+    if(registered)
+        return;
+    registered = true;
+
     dapInfo() << "[DapCommandRegistrar] Registering all commands...";
 
     // ======================== READ commands ========================

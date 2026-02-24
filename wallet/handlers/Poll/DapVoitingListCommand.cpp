@@ -29,13 +29,12 @@ DapJsonValue DapVoitingListCommand::executeCommand(const DapJsonObject& params)
         resultObject.insert(ERROR_KEY, error);
         return DapJsonValue(resultObject);
     }
-    QJsonDocument resultDoc_ = Dap::toQJsonDocument(result);
-    if(!result)
+    if(result.isNull())
     {
         resultObject.insert(ERROR_KEY, "Error. Node gave an empty answer.");
         return DapJsonValue(resultObject);
     }
-    if(!resultDoc_.isArray())
+    if(!result.isArray())
     {
         resultObject.insert(ERROR_KEY, "Error. Answer is not an array.");
         return DapJsonValue(resultObject);
