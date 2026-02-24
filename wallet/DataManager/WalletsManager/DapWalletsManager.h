@@ -2,6 +2,7 @@
 
 #include "DapWalletsManagerApp.h"
 #include "DapWalletsManagerNode.h"
+#include "DapWalletCache.h"
 
 class DapWalletsManager : public DapAbstractDataManager
 {
@@ -14,6 +15,14 @@ public:
     void removeNodeManager();
     void createAppManager(const QString& priorityPath, const QString &migratePath = "", const QStringList& otherPath = {});
     void removeAppManager();
+
+    /// Initialize wallet cache. Call after managers are created.
+    void initCache(const QString &dataPath);
+    bool isCachedData() const { return m_isCachedData; }
+
+    /// Switch to cached mode when node connection is lost.
+    /// Keeps current data or loads from disk cache if available.
+    void fallbackToCache();
 
     const QPair<int,QString>& getCurrentWallet() const { return m_currentWallet; }
     const QString& getCurrentNetwork() const { return m_currentNetwork; }
@@ -58,6 +67,7 @@ signals:
     void walletModelUpdateRequired(const QString& walletName, const QString& networkName);
     void walletConfigSaveRequired(const QString& walletName);
     void walletInfoUpdated(const QString& walletName);
+    void cachedDataStateChanged(bool isCached);
     void walletRemoved(const QVariant& result);
 private slots:
     void firstWalletListRespondSlot();
@@ -71,6 +81,7 @@ private:
 private:
     DapWalletsManagerApp* m_walletsApp = nullptr;
     DapWalletsManagerNode* m_walletsNode = nullptr;
+    DapWalletCache* m_cache = nullptr;
 
     QMap<QString, CommonWallet::WalletInfo> m_walletsInfo;
     QPair<int,QString> m_currentWallet = {-1, ""};
@@ -79,5 +90,6 @@ private:
     QVariantList m_duplicateWallets;
 
     bool m_isBackGroundUpdate = false;
+    bool m_isCachedData = false;
 };
 
