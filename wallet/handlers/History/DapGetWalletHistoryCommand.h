@@ -2,33 +2,19 @@
 #define DAPGETWALLETHISTORYCOMMAND_H
 
 #include "DapGetWalletHistoryCommandBase.h"
-#include "DapTransactionQueueController.h"
-#include <QPointer>
+#include <DapJsonCpp/DapJsonDocument.h>
 
 class DapGetWalletHistoryCommand : public DapGetWalletHistoryCommandBase
 {
-    Q_OBJECT
-
 public:
-    DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent = nullptr);
+    DapGetWalletHistoryCommand(const std::string& name);
 
-    QJsonArray getQueueTransactions(const QString& walletName);
-    
-    /// Force stop all background operations immediately (called during shutdown)
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
+
     void forceStopAllOperations() override;
-
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
 
 protected:
     void mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs = "") override;
-
-signals:
-    void transactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs);
-
-private:
-    QPointer<DapTransactionQueueController> m_queueController = nullptr;
-
 };
 
 #endif // DAPGETWALLETHISTORYCOMMAND_H

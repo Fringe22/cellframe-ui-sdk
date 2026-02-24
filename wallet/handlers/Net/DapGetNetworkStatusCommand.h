@@ -1,29 +1,23 @@
 #ifndef DAPGETNETWORKSTATUSCOMMAND_H
 #define DAPGETNETWORKSTATUSCOMMAND_H
 
-#include <QProcess>
-
 #include "DapAbstractCommand.h"
 
 class DapGetNetworkStatusCommand : public DapAbstractCommand
 {
 public:
-    
-    static const QString NAME;
-    static const QString STATE;
-    static const QString TARGET_STATE;
-    static const QString ACTIVE_LINKS_COUNT;
-    static const QString LINKS_COUNT;
-    static const QString NODE_ADDRESS;
-    
-    DapGetNetworkStatusCommand(const QString &asServicename, QObject *parent = nullptr);
+    static constexpr const char* NAME = "name";
+    static constexpr const char* STATE = "state";
+    static constexpr const char* TARGET_STATE = "targetState";
+    static constexpr const char* ACTIVE_LINKS_COUNT = "activeLinksCount";
+    static constexpr const char* LINKS_COUNT = "linksCount";
+    static constexpr const char* NODE_ADDRESS = "nodeAddress";
 
-    /// Force stop all background operations immediately (called during shutdown)
+    explicit DapGetNetworkStatusCommand(const std::string& name);
+
     void forceStopAllOperations() override;
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETNETWORKSTATUSCOMMAND_H

@@ -15,40 +15,44 @@ DapTxCondRemoveFormatter::DapTxCondRemoveFormatter(QObject* parent) : QObject(pa
 
 QVariantMap DapTxCondRemoveFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
-    
+
     QString head = tr("Conditional transaction removal");
-    
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
-    
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
     bodyArray.append(makeBodyItem(tr("Wallet addr.:"), walletAddr, QString(), true));
-    
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
-    
-    QString txHash = params.value(Dap::KeysParam::TX_HASH).toString();
-    if (!txHash.isEmpty()) {
+
+    QString txHash = paramQ(params, Dap::KeysParam::TX_HASH);
+    if(!txHash.isEmpty())
+    {
         bodyArray.append(makeBodyItem(tr("Hash:"), txHash, QString(), true));
     }
-    
-    QString srvUid = params.value(Dap::KeysParam::SRV_UID).toString();
-    if (!srvUid.isEmpty()) {
+
+    QString srvUid = paramQ(params, Dap::KeysParam::SRV_UID);
+    if(!srvUid.isEmpty())
+    {
         bodyArray.append(makeBodyItem(tr("Service UID:"), srvUid));
     }
-    
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString nativeTicker = ctx.nativeTicker;
-    if (!fee.isEmpty()) {
+
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
+    if(!fee.isEmpty())
+    {
         bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
-    if (!ctx.feeNet.isEmpty() && ctx.feeNet != "0.0" && ctx.feeNet != "0") {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString()), nativeTicker));
+    if(!ctx.feeNet.empty() && ctx.feeNet != "0.0" && ctx.feeNet != "0")
+    {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()), nativeTicker));
     }
-    
+
     formattedInfo.insert("head", head);
     formattedInfo.insert("body", bodyArray.toVariantList());
     return formattedInfo;

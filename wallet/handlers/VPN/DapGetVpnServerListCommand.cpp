@@ -1,137 +1,141 @@
 #include "DapGetVpnServerListCommand.h"
 #include "Response/DapGetListOrdersResponse.h"
 #include "Response/DapGetNodeIPResponse.h"
-#include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <algorithm>
+#include <cctype>
 
-DapGetVpnServerListCommand::DapGetVpnServerListCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetVpnServerListCommand"
+
+DapGetVpnServerListCommand::DapGetVpnServerListCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetVpnServerListCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
+    paramsMap[Dap::KeysParam::SRV_UID] = "1";
 
-    QVariantMap paramsMap = args.toMap();
-    paramsMap.insert(Dap::KeysParam::SRV_UID, "1");
+    DapJsonObject resultObj;
+    std::string errMsg;
+    std::string nodeErrorMsg;
 
-    QJsonObject resultObj;
-    QString errMsg;
-    QString nodeErrorMsg;
+    OrdersListResult ordersResult = DapGetListOrdersResponse(operationContext()).getOrdersList(paramsMap);
 
-    OrdersListResult ordersResult = DapGetListOrdersResponse().getOrdersList(Dap::toParamMap(paramsMap));
-
-    // Convert std::vector<std::map<std::string,std::string>> to QJsonArray
-    QJsonArray orders;
+    DapJsonArray orders;
     for(const auto& orderMap : ordersResult.orders)
     {
-        QJsonObject obj;
+        DapJsonObject obj;
         for(const auto& [k, v] : orderMap)
-            obj.insert(QString::fromStdString(k), QString::fromStdString(v));
+        {
+            obj.insert(k, v);
+        }
         orders.append(obj);
     }
 
-    // Check for node error - add error but continue processing
     if(ordersResult.isNodeError)
     {
-        nodeErrorMsg = QString::fromStdString(ordersResult.error);
-        qWarning() << "[DapGetVpnServerListCommand] Node error:" << nodeErrorMsg;
+        nodeErrorMsg = ordersResult.error;
+        dapWarning() << "[" LOG_TAG "] Node error:" << nodeErrorMsg;
     }
 
     // Empty orders list is not an error - there may simply be no orders available
     if(orders.isEmpty())
     {
-        qDebug() << "[DapGetVpnServerListCommand] No orders found";
-        // Add error if there was a node error
-        if(!nodeErrorMsg.isEmpty())
+        dapDebug() << "[" LOG_TAG "] No orders found";
+        if(!nodeErrorMsg.empty())
         {
             resultObj.insert(ERROR_KEY, nodeErrorMsg);
         }
-        resultObj.insert(RESULT_KEY, QJsonArray());
-        QJsonDocument resultDoc(resultObj);
-        return resultDoc.toJson();
+        resultObj.insert(RESULT_KEY, DapJsonArray());
+        return DapJsonValue(resultObj);
     }
 
-    qDebug() << "[DapGetVpnServerListCommand] Received" << orders.size() << "orders";
+    dapDebug() << "[" LOG_TAG "] Received" << orders.size() << "orders";
 
-    QStringList nodeAddresses;
-    for(const auto& orderValue : orders)
+    std::vector<std::string> nodeAddresses;
+    for(int i = 0; i < orders.size(); ++i)
     {
-        QJsonObject order = orderValue.toObject();
-        QString nodeAddr = order.value("node_addr").toString();
-        if(!nodeAddr.isEmpty() && !nodeAddresses.contains(nodeAddr))
+        DapJsonObject order = orders.at(i).toObject();
+        std::string nodeAddr = order.value("node_addr").toString();
+        if(!nodeAddr.empty())
         {
-            nodeAddresses.append(nodeAddr);
+            auto it = std::find(nodeAddresses.begin(), nodeAddresses.end(), nodeAddr);
+            if(it == nodeAddresses.end())
+            {
+                nodeAddresses.push_back(nodeAddr);
+            }
         }
     }
 
-    if(nodeAddresses.isEmpty())
+    if(nodeAddresses.empty())
     {
         errMsg = "No node addresses found in orders";
         resultObj.insert(ERROR_KEY, errMsg);
-        QJsonDocument resultDoc(resultObj);
-        return resultDoc.toJson();
+        return DapJsonValue(resultObj);
     }
 
-    qDebug() << "[DapGetVpnServerListCommand] Requesting IPs for" << nodeAddresses.size() << "node addresses";
+    dapDebug() << "[" LOG_TAG "] Requesting IPs for" << nodeAddresses.size() << "node addresses";
 
-    auto cppNodeIpMap = DapGetNodeIPResponse().getNodeIPs(Dap::toParamMap(paramsMap));
-    QMap<QString, QPair<QString, int>> nodeIpMap;
+    auto cppNodeIpMap = DapGetNodeIPResponse().getNodeIPs(paramsMap);
+    std::map<std::string, std::pair<std::string, int>> nodeIpMap;
     for(const auto& [k, v] : cppNodeIpMap)
     {
-        qDebug() << "[DapGetVpnServerListCommand] NodeIP entry:" << QString::fromStdString(k)
-                 << "->" << QString::fromStdString(v.first) << ":" << v.second;
-        nodeIpMap.insert(QString::fromStdString(k), {QString::fromStdString(v.first), v.second});
+        dapDebug() << "[" LOG_TAG "] NodeIP entry:" << k << "->" << v.first << ":" << v.second;
+        nodeIpMap[k] = v;
     }
 
-    if(nodeIpMap.isEmpty())
+    if(nodeIpMap.empty())
     {
         errMsg = "Failed to get node IP addresses";
         resultObj.insert(ERROR_KEY, errMsg);
-        QJsonDocument resultDoc(resultObj);
-        return resultDoc.toJson();
+        return DapJsonValue(resultObj);
     }
 
-    qDebug() << "[DapGetVpnServerListCommand] Received IP mapping for" << nodeIpMap.size() << "nodes";
+    dapDebug() << "[" LOG_TAG "] Received IP mapping for" << nodeIpMap.size() << "nodes";
 
     struct ServerData
     {
-        QString address;
+        std::string address;
         int port;
-        QString nodeAddr;
-        QString pkey;
-        QJsonArray prices;
+        std::string nodeAddr;
+        std::string pkey;
+        DapJsonArray prices;
     };
 
-    QMap<QString, ServerData> serversByNodeAddr;
+    std::map<std::string, ServerData> serversByNodeAddr;
     int skippedCount = 0;
 
-    for(const auto& orderValue : orders)
+    for(int i = 0; i < orders.size(); ++i)
     {
-        QJsonObject order = orderValue.toObject();
-        QString nodeAddr = order.value("node_addr").toString();
+        DapJsonObject order = orders.at(i).toObject();
+        std::string nodeAddr = order.value("node_addr").toString();
 
-        if(!nodeIpMap.contains(nodeAddr))
+        auto ipIt = nodeIpMap.find(nodeAddr);
+        if(ipIt == nodeIpMap.end())
         {
             skippedCount++;
-            qDebug() << "[DapGetVpnServerListCommand] Skipping node without IP mapping:" << nodeAddr;
+            dapDebug() << "[" LOG_TAG "] Skipping node without IP mapping:" << nodeAddr;
             continue;
         }
 
-        QPair<QString, int> ipPort = nodeIpMap[nodeAddr];
-        QString ip = ipPort.first;
+        std::string ip = ipIt->second.first;
+        int portVal = ipIt->second.second;
 
-        // Skip servers with "unknown ip" or empty IP
-        if(ip.isEmpty() || ip.compare("unknown ip", Qt::CaseInsensitive) == 0)
+        std::string ipLower = ip;
+        std::transform(ipLower.begin(), ipLower.end(), ipLower.begin(), [](unsigned char c) { return std::tolower(c); });
+        if(ip.empty() || ipLower == "unknown ip")
         {
             skippedCount++;
-            qDebug() << "[DapGetVpnServerListCommand] Skipping node with unknown IP:" << nodeAddr;
+            dapDebug() << "[" LOG_TAG "] Skipping node with unknown IP:" << nodeAddr;
             continue;
         }
 
-        // Create price info from order data
-        QJsonObject priceObj;
+        DapJsonObject priceObj;
         priceObj.insert("orderHash", order.value("hash").toString());
         priceObj.insert("priceToken", order.value("price_token").toString());
         priceObj.insert("priceDatoshi", order.value("price_datoshi").toString());
@@ -144,65 +148,54 @@ QVariant DapGetVpnServerListCommand::respondToClient(const QVariant &args)
         priceObj.insert("direction", order.value("direction").toString());
         priceObj.insert("srvUid", order.value("srv_uid").toString());
 
-        // Check if server with this nodeAddr already exists
-        if(serversByNodeAddr.contains(nodeAddr))
+        auto serverIt = serversByNodeAddr.find(nodeAddr);
+        if(serverIt != serversByNodeAddr.end())
         {
-            // Add additional price to existing server
-            serversByNodeAddr[nodeAddr].prices.append(priceObj);
-            qDebug() << "[DapGetVpnServerListCommand] Added additional price to node:" << nodeAddr
-                     << "total prices:" << serversByNodeAddr[nodeAddr].prices.size();
+            serverIt->second.prices.append(DapJsonValue(priceObj));
+            dapDebug() << "[" LOG_TAG "] Added additional price to node:" << nodeAddr
+                << "total prices:" << serverIt->second.prices.size();
         }
         else
         {
-            // Create new server entry
             ServerData server;
             server.address = ip;
-            server.port = ipPort.second;
+            server.port = portVal;
             server.nodeAddr = nodeAddr;
             server.pkey = order.value("pkey").toString();
-            server.prices.append(priceObj);
-
+            server.prices.append(DapJsonValue(priceObj));
             serversByNodeAddr[nodeAddr] = server;
         }
     }
 
-    qInfo() << "[DapGetVpnServerListCommand] Grouped" << serversByNodeAddr.size()
-            << "unique servers, skipped" << skippedCount << "orders without IPs";
+    dapInfo() << "[" LOG_TAG "] Grouped" << serversByNodeAddr.size()
+        << "unique servers, skipped" << skippedCount << "orders without IPs";
 
-    if(serversByNodeAddr.isEmpty())
+    if(serversByNodeAddr.empty())
     {
         errMsg = "No servers received IP addresses";
         resultObj.insert(ERROR_KEY, errMsg);
-        QJsonDocument resultDoc(resultObj);
-        return resultDoc.toJson();
+        return DapJsonValue(resultObj);
     }
 
-    QJsonArray serversArray;
-    for(auto it = serversByNodeAddr.constBegin(); it != serversByNodeAddr.constEnd(); ++it)
+    DapJsonArray serversArray;
+    for(const auto& [key, server] : serversByNodeAddr)
     {
-        const ServerData& server = it.value();
-
-        QJsonObject serverObj;
+        (void)key;
+        DapJsonObject serverObj;
         serverObj.insert("address", server.address);
         serverObj.insert("port", server.port);
         serverObj.insert("nodeAddr", server.nodeAddr);
         serverObj.insert("pkey", server.pkey);
         serverObj.insert("prices", server.prices);
-
-        serversArray.append(serverObj);
+        serversArray.append(DapJsonValue(serverObj));
     }
 
-    qInfo() << "[DapGetVpnServerListCommand] Successfully loaded" << serversArray.size() << "servers";
+    dapInfo() << "[" LOG_TAG "] Successfully loaded" << serversArray.size() << "servers";
 
-    // Add error if there was a node error
-    if(!nodeErrorMsg.isEmpty())
+    if(!nodeErrorMsg.empty())
     {
         resultObj.insert(ERROR_KEY, nodeErrorMsg);
     }
     resultObj.insert(RESULT_KEY, serversArray);
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
-
-
-REGISTER_COMMAND_READ(DapGetVpnServerListCommand, "vpn")

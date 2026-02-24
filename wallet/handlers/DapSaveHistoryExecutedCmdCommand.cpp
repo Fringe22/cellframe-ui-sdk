@@ -1,35 +1,53 @@
 #include "DapSaveHistoryExecutedCmdCommand.h"
-#include "Factory/CommandRegistration.h"
-#include <QDateTime>
 
-DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapSaveHistoryExecutedCmdCommand"
+
+#include <fstream>
+#include <chrono>
+#include <iomanip>
+#include <sstream>
+
+DapSaveHistoryExecutedCmdCommand::DapSaveHistoryExecutedCmdCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
 }
 
-QVariant DapSaveHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
+DapJsonValue DapSaveHistoryExecutedCmdCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();
-    QString command = paramsMap.value(Dap::KeysParam::COMMAND_KEY).toString();
+    DapAbstractCommand::executeCommand(params);
+    std::string command = params.value(Dap::KeysParam::COMMAND_KEY).toString();
+    std::string filePath = params.value(Dap::KeysParam::PATH).toString();
 
-    QString filePath = paramsMap.value(Dap::KeysParam::PATH).toString();
-    if(filePath.isEmpty())
+    if(filePath.empty())
     {
-        qWarning() << "[DapGetHistoryExecutedCmdCommand] path not found";
-        return QVariant();
+        dapWarning() << "[DapSaveHistoryExecutedCmdCommand] path not found";
+        return DapJsonValue();
     }
 
-    QFile file(filePath, this);
-    if (!file.open(QIODevice::Append | QIODevice::ReadWrite))
-        return QVariant();
+    std::ofstream file(filePath, std::ios::app);
+    if(!file.is_open())
+    {
+        return DapJsonValue();
+    }
 
-    QDateTime currentDateTime = QDateTime::currentDateTime();
-    QString formattedDateTime = currentDateTime.toString("dd.MM.yy - hh:mm:ss");
+    auto now = std::chrono::system_clock::now();
+    auto timeT = std::chrono::system_clock::to_time_t(now);
+    std::tm tmBuf;
+#ifdef _WIN32
+    localtime_s(&tmBuf, &timeT);
+#else
+    localtime_r(&timeT, &tmBuf);
+#endif
 
-    file.write('[' + formattedDateTime.toUtf8() + "] " + command.toUtf8() + '\n');
+    std::ostringstream oss;
+    oss << std::put_time(&tmBuf, "%d.%m.%y - %H:%M:%S");
+    std::string formattedDateTime = oss.str();
+
+    file << '[' << formattedDateTime << "] " << command << '\n';
     file.close();
-    return QVariant();
-}
 
-REGISTER_COMMAND_READ(DapSaveHistoryExecutedCmdCommand, "history")
+    return DapJsonValue();
+}

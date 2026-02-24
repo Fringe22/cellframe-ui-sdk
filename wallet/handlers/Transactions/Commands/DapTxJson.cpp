@@ -1,30 +1,26 @@
 #include "DapTxJson.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
 
-#define DEBUG qDebug() << "[DapTxJson] "
-#define WARNING qWarning() << "[DapTxJson] "
+#include <DapLogCpp/DapLog.h>
 
-DapTxJson::DapTxJson(const QString &asServiceName, QObject *parent)
-    : DapAbstractTransactionCommand(asServiceName, parent)
+#define LOG_TAG "DapTxJson"
+
+DapTxJson::DapTxJson(const std::string& name)
+    : DapAbstractTransactionCommand(name)
 {
-
 }
 
-QByteArray DapTxJson::preparationJson(const QVariant& data,  QString& errorMessage)
+std::string DapTxJson::preparationJson(const DapJsonObject& data, std::string& errorMessage)
 {
-    auto getError = [&errorMessage](const QString& message) -> QByteArray
+    auto getError = [&errorMessage](const std::string& message) -> std::string
     {
         errorMessage = message;
-        WARNING << errorMessage;
-        return QByteArray();
+        dapWarning() << "[" LOG_TAG "] " << errorMessage;
+        return std::string();
     };
 
-    QVariantMap paramsMap = data.toMap();
-    if(!paramsMap.contains(Dap::KeysParam::JSON)) return getError(QString("The json parameter is not specified"));
-    QString json = paramsMap.value(Dap::KeysParam::JSON).toString();
-    QByteArray result = json.toUtf8();
-
-    return std::move(result);
+    if(!data.contains(Dap::KeysParam::JSON))
+        return getError("The json parameter is not specified");
+    std::string json = data.value(Dap::KeysParam::JSON).toString();
+    return json;
 }
-
-REGISTER_COMMAND_WRITE(DapTxJson, "transaction")

@@ -9,8 +9,6 @@
 #include "Core/INodeConfigProvider.h"
 #include "Core/CommandHistoryService.h"
 #include "DataManager/NodeConfig.h"
-#include "Factory/DapTaskRunner.h"
-#include "Factory/OperationContextBuilder.h"
 #include "Helpers/CommandKeys.h"
 
 #include <QDebug>
@@ -111,7 +109,7 @@ void AppCommandDispatcher::dispatch(const CommandRequest& request) {
 
 void AppCommandDispatcher::processRequest(CommandRequest request) {
     // Step 1: Find command descriptor
-    const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(request.commandName);
+    const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(request.commandName.toStdString());
     
     Q_ASSERT_X(descriptor != nullptr, "AppCommandDispatcher::processRequest",
                qPrintable(QString("Unknown command: %1. Register it in CommandRegistry.").arg(request.commandName)));
@@ -122,8 +120,10 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
              << "type:" << (type == CommandType::Write ? "Write" : "Read");
     
     // Step 2: Check session permissions
-    if (!checkPermissions(request, descriptor)) {
-        handleError(request, -32600, "Permission denied by session", -1);
+    QString permError = checkPermissions(request, descriptor);
+    if(!permError.isEmpty())
+    {
+        handleError(request, -32602, permError, -1);
         return;
     }
     
@@ -190,30 +190,71 @@ void AppCommandDispatcher::processRequest(CommandRequest request) {
     }
 }
 
-bool AppCommandDispatcher::checkPermissions(const CommandRequest& request,
-                                             const ICommandDescriptor* descriptor) {
+QString AppCommandDispatcher::checkPermissions(const CommandRequest& request,
+                                               const ICommandDescriptor* descriptor) {
     // Check session can execute this command
-    if (!request.session->canExecuteCommand(descriptor)) {
+    if(!request.session->canExecuteCommand(descriptor))
+    {
         qWarning() << LOG_TAG << "Session" << request.session->sessionId()
-                  << "cannot execute" << descriptor->commandName();
-        return false;
+                   << "cannot execute" << QString::fromStdString(descriptor->commandName());
+        return QString("Command '%1' is not allowed for this session")
+            .arg(QString::fromStdString(descriptor->commandName()));
     }
-    
-    // Check network access
+
+    // System sessions skip existence and access checks
+    bool isSystem = (request.session->source() == SessionSource::Internal);
+    if(isSystem)
+    {
+        return QString();
+    }
+
+    // Check network existence and access
     QString network = request.params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    if (!network.isEmpty() && !request.session->canAccessNetwork(network)) {
-        qWarning() << LOG_TAG << "Session cannot access network:" << network;
-        return false;
+    if(!network.isEmpty())
+    {
+        // Check if network exists in the system
+        if(m_networkExistsChecker && !m_networkExistsChecker(network))
+        {
+            qWarning() << LOG_TAG << "Network not found:" << network;
+            return QString("Network '%1' not found").arg(network);
+        }
+
+        // Check session access restrictions (only for restricted sessions)
+        if(!request.session->canAccessNetwork(network))
+        {
+            QStringList allowed = request.session->allowedNetworks();
+            qWarning() << LOG_TAG << "Network not available:" << network
+                       << "allowed:" << allowed;
+            return QString("Network '%1' is not available for this session. "
+                           "Available networks: [%2]")
+                .arg(network, allowed.join(", "));
+        }
     }
-    
-    // Check wallet access
+
+    // Check wallet existence and access
     QString wallet = request.params.value(Dap::KeysParam::WALLET_NAME).toString();
-    if (!wallet.isEmpty() && !request.session->canAccessWallet(wallet)) {
-        qWarning() << LOG_TAG << "Session cannot access wallet:" << wallet;
-        return false;
+    if(!wallet.isEmpty())
+    {
+        // Check if wallet exists in the system
+        if(m_walletExistsChecker && !m_walletExistsChecker(wallet))
+        {
+            qWarning() << LOG_TAG << "Wallet not found:" << wallet;
+            return QString("Wallet '%1' not found").arg(wallet);
+        }
+
+        // Check session access restrictions (only for restricted sessions)
+        if(!request.session->canAccessWallet(wallet))
+        {
+            QStringList allowed = request.session->allowedWallets();
+            qWarning() << LOG_TAG << "Wallet not available:" << wallet
+                       << "allowed:" << allowed;
+            return QString("Wallet '%1' is not available for this session. "
+                           "Available wallets: [%2]")
+                .arg(wallet, allowed.join(", "));
+        }
     }
-    
-    return true;
+
+    return QString();
 }
 
 void AppCommandDispatcher::handleError(const CommandRequest& request, 
@@ -228,14 +269,18 @@ void AppCommandDispatcher::handleError(const CommandRequest& request,
         CommandHistoryService::instance()->recordError(historyIndex, code, message);
     }
     
-    if (request.onError) {
+    if(request.onError) {
         request.onError(code, message);
-    } else if (request.onSuccess) {
+    } else if(request.onSuccess) {
         // Return error as JSON for backward compatibility
         QJsonObject errorObj;
         errorObj["error"] = message;
         errorObj["errorCode"] = code;
         request.onSuccess(QJsonDocument(errorObj).toJson());
+    } else {
+        qWarning() << LOG_TAG << "NO_CALLBACK both onError and onSuccess are null for"
+                   << request.commandName << "requestId:" << request.requestId
+                   << "error:" << message;
     }
     
     emit commandCompleted(request.requestId, false);

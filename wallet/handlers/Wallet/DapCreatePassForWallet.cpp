@@ -1,45 +1,43 @@
 #include "DapCreatePassForWallet.h"
-#include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Wallet/DapConvertWalletRequest.h"
+#include "DapWalletInterface.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapCreatePassForWallet::DapCreatePassForWallet(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapCreatePassForWallet"
+
+DapCreatePassForWallet::DapCreatePassForWallet(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapCreatePassForWallet::respondToClient(const QVariant &args)
+DapJsonValue DapCreatePassForWallet::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    qDebug() << "[" << this->getName() << "] [respondToClient]";
-    auto paramsMap = args.toMap();
+    DapAbstractCommand::executeCommand(params);
+    dapDebug() << "[" << name() << "] [executeCommand]";
 
-    QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
-    QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();
-    QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
-
-    bool isNodeWallet = paramsMap[Dap::KeysParam::IS_NODE_WALLET].toBool();
+    std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    std::string path = params.value(Dap::KeysParam::WALLET_PATH).toString();
+    std::string password = params.value(Dap::KeysParam::WALLET_PASSWORD).toString();
+    bool isNodeWallet = params.value(Dap::KeysParam::IS_NODE_WALLET).toBool();
 
     bool isCreated = false;
     if(!isNodeWallet)
     {
-        isCreated = DapWalletInterface::addPasswordWallet(path.toStdString(), walletName.toStdString(), password.toStdString());
+        isCreated = DapWalletInterface::addPasswordWallet(path, walletName, password);
     }
     else
     {
-        auto v_res = DapConvertWalletRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-        QByteArray byteArray = Dap::toQJsonDocument(v_res).toJson();
-
-        QString result(byteArray);
-        if(result.contains(SUCCESSFULL_MESSAGE))
+        auto vRes = DapConvertWalletRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
+        std::string resultStr = vRes.rawString();
+        if(resultStr.find(SUCCESSFULL_MESSAGE) != std::string::npos)
         {
             isCreated = true;
         }
     }
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, isCreated ? QString("Success") :  QString("Error, password is not created")}}));
-    return resultDoc.toJson();
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(isCreated ? std::string("Success") : std::string("Error, password is not created")));
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreatePassForWallet, "wallet")

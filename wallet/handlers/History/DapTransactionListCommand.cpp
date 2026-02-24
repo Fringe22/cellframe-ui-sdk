@@ -1,42 +1,46 @@
 #include "DapTransactionListCommand.h"
 #include "DapRequestBoundary.h"
+#include "Helpers/CommandKeys.h"
+#include "Helpers/DapRequestTypes.h"
 #include "Response/DapFeeResponse.h"
-#include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapTransactionListCommand::DapTransactionListCommand(const QString &asServicename, QObject *parent)
-    : DapGetWalletHistoryCommandBase(asServicename, parent)
+#define LOG_TAG "DapTransactionListCommand"
+
+DapTransactionListCommand::DapTransactionListCommand(const std::string& name)
+    : DapGetWalletHistoryCommandBase(name)
 {
 }
 
-QVariant DapTransactionListCommand::respondToClient(const QVariant &args)
+DapJsonValue DapTransactionListCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap params = args.toMap();
-
-    qInfo() << "Get transaction list" << params;
+    DapGetWalletHistoryCommandBase::executeCommand(params);
+    QVariantMap qParams = Dap::toQVariantMap(params);
+    dapInfo() << "Get transaction list";
 
     QJsonDocument resultDoc;
     QJsonObject resultObject;
     QJsonArray txHistory;
 
-    QString net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString addr = params.value(Dap::KeysParam::ADDR).toString();
+    QString net = qParams.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString addr = qParams.value(Dap::KeysParam::ADDR).toString();
 
     QSet<QString> hashSet;
-    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(Dap::toParamMap(params)));
+    auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(Dap::jsonObjectToParamMap(params)));
 
-    QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory, params);
+    QString transactionsResult = getHistory(net, "", addr, netInfo, hashSet, txHistory, qParams);
 
     if(!transactionsResult.isEmpty())
     {
-        qWarning() << "Error. " << transactionsResult;
+        dapWarning() << "Error." << transactionsResult.toStdString().c_str();
         resultObject.insert(ERROR_KEY, transactionsResult);
     }
 
     resultObject.insert(RESULT_KEY, txHistory);
-    resultDoc.setObject(resultObject);
 
-    return resultDoc.toJson();
+    QJsonDocument qtDoc;
+    qtDoc.setObject(resultObject);
+    DapJsonDocument dapDoc = DapJsonDocument::fromJson(qtDoc.toJson(QJsonDocument::Compact).toStdString());
+    return DapJsonValue(dapDoc.object());
 }
-
-REGISTER_COMMAND_READ(DapTransactionListCommand, "history")

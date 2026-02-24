@@ -1,96 +1,83 @@
 #include "DapMoveWalletCommand.h"
-#include "Factory/CommandRegistration.h"
-#include <QDir>
-#include <QFile>
-#include <QFileInfo>
-#include "DapPathDefines.h"
+#include "Helpers/CommandKeys.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <filesystem>
 
-#if defined (Q_OS_MACOS)
-#include "dap_common.h"
-#endif
+#define LOG_TAG "DapMoveWalletCommand"
 
-#ifdef Q_OS_WIN
-#include "registry.h"
-#endif
-
-DapMoveWalletCommand::DapMoveWalletCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapMoveWalletCommand::DapMoveWalletCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapMoveWalletCommand::respondToClient(const QVariant &args)
+DapJsonValue DapMoveWalletCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    auto paramsMap = args.toMap();
-    QString currWalletAddr = paramsMap.value(Dap::KeysParam::PATH_WALLETS_FROM).toString();
-    auto walletAddr = paramsMap.value(Dap::KeysParam::PATH_WALLETS_TO).toString();
+    DapAbstractCommand::executeCommand(params);
+    std::string currWalletAddr = params.value(Dap::KeysParam::PATH_WALLETS_FROM).toString();
+    std::string walletAddr = params.value(Dap::KeysParam::PATH_WALLETS_TO).toString();
 
-    auto moveFile = [&](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
+    auto moveFile = [](const std::string& sourceFilePath, const std::string& destinationDirPath) -> bool
     {
-        auto list = sourceFilePath.split('/');
-        QString destPath = destinationDirPath + "/" + list.back();
-        QFile destFile(destPath);
-        if(destFile.exists())
+        std::filesystem::path sourcePath(sourceFilePath);
+        std::filesystem::path destPath(destinationDirPath);
+        std::filesystem::path destFile = destPath / sourcePath.filename();
+
+        if(std::filesystem::exists(destFile))
         {
-            qDebug() << "[DapMoveWalletCommand] The file already exists.";
+            dapDebug() << "[" LOG_TAG "] The file already exists.";
             return true;
         }
 
-        QFile sourceFile(sourceFilePath);
-
-        if (sourceFile.exists())
+        if(std::filesystem::exists(sourcePath))
         {
-            if (QFile::copy(sourceFilePath, destinationDirPath + "/" + list.back())) {
-                qDebug() << "[DapMoveWalletCommand] Wallet copyed.";
+            try
+            {
+                std::filesystem::copy_file(sourcePath, destFile);
+                dapDebug() << "[" LOG_TAG "] Wallet copied.";
                 return true;
-            } else {
-                qDebug() << "[DapMoveWalletCommand] Wallet not copyed.";
+            }
+            catch(...)
+            {
+                dapDebug() << "[" LOG_TAG "] Wallet not copied.";
                 return false;
             }
         }
         else
         {
-            qDebug() << "[DapMoveWalletCommand] File not found.";
+            dapDebug() << "[" LOG_TAG "] File not found.";
             return false;
         }
-        return false;
     };
 
-    QJsonObject resulObject, errorObject;
-    if(!currWalletAddr.contains(walletAddr))
+    DapJsonObject resulObject;
+    DapJsonObject errorObject;
+
+    if(currWalletAddr.find(walletAddr) == std::string::npos)
     {
         if(moveFile(currWalletAddr, walletAddr))
         {
-            resulObject.insert("success", true);
+            resulObject.insert("success", DapJsonValue(true));
         }
         else
         {
-            resulObject.insert("success", false);
-            qDebug() << "The wallet could not be transferred";
-            errorObject.insert("code", 0);
+            resulObject.insert("success", DapJsonValue(false));
+            dapDebug() << "[" LOG_TAG "] The wallet could not be transferred";
+            errorObject.insert("code", DapJsonValue(0));
         }
     }
     else
     {
-        qDebug() << "The wallet could not be transferred";
-        errorObject.insert("code", 1);
-        resulObject.insert("success", false);
+        dapDebug() << "[" LOG_TAG "] The wallet could not be transferred";
+        errorObject.insert("code", DapJsonValue(1));
+        resulObject.insert("success", DapJsonValue(false));
     }
-    QJsonObject result;
+
+    DapJsonObject result;
     if(!errorObject.isEmpty())
     {
-        result.insert(ERROR_KEY, errorObject);
+        result.insert(ERROR_KEY, DapJsonValue(errorObject));
     }
-    result.insert(RESULT_KEY, resulObject);
-    QJsonDocument document;
-    document.setObject(result);
-    return document.toJson();
+    result.insert(RESULT_KEY, DapJsonValue(resulObject));
+    return DapJsonValue(result);
 }
-
-QString DapMoveWalletCommand::getWalletsDir() 
-{
-    return Dap::UiSdkDefines::CellframeNode::WALLETS_DIR;
-}
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapMoveWalletCommand, "wallet")

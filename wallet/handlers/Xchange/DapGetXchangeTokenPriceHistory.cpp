@@ -1,178 +1,163 @@
 #include "DapGetXchangeTokenPriceHistory.h"
-#include <QRandomGenerator>
-#include <cmath>
-#include <QElapsedTimer>
-#include "../DapTypes/DapCoin.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Xchange/DapXchangeTokenPairHistoryRequest.h"
-#include "DapRequestBoundary.h"
+#include "Requests/DapRequestBase.h"
+#include "DapCoin.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <cmath>
+#include <ctime>
+#include <chrono>
+#include <algorithm>
+#include <cstdlib>
 
-DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetXchangeTokenPriceHistory"
+
+DapGetXchangeTokenPriceHistory::DapGetXchangeTokenPriceHistory(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapGetXchangeTokenPriceHistory::respondToClient(const QVariant &args)
+static int64_t parseRfc2822ToMs(const std::string& dateStr)
 {
-    DapAbstractCommand::respondToClient(args);
-    QJsonArray arrHistory;
-    auto paramsMap = args.toMap();
-    // Get nodeUrl from operation context
-    QString currentNodeUrl = nodeUrl();
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString tokenFrom = paramsMap.value(Dap::KeysParam::TOKEN_FROM).toString();
-    QString tokenTo = paramsMap.value(Dap::KeysParam::TOKEN_TO).toString();
-
-    auto updateHistoryList = [&arrHistory, &currentNodeUrl, &network, this](const QString& tokenFrom, const QString& tokenTo, bool isContrary = false)
+    struct tm tm = {};
+    const char* rest = strptime(dateStr.c_str(), "%a, %d %b %Y %H:%M:%S", &tm);
+    if(rest && (*rest == ' ' || *rest == '\0'))
     {
-        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
-                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl}
-                                ,{Dap::KeysParam::TOKEN_FROM, tokenFrom}
-                                ,{Dap::KeysParam::TOKEN_TO, tokenTo}};                                                        ///   network    tokenFrom    tokenTo     nodeMode
-        auto resultJson = DapXchangeTokenPairHistoryRequest(operationContext()).requestToNode(Dap::toParamMap(request));
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeTokenPair get pair list");
+        std::time_t t = timegm(&tm);
+        return static_cast<int64_t>(t) * 1000;
+    }
+    return 0;
+}
 
-        QJsonDocument resultDoc = Dap::toQJsonDocument(resultStruct.result);
-        if(resultDoc.isNull())
+static bool isValidRateStr(const std::string& s)
+{
+    if(s.empty() || s == "0.0" || s == "0" || s == "nan" || s == "inf" || s == "-")
+        return false;
+    std::string lower = s;
+    std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
+    if(lower == "nan" || lower.find("inf") != std::string::npos)
+        return false;
+    char* end = nullptr;
+    double v = std::strtod(s.c_str(), &end);
+    return (end && *end == '\0' && v > 0.0 && std::isfinite(v));
+}
+
+DapJsonValue DapGetXchangeTokenPriceHistory::executeCommand(const DapJsonObject& params)
+{
+    DapAbstractCommand::executeCommand(params);
+    std::string currentNodeUrl = nodeUrl();
+    std::string network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string tokenFrom = params.value(Dap::KeysParam::TOKEN_FROM).toString();
+    std::string tokenTo = params.value(Dap::KeysParam::TOKEN_TO).toString();
+
+    DapJsonArray arrHistory;
+
+    auto updateHistoryList = [&](const std::string& tFrom, const std::string& tTo, bool isContrary = false)
+    {
+        Dap::ParamMap request = {
+            {Dap::KeysParam::NETWORK_NAME, network},
+            {Dap::KeysParam::NODE_URL, currentNodeUrl},
+            {Dap::KeysParam::TOKEN_FROM, tFrom},
+            {Dap::KeysParam::TOKEN_TO, tTo}
+        };
+        auto resultJson = DapXchangeTokenPairHistoryRequest(operationContext()).requestToNode(request);
+        auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetXchangeTokenPriceHistory get pair list");
+
+        DapJsonValue resultValue = resultStruct.result;
+        if(resultValue.isNull() || !resultValue.isArray())
         {
-            qWarning() << "[DapGetXchangeTokenPriceHistory] Unknow problem";
+            dapWarning() << "[" LOG_TAG "] Unknown problem";
             return;
         }
-        QJsonArray level1 = resultDoc.toArray();
 
+        DapJsonArray level1 = resultValue.toArray();
         if(level1.isEmpty())
         {
             return;
         }
-        
-        // Handle both response formats:
-        // LOCAL mode: [[{order1}, {order2}], [{order3}]]  (array of arrays)
-        // LIGHT mode: [{order1}, {order2}, {order3}]      (simple array)
-        QJsonArray orderArray;
-        if(level1[0].isArray())
+
+        DapJsonArray orderArray;
+        if(level1.at(0).isArray())
         {
-            // LOCAL mode: nested array format
-            orderArray = level1[0].toArray();
+            orderArray = level1.at(0).toArray();
         }
-        else if(level1[0].isObject())
+        else if(level1.at(0).isObject())
         {
-            // LIGHT mode: flat array format
             orderArray = level1;
         }
         else
         {
-            qWarning() << "[DapGetXchangeTokenPriceHistory] unexpected format: first element is neither array nor object";
+            dapWarning() << "[" LOG_TAG "] unexpected format";
             return;
         }
 
-        for(const auto& itemValue: orderArray)
+        for(int i = 0; i < orderArray.size(); ++i)
         {
-            QJsonObject itemObject = itemValue.toObject();
+            DapJsonObject itemObject = orderArray.at(i).toObject();
 
             if(itemObject.contains("limit") || !itemObject.contains("changed_coins"))
             {
                 continue;
             }
-            if(!itemObject.contains("hash") || !itemObject.contains("rate")
-                || !itemObject.contains("ts_created") )
+            if(!itemObject.contains("hash") || !itemObject.contains("rate") || !itemObject.contains("ts_created"))
             {
-                qWarning() << "[DapGetXchangeTokenPriceHistory] Either the structure or the names of the keys have changed.";
+                dapWarning() << "[" LOG_TAG "] Structure or keys have changed.";
                 continue;
             }
 
-            QString hash = itemObject["hash"].toString();
-            QString rate = "";
-            QString dateStr = "";
-            QDateTime date;
-            qint64 dateToSecs = date.toMSecsSinceEpoch();
-            QString time = QString::number(dateToSecs);
-
-            dateStr = itemObject["ts_created"].toString();
-            date = QDateTime::fromString(dateStr, Qt::RFC2822Date);
-            dateToSecs = date.toMSecsSinceEpoch();
-            time = QString::number(dateToSecs);
+            std::string hash = itemObject.value("hash").toString();
+            std::string rate;
+            std::string dateStr = itemObject.value("ts_created").toString();
+            int64_t dateToSecs = parseRfc2822ToMs(dateStr);
+            std::string time = std::to_string(dateToSecs);
 
             if(!isContrary)
             {
-                rate = itemObject["rate"].toString();
+                rate = itemObject.value("rate").toString();
             }
             else
             {
-                QString rateStr = itemObject["rate"].toString();
-                
-                // Strict validation to prevent heap corruption in Dap::Coin
-                // Check for zero, empty, or invalid values
-                if(rateStr.isEmpty() || 
-                   rateStr == "0.0" || 
-                   rateStr == "0" || 
-                   rateStr == "nan" || 
-                   rateStr == "inf" || 
-                   rateStr == "-" ||
-                   rateStr.toLower() == "nan" ||
-                   rateStr.toLower().contains("inf"))
+                std::string rateStr = itemObject.value("rate").toString();
+                if(!isValidRateStr(rateStr))
                 {
                     rate = "0.0";
                 }
                 else
                 {
-                    // Additional safety: try to convert to double first
-                    bool ok = false;
-                    double rateValue = rateStr.toDouble(&ok);
-                    
-                    if(!ok || rateValue <= 0.0 || !std::isfinite(rateValue))
+                    try
                     {
-                        // Invalid number format or negative/infinite value
-                        rate = "0.0";
+                        Dap::Coin oneVal("1.0");
+                        Dap::Coin priceVal(rateStr);
+                        rate = (oneVal / priceVal).toCoinsString();
                     }
-                    else
+                    catch(...)
                     {
-                        // Safe to use Dap::Coin now
-                        try
-                        {
-                            Dap::Coin oneVal("1.0");
-                            Dap::Coin priceVal(rateStr.toStdString());
-                            rate = QString::fromStdString((oneVal/priceVal).toCoinsString());
-                        }
-                        catch(...)
-                        {
-                            // Catch any exception from Dap::Coin operations
-                            qWarning() << "[DapGetXchangeTokenPriceHistory] Exception in Dap::Coin division with rate:" << rateStr;
-                            rate = "0.0";
-                        }
+                        dapWarning() << "[" LOG_TAG "] Exception in Dap::Coin division";
+                        rate = "0.0";
                     }
                 }
             }
 
-            QJsonObject rateObject;
-            rateObject.insert("rate",  rate);
-            rateObject.insert("time",  time);
-            rateObject.insert("date",  dateStr);
-            rateObject.insert("hash",  hash);
-            arrHistory.append(std::move(rateObject));
+            DapJsonObject rateObject;
+            rateObject.insert("rate", DapJsonValue(rate));
+            rateObject.insert("time", DapJsonValue(time));
+            rateObject.insert("date", DapJsonValue(dateStr));
+            rateObject.insert("hash", DapJsonValue(hash));
+            arrHistory.append(DapJsonValue(rateObject));
         }
     };
 
-    QElapsedTimer timer;
-    timer.start();
-    // get rate history
     updateHistoryList(tokenFrom, tokenTo);
-    qint64 elapsedTime = timer.elapsed();
-    qDebug() << QString("[TokenPriceHistory] tokenFrom  %1 tokenTo %2: %3 milliseconds").arg(tokenFrom, tokenTo, QString::number(elapsedTime));
-    timer.start();
-
     updateHistoryList(tokenTo, tokenFrom, true);
-    elapsedTime = timer.elapsed();
-    qDebug() << QString("[TokenPriceHistory] tokenFrom  %1 tokenTo %2: %3 milliseconds").arg(tokenTo, tokenFrom, QString::number(elapsedTime));
 
-    QJsonObject resultObject;
-    resultObject.insert("history", arrHistory);
-    resultObject.insert(Dap::KeysParam::TOKEN_FROM, tokenFrom);
-    resultObject.insert(Dap::KeysParam::TOKEN_TO, tokenTo);
-    resultObject.insert(Dap::KeysParam::NETWORK_NAME, network);
+    DapJsonObject resultObject;
+    resultObject.insert("history", DapJsonValue(arrHistory));
+    resultObject.insert(Dap::KeysParam::TOKEN_FROM, DapJsonValue(tokenFrom));
+    resultObject.insert(Dap::KeysParam::TOKEN_TO, DapJsonValue(tokenTo));
+    resultObject.insert(Dap::KeysParam::NETWORK_NAME, DapJsonValue(network));
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
-    return resultDoc.toJson();
+    DapJsonObject outputObj;
+    outputObj.insert(RESULT_KEY, DapJsonValue(resultObject));
+    return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeTokenPriceHistory, "history")

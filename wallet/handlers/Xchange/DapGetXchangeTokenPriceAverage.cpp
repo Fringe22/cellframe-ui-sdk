@@ -1,109 +1,102 @@
 #include "DapGetXchangeTokenPriceAverage.h"
-#include <QRandomGenerator>
-#include <QPair>
-#include <cmath>
-#include "../DapTypes/DapCoin.h"
+#include "Helpers/DapRequestTypes.h"
 #include "Response/DapXchangeAverageResponse.h"
-#include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "DapCoin.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <cmath>
+#include <cstdlib>
+#include <algorithm>
 
-DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetXchangeTokenPriceAverage"
+
+DapGetXchangeTokenPriceAverage::DapGetXchangeTokenPriceAverage(const std::string& name)
+    : DapAbstractCommand(name)
 {
-
 }
 
-QVariant DapGetXchangeTokenPriceAverage::respondToClient(const QVariant &args)
+static bool isValidRate(const std::string& rateStr)
 {
-    DapAbstractCommand::respondToClient(args);
-    auto paramsMap = args.toMap();
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString tokenFrom = paramsMap.value(Dap::KeysParam::TOKEN_FROM).toString();
-    QString tokenTo = paramsMap.value(Dap::KeysParam::TOKEN_TO).toString();
+    if(rateStr.empty() || rateStr == "0.0" || rateStr == "0" || rateStr == "nan" || rateStr == "inf" ||
+       rateStr == "-")
+    {
+        return false;
+    }
+    std::string lower = rateStr;
+    std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
+    if(lower == "nan" || lower.find("inf") != std::string::npos)
+    {
+        return false;
+    }
+    char* end = nullptr;
+    double val = std::strtod(rateStr.c_str(), &end);
+    return (end && *end == '\0' && val > 0.0 && std::isfinite(val));
+}
 
-    Dap::ParamMap request = Dap::toParamMap(paramsMap);
+DapJsonValue DapGetXchangeTokenPriceAverage::executeCommand(const DapJsonObject& params)
+{
+    DapAbstractCommand::executeCommand(params);
+    std::string network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string tokenFrom = params.value(Dap::KeysParam::TOKEN_FROM).toString();
+    std::string tokenTo = params.value(Dap::KeysParam::TOKEN_TO).toString();
+
+    Dap::ParamMap request = Dap::jsonObjectToParamMap(params);
     Dap::ParamMap reverseRequest = request;
-    reverseRequest[Dap::KeysParam::TOKEN_FROM] = tokenTo.toStdString();
-    reverseRequest[Dap::KeysParam::TOKEN_TO] = tokenFrom.toStdString();
+    reverseRequest[Dap::KeysParam::TOKEN_FROM] = tokenTo;
+    reverseRequest[Dap::KeysParam::TOKEN_TO] = tokenFrom;
+
     auto firstData = DapXchangeAverageResponse().getXchangeAverage(request);
     auto secondData = DapXchangeAverageResponse().getXchangeAverage(reverseRequest);
-    if(firstData.second.empty() ||
-       secondData.second.empty())
+
+    if(firstData.second.empty() || secondData.second.empty())
     {
-        return QJsonDocument();
+        return DapJsonValue();
     }
 
-    qint64 firstTime = firstData.first;
-    qint64 secondTime = secondData.first;
+    int64_t firstTime = firstData.first;
+    int64_t secondTime = secondData.first;
 
-    QString rate;
-    QString time;
+    std::string rate;
+    std::string time;
+
     if(firstTime > secondTime)
     {
-        rate = QString::fromStdString(firstData.second);
-        time = QString::number(firstData.first);
+        rate = firstData.second;
+        time = std::to_string(firstData.first);
     }
     else
     {
-        QString rateStr = QString::fromStdString(secondData.second);
-        
-        // Strict validation to prevent heap corruption in Dap::Coin
-        // Check for zero, empty, or invalid values
-        if(rateStr.isEmpty() || 
-           rateStr == "0.0" || 
-           rateStr == "0" || 
-           rateStr == "nan" || 
-           rateStr == "inf" || 
-           rateStr == "-" ||
-           rateStr.toLower() == "nan" ||
-           rateStr.toLower().contains("inf"))
+        std::string rateStr = secondData.second;
+
+        if(!isValidRate(rateStr))
         {
             rate = "0.0";
         }
         else
         {
-            // Additional safety: try to convert to double first
-            bool ok = false;
-            double rateValue = rateStr.toDouble(&ok);
-            
-            if(!ok || rateValue <= 0.0 || !std::isfinite(rateValue))
+            try
             {
-                // Invalid number format or negative/infinite value
-                qWarning() << "[DapGetXchangeTokenPriceAverage] Invalid rate value: " << rateStr;
+                Dap::Coin oneVal("1.0");
+                Dap::Coin priceVal(rateStr);
+                rate = (oneVal / priceVal).toCoinsString();
+            }
+            catch(...)
+            {
+                dapWarning() << "[" LOG_TAG "] Exception in Dap::Coin division with rate:" << rateStr;
                 rate = "0.0";
             }
-            else
-            {
-                // Safe to use Dap::Coin now
-                try
-                {
-                    Dap::Coin oneVal("1.0");
-                    Dap::Coin priceVal(rateStr.toStdString());
-                    rate = QString::fromStdString((oneVal/priceVal).toCoinsString());
-                }
-                catch(...)
-                {
-                    // Catch any exception from Dap::Coin operations
-                    qWarning() << "[DapGetXchangeTokenPriceAverage] Exception in Dap::Coin division with rate:" << rateStr;
-                    rate = "0.0";
-                }
-            }
         }
-        time = QString::number(secondData.first);
+        time = std::to_string(secondData.first);
     }
 
-    QJsonObject obj;
-    obj.insert(Dap::KeysParam::TOKEN_FROM, tokenFrom);
-    obj.insert(Dap::KeysParam::TOKEN_TO, tokenTo);
-    obj.insert(Dap::KeysParam::NETWORK_NAME, network);
-    obj.insert("rate", rate);
-    obj.insert("time", time);
+    DapJsonObject obj;
+    obj.insert(Dap::KeysParam::TOKEN_FROM, DapJsonValue(tokenFrom));
+    obj.insert(Dap::KeysParam::TOKEN_TO, DapJsonValue(tokenTo));
+    obj.insert(Dap::KeysParam::NETWORK_NAME, DapJsonValue(network));
+    obj.insert("rate", DapJsonValue(rate));
+    obj.insert("time", DapJsonValue(time));
 
-    QJsonObject resultObj;
-    resultObj.insert(RESULT_KEY,obj);
-
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(obj));
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeTokenPriceAverage, "exchange")

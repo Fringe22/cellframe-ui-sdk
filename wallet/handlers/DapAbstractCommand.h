@@ -1,103 +1,61 @@
-#ifndef DAPABSTRACTCOMMAND_H
-#define DAPABSTRACTCOMMAND_H
+#pragma once
 
-#include <QObject>
-#include <QVariant>
-#include <QRegularExpression>
+#include <string>
+#include <vector>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
 #include "Helpers/CommandKeys.h"
 #include "Helpers/OperationContext.h"
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
 
-// Forward declarations
 namespace CommandExecution {
     class IExecutionSession;
 }
 
-class DapAbstractCommand : public QObject
+class DapAbstractCommand
 {
-    Q_OBJECT
 public:
-    const QString& getName() const {return m_sName;}
-    
-    /// Set execution session context
+    virtual ~DapAbstractCommand() = default;
+
+    const std::string& name() const { return m_name; }
+
     void setSession(CommandExecution::IExecutionSession* session) { m_session = session; }
-    
-    /// Get execution session context
     CommandExecution::IExecutionSession* session() const { return m_session; }
-    
-    /// Set operation context (internal wallet data)
+
     void setOperationContext(const OperationContext& ctx) { m_opContext = ctx; }
-    
-    /// Get operation context
     OperationContext& operationContext() { return m_opContext; }
     const OperationContext& operationContext() const { return m_opContext; }
-    
-    /// Get node URL from operation context (convenience accessor)
-    QString nodeUrl() const { return QString::fromStdString(m_opContext.nodeUrl); }
-    
-    /// Get node mode from operation context (convenience accessor)  
-    QString nodeMode() const { return QString::fromStdString(m_opContext.nodeMode); }
 
-    /// Structure for collecting node errors
+    std::string nodeUrl() const { return m_opContext.nodeUrl; }
+    std::string nodeMode() const { return m_opContext.nodeMode; }
+
     struct NodeErrorResult
     {
         bool hasErrors = false;
-        QString message;
-        QJsonArray errors;
+        std::string message;
+        DapJsonArray errors;
     };
 
-    /// Collect and parse errors from node JSON response
-    static NodeErrorResult collectNodeErrors(const QJsonObject& request);
-signals:
-    /// This signal is for the case if we are working without a service
-    /// and just need to get a response from the node
-    void toDataSignal(const QVariant &args);
-    /// A signal sending a response from the node and converted in the right way
-    void dataGetedSignal(const QVariant& reply);
+    static NodeErrorResult collectNodeErrors(const DapJsonObject& request);
 
-public slots:
-    /// The slot is needed for multithreading so that all
-    /// processing takes place in the service stream.
-    void replyToClient(const QVariant &args);
+    virtual DapJsonValue executeCommand(const DapJsonObject& params);
 
-    virtual QVariant respondToClient(const QVariant &args = QVariant());
-
-    /// Force stop all background operations immediately (called during shutdown)
-    virtual void forceStopAllOperations() {
-        qDebug() << "[" << getName() << "] forceStopAllOperations() called - default implementation (no operations to stop)";
-        m_shuttingDown = true;
-    }
-
-    /// Check if application is shutting down (handlers should abort operations)
+    virtual void forceStopAllOperations() { m_shuttingDown = true; }
     bool isShuttingDown() const { return m_shuttingDown; }
 
 protected:
-    explicit DapAbstractCommand(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapAbstractCommand(const std::string& name);
 
     virtual void initRegularRequestController() {}
-    QString getParamsByKey(const QString& key, const  QStringList& params);
-    static QString checkFeeInfo(QVariantMap& data);
+    std::string getParamsByKey(const std::string& key, const std::vector<std::string>& params);
+    static std::string checkFeeInfo(DapJsonObject& data);
 
-    /// Parent.
-    QObject * m_parent {nullptr};
+    static constexpr const char* RESULT_KEY = "result";
+    static constexpr const char* ERROR_KEY = "error";
+    static constexpr const char* WALLET_NON_ACTIVE_KEY = "non-Active";
 
-    /// Common result key for json-rpc
-    const QString RESULT_KEY = "result";
-
-    const QString ERROR_KEY = "error";
-    const QString WALLET_NON_ACTIVE_KEY = "non-Active";
-
-    QString m_sName;
-    bool m_shuttingDown = false; /// Flag to indicate if application is shutting down
-    
-    /// Execution session context (if command is run via session)
+    std::string m_name;
+    bool m_shuttingDown = false;
     CommandExecution::IExecutionSession* m_session = nullptr;
-    
-    /// Operation context - internal wallet data (queueHash, fee, wallet enrichment)
     OperationContext m_opContext;
 };
-
-#endif // DAPABSTRACTCOMMAND_H

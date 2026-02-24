@@ -18,66 +18,65 @@ DapTxSharedHoldFormatter::DapTxSharedHoldFormatter(QObject* parent)
 
 QVariantMap DapTxSharedHoldFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
     
     QString head = tr("Shared Funds Hold");
     
     // Wallet name
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
     
     // Network
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
     
     // Amount with token
-    QString tokenTicker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
-    bodyArray.append(makeBodyItem(tr("Amount:"), 
-                                   QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), 
+    QString tokenTicker = paramQ(params, Dap::KeysParam::TOKEN_NAME);
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
+    bodyArray.append(makeBodyItem(tr("Amount:"),
+                                   QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()),
                                    tokenTicker));
     
     // Signs minimum (optional)
-    QString signsMinimum = params.value(Dap::KeysParam::SIGNS_MINIMUM).toString();
+    QString signsMinimum = paramQ(params, Dap::KeysParam::SIGNS_MINIMUM);
     if (!signsMinimum.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Signs minimum:"), signsMinimum));
     }
     
     // pKey hashes (optional)
-    QString pkeyHashes = params.value(Dap::KeysParam::PKEY_HASHES).toString();
+    QString pkeyHashes = paramQ(params, Dap::KeysParam::PKEY_HASHES);
     if (!pkeyHashes.isEmpty()) {
         if (pkeyHashes.contains(',')) {
-            bodyArray.append(makeBodyItem(tr("pKey hashes:"), 
-                                           pkeyHashes.split(','), 
+            bodyArray.append(makeBodyItem(tr("pKey hashes:"),
+                                           pkeyHashes.split(','),
                                            QString(), true));
         } else {
-            bodyArray.append(makeBodyItem(tr("pKey hashes:"), 
-                                           pkeyHashes, 
+            bodyArray.append(makeBodyItem(tr("pKey hashes:"),
+                                           pkeyHashes,
                                            QString(), true));
         }
     }
     
     // Tag (optional)
-    QString tag = params.value(Dap::KeysParam::TAG).toString();
+    QString tag = paramQ(params, Dap::KeysParam::TAG);
     if (!tag.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Tag:"), tag));
     }
     
     // Fees
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString feeNet = ctx.feeNet;
-    QString nativeTicker = ctx.nativeTicker;
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
     
     if (!fee.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Validator fee:"), 
-                                       QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), 
+        bodyArray.append(makeBodyItem(tr("Validator fee:"),
+                                       QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()),
                                        nativeTicker));
     }
-    if (!feeNet.isEmpty() && feeNet != "0.0" && feeNet != "0") {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), 
-                                       QString::fromStdString(Dap::Coin(feeNet.toStdString()).toCoinsString()), 
+    if (!ctx.feeNet.empty() && ctx.feeNet != "0.0" && ctx.feeNet != "0") {
+        bodyArray.append(makeBodyItem(tr("Network fee:"),
+                                       QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()),
                                        nativeTicker));
     }
     
@@ -92,7 +91,7 @@ QJsonObject DapTxSharedHoldFormatter::formatForQueueList(const OperationContext&
     QJsonObject item = IUIFormatter::formatForQueueList(ctx);
     
     // Shared Hold: token from TOKEN_NAME, address = "account"
-    QString token = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString token = paramQ(ctx.effectiveParams, Dap::KeysParam::TOKEN_NAME);
     item["token"] = token;
     item["address"] = "account";
     

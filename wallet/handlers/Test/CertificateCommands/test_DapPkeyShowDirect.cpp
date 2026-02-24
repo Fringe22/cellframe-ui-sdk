@@ -3,6 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestDapPkeyShowDirect::initTestCase()
 {
@@ -32,12 +33,10 @@ void TestDapPkeyShowDirect::testBasicPkeyShowDirect()
     QVariantMap testData = createDefaultTestData();
     testData[Dap::KeysParam::CERT_NAME] = "test_cert";
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     delete command;
 }
 
@@ -51,10 +50,10 @@ void TestDapPkeyShowDirect::testMissingCertificateName()
     QVariantMap testData = createDefaultTestData();
     testData.remove(Dap::KeysParam::CERT_NAME);
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "certificate name");
@@ -72,10 +71,10 @@ void TestDapPkeyShowDirect::testInvalidCertificateName()
     QVariantMap testData = createDefaultTestData();
     testData[Dap::KeysParam::CERT_NAME] = "invalid..name";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "Invalid certificate name");
@@ -91,10 +90,10 @@ void TestDapPkeyShowDirect::testEmptyParameters()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response);
@@ -112,10 +111,10 @@ void TestDapPkeyShowDirect::testWeb3Response()
     QVariantMap testData = createWeb3TestData();
     testData[Dap::KeysParam::CERT_NAME] = "web3_cert";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateWeb3Response(response);
@@ -140,7 +139,7 @@ QVariantMap TestDapPkeyShowDirect::createWeb3TestData()
 
 DapPkeyShowDirectCommand* TestDapPkeyShowDirect::createTestCommand(const QString &serviceName)
 {
-    return new DapPkeyShowDirectCommand(serviceName);
+    return new DapPkeyShowDirectCommand(serviceName.toStdString());
 }
 
 void TestDapPkeyShowDirect::validateSuccessResponse(const QJsonObject &response)

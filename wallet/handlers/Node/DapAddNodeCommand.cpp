@@ -1,28 +1,42 @@
 #include "DapAddNodeCommand.h"
-#include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Node/DapNodeAddRequest.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapAddNodeCommand::DapAddNodeCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapAddNodeCommand"
+
+DapAddNodeCommand::DapAddNodeCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
+DapJsonValue DapAddNodeCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QJsonObject resultObj;
-    QVariantMap paramsMap = args.toMap();
-
-    QByteArray resultArray(Dap::toQJsonDocument(DapNodeAddRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap))).toJson());
-    QString result(resultArray);
-    qDebug() << "[DapAddNodeCommand] result: " << result;
-    if(!result.isEmpty())
+    auto jsonResult = DapNodeAddRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(p));
+    std::string result;
+    if(!jsonResult.rawString().empty())
     {
-        if(result.contains("Successfully added"))
+        DapJsonDocument doc = DapJsonDocument::fromJson(jsonResult.rawString());
+        if(!doc.isNull() && doc.isObject())
         {
-            resultObj.insert(RESULT_KEY, QString("successfully"));
+            DapJsonValue resultVal = doc.object().value("result");
+            result = resultVal.toString();
+        }
+    }
+
+    dapDebug() << "[DapAddNodeCommand] result:" << result;
+
+    DapJsonObject resultObj;
+    if(!result.empty())
+    {
+        if(result.find("Successfully added") != std::string::npos)
+        {
+            resultObj.insert(RESULT_KEY, std::string("successfully"));
         }
         else
         {
@@ -31,23 +45,14 @@ QVariant DapAddNodeCommand::respondToClient(const QVariant &args)
     }
     else
     {
-        resultObj.insert(ERROR_KEY, QString("Node is offline"));
+        resultObj.insert(ERROR_KEY, std::string("Node is offline"));
     }
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
-void DapAddNodeCommand::forceStopAllOperations() 
+void DapAddNodeCommand::forceStopAllOperations()
 {
-    // Stop all node addition operations during shutdown
-    qDebug() << "[DapAddNodeCommand] Force stopping all operations due to shutdown";
-    
-    // Set shutdown flag from base class
+    dapDebug() << "[DapAddNodeCommand] Force stopping all operations due to shutdown";
     DapAbstractCommand::forceStopAllOperations();
-    
-    // Additional cleanup specific to node operations if needed
-    // For now, just ensure we don't start new operations
 }
-
-REGISTER_COMMAND_READ(DapAddNodeCommand, "node")

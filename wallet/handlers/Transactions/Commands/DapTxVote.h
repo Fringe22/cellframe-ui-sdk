@@ -1,21 +1,15 @@
 #ifndef DAPTXVOTE_H
 #define DAPTXVOTE_H
 
-#include <QObject>
-
-
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxVote : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxVote(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxVote(const std::string& name);
 
 protected:
-
-    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
-
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXVOTE_H

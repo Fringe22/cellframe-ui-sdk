@@ -1,54 +1,55 @@
 #ifndef DAPABSTRACTTRANSACTIONCOMMAND_H
 #define DAPABSTRACTTRANSACTIONCOMMAND_H
 
-#include <QObject>
-#include <QVariantMap>
-
+#include <string>
+#include <vector>
+#include <map>
 
 #include "DapCoin.h"
 #include "DapWalletInterface.h"
 #include "dap_chain_net_tx.h"
 #include "Transactions/DapTransactionBaseCommand.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
 class DapAbstractTransactionCommand : public DapTransactionBaseCommand
 {
-    Q_OBJECT
 public:
-
-    const QMap<QString, QPair<quint64, const char *>> m_netMap = {
-        {"riemann",  {0x000000000000dddd, "tKEL"}},
-        {"raiden",   {0x000000000000bbbb, "tCELL"}},
-        {"KelVPN",   {0x1807202300000000, "KEL"}},
-        {"Backbone", {0x0404202200000000, "CELL"}},
-        {"mileena",  {0x000000000000cccc, "tMIL"}},
-        {"subzero",  {0x000000000000acca, "tCELL"}}
+    struct NetInfo
+    {
+        uint64_t netId;
+        const char* nativeTicker;
     };
 
-    const QMap<QString, QPair<dap_chain_id_t, dap_chain_id_t>> m_chainsIdMap = { //net name, zerochain, mainchain
-        {"riemann",  {{.uint64 = 0}, {.uint64 = 1}}},
-        {"raiden",   {{.uint64 = 0}, {.uint64 = 1}}},
-        {"KelVPN",   {{.uint64 = 0}, {.uint64 = 1}}},
-        {"Backbone", {{.uint64 = 0}, {.uint64 = 2}}},
-        {"mileena",  {{.uint64 = 0}, {.uint64 = 1}}},
-        {"subzero",  {{.uint64 = 0}, {.uint64 = 1}}}
+    struct ChainsInfo
+    {
+        dap_chain_id_t zeroChain;
+        dap_chain_id_t mainChain;
     };
 
-    explicit DapAbstractTransactionCommand(const QString &asServiceName, QObject *parent = nullptr);
-    ~DapAbstractTransactionCommand();
+    explicit DapAbstractTransactionCommand(const std::string& name);
+    virtual ~DapAbstractTransactionCommand();
 
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
-    QByteArray addTsdSection(const QByteArray& txJson, const QJsonArray& tsdArray, QString &errorMessage);
-    QByteArray addSignSection(const QByteArray& txJson, const QString &walletName, QString &errorMessage);
-    QByteArray signTx(const QByteArray& txJson, const QString &walletName, const QString &walletPath, const QString &network,  QString &errorMessage);
-    QByteArray sendTx(const QByteArray& json, const QString& nodeUrl);
+    std::string addTsdSection(const std::string& txJson, const DapJsonArray& tsdArray, std::string& errorMessage);
+    std::string addSignSection(const std::string& txJson, const std::string& walletName, std::string& errorMessage);
+    std::string signTx(const std::string& txJson,
+                       const std::string& walletName,
+                       const std::string& walletPath,
+                       const std::string& network,
+                       std::string& errorMessage);
+    std::string sendTx(const std::string& json, const std::string& nodeUrl);
 
-    static QStringList getUrl(const QString& sourceUrl);
-    static QString resolveIpFromName(const QString &domainName);
-    static QString getJsonErrors(const QByteArray& json);
+    static std::vector<std::string> getUrl(const std::string& sourceUrl);
+    static std::string resolveIpFromName(const std::string& domainName);
+    static std::string getJsonErrors(const std::string& json);
+
 protected:
-    virtual QByteArray preparationJson(const QVariant& data,  QString& errorMessage) = 0;
-    virtual QByteArray createTx(const QVariant& data);
+    virtual std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) = 0;
+    virtual std::string createTx(const DapJsonObject& data);
+
+    static const std::map<std::string, NetInfo> s_netMap;
+    static const std::map<std::string, ChainsInfo> s_chainsIdMap;
 };
 
 #endif // DAPABSTRACTTRANSACTIONCOMMAND_H

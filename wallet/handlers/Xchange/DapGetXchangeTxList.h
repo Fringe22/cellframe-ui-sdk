@@ -1,23 +1,11 @@
-#ifndef DAPGETXCHANGETXLIST_H
-#define DAPGETXCHANGETXLIST_H
-
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
+#pragma once
 
 #include "DapAbstractCommand.h"
 
 class DapGetXchangeTxList : public DapAbstractCommand
 {
 public:
-    DapGetXchangeTxList(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetXchangeTxList(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPGETXCHANGETXLIST_H

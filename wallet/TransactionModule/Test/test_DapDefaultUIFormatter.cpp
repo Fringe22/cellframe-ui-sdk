@@ -5,6 +5,7 @@
  */
 
 #include "test_DapDefaultUIFormatter.h"
+#include "DapRequestBoundary.h"
 #include "Helpers/CommandKeys.h"
 #include <QDebug>
 
@@ -185,7 +186,7 @@ void TestDapDefaultUIFormatter::testFormatWithNullTicker()
     qDebug() << "\n=== Testing format With Null Ticker ===";
     
     OperationContext ctx = createMinimalContext();
-    ctx.nativeTicker = QString();  // null ticker
+    ctx.nativeTicker = "";  // null ticker
     
     QVariantMap result = m_formatter->format(ctx);
     
@@ -383,14 +384,14 @@ OperationContext TestDapDefaultUIFormatter::createFullContext()
     
     QVariantMap params;
     params[Dap::KeysParam::WALLET_NAME] = "FullTestWallet";
-    params[Dap::KeysParam::WALLET_ADDRESS] = ctx.walletAddress;
+    params[Dap::KeysParam::WALLET_ADDRESS] = QString::fromStdString(ctx.walletAddress);
     params[Dap::KeysParam::NETWORK_NAME] = "Backbone";
     params[Dap::KeysParam::ADDR_TO] = "DestinationAddress456";
     params[Dap::KeysParam::AMOUNT] = "5000000000";
     params[Dap::KeysParam::TOKEN_NAME] = "CELL";
     params[Dap::KeysParam::FEE] = "500000000";
     
-    ctx.effectiveParams = params;
+    ctx.effectiveParams = Dap::toParamMap(params);
     
     return ctx;
 }
@@ -405,7 +406,7 @@ OperationContext TestDapDefaultUIFormatter::createMinimalContext()
     QVariantMap params;
     params[Dap::KeysParam::WALLET_NAME] = "MinimalWallet";
     
-    ctx.effectiveParams = params;
+    ctx.effectiveParams = Dap::toParamMap(params);
     
     return ctx;
 }
@@ -417,7 +418,7 @@ OperationContext TestDapDefaultUIFormatter::createContextWithInternalKeys()
     ctx.effectiveParams["nodeUrl"] = "http://localhost:8045";
     ctx.effectiveParams["walletPath"] = "/path/to/wallet";
     ctx.effectiveParams["dataPath"] = "/path/to/data";
-    ctx.effectiveParams["needSign"] = true;
+    ctx.effectiveParams["needSign"] = "true";
     ctx.effectiveParams["_internal"] = "secret";
     ctx.effectiveParams["customVisible"] = "should_show";
     

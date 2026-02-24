@@ -1,84 +1,65 @@
 #include "PkeyShowCommand.h"
 #include "Helpers/CommandKeys.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-#include <QDebug>
-#include <QJsonDocument>
-#include "Factory/CommandRegistration.h"
+#define LOG_TAG "PkeyShowCommand"
 
-PkeyShowCommand::PkeyShowCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+PkeyShowCommand::PkeyShowCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[PkeyShowCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[PkeyShowCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant PkeyShowCommand::respondToClient(const QVariant &args)
+DapJsonValue PkeyShowCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    QString status = statusOK();
-    QString errorMessage;
+    DapAbstractCertificateCommand::executeCommand(params);
+    std::string status = statusOK();
+    std::string errorMessage;
+    std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
 
-    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    
     if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
 
-    qDebug() << "[PkeyShowCommand] Showing private key for certificate:" << certName;
-    
-    QString command = QString("cert pkey show %1").arg(certName);
-    qDebug() << "PkeyShowCommand command:" << command;
-    
-    QString cmdResult = requestToNode(command);
-    qInfo() << "certName pkey for cert " << certName << "result:" << cmdResult.simplified();
-    
-    QJsonObject result;
-    if(cmdResult.contains("0x"))
+    dapDebug() << "[PkeyShowCommand] Showing private key for certificate:" << certName.c_str();
+
+    std::string command = "cert pkey show " + certName;
+    std::string cmdResult = requestToNode(command);
+    dapInfo() << "certName pkey for cert" << certName.c_str() << "result:" << cmdResult.c_str();
+
+    DapJsonObject result;
+    if(cmdResult.find("0x") != std::string::npos)
     {
         status = statusOK();
-        
-        result = QJsonObject({
-            { "fileName", certName },
-            { "hash", cmdResult }
-        });
+        result.insert("fileName", DapJsonValue(certName));
+        result.insert("hash", DapJsonValue(cmdResult));
     }
     else
     {
         status = statusFAIL();
         errorMessage = "No such certificate was found";
-        
-        result = QJsonObject({{"fileName", certName }});
+        result.insert("fileName", DapJsonValue(certName));
     }
 
-    QJsonObject resultObj;
-    
+    DapJsonObject resultObj;
     if(status == statusOK())
     {
-        resultObj.insert(RESULT_KEY, createSuccessResult(result));
+        resultObj.insert(RESULT_KEY, DapJsonValue(createSuccessResult(DapJsonValue(result))));
     }
     else
     {
-        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
+        resultObj.insert(ERROR_KEY, DapJsonValue(createErrorResult(errorMessage)));
     }
 
-    
     if(status == statusFAIL())
     {
-        qWarning() << "[PkeyShowCommand] Failed to show private key:" << errorMessage;
+        dapWarning() << "[PkeyShowCommand] Failed to show private key:" << errorMessage.c_str();
     }
-    else
-    {
-        qDebug() << "[PkeyShowCommand] Successfully retrieved private key for:" << certName;
-    }
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
-} 
 
-REGISTER_COMMAND_READ(PkeyShowCommand, "certificate")
+    return DapJsonValue(resultObj);
+}

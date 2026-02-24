@@ -1,105 +1,101 @@
 #include "DapGetSrvStakeCheck.h"
-#include "DapRequestBoundary.h"
-#include "RequestValidator/SrvStake/DapSrvStakeCheckRequest.h"
+#include "Helpers/DapRequestTypes.h"
 #include "Helpers/CommandKeys.h"
-#include "Factory/CommandRegistration.h"
+#include "RequestValidator/SrvStake/DapSrvStakeCheckRequest.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapGetSrvStakeCheck::DapGetSrvStakeCheck(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetSrvStakeCheck"
+
+static bool toBool(const DapJsonValue& value)
+{
+    if(value.isBool())
+    {
+        return value.toBool();
+    }
+    else if(value.isString())
+    {
+        std::string s = value.toString();
+        return (s == "true" || s == "True");
+    }
+    dapWarning() << "[" LOG_TAG "] Unaccounted-for value type";
+    return false;
+}
+
+DapGetSrvStakeCheck::DapGetSrvStakeCheck(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetSrvStakeCheck::respondToClient(const QVariant &args)
+DapJsonValue DapGetSrvStakeCheck::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    std::string errorMsg;
+    DapJsonObject data;
 
-    QVariantMap paramsMap = args.toMap();
-    QString errorMsg;
-    QJsonObject resultObject;
+    auto requestResult = DapSrvStakeCheckRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(params));
+    DapJsonDocument requestDoc = DapJsonDocument::fromJson(requestResult.rawString());
+    DapJsonObject request = requestDoc.object();
 
-    auto requestResult = DapSrvStakeCheckRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-    QJsonDocument requestDoc = Dap::toQJsonDocument(requestResult);
-    auto request = requestDoc.object();
-    
-    if(!request["errors"].isNull())
+    if(!request.value("errors").isNull())
     {
-        QJsonArray errArr = request.value("errors").toArray();
-        QJsonObject errObj = errArr.first().toObject().value("error").toObject();
-        errorMsg = errObj["message"].toString();
-        qDebug() << "[DapGetSrvStakeCheck] ERROR REQUEST: " << errorMsg;
+        DapJsonArray errArr = request.value("errors").toArray();
+        if(!errArr.isEmpty())
+        {
+            DapJsonObject errObj = errArr.at(0).toObject().value("error").toObject();
+            errorMsg = errObj.value("message").toString();
+        }
+        dapDebug() << "[" LOG_TAG "] ERROR REQUEST: " << errorMsg;
     }
 
-    QJsonObject data;
-
-    if(!request["result"].isNull())
+    if(!request.value("result").isNull())
     {
-        QJsonValue resultValue = request["result"];
-        
+        DapJsonValue resultValue = request.value("result");
+
         if(resultValue.isArray())
         {
-            QJsonArray resultArray = resultValue.toArray();
+            DapJsonArray resultArray = resultValue.toArray();
             if(!resultArray.isEmpty())
             {
-                QJsonObject srvStakeData = resultArray[0].toObject();
-                
-                auto toBool = [](const QJsonValue& value) -> bool
-                {
-                    if(value.isBool())
-                    {
-                        return value.toBool();
-                    }
-                    else if(value.isString())
-                    {
-                        QString string = value.toString();
-                        if(string == "true" || string == "True")
-                        {
-                            return true;
-                        }
-                        return false;
-                    }
-                    qWarning() << "[DapGetSrvStakeCheck] Unaccounted-for value type";
-                    return false;
-                };
+                DapJsonObject srvStakeData = resultArray.at(0).toObject();
 
-                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE, toBool(srvStakeData["auto_online"]));
-                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_PROC, toBool(srvStakeData["auto_proc"]));
-                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE, toBool(srvStakeData["auto_update"]));
-                data.insert(Dap::JsonKeys::SRV_STAKE_DATA_SIGNED, toBool(srvStakeData["data_signed"]));
-                data.insert(Dap::JsonKeys::SRV_STAKE_FOUND_CERT, toBool(srvStakeData["found_cert"]));
-                data.insert(Dap::JsonKeys::SRV_STAKE_ORDER, toBool(srvStakeData["order"]));
-                data.insert(Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT, toBool(srvStakeData["sign_correct"]));
-                data.insert(Dap::JsonKeys::SRV_STAKE_SUMMARY, srvStakeData["summary"].toString());
-                data.insert(Dap::JsonKeys::SRV_STAKE_VERSION, srvStakeData["version"].toString());
-                
-                qInfo() << QString("[DapGetSrvStakeCheck] Successfully parsed srv_stake check data");
+                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE, DapJsonValue(toBool(srvStakeData.value("auto_online"))));
+                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_PROC, DapJsonValue(toBool(srvStakeData.value("auto_proc"))));
+                data.insert(Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE, DapJsonValue(toBool(srvStakeData.value("auto_update"))));
+                data.insert(Dap::JsonKeys::SRV_STAKE_DATA_SIGNED, DapJsonValue(toBool(srvStakeData.value("data_signed"))));
+                data.insert(Dap::JsonKeys::SRV_STAKE_FOUND_CERT, DapJsonValue(toBool(srvStakeData.value("found_cert"))));
+                data.insert(Dap::JsonKeys::SRV_STAKE_ORDER, DapJsonValue(toBool(srvStakeData.value("order"))));
+                data.insert(Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT, DapJsonValue(toBool(srvStakeData.value("sign_correct"))));
+                data.insert(Dap::JsonKeys::SRV_STAKE_SUMMARY, srvStakeData.value("summary"));
+                data.insert(Dap::JsonKeys::SRV_STAKE_VERSION, srvStakeData.value("version"));
+
+                dapDebug() << "[" LOG_TAG "] Successfully parsed srv_stake check data";
             }
             else
             {
-                qWarning() << "[DapGetSrvStakeCheck] Empty result array in response";
+                dapWarning() << "[" LOG_TAG "] Empty result array in response";
                 errorMsg = "Empty result array in srv_stake check response";
             }
         }
         else
         {
-            qWarning() << "[DapGetSrvStakeCheck] Result is not an array";
+            dapWarning() << "[" LOG_TAG "] Result is not an array";
             errorMsg = "Invalid result format in srv_stake check response";
         }
     }
-    
-    QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString txHash = paramsMap.value(Dap::KeysParam::TX_HASH).toString();
-    
-    data.insert("networkName", net);
-    data.insert("txHash", txHash);
-    
-    resultObject.insert(RESULT_KEY, data);
-    if(!errorMsg.isEmpty())
-    {
-        resultObject.insert(ERROR_KEY, errorMsg);
-    }
-    
-    QJsonDocument resultDoc(resultObject);
-    return resultDoc.toJson();
-} 
 
-REGISTER_COMMAND_READ(DapGetSrvStakeCheck, "staking")
+    std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string txHash = params.value(Dap::KeysParam::TX_HASH).toString();
+
+    data.insert("networkName", DapJsonValue(net));
+    data.insert("txHash", DapJsonValue(txHash));
+
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(data));
+    if(!errorMsg.empty())
+    {
+        resultObject.insert(ERROR_KEY, DapJsonValue(errorMsg));
+    }
+
+    return DapJsonValue(resultObject);
+}

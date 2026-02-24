@@ -1,32 +1,14 @@
 #ifndef DAPGETLISTTOKENSCOMMAND_H
 #define DAPGETLISTTOKENSCOMMAND_H
 
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QDataStream>
-#include <QBuffer>
-#include <QTextCodec>
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QJsonDocument>
-
 #include "DapAbstractCommand.h"
 
 class DapGetListTokensCommand : public DapAbstractCommand
 {
 public:
+    explicit DapGetListTokensCommand(const std::string& asServicename);
 
-    DapGetListTokensCommand(const QString &asServicename, QObject *parent = nullptr);
-
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
-    QString deleteZeros(QString);
-
-private:
-    QString lastResult;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETLISTTOKENSCOMMAND_H

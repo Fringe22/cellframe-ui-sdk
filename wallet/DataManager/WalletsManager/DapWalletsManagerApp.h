@@ -2,6 +2,7 @@
 
 #include "DapWalletsManagerBase.h"
 #include <QTimer>
+#include <QSet>
 
 class DapWalletsManagerApp : public DapWalletsManagerBase
 {
@@ -61,5 +62,8 @@ private:
     const int TIME_ALARM_REQUEST = 30000;
     
     bool m_isSingleInfoUpdateAddressPhase = false;
+    
+    // Track wallets with pending address requests to prevent duplicate requests
+    QSet<QString> m_pendingAddressRequests;
 };
 

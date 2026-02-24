@@ -212,12 +212,12 @@ public:
             return QuotaCheckResult::requireApproval();
         }
         
-        if (m_trustedMethods.contains(descriptor->commandName())) {
+        if (m_trustedMethods.contains(QString::fromStdString(descriptor->commandName()))) {
             return QuotaCheckResult::autoApprove("Trusted method auto-approved");
         }
         // Also check aliases
-        for (const QString& alias : descriptor->aliases()) {
-            if (m_trustedMethods.contains(alias)) {
+        for(const std::string& alias : descriptor->aliases()) {
+            if(m_trustedMethods.contains(QString::fromStdString(alias))) {
                 return QuotaCheckResult::autoApprove("Trusted method (alias) auto-approved");
             }
         }

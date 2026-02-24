@@ -1,23 +1,14 @@
 #ifndef DAPSAVELOGCOMMAND_H
 #define DAPSAVELOGCOMMAND_H
 
-#include <QFile>
-#include <QFileInfo>
-#include <QDir>
-
 #include "DapAbstractCommand.h"
 
 class DapExportLogCommand : public DapAbstractCommand
 {
-
 public:
+    explicit DapExportLogCommand(const std::string& asServicename);
 
-    explicit DapExportLogCommand(const QString &asServicename, QObject *parent = nullptr);
-
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPSAVELOGCOMMAND_H

@@ -5,17 +5,13 @@
 class DapCreateWalletNodeCommand : public DapAbstractCommand
 {
 public:
+    static constexpr const char* SUCCESS = "success";
+    static constexpr const char* MESSAGE = "message";
+    static constexpr const char* WALLET_NAME = "walletName";
+    static constexpr const char* SIGNATURE_TYPE = "signatureType";
+    static constexpr const char* USE_EXISTING = "useExisting";
 
-    static const QString SUCCESS;
-    static const QString MESSAGE;
-    static const QString WALLET_NAME;
+    explicit DapCreateWalletNodeCommand(const std::string& name);
 
-    static const QString SIGNATURE_TYPE;
-    static const QString USE_EXISTING;
-
-    explicit DapCreateWalletNodeCommand(const QString &asServicename, QObject *parent = nullptr);
-
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };

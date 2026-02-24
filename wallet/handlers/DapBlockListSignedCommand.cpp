@@ -1,120 +1,108 @@
 #include "DapBlockListSignedCommand.h"
-#include "DapRequestBoundary.h"
-#include "RequestValidator/DapBlockListSignedInfoRequest.h"
-#include "Helpers/CommandKeys.h"
-#include "Factory/CommandRegistration.h"
+#include "Requests/RequestValidator/DapBlockListSignedInfoRequest.h"
+#include "Requests/DapRequestBase.h"
 
-DapBlockListSignedCommand::DapBlockListSignedCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+DapBlockListSignedCommand::DapBlockListSignedCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
 }
 
-QVariant DapBlockListSignedCommand::respondToClient(const QVariant &args)
+DapJsonValue DapBlockListSignedCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
+    requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    QVariantMap paramsMap = args.toMap();
+    auto respond = DapBlockListSignedInfoRequest(operationContext()).requestToNode(requestMap);
+    auto respondStruct = DapRequestBase::getJsonResultDoc(respond, "block list signed");
 
-    QString errorMsg;
+    DapJsonObject resultObj;
+    std::string errorMsg;
 
-    auto respond = DapBlockListSignedInfoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-    auto respondStruct = DapRequestBase::getJsonResult(respond.get(), "block list signed");
-    QJsonDocument respondDoc = Dap::toQJsonDocument(respondStruct.result);
-
-    QJsonObject processedResult;
-
-    if(!respondStruct.result)
+    DapJsonValue resultValue = respondStruct.result;
+    if(resultValue.isNull() || !resultValue.isArray())
     {
-        errorMsg = "Error: result is null";
-    }
-    else if(!respondDoc.isArray())
-    {
-        errorMsg = "Error: result is not an array";
+        errorMsg = resultValue.isNull() ? "Error: result is null" : "Error: result is not an array";
     }
     else
     {
-        QJsonArray resultArray = respondDoc.array();
-        
+        DapJsonArray resultArray = resultValue.toArray();
         if(resultArray.size() < 2)
         {
             errorMsg = "Error: result array must have at least 2 elements";
         }
         else
         {
-            QJsonArray blockArray = resultArray[0].toArray();
-            
-            QJsonArray blockList;
-            for(const QJsonValue &blockValue : blockArray)
+            DapJsonArray blockArray = resultArray.at(0).toArray();
+            DapJsonArray blockList;
+
+            for(int i = 0; i < blockArray.size(); ++i)
             {
-                if(blockValue.isObject())
+                DapJsonValue blockValue = blockArray.at(i);
+                if(!blockValue.isObject())
                 {
-                    QJsonObject blockObj = blockValue.toObject();
-                    
-                    if(blockObj.contains("limit"))
-                    {
-                        continue;
-                    }
-                    
-                    QJsonObject processedBlock;
-                    
-                    if(blockObj.contains(Dap::JsonKeys::BLOCK_NUMBER))
-                    {
-                        processedBlock.insert(Dap::JsonKeys::BLOCK_NUMBER, blockObj.value(Dap::JsonKeys::BLOCK_NUMBER).toInt());
-                    }
-                    
-                    if(blockObj.contains(Dap::KeysParam::HASH))
-                    {
-                        processedBlock.insert(Dap::KeysParam::HASH, blockObj.value(Dap::KeysParam::HASH).toString());
-                    }
-                    
-                    if(blockObj.contains(Dap::JsonKeys::TS_CREATE))
-                    {
-                        processedBlock.insert(Dap::JsonKeys::TS_CREATE, blockObj.value(Dap::JsonKeys::TS_CREATE).toString());
-                    }
-                    
-                    blockList.append(processedBlock);
+                    continue;
                 }
-            }
-            
-            int totalBlocks = 0;
-            if(resultArray[1].isObject())
-            {
-                QJsonObject totalObj = resultArray[1].toObject();
-                
-                for(auto it = totalObj.begin(); it != totalObj.end(); ++it)
+
+                DapJsonObject blockObj = blockValue.toObject();
+                if(blockObj.contains("limit"))
                 {
-                    if(it.key().contains("have blocks"))
+                    continue;
+                }
+
+                DapJsonObject processedBlock;
+                if(blockObj.contains(Dap::JsonKeys::BLOCK_NUMBER))
+                {
+                    processedBlock.insert(Dap::JsonKeys::BLOCK_NUMBER,
+                        DapJsonValue(blockObj.value(Dap::JsonKeys::BLOCK_NUMBER).toInt()));
+                }
+                if(blockObj.contains(Dap::KeysParam::HASH))
+                {
+                    processedBlock.insert(Dap::KeysParam::HASH,
+                        DapJsonValue(blockObj.value(Dap::KeysParam::HASH).toString()));
+                }
+                if(blockObj.contains(Dap::JsonKeys::TS_CREATE))
+                {
+                    processedBlock.insert(Dap::JsonKeys::TS_CREATE,
+                        DapJsonValue(blockObj.value(Dap::JsonKeys::TS_CREATE).toString()));
+                }
+                blockList.append(DapJsonValue(processedBlock));
+            }
+
+            int totalBlocks = 0;
+            if(resultArray.at(1).isObject())
+            {
+                DapJsonObject totalObj = resultArray.at(1).toObject();
+                for(const auto& key : totalObj.keys())
+                {
+                    if(key.find("have blocks") != std::string::npos)
                     {
-                        totalBlocks = it.value().toInt();
+                        totalBlocks = totalObj.value(key).toInt();
                         break;
                     }
                 }
             }
-            
-            processedResult.insert(Dap::JsonKeys::BLOCK_LIST, blockList);
-            processedResult.insert(Dap::JsonKeys::TOTAL_BLOCKS, totalBlocks);
-            
-            QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-            QString pKeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString();
-            
-            processedResult.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
-            processedResult.insert(Dap::JsonKeys::PKEY_HASH, pKeyHash);
+
+            DapJsonObject processedResult;
+            processedResult.insert(Dap::JsonKeys::BLOCK_LIST, DapJsonValue(blockList));
+            processedResult.insert(Dap::JsonKeys::TOTAL_BLOCKS, DapJsonValue(totalBlocks));
+            processedResult.insert(Dap::JsonKeys::NETWORK_NAME,
+                DapJsonValue(params.value(Dap::KeysParam::NETWORK_NAME).toString()));
+            processedResult.insert(Dap::JsonKeys::PKEY_HASH,
+                DapJsonValue(params.value(Dap::KeysParam::PKEY_HASH).toString()));
+
+            resultObj.insert(RESULT_KEY, DapJsonValue(processedResult));
+            return DapJsonValue(resultObj);
         }
     }
 
-    QJsonObject resultObj;
-    QJsonDocument resultDoc;
-
-    if(errorMsg.isEmpty())
+    if(!errorMsg.empty())
     {
-        resultObj.insert(RESULT_KEY, processedResult);
-    }
-    else
-    {
-        resultObj.insert(ERROR_KEY, errorMsg);
+        resultObj.insert(ERROR_KEY, DapJsonValue(errorMsg));
     }
 
-    resultDoc.setObject(resultObj);
-    return resultDoc.toJson();
-} 
-REGISTER_COMMAND_READ(DapBlockListSignedCommand, "general")
+    return DapJsonValue(resultObj);
+}

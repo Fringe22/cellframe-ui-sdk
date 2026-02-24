@@ -7,6 +7,7 @@ endif()
 set(HANDLERS_TEST_INCLUDED TRUE)
 
 find_package(Qt6 COMPONENTS Core Test Network Core5Compat REQUIRED)
+find_package(ZLIB REQUIRED)
 
 set(CMAKE_BUILD_TYPE Debug)
 add_compile_options(-g)
@@ -41,6 +42,7 @@ target_link_libraries(${TEST_LIB_NAME}
     dap_crypto
     cellframe-ui-appservice
     dap_compose
+    ZLIB::ZLIB
 )
 
 target_include_directories(${TEST_LIB_NAME}
@@ -51,6 +53,7 @@ target_include_directories(${TEST_LIB_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}/TestComposer
     ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands
     ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface
+    ${CMAKE_CURRENT_SOURCE_DIR}/SrvDexCommands
 )
 
 set_target_properties(${TEST_LIB_NAME} PROPERTIES
@@ -64,6 +67,7 @@ file(GLOB_RECURSE TEST_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands/test_*.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface/test_*.h
     ${CMAKE_CURRENT_SOURCE_DIR}/TestComposer/test_*.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SrvDexCommands/test_*.h
 )
 
 foreach(TEST_HEADER ${TEST_HEADERS})
@@ -99,6 +103,7 @@ foreach(TEST_HEADER ${TEST_HEADERS})
             ${CMAKE_CURRENT_SOURCE_DIR}/TestComposer
             ${CMAKE_CURRENT_SOURCE_DIR}/CertificateCommands
             ${CMAKE_CURRENT_SOURCE_DIR}/SdkInterface
+            ${CMAKE_CURRENT_SOURCE_DIR}/SrvDexCommands
         )
         
         add_test(NAME "${CLEAN_TEST_NAME}" COMMAND ${TEST_TARGET_NAME})
@@ -111,4 +116,3 @@ foreach(TEST_HEADER ${TEST_HEADERS})
         )
     endif()
 endforeach()
-

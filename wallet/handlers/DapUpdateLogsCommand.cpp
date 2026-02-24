@@ -1,62 +1,88 @@
 #include "DapUpdateLogsCommand.h"
-#include "Factory/CommandRegistration.h"
 
-DapUpdateLogsCommand::DapUpdateLogsCommand(const QString &asServiceName, QObject *parent, const QString &asLogFile)
-    : DapAbstractCommand(asServiceName, parent), m_csLogFile(asLogFile)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapUpdateLogsCommand"
+
+#include <fstream>
+#include <sstream>
+
+DapUpdateLogsCommand::DapUpdateLogsCommand(const std::string& asServicename,
+    const std::string& asLogFile)
+    : DapAbstractCommand(asServicename)
+    , m_csLogFile(asLogFile)
 {
-    qInfo() << "Initialization of DapUpdateLogsCommand...";
+    dapInfo() << "Initialization of DapUpdateLogsCommand...";
 }
 
-QVariant DapUpdateLogsCommand::respondToClient(const QVariant &args)
+DapJsonValue DapUpdateLogsCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QStringList params = args.toStringList();
-    
-    // Guard against empty params to prevent index out of range crash
-    if(params.isEmpty())
+    DapAbstractCommand::executeCommand(params);
+    bool hasBufferSize = false;
+    if(params.contains("bufferSize"))
     {
-        qWarning() << "[DapUpdateLogsCommand] respondToClient called with empty params";
-        return QJsonDocument(QJsonObject{{RESULT_KEY, QJsonArray()}}).toJson();
+        m_bufferSize = params.value("bufferSize").toInt(DEFAULT_BUFFER_SIZE);
+        hasBufferSize = true;
     }
-    
-    m_bufferSize = params[0].toInt();
-    readLogFile();
-
-    QJsonArray resultArr;
-    for(auto item: m_bufLog)
+    else if(params.contains("params") && params.value("params").isArray())
     {
-        resultArr.append(item);
-    }
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultArr}});
-    return resultDoc.toJson();
-}
-
-///The slot reads logs to the buffer.
-void DapUpdateLogsCommand::readLogFile()
-{
-    QFile dapLogFile(m_csLogFile);
-    if (!dapLogFile.open(QIODevice::ReadOnly | QIODevice::Text))
-    {
-        qWarning() << "The node log file does not open";
-        return;
-    }
-    QTextStream readFile(&dapLogFile);
-    m_bufLog.clear();
-    while(!readFile.atEnd())
-    {
-        m_bufLog.append(readFile.readLine());
-
-        if(m_bufLog.size() > m_bufferSize)
+        DapJsonArray paramsArr = params.value("params").toArray();
+        if(!paramsArr.isEmpty())
         {
-             m_bufLog.removeFirst();
+            m_bufferSize = paramsArr.at(0).toInt(DEFAULT_BUFFER_SIZE);
+            hasBufferSize = true;
         }
     }
-
-    if(readFile.status()!= QTextStream::Ok)
+    else if(params.contains("0"))
     {
-        qWarning() << "Error reading log file";
+        m_bufferSize = params.value("0").toInt(DEFAULT_BUFFER_SIZE);
+        hasBufferSize = true;
+    }
+
+    if(!hasBufferSize)
+    {
+        dapWarning() << "[DapUpdateLogsCommand] executeCommand called with empty params";
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(DapJsonArray()));
+        return DapJsonValue(resultObj);
+    }
+
+    if(m_csLogFile.empty() && params.contains(Dap::KeysParam::PATH))
+    {
+        m_csLogFile = params.value(Dap::KeysParam::PATH).toString();
+    }
+    readLogFile();
+
+    DapJsonArray resultArr;
+    for(const auto& item : m_bufLog)
+    {
+        resultArr.append(DapJsonValue(item));
+    }
+
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(resultArr));
+    return DapJsonValue(resultObj);
+}
+
+void DapUpdateLogsCommand::readLogFile()
+{
+    std::ifstream dapLogFile(m_csLogFile);
+    if(!dapLogFile.is_open())
+    {
+        dapWarning() << "The node log file does not open";
+        return;
+    }
+
+    m_bufLog.clear();
+    std::string line;
+    while(std::getline(dapLogFile, line))
+    {
+        m_bufLog.push_back(line);
+        if(static_cast<int>(m_bufLog.size()) > m_bufferSize)
+        {
+            m_bufLog.pop_front();
+        }
     }
     dapLogFile.close();
 }
-
-REGISTER_COMMAND_READ(DapUpdateLogsCommand, "general")

@@ -20,8 +20,8 @@ void DapQueueTransactionChooser::finalizeContextForQueue(
     OperationContext& opContext)
 {
     // Generate queue hash if not set
-    if (opContext.queueHash.isEmpty()) {
-        opContext.queueHash = DapHashGenerator::getHash();
+    if (opContext.queueHash.empty()) {
+        opContext.queueHash = DapHashGenerator::getHash().toStdString();
     }
     
     // Set timestamps if not set
@@ -33,15 +33,15 @@ void DapQueueTransactionChooser::finalizeContextForQueue(
     }
     
     // Set session ID - default to UI session if not set elsewhere
-    if (opContext.sessionId.isEmpty()) {
-        opContext.sessionId = CommandExecution::SessionRegistry::UI_SESSION_ID;
+    if (opContext.sessionId.empty()) {
+        opContext.sessionId = CommandExecution::SessionRegistry::UI_SESSION_ID.toStdString();
     }
     
     DEBUG << "Finalized context for queue:"
           << "command=" << opContext.commandName
           << "queueHash=" << opContext.queueHash
           << "sessionId=" << opContext.sessionId
-          << "walletAddress=" << opContext.effectiveParams.value("walletAddress").toString();
+          << "walletAddress=" << QString::fromStdString(opContext.effectiveParams.count("walletAddress") ? opContext.effectiveParams.at("walletAddress") : "");
 }
 
 bool DapQueueTransactionChooser::toQueueManager(
@@ -60,7 +60,7 @@ bool DapQueueTransactionChooser::toQueueManager(
     }
     
     // Wallet address from context (queue key)
-    QString walletAddr = opContext.walletAddress;
+    QString walletAddr = QString::fromStdString(opContext.walletAddress);
     if (walletAddr.isEmpty()) {
         WARNING << "No wallet address in operation context";
         return false;
@@ -80,8 +80,8 @@ bool DapQueueTransactionChooser::toQueueManager(
 
     // Build queue response
     QJsonObject resultObj;
-    resultObj.insert(Dap::KeysParam::HASH_QUEUE_KEY, opContext.queueHash);
-    resultObj.insert("idQueue", opContext.queueHash);
+    resultObj.insert(Dap::KeysParam::HASH_QUEUE_KEY, QString::fromStdString(opContext.queueHash));
+    resultObj.insert("idQueue", QString::fromStdString(opContext.queueHash));
     resultObj.insert("toQueue", true);
     resultObj.insert("success", true);
 

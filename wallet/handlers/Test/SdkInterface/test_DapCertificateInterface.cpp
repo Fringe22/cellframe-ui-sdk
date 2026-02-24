@@ -5,9 +5,7 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
-extern "C" {
 #include "dap_enc_key.h"
-}
 
 void TestDapCertificateInterface::initTestCase()
 {

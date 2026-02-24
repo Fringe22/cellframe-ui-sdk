@@ -1,42 +1,49 @@
 #include "DapGetTxHistoryByTx.h"
-#include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
 #include "RequestValidator/DapTxHistoryByTxRequest.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
-DapGetTxHistoryByTx::DapGetTxHistoryByTx(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetTxHistoryByTx::DapGetTxHistoryByTx(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
+DapJsonValue DapGetTxHistoryByTx::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    Dap::ParamMap paramMap = Dap::jsonObjectToParamMap(params);
+    auto respondVar = DapTxHistoryByTxRequest(operationContext()).requestToNode(paramMap);
+    auto respond = DapRequestBase::getJsonResultDoc(respondVar, "DapGetTxHistoryByTx");
 
-    auto respondVar = DapTxHistoryByTxRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
-    auto respond = DapRequestBase::getJsonResult(respondVar.get(), "DapGetTxHistoryByTx");
-    QJsonDocument respondDoc = Dap::toQJsonDocument(respond.result);
-
-    auto returnError = [this, &args](const QJsonObject& object) -> QVariant
+    auto returnError = [&params](const DapJsonObject& object) -> DapJsonValue
     {
-        QVariantMap paramsMap = args.toMap();
-        QJsonObject errorObject;
-        errorObject.insert(ERROR_KEY, object);
-        errorObject.insert(RESULT_KEY, QJsonObject{{Dap::JsonKeys::TX_HASH, paramsMap.value(Dap::KeysParam::TX_HASH).toString()}
-                                                   ,{Dap::JsonKeys::NETWORK_NAME, paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString()}});
-
-        QJsonDocument resultDoc;
-        resultDoc.setObject(errorObject);
-        return resultDoc.toJson();
+        DapJsonObject errorObject;
+        errorObject.insert(ERROR_KEY, DapJsonValue(object));
+        DapJsonObject resultPart;
+        resultPart.insert(Dap::JsonKeys::TX_HASH, params.value(Dap::KeysParam::TX_HASH));
+        resultPart.insert(Dap::JsonKeys::NETWORK_NAME, params.value(Dap::KeysParam::NETWORK_NAME));
+        errorObject.insert(RESULT_KEY, DapJsonValue(resultPart));
+        return DapJsonValue(errorObject);
     };
 
-    QJsonObject resultObject;
-    QJsonObject trInfo;
-    if(!respondDoc.isArray()) return returnError({{"message", "no array"}});
-    if(respondDoc.array().isEmpty()) return returnError({{"message", "Array is empty"}});
+    DapJsonValue resultValue = respond.result;
+    if(!resultValue.isArray())
+    {
+        DapJsonObject err;
+        err.insert("message", "no array");
+        return returnError(err);
+    }
 
-    QJsonArray resultArray = respondDoc.array();
-    QJsonObject firstTransaction = resultArray[0].toObject();
-    
+    DapJsonArray resultArray = resultValue.toArray();
+    if(resultArray.isEmpty())
+    {
+        DapJsonObject err;
+        err.insert("message", "Array is empty");
+        return returnError(err);
+    }
+
+    DapJsonObject firstTransaction = resultArray.at(0).toObject();
+    DapJsonObject trInfo;
     trInfo.insert(Dap::KeysParam::HASH, firstTransaction.value("hash"));
     trInfo.insert(Dap::JsonKeys::TX_CREATED, firstTransaction.value("tx_created"));
     trInfo.insert(Dap::JsonKeys::TOKEN_TICKER, firstTransaction.value("token_ticker"));
@@ -45,60 +52,50 @@ QVariant DapGetTxHistoryByTx::respondToClient(const QVariant &args)
     trInfo.insert(Dap::JsonKeys::RET_CODE, firstTransaction.value("ret_code"));
     trInfo.insert(Dap::JsonKeys::STATUS, firstTransaction.value("status"));
     trInfo.insert(Dap::JsonKeys::ACTION, firstTransaction.value("action"));
-    
-    QJsonArray items = firstTransaction.value("items").toArray();
-    
-    QString coins;
-    QString signerNodeAddr;
-    QString signingAddr;
-    QString publicKeyHash;
-    QString senderAddr;
-    QString signType;
-    
-    for (const QJsonValue& itemValue : items)
+
+    DapJsonArray items = firstTransaction.value("items").toArray();
+    std::string coins, signerNodeAddr, signingAddr, publicKeyHash, senderAddr, signType;
+
+    for(int i = 0; i < items.size(); ++i)
     {
-        QJsonObject item = itemValue.toObject();
-        QString itemType = item.value("item_type").toString();
-        
-        if (itemType == "out_cond")
+        DapJsonObject item = items.at(i).toObject();
+        std::string itemType = item.value("item_type").toString();
+
+        if(itemType == "out_cond")
         {
-            if (item.contains("coins"))
+            if(item.contains("coins"))
                 coins = item.value("coins").toString();
-            if (item.contains("sig_node_addr"))
+            if(item.contains("sig_node_addr"))
                 signerNodeAddr = item.value("sig_node_addr").toString();
-            if (item.contains("sig_addr"))
+            if(item.contains("sig_addr"))
                 signingAddr = item.value("sig_addr").toString();
         }
-        else if (itemType == "sign")
+        else if(itemType == "sign")
         {
-            if (item.contains("pkey_hash"))
+            if(item.contains("pkey_hash"))
                 publicKeyHash = item.value("pkey_hash").toString();
-            if (item.contains("sender_addr"))
+            if(item.contains("sender_addr"))
                 senderAddr = item.value("sender_addr").toString();
-            if (item.contains("sig_type"))
+            if(item.contains("sig_type"))
                 signType = item.value("sig_type").toString();
         }
     }
-    
-    if (!coins.isEmpty())
-        trInfo.insert(Dap::JsonKeys::COINS, coins);
-    if (!signerNodeAddr.isEmpty())
-        trInfo.insert(Dap::JsonKeys::SIGNER_NODE_ADDR, signerNodeAddr);
-    if (!signingAddr.isEmpty())
-        trInfo.insert(Dap::JsonKeys::SIGNING_ADDR, signingAddr);
-    if (!publicKeyHash.isEmpty())
-        trInfo.insert(Dap::JsonKeys::PUBLIC_KEY_HASH, publicKeyHash);
-    if (!senderAddr.isEmpty())
-        trInfo.insert(Dap::JsonKeys::SENDER_ADDR, senderAddr);
-    if (!signType.isEmpty())
-        trInfo.insert(Dap::JsonKeys::SIGN_TYPE, signType);
-    
-    resultObject.insert(RESULT_KEY, trInfo);
 
-    QJsonDocument resultDoc;
-    resultDoc.setObject(resultObject);
+    if(!coins.empty())
+        trInfo.insert(Dap::JsonKeys::COINS, DapJsonValue(coins));
+    if(!signerNodeAddr.empty())
+        trInfo.insert(Dap::JsonKeys::SIGNER_NODE_ADDR, DapJsonValue(signerNodeAddr));
+    if(!signingAddr.empty())
+        trInfo.insert(Dap::JsonKeys::SIGNING_ADDR, DapJsonValue(signingAddr));
+    if(!publicKeyHash.empty())
+        trInfo.insert(Dap::JsonKeys::PUBLIC_KEY_HASH, DapJsonValue(publicKeyHash));
+    if(!senderAddr.empty())
+        trInfo.insert(Dap::JsonKeys::SENDER_ADDR, DapJsonValue(senderAddr));
+    if(!signType.empty())
+        trInfo.insert(Dap::JsonKeys::SIGN_TYPE, DapJsonValue(signType));
 
-    return resultDoc.toJson();
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(trInfo));
+
+    return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetTxHistoryByTx, "history")

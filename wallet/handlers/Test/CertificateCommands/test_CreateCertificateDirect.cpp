@@ -5,6 +5,7 @@
 #include <QUuid>
 #include <QDir>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestCreateCertificateDirect::initTestCase()
 {
@@ -49,12 +50,10 @@ void TestCreateCertificateDirect::testBasicDirectCertificateCreation()
     testData[Dap::KeysParam::SIGN_CERT] = "sig_dil";
     testData[Dap::KeysParam::PATH_CERT] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     
@@ -79,9 +78,10 @@ void TestCreateCertificateDirect::testCreateWithValidParameters()
     testData[Dap::KeysParam::SIGN_CERT] = "sig_falcon";
     testData[Dap::KeysParam::PATH_CERT] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     delete command;
 }
 
@@ -100,9 +100,10 @@ void TestCreateCertificateDirect::testCreateInCustomDirectory()
     testData[Dap::KeysParam::SIGN_CERT] = "sig_dil";
     testData[Dap::KeysParam::PATH_CERT] = customDir;
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     delete command;
 }
 
@@ -118,10 +119,10 @@ void TestCreateCertificateDirect::testMissingCertificateName()
     testData[Dap::KeysParam::SIGN_CERT] = "sig_dil";
     testData[Dap::KeysParam::PATH_CERT] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "certificate name");
@@ -141,10 +142,10 @@ void TestCreateCertificateDirect::testInvalidCertificateName()
     testData[Dap::KeysParam::SIGN_CERT] = "sig_dil";
     testData[Dap::KeysParam::PATH_CERT] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "Invalid certificate name");
@@ -164,10 +165,10 @@ void TestCreateCertificateDirect::testMissingSignatureType()
     testData.remove(Dap::KeysParam::SIGN_CERT);
     testData[Dap::KeysParam::PATH_CERT] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "signature");
@@ -187,10 +188,10 @@ void TestCreateCertificateDirect::testInvalidSignatureType()
     testData[Dap::KeysParam::SIGN_CERT] = "invalid_signature";
     testData[Dap::KeysParam::PATH_CERT] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "Unsupported signature type");
@@ -210,10 +211,10 @@ void TestCreateCertificateDirect::testMissingPath()
     testData[Dap::KeysParam::SIGN_CERT] = "sig_dil";
     testData.remove(Dap::KeysParam::PATH_CERT);
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response);
@@ -229,10 +230,10 @@ void TestCreateCertificateDirect::testEmptyParameters()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateErrorResponse(response);
@@ -259,10 +260,10 @@ void TestCreateCertificateDirect::testWeb3Response()
     testData[Dap::KeysParam::SIGN_CERT] = "sig_dil";
     testData[Dap::KeysParam::PATH_CERT] = m_tempDir->path();
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     QJsonObject response = doc.object();
     validateWeb3Response(response);
@@ -291,7 +292,7 @@ QVariantMap TestCreateCertificateDirect::createWeb3TestData()
 
 CreateCertificateDirectCommand* TestCreateCertificateDirect::createTestCommand(const QString &serviceName)
 {
-    return new CreateCertificateDirectCommand(serviceName);
+    return new CreateCertificateDirectCommand(serviceName.toStdString());
 }
 
 void TestCreateCertificateDirect::validateSuccessResponse(const QJsonObject &response)

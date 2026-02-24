@@ -35,11 +35,24 @@ public:
     bool isFirstRespond() { return m_isFirstRespond; }
 
     UpdateType getUpdateType() const { return m_updateType; }
+    
+    /**
+     * @brief Check if wallet update is in progress
+     * @return true if update is pending, false otherwise
+     */
+    bool isUpdatePending() const { return m_updatePending; }
 
     void startBackgroundUpdate();
+    void stopBackgroundUpdate();
     void setBackgroundUpdateKey();
 
     void setAuthtorizedList(QStringList list);
+
+    /// Stale data threshold for wallet network info (ms)
+    static constexpr int TIME_WALLET_INFO_UPDATE = 30000;
+    static constexpr int TIME_WALLET_LIST_UPDATE = 10000;
+    static constexpr int FULL_TIMEOUT_UPDATE = 300000;
+
 public slots:
     virtual void updateListWallets() {}
 
@@ -75,15 +88,13 @@ protected:
     QVariantList m_duplicateWallets;
     QString m_priorityWallet = "";
 
-    const int FULL_TIMEOUT_UPDATE = 300000;
-
     bool m_isFirstRespond = false;
     bool m_isRequestInfo = false;
 
-    const int TIME_WALLET_INFO_UPDATE = 30000;
-    const int TIME_WALLET_LIST_UPDATE = 3000;
-
     UpdateType m_updateType = UpdateType::SINGLE;
+    
+    // Flag to track if update is in progress
+    bool m_updatePending = false;
 
     virtual void rcvWalletInfoBase(const QVariant &rcvData);
 };

@@ -29,6 +29,8 @@ struct HistoryItem : public DapGenericItem
     QString fee_token;
     QString fee_net;
     QString fee_validator;
+    QString service_fee;        // DEX service fee (may be different token)
+    QString service_fee_token;  // Token for service fee
     QString queue_hash;
     QString x_value;
     QString x_token;
@@ -90,6 +92,8 @@ struct HistoryItem : public DapGenericItem
             std::make_pair("fee_token", &HistoryItem::fee_token),
             std::make_pair("fee_net", &HistoryItem::fee_net),
             std::make_pair("fee_validator", &HistoryItem::fee_validator),
+            std::make_pair("service_fee", &HistoryItem::service_fee),
+            std::make_pair("service_fee_token", &HistoryItem::service_fee_token),
             std::make_pair("queue_hash", &HistoryItem::queue_hash),
             std::make_pair("x_value", &HistoryItem::x_value),
             std::make_pair("x_token", &HistoryItem::x_token),
@@ -113,6 +117,11 @@ struct HistoryItem : public DapGenericItem
     size_t getFieldCount() const override
     {
         return std::tuple_size_v<decltype(fields())>;
+    }
+
+    size_t hashCode() const override
+    {
+        return qHash(tx_hash) ^ qHash(network) ^ qHash(date_to_secs);
     }
 };
 

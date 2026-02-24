@@ -9,7 +9,7 @@ class DapNetworksManagerRemote : public DapNetworksManagerBase
     Q_OBJECT
 public:
     DapNetworksManagerRemote(DapDataManager *dataManager);
-    
+    ~DapNetworksManagerRemote();
     /**
      * @brief Start network polling. Call after system is Ready.
      */
@@ -21,13 +21,19 @@ private slots:
     void networkListRespond(const QVariant &rcvData);
     void networksStatesRespond(const QVariant &rcvData);
     void requestNetworkList();
+    void onRequestTimeout();
 private:
 
     void requestNetworskInfo();
 
 private:
     QTimer* m_netListTimer = nullptr;
+    QTimer* m_requestTimeoutTimer = nullptr;  // Timeout for pending request
     bool isSendRequest{false};
+    int m_retryCount{0};
+    static constexpr int MAX_RETRY_COUNT = 3;
+    static constexpr int REQUEST_TIMEOUT_MS = 15000;  // 15 seconds
+    static constexpr int RETRY_INTERVAL_MS = 2000;    // 2 seconds between retries
 
     QMap<QString, NetworkInfo> m_newtworksInfo;
 

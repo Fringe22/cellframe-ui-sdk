@@ -1,13 +1,10 @@
 project(dap-handlers-factory)
 
-find_package(Qt6 REQUIRED COMPONENTS Core)
-
 add_library(${PROJECT_NAME} STATIC
     DapWorkerFactory.cpp
     DapWorkerFactory.h
     DapTaskRunner.cpp
     DapTaskRunner.h
-    CommandRegistration.h
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -16,8 +13,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    Qt6::Core
     dap-handlers-base
+    dap-log-cpp
+    dap-json-cpp
 )
 
 

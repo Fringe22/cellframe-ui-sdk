@@ -1,95 +1,82 @@
 #include "CopyCertificateCommand.h"
 #include "Helpers/CommandKeys.h"
-#include "DapPathDefines.h"
+#include "Helpers/DapPathDefines.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <filesystem>
 
-#include <QDebug>
-#include <QJsonDocument>
-#include <QFile>
-#include <QDir>
-#include "Factory/CommandRegistration.h"
+#define LOG_TAG "CopyCertificateCommand"
 
-CopyCertificateCommand::CopyCertificateCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+CopyCertificateCommand::CopyCertificateCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[CopyCertificateCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[CopyCertificateCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant CopyCertificateCommand::respondToClient(const QVariant &args)
+DapJsonValue CopyCertificateCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    QString status = statusOK();
-    QString errorMessage;
-
-    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    QString newCertName = paramsMap.value(Dap::KeysParam::CERT_NAME_NEW).toString();
-    QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
+    DapAbstractCertificateCommand::executeCommand(params);
+    std::string status = statusOK();
+    std::string errorMessage;
+    std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    std::string newCertName = params.value(Dap::KeysParam::CERT_NAME_NEW).toString();
+    std::string certPath = params.value(Dap::KeysParam::PATH_CERT).toString();
 
     if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
-    
-    qDebug() << "[CopyCertificateCommand] Copying certificate:" << certName << "from:" << certPath;
-    
-    QString error;
-    auto copyFile = [&error](const QString& sourceFilePath, const QString& destinationDirPath) -> bool
+
+    dapDebug() << "[CopyCertificateCommand] Copying certificate:" << certName.c_str() << "from:" << certPath.c_str();
+
+    std::string copyError;
+    auto copyFile = [&](const std::string& sourceFilePath, const std::string& destinationDirPath) -> bool
     {
-        QDir destinationDir(destinationDirPath);
-        if(!destinationDir.exists())
+        std::filesystem::path destDir(destinationDirPath);
+        if(!std::filesystem::exists(destDir))
         {
-            qDebug() << "[CopyCertificateCommand] Destination directory does not exist, creating:" << destinationDirPath;
-            if(!destinationDir.mkpath(destinationDirPath))
+            dapDebug() << "[CopyCertificateCommand] Destination directory does not exist, creating:" << destinationDirPath.c_str();
+            if(!std::filesystem::create_directories(destDir))
             {
-                error = "Failed to create destination directory: " + destinationDirPath;
-                qDebug() << "[CopyCertificateCommand] Failed to create destination directory:" << destinationDirPath;
+                copyError = "Failed to create destination directory: " + destinationDirPath;
                 return false;
             }
-            qDebug() << "[CopyCertificateCommand] Successfully created destination directory:" << destinationDirPath;
         }
-        
-        auto list = sourceFilePath.split('/');
-        QString destPath = destinationDirPath + "/" + list.back();
-        QFile destFile(destPath);
-        if(destFile.exists())
+
+        std::filesystem::path sourcePath(sourceFilePath);
+        std::string destPath = destinationDirPath + "/" + sourcePath.filename().string();
+        if(std::filesystem::exists(destPath))
         {
-            qDebug() << "[CopyCertificateCommand] The file already exists.";
+            dapDebug() << "[CopyCertificateCommand] The file already exists.";
             return true;
         }
-        
-        QFile sourceFile(sourceFilePath);
-        if(sourceFile.exists())
+
+        if(std::filesystem::exists(sourceFilePath))
         {
-            if(QFile::copy(sourceFilePath, destPath))
+            try
             {
-                qDebug() << "[CopyCertificateCommand] Certificate copied.";
+                std::filesystem::copy(sourceFilePath, destPath);
+                dapDebug() << "[CopyCertificateCommand] Certificate copied.";
                 return true;
             }
-            else
+            catch(const std::exception& e)
             {
-                error = "Certificate not copied.";
-                qDebug() << "[CopyCertificateCommand] Certificate not copied.";
+                copyError = "Certificate not copied.";
                 return false;
             }
         }
-        else
-        {
-            error = "File not found.";
-            qDebug() << "[CopyCertificateCommand] File not found.";
-            return false;
-        }
+
+        copyError = "File not found.";
         return false;
     };
-    
-    QString destinationPath = paramsMap.value(Dap::KeysParam::PATH_CERT_DIST).toString();
-    if(destinationPath.isEmpty())
+
+    std::string destinationPath = params.value(Dap::KeysParam::PATH_CERT_DIST).toString();
+    if(destinationPath.empty())
     {
-        destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
+        destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
     }
 
     if(copyFile(certPath, destinationPath))
@@ -99,71 +86,55 @@ QVariant CopyCertificateCommand::respondToClient(const QVariant &args)
     else
     {
         status = statusFAIL();
-        
-        if(error.isEmpty())
-        {
-            errorMessage = "The certificate could not be copied";
-        }
-        else
-        {
-            errorMessage = error;
-        }
+        errorMessage = copyError.empty() ? "The certificate could not be copied" : copyError;
     }
-    
-    QJsonObject result = QJsonObject({{"fileName", certName }});
 
-    QJsonObject resultObj;
-    
+    DapJsonObject result;
+    result.insert("fileName", DapJsonValue(certName));
+
+    DapJsonObject resultObj;
     if(status == statusOK())
     {
-        resultObj = createSuccessResult(result);
+        resultObj = createSuccessResult(DapJsonValue(result));
     }
     else
     {
         resultObj = createErrorResult(errorMessage);
     }
-    
-    QJsonObject resultWrapper;
-    resultWrapper.insert(RESULT_KEY, resultObj);
-    resultObj = resultWrapper;
-    
+
+    DapJsonObject resultWrapper;
+    resultWrapper.insert(RESULT_KEY, DapJsonValue(resultObj));
+
     if(status == statusFAIL())
     {
-        qWarning() << "[CopyCertificateCommand] Failed to copy certificate:" << errorMessage;
+        dapWarning() << "[CopyCertificateCommand] Failed to copy certificate:" << errorMessage.c_str();
     }
-    else
-    {
-        qDebug() << "[CopyCertificateCommand] Successfully copied certificate:" << certName;
-    }
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+
+    return DapJsonValue(resultWrapper);
 }
 
-bool CopyCertificateCommand::validateCopyParams(const QVariantMap &params, QString &errorMessage)
+bool CopyCertificateCommand::validateCopyParams(const DapJsonObject& params, std::string& errorMessage)
 {
-    QString certName = params.value("certName").toString();
-    QString certPath = params.value("certPath").toString();
-    
+    std::string certName = params.value("certName").toString();
+    std::string certPath = params.value("certPath").toString();
+
     if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name for copy operation";
         return false;
     }
-    
-    if(certPath.isEmpty())
+
+    if(certPath.empty())
     {
         errorMessage = "Destination path is required for copy operation";
         return false;
     }
-    
-    if(certPath.contains(".."))
+
+    if(certPath.find("..") != std::string::npos)
     {
         errorMessage = "Invalid destination path - path traversal not allowed";
         return false;
     }
-    
-    qDebug() << "[CopyCertificateCommand] Parameters validated successfully";
+
     return true;
-} 
-REGISTER_COMMAND_WRITE_NO_QUEUE(CopyCertificateCommand, "certificate")
+}

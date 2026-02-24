@@ -1,74 +1,46 @@
 #include "DapCreateWalletCommand.h"
 #include "DapWalletInterface.h"
-#include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-const QString DapCreateWalletCommand::SUCCESS = "success";
-const QString DapCreateWalletCommand::MESSAGE = "message";
-const QString DapCreateWalletCommand::WALLET_NAME = "walletName";
+#define LOG_TAG "DapCreateWalletCommand"
 
-const QString DapCreateWalletCommand::SIGNATURE_TYPE = "signatureType";
-const QString DapCreateWalletCommand::USE_EXISTING = "useExisting";
-
-
-DapCreateWalletCommand::DapCreateWalletCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapCreateWalletCommand::DapCreateWalletCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapCreateWalletCommand::respondToClient(const QVariant &args)
+DapJsonValue DapCreateWalletCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    {
-        QVariantMap logMap = args.toMap();
-        if(logMap.contains(Dap::KeysParam::WALLET_PASSWORD))
-        {
-            logMap[Dap::KeysParam::WALLET_PASSWORD] = "****";
-        }
-        if(logMap.contains(Dap::KeysParam::HASH))
-        {
-            logMap[Dap::KeysParam::HASH] = "0x****...****";
-        }
+    DapAbstractCommand::executeCommand(params);
+    dapDebug() << "[" << name() << "] [executeCommand]";
 
-        qDebug() << "[" << this->getName() << "] [respondToClient] " << logMap;
-    }
-    auto paramsMap = args.toMap();
+    std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    std::string sign = params.value(Dap::KeysParam::SIGN).toString();
+    std::string hash = params.value(Dap::KeysParam::HASH).toString();
+    std::string password = params.value(Dap::KeysParam::WALLET_PASSWORD).toString();
+    std::string path = params.value(Dap::KeysParam::WALLET_PATH).toString();
 
-    QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
-    QString sign = paramsMap[Dap::KeysParam::SIGN].toString();
-    QString hash = paramsMap[Dap::KeysParam::HASH].toString();
-    QString password = paramsMap[Dap::KeysParam::WALLET_PASSWORD].toString();
-    QString path = paramsMap[Dap::KeysParam::WALLET_PATH].toString();
-
-    auto result = DapWalletInterface::createWallet(walletName.toStdString(), path.toStdString(), sign.toStdString(), hash.toStdString(), password.toStdString());
+    auto result = DapWalletInterface::createWallet(walletName, path, sign, hash, password);
     bool isSuccess = result.first;
-    QString message = QString::fromStdString(result.second);
+    std::string message = result.second;
 
-    QJsonObject resultObj;
-
+    DapJsonObject resultObj;
     if(isSuccess)
     {
-        resultObj.insert(SUCCESS,QJsonValue(true));
-        resultObj.insert(MESSAGE,QJsonValue("Wallet successfully created"));
-        resultObj.insert(WALLET_NAME,QJsonValue(walletName));
-        qDebug() << "[DapCreateWalletCommand] Wallet successfully created. wallet: " << walletName;
+        resultObj.insert(SUCCESS, DapJsonValue(true));
+        resultObj.insert(MESSAGE, DapJsonValue(std::string("Wallet successfully created")));
+        resultObj.insert(WALLET_NAME, DapJsonValue(walletName));
+        dapDebug() << "[" LOG_TAG "] Wallet successfully created. wallet: " << walletName;
     }
     else
     {
-        ///TODO It is necessary to correct the error output.
-        // QString failureMessage;
-        // if(resultStr.contains("message:"))
-        //     failureMessage = resultStr.split("message:").at(1).split("\n").at(0);
-        // else
-        //     failureMessage = resultStr;
-
-        resultObj.insert(SUCCESS,QJsonValue(false));
-        resultObj.insert(MESSAGE,QJsonValue(message));
-        qDebug() << QString("[DapCreateWalletCommand] The wallet was not created. wallet: %1, messgae %2").arg(walletName,message);
-
+        resultObj.insert(SUCCESS, DapJsonValue(false));
+        resultObj.insert(MESSAGE, DapJsonValue(message));
+        dapDebug() << "[" LOG_TAG "] The wallet was not created. wallet: " << walletName << " message " << message;
     }
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObj}}));
-    return resultDoc.toJson();
+    DapJsonObject outputObj;
+    outputObj.insert(RESULT_KEY, DapJsonValue(resultObj));
+    return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateWalletCommand, "wallet")

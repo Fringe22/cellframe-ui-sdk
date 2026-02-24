@@ -1,26 +1,16 @@
 #ifndef DAPGETVPNSERVERLISTCOMMAND_H
 #define DAPGETVPNSERVERLISTCOMMAND_H
 
-#include <QObject>
-#include <QString>
-#include <QJsonArray>
-#include <QJsonObject>
+#include <string>
 
 #include "DapAbstractCommand.h"
 
 class DapGetVpnServerListCommand : public DapAbstractCommand
 {
 public:
-    explicit DapGetVpnServerListCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetVpnServerListCommand(const std::string& name);
 
-public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param args Parameters.
-    /// @return Reply to client.
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETVPNSERVERLISTCOMMAND_H
-
-

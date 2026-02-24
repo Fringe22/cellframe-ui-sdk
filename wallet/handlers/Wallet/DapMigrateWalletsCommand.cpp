@@ -1,29 +1,29 @@
 #include "DapMigrateWalletsCommand.h"
+#include "Helpers/CommandKeys.h"
 #include "CellframeNode.h"
-#include <QDir>
-#include "Factory/CommandRegistration.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <filesystem>
 
-#define DEBUG qDebug() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
-#define DEBUG_L qDebug() << "[DapMigrateWalletsCommand] "
-#define WARNING qWarning() << "[DapMigrateWalletsCommand] [" << __func__ << "] "
+#define LOG_TAG "DapMigrateWalletsCommand"
 
-DapMigrateWalletsCommand::DapMigrateWalletsCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapMigrateWalletsCommand::DapMigrateWalletsCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
+DapJsonValue DapMigrateWalletsCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap argsMap = args.toMap();
-    QString fromPathValue = argsMap[Dap::KeysParam::PATH_WALLETS_FROM].toString();
-    QString toPathValue = argsMap[Dap::KeysParam::PATH_WALLETS_TO].toString();
+    DapAbstractCommand::executeCommand(params);
+    std::string fromPathValue = params.value(Dap::KeysParam::PATH_WALLETS_FROM).toString();
+    std::string toPathValue = params.value(Dap::KeysParam::PATH_WALLETS_TO).toString();
 
-    QString fromPath, toPath;
+    std::string fromPath;
+    std::string toPath;
 
     if(fromPathValue == Dap::CommonKeys::DEFAULT)
     {
-        fromPath = QString::fromStdString(cellframe_node::getCellframeNodeInterface(Dap::NodeMode::LOCAL_MODE)->getWalletPath());
+        fromPath = cellframe_node::getCellframeNodeInterface(Dap::NodeMode::LOCAL_MODE)->getWalletPath();
     }
     else
     {
@@ -32,65 +32,74 @@ QVariant DapMigrateWalletsCommand::respondToClient(const QVariant &args)
 
     toPath = toPathValue;
 
-    auto returnError = [](const QString& error) -> QVariant
+    auto returnError = [](const std::string& error) -> DapJsonValue
     {
-        return QJsonDocument({Dap::JsonKeys::ERROR_KEY, error}).toJson();
+        DapJsonObject errObj;
+        errObj.insert(Dap::JsonKeys::ERROR_KEY, DapJsonValue(error));
+        return DapJsonValue(errObj);
     };
 
-    if(fromPath.isEmpty())
+    if(fromPath.empty())
     {
-        QString error = "The path to the source directory is not specified.";
-        WARNING << error;
-        return returnError(error);
+        dapWarning() << "[" LOG_TAG "] The path to the source directory is not specified.";
+        return returnError("The path to the source directory is not specified.");
     }
-    if(toPath.isEmpty())
+    if(toPath.empty())
     {
-        QString error = "The path to the destination directory is not specified.";
-        WARNING << error;
+        dapWarning() << "[" LOG_TAG "] The path to the destination directory is not specified.";
+        return returnError("The path to the destination directory is not specified.");
+    }
+
+    std::filesystem::path sourceDir(fromPath);
+    std::filesystem::path destinationDir(toPath);
+
+    if(!std::filesystem::exists(sourceDir) || !std::filesystem::is_directory(sourceDir))
+    {
+        std::string error = "The source wallet directory is missing or access rights are missing.: " + fromPath;
+        dapWarning() << "[" LOG_TAG "] " << error;
         return returnError(error);
     }
 
-    QDir sourceDir(fromPath);
-    QDir destinationDir(toPath);
-
-    if (!sourceDir.exists())
+    if(!std::filesystem::exists(destinationDir))
     {
-        QString error = "The source wallet directory is missing or access rights are missing.: " + fromPath;
-        WARNING << error;
-        return returnError(error);
-    }
-    if (!destinationDir.exists())
-    {
-        QString error = "The source wallet directory is missing or access rights are missing.: " + toPath;
-        DEBUG << error;
-        if (!destinationDir.mkpath("."))
+        dapDebug() << "[" LOG_TAG "] Creating destination directory: " << toPath;
+        if(!std::filesystem::create_directories(destinationDir))
         {
-            error = "Couldn't create a folder: " + toPath;
-            WARNING << error;
+            std::string error = "Couldn't create a folder: " + toPath;
+            dapWarning() << "[" LOG_TAG "] " << error;
             return returnError(error);
         }
     }
-    auto copyFiles = [&sourceDir, &destinationDir](const QStringList& list)
-    {
-        for (const QString &fileName : list) {
-            QString sourceFilePath = sourceDir.filePath(fileName);
-            QString destinationFilePath = destinationDir.filePath(fileName);
 
-            if (!QFile::exists(destinationFilePath)) {
-                if (QFile::copy(sourceFilePath, destinationFilePath)) {
-                    DEBUG_L << "Copying is successful:" << fileName;
-                } else {
-                    WARNING << "Couldn't copy the file:" << fileName;
+    for(const auto& entry : std::filesystem::directory_iterator(sourceDir))
+    {
+        if(entry.is_regular_file())
+        {
+            std::string ext = entry.path().extension().string();
+            if(ext == ".dwallet" || ext == ".backup")
+            {
+                std::filesystem::path destFile = destinationDir / entry.path().filename();
+                if(!std::filesystem::exists(destFile))
+                {
+                    try
+                    {
+                        std::filesystem::copy_file(entry.path(), destFile);
+                        dapDebug() << "[" LOG_TAG "] Copying is successful:" << entry.path().filename().string();
+                    }
+                    catch(...)
+                    {
+                        dapWarning() << "[" LOG_TAG "] Couldn't copy the file:" << entry.path().filename().string();
+                    }
                 }
-            } else {
-                DEBUG_L << "The file already exists in the destination directory:" << fileName;
+                else
+                {
+                    dapDebug() << "[" LOG_TAG "] The file already exists in the destination directory:" << entry.path().filename().string();
+                }
             }
         }
-    };
+    }
 
-    copyFiles(sourceDir.entryList(QStringList() << "*.dwallet", QDir::Files));
-    copyFiles(sourceDir.entryList(QStringList() << "*.backup", QDir::Files));
-    return QJsonDocument({Dap::JsonKeys::RESULT_KEY, "Success"}).toJson();
+    DapJsonObject outputObj;
+    outputObj.insert(RESULT_KEY, DapJsonValue(std::string("Success")));
+    return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapMigrateWalletsCommand, "wallet")

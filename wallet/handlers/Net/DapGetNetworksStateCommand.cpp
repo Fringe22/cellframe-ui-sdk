@@ -1,124 +1,128 @@
 #include "DapGetNetworksStateCommand.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapNetworkStatusResponse.h"
-#include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <cstdlib>
 
-const QMap<QString, QString> DapGetNetworksStateCommand::s_stateStrings = {
-    { "NET_STATE_OFFLINE", "OFFLINE"},
-    { "NET_STATE_ONLINE", "ONLINE"},
-    { "NET_STATE_LINKS_PREPARE", "LINKS PREPARE"},
-    { "NET_STATE_LINKS_ESTABLISHED", "LINKS ESTABLISHED"},
-    { "NET_STATE_LINKS_CONNECTING", "LINKS CONNECTING"},
-    { "NET_STATE_SYNC_CHAINS", "SYNC CHAINS"},
-    { "NET_STATE_SYNC_GDB", "SYNC GDB"},
-    { "NET_STATE_ADDR_REQUEST", "ADDR REQUEST"},
-    { "UNDEFINED", "ERROR"}
+#define LOG_TAG "DapGetNetworksStateCommand"
+
+const std::map<std::string, std::string> DapGetNetworksStateCommand::s_stateStrings = {
+    {"NET_STATE_OFFLINE", "OFFLINE"},
+    {"NET_STATE_ONLINE", "ONLINE"},
+    {"NET_STATE_LINKS_PREPARE", "LINKS PREPARE"},
+    {"NET_STATE_LINKS_ESTABLISHED", "LINKS ESTABLISHED"},
+    {"NET_STATE_LINKS_CONNECTING", "LINKS CONNECTING"},
+    {"NET_STATE_SYNC_CHAINS", "SYNC CHAINS"},
+    {"NET_STATE_SYNC_GDB", "SYNC GDB"},
+    {"NET_STATE_ADDR_REQUEST", "ADDR REQUEST"},
+    {"UNDEFINED", "ERROR"}
 };
 
-DapGetNetworksStateCommand::DapGetNetworksStateCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetNetworksStateCommand::DapGetNetworksStateCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetNetworksStateCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetNetworksStateCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QVariantMap paramsMap = args.toMap();
+    std::string net = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    DapJsonArray netListVal = params.value(Dap::KeysParam::NETWORK_LIST).toArray();
 
-    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QStringList netList = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
-
-    // Get nodeUrl from operation context
-    QString currentNodeUrl = nodeUrl();
-
-    QStringList listNetworks;
+    std::string currentNodeUrl = nodeUrl();
+    std::vector<std::string> listNetworks;
     std::string errorMsg;
-    QJsonArray netArr;
+    DapJsonArray netArr;
 
-    // Determine which networks to query
-    if(!net.isEmpty())
+    if(!net.empty())
     {
-        listNetworks.append(net);
+        listNetworks.push_back(net);
     }
-    else if(!netList.isEmpty())
+    else if(!netListVal.isEmpty())
     {
-        listNetworks.append(netList);
+        for(int i = 0; i < netListVal.size(); ++i)
+        {
+            listNetworks.push_back(netListVal.at(i).toString());
+        }
     }
     else
     {
-        // Pass nodeUrl for network list request
-        paramsMap[Dap::KeysParam::NODE_URL] = currentNodeUrl;
-        auto networks = DapListNetworksResponse().getListNetworks(Dap::toParamMap(paramsMap));
+        auto networks = DapListNetworksResponse(operationContext()).getListNetworks(Dap::jsonObjectToParamMap(p));
         for(const auto& n : networks)
-            listNetworks.append(QString::fromStdString(n));
+            listNetworks.push_back(n);
     }
 
-    // Get state of each network
-    for(const QString &netName : std::as_const(listNetworks))
+    for(const std::string& netName : listNetworks)
     {
-        QJsonObject netObj;
-        Dap::ParamMap request = {{Dap::KeysParam::NETWORK_NAME, netName.toStdString()}
-                                ,{Dap::KeysParam::NODE_URL, currentNodeUrl.toStdString()}};
+        DapJsonObject netObj;
+        Dap::ParamMap request = {
+            {Dap::KeysParam::NETWORK_NAME, netName},
+            {Dap::KeysParam::NODE_URL, currentNodeUrl}
+        };
         auto result = DapNetworkStatusResponse().getNetworkStatus(request, &errorMsg);
 
         if(!errorMsg.empty())
-            qWarning() << "Error. There are problems in the output." << QString::fromStdString(errorMsg);
+            dapWarning() << "Error. There are problems in the output." << errorMsg;
 
-        QString qNetwork = QString::fromStdString(result.network);
-        QString qCurrantState = QString::fromStdString(result.currantState);
-        QString qTargetState = QString::fromStdString(result.targetState);
-        QString qCurrentAddress = QString::fromStdString(result.currentAddress);
-        QString qTotalLinks = QString::fromStdString(result.totalLinks);
-        QString qActiveLinks = QString::fromStdString(result.activeLinks);
-        QString qSyncPercent = QString::fromStdString(result.syncPercent);
+        std::string qNetwork = result.network;
+        std::string qCurrantState = result.currantState;
+        std::string qTargetState = result.targetState;
+        std::string qCurrentAddress = result.currentAddress;
+        std::string qTotalLinks = result.totalLinks;
+        std::string qActiveLinks = result.activeLinks;
+        std::string qSyncPercent = result.syncPercent;
 
-        netObj.insert("name", qNetwork.isEmpty() ? netName : qNetwork);
+        netObj.insert("name", qNetwork.empty() ? netName : qNetwork);
         netObj.insert("networkState", qCurrantState);
         netObj.insert("targetState", qTargetState);
         netObj.insert("nodeAddress", qCurrentAddress);
-        netObj.insert("errorMessage", QString::fromStdString(errorMsg));
-        netObj.insert("linksCount", qTotalLinks.isEmpty() ? "0" : qTotalLinks);
-        netObj.insert("activeLinksCount", qActiveLinks.isEmpty() ? "0" : qActiveLinks);
-
+        netObj.insert("errorMessage", errorMsg);
+        netObj.insert("linksCount", qTotalLinks.empty() ? "0" : qTotalLinks);
+        netObj.insert("activeLinksCount", qActiveLinks.empty() ? "0" : qActiveLinks);
         netObj.insert("displayNetworkState", convertState(qCurrantState));
         netObj.insert("displayTargetState", convertState(qTargetState));
 
-        // UI format: syncPercent with 0.45 modifier
-        double percent = qSyncPercent.toInt();
+        double percent = 0;
+        if(!qSyncPercent.empty())
+        {
+            char* end = nullptr;
+            percent = strtod(qSyncPercent.c_str(), &end);
+        }
         percent *= 0.45f;
         netObj.insert("syncPercent", percent);
-
-        // Raw value for Web3 postprocessing
         netObj.insert("syncPercentRaw", qSyncPercent);
 
-        netArr.append(netObj);
+        netArr.append(DapJsonValue(netObj));
     }
 
-    QJsonObject resultObj;
-    resultObj.insert(RESULT_KEY, netArr);
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(netArr));
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
 
-QString DapGetNetworksStateCommand::convertState(const QString &state)
+std::string DapGetNetworksStateCommand::convertState(const std::string& state)
 {
-    if(s_stateStrings.contains(state))
+    auto it = s_stateStrings.find(state);
+    if(it != s_stateStrings.end())
     {
-        return s_stateStrings[state];
+        return it->second;
     }
 
-    auto substr = QString("NET_STATE_");
-    if(state.contains(substr))
+    const std::string substr = "NET_STATE_";
+    if(state.find(substr) != std::string::npos)
     {
-        QString result = state;
-        result.remove(substr);
+        std::string result = state;
+        size_t pos = result.find(substr);
+        if(pos == 0)
+            result = result.substr(substr.size());
         return result;
     }
 
     return state;
 }
-
-REGISTER_COMMAND_READ(DapGetNetworksStateCommand, "network")

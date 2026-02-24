@@ -18,48 +18,47 @@ DapTxSharedRefillFormatter::DapTxSharedRefillFormatter(QObject* parent)
 
 QVariantMap DapTxSharedRefillFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
     
     QString head = tr("Shared Funds Refill");
     
     // Wallet name
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
     
     // Network
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
     
     // Amount with token
-    QString tokenTicker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
-    bodyArray.append(makeBodyItem(tr("Amount:"), 
-                                   QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), 
+    QString tokenTicker = paramQ(params, Dap::KeysParam::TOKEN_NAME);
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
+    bodyArray.append(makeBodyItem(tr("Amount:"),
+                                   QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()),
                                    tokenTicker));
     
     // TX hash
-    QString txHash = params.value(Dap::KeysParam::TX_HASH).toString();
+    QString txHash = paramQ(params, Dap::KeysParam::TX_HASH);
     if (!txHash.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Hash:"), 
-                                       txHash, 
+        bodyArray.append(makeBodyItem(tr("Hash:"),
+                                       txHash,
                                        QString(), true));
     }
     
     // Fees
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString feeNet = ctx.feeNet;
-    QString nativeTicker = ctx.nativeTicker;
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
     
     if (!fee.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Validator fee:"), 
-                                       QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), 
+        bodyArray.append(makeBodyItem(tr("Validator fee:"),
+                                       QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()),
                                        nativeTicker));
     }
-    if (!feeNet.isEmpty() && feeNet != "0.0" && feeNet != "0") {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), 
-                                       QString::fromStdString(Dap::Coin(feeNet.toStdString()).toCoinsString()), 
+    if (!ctx.feeNet.empty() && ctx.feeNet != "0.0" && ctx.feeNet != "0") {
+        bodyArray.append(makeBodyItem(tr("Network fee:"),
+                                       QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()),
                                        nativeTicker));
     }
     
@@ -74,7 +73,7 @@ QJsonObject DapTxSharedRefillFormatter::formatForQueueList(const OperationContex
     QJsonObject item = IUIFormatter::formatForQueueList(ctx);
     
     // Shared Refill: token from TOKEN_NAME, address = "account"
-    QString token = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString token = paramQ(ctx.effectiveParams, Dap::KeysParam::TOKEN_NAME);
     item["token"] = token;
     item["address"] = "account";
     

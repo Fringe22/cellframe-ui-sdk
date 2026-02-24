@@ -1,50 +1,51 @@
 #include "DapCreateVPNOrder.h"
-#include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
-#include "RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
+#include "Requests/RequestValidator/NetSrv/DapNetSrvOrderCreateRequest.h"
 
-DapCreateVPNOrder::DapCreateVPNOrder(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+#include <regex>
+
+DapCreateVPNOrder::DapCreateVPNOrder(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
-
 }
 
-QVariant DapCreateVPNOrder::respondToClient(const QVariant &args)
+DapJsonValue DapCreateVPNOrder::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
+    requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    QJsonObject resultObject;
+    auto resultJson = DapNetSrvOrderCreateRequest(operationContext()).requestToNode(requestMap);
+    std::string result = resultJson.rawString();
 
-    QByteArray resultArray(Dap::toQJsonDocument(DapNetSrvOrderCreateRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
-    QString result(resultArray);
-    result.replace("\\n", " ");
-    result.replace(QRegularExpression("[\\r\\n]+"), " ");
+    // Replace newlines and escapes for parsing
+    result = std::regex_replace(result, std::regex(R"(\\n)"), " ");
+    result = std::regex_replace(result, std::regex(R"([\r\n]+)"), " ");
 
-    QJsonObject mainResult;
+    DapJsonObject mainResult;
+    DapJsonObject resultObject;
 
-    if(result.contains("Created order"))
+    if(result.find("Created order") != std::string::npos)
     {
-        mainResult.insert("success",QJsonValue(true));
-        mainResult.insert("message",QJsonValue("VPN order successfully created"));
-        QRegularExpressionMatch match = REGULAR_HASH.match(result);
-        if(match.hasMatch())
+        mainResult.insert("success", DapJsonValue(true));
+        mainResult.insert("message", DapJsonValue("VPN order successfully created"));
+
+        std::regex hashRegex(R"(Created order (\S+))");
+        std::smatch hashMatch;
+        if(std::regex_search(result, hashMatch, hashRegex))
         {
-            mainResult.insert(HASH, QJsonValue(match.captured(1)));
+            mainResult.insert("hash", DapJsonValue(hashMatch.str(1)));
         }
     }
     else
     {
-        mainResult.insert("success",QJsonValue(false));
-        mainResult.insert("message",QJsonValue(result));
-        resultObject.insert(ERROR_KEY, result);
+        mainResult.insert("success", DapJsonValue(false));
+        mainResult.insert("message", DapJsonValue(result));
+        resultObject.insert(ERROR_KEY, DapJsonValue(result));
     }
-    resultObject.insert(RESULT_KEY, mainResult);
+    resultObject.insert(RESULT_KEY, DapJsonValue(mainResult));
 
-    QJsonDocument resultDoc;
-
-    resultDoc.setObject(resultObject);
-
-    return resultDoc.toJson();
+    return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapCreateVPNOrder, "vpn")

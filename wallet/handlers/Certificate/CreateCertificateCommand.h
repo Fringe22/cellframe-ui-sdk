@@ -3,23 +3,15 @@
 
 #include "DapAbstractCertificateCommand.h"
 
-/**
- * @brief Command to create a new certificate
- * 
- * This command handles certificate creation with optional metadata.
- * It corresponds to DapCertificateCommands::CreateCertificate.
- */
 class CreateCertificateCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit CreateCertificateCommand(const QString &asServiceName, QObject *parent = nullptr);
-    
-    QVariant respondToClient(const QVariant &args) override;
+    explicit CreateCertificateCommand(const std::string& name);
+
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    bool addMetaDataToCert(const QString &certName, const QVariantMap &metaData);
+    bool addMetaDataToCert(const std::string& certName, const DapJsonObject& metaData);
 };
 
-#endif // CREATECERTIFICATECOMMAND_H 
+#endif // CREATECERTIFICATECOMMAND_H

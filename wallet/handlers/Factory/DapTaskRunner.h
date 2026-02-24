@@ -1,74 +1,62 @@
 #pragma once
 
-#include <QObject>
-#include <QVariant>
-#include <QPointer>
-#include <QtConcurrent/qtconcurrentrun.h>
-#include <QMetaObject>
-#include <QSharedPointer>
-#include <QtCore/qmetaobject.h>
+#include <string>
 #include <functional>
-#include <QDebug>
-#include <QCoreApplication>
+#include <memory>
+#include <DapJsonCpp/DapJsonDocument.h>
 #include "DapAbstractCommand.h"
 
-// Forward declaration
 namespace CommandExecution {
     class IExecutionSession;
 }
 
 /**
- * @brief Task runner for executing DapAbstractCommand instances
- * 
- * ALL commands MUST be executed with:
- * - session: IExecutionSession* - identifies who initiated the command (UI, Web3, etc.)
- * - opContext: OperationContext - contains runtime data (nodeUrl, nodeMode, sessionId, etc.)
- * 
- * Use runWithContext() - the ONLY entry point for command execution.
- * Session and opContext are REQUIRED and validated with asserts.
+ * @brief Pure C++ task runner for executing DapAbstractCommand instances
+ *
+ * Commands use executeCommand(DapJsonObject) -> DapJsonValue.
+ * The runner handles threading; Qt conversion stays at the caller boundary.
+ *
+ * IMPORTANT: Call setMainThreadPoster() once at startup before any run() calls.
+ * The poster is used to marshal callbacks back to the main thread.
  */
-class DapTaskRunner : public QObject
+class DapTaskRunner
 {
-    Q_OBJECT
 public:
+    using ResultCallback = std::function<void(const DapJsonValue&)>;
+    using MainThreadPoster = std::function<void(std::function<void()>)>;
+
     /**
-     * @brief Execute command with full context (REQUIRED)
-     * 
-     * @param className Command class name (e.g. "DapTxCreate")
-     * @param param Command parameters (QVariantMap)
-     * @param opContext Operation context with runtime data (REQUIRED, validated)
-     * @param session Execution session (REQUIRED, validated)
-     * @param callback Result callback (lambda or std::function)
-     * 
-     * Note: Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
-     * 
-     * Usage:
-     *   // Lambda style
-     *   DapTaskRunner::runWithContext(cmd, params, ctx, session, 
-     *       [this](const QVariant& r) { handleResult(r); });
-     *   
-     *   // With QPointer safety for member functions
-     *   QPointer<MyClass> self = this;
-     *   DapTaskRunner::runWithContext(cmd, params, ctx, session,
-     *       [self](const QVariant& r) { if (self) self->onResult(r); });
+     * @brief Set callback dispatcher for marshaling results to main thread
+     * Must be called once at startup from the Qt layer, e.g.:
+     *   DapTaskRunner::setMainThreadPoster([](std::function<void()> fn) {
+     *       QMetaObject::invokeMethod(qApp, std::move(fn), Qt::QueuedConnection);
+     *   });
      */
-    static void runWithContext(const QString& className,
-                               const QVariant& param,
-                               const OperationContext& opContext,
-                               CommandExecution::IExecutionSession* session,
-                               std::function<void(const QVariant&)> callback = nullptr)
-    {
-        DapTaskRunner* runner = new DapTaskRunner();
-        runner->start(className, param, std::move(callback), session, opContext);
-    }
+    static void setMainThreadPoster(MainThreadPoster poster);
+
+    /**
+     * @brief Shutdown the thread pool: clear pending tasks, wait for running ones
+     *
+     * @param timeoutMs Max time to wait for running tasks to complete.
+     *        0 = detach threads immediately without waiting.
+     */
+    static void shutdown(int timeoutMs = 100);
+
+    /**
+     * @brief Execute command asynchronously on thread pool
+     *
+     * @param className Command class name for DapWorkerFactory
+     * @param params Command parameters (pure C++)
+     * @param opContext Operation context with runtime data
+     * @param session Execution session (REQUIRED)
+     * @param callback Result callback - called on main thread via poster
+     */
+    static void run(const std::string& className,
+                    const DapJsonObject& params,
+                    const OperationContext& opContext,
+                    CommandExecution::IExecutionSession* session,
+                    ResultCallback callback = nullptr);
 
 private:
-    explicit DapTaskRunner(QObject* parent = nullptr);
-
-    using Callback = std::function<void(QVariant)>;
-
-    void start(const QString& className, const QVariant& param,
-               Callback onResult,
-               CommandExecution::IExecutionSession* session,
-               const OperationContext& opContext);
+    static MainThreadPoster s_poster;
 };

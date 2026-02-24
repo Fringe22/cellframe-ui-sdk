@@ -3,17 +3,21 @@
 
 #include "DapAbstractCertificateCommand.h"
 
+/**
+ * @brief Command to copy a certificate
+ *
+ * This command copies a certificate file to a destination directory.
+ * It corresponds to DapCertificateCommands::MoveCertificate (copy operation).
+ */
 class CopyCertificateCommand : public DapAbstractCertificateCommand
 {
-    Q_OBJECT
-    
 public:
-    explicit CopyCertificateCommand(const QString &asServiceName, QObject *parent = nullptr);
+    explicit CopyCertificateCommand(const std::string& name);
 
-    QVariant respondToClient(const QVariant &args) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    bool validateCopyParams(const QVariantMap &params, QString &errorMessage);
+    bool validateCopyParams(const DapJsonObject& params, std::string& errorMessage);
 };
 
-#endif // COPYCERTIFICATECOMMAND_H 
+#endif // COPYCERTIFICATECOMMAND_H

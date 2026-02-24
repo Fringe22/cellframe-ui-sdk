@@ -1,91 +1,105 @@
 #include "DapWalletActivateOrDeactivateCommand.h"
 #include "DapRequestBoundary.h"
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Wallet/DapWalletAcitiveDeactiveRequest.h"
+#include "DapWalletInterface.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapWalletActivateOrDeactivateCommand"
+
+DapWalletActivateOrDeactivateCommand::DapWalletActivateOrDeactivateCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &args)
+DapJsonValue DapWalletActivateOrDeactivateCommand::executeCommand(const DapJsonObject& params)
 {
-    qDebug() << "[" << this->getName() << "] [respondToClient]";
-    QVariantMap mapArgs = args.toMap();
-    QString target = mapArgs[Dap::CommandParamKeys::COMMAND_KEY].toString();
+    DapAbstractCommand::executeCommand(params);
+    std::string target = params.value(Dap::CommandParamKeys::COMMAND_KEY).toString();
+    bool isNodeWalletFlag = params.value(Dap::KeysParam::IS_NODE_WALLET).toBool();
 
+    DapJsonObject resultObj;
 
-    bool isNodeWallet = mapArgs[Dap::KeysParam::IS_NODE_WALLET].toBool();
-
-    QJsonObject resultObj;
-
-    if(!isNodeWallet)
+    if(!isNodeWalletFlag)
     {
-        QString path = mapArgs[Dap::KeysParam::WALLET_PATH].toString();
-        QString name   = mapArgs[Dap::KeysParam::WALLET_NAME].toString();
-        QString pass   = mapArgs[Dap::JsonKeys::PASSWORD].toString();
-        QString ttl    = mapArgs[Dap::JsonKeys::TTL].toString();
+        std::string path = params.value(Dap::KeysParam::WALLET_PATH).toString();
+        std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+        std::string pass = params.value(Dap::JsonKeys::PASSWORD).toString();
+        std::string ttl = params.value(Dap::JsonKeys::TTL).toString();
 
-        auto result = QString::fromStdString(DapWalletInterface::activateOrDeactivateWallet(name.toStdString(), path.toStdString(), target.toStdString(), ttl.toStdString(), pass.toStdString()));
+        std::string result = DapWalletInterface::activateOrDeactivateWallet(
+            walletName, path, target, ttl, pass);
 
-        if((target == "activate"   && result == "activated") ||
+        if((target == "activate" && result == "activated") ||
            (target == "deactivate" && result == "deactivated"))
         {
-            resultObj.insert("success",QJsonValue(true));
-            resultObj.insert("message",QJsonValue(QString("Wallet " + result)));
-            resultObj.insert("cmd",QJsonValue(target));
+            resultObj.insert("success", DapJsonValue(true));
+            resultObj.insert("message", DapJsonValue(std::string("Wallet " + result)));
+            resultObj.insert("cmd", DapJsonValue(target));
         }
         else
         {
-            resultObj.insert("success",QJsonValue(false));
-            resultObj.insert("message",QJsonValue(result));
-            resultObj.insert("cmd",QJsonValue(target));
+            resultObj.insert("success", DapJsonValue(false));
+            resultObj.insert("message", DapJsonValue(result));
+            resultObj.insert("cmd", DapJsonValue(target));
         }
     }
     else
     {
-        auto resultJson = DapWalletAcitiveDeactiveRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()));
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapWalletActivateOrDeactivateCommand");
+        Dap::ParamMap paramMap = Dap::jsonObjectToParamMap(params);
+        auto resultJson = DapWalletAcitiveDeactiveRequest(operationContext()).requestToNode(paramMap);
+        auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapWalletActivateOrDeactivateCommand");
 
-        QJsonDocument resultJsonDoc = Dap::toQJsonDocument(resultStruct.result);
-        QJsonValue result = resultJsonDoc.isArray() ? QJsonValue(resultJsonDoc.array()) : QJsonValue(resultJsonDoc.object());
-
-        auto defaultError = [&resultObj, &result, target, this]() -> QVariant
+        auto defaultError = [&]() -> DapJsonValue
         {
-            resultObj.insert("success",QJsonValue(false));
-            resultObj.insert("message",QJsonValue(result));
-            resultObj.insert("cmd",QJsonValue(target));
-            QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
-            return resultDoc.toJson();
+            resultObj.insert("success", DapJsonValue(false));
+            resultObj.insert("message", DapJsonValue(resultStruct.result.toString()));
+            resultObj.insert("cmd", DapJsonValue(target));
+            DapJsonObject wrapper;
+            wrapper.insert(RESULT_KEY, DapJsonValue(resultObj));
+            return DapJsonValue(wrapper);
         };
 
-
-        if(result.isNull())
+        if(resultStruct.result.isNull())
         {
-            qWarning() << "[DapWalletActivateOrDeactivateCommand] The result block is empty, possibly an error.";
+            dapWarning() << "The result block is empty, possibly an error.";
             return defaultError();
         }
 
-        QJsonArray level1 = result.toArray();
+        if(!resultStruct.result.isArray())
+        {
+            dapWarning() << "The data attachment level has probably been changed.";
+            return defaultError();
+        }
 
+        DapJsonArray level1 = resultStruct.result.toArray();
         if(level1.isEmpty())
         {
-            qWarning() << "[DapWalletActivateOrDeactivateCommand] The data attachment level has probably been changed.";
+            dapWarning() << "The data attachment level has probably been changed.";
             return defaultError();
         }
-        QJsonArray level2 = level1[0].toArray();
 
+        DapJsonValue firstElem = level1.at(0);
+        if(!firstElem.isArray())
+        {
+            dapWarning() << "The data attachment level has probably been changed.";
+            return defaultError();
+        }
+
+        DapJsonArray level2 = firstElem.toArray();
         if(level2.isEmpty())
         {
-            qWarning() << "[DapWalletActivateOrDeactivateCommand] The data attachment level has probably been changed.";
+            dapWarning() << "The data attachment level has probably been changed.";
             return defaultError();
         }
-        QJsonObject objectData = level2[0].toObject();
+
+        DapJsonObject objectData = level2.at(0).toObject();
+
         if(objectData.contains("errors"))
         {
-            resultObj.insert("success",QJsonValue(false));
-            resultObj.insert("message",QJsonValue("Invalid password"));
-            resultObj.insert("cmd",QJsonValue(target));
+            resultObj.insert("success", DapJsonValue(false));
+            resultObj.insert("message", DapJsonValue(std::string("Invalid password")));
+            resultObj.insert("cmd", DapJsonValue(target));
         }
         else if(!objectData.contains("protection"))
         {
@@ -93,24 +107,23 @@ QVariant DapWalletActivateOrDeactivateCommand::respondToClient(const QVariant &a
         }
         else
         {
-            QString protection = objectData.value("protection").toString();
+            std::string protection = objectData.value("protection").toString();
             if(protection == "is deactivated")
             {
-                resultObj.insert("success",QJsonValue(true));
-                resultObj.insert("message",QJsonValue("Wallet deactivated"));
-                resultObj.insert("cmd",QJsonValue(target));
+                resultObj.insert("success", DapJsonValue(true));
+                resultObj.insert("message", DapJsonValue(std::string("Wallet deactivated")));
+                resultObj.insert("cmd", DapJsonValue(target));
             }
             else
             {
-                resultObj.insert("success",QJsonValue(true));
-                resultObj.insert("message",QJsonValue("Wallet activated"));
-                resultObj.insert("cmd",QJsonValue(target));
+                resultObj.insert("success", DapJsonValue(true));
+                resultObj.insert("message", DapJsonValue(std::string("Wallet activated")));
+                resultObj.insert("cmd", DapJsonValue(target));
             }
         }
     }
 
-    QJsonDocument resultDoc(QJsonObject{{RESULT_KEY, resultObj}});
-    return resultDoc.toJson();
+    DapJsonObject wrapper;
+    wrapper.insert(RESULT_KEY, DapJsonValue(resultObj));
+    return DapJsonValue(wrapper);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapWalletActivateOrDeactivateCommand, "wallet")

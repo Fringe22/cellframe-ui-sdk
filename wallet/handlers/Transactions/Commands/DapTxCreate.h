@@ -1,21 +1,15 @@
 #ifndef DAPTXCREATE_H
 #define DAPTXCREATE_H
 
-#include <QObject>
-
-
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxCreate : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxCreate(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxCreate(const std::string& name);
 
 protected:
-  void extracted();
-  QByteArray preparationJson(const QVariant &data,
-                             QString &errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXCREATE_H

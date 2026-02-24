@@ -1,21 +1,15 @@
 #ifndef DAPTXSTAKETAKE_H
 #define DAPTXSTAKETAKE_H
 
-#include <QObject>
-
-
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxStakeTake : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxStakeTake(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxStakeTake(const std::string& name);
 
 protected:
-
-    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
-
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSTAKETAKE_H

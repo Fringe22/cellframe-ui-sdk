@@ -1,37 +1,30 @@
 #include "DapGetListWalletsNodeCommand.h"
 #include "Response/DapListWalletsResponse.h"
-#include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
-DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetListWalletsNodeCommand::DapGetListWalletsNodeCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetListWalletsNodeCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetListWalletsNodeCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    auto walletEntries = DapListWalletsResponse().getListWallets(Dap::jsonObjectToParamMap(params));
 
-    QVariantMap paramsMap = args.toMap();
-    QJsonObject resultObject;
-    auto walletEntries = DapListWalletsResponse().getListWallets(Dap::toParamMap(paramsMap));
-
-    QJsonArray walletsArray;
+    DapJsonArray walletsArray;
     for(const auto& entry : walletEntries)
     {
-        QJsonObject walletObj;
-        walletObj.insert("name", QString::fromStdString(entry.name));
-        walletObj.insert("status", QString::fromStdString(entry.status));
-        walletObj.insert("signs", QString::fromStdString(entry.signs));
-        walletObj.insert("signDeprecated", entry.signDeprecated);
-        walletsArray.append(walletObj);
+        DapJsonObject walletObj;
+        walletObj.insert("name", DapJsonValue(entry.name));
+        walletObj.insert("status", DapJsonValue(entry.status));
+        walletObj.insert("signs", DapJsonValue(entry.signs));
+        walletObj.insert("signDeprecated", DapJsonValue(entry.signDeprecated));
+        walletsArray.append(DapJsonValue(walletObj));
     }
 
-    QJsonDocument walletsDoc;
-
-    resultObject.insert(Dap::JsonKeys::RESULT_KEY, walletsArray);
-    walletsDoc.setObject(resultObject);
-    return walletsDoc.toJson();
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(walletsArray));
+    return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetListWalletsNodeCommand, "wallet")

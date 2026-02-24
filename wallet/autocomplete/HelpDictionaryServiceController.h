@@ -1,6 +1,5 @@
 #pragma once
 #include <QObject>
-#include <QProcess>
 #include <QString>
 #include <QStringList>
 #include <QMap>
@@ -11,7 +10,6 @@
 #include <QRegularExpressionMatch>
 #include <QRegularExpressionMatchIterator>
 #include "Helpers/DapPathDefines.h"
-#include "DataManager/NodeConfig.h"
 
 #ifdef Q_OS_ANDROID
 #include <QtCore>
@@ -42,22 +40,24 @@ public:
     ~HelpDictionaryServiceController();
 
     QJsonDocument getJsonDictionary();
-    QJsonDocument getNewJsonDictionary();
+
+    QJsonDocument buildDictionaryFromRawData(const QMap<QString, QString>& rawData);
 
     void setNodeVersion(const QString& version, bool isUpdate = true);
     const QString& getNodeVersion() {return m_nodeVersion;}
+
+signals:
+    void dictionaryNeedsUpdate();
+
 private:
     void tryTestVersions();
 
-    bool newDictionary();
+    bool buildAndSave(const QMap<QString, QString>& rawData);
     void onInit();
-    TreeNode* creatDictionary();
+    TreeNode* creatDictionary(const QMap<QString, QString>& rawData);
     bool saveDictionary();
     bool loadDictionary();
 
-    QMap<QString, QString> getRawData();
-
-    QString requestToNode(QString cmd);
     QVector<QPair<QString, int>> findSubstrings(QString& input, const char openCurl = '[', const char closeCurl = ']');
 
     void mainParamParce(QString& str, QStringList &mainList
@@ -65,15 +65,9 @@ private:
                         , bool isNeedMain = true, int layer = 0, int orCount = 0);
 
 private:
-    QString *m_sCliPath;
-
     TreeDictionaryBase* m_treeDictionary = nullptr;
     QString m_nodeVersion = "";
     QString m_nodeVersionFromFile = "";
-
-private: //const property
-    const QString CMD_HELP = "help";
-    QString test = QString(DAP_BRAND).toLower();
 
     const QString FILE_NAME = QString(Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/dictionary.bin");
 };

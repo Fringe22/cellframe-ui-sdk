@@ -1,6 +1,6 @@
 project(dap-wallet-handlers)
 
-find_package(Qt6 COMPONENTS Core Gui Network Core5Compat Test REQUIRED)
+find_package(Qt6 COMPONENTS Core REQUIRED)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # MODULAR STRUCTURE - each subdirectory is a separate library
@@ -29,6 +29,7 @@ add_subdirectory(Node)
 add_subdirectory(Poll)
 add_subdirectory(Queue)
 add_subdirectory(Remove)
+add_subdirectory(SrvDex)
 add_subdirectory(SrvStake)
 add_subdirectory(Transactions)
 add_subdirectory(TxCond)
@@ -37,6 +38,10 @@ add_subdirectory(Wallet)
 add_subdirectory(Web3Commands)
 add_subdirectory(Xchange)
 
+# Registration module (DapCommandRegistrar) - links all command modules
+# Must be after command modules so all targets are defined
+add_subdirectory(Registration)
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # AGGREGATE LIBRARY - includes all modules for backward compatibility
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -44,27 +49,9 @@ add_subdirectory(Xchange)
 add_library(${PROJECT_NAME} INTERFACE)
 
 target_link_libraries(${PROJECT_NAME} INTERFACE
-    dap-handlers-base
-    dap-handlers-factory
+    dap-command-registrar
     dap-handlers-dispatcher
-    dap-handlers-misc
-    dap-handlers-certificate
     dap-handlers-certificate-manager
-    dap-handlers-history
-    dap-handlers-mempool
-    dap-handlers-net
-    dap-handlers-netsrv
-    dap-handlers-node
-    dap-handlers-poll
-    dap-handlers-queue
-    dap-handlers-remove
-    dap-handlers-srvstake
-    dap-handlers-transactions
-    dap-handlers-txcond
-    dap-handlers-vpn
-    dap-handlers-wallet
-    dap-handlers-web3
-    dap-handlers-xchange
 )
 
 target_include_directories(${PROJECT_NAME} INTERFACE

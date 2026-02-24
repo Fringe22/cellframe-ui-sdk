@@ -3,7 +3,7 @@
 #include "DapDataManager.h"
 #include <QMap>
 #include "DapTransactionQueueController.h"
-#include "Dispatcher/AppCommandDispatcher.h"
+#include "Dispatcher/AppCommandRunner.h"
 #include "Core/SessionRegistry.h"
 #include "DapWalletInterface.h"
 
@@ -133,6 +133,14 @@ void DapWalletsManagerApp::walletsListReceived(const QVariant &rcvData)
             if (newListWallet.value(walletName).status != walletInfo.status)
             {
                 walletInfo.status = newListWallet.value(walletName).status;
+                // Also update walletSign and isSignDeprecated when status changes
+                // This is needed because locked wallets can't provide signature info,
+                // but after unlocking the signature becomes available
+                if (!newListWallet.value(walletName).walletSign.isEmpty())
+                {
+                    walletInfo.walletSign = newListWallet.value(walletName).walletSign;
+                    walletInfo.isSignDeprecated = newListWallet.value(walletName).isSignDeprecated;
+                }
                 if (walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY && !walletInfo.walletInfo.isEmpty())
                 {
                     walletInfo.walletInfo.clear();
@@ -262,11 +270,18 @@ void DapWalletsManagerApp::updateAddressWallets()
         }
     }
 
-    auto walletList = getActiveWalletList();
-
-    for (const auto &wallet : walletList)
+    for (auto it = m_walletsInfo.begin(); it != m_walletsInfo.end(); ++it)
     {
-        auto &netInfoArray = m_walletsInfo[wallet].walletInfo;
+        const QString &wallet = it.key();
+        if (wallet == currWallet)
+        {
+            continue;
+        }
+        if (it.value().status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            continue;
+        }
+        auto &netInfoArray = it.value().walletInfo;
         if (netInfoArray.isEmpty() || !DapCommonMethods::isEqualStringList(netInfoArray.keys(), netList))
         {
             for (const auto &network : netList)
@@ -278,7 +293,7 @@ void DapWalletsManagerApp::updateAddressWallets()
         {
             if (netInfo.address.isEmpty())
             {
-                requestWalletAddress(wallet, m_walletsInfo.value(wallet).path, netInfoArray.keys());
+                requestWalletAddress(wallet, it.value().path, netInfoArray.keys());
                 return;
             }
         }
@@ -298,6 +313,10 @@ void DapWalletsManagerApp::rcvWalletAddress(const QVariant &rcvData)
 
     QJsonObject inObject = document.object();
     QString walletName = inObject.value(Dap::KeysParam::WALLET_NAME).toString();
+    
+    // Remove from pending requests set
+    m_pendingAddressRequests.remove(walletName);
+    
     QJsonArray netArray = inObject.value(Dap::KeysParam::RESULT_ARRAY).toArray();
     if (netArray.isEmpty())
     {
@@ -471,6 +490,7 @@ void DapWalletsManagerApp::cleareData()
     m_lastRequestInfoNetworkName.clear();
     m_isRequestInfo = false;
     m_isFirstRespond = false;
+    m_pendingAddressRequests.clear();
 }
 
 void DapWalletsManagerApp::updateData()
@@ -489,18 +509,34 @@ void DapWalletsManagerApp::updateListWallets()
 
     QVariantMap request = {{Dap::KeysParam::PATH_LIST, std::move(pathList)}};
 
-    QPointer<DapWalletsManagerApp> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetListWalletsAppCommand", request,
-            [self](const QVariant& result) { if (self) self->walletsListReceived(result); }));
+    AppCommandRunner::runSystem("DapGetListWalletsAppCommand", request, this, &DapWalletsManagerApp::walletsListReceived);
 }
 
 void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QString &network)
 {
     QString address = m_walletsInfo.value(walletName).walletInfo.value(network).address;
+    
     if (address.isEmpty())
     {
-        qDebug() << "[DapWalletsManagerApp] [requestWalletInfo] Unexpected problem, the address was not received earlier. Requesting it again.";
+        // Prevent duplicate address requests for the same wallet
+        if (m_pendingAddressRequests.contains(walletName))
+        {
+            qDebug() << "[DapWalletsManagerApp] [requestWalletInfo] Address request already pending for wallet" << walletName;
+            return;
+        }
+        
+        qDebug() << "[DapWalletsManagerApp] [requestWalletInfo] Address not loaded yet for wallet" << walletName << "network" << network << "- initiating address load";
+        
+        // Instead of just returning, initiate address loading
+        if (m_walletsInfo.contains(walletName) && !m_walletsInfo.value(walletName).path.isEmpty())
+        {
+            auto netList = m_dataManager->getNetworkList();
+            if (!netList.isEmpty())
+            {
+                m_pendingAddressRequests.insert(walletName);
+                requestWalletAddress(walletName, m_walletsInfo.value(walletName).path, netList);
+            }
+        }
         return;
     }
     m_isRequestInfo = true;
@@ -511,10 +547,7 @@ void DapWalletsManagerApp::requestWalletInfo(const QString &walletName, const QS
         {Dap::KeysParam::NETWORK_NAME, network}
     };
 
-    QPointer<DapWalletsManagerApp> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetWalletInfoQueueCommand", request,
-            [self](const QVariant& result) { if (self) self->rcvWalletInfo(result); }));
+    AppCommandRunner::runSystem("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerApp::rcvWalletInfo);
 
     m_timerAlarmUpdateWallet->start(TIME_ALARM_REQUEST);
 }
@@ -527,10 +560,7 @@ void DapWalletsManagerApp::requestWalletAddress(const QString &walletName, const
         {Dap::KeysParam::WALLET_NAME, walletName}
     };
 
-    QPointer<DapWalletsManagerApp> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetWalletAddressCommand", request,
-            [self](const QVariant& result) { if (self) self->rcvWalletAddress(result); }));
+    AppCommandRunner::runSystem("DapGetWalletAddressCommand", request, this, &DapWalletsManagerApp::rcvWalletAddress);
 }
 
 void DapWalletsManagerApp::clearAndUpdateDataSlot()
@@ -542,6 +572,7 @@ void DapWalletsManagerApp::clearAndUpdateDataSlot()
     m_walletListCash.clear();
     m_lastRequestInfoNetworkName.clear();
     m_isRequestInfo = false;
+    m_pendingAddressRequests.clear();
 
     updateListWallets();
     m_walletsListTimer->start(TIME_WALLET_LIST_UPDATE);

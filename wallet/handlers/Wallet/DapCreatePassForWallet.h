@@ -1,20 +1,14 @@
-#ifndef DAPCREATEPASSFORWALLET_H
-#define DAPCREATEPASSFORWALLET_H
+#pragma once
 
 #include "DapAbstractCommand.h"
-#include <QRegularExpression>
-#include "DapWalletInterface.h"
 
 class DapCreatePassForWallet : public DapAbstractCommand
 {
 public:
-    DapCreatePassForWallet(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapCreatePassForWallet(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    const QString SUCCESSFULL_MESSAGE = "successfully converted";
+    static constexpr const char* SUCCESSFULL_MESSAGE = "successfully converted";
 };
-
-#endif // DAPCREATEPASSFORWALLET_H

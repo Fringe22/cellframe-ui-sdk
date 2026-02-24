@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QPointer>
 #include <QTextCodec>
 #include <QUrl>
 #include <QTimer>
@@ -29,8 +30,10 @@ private slots:
     void onReadyRead();
 
 private:
+    void processSocketData(QTcpSocket *socket);
+
     QTimer *s_timer_restart;
-    QMap <int,QTcpSocket*> s_tcpSocketList;
+    QMap<int, QTcpSocket*> s_tcpSocketList;
 
 public:
     bool serverStatus{false};

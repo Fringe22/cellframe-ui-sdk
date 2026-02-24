@@ -1,105 +1,123 @@
 #include "DapGetNodeIPCommand.h"
 #include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <regex>
+#include <map>
 
-DapGetNodeIPCommand::DapGetNodeIPCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetNodeIPCommand"
+
+DapGetNodeIPCommand::DapGetNodeIPCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetNodeIPCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    QVariantMap paramsMap = args.toMap();
-
-    auto net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-
-    auto nodeAddr = paramsMap.value(Dap::KeysParam::ADDR).toString();
-
-    QJsonObject resultObj;
-
-    QJsonArray nodeArray;
-    if(!nodeAddr.isEmpty())
+    DapJsonArray nodeArray;
+    std::string nodeAddr = params.value(Dap::KeysParam::ADDR).toString();
+    if(!nodeAddr.empty())
     {
-        nodeArray.append(nodeAddr);
+        nodeArray.append(DapJsonValue(nodeAddr));
     }
-    else
+    else if(params.contains(Dap::KeysParam::JSON_ARRAY))
     {
-        QJsonDocument doc = QJsonDocument::fromJson(paramsMap.value(Dap::KeysParam::JSON_ARRAY).toByteArray());
-        if(doc.isArray())
+        DapJsonValue jsonArrVal = params.value(Dap::KeysParam::JSON_ARRAY);
+        if(jsonArrVal.isArray())
         {
-            nodeArray = doc.array();
+            nodeArray = jsonArrVal.toArray();
         }
-    }
-
-    QString error;
-    if(!nodeArray.isEmpty())
-    {
-        QByteArray resultArray(Dap::toQJsonDocument(DapNodeListRequest(operationContext()).requestToNode(Dap::toParamMap(args.toMap()))).toJson());
-        QString result(resultArray);
-
-        QMap<QString,QString> dumpInfo;
-        QMap<QString, QString> dumpPorts;
-        QRegularExpression regular(
-            R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))", QRegularExpression::MultilineOption);
-        QRegularExpressionMatchIterator matchItr = regular.globalMatch(result);
-
-        if(matchItr.hasNext())
+        else if(jsonArrVal.isString())
         {
-            while (matchItr.hasNext())
+            DapJsonDocument arrDoc = DapJsonDocument::fromJson(jsonArrVal.toString());
+            if(arrDoc.isArray())
             {
-                QRegularExpressionMatch match = matchItr.next();
-                dumpInfo.insert(match.captured(1), match.captured(4));
-                dumpPorts.insert(match.captured(1), match.captured(7));
+                nodeArray = arrDoc.array();
             }
         }
+    }
 
-        if(dumpInfo.isEmpty())
+    std::string error;
+    DapJsonObject resultObj;
+
+    if(!nodeArray.isEmpty())
+    {
+        std::string result = DapNodeListRequest(operationContext()).requestToNodeText(Dap::jsonObjectToParamMap(p));
+
+        std::map<std::string, std::string> dumpInfo;
+        std::map<std::string, std::string> dumpPorts;
+        std::regex regular(
+            R"(([0-9A-Fa-f]{1,4}(::[0-9A-Fa-f]{1,4}){3})(\s+)(\b((?:\d{1,3}\.){3}\d{1,3})\b)(\s+)(\d{2,5})(\s+)(\w{3},\s\d{2}\s\w{3}\s\d{4}\s\d{2}:\d{2}:\d{2}\s[+-]\d{4}))");
+
+        auto matchBegin = std::sregex_iterator(result.begin(), result.end(), regular);
+        auto matchEnd = std::sregex_iterator();
+
+        for(std::sregex_iterator it = matchBegin; it != matchEnd; ++it)
+        {
+            std::smatch match = *it;
+            dumpInfo[match[1].str()] = match[4].str();
+            dumpPorts[match[1].str()] = match[7].str();
+        }
+
+        if(dumpInfo.empty())
         {
             error = result;
         }
 
         if(nodeArray.size() == 1)
         {
-            QString nodeAddr = nodeArray[0].toString();
-            if(!nodeAddr.contains(QRegularExpression(R"(^([0-9A-Fa-f\:]{22}))")) || nodeAddr.size() != 22)
+            std::string addr = nodeArray.at(0).toString();
+            std::regex addrRegex(R"(^([0-9A-Fa-f\:]{22}))");
+            if(!std::regex_match(addr, addrRegex) || addr.size() != 22)
             {
-                error = "Address node error: " + nodeAddr + ".";
+                error = "Address node error: " + addr + ".";
             }
             else
             {
-                if(dumpInfo.contains(nodeAddr))
+                auto it = dumpInfo.find(addr);
+                if(it != dumpInfo.end())
                 {
-                    QJsonObject object = QJsonObject({{nodeAddr, dumpInfo[nodeAddr]}});
-                    object.insert("port", dumpPorts.value(nodeAddr));
-                    resultObj.insert(RESULT_KEY, object);
+                    DapJsonObject object;
+                    object.insert(addr, it->second);
+                    object.insert("port", dumpPorts[addr]);
+                    resultObj.insert(RESULT_KEY, DapJsonValue(object));
                 }
                 else
                 {
-                    resultObj.insert(RESULT_KEY, QJsonObject({{nodeAddr, "unknown ip"}}));
+                    DapJsonObject object;
+                    object.insert(addr, std::string("unknown ip"));
+                    resultObj.insert(RESULT_KEY, DapJsonValue(object));
                 }
             }
         }
         else
         {
-            QJsonArray arrResult;
-            for(const auto& value: nodeArray)
+            DapJsonArray arrResult;
+            for(int i = 0; i < nodeArray.size(); ++i)
             {
-                QString item = value.toString();
-                if(dumpInfo.contains(item))
+                std::string item = nodeArray.at(i).toString();
+                auto it = dumpInfo.find(item);
+                if(it != dumpInfo.end())
                 {
-                    QJsonObject object = QJsonObject({{item, dumpInfo[item]}});
-                    object.insert("port", dumpPorts.value(item));
-                    arrResult.append(object);
+                    DapJsonObject object;
+                    object.insert(item, it->second);
+                    object.insert("port", dumpPorts[item]);
+                    arrResult.append(DapJsonValue(object));
                 }
                 else
                 {
-                    arrResult.append(QJsonObject({{item, "unknown ip"}}));
+                    DapJsonObject object;
+                    object.insert(item, std::string("unknown ip"));
+                    arrResult.append(DapJsonValue(object));
                 }
             }
-            resultObj.insert(RESULT_KEY, arrResult);
+            resultObj.insert(RESULT_KEY, DapJsonValue(arrResult));
         }
     }
     else
@@ -107,13 +125,10 @@ QVariant DapGetNodeIPCommand::respondToClient(const QVariant &args)
         error = "No nodes are specified.";
     }
 
-    if(!error.isEmpty())
+    if(!error.empty())
     {
         resultObj.insert(ERROR_KEY, error);
     }
 
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetNodeIPCommand, "node")

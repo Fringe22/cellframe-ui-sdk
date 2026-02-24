@@ -14,27 +14,27 @@ DapTxSharedSignFormatter::DapTxSharedSignFormatter(QObject* parent) : QObject(pa
 
 QVariantMap DapTxSharedSignFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     Q_UNUSED(ctx)
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
     
     QString head = tr("Shared Funds Sign");
     
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     if (!walletName.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
     }
     
-    QString certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    QString certName = paramQ(params, Dap::KeysParam::CERT_NAME);
     if (!certName.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Certificate:"), certName));
     }
     
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
     
-    QString txHash = params.value(Dap::KeysParam::TX_HASH).toString();
+    QString txHash = paramQ(params, Dap::KeysParam::TX_HASH);
     if (!txHash.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Hash:"), txHash, QString(), true));
     }

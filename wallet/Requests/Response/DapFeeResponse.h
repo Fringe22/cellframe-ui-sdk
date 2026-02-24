@@ -9,6 +9,8 @@ class DapFeeResponse : public DapFeeRequest
 {
 public:
     DapFeeResponse() = default;
+    explicit DapFeeResponse(const OperationContext& context)
+        : DapFeeRequest(context) {}
 
     NetworkSpace::FeeInfoStruct getFee(const Dap::ParamMap& a_params);
 };

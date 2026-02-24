@@ -1,91 +1,82 @@
 #include "DapBlockCountCommand.h"
-#include "DapRequestBoundary.h"
-#include "RequestValidator/DapBlockCountInfoRequest.h"
-#include "Factory/CommandRegistration.h"
+#include "Requests/RequestValidator/DapBlockCountInfoRequest.h"
+#include "Requests/DapRequestBase.h"
 
-DapBlockCountCommand::DapBlockCountCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+DapBlockCountCommand::DapBlockCountCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
 }
 
-QVariant DapBlockCountCommand::respondToClient(const QVariant &args)
+DapJsonValue DapBlockCountCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    Dap::ParamMap requestMap = Dap::jsonObjectToParamMap(params);
+    requestMap[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    QVariantMap paramsMap = args.toMap();
+    auto respond = DapBlockCountInfoRequest(operationContext()).requestToNode(requestMap);
+    auto respondStruct = DapRequestBase::getJsonResultDoc(respond, "block count");
 
-    QString errorMsg;
+    DapJsonObject resultObj;
+    std::string errorMsg;
 
-    auto respond = DapBlockCountInfoRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
-    auto respondStruct = DapRequestBase::getJsonResult(respond.get(), "block count");
-    QJsonDocument respondDoc = Dap::toQJsonDocument(respondStruct.result);
-
-    QJsonObject processedResult;
-
-    if(!respondStruct.result)
+    DapJsonValue resultValue = respondStruct.result;
+    if(resultValue.isNull() || !resultValue.isArray())
     {
-        errorMsg = "Error: result is null";
-    }
-    else if(!respondDoc.isArray())
-    {
-        errorMsg = "Error: result is not an array";
+        errorMsg = resultValue.isNull() ? "Error: result is null" : "Error: result is not an array";
     }
     else
     {
-        QJsonArray resultArray = respondDoc.array();
+        DapJsonArray resultArray = resultValue.toArray();
         if(resultArray.isEmpty())
         {
             errorMsg = "Error: result array is empty";
         }
-        else if(!resultArray.first().isObject())
+        else if(!resultArray.at(0).isObject())
         {
             errorMsg = "Error: first element is not an object";
         }
         else
         {
-            QJsonObject result = resultArray.first().toObject();
-            
-            QString networkName = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
+            DapJsonObject result = resultArray.at(0).toObject();
+            std::string networkName = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+
             int blockCount = 0;
             bool foundBlockCount = false;
-            
-            for (auto it = result.begin(); it != result.end(); ++it)
+
+            for(const auto& key : result.keys())
             {
-                if (it.key().contains("has blocks"))
+                if(key.find("has blocks") != std::string::npos)
                 {
-                    blockCount = it.value().toInt();
+                    blockCount = result.value(key).toInt();
                     foundBlockCount = true;
                     break;
                 }
             }
-            
-            if (foundBlockCount)
+
+            DapJsonObject processedResult;
+            if(foundBlockCount)
             {
-                processedResult.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
-                processedResult.insert(Dap::JsonKeys::BLOCKS_COUNT, blockCount);
+                processedResult.insert(Dap::JsonKeys::NETWORK_NAME, DapJsonValue(networkName));
+                processedResult.insert(Dap::JsonKeys::BLOCKS_COUNT, DapJsonValue(blockCount));
             }
             else
             {
                 processedResult = result;
-                processedResult.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
+                processedResult.insert(Dap::JsonKeys::NETWORK_NAME, DapJsonValue(networkName));
             }
+
+            resultObj.insert(RESULT_KEY, DapJsonValue(processedResult));
+            return DapJsonValue(resultObj);
         }
     }
 
-    QJsonObject resultObj;
-    QJsonDocument resultDoc;
-
-    if(errorMsg.isEmpty())
+    if(!errorMsg.empty())
     {
-        resultObj.insert(RESULT_KEY, processedResult);
-    }
-    else
-    {
-        resultObj.insert(ERROR_KEY, errorMsg);
+        resultObj.insert(ERROR_KEY, DapJsonValue(errorMsg));
     }
 
-    resultDoc.setObject(resultObj);
-    return resultDoc.toJson();
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapBlockCountCommand, "general")

@@ -6,12 +6,9 @@
 class DapRemoveChainsOrGdbCommand : public DapAbstractCommand
 {
 public:
-    DapRemoveChainsOrGdbCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapRemoveChainsOrGdbCommand(const std::string& name);
 
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPREMOVECHAINSORGDBCOMMAND_H

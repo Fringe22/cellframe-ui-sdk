@@ -7,6 +7,7 @@
 #include "test_DapUIFormatterFactory.h"
 #include "UIFormatters/DapDefaultUIFormatter.h"
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 #include <QDebug>
 
 void TestDapUIFormatterFactory::initTestCase()
@@ -235,15 +236,15 @@ OperationContext TestDapUIFormatterFactory::createTestContext()
     
     QVariantMap params;
     params[Dap::KeysParam::WALLET_NAME] = "TestWallet";
-    params[Dap::KeysParam::WALLET_ADDRESS] = ctx.walletAddress;
+    params[Dap::KeysParam::WALLET_ADDRESS] = QString::fromStdString(ctx.walletAddress);
     params[Dap::KeysParam::NETWORK_NAME] = "Backbone";
     params[Dap::KeysParam::ADDR_TO] = "Recipient_Address_Here";
     params[Dap::KeysParam::AMOUNT] = "5000000000";  // 5 CELL
     params[Dap::KeysParam::TOKEN_NAME] = "CELL";
     params[Dap::KeysParam::FEE] = "500000000";  // 0.5 CELL
     
-    ctx.effectiveParams = params;
-    
+    ctx.effectiveParams = Dap::toParamMap(params);
+
     return ctx;
 }
 
@@ -256,9 +257,9 @@ OperationContext TestDapUIFormatterFactory::createMinimalContext()
     
     QVariantMap params;
     params[Dap::KeysParam::WALLET_NAME] = "MinimalWallet";
-    
-    ctx.effectiveParams = params;
-    
+
+    ctx.effectiveParams = Dap::toParamMap(params);
+
     return ctx;
 }
 

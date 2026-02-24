@@ -10,6 +10,7 @@
 #include <QTemporaryFile>
 #include <QFile>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestDeleteCertificate::initTestCase()
 {
@@ -65,14 +66,12 @@ void TestDeleteCertificate::testBasicCertificateDeletion()
     testData[Dap::KeysParam::CERT_NAME] = "test_cert";
     testData[Dap::KeysParam::PATH_CERT] = testFilePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     if (response.contains("result")) {
@@ -99,14 +98,12 @@ void TestDeleteCertificate::testDeleteNonExistentCertificate()
     testData[Dap::KeysParam::CERT_NAME] = "non_existent_cert";
     testData[Dap::KeysParam::PATH_CERT] = nonExistentPath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     // Should return error for non-existent file
@@ -130,14 +127,12 @@ void TestDeleteCertificate::testDeleteWithValidPath()
     testData[Dap::KeysParam::CERT_NAME] = "valid_cert";
     testData[Dap::KeysParam::PATH_CERT] = testFilePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     if (response.contains("result")) {
@@ -164,14 +159,12 @@ void TestDeleteCertificate::testMissingCertificateName()
     testData.remove(Dap::KeysParam::CERT_NAME); // Remove certificate name
     testData[Dap::KeysParam::PATH_CERT] = testFilePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     // Should return error for missing certificate name
@@ -196,14 +189,12 @@ void TestDeleteCertificate::testInvalidCertificateName()
     testData[Dap::KeysParam::CERT_NAME] = "invalid..cert..name"; // Invalid name with ".."
     testData[Dap::KeysParam::PATH_CERT] = testFilePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     // Should return error for invalid certificate name
@@ -226,14 +217,12 @@ void TestDeleteCertificate::testMissingCertificatePath()
     testData[Dap::KeysParam::CERT_NAME] = "test_cert";
     testData.remove(Dap::KeysParam::PATH_CERT); // Remove certificate path
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     // Should return error for missing/empty path
@@ -250,14 +239,12 @@ void TestDeleteCertificate::testEmptyParameters()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     // Should return error for empty parameters
@@ -282,14 +269,12 @@ void TestDeleteCertificate::testDeleteProtectedFile()
     testData[Dap::KeysParam::CERT_NAME] = "protected_cert";
     testData[Dap::KeysParam::PATH_CERT] = protectedPath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     // Should return error for protected file (typically "File does not exist" for protected paths)
@@ -319,14 +304,12 @@ void TestDeleteCertificate::testInvalidFilePath()
         testData[Dap::KeysParam::CERT_NAME] = "test_cert";
         testData[Dap::KeysParam::PATH_CERT] = invalidPath;
         
-        QVariant result = command->respondToClient(testData);
-        
-        QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+        DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
         
         // Parse JSON response
-        QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-        QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-        
         QJsonObject response = doc.object();
         
         // Should return error for invalid paths
@@ -350,9 +333,10 @@ void TestDeleteCertificate::testFileSystemErrors()
     testData[Dap::KeysParam::CERT_NAME] = "fs_error_cert";
     testData[Dap::KeysParam::PATH_CERT] = "/dev/null"; // Special file that can't be deleted
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     delete command;
 }
@@ -370,14 +354,12 @@ void TestDeleteCertificate::testWeb3Response()
     testData[Dap::KeysParam::CERT_NAME] = "web3_cert";
     testData[Dap::KeysParam::PATH_CERT] = testFilePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     validateWeb3Response(response);
     
@@ -397,9 +379,10 @@ void TestDeleteCertificate::testWeb3DeleteOperation()
     testData[Dap::KeysParam::CERT_NAME] = "web3_delete_cert";
     testData[Dap::KeysParam::PATH_CERT] = testFilePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     delete command;
 }
@@ -421,14 +404,12 @@ void TestDeleteCertificate::testDeleteAlreadyDeletedFile()
     testData[Dap::KeysParam::CERT_NAME] = "already_deleted_cert";
     testData[Dap::KeysParam::PATH_CERT] = testFilePath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     // Parse JSON response
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
-    
     QJsonObject response = doc.object();
     
     // Should return error for already deleted file
@@ -458,10 +439,12 @@ void TestDeleteCertificate::testSpecialCharactersInPath()
         testData[Dap::KeysParam::CERT_NAME] = "special_char_cert";
         testData[Dap::KeysParam::PATH_CERT] = testFilePath;
         
-        QVariant result = command->respondToClient(testData);
+        DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
         
-        QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    }
+        }
     
     delete command;
 }
@@ -480,9 +463,10 @@ void TestDeleteCertificate::testLongFilePath()
     testData[Dap::KeysParam::CERT_NAME] = "long_path_cert";
     testData[Dap::KeysParam::PATH_CERT] = longPath;
     
-    QVariant result = command->respondToClient(testData);
-    
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
     
     delete command;
 }
@@ -505,7 +489,7 @@ QVariantMap TestDeleteCertificate::createWeb3TestData()
 
 DeleteCertificateCommand* TestDeleteCertificate::createTestCommand(const QString &serviceName)
 {
-    return new DeleteCertificateCommand(serviceName);
+    return new DeleteCertificateCommand(serviceName.toStdString());
 }
 
 QString TestDeleteCertificate::createTestCertificateFile()

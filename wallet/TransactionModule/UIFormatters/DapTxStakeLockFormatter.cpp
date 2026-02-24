@@ -15,40 +15,42 @@ DapTxStakeLockFormatter::DapTxStakeLockFormatter(QObject* parent) : QObject(pare
 
 QVariantMap DapTxStakeLockFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
-    
+
     QString head = tr("Stake lock transaction");
-    
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
-    
-    QString walletAddr = params.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+
+    QString walletAddr = paramQ(params, Dap::KeysParam::WALLET_ADDRESS);
     bodyArray.append(makeBodyItem(tr("Wallet addr.:"), walletAddr, QString(), true));
-    
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
-    
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
-    QString ticker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
+
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
+    QString ticker = paramQ(params, Dap::KeysParam::TOKEN_NAME);
     bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), ticker));
-    
-    QString time = params.value(Dap::KeysParam::TIME_STAKING).toString();
+
+    QString time = paramQ(params, Dap::KeysParam::TIME_STAKING);
     bodyArray.append(makeBodyItem(tr("Time staking:"), time));
-    
-    QString reinvest = params.value(Dap::KeysParam::REINVEST).toString();
+
+    QString reinvest = paramQ(params, Dap::KeysParam::REINVEST);
     bodyArray.append(makeBodyItem(tr("Reinvest:"), reinvest));
-    
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString nativeTicker = ctx.nativeTicker;
-    if (!fee.isEmpty()) {
+
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
+    if(!fee.isEmpty())
+    {
         bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
-    if (!ctx.feeNet.isEmpty()) {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString()), nativeTicker));
+    if(!ctx.feeNet.empty())
+    {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()), nativeTicker));
     }
-    
+
     formattedInfo.insert("head", head);
     formattedInfo.insert("body", bodyArray.toVariantList());
     return formattedInfo;

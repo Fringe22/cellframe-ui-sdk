@@ -266,7 +266,19 @@ void DapLogger::writeMessage(QtMsgType type,
                              const QMessageLogContext &ctx,
                              const QString & msg)
 {
-    if(ctx.file) {
+    // Runtime level tag lookup (mirrors _LOG_LVL_* compile-time defines)
+    static const char *s_lvl_tag[] =
+    {
+        _LOG_LVL_L_DEBUG, _LOG_LVL_L_INFO, _LOG_LVL_L_NOTICE, _LOG_LVL_L_MSG,
+        _LOG_LVL_L_DAP, _LOG_LVL_L_WARNING, _LOG_LVL_L_ATT, _LOG_LVL_L_ERROR,
+        _LOG_LVL_L_CRITICAL
+    };
+    dap_log_level lvl = castQtMsgToDap(type);
+    if (lvl < g_dap_log_level)
+        return;
+
+    if(ctx.file)
+    {
         char prefixBuffer[128];
 #if defined(Q_OS_LINUX) || defined(Q_OS_MACOS) || defined(Q_OS_IOS)
         const char *fileName = strrchr(ctx.file, '/');
@@ -282,9 +294,11 @@ void DapLogger::writeMessage(QtMsgType type,
           dest    = prefixBuffer + strlen(prefixBuffer);
         sprintf(dest, ":%d", ctx.line);
 
-        _log_it(nullptr, 0, prefixBuffer, castQtMsgToDap(type), "%s", qUtf8Printable(msg));
-    } else {
-        _log_it(nullptr, 0, "\0", castQtMsgToDap(type), "%s", qUtf8Printable(msg));
+        _log_it(lvl, "%s[%s] %s", s_lvl_tag[lvl], prefixBuffer, qUtf8Printable(msg));
+    }
+    else
+    {
+        _log_it(lvl, "%s%s", s_lvl_tag[lvl], qUtf8Printable(msg));
     }
     //printf("%s\n",qUtf8Printable(msg));
 

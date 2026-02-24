@@ -5,8 +5,8 @@
 #include "RequestValidator/DapTxHistoryRequest.h"
 #include <QElapsedTimer>
 
-DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetWalletHistoryCommandBase::DapGetWalletHistoryCommandBase(const std::string& name)
+    : DapAbstractCommand(name)
 {}
 
 QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QString& walletName, QString& walletAddr,
@@ -256,19 +256,100 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                             }
                         }
                     }
-                    else if(service == "poll")
+                    else if(service == "poll" || service == "voting")
                     {
-                        if(action == "voting")
+                        if(action == "voting" || action == "create" || action == "open")
                         {
                             txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTING);
                         }
-                        else if(action == "vote")
+                        else if(action == "vote" || action == "use")
                         {
                             txHeader.insert(STATUS_KEY, Dap::HistoryKeys::POLL_VOTE);
                         }
                         else
                         {
                             qWarning() << "[getHistory] There is a new conclusion, probably the information is incomplete.";
+                        }
+                    }
+                    else if(service == "dex")
+                    {
+                        bool isDex = dataTransaction.contains(typeHistoryData::DEX);
+                        bool isDexSend = dataTransaction.contains(typeHistoryData::XCHANGE);
+                        bool hasValidator = dataTransaction.contains(typeHistoryData::VALIDATOR);
+                        bool hasNet = dataTransaction.contains(typeHistoryData::NET);
+                        bool hasServiceFee = dataTransaction.contains(typeHistoryData::SERVICE_FEE);
+
+                        // Set network fee (DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE)
+                        if(hasValidator)
+                        {
+                            txHeader.insert(FEE_KEY, dataTransaction[typeHistoryData::VALIDATOR].value);
+                            txHeader.insert(FEE_TOKEN_KEY, dataTransaction[typeHistoryData::VALIDATOR].token);
+                        }
+
+                        // Set network commission fee (goes to net commission address)
+                        if(hasNet)
+                        {
+                            txHeader.insert(FEE_NET_KEY, dataTransaction[typeHistoryData::NET].value);
+                        }
+
+                        // Set DEX service fee (goes to DEX validator address)
+                        if(hasServiceFee)
+                        {
+                            txHeader.insert(SERVICE_FEE_KEY, dataTransaction[typeHistoryData::SERVICE_FEE].value);
+                            txHeader.insert(SERVICE_FEE_TOKEN_KEY, dataTransaction[typeHistoryData::SERVICE_FEE].token);
+                        }
+
+                        if(action == "open")
+                        {
+                            // DEX Open: show locked amount (send to DEX contract)
+                            if(isDexSend)
+                            {
+                                txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::XCHANGE].value);
+                                txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::XCHANGE].token);
+                                txHeader.insert(DIRECTION_KEY, "to");
+                            }
+                            txHeader.insert(STATUS_KEY, "Order create");
+                            txHeader.insert(ADDRESS_KEY, "DEX");
+                        }
+                        else if(action == "close")
+                        {
+                            // DEX Close: show returned amount (sum of all canceled orders)
+                            if(isDex)
+                            {
+                                txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::DEX].value);
+                                txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::DEX].token);
+                                txHeader.insert(DIRECTION_KEY, "from");
+                            }
+                            else
+                            {
+                                // No return - just fee paid
+                                txHeader.insert(VALUE_KEY, "0.0");
+                                txHeader.insert(DIRECTION_KEY, "to");
+                            }
+                            txHeader.insert(STATUS_KEY, "Order cancel");
+                            txHeader.insert(ADDRESS_KEY, "DEX");
+                        }
+                        else if(action == "use")
+                        {
+                            // DEX Use: Exchange - show both received and sent tokens (accumulated)
+                            // DEX recv (what we GET) → value/token/direction
+                            // DEX send (what we GIVE) → x_value/x_token/x_direction
+                            if(isDex)
+                            {
+                                // What we receive from DEX (sum of all partial fills)
+                                txHeader.insert(VALUE_KEY, dataTransaction[typeHistoryData::DEX].value);
+                                txHeader.insert(TOKEN_KEY, dataTransaction[typeHistoryData::DEX].token);
+                                txHeader.insert(DIRECTION_KEY, "from");
+                            }
+                            if(isDexSend)
+                            {
+                                // What we send to DEX (sum of all partial fills)
+                                txHeader.insert(XCHANGE_VALUE_KEY, dataTransaction[typeHistoryData::XCHANGE].value);
+                                txHeader.insert(XCHANGE_TOKEN_KEY, dataTransaction[typeHistoryData::XCHANGE].token);
+                                txHeader.insert(XCHANGE_DIRECTION_KEY, "to");
+                            }
+                            txHeader.insert(STATUS_KEY, "Exchange");
+                            txHeader.insert(ADDRESS_KEY, "DEX");
                         }
                     }
 
@@ -304,13 +385,6 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                     result.status     = direction;
                     result.direction  = direction == "send" ? "to" : "from";
 
-                    // DIAGNOSTIC: Log raw transaction data
-                    qDebug() << "[History] tx_type:" << direction
-                             << "send_coins:" << itemTx["send_coins"].toString()
-                             << "recv_coins:" << itemTx["recv_coins"].toString()
-                             << "dest_addr:" << itemTx["destination_address"].toString()
-                             << "src_addr:" << itemTx["source_address"].toString();
-
                     if(direction == "send")
                     {
                         result.value         = itemTx["send_coins"].toString();
@@ -325,11 +399,6 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         result.token         = itemTx["token"].toString();
                         result.address       = itemTx["source_address"].toString();
                     }
-
-                    qDebug() << "[History] Parsed: value=" << result.value 
-                             << "token=" << result.token 
-                             << "address=" << result.address
-                             << "direction=" << result.direction;
 
                     return result;
                 };
@@ -352,6 +421,8 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                 txHeader.insert(FEE_TOKEN_KEY, netInfo.tokenName);
                 txHeader.insert(FEE_KEY, "0.0");
                 txHeader.insert(FEE_NET_KEY, "0.0");
+                txHeader.insert(SERVICE_FEE_KEY, "0.0");
+                txHeader.insert(SERVICE_FEE_TOKEN_KEY, netInfo.tokenName);
                 txHeader.insert(M_VALUE_KEY, "0.0");
                 txHeader.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
                 txHeader.insert(SERVICE_KEY, service);
@@ -377,6 +448,13 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         {
                             dataTransaction.insert(typeHistoryData::VALIDATOR, data);
                         }
+                        else
+                        {
+                            // Sum multiple validator fees
+                            Dap::Coin existingFee(dataTransaction[typeHistoryData::VALIDATOR].value.toStdString());
+                            Dap::Coin newFee(data.value.toStdString());
+                            dataTransaction[typeHistoryData::VALIDATOR].value = QString::fromStdString((existingFee + newFee).toCoinsString());
+                        }
 
                         if(action == "use")// vote //todo optimize
                         {
@@ -391,6 +469,47 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         if(!dataTransaction.contains(typeHistoryData::XCHANGE))
                         {
                             dataTransaction.insert(typeHistoryData::XCHANGE, data);
+                        }
+                    }
+                    else if(data.address == SRV_DEX 
+                            || data.address == DEX_ORDER_CREATE 
+                            || data.address == DEX_ORDER_CANCEL
+                            || data.address.endsWith(DEX_ADDRESS_SUFFIX))
+                    {
+                        // DEX service patterns:
+                        // - "DEX order (create)" for open action
+                        // - "DEX order (cancel)" for close action  
+                        // - "address... (DEX)" suffix for use action (exchange)
+                        if(data.status == "recv")
+                        {
+                            // Accumulate recv values (can have multiple orders canceled or filled)
+                            if(!dataTransaction.contains(typeHistoryData::DEX))
+                            {
+                                dataTransaction.insert(typeHistoryData::DEX, data);
+                            }
+                            else
+                            {
+                                // Sum multiple recv of same token
+                                Dap::Coin existingValue(dataTransaction[typeHistoryData::DEX].value.toStdString());
+                                Dap::Coin newValue(data.value.toStdString());
+                                dataTransaction[typeHistoryData::DEX].value = QString::fromStdString((existingValue + newValue).toCoinsString());
+                            }
+                        }
+                        else
+                        {
+                            // DEX send - store in XCHANGE for exchange display (x_value/x_token)
+                            // Accumulate send values (can have multiple partial fills)
+                            if(!dataTransaction.contains(typeHistoryData::XCHANGE))
+                            {
+                                dataTransaction.insert(typeHistoryData::XCHANGE, data);
+                            }
+                            else
+                            {
+                                // Sum multiple send of same token
+                                Dap::Coin existingValue(dataTransaction[typeHistoryData::XCHANGE].value.toStdString());
+                                Dap::Coin newValue(data.value.toStdString());
+                                dataTransaction[typeHistoryData::XCHANGE].value = QString::fromStdString((existingValue + newValue).toCoinsString());
+                            }
                         }
                     }
                     else if (data.address == TYPE_M_TRANSACTION)
@@ -416,25 +535,33 @@ QString DapGetWalletHistoryCommandBase::getHistory(const QString& net, const QSt
                         {
                             if(!dataTransaction.contains(typeHistoryData::NET))
                             {
-                                qDebug() << "[History] Adding NET: address=" << data.address 
-                                         << "value=" << data.value << "direction=" << data.direction;
                                 dataTransaction.insert(typeHistoryData::NET, data);
+                            }
+                        }
+                        else if(service == "dex" && data.status == "send" && data.address != walletAddr)
+                        {
+                            // DEX service fee - send to validator address (not our wallet)
+                            if(!dataTransaction.contains(typeHistoryData::SERVICE_FEE))
+                            {
+                                dataTransaction.insert(typeHistoryData::SERVICE_FEE, data);
+                            }
+                            else
+                            {
+                                // Sum multiple service fees of same token
+                                if(dataTransaction[typeHistoryData::SERVICE_FEE].token == data.token)
+                                {
+                                    Dap::Coin existingFee(dataTransaction[typeHistoryData::SERVICE_FEE].value.toStdString());
+                                    Dap::Coin newFee(data.value.toStdString());
+                                    dataTransaction[typeHistoryData::SERVICE_FEE].value = QString::fromStdString((existingFee + newFee).toCoinsString());
+                                }
+                                // If different token - keep first one (or could add secondary fee field)
                             }
                         }
                         else
                         {
                             if(!dataTransaction.contains(typeHistoryData::BASE))
                             {
-                                qDebug() << "[History] Adding BASE: address=" << data.address 
-                                         << "value=" << data.value << "direction=" << data.direction
-                                         << "status=" << data.status;
                                 dataTransaction.insert(typeHistoryData::BASE, data);
-                            }
-                            else
-                            {
-                                qDebug() << "[History] SKIPPED BASE (already exists): address=" << data.address 
-                                         << "value=" << data.value << "direction=" << data.direction
-                                         << "status=" << data.status;
                             }
                         }
                     }
@@ -561,8 +688,10 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         txHeader.insert(ATOM_KEY, "");
         txHeader.insert(FEE_KEY, "0.0");
         txHeader.insert(FEE_NET_KEY, "0.0");
+        txHeader.insert(SERVICE_FEE_KEY, "0.0");
         txHeader.insert(TOKEN_KEY, getTicker(netInfo.tokenName));
         txHeader.insert(FEE_TOKEN_KEY, getTicker(netInfo.tokenName));
+        txHeader.insert(SERVICE_FEE_TOKEN_KEY, getTicker(netInfo.tokenName));
         txHeader.insert(M_VALUE_KEY, "0.0");
         txHeader.insert(VALUE_KEY, "0.0");
         txHeader.insert(Dap::JsonKeys::WALLET_ADDRESS, walletAddr);
@@ -765,6 +894,52 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 }
             }
         }
+        else if(service == "dex")
+        {
+            // DEX pending transactions handling
+            if(!typesInfo[MemoolTypes::SECTION_SRV_DEX].isEmpty())
+            {
+                // Sum all DEX items (can have multiple orders)
+                Dap::Coin totalCoins("0.0");
+                QString token;
+                for(const auto& item : typesInfo[MemoolTypes::SECTION_SRV_DEX])
+                {
+                    Dap::Coin itemCoins(item.coins.toStdString());
+                    totalCoins = totalCoins + itemCoins;
+                    if(token.isEmpty())
+                    {
+                        token = item.token;
+                    }
+                }
+                txHeader.insert(VALUE_KEY, QString::fromStdString(totalCoins.toCoinsString()));
+                txHeader.insert(TOKEN_KEY, token);
+                txHeader.insert(DIRECTION_KEY, action == "close" ? "from" : "to");
+            }
+            
+            // Set fees for DEX
+            if(!typesInfo[MemoolTypes::SECTION_FEE].isEmpty() && direction)
+            {
+                const auto& feeItem = typesInfo[MemoolTypes::SECTION_FEE][0];
+                txHeader.insert(FEE_KEY, feeItem.coins);
+                txHeader.insert(FEE_TOKEN_KEY, feeItem.token);
+            }
+            
+            // Set status based on action
+            if(action == "open")
+            {
+                txHeader.insert(STATUS_KEY, "Pending");
+            }
+            else if(action == "close")
+            {
+                txHeader.insert(STATUS_KEY, "Pending");
+            }
+            else if(action == "use")
+            {
+                txHeader.insert(STATUS_KEY, "Pending");
+            }
+            
+            txHeader.insert(ADDRESS_KEY, "DEX");
+        }
 
         txHistory.append(std::move(txHeader));
 
@@ -876,9 +1051,9 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
 DapGetWalletHistoryCommandBase::NetCommissionInfo DapGetWalletHistoryCommandBase::parseNetCommissionInfo(const NetworkSpace::FeeInfoStruct& fee)
 {
     NetCommissionInfo result;
-    result.value = fee.netCoins;
-    result.tokenName = fee.netTicker;
-    result.address = fee.netAddr;
+    result.value = QString::fromStdString(fee.netCoins);
+    result.tokenName = QString::fromStdString(fee.netTicker);
+    result.address = QString::fromStdString(fee.netAddr);
     return result;
 }
 DapGetWalletHistoryCommandBase::HistoryData::HistoryData(const QString& status, const QString& value, const QString& value_datoshi, const QString& token, const QString& direction, const QString& address)

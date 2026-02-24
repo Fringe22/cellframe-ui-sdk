@@ -1,51 +1,38 @@
 #ifndef DAPCERTIFICATECOMMANDS_H
 #define DAPCERTIFICATECOMMANDS_H
 
-#include <QObject>
+#include <string>
 
-
-class DapCertificateCommands : public QObject
+class DapCertificateCommands
 {
-    Q_OBJECT
-    Q_PROPERTY(QString serviceName READ getServiceName CONSTANT)
-    Q_PROPERTY(QString statusOK READ getStatusOK CONSTANT)
-    Q_PROPERTY(QString statusFAIL READ getStatusFAIL CONSTANT)
-
 public:
     static DapCertificateCommands* instance();
 
-    enum Commands{                         //maybe need class
-        UnknownCommand = 0,                //return by default and in error case
+    enum Commands
+    {
+        UnknownCommand = 0,
         GetSertificateList,
         CreateCertificate,
-        DumpCertifiacate,        
+        DumpCertifiacate,
         ImportCertificate,
         ExportPublicCertificateToFile,
         ExportPublicCertificateToFileDirect,
         ExportPublicCertificateToMempool,
-        AddSignatureToCertificate,  
+        AddSignatureToCertificate,
         DeleteCertificate,
-        UpdateCertificateList,      
+        UpdateCertificateList,
         PkeyShow,
         MoveCertificate
     };
-    Q_ENUM(Commands)
 
-    Q_INVOKABLE QString commandToString(Commands command);
+    std::string commandToString(Commands command);
 
-    //for access serviceName in qml
-    QString getServiceName() const { return serviceName(); }
-    static QString serviceName() { return QString("DapCertificateManagerCommands"); }
-
-    //for access enum status result
-    QString getStatusOK() const { return statusOK(); }
-    QString getStatusFAIL() const { return statusFAIL(); }
-
-    static QString statusOK() { return QString("OK"); }
-    static QString statusFAIL() { return QString("FAIL"); }
+    static std::string serviceName() { return "DapCertificateManagerCommands"; }
+    static std::string statusOK() { return "OK"; }
+    static std::string statusFAIL() { return "FAIL"; }
 
 protected:
-    explicit DapCertificateCommands() {  }
+    explicit DapCertificateCommands() {}
 };
 
 #endif // DAPCERTIFICATECOMMANDS_H

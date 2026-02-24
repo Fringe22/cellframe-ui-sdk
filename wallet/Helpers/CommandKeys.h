@@ -164,12 +164,36 @@ namespace Dap
         static constexpr const char* HASH_FORMAT             = "H";
         static constexpr const char* LOCAL_ONLY              = "local";
 
+        // SrvDex keys
+        static constexpr const char* PAIR                    = "pair";
+        static constexpr const char* SELLER                  = "seller";
+        static constexpr const char* BUYER                   = "buyer";
+        static constexpr const char* TOKEN                   = "token";
+        static constexpr const char* DEPTH                   = "depth";
+        static constexpr const char* BUCKET                  = "bucket";
+        static constexpr const char* TO                      = "to";
+        static constexpr const char* SIDE                    = "side";
+        static constexpr const char* VERBOSE                 = "verbose";
+        static constexpr const char* ORDERS                  = "orders";
+        static constexpr const char* MIN_RATE                = "min_rate";
+        static constexpr const char* LIMIT                   = "limit";
+        static constexpr const char* ORDER_HASH              = "order";
+        static constexpr const char* TIMEFRAME               = "time_frame";
+        static constexpr const char* MODE                    = "mode";
+        static constexpr const char* VIEW                    = "view";
+
+        // Fill policy and advanced order settings
+        static constexpr const char* FILL_POLICY             = "fill_policy";
+        static constexpr const char* MIN_FILL_VALUE          = "min_fill_value";
+        static constexpr const char* MIN_FILL_PCT            = "min_fill_pct";
+        static constexpr const char* LEFTOVER_ENABLED        = "leftover_enabled";
+        static constexpr const char* LEFTOVER_RATE           = "leftover_rate";
+
         // TxCond keys
         static constexpr const char* STATUS                  = "status";
         static constexpr const char* ACTION                  = "action";
         static constexpr const char* PKEY_CERT               = "pkey_cert";
         // Pagination keys
-        static constexpr const char* LIMIT                   = "limit";
         static constexpr const char* OFFSET                  = "offset";
     };
 

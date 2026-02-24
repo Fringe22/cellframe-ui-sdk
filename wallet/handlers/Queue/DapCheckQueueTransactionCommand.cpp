@@ -1,29 +1,24 @@
 #include "DapCheckQueueTransactionCommand.h"
 #include "DapTransactionQueueController.h"
-#include "Factory/CommandRegistration.h"
-#include <QString>
+#include "DapRequestBoundary.h"
 
-
-DapCheckQueueTransactionCommand::DapCheckQueueTransactionCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapCheckQueueTransactionCommand::DapCheckQueueTransactionCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
+DapJsonValue DapCheckQueueTransactionCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-
+    DapAbstractCommand::executeCommand(params);
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-
-    auto paramsMap = args.toMap();
-    /// 0 - queueHash
-    /// 1 - walletAddr
+    QVariantMap paramsMap = Dap::toQVariantMap(params);
 
     QString queueHash = paramsMap.value(Dap::KeysParam::HASH_QUEUE_KEY).toString();
     QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
     QString txHash;
     QString state;
     int count = -1;
+
     const auto& queue = controller->getQueue();
     if(queue.contains(walletAddr))
     {
@@ -32,7 +27,7 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
         {
             if(listTransaction[i].queueHash == queueHash)
             {
-                txHash = listTransaction[i].txHash;
+                txHash = QString::fromStdString(listTransaction[i].txHash);
                 count = i;
                 break;
             }
@@ -52,15 +47,14 @@ QVariant DapCheckQueueTransactionCommand::respondToClient(const QVariant &args)
         state = "notFound";
     }
 
-    QJsonObject resultObject, infoObject;
-    infoObject.insert("state", state);
-    infoObject.insert("txHash", txHash);
-    infoObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, queueHash);
-    infoObject.insert("walletAddr", walletAddr);
+    DapJsonObject infoObject;
+    infoObject.insert("state", DapJsonValue(state.toStdString()));
+    infoObject.insert("txHash", DapJsonValue(txHash.toStdString()));
+    infoObject.insert(Dap::KeysParam::HASH_QUEUE_KEY, DapJsonValue(queueHash.toStdString()));
+    infoObject.insert("walletAddr", DapJsonValue(walletAddr.toStdString()));
 
-    resultObject.insert(RESULT_KEY, infoObject);
-    QJsonDocument resultDoc(resultObject);
-    return resultDoc.toJson();
+    DapJsonObject resultObject;
+    resultObject.insert(RESULT_KEY, DapJsonValue(infoObject));
+
+    return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapCheckQueueTransactionCommand, "queue")

@@ -2,19 +2,13 @@
 #define DAPGETFEECOMMAND_H
 
 #include "DapAbstractCommand.h"
-#include <QRegularExpression>
 
 class DapGetFeeCommand : public DapAbstractCommand
 {
 public:
-    DapGetFeeCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetFeeCommand(const std::string& name);
 
-public slots:
-    /// Send a response to the client.
-    /// @details Performed on the service side.
-    /// @param arg1...arg10 Parameters.
-    /// @return Reply to client.
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
 #endif // DAPGETFEECOMMAND_H

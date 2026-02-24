@@ -18,7 +18,6 @@
 
 class DapGetWalletHistoryCommandBase : public DapAbstractCommand
 {
-    Q_OBJECT
 public:
     using ItemInfo = QMap<QString,QString>;
 
@@ -29,8 +28,7 @@ public:
         QString tokenName = "";
     };
 
-
-    DapGetWalletHistoryCommandBase(const QString &asServicename, QObject *parent = nullptr);
+    DapGetWalletHistoryCommandBase(const std::string& name);
 
     QString getHistory(const QString& net, const QString& walletName, QString &walletAddr,
                        const NetCommissionInfo &netInfo,
@@ -48,9 +46,6 @@ public:
 public:
     /// Force stop all background operations immediately (called during shutdown)  
     void forceStopAllOperations() override;
-
-signals:
-    void queuedUpdated();
 
 protected:
     virtual void mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs = "") {}
@@ -92,6 +87,7 @@ protected:
         SECTION_FEE,
         SECTION_SRV,
         SECTION_SRV_XCHANGE,
+        SECTION_SRV_DEX,
         SECTION_SRV_STAKE_LOCK,
         SECTION_FROM_EMMISSION,
         SECTION_SRV_STAKE_POS_DELEGATE,
@@ -124,6 +120,7 @@ protected:
     const QString SECTION_FEE_MEMPOOL = "fee";
     const QString SECTION_SRV_MEMPOOL = "srv_pay";
     const QString SECTION_SRV_XCHANGE_MEMPOOL = "srv_xchange";
+    const QString SECTION_SRV_DEX_MEMPOOL = "srv_dex";
     const QString SECTION_SRV_STAKE_LOCK_MEMPOOL = "srv_stake_lock";
     const QString SECTION_FROM_EMMISSION_MEMPOOL = "from_emission";
     const QString SECTION_SRV_STAKE_POS_DELEGATE_MEMPOOL = "srv_stake_pos_delegate";
@@ -136,6 +133,7 @@ protected:
                                                              ,{SECTION_FEE_MEMPOOL, MemoolTypes::SECTION_FEE}
                                                              ,{SECTION_SRV_MEMPOOL, MemoolTypes::SECTION_SRV}
                                                              ,{SECTION_SRV_XCHANGE_MEMPOOL, MemoolTypes::SECTION_SRV_XCHANGE}
+                                                             ,{SECTION_SRV_DEX_MEMPOOL, MemoolTypes::SECTION_SRV_DEX}
                                                              ,{SECTION_SRV_STAKE_LOCK_MEMPOOL, MemoolTypes::SECTION_SRV_STAKE_LOCK}
                                                              ,{SECTION_FROM_EMMISSION_MEMPOOL, MemoolTypes::SECTION_FROM_EMMISSION}
                                                              ,{SECTION_SRV_EMIT_DELEGATE_MEMPOOL, MemoolTypes::SECTION_SRV_EMIT_DELEGATE}
@@ -145,6 +143,11 @@ protected:
 
     const QString TYPE_COMMISSION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE";
     const QString SRV_XCHANGE = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_XCHANGE";
+    const QString SRV_DEX = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_DEX";
+    // DEX address patterns from tx_history CLI output
+    const QString DEX_ORDER_CREATE = "DEX order (create)";
+    const QString DEX_ORDER_CANCEL = "DEX order (cancel)";
+    const QString DEX_ADDRESS_SUFFIX = "(DEX)";
     const QString REWARD_HISTORY = "reward collecting";
     const QString TYPE_M_TRANSACTION = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_SRV_STAKE_LOCK";
     const QString TYPE_WALLET_SHARED = "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED";
@@ -161,8 +164,10 @@ protected:
     const QString STATUS_KEY = "status";
     const QString WALLET_NAME_KEY = "wallet_name";
     const QString ATOM_KEY = "atom";
-    const QString FEE_KEY = "fee";                      // - - commission validator
-    const QString FEE_TOKEN_KEY = "fee_token";          // - token type for fee
+    const QString FEE_KEY = "fee";                      // - - network fee (DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE)
+    const QString FEE_TOKEN_KEY = "fee_token";          // - token type for network fee
+    const QString SERVICE_FEE_KEY = "service_fee";      // - service fee (DEX validator etc)
+    const QString SERVICE_FEE_TOKEN_KEY = "service_fee_token"; // - token type for service fee
     const QString M_VALUE_KEY = "m_value";
     const QString M_TOKEN = "m_token";
     const QString DIRECTION_KEY = "direction";
@@ -192,7 +197,9 @@ protected:
         XCHANGE,
         SRV_PAY,
         VOTE,
-        SHARED
+        SHARED,
+        DEX,
+        SERVICE_FEE     // Service fee (DEX validator, etc) - separate token possible
     };
 };
 

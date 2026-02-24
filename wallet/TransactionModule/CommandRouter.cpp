@@ -9,8 +9,12 @@
 #include "DapOperationUIManager.h"
 #include "DataManager/DapDataManager.h"
 #include "handlers/Core/CommandRegistry.h"
+#include "DapCertificateInterface.h"
 
 #include <QDebug>
+#include <QByteArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 using CommandExecution::QuotaDecision;
 using CommandExecution::AppCommandDispatcher;
@@ -23,7 +27,8 @@ CommandRouter* CommandRouter::s_instance = nullptr;
 
 CommandRouter* CommandRouter::instance()
 {
-    if (!s_instance) {
+    if(!s_instance)
+    {
         s_instance = new CommandRouter();
     }
     return s_instance;
@@ -40,12 +45,14 @@ CommandRouter::~CommandRouter() = default;
 
 void CommandRouter::initialize(DapDataManager* dataManager)
 {
-    if (m_initialized) {
+    if(m_initialized)
+    {
         qWarning() << LOG_TAG << "Already initialized";
         return;
     }
     
-    if (!dataManager) {
+    if(!dataManager)
+    {
         qWarning() << LOG_TAG << "DataManager is null";
         return;
     }
@@ -61,9 +68,27 @@ void CommandRouter::initialize(DapDataManager* dataManager)
     
     // Setup dispatcher with data manager as node config provider
     dispatcher->setNodeConfigProvider(dataManager);
+
+    // Setup existence checkers (lazy access -
+    // managers may not be created yet at init time)
+    dispatcher->setNetworkExistsChecker(
+        [dataManager](const QString& networkName) -> bool
+        {
+            auto* networkManager = dataManager->getNetworkManager();
+            if(!networkManager)
+                return true; // Allow if manager not ready yet
+            return dataManager->getNetworkList().contains(networkName);
+        });
+
+    dispatcher->setWalletExistsChecker(
+        [dataManager](const QString& walletName) -> bool
+        {
+            auto* walletManager = dataManager->getWalletManager();
+            if(!walletManager)
+                return true; // Allow if manager not ready yet
+            return walletManager->getWalletsInfo().contains(walletName);
+        });
     
-    // ==================== SINGLE HANDLER FOR ALL COMMANDS ====================
-    // Both read and write commands go through the same unified path
     auto handler = [this](const CommandRequest& request,
                           const ICommandDescriptor* descriptor,
                           QuotaDecision quotaDecision) {
@@ -91,17 +116,15 @@ void CommandRouter::route(
                "CommandRouter::route",
                "DataManager not set. Call initialize() before routing.");
     
-    // Find the actual worker descriptor (Web3 methods reference underlying commands)
-    QString workerClass = descriptor->workerClassName();
-    const auto* realDescriptor = CommandExecution::CommandRegistry::instance()->findCommand(workerClass);
-    if (!realDescriptor) {
+    QString workerClass = QString::fromStdString(descriptor->workerClassName());
+    const auto* realDescriptor = CommandExecution::CommandRegistry::instance()->findCommand(workerClass.toStdString());
+    if(!realDescriptor)
+    {
         realDescriptor = descriptor;
     }
     
     const auto& nodeConfig = m_dataManager->nodeConfig();
     
-    // ========== Step 1: Create processor ==========
-    // Note: Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
     auto processor = OperationProcessorFactory::create(request, realDescriptor, nodeConfig);
     
     qInfo() << LOG_TAG << "Routing:" << processor->commandName()
@@ -110,19 +133,30 @@ void CommandRouter::route(
             << "quota:" << (quotaDecision == QuotaDecision::AutoApproved 
                            ? "AutoApproved" : "ApprovalRequired");
     
-    // ========== Step 2: Prepare (enrichment for WriteQueued) ==========
-    if (!processor->prepare(m_dataManager)) {
+    if(!processor->prepare(m_dataManager))
+    {
         handlePrepareError(processor.get(), request);
-        return;  // processor already handled error callback in finishWithError
+        return;
     }
     
-    // ========== Step 3: Route based on quota decision ==========
-    // Transfer ownership: UIManager takes raw pointer for approval flow
     IOperationProcessor* rawProcessor = processor.release();
     
-    if (quotaDecision == QuotaDecision::ApprovalRequired) {
-        routeToApproval(rawProcessor);
-    } else {
+    if(quotaDecision == QuotaDecision::ApprovalRequired)
+    {
+        // Check if valid signature allows skipping user approval
+        if(isSignatureValid(request))
+        {
+            qInfo() << LOG_TAG << "Valid signature for" << request.commandName
+                    << "- skipping user approval";
+            executeDirectly(rawProcessor);
+        }
+        else
+        {
+            routeToApproval(rawProcessor);
+        }
+    }
+    else
+    {
         executeDirectly(rawProcessor);
     }
 }
@@ -131,35 +165,121 @@ void CommandRouter::handlePrepareError(
     IOperationProcessor* processor, 
     const CommandRequest& request)
 {
-    Q_UNUSED(request)
-    
-    // QueuedWriteProcessor::prepare() calls finishWithError() on failure,
-    // which invokes callbacks and deletes the processor.
-    // Nothing more to do here.
+    QString error = processor->lastError();
     qWarning() << LOG_TAG << "Prepare failed for:" << processor->commandName()
-               << "error:" << processor->lastError();
+               << "error:" << error;
+
+    // Send error back to the caller
+    if(request.onError)
+    {
+        request.onError(-32602, error.isEmpty()
+            ? QString("Failed to prepare command '%1'").arg(processor->commandName())
+            : error);
+    }
+    else
+    {
+        qWarning() << LOG_TAG << "NO_CALLBACK onError is null for prepare error,"
+                   << "command:" << processor->commandName()
+                   << "requestId:" << request.requestId
+                   << "(error not delivered to caller)";
+    }
 }
 
 void CommandRouter::routeToApproval(IOperationProcessor* processor)
 {
-    qInfo() << LOG_TAG << "Routing to UI approval:" << processor->commandName();
+    qWarning() << LOG_TAG << "PENDING_APPROVAL routing to UI:" << processor->commandName()
+               << "(NO response until user approves/rejects)";
     
-    if (!m_uiManager->setOperation(processor)) {
-        // Another operation is pending
+    if(!m_uiManager->setOperation(processor))
+    {
         qWarning() << LOG_TAG << "Another operation pending, rejecting:" << processor->commandName();
         processor->cancel("Another operation is pending");
     }
-    // UIManager now owns the processor
 }
 
 void CommandRouter::executeDirectly(IOperationProcessor* processor)
 {
     qInfo() << LOG_TAG << "Auto-approving operation:" << processor->commandName();
     
-    // For auto-approved operations, execute directly
-    // The processor will delete itself after completion
-    processor->execute([](const ExecutionResult&) {
-        // Result already handled via original callbacks in processor
-    });
+    processor->execute([](const ExecutionResult&) {});
 }
 
+bool CommandRouter::isSignatureValid(const CommandExecution::CommandRequest& request) const
+{
+    QString signature = request.params.value("_signature").toString();
+    if(signature.isEmpty())
+    {
+        return false;
+    }
+    
+    if(!request.session || request.session->source() != CommandExecution::SessionSource::Web3)
+    {
+        return false;
+    }
+    
+    QVariantMap ctx = request.session->executionContext();
+    
+    QString pKeyHash = ctx.value("pKeyHashCert").toString();
+    if(pKeyHash.isEmpty())
+    {
+        return false;
+    }
+    
+    QStringList allowedMethods = ctx.value("allowedMethods").toStringList();
+    if(!allowedMethods.isEmpty())
+    {
+        QString web3MethodName = request.params.value("_web3MethodName").toString();
+        QStringList web3MethodAliases = request.params.value("_web3MethodAliases").toStringList();
+        
+        bool methodAllowed = allowedMethods.contains(web3MethodName);
+        if(!methodAllowed)
+        {
+            for(const QString& alias : web3MethodAliases)
+            {
+                if(allowedMethods.contains(alias))
+                {
+                    methodAllowed = true;
+                    break;
+                }
+            }
+        }
+        
+        if(!methodAllowed)
+        {
+            qWarning() << LOG_TAG << "Method" << web3MethodName
+                       << "not in allowed methods for signed session";
+            return false;
+        }
+    }
+    
+    QByteArray signBytes = QByteArray::fromBase64(
+        signature.toUtf8(),
+        QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    if(signBytes.isEmpty())
+    {
+        qWarning() << LOG_TAG << "Failed to decode signature from base64";
+        return false;
+    }
+    
+    QString signedDataStr = request.params.value("_signedData").toString();
+    if(signedDataStr.isEmpty())
+    {
+        qWarning() << LOG_TAG << "No signed data in params";
+        return false;
+    }
+    QByteArray dataToVerify = signedDataStr.toUtf8();
+    
+    bool verified = DapCertificateInterface::verifySignature(
+        reinterpret_cast<const uint8_t*>(signBytes.constData()),
+        static_cast<size_t>(signBytes.size()),
+        dataToVerify.constData(),
+        static_cast<size_t>(dataToVerify.size()),
+        pKeyHash.toStdString());
+    
+    if(!verified)
+    {
+        qWarning() << LOG_TAG << "Signature verification failed for" << request.commandName;
+    }
+    
+    return verified;
+}

@@ -1,24 +1,26 @@
 #include "DapNodeRestart.h"
 #include "DapRequestBoundary.h"
 #include "RequestValidator/DapExitRequest.h"
-#include <dapconfigreader.h>
-#include <QFile>
-#include "Factory/CommandRegistration.h"
+#include "Helpers/DapRequestTypes.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapNodeRestart::DapNodeRestart(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapNodeRestart"
+
+DapNodeRestart::DapNodeRestart(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapNodeRestart::respondToClient(const QVariant &args)
+DapJsonValue DapNodeRestart::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    Dap::ParamMap p = Dap::jsonObjectToParamMap(params);
+    p[Dap::KeysParam::NODE_URL] = nodeUrl();
 
-    QVariantMap paramsMap = args.toMap();
-    DapExitRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    DapExitRequest(operationContext()).requestToNode(p);
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, QString("")}}));
-    return resultDoc.toJson();
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(std::string("")));
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapNodeRestart, "node")

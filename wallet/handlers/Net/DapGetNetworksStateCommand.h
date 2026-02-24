@@ -1,29 +1,22 @@
 #ifndef DAPGETNETWORKSSTATECOMMAND_H
 #define DAPGETNETWORKSSTATECOMMAND_H
 
-#include <QProcess>
-#include <QRegularExpression>
-#include <QByteArray>
-#include <QDataStream>
-#include <QBuffer>
-#include <QTextCodec>
+#include <map>
+#include <string>
 
 #include "DapAbstractCommand.h"
 
 class DapGetNetworksStateCommand : public DapAbstractCommand
 {
 public:
+    explicit DapGetNetworksStateCommand(const std::string& name);
 
-    DapGetNetworksStateCommand(const QString &asServicename, QObject *parent = nullptr);
+    static const std::map<std::string, std::string> s_stateStrings;
 
-    static const QMap<QString, QString> s_stateStrings;
-
-public slots:
-
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    QString convertState(const QString &state);
+    std::string convertState(const std::string& state);
 };
 
 #endif // DAPGETNETWORKSSTATECOMMAND_H

@@ -1,21 +1,15 @@
 #ifndef DAPTXSTAKELOCK_H
 #define DAPTXSTAKELOCK_H
 
-#include <QObject>
-
-
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxStakeLock : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxStakeLock(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxStakeLock(const std::string& name);
 
 protected:
-
-    QByteArray preparationJson(const QVariant& data,  QString& errorMessage) override;
-
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSTAKELOCK_H

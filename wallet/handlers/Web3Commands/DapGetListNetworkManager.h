@@ -5,9 +5,7 @@
 class DapGetListNetworkManager : public DapBaseManagerCommand
 {
 public:
-    DapGetListNetworkManager(const QString &asServicename, QObject* dataManager = nullptr);
+    explicit DapGetListNetworkManager(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-

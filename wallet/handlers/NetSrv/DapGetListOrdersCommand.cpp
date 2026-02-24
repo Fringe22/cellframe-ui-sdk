@@ -1,136 +1,157 @@
 #include "DapGetListOrdersCommand.h"
 #include "RequestValidator/NetSrv/DapNetSrvFindOrderRequest.h"
-#include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include "Requests/DapRequestBase.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <regex>
+#include <sstream>
+#include <iomanip>
+#include <ctime>
 
-DapGetListOrdersCommand::DapGetListOrdersCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetListOrdersCommand"
+
+namespace
+{
+// Parse RFC2822 date string to "yyyy-MM-dd HH:mm:ss" format
+std::string formatRfc2822Date(const std::string& dateStr)
+{
+    if(dateStr.empty())
+        return dateStr;
+    std::tm tm = {};
+    std::istringstream ss(dateStr);
+    ss >> std::get_time(&tm, "%a, %d %b %Y %H:%M:%S");
+    if(ss.fail())
+        return dateStr;
+    std::ostringstream out;
+    out << std::put_time(&tm, "%Y-%m-%d %H:%M:%S");
+    return out.str();
+}
+}
+
+DapGetListOrdersCommand::DapGetListOrdersCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetListOrdersCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetListOrdersCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    Dap::ParamMap paramsMap = Dap::jsonObjectToParamMap(params);
+    DapJsonObject objOrders;
+    std::string errMsg;
 
-    QVariantMap paramsMap = args.toMap();
-
-    QJsonObject objOrders;
-    QString errMsg;
-
-    QStringList listNetworks;
-
-    if(paramsMap.contains(Dap::KeysParam::NETWORK_NAME))
+    std::vector<std::string> listNetworks;
+    if(params.contains(Dap::KeysParam::NETWORK_NAME))
     {
-        QString net = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-        listNetworks.append(net);
+        listNetworks.push_back(params.value(Dap::KeysParam::NETWORK_NAME).toString());
     }
-    else
+    else if(params.contains(Dap::KeysParam::NETWORK_LIST))
     {
-        listNetworks = paramsMap.value(Dap::KeysParam::NETWORK_LIST).toStringList();
-    }
-
-    for(const QString &net : listNetworks)
-    {
-        QJsonArray arrOrders;
-
-        QVariantMap request = paramsMap;
-        request.insert(Dap::KeysParam::NETWORK_NAME, net);
-        auto resultJson = DapNetSrvFindOrderRequest(operationContext()).requestToNode(Dap::toParamMap(request));
-
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetListOrdersCommand");
-
-        QJsonDocument resultDoc = Dap::toQJsonDocument(resultStruct.result);
-        if(resultDoc.isNull())
+        DapJsonArray netArr = params.value(Dap::KeysParam::NETWORK_LIST).toArray();
+        for(int i = 0; i < netArr.size(); ++i)
         {
-            qWarning() << "Result is null";
+            listNetworks.push_back(netArr.at(i).toString());
+        }
+    }
+
+    for(const std::string& net : listNetworks)
+    {
+        DapJsonArray arrOrders;
+        Dap::ParamMap requestMap = paramsMap;
+        requestMap[Dap::KeysParam::NETWORK_NAME] = net;
+
+        auto resultJson = DapNetSrvFindOrderRequest(operationContext()).requestToNode(requestMap);
+        auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetListOrdersCommand");
+
+        DapJsonValue resultVal = resultStruct.result;
+        if(resultVal.isNull())
+        {
+            dapWarning() << "[" LOG_TAG "] Result is null";
             continue;
         }
-        QJsonArray level1 = resultDoc.toArray();
-
+        if(!resultVal.isArray())
+        {
+            continue;
+        }
+        DapJsonArray level1 = resultVal.toArray();
         if(level1.isEmpty())
         {
             continue;
         }
-        QJsonObject ordersObject = level1[0].toObject();
+        DapJsonObject ordersObject = level1.at(0).toObject();
         if(ordersObject.contains("errors"))
         {
-            QJsonArray errorsList = ordersObject.value("errors").toArray();
+            DapJsonArray errorsList = ordersObject.value("errors").toArray();
             if(!errorsList.isEmpty())
             {
-                QJsonObject firstObject = errorsList.first().toObject();
-                QString code = QString::number(firstObject.value("code").toInt());
-                QString message = firstObject.value("message").toString();
-                errMsg = QString("Code: %1 Message: %2").arg(code,message);
+                DapJsonObject firstObject = errorsList.at(0).toObject();
+                int code = firstObject.value("code").toInt();
+                std::string message = firstObject.value("message").toString();
+                errMsg = "Code: " + std::to_string(code) + " Message: " + message;
             }
         }
         if(!ordersObject.contains("orders"))
         {
-            qWarning() << "[DapGetListOrdersCommand] orders not found.";
+            dapWarning() << "[" LOG_TAG "] orders not found.";
             continue;
         }
-        QJsonArray orders = ordersObject.value("orders").toArray();
+        DapJsonArray orders = ordersObject.value("orders").toArray();
 
-        for(const auto& itemValue: orders)
+        for(int i = 0; i < orders.size(); ++i)
         {
-            QJsonObject resultItem;
-            QJsonObject item = itemValue.toObject();
-
+            DapJsonObject item = orders.at(i).toObject();
             if(!item.contains("order") || !item.contains("node_addr"))
             {
                 continue;
             }
 
-            QString hash = item.value("order").toString();
+            DapJsonObject resultItem;
+            std::string hash = item.value("order").toString();
             resultItem.insert("hash", hash);
-            for(const auto& key: item.keys())
+
+            for(const std::string& key : item.keys())
             {
                 if(key == "hash")
                 {
                     continue;
                 }
-                // UI format: transform created and srv_uid
                 if(key == "created")
                 {
-                    QString date_str = item.value(key).toString();
-
-                    QDateTime date = QDateTime::fromString(date_str, Qt::RFC2822Date).toLocalTime();
-                    date.setTimeSpec(Qt::LocalTime);
-
-                    resultItem.insert("created", date.toString("yyyy-MM-dd hh:mm:ss"));
+                    std::string dateStr = item.value(key).toString();
+                    resultItem.insert("created", formatRfc2822Date(dateStr));
                     continue;
                 }
-                else if(key == "srv_uid")
+                if(key == "srv_uid")
                 {
-                    QString value = item.value(key).toString();
-                    value = value == uids.vpn   ? "VPN"   :
-                                value == uids.stake ? "Stake" : "Other";
+                    std::string value = item.value(key).toString();
+                    value = (value == uids.vpn) ? "VPN" :
+                           (value == uids.stake) ? "Stake" : "Other";
                     resultItem.insert(key, value);
                     continue;
                 }
-                QJsonValue value = item.value(key);
+                DapJsonValue value = item.value(key);
                 if(value.isString())
                 {
                     resultItem.insert(key, value.toString());
                 }
                 else
                 {
-                    resultItem.insert(key, QString::number(value.toInt()));
+                    resultItem.insert(key, std::to_string(value.toInt()));
                 }
             }
 
-            arrOrders.append(resultItem);
+            arrOrders.append(DapJsonValue(resultItem));
         }
-        objOrders.insert(net, arrOrders);
+        objOrders.insert(net, DapJsonValue(arrOrders));
     }
 
-    QJsonDocument resultDoc;
+    if(!errMsg.empty())
+    {
+        dapWarning() << "[" LOG_TAG "]" << errMsg;
+    }
 
-    if(!errMsg.isEmpty())
-        qWarning() << errMsg;
-
-    resultDoc.setObject({{RESULT_KEY, objOrders}});
-
-    return resultDoc.toJson();
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, objOrders);
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetListOrdersCommand, "network")

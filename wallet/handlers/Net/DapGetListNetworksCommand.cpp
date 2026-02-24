@@ -1,45 +1,41 @@
 #include "DapGetListNetworksCommand.h"
-
-#include "Factory/CommandRegistration.h"
 #include "RequestValidator/Net/DapListNetworksRequest.h"
-#include "DapRequestBoundary.h"
+#include "Helpers/DapRequestTypes.h"
+#include "Requests/DapRequestBase.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapGetListNetworksCommand::DapGetListNetworksCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetListNetworksCommand"
+
+DapGetListNetworksCommand::DapGetListNetworksCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetListNetworksCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetListNetworksCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    QVariantMap paramsMap = args.toMap();
+    DapAbstractCommand::executeCommand(params);
+    DapJsonObject p = params;
+    p.insert(Dap::KeysParam::NODE_URL, nodeUrl());
 
-    // Pass full operation context - Request has access to nodeUrl, nodeMode, etc.
-    auto respondResult = DapListNetworksRequest(operationContext()).requestToNode(Dap::toParamMap(paramsMap));
+    auto respondResult = DapListNetworksRequest(operationContext()).requestToNode(Dap::jsonObjectToParamMap(p));
+    auto respond = DapRequestBase::getJsonResultDoc(respondResult, "net list");
 
-    auto respond = DapRequestBase::getJsonResult(respondResult.get(), "net list");
-    QString errorMsg = QString::fromStdString(respond.error);
-    if(!errorMsg.isEmpty())
+    if(!respond.error.empty())
     {
-        qWarning() << "Get net list. Error:" << errorMsg;
+        dapWarning() << "Get net list. Error:" << respond.error;
     }
 
-    // Convert dap_json result to QJsonDocument for Qt-layer processing
-    QJsonDocument respondDoc = Dap::toQJsonDocument(respond.result);
-    if(respondDoc.isArray() && !respondDoc.array().isEmpty() && respondDoc.array().first().isObject())
+    if(respond.result.isArray() && !respond.result.toArray().isEmpty()
+        && respond.result.toArray().at(0).isObject())
     {
-        auto networksObject = respondDoc.array()[0].toObject();
-        QJsonArray resultArr = networksObject["networks"].toArray();
+        DapJsonObject networksObject = respond.result.toArray().at(0).toObject();
+        DapJsonArray resultArr = networksObject.value("networks").toArray();
 
-        QJsonDocument resultDoc;
-        QJsonObject resultObject;
-        resultObject.insert(RESULT_KEY, resultArr);
-        resultDoc.setObject(resultObject);
-
-        return resultDoc.toJson();
+        DapJsonObject resultObject;
+        resultObject.insert(RESULT_KEY, DapJsonValue(resultArr));
+        return DapJsonValue(resultObject);
     }
 
-    return QByteArray();
+    return DapJsonValue();
 }
-
-REGISTER_COMMAND_READ(DapGetListNetworksCommand, "network")

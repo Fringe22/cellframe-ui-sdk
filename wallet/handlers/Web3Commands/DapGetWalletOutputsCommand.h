@@ -1,17 +1,19 @@
 #pragma once
 
 #include "DapAbstractCommand.h"
+#include <QVariantMap>
+#include <QByteArray>
+#include <QString>
 
 class DapGetWalletOutputsCommand : public DapAbstractCommand
 {
 public:
-    DapGetWalletOutputsCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapGetWalletOutputsCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 
 private:
-    QJsonArray calculateChange(const QVariantMap& data, const QString& nodeUrl, QString &errorMessage);
-    QByteArray walletOutputsProcessing(const QByteArray &resultOutputs, const QString &amount, const QString &token, bool isNative = true);
+    DapJsonArray calculateChange(const QVariantMap& data, const QString& nodeUrl, QString& errorMessage);
+    QByteArray walletOutputsProcessing(const QByteArray& resultOutputs, const QString& amount,
+                                       const QString& token, bool isNative = true);
 };
-

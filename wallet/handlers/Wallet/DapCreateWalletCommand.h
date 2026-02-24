@@ -1,32 +1,17 @@
-/****************************************************************************
-**
-** This file is part of the libdap-qt-ui-chain-wallet library.
-**
-** The class implements the functionality of creating a new wallet.
-**
-****************************************************************************/
-
-#ifndef DAPADDWALLETCOMMAND_H
-#define DAPADDWALLETCOMMAND_H
+#pragma once
 
 #include "DapAbstractCommand.h"
 
 class DapCreateWalletCommand : public DapAbstractCommand
 {
 public:
+    static constexpr const char* SUCCESS = "success";
+    static constexpr const char* MESSAGE = "message";
+    static constexpr const char* WALLET_NAME = "walletName";
+    static constexpr const char* SIGNATURE_TYPE = "signatureType";
+    static constexpr const char* USE_EXISTING = "useExisting";
 
-    static const QString SUCCESS;
-    static const QString MESSAGE;
-    static const QString WALLET_NAME;
+    explicit DapCreateWalletCommand(const std::string& name);
 
-    static const QString SIGNATURE_TYPE;
-    static const QString USE_EXISTING;
-
-    explicit DapCreateWalletCommand(const QString &asServicename, QObject *parent = nullptr);
-
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPADDWALLETCOMMAND_H

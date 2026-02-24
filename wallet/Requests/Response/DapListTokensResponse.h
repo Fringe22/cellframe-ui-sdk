@@ -10,6 +10,8 @@ class DapListTokensResponse : public DapListTokensRequest
 {
 public:
     DapListTokensResponse() = default;
+    explicit DapListTokensResponse(const OperationContext& context)
+        : DapListTokensRequest(context) {}
 
     std::map<std::string, LedgerSpace::TokensData> getListTokens(const Dap::ParamMap& a_params);
 };

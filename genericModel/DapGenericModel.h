@@ -90,6 +90,7 @@ public:
     QVariant get(int index) const override;
 
     bool updateModel(const QList<Item>& newItems);
+    bool softUpdate(const QList<Item>& newItems);
     int add(const Item& item);
     void insert(int index, const Item& item);
     void insertAtBeginning(const Item& item);

@@ -1,7 +1,5 @@
 project(dap-handlers-xchange)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Network Core5Compat)
-
 file(GLOB SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
 file(GLOB HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/*.h)
 
@@ -13,11 +11,11 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    Qt6::Core
-    Qt6::Network
-    Qt6::Core5Compat
+    dap-log-cpp
+    dap-json-cpp
     dap-handlers-base
     dap-handlers-factory
+    dap-wallet-requests
 )
 
 

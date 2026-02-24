@@ -19,6 +19,8 @@ class DapListWalletsResponse : public DapListWalletsRequest
 {
 public:
     DapListWalletsResponse() = default;
+    explicit DapListWalletsResponse(const OperationContext& context)
+        : DapListWalletsRequest(context) {}
 
     /// Deprecated
     std::map<std::string, std::string> getListWallets_depricated(const Dap::ParamMap& a_params);

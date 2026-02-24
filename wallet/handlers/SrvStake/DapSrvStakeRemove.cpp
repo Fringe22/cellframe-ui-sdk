@@ -1,19 +1,14 @@
 #include "DapSrvStakeRemove.h"
-#include "Factory/CommandRegistration.h"
 
-DapSrvStakeRemove::DapSrvStakeRemove(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapSrvStakeRemove::DapSrvStakeRemove(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapSrvStakeRemove::respondToClient(const QVariant &args)
+DapJsonValue DapSrvStakeRemove::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-
-    QJsonObject resultObj;
-
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+    DapAbstractCommand::executeCommand(params);
+    (void)params;
+    DapJsonObject resultObj;
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(DapSrvStakeRemove, "staking")

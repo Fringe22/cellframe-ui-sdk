@@ -15,26 +15,26 @@ DapTxSharedTakeFormatter::DapTxSharedTakeFormatter(QObject* parent) : QObject(pa
 
 QVariantMap DapTxSharedTakeFormatter::format(const OperationContext& ctx)
 {
-    const QVariantMap& params = ctx.effectiveParams;
+    const auto& params = ctx.effectiveParams;
     QVariantMap formattedInfo;
     QJsonArray bodyArray;
     
     QString head = tr("Shared Funds Take");
     
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    QString walletName = paramQ(params, Dap::KeysParam::WALLET_NAME);
     bodyArray.append(makeBodyItem(tr("Wallet name:"), walletName));
     
-    QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+    QString network = paramQ(params, Dap::KeysParam::NETWORK_NAME);
     bodyArray.append(makeBodyItem(tr("Network:"), network));
     
-    QString txHash = params.value(Dap::KeysParam::TX_HASH).toString();
+    QString txHash = paramQ(params, Dap::KeysParam::TX_HASH);
     if (!txHash.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Hash:"), txHash, QString(), true));
     }
     
-    QString tokenTicker = params.value(Dap::KeysParam::TOKEN_NAME).toString();
-    QString toAddr = params.value(Dap::KeysParam::ADDR).toString();
-    QString amount = params.value(Dap::KeysParam::AMOUNT).toString();
+    QString tokenTicker = paramQ(params, Dap::KeysParam::TOKEN_NAME);
+    QString toAddr = paramQ(params, Dap::KeysParam::ADDR);
+    QString amount = paramQ(params, Dap::KeysParam::AMOUNT);
     
     QStringList addresses = toAddr.split(",", Qt::SkipEmptyParts);
     if (addresses.length() > 1) {
@@ -50,13 +50,13 @@ QVariantMap DapTxSharedTakeFormatter::format(const OperationContext& ctx)
         bodyArray.append(makeBodyItem(tr("Amount:"), QString::fromStdString(Dap::Coin(amount.toStdString()).toCoinsString()), tokenTicker));
     }
     
-    QString fee = params.value(Dap::KeysParam::FEE).toString();
-    QString nativeTicker = ctx.nativeTicker;
+    QString fee = paramQ(params, Dap::KeysParam::FEE);
+    QString nativeTicker = QString::fromStdString(ctx.nativeTicker);
     if (!fee.isEmpty()) {
         bodyArray.append(makeBodyItem(tr("Validator fee:"), QString::fromStdString(Dap::Coin(fee.toStdString()).toCoinsString()), nativeTicker));
     }
-    if (!ctx.feeNet.isEmpty() && ctx.feeNet != "0.0" && ctx.feeNet != "0") {
-        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet.toStdString()).toCoinsString()), nativeTicker));
+    if (!ctx.feeNet.empty() && ctx.feeNet != "0.0" && ctx.feeNet != "0") {
+        bodyArray.append(makeBodyItem(tr("Network fee:"), QString::fromStdString(Dap::Coin(ctx.feeNet).toCoinsString()), nativeTicker));
     }
     
     formattedInfo.insert("head", head);
@@ -69,7 +69,7 @@ QJsonObject DapTxSharedTakeFormatter::formatForQueueList(const OperationContext&
     QJsonObject item = IUIFormatter::formatForQueueList(ctx);
     
     // Shared Take: token from TOKEN_NAME, wallet_name = "account"
-    QString token = ctx.effectiveParams.value(Dap::KeysParam::TOKEN_NAME).toString();
+    QString token = paramQ(ctx.effectiveParams, Dap::KeysParam::TOKEN_NAME);
     item["token"] = token;
     item["wallet_name"] = "account";
     

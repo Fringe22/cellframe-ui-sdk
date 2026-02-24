@@ -1,180 +1,195 @@
 #include "DapCheckUrlWithHttpClient.h"
-#include "Factory/CommandRegistration.h"
 #include "HttpClient.h"
+
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
 #include <map>
 #include <string>
-#include <QEventLoop>
-#include <QTimer>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QRegularExpression>
+#include <mutex>
+#include <condition_variable>
+#include <chrono>
+#include <regex>
+#include <algorithm>
+#include <cctype>
 
-#define DEBUG qDebug() << "[DapCheckUrlWithHttpClient] "
-#define WARNING qWarning() << "[DapCheckUrlWithHttpClient] "
+#define LOG_TAG "DapCheckUrlWithHttpClient"
 
-DapCheckUrlWithHttpClient::DapCheckUrlWithHttpClient(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapCheckUrlWithHttpClient::DapCheckUrlWithHttpClient(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
 }
 
-QVariant DapCheckUrlWithHttpClient::createSuccessResponse(const QString &version) const
+DapJsonValue DapCheckUrlWithHttpClient::createSuccessResponse(const std::string& version) const
 {
-    QJsonObject resultObject;
-    resultObject.insert(Dap::JsonKeys::LAST_VERSION, version);
-    
-    QJsonObject mainObject;
-    mainObject.insert(Dap::JsonKeys::RESULT_KEY, resultObject);
-    
-    QJsonDocument resultDoc(mainObject);
-    return resultDoc.toJson();
+    DapJsonObject resultObject;
+    resultObject.insert(Dap::JsonKeys::LAST_VERSION, DapJsonValue(version));
+
+    DapJsonObject mainObject;
+    mainObject.insert(RESULT_KEY, DapJsonValue(resultObject));
+
+    return DapJsonValue(mainObject);
 }
 
-QVariant DapCheckUrlWithHttpClient::createErrorResponse(const QString &errorMessage) const
+DapJsonValue DapCheckUrlWithHttpClient::createErrorResponse(const std::string& errorMessage) const
 {
-    QJsonObject mainObject;
-    mainObject.insert(Dap::JsonKeys::ERROR_KEY, QJsonObject{{Dap::JsonKeys::MESSAGE, errorMessage}});
-    WARNING << errorMessage;
-    
-    QJsonDocument resultDoc(mainObject);
-    return resultDoc.toJson();
+    dapWarning() << "[" << LOG_TAG << "]" << errorMessage;
+
+    DapJsonObject errorObj;
+    errorObj.insert(Dap::JsonKeys::MESSAGE, DapJsonValue(errorMessage));
+
+    DapJsonObject mainObject;
+    mainObject.insert(ERROR_KEY, DapJsonValue(errorObj));
+
+    return DapJsonValue(mainObject);
 }
 
-QString DapCheckUrlWithHttpClient::extractVersionFromUrl(const QString &url) const
+std::string DapCheckUrlWithHttpClient::extractVersionFromUrl(const std::string& url) const
 {
-    QRegularExpression versionRegex(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk)$)");
-    QRegularExpressionMatch versionMatch = versionRegex.match(url);
-    
-    if (versionMatch.hasMatch())
+    // Match filename with extensions: deb, rpm, tar.gz, zip, exe, AppImage, pkg, dmg, apk, ipa
+    std::regex versionRegex(R"([^/]+\.(deb|rpm|tar\.gz|zip|exe|AppImage|pkg|dmg|apk|ipa)$)");
+    std::smatch versionMatch;
+
+    if(std::regex_search(url, versionMatch, versionRegex))
     {
-        return versionMatch.captured(0);
+        return versionMatch.str(0);
     }
-    
-    return QString();
+
+    return std::string();
 }
 
-QVariant DapCheckUrlWithHttpClient::respondToClient(const QVariant &args)
+DapJsonValue DapCheckUrlWithHttpClient::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    if(isShuttingDown())
+    {
+        dapWarning() << "[" << LOG_TAG << "] Aborting request - application is shutting down";
+        return createErrorResponse("Application is shutting down");
+    }
 
-    QVariantMap paramsMap = args.toMap();
-    QString domainName = paramsMap.value(Dap::KeysParam::DOMAIN_NAME).toString();
-    QString httpPath = paramsMap.value(Dap::KeysParam::PATH).toString();
+    std::string domainName = params.value(Dap::KeysParam::DOMAIN_NAME).toString();
+    std::string httpPath = params.value(Dap::KeysParam::PATH).toString();
 
-    if (domainName.isEmpty())
+    if(domainName.empty())
+    {
         return createErrorResponse("The domain name is not specified");
+    }
 
     // Remove protocol prefix if present
-    if (domainName.startsWith("http://"))
-        domainName.remove(0, 7);
-    else if (domainName.startsWith("https://"))
-        domainName.remove(0, 8);
+    if(domainName.compare(0, 7, "http://") == 0)
+    {
+        domainName = domainName.substr(7);
+    }
+    else if(domainName.compare(0, 8, "https://") == 0)
+    {
+        domainName = domainName.substr(8);
+    }
 
-    // Set up HttpClient without auto-redirects to get Location header
-    HttpClient client(domainName.toStdString(), 80); // Using HTTP port 80
-    client.setAutoRedirect(false); // Disable auto-redirects to get Location header
+    HttpClient client(domainName, 80);
+    client.setAutoRedirect(false);
 
-    // Set up variables for response
-    QEventLoop eventLoop;
-    QByteArray responseData;
-    QString locationUrl;
+    std::string responseData;
+    std::string locationUrl;
     int statusCode = 0;
     bool hasError = false;
     bool requestCompleted = false;
+    std::mutex mutex;
+    std::condition_variable cv;
 
-    // Response callback with headers - receives everything in one place
-    auto responseCallback = [&](const void *data, size_t dataSize, 
-                                const QMap<QString, QString> &headers, int status)
+    auto responseCallback = [&](const void* data, size_t dataSize,
+                               const std::map<std::string, std::string>& headers, int status)
     {
+        std::lock_guard<std::mutex> lock(mutex);
         statusCode = status;
-        DEBUG << "Response status code:" << status;
 
-        if (data && dataSize > 0)
+        if(data && dataSize > 0)
         {
-            responseData = QByteArray(static_cast<const char *>(data), dataSize);
-            DEBUG << "Response data size:" << dataSize;
+            responseData = std::string(static_cast<const char*>(data), dataSize);
         }
 
-        // Extract Location header (case-insensitive)
-        for (auto it = headers.begin(); it != headers.end(); ++it)
+        for(const auto& header : headers)
         {
-            if (it.key().toLower() == "location")
+            std::string keyLower = header.first;
+            std::transform(keyLower.begin(), keyLower.end(), keyLower.begin(),
+                [](unsigned char c) { return std::tolower(c); });
+            if(keyLower == "location")
             {
-                locationUrl = it.value();
-                DEBUG << "Found Location header:" << locationUrl;
+                locationUrl = header.second;
                 break;
             }
         }
 
         requestCompleted = true;
-        eventLoop.quit();
+        cv.notify_one();
     };
 
-    // Error callback
-    auto errorCallback = [&](int errorCode, const QString &errorMsg)
+    auto errorCallback = [&](int errorCode, const std::string& errorMsg)
     {
-        WARNING << "HTTP error:" << errorCode << errorMsg;
+        std::lock_guard<std::mutex> lock(mutex);
+        dapWarning() << "[" << LOG_TAG << "] HTTP error:" << errorCode << errorMsg;
         hasError = true;
         requestCompleted = true;
-        eventLoop.quit();
+        cv.notify_one();
     };
 
-    // Prepare headers
-    QMap<QString, QString> headers;
+    std::map<std::string, std::string> headers;
     headers["Accept"] = "*/*";
     headers["User-Agent"] = "CellframeWallet/1.0";
 
-    // Send GET request 
-    DEBUG << "Sending GET request to" << domainName << httpPath;
+    dapDebug() << "[" << LOG_TAG << "] Sending GET request to" << domainName << httpPath;
     client.Get(httpPath, headers, responseCallback, errorCallback);
 
-    // No Qt timeout needed - HttpClient/SDK handles all timeouts properly
+    {
+        std::unique_lock<std::mutex> lock(mutex);
+        bool completed = cv.wait_for(lock, std::chrono::seconds(30),
+            [&]() { return requestCompleted || isShuttingDown(); });
 
-    // Wait for request to complete
-    eventLoop.exec();
+        if(!completed && !requestCompleted)
+        {
+            if(isShuttingDown())
+            {
+                dapWarning() << "[" << LOG_TAG << "] Aborting request due to application shutdown";
+            }
+            else
+            {
+                dapWarning() << "[" << LOG_TAG << "] Request timeout after 30 seconds";
+            }
+            hasError = true;
+        }
+    }
 
-    // Check for errors
-    if (hasError)
+    if(hasError)
     {
         return createErrorResponse("Error occurred during request");
     }
 
-    QString sourceUrl;
-    QString sourceType;
+    std::string sourceUrl;
+    std::string sourceType;
 
-    // Determine source URL based on response type
-    if (statusCode >= 301 && statusCode <= 308)
+    if(statusCode >= 301 && statusCode <= 308)
     {
-        // Redirect response - use Location header
-        if (locationUrl.isEmpty())
+        if(locationUrl.empty())
         {
             return createErrorResponse("Redirect response but no Location header found");
         }
         sourceUrl = locationUrl;
         sourceType = "Location header";
-        DEBUG << "Processing redirect URL:" << locationUrl;
     }
-    else if (statusCode == 200)
+    else if(statusCode == 200)
     {
-        // Direct response - use response body
-        sourceUrl = QString::fromUtf8(responseData);
+        sourceUrl = responseData;
         sourceType = "response body";
-        DEBUG << "Processing direct response";
     }
     else
     {
-        return createErrorResponse(QString("Unexpected status code: %1").arg(statusCode));
+        return createErrorResponse("Unexpected status code: " + std::to_string(statusCode));
     }
 
-    // Extract version from the source URL
-    QString version = extractVersionFromUrl(sourceUrl);
-    if (version.isEmpty())
+    std::string version = extractVersionFromUrl(sourceUrl);
+    if(version.empty())
     {
-        return createErrorResponse(QString("Invalid version format in %1").arg(sourceType));
+        return createErrorResponse("Invalid version format in " + sourceType);
     }
 
-    DEBUG << "Found version from" << sourceType << ":" << version;
     return createSuccessResponse(version);
 }
-
-REGISTER_COMMAND_READ(DapCheckUrlWithHttpClient, "general")

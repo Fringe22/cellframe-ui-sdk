@@ -1,18 +1,11 @@
-#ifndef DAPMIGRATEWALLETSCOMMAND_H
-#define DAPMIGRATEWALLETSCOMMAND_H
-
-#include <QObject>
+#pragma once
 
 #include "DapAbstractCommand.h"
 
 class DapMigrateWalletsCommand : public DapAbstractCommand
 {
-    Q_OBJECT
 public:
-    explicit DapMigrateWalletsCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapMigrateWalletsCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPMIGRATEWALLETSCOMMAND_H

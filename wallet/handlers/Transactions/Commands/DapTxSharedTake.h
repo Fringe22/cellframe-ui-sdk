@@ -1,17 +1,17 @@
 #ifndef DAPTXSHAREDTAKE_H
 #define DAPTXSHAREDTAKE_H
 
-#include <QObject>
+#pragma once
+
 #include "../base/DapAbstractTransactionCommand.h"
 
 class DapTxSharedTake : public DapAbstractTransactionCommand
 {
-    Q_OBJECT
 public:
-    explicit DapTxSharedTake(const QString &asServiceName, QObject *parent = nullptr);
+    explicit DapTxSharedTake(const std::string& name);
 
 protected:
-    QByteArray preparationJson(const QVariant &data, QString &errorMessage) override;
+    std::string preparationJson(const DapJsonObject& data, std::string& errorMessage) override;
 };
 
 #endif // DAPTXSHAREDTAKE_H

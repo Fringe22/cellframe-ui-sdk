@@ -1,75 +1,69 @@
 #include "DapAbstractCertificateCommand.h"
 #include "CellframeNode.h"
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonArray>
-#include <QDebug>
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapAbstractCertificateCommand::DapAbstractCertificateCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCommand(asServiceName, parent)
+#define LOG_TAG "DapAbstractCertificateCommand"
+
+DapAbstractCertificateCommand::DapAbstractCertificateCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariantMap DapAbstractCertificateCommand::parseCommonParams(const QVariantMap &args)
+DapJsonObject DapAbstractCertificateCommand::parseCommonParams(const DapJsonObject& args)
 {
-    QVariantMap params;
-    
-    // Extract common certificate parameters
-    params.insert("certName", args.value(Dap::KeysParam::CERT_NAME).toString());
-    params.insert("newCertName", args.value(Dap::KeysParam::CERT_NAME_NEW).toString());
-    params.insert("certPath", args.value(Dap::KeysParam::PATH_CERT).toString());
-    params.insert("certSign", args.value(Dap::KeysParam::SIGN_CERT).toString());
-    params.insert("categoryCert", args.value(Dap::KeysParam::CATEGORY_CERT).toString());
-    params.insert("network", args.value(Dap::KeysParam::NETWORK_NAME).toString());
-    
-    // Copy all other parameters for metadata and special cases
-    for (auto it = args.constBegin(); it != args.constEnd(); ++it)
+    DapJsonObject params;
+    params.insert("certName", DapJsonValue(args.value(Dap::KeysParam::CERT_NAME).toString()));
+    params.insert("newCertName", DapJsonValue(args.value(Dap::KeysParam::CERT_NAME_NEW).toString()));
+    params.insert("certPath", DapJsonValue(args.value(Dap::KeysParam::PATH_CERT).toString()));
+    params.insert("certSign", DapJsonValue(args.value(Dap::KeysParam::SIGN_CERT).toString()));
+    params.insert("categoryCert", DapJsonValue(args.value(Dap::KeysParam::CATEGORY_CERT).toString()));
+    params.insert("network", DapJsonValue(args.value(Dap::KeysParam::NETWORK_NAME).toString()));
+
+    for(const auto& key : args.keys())
     {
-        if (!params.contains(it.key()))
+        if(!params.contains(key))
         {
-            params.insert(it.key(), it.value());
+            params.insert(key, args.value(key));
         }
     }
-    
+
     return params;
 }
 
-QJsonObject DapAbstractCertificateCommand::createSuccessResult(const QVariant &data)
+DapJsonObject DapAbstractCertificateCommand::createSuccessResult(const DapJsonValue& data)
 {
-    QJsonObject result;
-    result.insert("status", statusOK());
-    result.insert("errorMessage", QString());
-    result.insert("data", QJsonValue::fromVariant(data));
-    
+    DapJsonObject result;
+    result.insert("status", DapJsonValue(statusOK()));
+    result.insert("errorMessage", DapJsonValue(std::string()));
+    result.insert("data", data);
     return result;
 }
 
-QJsonObject DapAbstractCertificateCommand::createErrorResult(const QString &errorMessage)
+DapJsonObject DapAbstractCertificateCommand::createErrorResult(const std::string& errorMessage)
 {
-    QJsonObject result;
-    result.insert("status", statusFAIL());
-    result.insert("errorMessage", errorMessage);
-    result.insert("data", QJsonObject());
-    
+    DapJsonObject result;
+    result.insert("status", DapJsonValue(statusFAIL()));
+    result.insert("errorMessage", DapJsonValue(errorMessage));
+    result.insert("data", DapJsonObject());
     return result;
 }
 
-bool DapAbstractCertificateCommand::isValidCertName(const QString &certName)
+bool DapAbstractCertificateCommand::isValidCertName(const std::string& certName)
 {
-    return !certName.isEmpty() && !certName.contains("..");
+    return !certName.empty() && certName.find("..") == std::string::npos;
 }
 
-bool DapAbstractCertificateCommand::validateCreateParams(const QVariantMap &params, QString &errorMessage)
+bool DapAbstractCertificateCommand::validateCreateParams(const DapJsonObject& params, std::string& errorMessage)
 {
-    // Support both parameter naming conventions
-    QString certName = params.value("certName").toString();
-    if(certName.isEmpty())
+    std::string certName = params.value("certName").toString();
+    if(certName.empty())
     {
         certName = params.value(Dap::KeysParam::CERT_NAME).toString();
     }
-    
-    QString certSign = params.value("signCert").toString();
-    if(certSign.isEmpty())
+
+    std::string certSign = params.value("signCert").toString();
+    if(certSign.empty())
     {
         certSign = params.value(Dap::KeysParam::SIGN_CERT).toString();
     }
@@ -80,30 +74,23 @@ bool DapAbstractCertificateCommand::validateCreateParams(const QVariantMap &para
         return false;
     }
 
-    if(certSign.isEmpty())
+    if(certSign.empty())
     {
         errorMessage = "Signature type is required for certificate creation";
         return false;
     }
 
-    QStringList supportedSignatures = {
-        "sig_dil",
-        "sig_falcon",
-        "sig_sphincs"
-    };
-
-    if(!supportedSignatures.contains(certSign))
+    if(certSign != "sig_dil" && certSign != "sig_falcon" && certSign != "sig_sphincs")
     {
-        errorMessage = QString("Unsupported signature type: %1. Supported types: %2")
-                      .arg(certSign, supportedSignatures.join(", "));
+        errorMessage = "Unsupported signature type: " + certSign + ". Supported types: sig_dil, sig_falcon, sig_sphincs";
         return false;
     }
 
-    qDebug() << "[DapAbstractCertificateCommand] Parameters validated successfully";
+    dapDebug() << "[DapAbstractCertificateCommand] Parameters validated successfully";
     return true;
 }
 
-QString DapAbstractCertificateCommand::requestToNode(const QString& command)
+std::string DapAbstractCertificateCommand::requestToNode(const std::string& command)
 {
-    return QString::fromStdString(cellframe_node::getCellframeNodeInterface("local")->toolCommand(command.toStdString()));
-} 
+    return cellframe_node::getCellframeNodeInterface("local")->toolCommand(command);
+}

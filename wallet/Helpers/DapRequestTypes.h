@@ -3,13 +3,7 @@
 #include <map>
 #include <cstdio>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 #include "dap_json.h"
-#ifdef __cplusplus
-}
-#endif
 
 #include <DapJsonCpp/DapJsonDocument.h>
 
@@ -116,5 +110,33 @@ struct JsonDocRespond
     DapJsonValue result;            ///< "result" field (deep copy, self-owned)
     std::string error;              ///< Error message (empty if no error)
 };
+
+/**
+ * @brief Convert DapJsonObject to ParamMap (pure C++)
+ *
+ * All values converted to std::string via DapJsonValue::toString().
+ */
+inline ParamMap jsonObjectToParamMap(const DapJsonObject& obj)
+{
+    ParamMap result;
+    for(const auto& key : obj.keys())
+    {
+        result[key] = obj.value(key).toString();
+    }
+    return result;
+}
+
+/**
+ * @brief Convert ParamMap to DapJsonObject (pure C++)
+ */
+inline DapJsonObject paramMapToJsonObject(const ParamMap& map)
+{
+    DapJsonObject result;
+    for(const auto& [key, value] : map)
+    {
+        result.insert(key, DapJsonValue(value));
+    }
+    return result;
+}
 
 } // namespace Dap

@@ -7,153 +7,123 @@
 #ifndef OPERATION_CONTEXT_BUILDER_H
 #define OPERATION_CONTEXT_BUILDER_H
 
+#include <string>
+#include <chrono>
+#include <cassert>
 #include "DapAbstractCommand.h"
 #include "Core/SessionRegistry.h"
 #include "Core/IExecutionSession.h"
-#include <QDateTime>
 
 namespace CommandExecution {
 
 /**
  * @brief Builder for creating OperationContext with required fields
- * 
+ *
  * Usage:
  *   auto ctx = OperationContextBuilder::create("DapGetWalletInfoCommand")
- *       .withSession(session)               // or .withUISession()
+ *       .withSession(session)
  *       .withParams(params)
  *       .build();
- * 
- * Note: nodeUrl and nodeMode are filled automatically by DapTaskRunner::start()
- * if not set explicitly via withNodeUrl()/withNodeMode().
- * 
+ *
  * Automatically fills:
  * - createdAt with current timestamp
  * - sessionId from session
  */
-class OperationContextBuilder {
+class OperationContextBuilder
+{
 public:
-    /**
-     * @brief Create builder with command name
-     */
-    static OperationContextBuilder create(const QString& commandName) {
+    static OperationContextBuilder create(const std::string& commandName)
+    {
         return OperationContextBuilder(commandName);
     }
-    
-    /**
-     * @brief Set session (REQUIRED)
-     */
-    OperationContextBuilder& withSession(IExecutionSession* session) {
+
+    OperationContextBuilder& withSession(IExecutionSession* session)
+    {
         m_session = session;
-        if(session) {
+        if(session)
+        {
             m_context.sessionId = session->sessionId().toStdString();
         }
         return *this;
     }
-    
-    /**
-     * @brief Use UI session (convenience method)
-     * For commands initiated by direct user interaction
-     */
-    OperationContextBuilder& withUISession() {
+
+    OperationContextBuilder& withUISession()
+    {
         return withSession(SessionRegistry::instance()->uiSession());
     }
-    
-    /**
-     * @brief Use System session (convenience method)
-     * For commands initiated by timers, startup, background tasks
-     */
-    OperationContextBuilder& withSystemSession() {
+
+    OperationContextBuilder& withSystemSession()
+    {
         return withSession(SessionRegistry::instance()->systemSession());
     }
-    
-    /**
-     * @brief Set bootstrap parameters (converts QVariantMap to Dap::ParamMap at boundary)
-     */
-    OperationContextBuilder& withParams(const QVariantMap& params) {
-        Dap::ParamMap cppParams;
-        for(auto it = params.constBegin(); it != params.constEnd(); ++it)
-        {
-            cppParams[it.key().toStdString()] = it.value().toString().toStdString();
-        }
-        m_context.bootstrapParams = cppParams;
-        m_context.effectiveParams = cppParams;
+
+    OperationContextBuilder& withParams(const Dap::ParamMap& params)
+    {
+        m_context.bootstrapParams = params;
+        m_context.effectiveParams = params;
         return *this;
     }
-    
-    /**
-     * @brief Set node URL explicitly (optional - auto-filled by DapTaskRunner if empty)
-     */
-    OperationContextBuilder& withNodeUrl(const QString& nodeUrl) {
-        m_context.nodeUrl = nodeUrl.toStdString();
+
+    OperationContextBuilder& withNodeUrl(const std::string& nodeUrl)
+    {
+        m_context.nodeUrl = nodeUrl;
         return *this;
     }
-    
-    /**
-     * @brief Set node mode explicitly (optional - auto-filled by DapTaskRunner if empty)
-     */
-    OperationContextBuilder& withNodeMode(const QString& nodeMode) {
-        m_context.nodeMode = nodeMode.toStdString();
+
+    OperationContextBuilder& withNodeMode(const std::string& nodeMode)
+    {
+        m_context.nodeMode = nodeMode;
         return *this;
     }
-    
-    /**
-     * @brief Set data path (optional, has default)
-     */
-    OperationContextBuilder& withDataPath(const QString& dataPath) {
-        m_context.dataPath = dataPath.toStdString();
+
+    OperationContextBuilder& withDataPath(const std::string& dataPath)
+    {
+        m_context.dataPath = dataPath;
         return *this;
     }
-    
-    /**
-     * @brief Set wallet info
-     */
-    OperationContextBuilder& withWallet(const QString& walletPath, const QString& walletAddress) {
-        m_context.walletPath = walletPath.toStdString();
-        m_context.walletAddress = walletAddress.toStdString();
+
+    OperationContextBuilder& withWallet(const std::string& walletPath, const std::string& walletAddress)
+    {
+        m_context.walletPath = walletPath;
+        m_context.walletAddress = walletAddress;
         return *this;
     }
-    
-    /**
-     * @brief Set if command needs signing
-     */
-    OperationContextBuilder& withNeedsSign(bool needsSign) {
+
+    OperationContextBuilder& withNeedsSign(bool needsSign)
+    {
         m_context.needsSign = needsSign;
         return *this;
     }
-    
+
     /**
      * @brief Build the context
-     * @return Pair of (context, session) for use with DapTaskRunner::runWithContext
+     * @return Pair of (context, session) for use with DapTaskRunner::run
      */
-    std::pair<OperationContext, IExecutionSession*> build() {
-        Q_ASSERT_X(m_session != nullptr, 
-                   "OperationContextBuilder::build", 
-                   "Session is required. Use withSession() or withUISession()");
-        
+    std::pair<OperationContext, IExecutionSession*> build()
+    {
+        assert(m_session != nullptr && "Session is required. Use withSession() or withUISession()");
         return {m_context, m_session};
     }
-    
-    /**
-     * @brief Get just the context (when session is managed separately)
-     */
-    OperationContext buildContext() const {
+
+    OperationContext buildContext() const
+    {
         return m_context;
     }
-    
-    /**
-     * @brief Get the session
-     */
-    IExecutionSession* session() const {
+
+    IExecutionSession* session() const
+    {
         return m_session;
     }
 
 private:
-    explicit OperationContextBuilder(const QString& commandName) {
-        m_context.commandName = commandName.toStdString();
-        m_context.createdAt = QDateTime::currentMSecsSinceEpoch();
+    explicit OperationContextBuilder(const std::string& commandName)
+    {
+        m_context.commandName = commandName;
+        m_context.createdAt = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
         m_session = nullptr;
     }
-    
+
     OperationContext m_context;
     IExecutionSession* m_session;
 };

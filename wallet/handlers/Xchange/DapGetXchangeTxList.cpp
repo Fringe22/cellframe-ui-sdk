@@ -1,82 +1,91 @@
 #include "DapGetXchangeTxList.h"
+#include "Helpers/DapRequestTypes.h"
 #include "RequestValidator/Xchange/DapXchangeTxListRequest.h"
-#include "Factory/CommandRegistration.h"
-#include "DapRequestBoundary.h"
+#include "Requests/DapRequestBase.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapGetXchangeTxList::DapGetXchangeTxList(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#define LOG_TAG "DapGetXchangeTxList"
+
+DapGetXchangeTxList::DapGetXchangeTxList(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetXchangeTxList::respondToClient(const QVariant &args)
+DapJsonValue DapGetXchangeTxList::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    std::string currentNodeUrl = nodeUrl();
+    std::string walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
 
-    auto paramsMap = args.toMap();
-
-    // Get nodeUrl from operation context
-    QString currentNodeUrl = nodeUrl();
-    QVariantMap walletAddresses = paramsMap[Dap::KeysParam::WALLET_ADDRESSES].toMap();
-    QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
-    // auto params = args.toStringList();
-    QStringList netList = walletAddresses.keys();
-
-    QJsonArray resultArray;
-    for(const auto& net: std::as_const(netList))
+    DapJsonObject walletAddressesObj = params.value(Dap::KeysParam::WALLET_ADDRESSES).toObject();
+    std::vector<std::string> netList;
+    for(const auto& key : walletAddressesObj.keys())
     {
-        QVariantMap request = {{Dap::KeysParam::WALLET_ADDRESS, walletAddresses[net].toString()}
-                                ,{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::NODE_URL, currentNodeUrl}};
+        netList.push_back(key);
+    }
 
-        auto resultJson = DapXchangeTxListRequest(operationContext()).requestToNode(Dap::toParamMap(request));
-        auto resultStruct = DapRequestBase::getJsonResult(resultJson.get(), "DapGetXchangeTxList get list");
+    DapJsonArray resultArray;
 
-        QJsonDocument resultDoc = Dap::toQJsonDocument(resultStruct.result);
-        if(resultDoc.isNull())
+    for(const auto& net : netList)
+    {
+        std::string walletAddr = walletAddressesObj.value(net).toString();
+
+        Dap::ParamMap request = {
+            {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
+            {Dap::KeysParam::NETWORK_NAME, net},
+            {Dap::KeysParam::NODE_URL, currentNodeUrl}
+        };
+
+        auto resultJson = DapXchangeTxListRequest(operationContext()).requestToNode(request);
+        auto resultStruct = DapRequestBase::getJsonResultDoc(resultJson, "DapGetXchangeTxList get list");
+
+        DapJsonValue resultValue = resultStruct.result;
+        if(resultValue.isNull() || !resultValue.isArray())
         {
-            qWarning() << "[DapGetXchangeTxList] The result block is empty, possibly an error.";
+            dapWarning() << "[" LOG_TAG "] The result block is empty, possibly an error.";
             continue;
         }
-        QJsonArray level1 = resultDoc.toArray();
 
+        DapJsonArray level1 = resultValue.toArray();
         if(level1.isEmpty())
         {
-            qWarning() << "[DapGetXchangeTxList] The data attachment level has probably been changed.";
+            dapWarning() << "[" LOG_TAG "] The data attachment level has probably been changed.";
             continue;
         }
 
-        QJsonObject resultObject = level1[0].toObject();
-        if(resultObject.isEmpty())
+        DapJsonObject resultObj = level1.at(0).toObject();
+        if(resultObj.isEmpty())
         {
-            qWarning() << "[DapGetXchangeTxList] An empty object was received";
+            dapWarning() << "[" LOG_TAG "] An empty object was received";
             continue;
         }
 
-        if(!resultObject.contains("transactions"))
+        if(!resultObj.contains("transactions"))
         {
-            qWarning() << "[DapGetXchangeTxList] transactions notfound";
+            dapWarning() << "[" LOG_TAG "] transactions not found";
             continue;
         }
-        QJsonArray transactions = resultObject.value("transactions").toArray();
 
-        for(const auto& itemValue: std::as_const(transactions))
+        DapJsonArray transactions = resultObj.value("transactions").toArray();
+        for(int i = 0; i < transactions.size(); ++i)
         {
-            QJsonObject item = itemValue.toObject();
+            DapJsonObject item = transactions.at(i).toObject();
             if(!item.contains("hash"))
             {
                 continue;
             }
-            QJsonObject hashObject{{"hash", item.value("hash").toString()}};
-            resultArray.append(hashObject);
+            DapJsonObject hashObject;
+            hashObject.insert("hash", item.value("hash"));
+            resultArray.append(DapJsonValue(hashObject));
         }
     }
 
-    QJsonObject resultObject;
-    resultObject.insert("walletName", walletName);
-    resultObject.insert("orderList", std::move(resultArray));
+    DapJsonObject resultObject;
+    resultObject.insert("walletName", DapJsonValue(walletName));
+    resultObject.insert("orderList", DapJsonValue(resultArray));
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, resultObject}}));
-    return resultDoc.toJson();
+    DapJsonObject outputObj;
+    outputObj.insert(RESULT_KEY, DapJsonValue(resultObject));
+    return DapJsonValue(outputObj);
 }
-
-REGISTER_COMMAND_READ(DapGetXchangeTxList, "exchange")

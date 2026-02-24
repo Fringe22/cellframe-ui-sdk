@@ -5,6 +5,7 @@
 #include <QVariant>
 #include <QVariantList>
 #include <QMetaType>
+#include <QHashFunctions>
 #include <tuple>
 
 // Base class for all generic items
@@ -22,7 +23,16 @@ public:
     
     // Virtual equality operator
     virtual bool operator==(const DapGenericItem& other) const = 0;
+    
+    // Virtual hash function for QHash support (optional, default returns 0)
+    virtual size_t hashCode() const { return 0; }
 };
+
+// Global qHash function for DapGenericItem (enables QHash<Item, ...>)
+inline size_t qHash(const DapGenericItem& item, size_t seed = 0)
+{
+    return item.hashCode() ^ seed;
+}
 
 // Template helper to extract field information from structs
 template<typename T>
@@ -90,6 +100,11 @@ inline void setValue(int& field, const QVariant& value)
 inline void setValue(bool& field, const QVariant& value)
 {
     field = value.toBool();
+}
+
+inline void setValue(double& field, const QVariant& value)
+{
+    field = value.toDouble();
 }
 
 inline void setValue(QVariantList& field, const QVariant& value)

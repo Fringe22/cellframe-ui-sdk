@@ -6,9 +6,11 @@
 
 #include "test_DapTxCreateFormatter.h"
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 #include "DapCoin.h"
 #include <QDebug>
 #include <QJsonArray>
+#include <QJsonDocument>
 
 void TestDapTxCreateFormatter::initTestCase()
 {
@@ -271,8 +273,8 @@ void TestDapTxCreateFormatter::testMissingFeeNotShown()
     qDebug() << "\n=== Testing Missing Fee Not Shown ===";
     
     OperationContext ctx = createMinimalContext();
-    ctx.effectiveParams.remove(Dap::KeysParam::FEE);
-    ctx.feeNet = QString();
+    ctx.effectiveParams.erase(Dap::KeysParam::FEE);
+    ctx.feeNet = "";
     
     QVariantMap result = m_formatter->format(ctx);
     QVariantList body = result.value("body").toList();
@@ -288,7 +290,7 @@ void TestDapTxCreateFormatter::testFallbackToAddrFromAddrTo()
     qDebug() << "\n=== Testing Fallback To ADDR From ADDR_TO ===";
     
     OperationContext ctx = createMinimalContext();
-    ctx.effectiveParams.remove(Dap::KeysParam::ADDR_TO);
+    ctx.effectiveParams.erase(Dap::KeysParam::ADDR_TO);
     ctx.effectiveParams[Dap::KeysParam::ADDR] = "FallbackAddress123";
     
     QVariantMap result = m_formatter->format(ctx);
@@ -364,7 +366,7 @@ void TestDapTxCreateFormatter::testMissingWalletName()
     qDebug() << "\n=== Testing Missing Wallet Name ===";
     
     OperationContext ctx = createTransferContext();
-    ctx.effectiveParams.remove(Dap::KeysParam::WALLET_NAME);
+    ctx.effectiveParams.erase(Dap::KeysParam::WALLET_NAME);
     
     QVariantMap result = m_formatter->format(ctx);
     
@@ -376,8 +378,8 @@ void TestDapTxCreateFormatter::testMissingDestination()
     qDebug() << "\n=== Testing Missing Destination ===";
     
     OperationContext ctx = createTransferContext();
-    ctx.effectiveParams.remove(Dap::KeysParam::ADDR_TO);
-    ctx.effectiveParams.remove(Dap::KeysParam::ADDR);
+    ctx.effectiveParams.erase(Dap::KeysParam::ADDR_TO);
+    ctx.effectiveParams.erase(Dap::KeysParam::ADDR);
     
     QVariantMap result = m_formatter->format(ctx);
     
@@ -389,7 +391,7 @@ void TestDapTxCreateFormatter::testMissingAmount()
     qDebug() << "\n=== Testing Missing Amount ===";
     
     OperationContext ctx = createTransferContext();
-    ctx.effectiveParams.remove(Dap::KeysParam::AMOUNT);
+    ctx.effectiveParams.erase(Dap::KeysParam::AMOUNT);
     
     QVariantMap result = m_formatter->format(ctx);
     
@@ -460,7 +462,7 @@ OperationContext TestDapTxCreateFormatter::createTransferContext()
     params[Dap::KeysParam::TOKEN_NAME] = "CELL";
     params[Dap::KeysParam::FEE] = "500000000";
     
-    ctx.effectiveParams = params;
+    ctx.effectiveParams = Dap::toParamMap(params);
     
     return ctx;
 }
@@ -478,7 +480,8 @@ OperationContext TestDapTxCreateFormatter::createBridgeContext()
     
     QJsonArray tsdArray;
     tsdArray.append(QJsonObject{{"type", "bridge_data"}});
-    ctx.effectiveParams[Dap::KeysParam::TSD_ARRAY] = tsdArray;
+    ctx.effectiveParams[Dap::KeysParam::TSD_ARRAY] =
+        QJsonDocument(tsdArray).toJson(QJsonDocument::Compact).toStdString();
     
     return ctx;
 }
@@ -499,15 +502,17 @@ OperationContext TestDapTxCreateFormatter::createContextWithArrays()
     QJsonArray addressesTo;
     addressesTo.append("ArrayAddress1");
     addressesTo.append("ArrayAddress2");
-    params[Dap::KeysParam::ADDRESSES_TO] = addressesTo;
+    params[Dap::KeysParam::ADDRESSES_TO] =
+        QString::fromUtf8(QJsonDocument(addressesTo).toJson(QJsonDocument::Compact));
     
     // No AMOUNT, use AMOUNT_LIST
     QJsonArray amountList;
     amountList.append("1000000000");
     amountList.append("2000000000");
-    params[Dap::KeysParam::AMOUNT_LIST] = amountList;
+    params[Dap::KeysParam::AMOUNT_LIST] =
+        QString::fromUtf8(QJsonDocument(amountList).toJson(QJsonDocument::Compact));
     
-    ctx.effectiveParams = params;
+    ctx.effectiveParams = Dap::toParamMap(params);
     
     return ctx;
 }
@@ -521,7 +526,7 @@ OperationContext TestDapTxCreateFormatter::createMinimalContext()
     params[Dap::KeysParam::WALLET_NAME] = "MinimalWallet";
     params[Dap::KeysParam::ADDR_TO] = "MinimalDestination";
     
-    ctx.effectiveParams = params;
+    ctx.effectiveParams = Dap::toParamMap(params);
     
     return ctx;
 }

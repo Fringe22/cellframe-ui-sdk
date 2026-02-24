@@ -1,17 +1,11 @@
-#ifndef DAPWALLETSHAREDLISTCOMMAND_H
-#define DAPWALLETSHAREDLISTCOMMAND_H
+#pragma once
 
 #include "DapAbstractCommand.h"
-#include <QRegularExpression>
-#include <QString>
 
 class DapWalletSharedListCommand : public DapAbstractCommand
 {
 public:
-    explicit DapWalletSharedListCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapWalletSharedListCommand(const std::string& name);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
-
-#endif // DAPWALLETSHAREDLISTCOMMAND_H

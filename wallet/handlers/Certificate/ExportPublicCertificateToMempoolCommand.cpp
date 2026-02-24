@@ -1,96 +1,65 @@
 #include "ExportPublicCertificateToMempoolCommand.h"
 #include "Helpers/CommandKeys.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-#include <QDebug>
-#include <QJsonDocument>
-#include "Factory/CommandRegistration.h"
+#define LOG_TAG "ExportPublicCertificateToMempoolCommand"
 
-ExportPublicCertificateToMempoolCommand::ExportPublicCertificateToMempoolCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+ExportPublicCertificateToMempoolCommand::ExportPublicCertificateToMempoolCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
-    qDebug() << "[ExportPublicCertificateToMempoolCommand] Initialized with service name:" << asServiceName;
+    dapDebug() << "[ExportPublicCertificateToMempoolCommand] Initialized with service name:" << name.c_str();
 }
 
-QVariant ExportPublicCertificateToMempoolCommand::respondToClient(const QVariant &args)
+DapJsonValue ExportPublicCertificateToMempoolCommand::executeCommand(const DapJsonObject& params)
 {
-    // Call parent implementation
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    // TODO: Implement export to mempool logic
-    qDebug() << "[ExportPublicCertificateToMempoolCommand] Export to mempool functionality not yet implemented";
-    
-    QString errorMessage = "Export to mempool functionality not yet implemented";
-    
-    QString status = statusOK();
-    
-    // Extract parameters
-    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    
-    // Validate certificate name
-    if (!isValidCertName(certName))
+    DapAbstractCertificateCommand::executeCommand(params);
+    std::string errorMessage = "Export to mempool functionality not yet implemented";
+    std::string status = statusOK();
+    std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    std::string network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
+
+    if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
-    }
-    
-    // Use default network if not provided
-    if (network.isEmpty()) {
-        network = "kelvin-testnet"; // Default network
-    }
-    
-    // Execute command - export public certificate to mempool (inline implementation)
-    qDebug() << "[ExportPublicCertificateToMempoolCommand] Exporting certificate:" << certName << "to mempool on network:" << network;
-    
-    QString command(QString("mempool_add_ca -net %1 -ca_name %2").arg(network).arg(certName));
-    
-    QString cmdResult = requestToNode(command); // WARNING: Response is usually empty
-    
-    QJsonObject result;
-    if (cmdResult.isEmpty()) {
-        // Empty result is normal for this command
-        result = QJsonObject({
-            { "network", network },
-            { "certName", certName },
-            { "status", "submitted" }
-        });
-    } else {
-        // If there's a response, include it
-        result = QJsonObject({
-            { "network", network },
-            { "certName", certName },
-            { "status", "submitted" },
-            { "response", cmdResult }
-        });
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
 
-    QJsonObject resultObj;
-    
+    if(network.empty())
+    {
+        network = "kelvin-testnet";
+    }
+
+    dapDebug() << "[ExportPublicCertificateToMempoolCommand] Exporting certificate:" << certName.c_str() << "to mempool on network:" << network.c_str();
+
+    std::string command = "mempool_add_ca -net " + network + " -ca_name " + certName;
+    std::string cmdResult = requestToNode(command);
+
+    DapJsonObject result;
+    result.insert("network", DapJsonValue(network));
+    result.insert("certName", DapJsonValue(certName));
+    result.insert("status", DapJsonValue("submitted"));
+    if(!cmdResult.empty())
+    {
+        result.insert("response", DapJsonValue(cmdResult));
+    }
+
+    DapJsonObject resultObj;
     if(status == statusOK())
     {
-        resultObj.insert(RESULT_KEY, createSuccessResult(result));
+        resultObj.insert(RESULT_KEY, DapJsonValue(createSuccessResult(DapJsonValue(result))));
     }
     else
     {
-        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
+        resultObj.insert(ERROR_KEY, DapJsonValue(createErrorResult(errorMessage)));
     }
 
-    
-    if (status == statusFAIL())
+    if(status == statusFAIL())
     {
-        qWarning() << "[ExportPublicCertificateToMempoolCommand] Failed to export certificate:" << errorMessage;
+        dapWarning() << "[ExportPublicCertificateToMempoolCommand] Failed to export certificate:" << errorMessage.c_str();
     }
-    else
-    {
-        qDebug() << "[ExportPublicCertificateToMempoolCommand] Successfully exported certificate:" << certName << "to network:" << network;
-    }
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
+
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToMempoolCommand, "certificate")

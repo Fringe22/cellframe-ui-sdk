@@ -1,45 +1,47 @@
 #include "DapGetListWalletsAppCommand.h"
 #include "DapWalletInterface.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 #include <vector>
 
-DapGetListWalletsAppCommand::DapGetListWalletsAppCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+DapGetListWalletsAppCommand::DapGetListWalletsAppCommand(const std::string& name)
+    : DapAbstractCommand(name)
 {
 }
 
-QVariant DapGetListWalletsAppCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetListWalletsAppCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    DapJsonArray walletsArray;
+    DapJsonObject resultObject;
 
-    QJsonArray walletsArray;
-    QVariantMap paramsMap = args.toMap();
-    QJsonObject resultObject;
-    QStringList pathList;
-    if(paramsMap.contains(Dap::KeysParam::PATH_LIST))
+    std::vector<std::string> pathVec;
+    if(params.contains(Dap::KeysParam::PATH_LIST))
     {
-        pathList = paramsMap.value(Dap::KeysParam::PATH_LIST).toStringList();
+        DapJsonArray pathArr = params.value(Dap::KeysParam::PATH_LIST).toArray();
+        for(int i = 0; i < pathArr.size(); ++i)
+        {
+            pathVec.push_back(pathArr.at(i).toString());
+        }
     }
-    else if(paramsMap.contains(Dap::KeysParam::PATH_WALLET))
+    else if(params.contains(Dap::KeysParam::PATH_WALLET))
     {
-        pathList.append(paramsMap.value(Dap::KeysParam::PATH_WALLET).toString());
+        pathVec.push_back(params.value(Dap::KeysParam::PATH_WALLET).toString());
     }
     else
     {
-        QJsonObject errorObject({{"message", "there are no ways to find wallets."}});
-        resultObject.insert(Dap::JsonKeys::ERROR_KEY, errorObject);
+        DapJsonObject errorObject;
+        errorObject.insert("message", DapJsonValue(std::string("there are no ways to find wallets.")));
+        resultObject.insert(Dap::JsonKeys::ERROR_KEY, DapJsonValue(errorObject));
     }
 
-    std::vector<std::string> pathVec;
-    for(const QString& p : pathList)
-        pathVec.push_back(p.toStdString());
-    walletsArray = QJsonDocument::fromJson(QByteArray::fromStdString(DapWalletInterface::getWalletList(pathVec))).array();
+    if(!pathVec.empty())
+    {
+        std::string jsonStr = DapWalletInterface::getWalletList(pathVec);
+        DapJsonDocument walletsDoc = DapJsonDocument::fromJson(jsonStr);
+        walletsArray = walletsDoc.array();
+    }
 
-    QJsonDocument walletsDoc;
-
-    resultObject.insert(Dap::JsonKeys::RESULT_KEY, walletsArray);
-    walletsDoc.setObject(resultObject);
-    return walletsDoc.toJson();
+    resultObject.insert(RESULT_KEY, DapJsonValue(walletsArray));
+    return DapJsonValue(resultObject);
 }
-
-REGISTER_COMMAND_READ(DapGetListWalletsAppCommand, "wallet")

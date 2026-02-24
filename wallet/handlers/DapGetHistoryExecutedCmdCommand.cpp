@@ -1,42 +1,56 @@
 #include "DapGetHistoryExecutedCmdCommand.h"
-#include "Factory/CommandRegistration.h"
 
-DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const QString &asServicename, QObject *parent)
-    : DapAbstractCommand(asServicename, parent)
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+
+#define LOG_TAG "DapGetHistoryExecutedCmdCommand"
+
+#include <fstream>
+#include <sstream>
+#include <string>
+
+DapGetHistoryExecutedCmdCommand::DapGetHistoryExecutedCmdCommand(const std::string& asServicename)
+    : DapAbstractCommand(asServicename)
 {
 }
 
-QVariant DapGetHistoryExecutedCmdCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetHistoryExecutedCmdCommand::executeCommand(const DapJsonObject& params)
 {
-    // DapAbstractCommand::respondToClient(args);
+    DapAbstractCommand::executeCommand(params);
+    DapJsonArray historyExecutedCmd;
+    std::string filePath = params.value(Dap::KeysParam::PATH).toString();
 
-    QJsonArray historyExecutedCmd;
-    QVariantMap paramsMap = args.toMap();
-    QString filePath = paramsMap.value(Dap::KeysParam::PATH).toString();
-    if(filePath.isEmpty())
+    if(filePath.empty())
     {
-        qWarning() << "[DapGetHistoryExecutedCmdCommand] path not found";
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
-        return resultDoc.toJson();
+        dapWarning() << "[DapGetHistoryExecutedCmdCommand] path not found";
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(historyExecutedCmd));
+        return DapJsonValue(resultObj);
     }
 
-    QFile file(filePath, this);
-
-    if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    std::ifstream file(filePath);
+    if(!file.is_open())
     {
-        qWarning() << "[DapGetHistoryExecutedCmdCommand] file is not open";
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
-        return resultDoc.toJson();
+        dapWarning() << "[DapGetHistoryExecutedCmdCommand] file is not open";
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(historyExecutedCmd));
+        return DapJsonValue(resultObj);
     }
 
-    while (!file.atEnd())
+    std::string line;
+    while(std::getline(file, line))
     {
-        historyExecutedCmd.append(QJsonValue(QString::fromLatin1(file.readLine()).trimmed()));
+        // Trim trailing whitespace
+        size_t end = line.find_last_not_of(" \t\r\n");
+        if(end != std::string::npos)
+        {
+            line = line.substr(0, end + 1);
+        }
+        historyExecutedCmd.append(DapJsonValue(line));
     }
     file.close();
 
-    QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, historyExecutedCmd}}));
-    return resultDoc.toJson();
+    DapJsonObject resultObj;
+    resultObj.insert(RESULT_KEY, DapJsonValue(historyExecutedCmd));
+    return DapJsonValue(resultObj);
 }
-
-REGISTER_COMMAND_READ(DapGetHistoryExecutedCmdCommand, "history")

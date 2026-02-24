@@ -1,25 +1,14 @@
 #ifndef DAPBLOCKCOUNTCOMMAND_H
 #define DAPBLOCKCOUNTCOMMAND_H
 
-#include <QObject>
-#include <QProcess>
-#include <QString>
-#include <QTextCodec>
-#include <QCoreApplication>
-#include <QFile>
-#include <QProcess>
-#include <QTimer>
-
 #include "DapAbstractCommand.h"
 
 class DapBlockCountCommand : public DapAbstractCommand
 {
 public:
-    explicit DapBlockCountCommand(const QString &asServicename, QObject *parent = nullptr);
+    explicit DapBlockCountCommand(const std::string& asServicename);
 
-public slots:
-    QVariant respondToClient(const QVariant &args = QVariant()) override;
-
+    DapJsonValue executeCommand(const DapJsonObject& params) override;
 };
 
-#endif // DAPBLOCKCOUNTCOMMAND_H 
+#endif // DAPBLOCKCOUNTCOMMAND_H

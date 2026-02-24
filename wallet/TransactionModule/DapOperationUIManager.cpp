@@ -10,6 +10,7 @@
 #include "handlers/Core/IExecutionSession.h"
 
 #include <QDebug>
+#include <QJsonObject>
 #include <QMetaMethod>
 
 #define LOG_TAG "[DapOperationUIManager]"
@@ -111,7 +112,16 @@ void DapOperationUIManager::sendDataToUI()
     
     // Add technical details
     QVariantMap technicalDetails;
-    technicalDetails["operationContext"] = ctx.toVariantMap();
+    QJsonObject ctxObj;
+    ctxObj["commandName"] = QString::fromStdString(ctx.commandName);
+    ctxObj["nodeUrl"] = QString::fromStdString(ctx.nodeUrl);
+    ctxObj["requestId"] = QString::fromStdString(ctx.requestId);
+    ctxObj["sessionId"] = QString::fromStdString(ctx.sessionId);
+    QJsonObject paramsObj;
+    for(const auto& [key, value] : ctx.effectiveParams)
+        paramsObj[QString::fromStdString(key)] = QString::fromStdString(value);
+    ctxObj["effectiveParams"] = paramsObj;
+    technicalDetails["operationContext"] = ctxObj;
     
     auto* session = m_processor->session();
     if (session) {

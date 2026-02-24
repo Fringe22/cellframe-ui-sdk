@@ -24,7 +24,6 @@ target_link_libraries(${PROJECT_NAME}
     Qt6::Network
     dap_core
     dap_crypto
-    cellframe-node-interface
     dap-types
     cellframe-ui-appservice
     dap-node-globals

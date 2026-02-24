@@ -19,6 +19,8 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     Qt6::Core5Compat
     dap-handlers-base
     dap-handlers-factory
+    dap-log-cpp
+    dap-json-cpp
 )
 
 

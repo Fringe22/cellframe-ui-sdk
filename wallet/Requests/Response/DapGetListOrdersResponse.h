@@ -17,6 +17,8 @@ class DapGetListOrdersResponse : public DapNetSrvFindOrderRequest
 {
 public:
     DapGetListOrdersResponse() = default;
+    explicit DapGetListOrdersResponse(const OperationContext& context)
+        : DapNetSrvFindOrderRequest(context) {}
 
     OrdersListResult getOrdersList(const Dap::ParamMap& a_params);
 };

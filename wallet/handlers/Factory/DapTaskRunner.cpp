@@ -1,62 +1,213 @@
 #include "DapTaskRunner.h"
-#include "Factory/DapWorkerFactory.h"
+#include "DapWorkerFactory.h"
+#include <DapLogCpp/DapLog.h>
+#include <thread>
+#include <queue>
+#include <mutex>
+#include <condition_variable>
+#include <vector>
+#include <cassert>
 
-DapTaskRunner::DapTaskRunner(QObject *parent)
-    : QObject(parent)
-{}
+#define LOG_TAG "DapTaskRunner"
 
-void DapTaskRunner::start(const QString &className, const QVariant &param, Callback onResult, 
-                          CommandExecution::IExecutionSession* session,
-                          const OperationContext& opContext)
+DapTaskRunner::MainThreadPoster DapTaskRunner::s_poster;
+
+namespace {
+
+class ThreadPool
 {
-    // === STRICT REQUIREMENTS: Session and Context MUST be provided ===
-    Q_ASSERT_X(session != nullptr, 
-               "DapTaskRunner::start", 
-               qPrintable(QString("Session is required for command: %1").arg(className)));
-    
-    Q_ASSERT_X(!opContext.commandName.empty(), 
-               "DapTaskRunner::start", 
-               qPrintable(QString("opContext.commandName is required for: %1").arg(className)));
-    
-    Q_ASSERT_X(!opContext.sessionId.empty(), 
-               "DapTaskRunner::start", 
-               qPrintable(QString("opContext.sessionId is required for: %1").arg(className)));
-    
-    // Commands that need IManagerProvider access it via CommandRouter::instance()->dataManager()
+public:
+    explicit ThreadPool(size_t count)
+    {
+        for(size_t i = 0; i < count; ++i)
+        {
+            m_workers.emplace_back([this]()
+            {
+                while(true)
+                {
+                    std::function<void()> task;
+                    {
+                        std::unique_lock<std::mutex> lock(m_mutex);
+                        m_cv.wait(lock, [this]() { return m_stop || !m_tasks.empty(); });
+                        if(m_stop && m_tasks.empty())
+                            return;
+                        task = std::move(m_tasks.front());
+                        m_tasks.pop();
+                    }
+                    task();
+                    {
+                        std::lock_guard<std::mutex> lock(m_mutex);
+                        ++m_completedCount;
+                    }
+                    m_doneCv.notify_all();
+                }
+            });
+        }
+    }
+
+    ~ThreadPool()
+    {
+        shutdown(0);
+    }
+
+    void enqueue(std::function<void()> task)
+    {
+        {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            if(m_stop)
+                return;
+            m_tasks.push(std::move(task));
+            ++m_enqueuedCount;
+        }
+        m_cv.notify_one();
+    }
+
+    // Clear pending tasks, signal stop, wait for running tasks up to timeoutMs
+    void shutdown(int timeoutMs)
+    {
+        size_t dropped = 0;
+        {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            if(m_stop)
+                return;
+            dropped = m_tasks.size();
+            std::queue<std::function<void()>> empty;
+            m_tasks.swap(empty);
+            m_stop = true;
+        }
+        m_cv.notify_all();
+
+        if(dropped > 0)
+        {
+            dapInfo() << "[ThreadPool] Dropped" << dropped << "pending tasks";
+        }
+
+        if(timeoutMs > 0)
+        {
+            std::unique_lock<std::mutex> lock(m_mutex);
+            m_doneCv.wait_for(lock, std::chrono::milliseconds(timeoutMs),
+                [this]() { return m_completedCount >= m_enqueuedCount || m_tasks.empty(); });
+        }
+
+        for(auto& w : m_workers)
+        {
+            if(w.joinable())
+            {
+                if(timeoutMs > 0)
+                    w.join();
+                else
+                    w.detach();
+            }
+        }
+        m_workers.clear();
+    }
+
+private:
+    std::vector<std::thread> m_workers;
+    std::queue<std::function<void()>> m_tasks;
+    std::mutex m_mutex;
+    std::condition_variable m_cv;
+    std::condition_variable m_doneCv;
+    size_t m_enqueuedCount = 0;
+    size_t m_completedCount = 0;
+    bool m_stop = false;
+};
+
+ThreadPool& pool()
+{
+    static ThreadPool p(16);
+    return p;
+}
+
+} // anonymous namespace
+
+void DapTaskRunner::setMainThreadPoster(MainThreadPoster poster)
+{
+    s_poster = std::move(poster);
+}
+
+void DapTaskRunner::shutdown(int timeoutMs)
+{
+    dapInfo() << LOG_TAG << "Shutting down thread pool, timeout:" << timeoutMs << "ms";
+    pool().shutdown(timeoutMs);
+}
+
+void DapTaskRunner::run(const std::string& className,
+                        const DapJsonObject& params,
+                        const OperationContext& opContext,
+                        CommandExecution::IExecutionSession* session,
+                        ResultCallback callback)
+{
+    assert(session && "Session is required");
+    assert(!opContext.commandName.empty() && "opContext.commandName is required");
+    assert(!opContext.sessionId.empty() && "opContext.sessionId is required");
+
     DapAbstractCommand* task = DapWorkerFactory::instance()->createWorker(className);
 
-    if (!task) {
-        QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult]() {
-            if (onResult) {
-                onResult(QVariant("Invalid task name"));
+    if(!task)
+    {
+        dapWarning() << LOG_TAG << className << "not found in DapWorkerFactory";
+        if(callback)
+        {
+            auto cb = std::move(callback);
+            auto poster = s_poster;
+            if(poster)
+            {
+                poster([cb]()
+                {
+                    cb(DapJsonValue(std::string("Invalid task name")));
+                });
             }
-        }, Qt::QueuedConnection);
-        deleteLater();
+            else
+            {
+                cb(DapJsonValue(std::string("Invalid task name")));
+            }
+        }
         return;
     }
-    
+
     task->setSession(session);
     task->setOperationContext(opContext);
 
-    QSharedPointer<DapAbstractCommand> taskPtr(task);
+    auto taskPtr = std::shared_ptr<DapAbstractCommand>(task);
+    auto poster = s_poster;
 
-    connect(taskPtr.data(), &DapAbstractCommand::dataGetedSignal,
-            this, [this, onResult](const QVariant& reply) {
-                QMetaObject::invokeMethod(QCoreApplication::instance(), [onResult, reply]()
+    pool().enqueue([taskPtr, params, callback, poster]()
+    {
+        DapJsonValue result;
+        try
+        {
+            result = taskPtr->executeCommand(params);
+            dapInfo() << LOG_TAG << "Command completed:" << taskPtr->name();
+        }
+        catch(const std::exception& e)
+        {
+            dapError() << LOG_TAG << "Exception in" << taskPtr->name() << ":" << e.what();
+            DapJsonObject err;
+            err.insert("error", DapJsonValue(std::string("Exception: ") + e.what()));
+            result = DapJsonValue(err);
+        }
+        catch(...)
+        {
+            dapError() << LOG_TAG << "Unknown exception in" << taskPtr->name();
+            DapJsonObject err;
+            err.insert("error", DapJsonValue(std::string("Unknown exception")));
+            result = DapJsonValue(err);
+        }
+
+        if(callback)
+        {
+            if(poster)
+            {
+                poster([callback, result]()
                 {
-                    if(onResult)
-                    {
-                        onResult(reply);
-                    }
-                }, Qt::QueuedConnection);
-                this->deleteLater();
-            });
-
-
-    // Create a deep copy of param to avoid shared data issues in QtConcurrent
-    QVariant paramCopy = param;
-    
-    (void)QtConcurrent::run([taskPtr, paramCopy, onResult]() {
-        taskPtr->replyToClient(paramCopy);
+                    callback(result);
+                });
+            }
+            else
+            {
+                callback(result);
+            }
+        }
     });
 }

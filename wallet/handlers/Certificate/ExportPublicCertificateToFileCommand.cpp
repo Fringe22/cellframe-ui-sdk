@@ -1,153 +1,140 @@
 #include "ExportPublicCertificateToFileCommand.h"
-#include "CellframeNodeConfig.h"
-#include "CertificateManager/DapCertificateType.h"
 #include "Helpers/CommandKeys.h"
+#include "Helpers/DapPathDefines.h"
+#include "CertificateManager/DapCertificateType.h"
 #include "dap_cert_file.h"
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
+#include <filesystem>
 
-#include <QDebug>
-#include <QJsonDocument>
-#include <QFileInfo>
-#include "Factory/CommandRegistration.h"
+#include "dap_cert.h"
 
-ExportPublicCertificateToFileCommand::ExportPublicCertificateToFileCommand(const QString &asServiceName, QObject *parent)
-    : DapAbstractCertificateCommand(asServiceName, parent)
+#define LOG_TAG "ExportPublicCertificateToFileCommand"
+
+ExportPublicCertificateToFileCommand::ExportPublicCertificateToFileCommand(const std::string& name)
+    : DapAbstractCertificateCommand(name)
 {
 }
 
-QVariant ExportPublicCertificateToFileCommand::respondToClient(const QVariant &args)
+DapJsonValue ExportPublicCertificateToFileCommand::executeCommand(const DapJsonObject& params)
 {
-    DapAbstractCommand::respondToClient(args);
-    
-    QVariantMap paramsMap = args.toMap();
-    
-    QString status = statusOK();
-    QString errorMessage;
-    
-    QString certName = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    QString certPath = paramsMap.value(Dap::KeysParam::PATH_CERT).toString();
-    
-    // Validate certificate name
+    DapAbstractCertificateCommand::executeCommand(params);
+    std::string status = statusOK();
+    std::string errorMessage;
+    std::string certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    std::string certPath = params.value(Dap::KeysParam::PATH_CERT).toString();
+
     if(!isValidCertName(certName))
     {
         errorMessage = "Invalid certificate name provided";
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
-    
-    // Validate export path
-    if(certPath.isEmpty())
+
+    if(certPath.empty())
     {
         errorMessage = "Export file path is required";
-        QJsonObject failObj = createErrorResult(errorMessage);
-        QJsonDocument resultDoc(QJsonObject({{RESULT_KEY, failObj}}));
-        return resultDoc.toJson();
+        DapJsonObject resultObj;
+        resultObj.insert(RESULT_KEY, DapJsonValue(createErrorResult(errorMessage)));
+        return DapJsonValue(resultObj);
     }
-    
-    qDebug() << "[ExportPublicCertificateToFileCommand] Exporting certificate:" << certName << "to file:" << certPath;
-    
-    QString newCertName = QFileInfo(certPath).completeBaseName() + "_public";
-    QFileInfo info(certPath);
-    
-    QJsonObject result;
-    
-    if(!info.exists()) {
+
+    dapDebug() << "[ExportPublicCertificateToFileCommand] Exporting certificate:" << certName.c_str() << "to file:" << certPath.c_str();
+
+    std::filesystem::path p(certPath);
+    std::string newCertName = p.stem().string() + "_public";
+    bool exists = std::filesystem::exists(certPath);
+
+    DapJsonObject result;
+
+    if(!exists)
+    {
         status = statusFAIL();
-        errorMessage = "Certificate already exists";
-        
-        result = QJsonObject({
-            { "fileName", newCertName + ".dcert" },
-            { "completeBaseName", newCertName },
-            { "filePath", certPath },
-            { "dirType", DapCertificateType::DefaultDir },
-            { "accessKeyType", getAccessKeyType(certPath) }
-        });
+        errorMessage = "Source certificate not found";
+        result.insert("fileName", DapJsonValue(newCertName + ".dcert"));
+        result.insert("completeBaseName", DapJsonValue(newCertName));
+        result.insert("filePath", DapJsonValue(certPath));
+        result.insert("dirType", DapJsonValue(DapCertificateType::DefaultDir));
+        result.insert("accessKeyType", DapJsonValue(DapCertificateType::Error));
     }
     else
     {
-        qDebug() << "ExportPublicCertificateToFileCommand::exportPublicCertificateToFile";
-        
-        QString command(QString("cert create_cert_pkey %1 %2").arg(certName, newCertName));
-        QString cmdResult = requestToNode(command);
-        
-        qInfo() << "result:" << cmdResult.simplified();
-        if(!cmdResult.contains("key has been created")) {
+        std::string command = "cert create_cert_pkey " + certName + " " + newCertName;
+        std::string cmdResult = requestToNode(command);
+        dapInfo() << "result:" << cmdResult.c_str();
+
+        if(cmdResult.find("key has been created") == std::string::npos)
+        {
             status = statusFAIL();
             errorMessage = "Failed to create public key";
-            result = QJsonObject({
-                { "fileName", newCertName + ".dcert" },
-                { "completeBaseName", newCertName },
-                { "filePath", certPath },
-                { "dirType", DapCertificateType::DefaultDir },
-                { "accessKeyType", DapCertificateType::Error }
-            });
+            result.insert("fileName", DapJsonValue(newCertName + ".dcert"));
+            result.insert("completeBaseName", DapJsonValue(newCertName));
+            result.insert("filePath", DapJsonValue(certPath));
+            result.insert("dirType", DapJsonValue(DapCertificateType::DefaultDir));
+            result.insert("accessKeyType", DapJsonValue(DapCertificateType::Error));
         }
-        
-        info.refresh();
-        result = getSimpleCertificateInfo(info, DapCertificateType::DefaultDir);
+        else
+        {
+            std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
+            std::string newFilePath = defaultCaDir + "/" + newCertName + ".dcert";
+            result = getSimpleCertificateInfo(newFilePath, DapCertificateType::DefaultDir);
+        }
     }
-    
-    QJsonObject resultObj;
-    
+
+    DapJsonObject resultObj;
     if(status == statusOK())
     {
-        resultObj.insert(RESULT_KEY, createSuccessResult(result));
+        resultObj.insert(RESULT_KEY, DapJsonValue(createSuccessResult(DapJsonValue(result))));
     }
     else
     {
-        resultObj.insert(ERROR_KEY, createErrorResult(errorMessage));
+        resultObj.insert(ERROR_KEY, DapJsonValue(createErrorResult(errorMessage)));
     }
 
-    
     if(status == statusFAIL())
     {
-        qWarning() << "[ExportPublicCertificateToFileCommand] Failed to export certificate:" << errorMessage;
+        dapWarning() << "[ExportPublicCertificateToFileCommand] Failed to export certificate:" << errorMessage.c_str();
     }
-    else
+
+    return DapJsonValue(resultObj);
+}
+
+DapJsonObject ExportPublicCertificateToFileCommand::getSimpleCertificateInfo(const std::string& filePath, DapCertificateType::DirType dirType)
+{
+    DapJsonObject result;
+    std::filesystem::path p(filePath);
+    result.insert("fileName", DapJsonValue(p.filename().string()));
+    result.insert("completeBaseName", DapJsonValue(p.stem().string()));
+    result.insert("filePath", DapJsonValue(std::filesystem::absolute(p).string()));
+    result.insert("dirType", DapJsonValue(dirType));
+    result.insert("accessKeyType", DapJsonValue(getAccessKeyType(filePath)));
+    return result;
+}
+
+DapCertificateType::AccessKeyType ExportPublicCertificateToFileCommand::getAccessKeyType(const std::string& certFilePath)
+{
+    dap_cert_t* certFile = dap_cert_file_load(certFilePath.c_str());
+    if(certFile == nullptr)
     {
-        qDebug() << "[ExportPublicCertificateToFileCommand] Successfully exported certificate:" << certName;
-    }
-    
-    QJsonDocument resultDoc(resultObj);
-    return resultDoc.toJson();
-}
-
-QJsonObject ExportPublicCertificateToFileCommand::getSimpleCertificateInfo(const QFileInfo &info, const DapCertificateType::DirType& dirType)
-{
-    return QJsonObject({
-        { "fileName", info.fileName() },
-        { "completeBaseName", info.completeBaseName() },
-        { "filePath", info.filePath() },
-        { "dirType", dirType },
-        { "accessKeyType", getAccessKeyType(info.filePath()) }
-    });
-}
-
-DapCertificateType::AccessKeyType ExportPublicCertificateToFileCommand::getAccessKeyType(const QString &certFilePath)
-{
-    dap_cert_t* certFile = dap_cert_file_load(qPrintable(certFilePath));
-    if(certFile == nullptr) {
-        qCritical() << "file not open" << certFilePath;
+        dapCritical() << "file not open" << certFilePath.c_str();
         return DapCertificateType::Error;
     }
-    
+
     int privateKeySize = certFile->enc_key->priv_key_data_size;
     int publicKeySize = certFile->enc_key->pub_key_data_size;
-    
-    DapCertificateType::AccessKeyType result;
+
+    DapCertificateType::AccessKeyType res;
     if(privateKeySize == 0 && publicKeySize > 0)
-        result = DapCertificateType::Public;
+        res = DapCertificateType::Public;
     else if(privateKeySize > 0 && publicKeySize > 0)
-        result = DapCertificateType::PublicAndPrivate;
+        res = DapCertificateType::PublicAndPrivate;
     else
     {
-        qWarning() << "Wrong Certificate!" << "privateKeySize" << privateKeySize
-                   << "publicKeySize" << publicKeySize;
-        result = DapCertificateType::Error;
+        dapWarning() << "Wrong Certificate! privateKeySize" << privateKeySize << "publicKeySize" << publicKeySize;
+        res = DapCertificateType::Error;
     }
-    
-    dap_cert_delete(certFile);
-    return result;
-} 
 
-REGISTER_COMMAND_WRITE_NO_QUEUE(ExportPublicCertificateToFileCommand, "certificate")
+    dap_cert_delete(certFile);
+    return res;
+}

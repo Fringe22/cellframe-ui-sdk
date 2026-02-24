@@ -5,6 +5,7 @@
  */
 
 #include "NoQueueWriteProcessor.h"
+#include "handlers/DapRequestBoundary.h"
 #include "handlers/Core/ICommandDescriptor.h"
 #include "handlers/Core/IExecutionSession.h"
 #include "handlers/Factory/DapTaskRunner.h"
@@ -23,7 +24,7 @@ NoQueueWriteProcessor::NoQueueWriteProcessor(
     QObject* parent)
     : QObject(parent)
     , m_commandName(request.commandName)
-    , m_workerClassName(descriptor ? descriptor->workerClassName() : request.commandName)
+    , m_workerClassName(descriptor ? QString::fromStdString(descriptor->workerClassName()) : request.commandName)
     , m_params(request.params)
     , m_session(request.session)
     , m_descriptor(descriptor)
@@ -32,16 +33,16 @@ NoQueueWriteProcessor::NoQueueWriteProcessor(
     , m_onError(request.onError)
 {
     // Initialize operation context
-    m_context.commandName = request.commandName;
-    m_context.bootstrapParams = request.params;
-    m_context.effectiveParams = request.params;
-    m_context.nodeUrl = nodeConfig.nodeUrl;
-    m_context.nodeMode = nodeConfig.nodeMode;
-    m_context.requestId = request.requestId;
+    m_context.commandName = request.commandName.toStdString();
+    m_context.bootstrapParams = Dap::toParamMap(request.params);
+    m_context.effectiveParams = Dap::toParamMap(request.params);
+    m_context.nodeUrl = nodeConfig.nodeUrl.toStdString();
+    m_context.nodeMode = nodeConfig.nodeMode.toStdString();
+    m_context.requestId = request.requestId.toStdString();
     
     Q_ASSERT_X(m_session, "NoQueueWriteProcessor", "Session is required for all commands");
     Q_ASSERT_X(descriptor, "NoQueueWriteProcessor", "Descriptor is required for all commands");
-    m_context.sessionId = m_session->sessionId();
+    m_context.sessionId = m_session->sessionId().toStdString();
     
     qInfo() << LOG_TAG << "Created for:" << m_commandName;
 }
@@ -53,8 +54,9 @@ NoQueueWriteProcessor::~NoQueueWriteProcessor()
 
 QString NoQueueWriteProcessor::displayName() const
 {
-    if (!m_descriptor->description().isEmpty()) {
-        return m_descriptor->description();
+    if(!m_descriptor->description().empty())
+    {
+        return QString::fromStdString(m_descriptor->description());
     }
     return m_commandName;
 }
@@ -68,29 +70,36 @@ void NoQueueWriteProcessor::execute(ResultCallback callback)
     // Use weak pointer to prevent crashes if processor is deleted during async execution
     QPointer<NoQueueWriteProcessor> self = this;
     
-    DapTaskRunner::runWithContext(
-        m_workerClassName, 
-        m_params,
+    DapTaskRunner::run(
+        m_workerClassName.toStdString(),
+        Dap::toJsonObject(m_params),
         m_context,
         m_session,
-        [self, callback](const QVariant& result) {
-            if (!self) {
-                qWarning() << LOG_TAG << "Processor deleted before callback";
+        [self, callback, commandName = m_commandName,
+         onSuccess = m_onSuccess](const DapJsonValue& jsonResult)
+        {
+            if(!self)
+            {
+                qCritical() << LOG_TAG << "CALLBACK_LOST processor deleted before callback,"
+                            << "command:" << commandName
+                            << "(onSuccess will NOT be called - response lost!)";
                 return;
             }
-            
+
+            QVariant result = Dap::toQVariant(jsonResult);
+
             qInfo() << LOG_TAG << "Command completed:" << self->m_commandName;
-            
-            // Call original callbacks
-            if (self->m_onSuccess) {
-                self->m_onSuccess(result);
+
+            if(onSuccess)
+            {
+                onSuccess(result);
             }
-            
-            // Call new callback
-            if (callback) {
+
+            if(callback)
+            {
                 callback(ExecutionResult::ok(result));
             }
-            
+
             emit self->finished();
             self->deleteLater();
         });

@@ -1,118 +1,91 @@
 #include "DapTxCond.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
 
-#define DEBUG qDebug() << "[DapTxCond] "
-#define WARNING qWarning() << "[DapTxCond] "
+#include <DapJsonCpp/DapJsonDocument.h>
+#include <DapLogCpp/DapLog.h>
 
-DapTxCond::DapTxCond(const QString &asServiceName, QObject *parent)
-    : DapAbstractTransactionCommand(asServiceName, parent)
+#define LOG_TAG "DapTxCond"
+
+DapTxCond::DapTxCond(const std::string& name)
+    : DapAbstractTransactionCommand(name)
 {
 }
 
-QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessage)
+std::string DapTxCond::preparationJson(const DapJsonObject& data, std::string& errorMessage)
 {
-    auto getError = [&errorMessage](const QString &message) -> QByteArray
+    auto getError = [&errorMessage](const std::string& message) -> std::string
     {
         errorMessage = message;
-        WARNING << errorMessage;
-        return QByteArray();
+        dapWarning() << "[" LOG_TAG "] " << errorMessage;
+        return std::string();
     };
 
-    QVariantMap paramsMap = data.toMap();
+    std::string network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string token = data.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    std::string walletAddr = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    std::string value = data.value(Dap::KeysParam::AMOUNT).toString();
+    std::string fee = data.value(Dap::KeysParam::FEE).toString();
+    std::string unit = data.value(Dap::KeysParam::UNIT).toString();
+    std::string srv_uid = data.value(Dap::KeysParam::SRV_UID).toString();
+    std::string pkeyHash = data.value(Dap::KeysParam::PKEY_HASH).toString();
+    std::string cert = data.value(Dap::KeysParam::CERT_NAME).toString();
 
-    const char *l_token_ticker = NULL;      //-token
-    const char *l_wallet_addr_str = NULL;   //-addr
-    const char *l_cert_str_path = NULL;     //-cert
-    const char *l_cert_str = NULL;          //-cert
-    const char *l_value_datoshi_str = NULL; //-value
-    const char *l_value_fee_str = NULL;     //-fee
-    const char *l_net_name = NULL;          //-net
-    const char *l_unit_str = NULL;          //-unit
-    const char *l_srv_uid_str = NULL;       //-srv_uid
-    const char *l_url_str = NULL;           //-url
-    const char *l_pkey_hash_str = NULL;     //-pkeyHash
+    std::string sourceUrl = operationContext().nodeUrl;
 
-    uint16_t l_port = 0;
-
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString token = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
-    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString unit = paramsMap.value(Dap::KeysParam::UNIT).toString();
-    QString srv_uid = paramsMap.value(Dap::KeysParam::SRV_UID).toString();
-    QString pkeyHash = paramsMap.value(Dap::KeysParam::PKEY_HASH).toString(); 
-    QString cert = paramsMap.value(Dap::KeysParam::CERT_NAME).toString();
-    
-    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
-
-    if(sourceUrl.isEmpty())
+    if(sourceUrl.empty())
         return getError("DapTxCond requires parameter -sourceUrl");
-    if(network.isEmpty())
+    if(network.empty())
         return getError("DapTxCond requires parameter -network");
-    if(walletAddr.isEmpty())
+    if(walletAddr.empty())
         return getError("DapTxCond requires parameter -wallet address");
-    if(token.isEmpty())
+    if(token.empty())
         return getError("DapTxCond requires parameter -token");
-    if(cert.isEmpty() && pkeyHash.isEmpty())
+    if(cert.empty() && pkeyHash.empty())
         return getError("DapTxCond requires parameter -cert or -pkeyHash");
-    if(value.isEmpty())
+    if(value.empty())
         return getError("DapTxCond requires parameter -value");
-    if(fee.isEmpty())
+    if(fee.empty())
         return getError("DapTxCond requires parameter -fee");
-    if(unit.isEmpty())
+    if(unit.empty())
         return getError("DapTxCond requires parameter -unit");
-    if(srv_uid.isEmpty())
+    if(srv_uid.empty())
         return getError("DapTxCond requires parameter -srv_uid");
 
-    QStringList urlList = getUrl(sourceUrl);
+    std::vector<std::string> urlList = getUrl(sourceUrl);
     if(urlList.size() == 1)
         return getError(urlList[0]);
-    else if(urlList.isEmpty())
+    else if(urlList.empty())
         return getError("The node url is not specified.");
 
-    l_port = urlList[1].toInt();
-    QString url = resolveIpFromName(urlList[0]);
+    uint16_t l_port = static_cast<uint16_t>(std::stoi(urlList[1]));
+    std::string url = resolveIpFromName(urlList[0]);
 
-    std::string urlStd = url.toUtf8().constData();
-    std::string networkStd = network.toUtf8().constData();
-    std::string walletAddrStd = walletAddr.toUtf8().constData();
-    std::string tokenStd = token.toUtf8().constData();
-    std::string valueStd = value.toUtf8().constData();
-    std::string feeStd = fee.toUtf8().constData();
-    std::string unitStd = unit.toUtf8().constData();
-    std::string srvUidStd = srv_uid.toUtf8().constData();
-    std::string pkeyHashStd = pkeyHash.toUtf8().constData();
-    std::string certStd = cert.toUtf8().constData();
+    const char* l_token_ticker = token.c_str();
+    const char* l_wallet_addr_str = walletAddr.c_str();
+    const char* l_cert_str_path = nullptr;
+    const char* l_cert_str = cert.empty() ? nullptr : cert.c_str();
+    const char* l_pkey_hash_str = pkeyHash.empty() ? nullptr : pkeyHash.c_str();
+    const char* l_value_datoshi_str = value.c_str();
+    const char* l_value_fee_str = fee.c_str();
+    const char* l_net_name = network.c_str();
+    const char* l_unit_str = unit.c_str();
+    const char* l_srv_uid_str = srv_uid.c_str();
+    const char* l_url_str = url.c_str();
 
-    l_token_ticker = tokenStd.c_str();
-    l_wallet_addr_str = walletAddrStd.c_str();
-    l_value_datoshi_str = valueStd.c_str();
-    l_value_fee_str = feeStd.c_str();
-    l_net_name = networkStd.c_str();
-    l_unit_str = unitStd.c_str();
-    l_srv_uid_str = srvUidStd.c_str();
-    l_url_str = urlStd.c_str();
-    if(!certStd.empty())
-    {
-        l_cert_str = certStd.c_str();
-    }
-    else if(!pkeyHashStd.empty())
-    {
-        l_pkey_hash_str = pkeyHashStd.c_str();
-    }
+    auto it = s_netMap.find(network);
+    if(it == s_netMap.end())
+        return getError("Unknown network: " + network);
+    dap_chain_net_id_t l_net_id = {.uint64 = it->second.netId};
+    const char* l_native_ticker = it->second.nativeTicker;
 
-    dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
-    const char *l_native_ticker = m_netMap.value(network).second;
-
-    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
+    dap_chain_addr_t* l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
     std::string valuePerUnitMaxStr = "50000000000000";
-    const char *l_value_per_unit_max_str = valuePerUnitMaxStr.c_str();
+    const char* l_value_per_unit_max_str = valuePerUnitMaxStr.c_str();
 
-    json_object *l_json_obj = dap_chain_tx_compose_tx_cond_create(l_net_id,
+    json_object* l_json_obj = dap_chain_tx_compose_tx_cond_create(l_net_id,
                                                                   l_net_name,
                                                                   l_native_ticker,
                                                                   l_url_str,
@@ -133,13 +106,13 @@ QByteArray DapTxCond::preparationJson(const QVariant &data, QString &errorMessag
         return getError("Failed to create conditional transaction");
     }
 
-    QByteArray result(json_object_to_json_string(l_json_obj));
-    if(QString error = getJsonErrors(result); !error.isEmpty())
+    std::string result(json_object_to_json_string(l_json_obj));
+    json_object_put(l_json_obj);
+    std::string error = getJsonErrors(result);
+    if(!error.empty())
     {
         return getError(error);
     }
 
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxCond, "transaction")

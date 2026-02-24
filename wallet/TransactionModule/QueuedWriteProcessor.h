@@ -7,6 +7,7 @@
 #pragma once
 
 #include "IOperationProcessor.h"
+#include "handlers/DapRequestBoundary.h"
 #include "DataManager/NodeConfig.h"
 #include "DataManager/WalletInfo.h"
 #include "handlers/Dispatcher/AppCommandDispatcher.h"
@@ -56,7 +57,7 @@ public:
     QString displayName() const override;
     
     QVariantMap userParams() const override { return m_userParams; }
-    QVariantMap effectiveParams() const override { return m_context.effectiveParams; }
+    QVariantMap effectiveParams() const override { return Dap::toVariantMap(m_context.effectiveParams); }
     const OperationContext& operationContext() const override { return m_context; }
     CommandExecution::IExecutionSession* session() const override { return m_session; }
     

@@ -1,38 +1,40 @@
 #include "DapGetWalletHistoryCommand.h"
+#include "Helpers/CommandKeys.h"
 #include "Response/DapFeeResponse.h"
-#include "Factory/CommandRegistration.h"
 #include "DapRequestBoundary.h"
+#include "DapTransactionQueueController.h"
+#include <DapLogCpp/DapLog.h>
 
-DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const QString &asServicename, QObject *parent)
-    : DapGetWalletHistoryCommandBase(asServicename)
+#define LOG_TAG "DapGetWalletHistoryCommand"
+
+DapGetWalletHistoryCommand::DapGetWalletHistoryCommand(const std::string& name)
+    : DapGetWalletHistoryCommandBase(name)
 {
-    if(m_queueController)
-    {
-        connect(this, &DapGetWalletHistoryCommand::transactionMoved, m_queueController, &DapTransactionQueueController::updateInfoTransaction);
-    }
 }
 
-QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
+DapJsonValue DapGetWalletHistoryCommand::executeCommand(const DapJsonObject& params)
 {
-    // Check if shutting down before starting any operations
-    if (isShuttingDown()) {
-        qWarning() << "[" << getName() << "] Aborting respondToClient - application is shutting down";
-        QJsonObject errorObj;
-        errorObj.insert("error", QString("History request aborted - application shutting down"));
-        return QJsonDocument(errorObj).toJson();
+    DapGetWalletHistoryCommandBase::executeCommand(params);
+    if(isShuttingDown())
+    {
+        dapWarning() << "[" << name().c_str() << "] Aborting executeCommand - application is shutting down";
+        DapJsonObject errorObj;
+        errorObj.insert("error", DapJsonValue("History request aborted - application shutting down"));
+        return DapJsonValue(errorObj);
     }
-    
-    DapAbstractCommand::respondToClient(args);
 
-    auto paramsMap = args.toMap();
+    QVariantMap paramsMap = Dap::toQVariantMap(params);
 
     QString nodeMode = paramsMap[Dap::KeysParam::NODE_MODE_KEY].toString();
-    if(nodeMode.isEmpty()) nodeMode = Dap::NodeMode::LOCAL_MODE;
+    if(nodeMode.isEmpty())
+        nodeMode = QString::fromStdString(Dap::NodeMode::LOCAL_MODE);
     QString walletName = paramsMap[Dap::KeysParam::WALLET_NAME].toString();
     QString networkName = paramsMap[Dap::KeysParam::NETWORK_NAME].toString();
     QString walletAddress = paramsMap[Dap::KeysParam::WALLET_ADDRESS].toString();
 
-    qInfo() << "Get history for wallet: " << walletName << " address: " << walletAddress << " network: " << networkName;
+    dapInfo() << "Get history for wallet:" << walletName.toStdString().c_str()
+              << "address:" << walletAddress.toStdString().c_str()
+              << "network:" << networkName.toStdString().c_str();
     QJsonArray txHistory;
 
     auto netInfo = parseNetCommissionInfo(DapFeeResponse().getFee(Dap::toParamMap(paramsMap)));
@@ -44,13 +46,13 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
         QString historyResult = getHistory(networkName, walletName, walletAddress, netInfo, hashSet, txHistory, paramsMap);
         if(!historyResult.isEmpty())
         {
-            qWarning() << "getHistory() Error. " << historyResult;
+            dapWarning() << "getHistory() Error." << historyResult.toStdString().c_str();
         }
 
         QString mempoolResult = getMempool(networkName, walletName, walletAddress, "", netInfo, hashSet, txHistory, paramsMap);
         if(!mempoolResult.isEmpty())
         {
-            qWarning() << "getMempool() Error. " << mempoolResult;
+            dapWarning() << "getMempool() Error." << mempoolResult.toStdString().c_str();
         }
     }
 
@@ -59,30 +61,24 @@ QVariant DapGetWalletHistoryCommand::respondToClient(const QVariant &args)
     resultObject.insert(Dap::JsonKeys::WALLET_NAME, walletName);
     resultObject.insert("walletAddr", walletAddress);
     resultObject.insert(Dap::JsonKeys::NETWORK_NAME, networkName);
-    
+
     QJsonDocument docResult;
     docResult.setObject(resultObject);
-    QByteArray result = docResult.toJson();
-    return result;
+    DapJsonDocument dapDoc = DapJsonDocument::fromJson(docResult.toJson(QJsonDocument::Compact).toStdString());
+    return DapJsonValue(dapDoc.object());
 }
 
 void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs)
 {
-    emit transactionMoved(walletAddr, hash, ladgerTs);
+    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    if(controller)
+    {
+        controller->updateInfoTransaction(walletAddr, hash, ladgerTs);
+    }
 }
 
 void DapGetWalletHistoryCommand::forceStopAllOperations()
 {
-    qDebug() << "[" << getName() << "] forceStopAllOperations() called - stopping wallet history command";
-    
-    // Call parent implementation first
+    dapDebug() << "[" << name().c_str() << "] forceStopAllOperations() called - stopping wallet history command";
     DapGetWalletHistoryCommandBase::forceStopAllOperations();
-    
-    // Disconnect from queue controller to prevent further signal processing
-    if (m_queueController) {
-        disconnect(this, &DapGetWalletHistoryCommand::transactionMoved, 
-                  m_queueController, &DapTransactionQueueController::updateInfoTransaction);
-    }
 }
-
-REGISTER_COMMAND_READ(DapGetWalletHistoryCommand, "wallet")

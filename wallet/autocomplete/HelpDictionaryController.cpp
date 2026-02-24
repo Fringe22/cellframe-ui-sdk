@@ -401,6 +401,15 @@ void HelpDictionaryController::setData(const QJsonObject &jData)
     {
         m_tokensTicker = jsonToTokenStruct(jData["tokensTicker"].toArray());
     }
+
+    if(jData.contains("nodeWallets"))
+    {
+        m_nodeWallets = arrayToStringList(jData["nodeWallets"].toArray());
+    }
+    if(jData.contains("walletAddresses"))
+    {
+        m_walletAddresses = jsonToTokenStruct(jData["walletAddresses"].toArray());
+    }
 }
 
 QStringList HelpDictionaryController::getListParamrtrs(const QString& wallet, const QString& net, const QStringList& curData)
@@ -431,6 +440,47 @@ QStringList HelpDictionaryController::getListParamrtrs(const QString& wallet, co
         else if(data == "<wallet_name>")
         {
             return m_wallets;
+        }
+        else if(data == "<addr>")
+        {
+            if(wallet.isEmpty() && net.isEmpty())
+            {
+                for(const QStringList& addrs : std::as_const(m_walletAddresses))
+                {
+                    addToResult(addrs);
+                }
+            }
+            else if(!wallet.isEmpty() && net.isEmpty())
+            {
+                for(const QString& item : std::as_const(m_networks))
+                {
+                    QPair<QString,QString> key({wallet, item});
+                    if(m_walletAddresses.contains(key))
+                    {
+                        addToResult(m_walletAddresses[key]);
+                    }
+                }
+            }
+            else if(wallet.isEmpty() && !net.isEmpty())
+            {
+                for(const QString& item : std::as_const(m_wallets))
+                {
+                    QPair<QString,QString> key({item, net});
+                    if(m_walletAddresses.contains(key))
+                    {
+                        addToResult(m_walletAddresses[key]);
+                    }
+                }
+            }
+            else
+            {
+                QPair<QString,QString> key({wallet, net});
+                if(m_walletAddresses.contains(key))
+                {
+                    addToResult(m_walletAddresses[key]);
+                }
+            }
+            return result.values();
         }
         else if(data == "<token_ticker>")
         {

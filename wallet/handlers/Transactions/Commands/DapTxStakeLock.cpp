@@ -1,102 +1,84 @@
 #include "DapTxStakeLock.h"
 #include "dap_chain_tx_compose.h"
 #include "dap_chain_datum_tx.h"
-#include "Factory/CommandRegistration.h"
+#include "Helpers/CommandKeys.h"
 
-#define DEBUG qDebug() << "[DapTxStakeLock] "
-#define WARNING qWarning() << "[DapTxStakeLock] "
+#include <DapLogCpp/DapLog.h>
 
-DapTxStakeLock::DapTxStakeLock(const QString &asServiceName, QObject *parent)
-    : DapAbstractTransactionCommand(asServiceName, parent)
+#define LOG_TAG "DapTxStakeLock"
+
+DapTxStakeLock::DapTxStakeLock(const std::string& name)
+    : DapAbstractTransactionCommand(name)
 {
 }
 
-QByteArray DapTxStakeLock::preparationJson(const QVariant &data, QString &errorMessage)
+std::string DapTxStakeLock::preparationJson(const DapJsonObject& data, std::string& errorMessage)
 {
-    auto getError = [&errorMessage](const QString &message) -> QByteArray
+    auto getError = [&errorMessage](const std::string& message) -> std::string
     {
         errorMessage = message;
-        WARNING << errorMessage;
-        return QByteArray();
+        dapWarning() << "[" LOG_TAG "] " << errorMessage;
+        return std::string();
     };
 
-    QVariantMap paramsMap = data.toMap();
+    std::string network = data.value(Dap::KeysParam::NETWORK_NAME).toString();
+    std::string ticker = data.value(Dap::KeysParam::TOKEN_TICKER).toString();
+    std::string value = data.value(Dap::KeysParam::AMOUNT).toString();
+    std::string walletAddr = data.value(Dap::KeysParam::WALLET_ADDRESS).toString();
+    std::string timeStaking = data.value(Dap::KeysParam::TIME_STAKING).toString();
+    std::string reinvest = data.value(Dap::KeysParam::REINVEST).toString();
+    std::string fee = data.value(Dap::KeysParam::FEE).toString();
+    std::string sourceUrl = operationContext().nodeUrl;
+    std::string chain = data.value(Dap::KeysParam::CHAIN).toString("main");
 
-    const char *l_net_name = NULL;             //-net
-    const char *l_ticker_str = NULL;           //-token
-    const char *l_coins_str = NULL;            //-coins  -value
-    const char *l_wallet_addr_str = NULL;      //-addr
-    const char *l_cert_str = NULL;             //-cert
-    const char *l_chain_id_str = NULL;         //-chain_id
-    const char *l_time_staking_str = NULL;     //-time_staking
-    const char *l_reinvest_percent_str = NULL; //-reinvest
-    const char *l_value_fee_str = NULL;        //-fee
-    const char *l_url_str = NULL;              //-url
-
-    uint16_t l_port = 0;
-
-    QString network = paramsMap.value(Dap::KeysParam::NETWORK_NAME).toString();
-    QString ticker = paramsMap.value(Dap::KeysParam::TOKEN_TICKER).toString();
-    QString value = paramsMap.value(Dap::KeysParam::AMOUNT).toString();
-
-    QString walletAddr = paramsMap.value(Dap::KeysParam::WALLET_ADDRESS).toString();
-    QString timeStaking = paramsMap.value(Dap::KeysParam::TIME_STAKING).toString();
-    QString reinvest = paramsMap.value(Dap::KeysParam::REINVEST).toString();
-
-    QString fee = paramsMap.value(Dap::KeysParam::FEE).toString();
-    QString sourceUrl = QString::fromStdString(m_opContext.nodeUrl);
-    QString chain = paramsMap.value(Dap::KeysParam::CHAIN, "main").toString();
-
-    if (sourceUrl.isEmpty())
+    if(sourceUrl.empty())
         return getError("DapTxStakeLock requires parameter -sourceUrl");
-    if (network.isEmpty())
+    if(network.empty())
         return getError("DapTxStakeLock requires parameter -network");
-    if (walletAddr.isEmpty())
+    if(walletAddr.empty())
         return getError("DapTxStakeLock requires parameter -wallet address");
-    if (ticker.isEmpty())
+    if(ticker.empty())
         return getError("DapTxStakeLock requires parameter -ticker");
-    if (value.isEmpty())
+    if(value.empty())
         return getError("DapTxStakeLock requires parameter -value");
-    if (fee.isEmpty())
+    if(fee.empty())
         return getError("DapTxStakeLock requires parameter -fee");
-    if (timeStaking.isEmpty())
+    if(timeStaking.empty())
         return getError("DapTxStakeLock requires parameter -timeStaking");
 
-    QStringList urlList = getUrl(sourceUrl);
-    if (urlList.size() == 1)
+    std::vector<std::string> urlList = getUrl(sourceUrl);
+    if(urlList.size() == 1)
         return getError(urlList[0]);
-    else if (urlList.isEmpty())
+    else if(urlList.empty())
         return getError("The node url is not specified.");
 
-    l_port = urlList[1].toInt();
-    QString url = resolveIpFromName(urlList[0]);
+    uint16_t l_port = static_cast<uint16_t>(std::stoi(urlList[1]));
+    std::string url = resolveIpFromName(urlList[0]);
 
-    std::string urlStd = url.toUtf8().constData();
-    std::string networkStd = network.toUtf8().constData();
-    std::string tickerStd = ticker.toUtf8().constData();
-    std::string valueStd = value.toUtf8().constData();
-    std::string walletAddrStd = walletAddr.toUtf8().constData();
-    std::string timeStakingStd = timeStaking.toUtf8().constData();
-    std::string reinvestStd = reinvest.toUtf8().constData();
-    std::string feeStd = fee.toUtf8().constData();
-    std::string chainStd = chain.toUtf8().constData();
+    const char* l_net_name = network.c_str();
+    const char* l_ticker_str = ticker.c_str();
+    const char* l_coins_str = value.c_str();
+    const char* l_wallet_addr_str = walletAddr.c_str();
+    const char* l_cert_str = nullptr;
+    const char* l_time_staking_str = timeStaking.c_str();
+    const char* l_reinvest_percent_str = reinvest.empty() ? nullptr : reinvest.c_str();
+    const char* l_value_fee_str = fee.c_str();
+    const char* l_url_str = url.c_str();
 
-    l_net_name = networkStd.c_str();
-    l_ticker_str = tickerStd.c_str();
-    l_coins_str = valueStd.c_str();
-    l_wallet_addr_str = walletAddrStd.c_str();
-    l_time_staking_str = timeStakingStd.c_str();
-    l_reinvest_percent_str = reinvestStd.c_str();
-    l_value_fee_str = feeStd.c_str();
-    l_url_str = urlStd.c_str();
+    auto it = s_netMap.find(network);
+    if(it == s_netMap.end())
+        return getError("Unknown network: " + network);
+    dap_chain_net_id_t l_net_id = {.uint64 = it->second.netId};
+    const char* l_native_ticker = it->second.nativeTicker;
 
-    dap_chain_net_id_t l_net_id = {.uint64 = m_netMap.value(network).first};
-    const char *l_native_ticker = m_netMap.value(network).second;
+    auto chainsIt = s_chainsIdMap.find(network);
+    if(chainsIt == s_chainsIdMap.end())
+        return getError("Unknown network chains: " + network);
+    dap_chain_id_t l_chain_id = chainsIt->second.mainChain;
 
-    dap_chain_addr_t *l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
-    dap_chain_id_t l_chain_id = m_chainsIdMap.value(network).second;
+    dap_chain_addr_t* l_wallet_addr = dap_chain_addr_from_str(l_wallet_addr_str);
 
-    json_object *l_json_obj = dap_chain_tx_compose_stake_lock_hold(l_net_id,
+    json_object* l_json_obj = dap_chain_tx_compose_stake_lock_hold(l_net_id,
                                                                    l_net_name,
                                                                    l_native_ticker,
                                                                    l_url_str,
@@ -111,14 +93,12 @@ QByteArray DapTxStakeLock::preparationJson(const QVariant &data, QString &errorM
                                                                    l_value_fee_str,
                                                                    l_reinvest_percent_str);
 
-    if (!l_json_obj)
+    if(!l_json_obj)
     {
         return getError("Failed to create stake lock transaction");
     }
 
-    QByteArray result(json_object_to_json_string(l_json_obj));
-
+    std::string result(json_object_to_json_string(l_json_obj));
+    json_object_put(l_json_obj);
     return result;
 }
-
-REGISTER_COMMAND_WRITE(DapTxStakeLock, "transaction")

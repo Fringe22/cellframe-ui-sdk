@@ -75,11 +75,17 @@ public:
     virtual QString commandName() const = 0;
     
 protected:
-    /**
-     * @brief Helper to get parameter from context
-     */
-    static QString param(const OperationContext& ctx, const QString& key) {
-        return ctx.effectiveParams.value(key).toString();
+    static QString paramQ(const Dap::ParamMap& params, const char* key)
+    {
+        auto it = params.find(key);
+        if(it != params.end())
+            return QString::fromStdString(it->second);
+        return QString();
+    }
+
+    static QString param(const OperationContext& ctx, const char* key)
+    {
+        return paramQ(ctx.effectiveParams, key);
     }
     
     /**

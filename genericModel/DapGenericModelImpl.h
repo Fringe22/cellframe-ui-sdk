@@ -153,51 +153,76 @@ int DapGenericModel<ItemStruct>::count() const
 template<typename ItemStruct>
 bool DapGenericModel<ItemStruct>::updateModel(const QList<Item>& newItems)
 {
-    // 1) Remove items that are not present anymore (from end to start)
-    if (!m_items.isEmpty())
+    // Fast path: empty newItems -> clear
+    if (newItems.isEmpty())
     {
-        QList<int> indicesToRemove;
-        for (int i = 0; i < m_items.size(); ++i)
-        {
-            if (!newItems.contains(m_items.at(i)))
-                indicesToRemove.append(i);
-        }
-        for (int k = indicesToRemove.size() - 1; k >= 0; --k)
-        {
-            remove(indicesToRemove.at(k));
-        }
+        if (!m_items.isEmpty())
+            clear();
+        return true;
     }
-
-    // 2) Update existing items' data or append new ones
-    for (const auto& newItem : newItems)
+    
+    // Fast path: empty model -> bulk insert
+    if (m_items.isEmpty())
     {
-        int idx = m_items.indexOf(newItem);
-        if (idx >= 0)
+        beginInsertRows(QModelIndex(), 0, newItems.size() - 1);
+        m_items = newItems;
+        endInsertRows();
+        emit sizeChanged();
+        emit sigSizeChanged(m_items.size());
+        return true;
+    }
+    
+    // Remove items not in newItems (from end)
+    for (int i = m_items.size() - 1; i >= 0; --i)
+    {
+        if (!newItems.contains(m_items.at(i)))
+            remove(i);
+    }
+    
+    // Update/add/reorder - O(n) amortized with indexOf using hash comparison
+    for (int targetIdx = 0; targetIdx < newItems.size(); ++targetIdx)
+    {
+        const Item& newItem = newItems.at(targetIdx);
+        int currentIdx = m_items.indexOf(newItem);
+        
+        if (currentIdx < 0)
         {
-            // Replace content to reflect fresh data
-            set(idx, newItem);
+            insert(targetIdx, newItem);
         }
         else
         {
-            insertAtEnd(newItem);
+            set(currentIdx, newItem);
+            if (currentIdx != targetIdx)
+            {
+                Item moving = m_items.at(currentIdx);
+                remove(currentIdx);
+                insert(targetIdx, moving);
+            }
         }
     }
 
-    // 3) Reorder to match newItems order (using remove/insert to avoid full reset)
-    for (int targetIndex = 0; targetIndex < newItems.size(); ++targetIndex)
+    emit sizeChanged();
+    emit sigSizeChanged(m_items.size());
+    return true;
+}
+
+template<typename ItemStruct>
+bool DapGenericModel<ItemStruct>::softUpdate(const QList<Item>& newItems)
+{
+    // Same items, possibly different order -> use layoutChanged (no flicker)
+    if (m_items.size() == newItems.size() && !m_items.isEmpty())
     {
-        const Item& desired = newItems.at(targetIndex);
-        int currentIndex = m_items.indexOf(desired);
-        if (currentIndex < 0)
-            continue; // Should not happen; already added above
-        if (currentIndex != targetIndex)
-        {
-            Item moving = m_items.at(currentIndex);
-            remove(currentIndex);
-            insert(targetIndex, moving);
-        }
+        emit layoutAboutToBeChanged();
+        m_items = newItems;
+        emit layoutChanged();
+        return true;
     }
-
+    
+    // Different size -> reset
+    beginResetModel();
+    m_items = newItems;
+    endResetModel();
+    emit sizeChanged();
     emit sigSizeChanged(m_items.size());
     return true;
 }

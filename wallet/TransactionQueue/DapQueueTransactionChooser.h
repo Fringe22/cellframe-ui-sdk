@@ -1,8 +1,12 @@
 #pragma once
 
 #include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/DapRequestBoundary.h"
 #include "DapTransactionQueueController.h"
 #include "handlers/Core/SessionRegistry.h"
+#include "CommandKeys.h"
+#include <QJsonDocument>
+#include <QJsonObject>
 
 class DapQueueTransactionChooser : public QObject
 {
@@ -32,25 +36,26 @@ public:
         if (toQueueManager(commandTx, request, opContext, respond))
         {
             // Queue is ready - execute command
-            auto queueCallback = [callback, opContext](const QVariant& result)
+            auto queueCallback = [callback, opContext](const DapJsonValue& jsonResult)
             {
+                QVariant result = Dap::toQVariant(jsonResult);
                 DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
                 Q_ASSERT_X(controller, "DapTransactionQueueController", "Not found");
                 controller->createTransactionRespond(result, opContext);
+
                 if(callback)
                 {
-                    callback(result);
+                    QVariant processedResult = processTransactionResult(result, opContext);
+                    callback(processedResult);
                 }
             };
 
-            // Session MUST be set by the caller (via processor->setSession)
-            auto* session = CommandExecution::SessionRegistry::instance()->findSession(opContext.sessionId);
+            auto* session = CommandExecution::SessionRegistry::instance()->findSession(QString::fromStdString(opContext.sessionId));
             Q_ASSERT_X(session, "DapQueueTransactionChooser::sendTxWithContext",
                        qPrintable(QString("Session required for command: %1, sessionId: %2")
-                                  .arg(commandTx, opContext.sessionId)));
-            
-            // Run with operation context - params stay clean
-            DapTaskRunner::runWithContext(commandTx, request, opContext, session, std::move(queueCallback));
+                                  .arg(commandTx, QString::fromStdString(opContext.sessionId))));
+
+            DapTaskRunner::run(commandTx.toStdString(), Dap::toJsonObject(request), opContext, session, std::move(queueCallback));
         }
         else
         {
@@ -60,6 +65,45 @@ public:
                 callback(respond);
             }
         }
+    }
+    
+    /**
+     * @brief Process transaction result to standardize error responses
+     * 
+     * On error (success: false):
+     * - Adds wallet_address from operation context
+     * - Removes queueHash from response
+     */
+    static QVariant processTransactionResult(const QVariant& result, const OperationContext& opContext)
+    {
+        QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+        if(doc.isNull())
+        {
+            return result;
+        }
+        
+        QJsonObject obj = doc.object();
+        QJsonObject resultObj = obj["result"].toObject();
+        
+        // Check if this is an error response
+        bool success = resultObj["success"].toBool(true);
+        if(!success)
+        {
+            // Add wallet_address from operation context
+            if(!opContext.walletAddress.empty())
+            {
+                resultObj["wallet_address"] = QString::fromStdString(opContext.walletAddress);
+            }
+            
+            // Remove queueHash from error response
+            resultObj.remove("queueHash");
+            resultObj.remove(Dap::KeysParam::HASH_QUEUE_KEY);
+            
+            obj["result"] = resultObj;
+            return QJsonDocument(obj).toJson();
+        }
+        
+        return result;
     }
 
 private:

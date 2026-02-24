@@ -3,6 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 void TestExportPublicCertificateToMempool::initTestCase()
 {
@@ -33,11 +34,12 @@ void TestExportPublicCertificateToMempool::testBasicExportToMempool()
     testData[Dap::KeysParam::CERT_NAME] = "test_cert";
     testData[Dap::KeysParam::NETWORK_NAME] = "TestNetwork";
     
-    QVariant result = command->respondToClient(testData);
-    QVERIFY2(!result.toString().isEmpty(), "Result should not be empty");
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     delete command;
 }
@@ -53,10 +55,12 @@ void TestExportPublicCertificateToMempool::testMissingCertificateName()
     testData.remove(Dap::KeysParam::CERT_NAME);
     testData[Dap::KeysParam::NETWORK_NAME] = "TestNetwork";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "certificate name");
@@ -75,10 +79,12 @@ void TestExportPublicCertificateToMempool::testInvalidCertificateName()
     testData[Dap::KeysParam::CERT_NAME] = "invalid..name";
     testData[Dap::KeysParam::NETWORK_NAME] = "TestNetwork";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "Invalid certificate name");
@@ -97,10 +103,12 @@ void TestExportPublicCertificateToMempool::testMissingNetwork()
     testData[Dap::KeysParam::CERT_NAME] = "test_cert";
     testData.remove(Dap::KeysParam::NETWORK_NAME);
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateErrorResponse(response, "network");
@@ -116,10 +124,12 @@ void TestExportPublicCertificateToMempool::testEmptyParameters()
     QVERIFY2(command != nullptr, "Test command should be created successfully");
     
     QVariantMap emptyData;
-    QVariant result = command->respondToClient(emptyData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(emptyData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateErrorResponse(response);
@@ -138,10 +148,12 @@ void TestExportPublicCertificateToMempool::testWeb3Response()
     testData[Dap::KeysParam::CERT_NAME] = "web3_cert";
     testData[Dap::KeysParam::NETWORK_NAME] = "TestNetwork";
     
-    QVariant result = command->respondToClient(testData);
-    
-    QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-    QVERIFY2(!doc.isNull(), "Response should be valid JSON");
+    DapJsonObject jsonParams = Dap::toJsonObject(testData);
+    DapJsonValue jsonResult = command->executeCommand(jsonParams);
+    QVariant v = Dap::toQVariant(jsonResult);
+    QJsonDocument doc = v.canConvert<QJsonDocument>() ? v.value<QJsonDocument>() : QJsonDocument();
+
+    QVERIFY2(!doc.isNull(), "Result should not be empty");
     
     QJsonObject response = doc.object();
     validateWeb3Response(response);
@@ -166,7 +178,7 @@ QVariantMap TestExportPublicCertificateToMempool::createWeb3TestData()
 
 ExportPublicCertificateToMempoolCommand* TestExportPublicCertificateToMempool::createTestCommand(const QString &serviceName)
 {
-    return new ExportPublicCertificateToMempoolCommand(serviceName);
+    return new ExportPublicCertificateToMempoolCommand(serviceName.toStdString());
 }
 
 void TestExportPublicCertificateToMempool::validateSuccessResponse(const QJsonObject &response)

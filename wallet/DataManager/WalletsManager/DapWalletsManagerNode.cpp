@@ -3,9 +3,10 @@
 #include "DapDataManager.h"
 #include <QMap>
 #include "DapTransactionQueueController.h"
-#include "Dispatcher/AppCommandDispatcher.h"
+#include "Dispatcher/AppCommandRunner.h"
 #include "Core/SessionRegistry.h"
 #include "DapWalletInterface.h"
+#include "NodeGlobals.h"
 
 DapWalletsManagerNode::DapWalletsManagerNode(DapDataManager *dataManager)
     : DapWalletsManagerBase(dataManager), m_walletsListTimer(new QTimer()), m_timerFeeUpdateWallet(new QTimer())
@@ -170,10 +171,7 @@ void DapWalletsManagerNode::updateListWallets()
 {
     QVariantMap request = {};
 
-    QPointer<DapWalletsManagerNode> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetListWalletsNodeCommand", request,
-            [self](const QVariant& result) { if (self) self->walletsListReceived(result); }));
+    AppCommandRunner::runSystem("DapGetListWalletsNodeCommand", request, this, &DapWalletsManagerNode::walletsListReceived);
 }
 
 void DapWalletsManagerNode::requestWalletInfo(const QString &walletName, const QString &network)
@@ -185,8 +183,5 @@ void DapWalletsManagerNode::requestWalletInfo(const QString &walletName, const Q
         {Dap::KeysParam::WALLET_NAME, walletName}
     };
 
-    QPointer<DapWalletsManagerNode> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSystem("DapGetWalletInfoQueueCommand", request,
-            [self](const QVariant& result) { if (self) self->rcvWalletInfo(result); }));
+    AppCommandRunner::runSystem("DapGetWalletInfoQueueCommand", request, this, &DapWalletsManagerNode::rcvWalletInfo);
 }
