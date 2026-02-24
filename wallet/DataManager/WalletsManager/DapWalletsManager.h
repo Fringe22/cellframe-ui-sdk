@@ -40,6 +40,7 @@ public:
     void setCurrentWallet(const QString& walletName);
     void setCurrentNetwork(const QString& network);
     void removeWallet(const QString &walletName);
+    void removeWalletFromDisk(const QVariantMap& walletList);
 
     void updateWalletInfo(const QString &walletName = "");
     void updateListWallets();
@@ -67,6 +68,7 @@ signals:
     void walletConfigSaveRequired(const QString& walletName);
     void walletInfoUpdated(const QString& walletName);
     void cachedDataStateChanged(bool isCached);
+    void walletRemoved(const QVariant& result);
 private slots:
     void firstWalletListRespondSlot();
     void walletListChangedSlot();

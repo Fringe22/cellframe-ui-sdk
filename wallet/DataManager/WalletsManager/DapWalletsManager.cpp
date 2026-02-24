@@ -79,6 +79,7 @@ void DapWalletsManager::createAppManager(const QString& priorityPath, const QStr
                     emit walletInfoUpdated(walletName);
                 }
             });
+    connect(m_walletsApp, &DapWalletsManagerApp::walletRemoved, this, &DapWalletsManager::walletRemoved);
 }
 
 void DapWalletsManager::removeAppManager()
@@ -254,6 +255,14 @@ void DapWalletsManager::removeWallet(const QString &walletName)
     if(m_walletsInfo.contains(walletName))
     {
         m_walletsInfo.remove(walletName);
+    }
+}
+
+void DapWalletsManager::removeWalletFromDisk(const QVariantMap &walletList)
+{
+    if(m_walletsApp)
+    {
+        m_walletsApp->removeWallet(walletList);
     }
 }
 
