@@ -16,6 +16,9 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
 
     QVariant resultVariant;
 
+    // Always use JSON-RPC (DapRunNodeCmdRequest) — RPC responses
+    // are the same regardless of remote/local mode.
+
     if (paramsMap.value(Dap::KeysParam::CONSOLE_MODE_KEY).toInt() > 0)
     {
         resultVariant = DapRunNodeCmdRequest().requestToNode(paramsMap);
@@ -34,10 +37,67 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
         if(respondObject.contains(Dap::JsonKeys::RESULT_KEY))
         {
             auto resultValue = respondObject.value(Dap::JsonKeys::RESULT_KEY);
-            if(resultValue.isObject())
+
+            // Check for JSON-RPC errors in the result array
+            // Node returns errors as: [{"errors":[{"code":-1,"message":"Command X is restricted"}]}]
+            if(resultValue.isArray())
+            {
+                QJsonArray resultArray = resultValue.toArray();
+                bool hasErrors = false;
+                QStringList errorMessages;
+
+                for (const QJsonValue &item : resultArray)
+                {
+                    if (item.isObject())
+                    {
+                        QJsonObject itemObj = item.toObject();
+                        if (itemObj.contains("errors") && itemObj["errors"].isArray())
+                        {
+                            QJsonArray errorsArray = itemObj["errors"].toArray();
+                            for (const QJsonValue &err : errorsArray)
+                            {
+                                if (err.isObject())
+                                {
+                                    QJsonObject errObj = err.toObject();
+                                    QString msg = errObj.value("message").toString();
+                                    if (!msg.isEmpty())
+                                    {
+                                        errorMessages.append(msg);
+                                        hasErrors = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (hasErrors)
+                {
+                    result = errorMessages.join("\n");
+                }
+                else
+                {
+                    result = QJsonDocument(resultArray).toJson(QJsonDocument::Indented);
+                    result.remove('[');
+                    result.remove(']');
+                    result.remove('(');
+                    result.remove(')');
+                    result.remove('{');
+                    result.remove('}');
+                    result = result.trimmed();
+                }
+            }
+            else if(resultValue.isObject())
+            {
                 result = QJsonDocument(resultValue.toObject()).toJson(QJsonDocument::Indented);
-            else if(resultValue.isArray())
-                result = QJsonDocument(resultValue.toArray()).toJson(QJsonDocument::Indented);
+                result.remove('[');
+                result.remove(']');
+                result.remove('(');
+                result.remove(')');
+                result.remove('{');
+                result.remove('}');
+                result = result.trimmed();
+            }
             else if(resultValue.isString())
                 result = resultValue.toString().toUtf8();
             else
@@ -49,15 +109,14 @@ QVariant DapRunCmdCommand::respondToClient(const QVariant &args)
         else
         {
             result = QJsonDocument(respondObject).toJson(QJsonDocument::Indented);
+            result.remove('[');
+            result.remove(']');
+            result.remove('(');
+            result.remove(')');
+            result.remove('{');
+            result.remove('}');
+            result = result.trimmed();
         }
-
-        result.remove('[');
-        result.remove(']');
-        result.remove('(');
-        result.remove(')');
-        result.remove('{');
-        result.remove('}');
-        result = result.trimmed();
 
         if(paramsMap.contains(Dap::KeysParam::IS_CONSOLE_KEY) && result.size() > 14000)
         {

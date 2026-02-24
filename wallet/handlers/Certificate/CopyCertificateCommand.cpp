@@ -58,8 +58,9 @@ QVariant CopyCertificateCommand::respondToClient(const QVariant &args)
         QFile destFile(destPath);
         if(destFile.exists())
         {
-            qDebug() << "[CopyCertificateCommand] The file already exists.";
-            return true;
+            error = "Certificate name already exists";
+            qDebug() << "[CopyCertificateCommand] The file already exists at destination:" << destPath;
+            return false;
         }
         
         QFile sourceFile(sourceFilePath);
