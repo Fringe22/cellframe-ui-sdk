@@ -14,8 +14,6 @@ DapWalletsManagerApp::DapWalletsManagerApp(DapDataManager *dataManager, const QS
     connect(m_timerUpdateWallet, &QTimer::timeout, this, &DapWalletsManagerApp::updateCurrentWallet);
 
     connect(m_timerAlarmUpdateWallet, &QTimer::timeout, this, &DapWalletsManagerApp::alarmTimerSlot, Qt::QueuedConnection);
-    updateListWallets();
-    m_walletsListTimer->start(TIME_WALLET_LIST_UPDATE);
 }
 
 void DapWalletsManagerApp::netListChangedSlot()

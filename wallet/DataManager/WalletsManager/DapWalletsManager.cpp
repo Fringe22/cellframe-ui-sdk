@@ -1,5 +1,6 @@
 #include "DapWalletsManager.h"
 #include "DapDataManager.h"
+#include <QMutexLocker>
 
 #define DEBUG qDebug() << "[DapWalletsManager] "
 #define WARNING qWarning() << "[DapWalletsManager] "
@@ -385,6 +386,32 @@ void DapWalletsManager::updateAllWalletsInfo()
     if(m_walletsApp) m_walletsApp->updateAllWalletsInfo();
 }
 
+bool DapWalletsManager::isUpdatingAllWallets() const
+{
+    bool appUpdating = m_walletsApp && m_walletsApp->isUpdatePending();
+    bool nodeUpdating = m_walletsNode && m_walletsNode->isUpdatePending();
+    return appUpdating || nodeUpdating;
+}
+
+QMap<QString, CommonWallet::WalletInfo> DapWalletsManager::getWalletsInfoCopy() const
+{
+    QMutexLocker locker(&m_walletsInfoMutex);
+    return m_walletsInfo;
+}
+
+void DapWalletsManager::updateWalletNetworkInfo(const QString& walletName, const QString& network, const CommonWallet::WalletNetworkInfo& netInfo)
+{
+    {
+        QMutexLocker locker(&m_walletsInfoMutex);
+        if(!m_walletsInfo.contains(walletName))
+        {
+            return;
+        }
+        m_walletsInfo[walletName].walletInfo[network] = netInfo;
+    }
+    emit walletInfoChanged(walletName, network);
+}
+
 int DapWalletsManager::getIndexWallet(const QString &walletName) const
 {
     auto& walletsInfo = getWalletsInfo();
@@ -460,6 +487,7 @@ void DapWalletsManager::walletListChangedSlot()
 
         if (hasLiveData || !m_isCachedData)
         {
+            QMutexLocker locker(&m_walletsInfoMutex);
             // Preserve rich cached data when transitioning to live mode before full info arrives from node.
             // Node managers often return skeleton data (name/path only) without addresses/balances/pkey.
             for (auto it = walletList.begin(); it != walletList.end(); ++it)
@@ -591,11 +619,14 @@ void DapWalletsManager::walletInfoChangedSlot(const CommonWallet::WalletInfo& in
     // but the app manager (or cache) may have set it earlier.
     QString preservedPath = oldWalletInfo.path;
 
-    m_walletsInfo.insert(walletName, info);
-
-    if (m_walletsInfo[walletName].path.isEmpty() && !preservedPath.isEmpty())
     {
-        m_walletsInfo[walletName].path = preservedPath;
+        QMutexLocker locker(&m_walletsInfoMutex);
+        m_walletsInfo.insert(walletName, info);
+
+        if (m_walletsInfo[walletName].path.isEmpty() && !preservedPath.isEmpty())
+        {
+            m_walletsInfo[walletName].path = preservedPath;
+        }
     }
 
     emit walletInfoChanged(walletName, networkName);
@@ -668,10 +699,7 @@ const QString DapWalletsManager::getCurrentWalletManagers()
 
 void DapWalletsManager::onSubManagerAllWalletsInfoUpdated()
 {
-    bool nodeFinished = !m_walletsNode || m_walletsNode->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
-    bool appFinished = !m_walletsApp || m_walletsApp->getUpdateType() != DapWalletsManagerBase::UpdateType::SINGLE_INFO_UPDATE;
-
-    if (nodeFinished && appFinished)
+    if(!isUpdatingAllWallets())
     {
         emit allWalletsInfoUpdated();
     }

@@ -38,6 +38,8 @@ public:
     void startBackgroundUpdate();
     void setBackgroundUpdateKey();
 
+    bool isUpdatePending() const { return m_updatePending; }
+
     void setAuthtorizedList(QStringList list);
 public slots:
     virtual void updateListWallets() {}
@@ -74,13 +76,15 @@ protected:
     QVariantList m_duplicateWallets;
     QString m_priorityWallet = "";
 
-    const int FULL_TIMEOUT_UPDATE = 300000;
+    static constexpr int FULL_TIMEOUT_UPDATE = 300000;
 
     bool m_isFirstRespond = false;
     bool m_isRequestInfo = false;
 
-    const int TIME_WALLET_INFO_UPDATE = 30000;
-    const int TIME_WALLET_LIST_UPDATE = 10000;
+    static constexpr int TIME_WALLET_INFO_UPDATE = 30000;
+    static constexpr int TIME_WALLET_LIST_UPDATE = 10000;
+
+    bool m_updatePending = false;
 
     UpdateType m_updateType = UpdateType::SINGLE;
 

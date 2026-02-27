@@ -3,6 +3,7 @@
 #include "DapWalletInterface.h"
 #include "Response/DapListNetworksResponse.h"
 #include "Response/DapWalletInfoResponse.h"
+#include <QElapsedTimer>
 
 DapGetWalletInfoCommand::DapGetWalletInfoCommand(const QString &asServicename, QObject *parent)
     : DapAbstractCommand(asServicename, parent)
@@ -20,6 +21,9 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     }
 
     DapAbstractCommand::respondToClient(args);
+    QElapsedTimer commandTimer;
+    commandTimer.start();
+
     QVariantMap params = args.toMap();
     bool isWeb3 = params.contains(Dap::KeysParam::WEB3);
     QString network = params.value(Dap::KeysParam::NETWORK_NAME).toString();
@@ -28,11 +32,19 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     QString nodeUrl = params.value(Dap::KeysParam::NODE_URL).toString();
     auto getNetworkObject = [this, &nodeUrl](const QString& walletName, const QString& walletAddress, const QString& network) -> QJsonObject
     {
+        QElapsedTimer nodeTimer;
+        nodeTimer.start();
+
         QVariantMap request = {{Dap::KeysParam::WALLET_NAME, walletName}
                                 ,{Dap::KeysParam::WALLET_ADDRESS, walletAddress}
                                 ,{Dap::KeysParam::NETWORK_NAME, network}
                                ,{Dap::KeysParam::NODE_URL, nodeUrl}};
         auto result = DapWalletInfoResponse().getWalletInfo(request);
+
+        qint64 nodeElapsed = nodeTimer.elapsed();
+        qDebug() << QString("[DapGetWalletInfoCommand] Node request: wallet=%1, network=%2, elapsed=%3 ms, tokens=%4")
+                    .arg(walletName, network, QString::number(nodeElapsed), QString::number(result.tokenList.size()));
+
         QString walletAddr = walletAddress.isEmpty() ? result.address : walletAddress;
         QJsonArray tokenArray;
         for(const auto& token: result.tokenList)
@@ -127,6 +139,10 @@ QVariant DapGetWalletInfoCommand::respondToClient(const QVariant &args)
     {
         resultDoc.setObject(QJsonObject({{RESULT_KEY, walletObj}}));
     }
+
+    qDebug() << QString("[DapGetWalletInfoCommand] Total: wallet=%1, network=%2, elapsed=%3 ms, web3=%4")
+                .arg(walletName, network, QString::number(commandTimer.elapsed()), isWeb3 ? "true" : "false");
+
     return resultDoc.toJson();
 }
 

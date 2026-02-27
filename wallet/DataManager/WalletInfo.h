@@ -24,6 +24,7 @@ namespace CommonWallet
         QString network = QString();
         QString address = QString();
         bool isLoad = false;
+        qint64 lastUpdated = 0;
         // tokenName  info
         QList<WalletTokensInfo> networkInfo;
     };

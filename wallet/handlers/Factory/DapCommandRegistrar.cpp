@@ -114,6 +114,7 @@
 #include "Web3Commands/DapGetListWalletManager.h"
 #include "Web3Commands/DapGetListNetworkManager.h"
 #include "Web3Commands/DapGetWalletOutputsCommand.h"
+#include "Web3Commands/DapGetWalletInfoManagerCommand.h"
 
 // SrvDex Commands (srv_dex API)
 #include "SrvDex/DapGetSrvDexPairsCommand.h"
@@ -188,6 +189,7 @@ void DapCommandRegistrar::commandRegistrar()
     DapWorkerAutoRegistrar<DapGetWalletHistoryCommand>("DapGetWalletHistoryCommand");
     DapWorkerAutoRegistrar<DapGetTxHistoryByTx>("DapGetTxHistoryByTx");
     DapWorkerAutoRegistrar<DapGetWalletInfoCommand>("DapGetWalletInfoCommand");
+    DapWorkerAutoRegistrar<DapGetWalletInfoManagerCommand>("DapGetWalletInfoManagerCommand");
     DapWorkerAutoRegistrar<DapGetWalletInfoQueueCommand>("DapGetWalletInfoQueueCommand");
     DapWorkerAutoRegistrar<DapGetWalletOutputsCommand>("DapGetWalletOutputsCommand");
     DapWorkerAutoRegistrar<DapLedgerTxHashCommand>("DapLedgerTxHashCommand");

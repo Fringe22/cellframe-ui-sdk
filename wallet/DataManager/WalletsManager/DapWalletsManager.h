@@ -3,6 +3,7 @@
 #include "DapWalletsManagerApp.h"
 #include "DapWalletsManagerNode.h"
 #include "DapWalletCache.h"
+#include <QMutex>
 
 class DapWalletsManager : public DapAbstractDataManager
 {
@@ -56,6 +57,11 @@ public:
     void updateAllWallets();
     void updateAllWalletsInfo();
     int getIndexWallet(const QString& walletName) const;
+
+    bool isUpdatingAllWallets() const;
+
+    QMap<QString, CommonWallet::WalletInfo> getWalletsInfoCopy() const;
+    void updateWalletNetworkInfo(const QString& walletName, const QString& network, const CommonWallet::WalletNetworkInfo& netInfo);
 signals:
     void currentNetworkChanged();
     void currentWalletChanged();
@@ -91,5 +97,7 @@ private:
 
     bool m_isBackGroundUpdate = false;
     bool m_isCachedData = false;
+
+    mutable QMutex m_walletsInfoMutex;
 };
 

@@ -130,7 +130,7 @@ private:
                             m_serviceSignals = {{"GetNetworks",         {DATA_MANAGERS,     {"DapGetListNetworkManager"}}}
                                                , {"GetWallets",         {DATA_MANAGERS,     {"DapGetListWalletManager"}}}
                                                , {"GetVersions",        {"",                {"DapGetNodeVersionCommand"}}}
-                                               , {"GetDataWallet",      {WALLET_CHECK_KEY,  {"DapGetWalletInfoCommand"}}}
+                                               , {"GetDataWallet",      {DATA_MANAGERS,      {"DapGetWalletInfoManagerCommand"}}}
                                                , {"GetTransactions",    {"",                {"DapTransactionListCommand"}}}
                                                , {"GetMempoolList",     {"",                {"DapMempoolListCommand"}}}
                                                , {"GetFee",             {"",                {"DapGetFeeCommand"}}}

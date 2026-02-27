@@ -2,6 +2,7 @@
 #include "DapDataManager.h"
 #include "DapTransactionQueueController.h"
 #include "DapWalletInterface.h"
+#include <QDateTime>
 
 DapWalletsManagerBase::DapWalletsManagerBase(DapDataManager *dataManager)
     : DapAbstractDataManager(dataManager), m_timerUpdateWallet(new QTimer())
@@ -51,10 +52,14 @@ void DapWalletsManagerBase::walletsUpdated()
 {
     clearRequestData();
 
-    if (m_updateType == UpdateType::SINGLE_INFO_UPDATE)
+    if(m_updateType == UpdateType::SINGLE_INFO_UPDATE)
     {
         m_updateType = UpdateType::SINGLE;
         emit allWalletsInfoUpdated();
+    }
+    else if(m_updateType == UpdateType::All)
+    {
+        m_updatePending = false;
     }
 
     m_timerUpdateWallet->start(TIME_WALLET_INFO_UPDATE);
@@ -91,11 +96,16 @@ void DapWalletsManagerBase::setAuthtorizedList(QStringList list)
 
 void DapWalletsManagerBase::fullUpdate()
 {
-    if (!m_walletsInfo.isEmpty())
+    m_updatePending = true;
+    if(m_walletsInfo.isEmpty())
     {
-        m_updateType = UpdateType::All;
-        updateInfoWallets();
+        m_updatePending = false;
+        emit allWalletsInfoUpdated();
+        return;
     }
+
+    m_updateType = UpdateType::All;
+    updateInfoWallets();
 }
 
 void DapWalletsManagerBase::startBackgroundUpdate()
@@ -403,6 +413,7 @@ void DapWalletsManagerBase::rcvWalletInfoBase(const QVariant &rcvData)
         netInfo.networkInfo.append(std::move(token));
     }
     netInfo.isLoad = true;
+    netInfo.lastUpdated = QDateTime::currentMSecsSinceEpoch();
 
     if (!m_walletsInfo.contains(walletName))
     {
@@ -483,6 +494,8 @@ void DapWalletsManagerBase::rcvWalletInfoBase(const QVariant &rcvData)
             wallet.walletInfo.insert(networkName, netInfo);
             isUpdateNetwork = true;
         }
+
+        wallet.walletInfo[networkName].lastUpdated = QDateTime::currentMSecsSinceEpoch();
 
         if(isUpdateNetwork)
         {        
