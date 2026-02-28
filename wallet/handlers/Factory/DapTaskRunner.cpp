@@ -7,6 +7,9 @@
 #include <condition_variable>
 #include <vector>
 #include <cassert>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #define LOG_TAG "DapTaskRunner"
 
@@ -30,7 +33,19 @@ public:
                         std::unique_lock<std::mutex> lock(m_mutex);
                         m_cv.wait(lock, [this]() { return m_stop || !m_tasks.empty(); });
                         if(m_stop && m_tasks.empty())
+                        {
+#ifdef _WIN32
+                            // On MinGW, simultaneous thread exits cause a deadlock:
+                            // worker ~_State_impl → free() (heap lock) vs
+                            // DllMain DLL_THREAD_DETACH (loader lock).
+                            // ExitThread skips _State_impl/CRT cleanup, preventing
+                            // heap lock acquisition that causes circular dependency.
+                            lock.unlock();
+                            ExitThread(0);
+#else
                             return;
+#endif
+                        }
                         task = std::move(m_tasks.front());
                         m_tasks.pop();
                     }
@@ -89,17 +104,21 @@ public:
                 [this]() { return m_completedCount >= m_enqueuedCount || m_tasks.empty(); });
         }
 
+#ifdef _WIN32
+        // Workers exit via ExitThread — no join/detach/new needed.
+        // Any heap operation (malloc/free) would deadlock because
+        // DllMain(DLL_THREAD_DETACH) under loader lock may need heap,
+        // while worker threads doing free() hold heap lock waiting for loader.
+        // Pool object is intentionally leaked (see pool()), so std::thread
+        // destructors never fire and std::terminate is avoided.
+#else
         for(auto& w : m_workers)
         {
             if(w.joinable())
-            {
-                if(timeoutMs > 0)
-                    w.join();
-                else
-                    w.detach();
-            }
+                w.detach();
         }
         m_workers.clear();
+#endif
     }
 
 private:
@@ -115,8 +134,15 @@ private:
 
 ThreadPool& pool()
 {
+#ifdef _WIN32
+    // Intentionally leaked: prevents ~ThreadPool → ~std::thread → std::terminate
+    // for workers that exited via ExitThread (still appear "joinable").
+    static ThreadPool* p = new ThreadPool(16);
+    return *p;
+#else
     static ThreadPool p(16);
     return p;
+#endif
 }
 
 } // anonymous namespace
