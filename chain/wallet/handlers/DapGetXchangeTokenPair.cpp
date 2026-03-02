@@ -37,7 +37,7 @@ QVariant DapGetXchangeTokenPair::respondToClient(const QVariant &args)
 
         int index = result.indexOf("\n");
 
-        QStringList pairs = result.mid(index+1).split(' ', QString::SkipEmptyParts);
+        QStringList pairs = result.mid(index+1).split(' ', Qt::SkipEmptyParts);
         for(const auto &p : pairs)
         {
             if (p.contains(":"))

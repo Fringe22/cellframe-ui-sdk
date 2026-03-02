@@ -1,4 +1,5 @@
  QT += core
+ greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
 
 INCLUDEPATH += $$PWD $$PWD/../ \
     $$PWD/models
