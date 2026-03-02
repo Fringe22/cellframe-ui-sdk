@@ -15,6 +15,8 @@ public:
     static void processStakeDelegate(QJsonObject& obj, const QVariantMap &params);
     static void processSharedHold(QJsonObject& obj, const QVariantMap &params);
     static void processSharedTake(QJsonObject& obj, const QVariantMap &params);
+    static void processSrvDexOrder(QJsonObject& obj, const QVariantMap &params);
+    static void processSrvDexPurchase(QJsonObject& obj, const QVariantMap &params);
 
     static QMap<QString, void (*)(QJsonObject &, const QVariantMap &)> &processors();
 

@@ -1,5 +1,5 @@
 #include "DapFeeResponse.h"
-#include "CommandType.h"
+// #include "CommandType.h"
 
 DapFeeResponse::DapFeeResponse(QObject *parent)
     : DapFeeRequest(parent)

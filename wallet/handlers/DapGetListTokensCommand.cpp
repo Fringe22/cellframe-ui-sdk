@@ -15,7 +15,7 @@ QVariant DapGetListTokensCommand::respondToClient(const QVariant &args)
 
     /// TODO: to refactor
     /// LOCAL - default
-    QVariantMap request = {{Dap::KeysParam::NODE_URL,DapNodeMode::getNodeUrl()}};
+    QVariantMap request = args.toMap();
     QStringList netlist = DapListNetworksResponse().getListNetworks(request);
 
     for (const QString &net : std::as_const(netlist))

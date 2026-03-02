@@ -1,5 +1,5 @@
 #include "DapListTokensResponse.h"
-#include "CommandType.h"
+// #include "CommandType.h"
 
 DapListTokensResponse::DapListTokensResponse(QObject *parent)
     : DapListTokensRequest(parent)
@@ -63,7 +63,18 @@ QMap<QString, LedgerSpace::TokensData> DapListTokensResponse::getListTokens(cons
                 tokenData.type            = tokenObj.value(key).toString();
             }
 
-            tokenData.flags           = tokenObj.value("flags").toString();
+            // Handle both string and array formats for flags
+            // Backend returns "NONE" as string, but other flags as JSON array like ["ALL_ALLOWED"]
+            QJsonValue flagsValue = tokenObj.value("flags");
+            if (flagsValue.isArray()) {
+                QStringList flagsList;
+                for (const auto &flag : flagsValue.toArray()) {
+                    flagsList.append(flag.toString());
+                }
+                tokenData.flags = flagsList.join(", ");
+            } else {
+                tokenData.flags = flagsValue.toString();
+            }
             tokenData.supplyCurrent   = tokenObj.value("supply_current").toString();
             tokenData.supplyTotal     = tokenObj.value("supply_total").toString();
             tokenData.decimals        = tokenObj.value("decimals").toString();

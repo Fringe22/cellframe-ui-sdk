@@ -1,5 +1,5 @@
 #include "DapBlockListSignedInfoRequest.h"
-#include "Helpers/CommandKeys.h"
+#include "CommandKeys.h"
 
 DapBlockListSignedInfoRequest::DapBlockListSignedInfoRequest(QObject *parent)
     : DapRequestBase(parent)

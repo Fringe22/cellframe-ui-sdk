@@ -1,5 +1,5 @@
 #include "DapListWalletsResponse.h"
-#include "CommandType.h"
+// #include "CommandType.h"
 #include "DapWalletInterface.h"
 
 DapListWalletsResponse::DapListWalletsResponse(QObject *parent)
@@ -29,11 +29,21 @@ QMap<QString,QString> DapListWalletsResponse::getListWallets_depricated(const QV
     {
         auto walletObject = item.toObject();
 
-        if(!walletObject.contains("wallet"))
+        // Support both "Wallet" (wallet list) and "wallet" (some node versions)
+        QString tmpName;
+        if(walletObject.contains("Wallet"))
+        {
+            tmpName = walletObject["Wallet"].toString();
+        }
+        else if(walletObject.contains("wallet"))
+        {
+            tmpName = walletObject["wallet"].toString();
+        }
+        else
         {
             continue;
         }
-        QString tmpName = walletObject["wallet"].toString();
+
         auto tmpList = tmpName.split(".");
         if(tmpList.size() != 2)
         {
@@ -93,11 +103,21 @@ QJsonArray DapListWalletsResponse::getListWallets(const QVariantMap &a_params)
     {
         auto walletObject = item.toObject();
 
-        if(!walletObject.contains("wallet"))
+        // Support both "Wallet" (wallet list) and "wallet" (some node versions)
+        QString tmpName;
+        if(walletObject.contains("Wallet"))
+        {
+            tmpName = walletObject["Wallet"].toString();
+        }
+        else if(walletObject.contains("wallet"))
+        {
+            tmpName = walletObject["wallet"].toString();
+        }
+        else
         {
             continue;
         }
-        QString tmpName = walletObject["wallet"].toString();
+
         auto tmpList = tmpName.split(".");
         if(tmpList.size() != 2)
         {
