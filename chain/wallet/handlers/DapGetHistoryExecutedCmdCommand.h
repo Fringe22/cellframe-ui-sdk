@@ -6,6 +6,7 @@
 #include <QDir>
 
 #include "DapAbstractCommand.h"
+#include "DapAndroidCompat.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"
