@@ -32,6 +32,7 @@ public:
     const QString& getWalletPriority() const { return m_priorityWallet; }
     void cleareWalletPriority() { m_priorityWallet.clear(); }
     bool isFirstRespond() { return m_isFirstRespond; }
+    bool isBusy() const { return m_isRequestInfo || !m_lastRequestInfoNetworkName.isEmpty(); }
 
     UpdateType getUpdateType() const { return m_updateType; }
 
