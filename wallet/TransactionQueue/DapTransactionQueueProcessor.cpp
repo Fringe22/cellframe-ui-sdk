@@ -97,6 +97,13 @@ void DapTransactionQueueProcessor::processSrvDexOrder(QJsonObject &obj, const QV
             obj.insert("token", tokenBuy);
         }
     }
+
+    // Set value from VALUE key (DEX uses VALUE, not AMOUNT)
+    QString value = params.value(Dap::KeysParam::VALUE).toString();
+    if (!value.isEmpty())
+    {
+        obj.insert("value", value);
+    }
     
     // Add order hash for tracking if available
     QString orderHash = params.value(Dap::KeysParam::ORDER_HASH).toString();
@@ -113,6 +120,13 @@ void DapTransactionQueueProcessor::processSrvDexPurchase(QJsonObject &obj, const
     if (!tokenSell.isEmpty())
     {
         obj.insert("token", tokenSell);
+    }
+
+    // Set value from VALUE key (DEX uses VALUE, not AMOUNT)
+    QString value = params.value(Dap::KeysParam::VALUE).toString();
+    if (!value.isEmpty())
+    {
+        obj.insert("value", value);
     }
     
     // Add order hash for single order purchase

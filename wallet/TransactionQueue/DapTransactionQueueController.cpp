@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QDateTime>
 #include <QJsonObject>
+#include <QJsonDocument>
 #include <QJsonArray>
 #include <QDir>
 #include "../DapTypes/DapCoin.h"
@@ -848,7 +849,7 @@ QJsonArray DapTransactionQueueController::getHistoryInfo(const QString &addr)
         }
         
         DapTransactionQueueProcessor::process(itemObject, item.paramCommand, item.nameCommand);
-        
+
         result.append(std::move(itemObject));
     }
 
