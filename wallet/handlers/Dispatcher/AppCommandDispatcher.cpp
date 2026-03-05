@@ -11,6 +11,7 @@
 #include "DataManager/NodeConfig.h"
 #include "Helpers/CommandKeys.h"
 
+#include <DapJsonCpp/DapJsonDocument.h>
 #include <QDebug>
 #include <QJsonDocument>
 #include <QJsonObject>

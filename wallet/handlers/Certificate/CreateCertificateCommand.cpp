@@ -2,6 +2,9 @@
 #include "Helpers/CommandKeys.h"
 #include "Helpers/DapPathDefines.h"
 #include "../CertificateManager/DapCertificateType.h"
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
 #include "dap_cert.h"
 #include "dap_enc_key.h"
 #include <DapJsonCpp/DapJsonDocument.h>
@@ -40,7 +43,7 @@ DapJsonValue CreateCertificateCommand::executeCommand(const DapJsonObject& param
     std::string status = statusOK();
     DapJsonObject data;
 
-    std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
+    std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
     std::string certPath = defaultCaDir + "/" + certName + ".dcert";
 
     struct stat st;
@@ -119,7 +122,7 @@ bool CreateCertificateCommand::addMetaDataToCert(const std::string& certName, co
 {
     dapDebug() << "[CreateCertificateCommand] Adding metadata to certificate:" << certName.c_str();
 
-#ifndef Q_OS_IOS
+#if !(defined(__APPLE__) && TARGET_OS_IOS)
     for(const auto& key : metaData.keys())
     {
         std::string value = metaData.value(key).toString();

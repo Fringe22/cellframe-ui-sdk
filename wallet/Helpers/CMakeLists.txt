@@ -2,6 +2,8 @@
 add_library(dap-wallet-helpers-core STATIC
     CommandKeys.cpp
     CommandKeys.h
+    DapPathDefines.cpp
+    DapPathDefines.h
     DapRequestTypes.h
     OperationContext.cpp
     OperationContext.h
@@ -29,6 +31,7 @@ list(FILTER SOURCES EXCLUDE REGEX "Test/.*")
 list(FILTER HEADERS EXCLUDE REGEX "Test/.*")
 # Exclude files already in dap-wallet-helpers-core
 list(FILTER SOURCES EXCLUDE REGEX "CommandKeys\\.cpp$")
+list(FILTER SOURCES EXCLUDE REGEX "DapPathDefines\\.cpp$")
 list(FILTER SOURCES EXCLUDE REGEX "OperationContext\\.cpp$")
 
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCES} ${HEADERS})

@@ -69,6 +69,6 @@ private:
     QString m_nodeVersion = "";
     QString m_nodeVersionFromFile = "";
 
-    const QString FILE_NAME = QString(Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/dictionary.bin");
+    const QString FILE_NAME = QString::fromStdString(Dap::UiSdkDefines::DEFAULT_DATA_PATH) + "/dictionary.bin";
 };
 

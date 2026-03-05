@@ -61,5 +61,5 @@ int DapConfigReader::getItemInt(const char *a_section_path, const char *a_item_n
 
 QString DapConfigReader::getConfigPath()
 {
-    return Dap::UiSdkDefines::CellframeNode::CONFIG_PATH;
+    return QString::fromStdString(Dap::UiSdkDefines::CellframeNode::CONFIG_PATH);
 }

@@ -101,8 +101,8 @@ DapJsonValue DumpCertificateCommand::executeCommand(const DapJsonObject& params)
 std::string DumpCertificateCommand::resolveCertificatePath(const std::string& certName, const std::string& certPath, const std::string& categoryCert)
 {
     std::string path;
-    std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
-    std::string shareCaDir = Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR.toStdString();
+    std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
+    std::string shareCaDir = Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR;
 
     if(!categoryCert.empty())
     {

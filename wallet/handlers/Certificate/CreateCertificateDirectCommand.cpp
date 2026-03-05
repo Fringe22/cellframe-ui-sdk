@@ -1,6 +1,5 @@
 #include "CreateCertificateDirectCommand.h"
 #include "Helpers/CommandKeys.h"
-#include "Helpers/DapPathDefines.h"
 #include "../CertificateManager/DapCertificateType.h"
 
 #include "dap_common.h"

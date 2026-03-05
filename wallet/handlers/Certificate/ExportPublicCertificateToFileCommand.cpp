@@ -76,7 +76,7 @@ DapJsonValue ExportPublicCertificateToFileCommand::executeCommand(const DapJsonO
         }
         else
         {
-            std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
+            std::string defaultCaDir = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
             std::string newFilePath = defaultCaDir + "/" + newCertName + ".dcert";
             result = getSimpleCertificateInfo(newFilePath, DapCertificateType::DefaultDir);
         }
