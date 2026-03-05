@@ -232,11 +232,16 @@ QString AppCommandDispatcher::checkPermissions(const CommandRequest& request,
     }
 
     // Check wallet existence and access
+    // Skip existence check for write commands that don't use the transaction
+    // queue (e.g. DapCreateWalletCommand, DapCreateWalletNodeCommand).
+    // These commands *create* the wallet, so it doesn't exist yet.
+    bool skipWalletExistence = (descriptor->type() == CommandType::Write)
+                            && !descriptor->usesTransactionQueue();
     QString wallet = request.params.value(Dap::KeysParam::WALLET_NAME).toString();
     if(!wallet.isEmpty())
     {
         // Check if wallet exists in the system
-        if(m_walletExistsChecker && !m_walletExistsChecker(wallet))
+        if(!skipWalletExistence && m_walletExistsChecker && !m_walletExistsChecker(wallet))
         {
             qWarning() << LOG_TAG << "Wallet not found:" << wallet;
             return QString("Wallet '%1' not found").arg(wallet);
