@@ -13,10 +13,12 @@ target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../../TransactionQueue
 )
 
-target_link_libraries(${PROJECT_NAME} PUBLIC
-    Qt6::Core
-    dap-handlers-base
-    dap-handlers-factory
+target_link_libraries(${PROJECT_NAME}
+    PUBLIC
+        dap-handlers-base
+        dap-handlers-factory
+    PRIVATE
+        Qt6::Core
 )
 
 
