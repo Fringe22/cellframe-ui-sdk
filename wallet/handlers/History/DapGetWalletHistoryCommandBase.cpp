@@ -1000,6 +1000,60 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             }
             
             txHeader.insert(ADDRESS_KEY, "DEX");
+
+            // Add mempool DEX transaction to queue for cross-machine pending display
+            if (!tx_hash.isEmpty())
+            {
+                DapTransactionQueueController *ctrl = DapTransactionQueueController::getTransactionController();
+                if (ctrl)
+                {
+                    // Check if this hash is already tracked in any wallet's queue
+                    bool alreadyTracked = false;
+                    const auto &q = ctrl->getQueue();
+                    for (auto qIt = q.begin(); qIt != q.end() && !alreadyTracked; ++qIt)
+                    {
+                        for (const auto &t : qIt.value())
+                        {
+                            if (t.hash == tx_hash)
+                            {
+                                alreadyTracked = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!alreadyTracked)
+                    {
+                        // Map DEX action to command name (must contain "SrvDex" for queue scanner)
+                        QString nameCmd;
+                        if (action == "open")
+                            nameCmd = "DapTxSrvDexOrderCreate";
+                        else if (action == "close")
+                            nameCmd = "DapTxSrvDexOrderRemove";
+                        else if (action == "use")
+                            nameCmd = "DapTxSrvDexPurchase";
+                        else
+                            nameCmd = "DapTxSrvDex_" + action;
+
+                        QVariantMap queueParams;
+                        queueParams.insert(Dap::KeysParam::WALLET_ADDRESS, walletAddr);
+                        queueParams.insert(Dap::KeysParam::NETWORK_NAME, net);
+                        // NODE_URL is required for MempoolCheckCommand cleanup
+                        queueParams.insert(Dap::KeysParam::NODE_URL,
+                                           params.value(Dap::KeysParam::NODE_URL));
+                        // Mark as discovered from mempool (another device) — incomplete data
+                        queueParams.insert("FROM_MEMPOOL", true);
+
+                        QString queueHash = "mempool_" + tx_hash;
+                        ctrl->addNewTransaction(nameCmd, queueParams, walletAddr, tx_hash, queueHash, true);
+
+                        qDebug() << "[DEX Mempool] Added pending DEX to queue:"
+                                 << "hash:" << tx_hash << "action:" << action
+                                 << "wallet:" << walletAddr << "cmd:" << nameCmd
+                                 << "FROM_MEMPOOL:" << true;
+                    }
+                }
+            }
         }
 
         txHistory.append(std::move(txHeader));
