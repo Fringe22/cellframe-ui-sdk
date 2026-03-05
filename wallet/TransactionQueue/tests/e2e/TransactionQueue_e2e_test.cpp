@@ -2,7 +2,6 @@
 #include <QTemporaryDir>
 #include <QDateTime>
 #include "../../DapTransactionQueueController.h"
-#include "../../DapTransactionQueueProcessor.h"
 #include "../../DapQueueTransactionChooser.h"
 // Commands are auto-registered via REGISTER_DAP_COMMAND in their .cpp files
 
@@ -23,18 +22,18 @@ private:
 
     /**
      * @brief Helper to create OperationContext for tests
-     * Replaces old addNewTransaction(commandName, params, walletAddr, hash, queueHash) API
+     * Uses std::string / Dap::ParamMap as required by current OperationContext API
      */
-    void addTestTransaction(const QString& commandName, const QVariantMap& params,
+    void addTestTransaction(const QString& commandName, const Dap::ParamMap& params,
                            const QString& walletAddr, const QString& hash, const QString& queueHash)
     {
         OperationContext op;
-        op.commandName = commandName;
+        op.commandName = commandName.toStdString();
         op.bootstrapParams = params;
         op.effectiveParams = params;
-        op.walletAddress = walletAddr;
-        op.txHash = hash;
-        op.queueHash = queueHash;
+        op.walletAddress = walletAddr.toStdString();
+        op.txHash = hash.toStdString();
+        op.queueHash = queueHash.toStdString();
         op.createdAt = QDateTime::currentSecsSinceEpoch();
         op.sessionId = "test_session";
         m_controller->addOperation(op);
@@ -75,7 +74,7 @@ private slots:
     {
         QString walletAddr = "e2e_wallet_lifecycle";
         QString commandName = "E2ETestCommand";
-        QVariantMap params = {
+        Dap::ParamMap params = {
             {"amount", "1000"},
             {"tokenName", "TEST"},
             {"network", "TestNet"}
@@ -115,7 +114,8 @@ private slots:
 
         // Verify data persisted
         QVERIFY(m_controller->getQueue().contains(walletAddr));
-        QCOMPARE(m_controller->getQueue().value(walletAddr).first().commandName, QString("PersistCmd"));
+        QCOMPARE(QString::fromStdString(m_controller->getQueue().value(walletAddr).first().commandName),
+                 QString("PersistCmd"));
     }
 
     // Test multiple wallets concurrent operations
@@ -126,7 +126,7 @@ private slots:
             QString walletAddr = QString("concurrent_wallet_%1").arg(i);
             addTestTransaction(
                 QString("Cmd_%1").arg(i),
-                {{"index", i}},
+                {{"index", QString::number(i).toStdString()}},
                 walletAddr,
                 "",
                 QString("concurrent_hash_%1").arg(i)
@@ -150,4 +150,3 @@ private slots:
 
 QTEST_APPLESS_MAIN(TransactionQueueE2E)
 #include "TransactionQueue_e2e_test.moc"
-

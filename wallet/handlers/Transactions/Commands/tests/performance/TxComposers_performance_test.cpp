@@ -27,7 +27,7 @@ private slots:
         
         for(int i = 0; i < iterations; i++)
         {
-            DapTxCreate txCreate(QString("service_%1").arg(i));
+            DapTxCreate txCreate(QString("service_%1").arg(i).toStdString());
         }
         
         qint64 elapsed = timer.elapsed();
@@ -80,4 +80,3 @@ private slots:
 
 QTEST_APPLESS_MAIN(TxComposersPerformance)
 #include "TxComposers_performance_test.moc"
-

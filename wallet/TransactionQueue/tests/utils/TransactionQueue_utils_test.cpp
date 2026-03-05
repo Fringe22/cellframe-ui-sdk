@@ -70,30 +70,30 @@ private slots:
         }
     }
 
-    // Test DataTransaction default values
-    void test_dataTransactionDefaults()
+    // Test QueuedOperation (OperationContext) default values
+    void test_queuedOperationDefaults()
     {
-        DapTransactionQueueController::DataTransaction tx;
+        DapTransactionQueueController::QueuedOperation op;
         
-        QVERIFY(tx.nameCommand.isEmpty());
-        QVERIFY(tx.hash.isEmpty());
-        QVERIFY(tx.queueHash.isEmpty());
-        QCOMPARE(tx.time, static_cast<qint64>(0));
-        QCOMPARE(tx.isRequest, false);
-        QVERIFY(tx.paramCommand.isEmpty());
+        QVERIFY(op.commandName.empty());
+        QVERIFY(op.txHash.empty());
+        QVERIFY(op.queueHash.empty());
+        QCOMPARE(op.createdAt, static_cast<int64_t>(0));
+        QCOMPARE(op.isExecuting, false);
+        QVERIFY(op.bootstrapParams.empty());
     }
 
-    // Test RemovedTransaction default values
-    void test_removedTransactionDefaults()
+    // Test RemovedOperation default values
+    void test_removedOperationDefaults()
     {
-        DapTransactionQueueController::RemovedTransaction tx;
+        DapTransactionQueueController::RemovedOperation op;
         
-        QVERIFY(tx.nameCommand.isEmpty());
-        QVERIFY(tx.hash.isEmpty());
-        QVERIFY(tx.queueHash.isEmpty());
-        QCOMPARE(tx.time, static_cast<qint64>(0));
-        QCOMPARE(tx.removedAt, static_cast<qint64>(0));
-        QCOMPARE(tx.reason, DapTransactionQueueController::RemovalReason::Unknown);
+        QVERIFY(op.commandName.isEmpty());
+        QVERIFY(op.txHash.isEmpty());
+        QVERIFY(op.queueHash.isEmpty());
+        QCOMPARE(op.createdAt, static_cast<qint64>(0));
+        QCOMPARE(op.removedAt, static_cast<qint64>(0));
+        QCOMPARE(op.reason, DapTransactionQueueController::RemovalReason::Unknown);
     }
 
     // Test singleton pattern
@@ -128,4 +128,3 @@ private slots:
 
 QTEST_APPLESS_MAIN(TransactionQueueUtils)
 #include "TransactionQueue_utils_test.moc"
-

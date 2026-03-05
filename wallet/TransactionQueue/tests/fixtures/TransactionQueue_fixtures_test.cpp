@@ -90,7 +90,9 @@ private slots:
         m_controller->setPathToSaves(m_tempDir.path());
 
         QVERIFY(m_controller->getQueue().contains("fixture_wallet_1"));
-        QCOMPARE(m_controller->getQueue().value("fixture_wallet_1").first().nameCommand, 
+        // OperationContext uses commandName (std::string), compare via QString conversion
+        QCOMPARE(QString::fromStdString(
+                     m_controller->getQueue().value("fixture_wallet_1").first().commandName),
                  QString("FixtureCommand"));
     }
 
@@ -159,4 +161,3 @@ private slots:
 
 QTEST_APPLESS_MAIN(TransactionQueueFixtures)
 #include "TransactionQueue_fixtures_test.moc"
-

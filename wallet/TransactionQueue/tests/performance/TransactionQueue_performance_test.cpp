@@ -2,7 +2,6 @@
 #include <QTemporaryDir>
 #include <QElapsedTimer>
 #include "../../DapTransactionQueueController.h"
-#include "../../DapTransactionQueueProcessor.h"
 
 /**
  * @brief Performance tests for TransactionQueue module
@@ -23,16 +22,16 @@ private:
     // Helper to create an operation context for testing
     OperationContext makeOperation(
         const QString& commandName,
-        const QVariantMap& params,
+        const Dap::ParamMap& params,
         const QString& walletAddress,
         const QString& queueHash)
     {
         OperationContext op;
-        op.commandName = commandName;
+        op.commandName = commandName.toStdString();
         op.bootstrapParams = params;
         op.effectiveParams = params;
-        op.walletAddress = walletAddress;
-        op.queueHash = queueHash;
+        op.walletAddress = walletAddress.toStdString();
+        op.queueHash = queueHash.toStdString();
         op.createdAt = QDateTime::currentSecsSinceEpoch();
         return op;
     }
@@ -71,7 +70,7 @@ private slots:
         {
             auto op = makeOperation(
                 QString("PerfCmd_%1").arg(i),
-                {{"index", i}},
+                {{"index", QString::number(i).toStdString()}},
                 QString("perf_wallet_%1").arg(i % 10),
                 QString("perf_hash_%1").arg(i)
             );
@@ -85,8 +84,8 @@ private slots:
         QVERIFY(elapsed < 5000);
     }
 
-    // Test processor performance
-    void test_processorPerformance()
+    // Test OperationContext serialization performance
+    void test_serializationPerformance()
     {
         const int count = 1000;
         QElapsedTimer timer;
@@ -94,15 +93,20 @@ private slots:
 
         for(int i = 0; i < count; i++)
         {
-            QJsonObject obj;
             OperationContext ctx;
-            ctx.effectiveParams = {{"amount", QString::number(i * 100)}};
+            ctx.effectiveParams = {{"amount", QString::number(i * 100).toStdString()}};
             ctx.commandName = "TestCommand";
-            DapTransactionQueueProcessor::process(obj, ctx);
+            ctx.queueHash = QString("hash_%1").arg(i).toStdString();
+            ctx.sessionId = "test_session";
+
+            // Serialize and deserialize
+            std::string json = ctx.toJsonString();
+            OperationContext restored = OperationContext::fromJsonString(json);
+            Q_UNUSED(restored);
         }
 
         qint64 elapsed = timer.elapsed();
-        qDebug() << "Processing" << count << "transactions took" << elapsed << "ms";
+        qDebug() << "Serializing/deserializing" << count << "contexts took" << elapsed << "ms";
 
         // Should be fast (< 1 second)
         QVERIFY(elapsed < 1000);

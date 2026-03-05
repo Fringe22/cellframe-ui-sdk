@@ -5,21 +5,27 @@
 #include "base/DapComposerBaseTest.h"
 #include "DapTxCreate.h"
 #include "Helpers/CommandKeys.h"
+#include "DapRequestBoundary.h"
 
 /**
  * @brief Test wrapper for accessing protected preparationJson method
+ * Bridges between Qt types (QVariantMap) and pure C++ types (DapJsonObject/std::string)
  */
 template<typename T>
 class DapTransactionTestWrapper : public T
 {
 public:
-    explicit DapTransactionTestWrapper(const QString& serviceName = "test")
+    explicit DapTransactionTestWrapper(const std::string& serviceName = "test")
         : T(serviceName)
     {}
 
     QByteArray testPreparationJson(const QVariant& data, QString& errorMessage)
     {
-        return T::preparationJson(data, errorMessage);
+        DapJsonObject jsonData = Dap::toJsonObject(data.toMap());
+        std::string errMsg;
+        std::string result = T::preparationJson(jsonData, errMsg);
+        errorMessage = QString::fromStdString(errMsg);
+        return QByteArray::fromStdString(result);
     }
 };
 
@@ -46,7 +52,7 @@ private:
         return data;
     }
 
-    DapTransactionTestWrapper<DapTxCreate> createTestWrapper(const QString& serviceName = "test")
+    DapTransactionTestWrapper<DapTxCreate> createTestWrapper(const std::string& serviceName = "test")
     {
         return DapTransactionTestWrapper<DapTxCreate>(serviceName);
     }
@@ -204,4 +210,3 @@ private slots:
 
 QTEST_APPLESS_MAIN(DapTxCreateIntegration)
 #include "DapTxCreate_integration_test.moc"
-

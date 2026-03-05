@@ -21,18 +21,18 @@ private:
 
     /**
      * @brief Helper to create OperationContext for tests
-     * Replaces old addNewTransaction(commandName, params, walletAddr, hash, queueHash) API
+     * Uses std::string / Dap::ParamMap as required by current OperationContext API
      */
-    void addTestTransaction(const QString& commandName, const QVariantMap& params,
+    void addTestTransaction(const QString& commandName, const Dap::ParamMap& params,
                            const QString& walletAddr, const QString& hash, const QString& queueHash)
     {
         OperationContext op;
-        op.commandName = commandName;
+        op.commandName = commandName.toStdString();
         op.bootstrapParams = params;
         op.effectiveParams = params;
-        op.walletAddress = walletAddr;
-        op.txHash = hash;
-        op.queueHash = queueHash;
+        op.walletAddress = walletAddr.toStdString();
+        op.txHash = hash.toStdString();
+        op.queueHash = queueHash.toStdString();
         op.createdAt = QDateTime::currentSecsSinceEpoch();
         op.sessionId = "test_session";
         m_controller->addOperation(op);
@@ -118,7 +118,7 @@ private slots:
     // Test null/empty params handling
     void test_nullParamsHandling()
     {
-        QVariantMap emptyParams;
+        Dap::ParamMap emptyParams;
         addTestTransaction("Cmd", emptyParams, "null_wallet", "", "hash");
         QVERIFY(true);
     }
@@ -126,10 +126,11 @@ private slots:
     // Test extremely large params
     void test_largeParamsHandling()
     {
-        QVariantMap largeParams;
+        Dap::ParamMap largeParams;
         for(int i = 0; i < 100; i++)
         {
-            largeParams[QString("key_%1").arg(i)] = QString("value_").repeated(100);
+            largeParams[QString("key_%1").arg(i).toStdString()] =
+                QString("value_").repeated(100).toStdString();
         }
         
         addTestTransaction("Cmd", largeParams, "large_params_wallet", "", "hash");
@@ -156,4 +157,3 @@ private slots:
 
 QTEST_APPLESS_MAIN(TransactionQueueSecurity)
 #include "TransactionQueue_security_test.moc"
-
