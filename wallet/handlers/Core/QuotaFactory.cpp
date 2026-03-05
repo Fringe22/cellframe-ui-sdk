@@ -5,7 +5,7 @@
  */
 
 #include "QuotaFactory.h"
-#include <QDebug>
+#include <DapLogCpp/DapLog.h>
 
 #define LOG_TAG "[QuotaFactory]"
 
@@ -13,102 +13,126 @@ namespace CommandExecution {
 
 static QuotaFactory* s_instance = nullptr;
 
-QuotaFactory* QuotaFactory::instance() {
-    if (!s_instance) {
+QuotaFactory* QuotaFactory::instance()
+{
+    if(!s_instance)
+    {
         s_instance = new QuotaFactory();
     }
     return s_instance;
 }
 
-QuotaFactory::QuotaFactory() {
+QuotaFactory::QuotaFactory()
+{
     registerBuiltinTypes();
 }
 
-void QuotaFactory::registerBuiltinTypes() {
-    qDebug() << LOG_TAG << "Registering built-in quota types";
-    
-    // ReadOnlyAutoApproveQuota
-    registerQuotaType("ReadOnlyAutoApprove", [](const QJsonObject&) {
+void QuotaFactory::registerBuiltinTypes()
+{
+    dapDebug() << LOG_TAG << "Registering built-in quota types";
+
+    registerQuotaType("ReadOnlyAutoApprove", [](const DapJsonObject&)
+    {
         return std::make_shared<ReadOnlyAutoApproveQuota>();
     });
-    
-    // TrustedMethodsQuota
-    registerQuotaType("TrustedMethods", [](const QJsonObject& json) {
-        QStringList methods;
-        QJsonArray methodsArray = json["methods"].toArray();
-        for (const QJsonValue& v : methodsArray) {
-            methods.append(v.toString());
+
+    registerQuotaType("TrustedMethods", [](const DapJsonObject& json)
+    {
+        std::vector<std::string> methods;
+        if(json.contains("methods"))
+        {
+            DapJsonArray methodsArray = json.value("methods").toArray();
+            for(int i = 0; i < methodsArray.size(); ++i)
+            {
+                methods.push_back(methodsArray.at(i).toString());
+            }
         }
         return std::make_shared<TrustedMethodsQuota>(methods);
     });
-    
-    qDebug() << LOG_TAG << "Registered" << m_creators.size() << "built-in quota types";
+
+    dapDebug() << LOG_TAG << "Registered" << m_creators.size() << "built-in quota types";
 }
 
-void QuotaFactory::registerQuotaType(const QString& typeName, QuotaCreator creator) {
-    if (m_creators.find(typeName) != m_creators.end()) {
-        qWarning() << LOG_TAG << "Quota type already registered:" << typeName;
+void QuotaFactory::registerQuotaType(const std::string& typeName, QuotaCreator creator)
+{
+    if(m_creators.find(typeName) != m_creators.end())
+    {
+        dapWarning() << LOG_TAG << "Quota type already registered:" << typeName;
         return;
     }
     m_creators[typeName] = std::move(creator);
-    qDebug() << LOG_TAG << "Registered quota type:" << typeName;
+    dapDebug() << LOG_TAG << "Registered quota type:" << typeName;
 }
 
-bool QuotaFactory::hasQuotaType(const QString& typeName) const {
+bool QuotaFactory::hasQuotaType(const std::string& typeName) const
+{
     return m_creators.find(typeName) != m_creators.end();
 }
 
-QStringList QuotaFactory::registeredTypes() const {
-    QStringList types;
-    for (const auto& pair : m_creators) {
-        types.append(pair.first);
+std::vector<std::string> QuotaFactory::registeredTypes() const
+{
+    std::vector<std::string> types;
+    for(const auto& pair : m_creators)
+    {
+        types.push_back(pair.first);
     }
     return types;
 }
 
-std::shared_ptr<ISessionQuota> QuotaFactory::createFromJson(const QJsonObject& json) const {
-    QString type = json["type"].toString();
-    
-    if (type.isEmpty()) {
-        qWarning() << LOG_TAG << "createFromJson: Missing quota type in JSON";
+std::shared_ptr<ISessionQuota> QuotaFactory::createFromJson(const DapJsonObject& json) const
+{
+    std::string type = json.value("type").toString();
+
+    if(type.empty())
+    {
+        dapWarning() << LOG_TAG << "createFromJson: Missing quota type in JSON";
         return nullptr;
     }
-    
+
     auto it = m_creators.find(type);
-    if (it == m_creators.end()) {
-        qWarning() << LOG_TAG << "Unknown quota type:" << type;
+    if(it == m_creators.end())
+    {
+        dapWarning() << LOG_TAG << "Unknown quota type:" << type;
         return nullptr;
     }
-    
-    try {
+
+    try
+    {
         auto quota = it->second(json);
-        if (quota) {
-            qDebug() << LOG_TAG << "Created quota:" << type;
+        if(quota)
+        {
+            dapDebug() << LOG_TAG << "Created quota:" << type;
         }
         return quota;
-    } catch (const std::exception& e) {
-        qWarning() << LOG_TAG << "Failed to create quota" << type << ":" << e.what();
+    }
+    catch(const std::exception& e)
+    {
+        dapWarning() << LOG_TAG << "Failed to create quota" << type << ":" << e.what();
         return nullptr;
     }
 }
 
-QList<std::shared_ptr<ISessionQuota>> QuotaFactory::createFromJsonArray(const QJsonArray& jsonArray) const {
-    QList<std::shared_ptr<ISessionQuota>> quotas;
-    
-    for (const QJsonValue& value : jsonArray) {
-        if (!value.isObject()) {
-            qWarning() << LOG_TAG << "Invalid quota entry in array (not an object)";
+std::vector<std::shared_ptr<ISessionQuota>> QuotaFactory::createFromJsonArray(const DapJsonArray& jsonArray) const
+{
+    std::vector<std::shared_ptr<ISessionQuota>> quotas;
+
+    for(int i = 0; i < jsonArray.size(); ++i)
+    {
+        DapJsonValue value = jsonArray.at(i);
+        if(!value.isObject())
+        {
+            dapWarning() << LOG_TAG << "Invalid quota entry in array (not an object)";
             continue;
         }
-        
+
         auto quota = createFromJson(value.toObject());
-        if (quota) {
-            quotas.append(quota);
+        if(quota)
+        {
+            quotas.push_back(quota);
         }
     }
-    
+
     return quotas;
 }
 
 } // namespace CommandExecution
-

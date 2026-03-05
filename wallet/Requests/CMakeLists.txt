@@ -41,7 +41,7 @@ target_link_libraries(${PROJECT_NAME}
     dap-json-cpp
     cellframe-node-interface
     dap-types
-    dap-wallet-helpers
+    dap-wallet-helpers-core
     dap_compose
 )
 

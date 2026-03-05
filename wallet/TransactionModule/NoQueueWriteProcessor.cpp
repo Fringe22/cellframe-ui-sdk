@@ -42,7 +42,7 @@ NoQueueWriteProcessor::NoQueueWriteProcessor(
     
     Q_ASSERT_X(m_session, "NoQueueWriteProcessor", "Session is required for all commands");
     Q_ASSERT_X(descriptor, "NoQueueWriteProcessor", "Descriptor is required for all commands");
-    m_context.sessionId = m_session->sessionId().toStdString();
+    m_context.sessionId = m_session->sessionId();
     
     qInfo() << LOG_TAG << "Created for:" << m_commandName;
 }

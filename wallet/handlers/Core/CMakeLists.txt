@@ -1,12 +1,9 @@
 project(dap-handlers-base)
 
-find_package(Qt6 REQUIRED COMPONENTS Core)
-
 # Base command class and core execution infrastructure
 add_library(${PROJECT_NAME} STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapAbstractCommand.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../DapAbstractCommand.h
-    # OperationContext moved to Helpers/ to avoid circular dependencies
     # Command execution core
     ${CMAKE_CURRENT_SOURCE_DIR}/ICommandDescriptor.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ISessionQuota.h
@@ -36,17 +33,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    Qt6::Core
-    dap-wallet-helpers
+    dap-wallet-helpers-core
     dap-wallet-requests
     dap-types
     dap-log-cpp
     dap-json-cpp
 )
-
-
-
-
-
-
-

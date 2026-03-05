@@ -42,7 +42,7 @@ public:
         m_session = session;
         if(session)
         {
-            m_context.sessionId = session->sessionId().toStdString();
+            m_context.sessionId = session->sessionId();
         }
         return *this;
     }
