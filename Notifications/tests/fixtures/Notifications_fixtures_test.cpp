@@ -5,7 +5,8 @@
 #include <QJsonObject>
 #include <QJsonArray>
 
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
+using Dap::DapPlatformNotifier;
 #include "DapNotificationHistoryModel.h"
 #include "DapNotificationEntry.h"
 
@@ -24,7 +25,7 @@ class NotificationsFixtures : public QObject
     Q_OBJECT
 
 private:
-    DapNotificationController *m_ctrl = nullptr;
+    DapPlatformNotifier *m_ctrl = nullptr;
     QTemporaryDir m_tempDir;
 
     QString notificationsFilePath() const
@@ -72,7 +73,7 @@ private:
 private slots:
     void init()
     {
-        m_ctrl = DapNotificationController::instance();
+        m_ctrl = DapPlatformNotifier::instance();
         QVERIFY(m_tempDir.isValid());
         m_ctrl->clearAll();
         QCoreApplication::processEvents();

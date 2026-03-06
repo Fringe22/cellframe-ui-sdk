@@ -2,12 +2,14 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 #include "DapNotificationHistoryModel.h"
 #include "DapNotificationEntry.h"
 
+using Dap::DapPlatformNotifier;
+
 /**
- * @brief Unit tests for DapNotificationController
+ * @brief Unit tests for DapPlatformNotifier
  *
  * Tests cover:
  * - Singleton instance
@@ -21,21 +23,21 @@
  * - Signal emissions
  * - Default duration calculation
  *
- * Note: Since DapNotificationController is a singleton, tests use the
+ * Note: Since DapPlatformNotifier is a singleton, tests use the
  * real instance. Each test initializes with a fresh temp directory.
  */
-class DapNotificationControllerUnit : public QObject
+class DapPlatformNotifierUnit : public QObject
 {
     Q_OBJECT
 
 private:
-    DapNotificationController *m_ctrl = nullptr;
+    DapPlatformNotifier *m_ctrl = nullptr;
     QTemporaryDir m_tempDir;
 
 private slots:
     void init()
     {
-        m_ctrl = DapNotificationController::instance();
+        m_ctrl = DapPlatformNotifier::instance();
         QVERIFY(m_tempDir.isValid());
         m_ctrl->initialize(m_tempDir.path());
     }
@@ -51,15 +53,15 @@ private slots:
 
     void test_singleton_sameInstance()
     {
-        auto *inst1 = DapNotificationController::instance();
-        auto *inst2 = DapNotificationController::instance();
+        auto *inst1 = DapPlatformNotifier::instance();
+        auto *inst2 = DapPlatformNotifier::instance();
 
         QCOMPARE(inst1, inst2);
     }
 
     void test_singleton_notNull()
     {
-        QVERIFY(DapNotificationController::instance() != nullptr);
+        QVERIFY(DapPlatformNotifier::instance() != nullptr);
     }
 
     // ==================== Initialization ====================
@@ -124,7 +126,7 @@ private slots:
     void test_notify_emitsNotificationReceived()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationReceived);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
         m_ctrl->notify("Signal test");
         QCoreApplication::processEvents();
@@ -139,7 +141,7 @@ private slots:
     void test_notifyWithTitle()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationReceived);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
         m_ctrl->notifyWithTitle("My Title", "My Message", 1);
         QCoreApplication::processEvents();
@@ -155,7 +157,7 @@ private slots:
     void test_info()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationReceived);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
         m_ctrl->info("Info message");
         QCoreApplication::processEvents();
@@ -167,7 +169,7 @@ private slots:
     void test_error()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationReceived);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
         m_ctrl->error("Error message");
         QCoreApplication::processEvents();
@@ -179,7 +181,7 @@ private slots:
     void test_warning()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationReceived);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
         m_ctrl->warning("Warning message");
         QCoreApplication::processEvents();
@@ -193,7 +195,7 @@ private slots:
     void test_toast_becomesVisible()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapNotificationController::toastVisibleChanged);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::toastVisibleChanged);
 
         // InApp target = 0x1
         m_ctrl->notify("Toast test", 0, 0x1);
@@ -326,7 +328,7 @@ private slots:
     void test_clearHistory_emitsSignal()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapNotificationController::historyChanged);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::historyChanged);
 
         m_ctrl->notify("For history", 0, 0x4);
         QCoreApplication::processEvents();
@@ -348,7 +350,7 @@ private slots:
 
     void test_setNotificationsEnabled()
     {
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationsEnabledChanged);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationsEnabledChanged);
 
         m_ctrl->setNotificationsEnabled(false);
         QVERIFY(!m_ctrl->notificationsEnabled());
@@ -363,7 +365,7 @@ private slots:
     {
         m_ctrl->setNotificationsEnabled(true);
 
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationsEnabledChanged);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationsEnabledChanged);
 
         m_ctrl->setNotificationsEnabled(true);  // same value
 
@@ -372,7 +374,7 @@ private slots:
 
     void test_setSystemNotificationsEnabled()
     {
-        QSignalSpy spy(m_ctrl, &DapNotificationController::systemNotificationsEnabledChanged);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::systemNotificationsEnabledChanged);
 
         m_ctrl->setSystemNotificationsEnabled(false);
         QVERIFY(!m_ctrl->systemNotificationsEnabled());
@@ -387,7 +389,7 @@ private slots:
     {
         m_ctrl->setSystemNotificationsEnabled(true);
 
-        QSignalSpy spy(m_ctrl, &DapNotificationController::systemNotificationsEnabledChanged);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::systemNotificationsEnabledChanged);
 
         m_ctrl->setSystemNotificationsEnabled(true);
 
@@ -398,22 +400,22 @@ private slots:
 
     void test_targetFlag_inApp()
     {
-        QCOMPARE(static_cast<int>(DapNotificationController::InApp), 0x1);
+        QCOMPARE(static_cast<int>(DapPlatformNotifier::InApp), 0x1);
     }
 
     void test_targetFlag_system()
     {
-        QCOMPARE(static_cast<int>(DapNotificationController::System), 0x2);
+        QCOMPARE(static_cast<int>(DapPlatformNotifier::System), 0x2);
     }
 
     void test_targetFlag_history()
     {
-        QCOMPARE(static_cast<int>(DapNotificationController::History), 0x4);
+        QCOMPARE(static_cast<int>(DapPlatformNotifier::History), 0x4);
     }
 
     void test_targetFlag_all()
     {
-        QCOMPARE(static_cast<int>(DapNotificationController::All), 0x7);
+        QCOMPARE(static_cast<int>(DapPlatformNotifier::All), 0x7);
     }
 
     // ==================== Multiple Notifications ====================
@@ -446,5 +448,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(DapNotificationControllerUnit)
+QTEST_MAIN(DapPlatformNotifierUnit)
 #include "DapNotificationController_unit_test.moc"

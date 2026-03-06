@@ -59,7 +59,7 @@ void DapPlatformNotifier::platformCleanup() {
 }
 
 void DapPlatformNotifier::platformShowNotification(const QString& title, const QString& message,
-                                                    const QString& /*type*/)
+                                                    int /*type*/)
 {
     showIOSNotification(title, message, "general", 0);
 }

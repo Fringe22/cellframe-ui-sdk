@@ -2,7 +2,8 @@
 #include <QElapsedTimer>
 #include <QTemporaryDir>
 
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
+using Dap::DapPlatformNotifier;
 #include "DapNotificationHistoryModel.h"
 #include "DapNotificationEntry.h"
 
@@ -22,7 +23,7 @@ class NotificationsPerformance : public QObject
 
 private:
     DapNotificationHistoryModel *m_model = nullptr;
-    DapNotificationController *m_ctrl = nullptr;
+    DapPlatformNotifier *m_ctrl = nullptr;
     QTemporaryDir m_tempDir;
 
     DapNotificationEntry createEntry(int index)
@@ -50,7 +51,7 @@ private slots:
     void init()
     {
         m_model = new DapNotificationHistoryModel();
-        m_ctrl = DapNotificationController::instance();
+        m_ctrl = DapPlatformNotifier::instance();
         QVERIFY(m_tempDir.isValid());
         m_ctrl->initialize(m_tempDir.path());
         m_ctrl->setNotificationsEnabled(true);

@@ -119,7 +119,7 @@ void DapPlatformNotifier::platformCleanup() {
 }
 
 void DapPlatformNotifier::platformShowNotification(const QString& title, const QString& message,
-                                                    const QString& /*type*/)
+                                                    int /*type*/)
 {
     showAndroidNotification(title, message, "general_channel", false);
 }

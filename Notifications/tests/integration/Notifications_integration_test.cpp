@@ -6,7 +6,8 @@
 #include <QJsonObject>
 #include <QJsonArray>
 
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
+using Dap::DapPlatformNotifier;
 #include "DapNotificationHistoryModel.h"
 #include "DapNotificationEntry.h"
 
@@ -26,7 +27,7 @@ class NotificationsIntegration : public QObject
     Q_OBJECT
 
 private:
-    DapNotificationController *m_ctrl = nullptr;
+    DapPlatformNotifier *m_ctrl = nullptr;
     QTemporaryDir m_tempDir;
 
     QString notificationsFilePath() const
@@ -37,7 +38,7 @@ private:
 private slots:
     void init()
     {
-        m_ctrl = DapNotificationController::instance();
+        m_ctrl = DapPlatformNotifier::instance();
         QVERIFY(m_tempDir.isValid());
         m_ctrl->initialize(m_tempDir.path());
         m_ctrl->setNotificationsEnabled(true);
@@ -295,7 +296,7 @@ private slots:
 
     void test_signals_historyChanged()
     {
-        QSignalSpy spy(m_ctrl, &DapNotificationController::historyChanged);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::historyChanged);
 
         m_ctrl->notify("Signal test", 0, 0x4);
         QCoreApplication::processEvents();
@@ -305,7 +306,7 @@ private slots:
 
     void test_signals_notificationReceived_withCorrectData()
     {
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationReceived);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
         m_ctrl->notifyWithTitle("Sig Title", "Sig Message", 2, 0x5);
         QCoreApplication::processEvents();

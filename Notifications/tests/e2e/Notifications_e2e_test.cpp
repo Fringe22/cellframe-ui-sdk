@@ -6,7 +6,8 @@
 #include <QJsonObject>
 #include <QJsonArray>
 
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
+using Dap::DapPlatformNotifier;
 #include "DapNotificationHistoryModel.h"
 #include "DapNotificationEntry.h"
 
@@ -25,7 +26,7 @@ class NotificationsE2E : public QObject
     Q_OBJECT
 
 private:
-    DapNotificationController *m_ctrl = nullptr;
+    DapPlatformNotifier *m_ctrl = nullptr;
     QTemporaryDir m_tempDir;
 
     QString notificationsFilePath() const
@@ -43,7 +44,7 @@ private:
 private slots:
     void init()
     {
-        m_ctrl = DapNotificationController::instance();
+        m_ctrl = DapPlatformNotifier::instance();
         QVERIFY(m_tempDir.isValid());
         m_ctrl->initialize(m_tempDir.path());
         m_ctrl->setNotificationsEnabled(true);
@@ -62,9 +63,9 @@ private slots:
 
     void test_e2e_fullLifecycle_infoNotification()
     {
-        QSignalSpy receivedSpy(m_ctrl, &DapNotificationController::notificationReceived);
-        QSignalSpy visibleSpy(m_ctrl, &DapNotificationController::toastVisibleChanged);
-        QSignalSpy historySpy(m_ctrl, &DapNotificationController::historyChanged);
+        QSignalSpy receivedSpy(m_ctrl, &DapPlatformNotifier::notificationReceived);
+        QSignalSpy visibleSpy(m_ctrl, &DapPlatformNotifier::toastVisibleChanged);
+        QSignalSpy historySpy(m_ctrl, &DapPlatformNotifier::historyChanged);
 
         // 1. Send notification to all in-app targets
         QString id = m_ctrl->notify("Transaction completed", 0, 0x5, 200);
@@ -345,7 +346,7 @@ private slots:
 
     void test_e2e_systemNotify()
     {
-        QSignalSpy spy(m_ctrl, &DapNotificationController::notificationReceived);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
         m_ctrl->systemNotify("System Title", "System body", 0);
         QCoreApplication::processEvents();

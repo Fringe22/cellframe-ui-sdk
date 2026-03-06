@@ -103,6 +103,15 @@ static void showDesktopNotification(const QString& title, const QString& message
     qDebug() << LOG_TAG << "Desktop notification shown:" << title;
 }
 
+static QSystemTrayIcon::MessageIcon typeToIcon(int type)
+{
+    switch (type) {
+    case 1:  return QSystemTrayIcon::Critical;   // Error
+    case 2:  return QSystemTrayIcon::Warning;     // Warning
+    default: return QSystemTrayIcon::Information; // Info
+    }
+}
+
 // ─── Platform interface implementation ──────────────────────────────
 
 void DapPlatformNotifier::platformInit(const QString& appIcon) {
@@ -120,14 +129,9 @@ void DapPlatformNotifier::platformCleanup() {
 }
 
 void DapPlatformNotifier::platformShowNotification(const QString& title, const QString& message,
-                                                    const QString& type)
+                                                    int type)
 {
-    QSystemTrayIcon::MessageIcon icon = QSystemTrayIcon::Information;
-    if (type == "warning")
-        icon = QSystemTrayIcon::Warning;
-    else if (type == "error")
-        icon = QSystemTrayIcon::Critical;
-    showDesktopNotification(title, message, icon);
+    showDesktopNotification(title, message, typeToIcon(type));
 }
 
 void DapPlatformNotifier::platformShowApproval(const QString& title, const QString& message) {
