@@ -10,9 +10,6 @@
 #include <QObject>
 #include <QString>
 #include <QVariantMap>
-#include <QMutex>
-#include <QQueue>
-#include <QTimer>
 #include <QAbstractListModel>
 
 #include "DapNotificationEntry.h"
@@ -25,7 +22,7 @@ namespace Dap {
  * @brief Unified cross-platform notification system.
  *
  * Manages:
- *  - In-app toast queue (QML-driven)
+ *  - In-app toast (QML-driven, no C++ queue/timers)
  *  - OS-level system notifications (platform-specific)
  *  - Persistent notification history (JSON)
  *  - Web3 approval / session-proposal notifications
@@ -113,9 +110,7 @@ public:
         const QString& dAppUrl,
         const QString& proposalId);
 
-    // ─── Queue control ──────────────────────────────────────────────
-    Q_INVOKABLE void dismissCurrent();
-    Q_INVOKABLE void clearQueue();
+    // ─── Control ────────────────────────────────────────────────────
     Q_INVOKABLE void clearAll();
 
     // ─── History ────────────────────────────────────────────────────
@@ -177,13 +172,9 @@ private:
     // ── Sub-systems ──
     DapNotificationHistoryModel* m_historyModel = nullptr;
 
-    // ── Toast queue ──
-    mutable QMutex m_mutex;
-    QQueue<DapNotificationEntry> m_queue;
+    // ── Toast state ──
     DapNotificationEntry m_currentToast;
     bool m_toastVisible = false;
-    QTimer* m_displayTimer = nullptr;
-    QTimer* m_saveTimer    = nullptr;
 
     // ── Storage ──
     QString m_dataPath;
@@ -201,16 +192,12 @@ private:
     QString m_pendingProposalId;
 
     // ── Private methods ──
-    void enqueue(const DapNotificationEntry& entry, int target);
-    void processQueue();
+    void deliver(const DapNotificationEntry& entry, int target);
     void showToast(const DapNotificationEntry& entry);
-    void hideToast();
     void addToHistory(const DapNotificationEntry& entry);
     void deliverToSystem(const DapNotificationEntry& entry);
     void loadHistory();
     void saveHistory();
-    void scheduleSave();
-    int  defaultDuration(int type) const;
     void ensureGuiThread(std::function<void()> fn);
     QString notificationsFilePath() const;
 

@@ -11,7 +11,7 @@
  * @brief Notification data structure
  *
  * Holds all data for a single notification entry:
- * id, title, message, type, timestamp, display duration, metadata.
+ * id, title, message, type, timestamp, metadata.
  */
 struct DapNotificationEntry
 {
@@ -20,7 +20,6 @@ struct DapNotificationEntry
     QString message;
     int type = 0;               // 0=Info, 1=Error, 2=Warning
     qint64 timestamp = 0;
-    int displayDurationMs = 0;  // 0 means "use default"
     QVariantMap metadata;
 
     QJsonObject toJson() const

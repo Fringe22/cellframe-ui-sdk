@@ -49,11 +49,6 @@ DapPlatformNotifier::DapPlatformNotifier(QObject* parent)
     m_systemNotificationsEnabled = settings.value("notifications/system",  true).toBool();
     m_soundEnabled               = settings.value("notifications/sound",   true).toBool();
 
-    // Display timer — fires when current toast's duration expires
-    m_displayTimer = new QTimer(this);
-    m_displayTimer->setSingleShot(true);
-    connect(m_displayTimer, &QTimer::timeout, this, &DapPlatformNotifier::hideToast);
-
     qInfo() << LOG_TAG << "Created, notifications:" << m_notificationsEnabled
             << "system:" << m_systemNotificationsEnabled
             << "sound:" << m_soundEnabled;
@@ -112,20 +107,21 @@ QString DapPlatformNotifier::notifyWithTitle(
     int target,
     int displayDurationMs)
 {
+    Q_UNUSED(displayDurationMs)
+
     if (!m_notificationsEnabled)
         return QString();
 
     DapNotificationEntry entry;
-    entry.id                = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    entry.title             = title;
-    entry.message           = message;
-    entry.type              = type;
-    entry.timestamp         = QDateTime::currentMSecsSinceEpoch();
-    entry.displayDurationMs = (displayDurationMs > 0) ? displayDurationMs : defaultDuration(type);
+    entry.id        = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    entry.title     = title;
+    entry.message   = message;
+    entry.type      = type;
+    entry.timestamp = QDateTime::currentMSecsSinceEpoch();
 
     // Thread-safe: route to GUI thread
     ensureGuiThread([this, entry, target]() {
-        enqueue(entry, target);
+        deliver(entry, target);
     });
 
     return entry.id;
@@ -198,23 +194,10 @@ void DapPlatformNotifier::showSessionProposal(
 }
 
 // ═══════════════════════════════════════════════════════════════════
-//  QUEUE CONTROL
+//  CONTROL
 // ═══════════════════════════════════════════════════════════════════
 
-void DapPlatformNotifier::dismissCurrent() {
-    ensureGuiThread([this]() {
-        hideToast();
-    });
-}
-
-void DapPlatformNotifier::clearQueue() {
-    QMutexLocker locker(&m_mutex);
-    m_queue.clear();
-}
-
 void DapPlatformNotifier::clearAll() {
-    clearQueue();
-    dismissCurrent();
     clearHistory();
     clearAllNotifications();
 }
@@ -226,7 +209,7 @@ void DapPlatformNotifier::clearAll() {
 void DapPlatformNotifier::clearHistory() {
     if (m_historyModel)
         m_historyModel->clear();
-    scheduleSave();
+    saveHistory();
     emit historyChanged();
 }
 
@@ -332,67 +315,36 @@ int DapPlatformNotifier::toastType() const {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-//  PRIVATE — Queue & Toast
+//  PRIVATE — Delivery & Toast
 // ═══════════════════════════════════════════════════════════════════
 
-void DapPlatformNotifier::enqueue(const DapNotificationEntry& entry, int target) {
+void DapPlatformNotifier::deliver(const DapNotificationEntry& entry, int target) {
     emit notificationReceived(entry.id, entry.message, entry.type);
 
-    // Deliver to requested channels
     if (target & History)
         addToHistory(entry);
 
     if (target & System)
         deliverToSystem(entry);
 
-    if (target & InApp) {
-        QMutexLocker locker(&m_mutex);
-        m_queue.enqueue(entry);
-        // If no toast is currently showing, process immediately
-        if (!m_toastVisible) {
-            locker.unlock();
-            processQueue();
-        }
-    }
-}
-
-void DapPlatformNotifier::processQueue() {
-    QMutexLocker locker(&m_mutex);
-
-    if (m_queue.isEmpty() || m_toastVisible)
-        return;
-
-    m_currentToast = m_queue.dequeue();
-    locker.unlock();
-
-    showToast(m_currentToast);
+    if (target & InApp)
+        showToast(entry);
 }
 
 void DapPlatformNotifier::showToast(const DapNotificationEntry& entry) {
+    m_currentToast = entry;
     m_toastVisible = true;
-    emit toastVisibleChanged();
     emit toastMessageChanged();
     emit toastTitleChanged();
     emit toastTypeChanged();
-
-    m_displayTimer->setInterval(entry.displayDurationMs);
-    m_displayTimer->start();
-}
-
-void DapPlatformNotifier::hideToast() {
-    m_displayTimer->stop();
-    m_toastVisible = false;
     emit toastVisibleChanged();
-
-    // Delay before next toast to avoid flickering
-    QTimer::singleShot(300, this, &DapPlatformNotifier::processQueue);
 }
 
 void DapPlatformNotifier::addToHistory(const DapNotificationEntry& entry) {
     if (!m_historyModel)
         return;
     m_historyModel->addEntry(entry);
-    scheduleSave();
+    saveHistory();
     emit historyChanged();
 }
 
@@ -481,25 +433,6 @@ void DapPlatformNotifier::saveHistory() {
     file.close();
 
     qDebug() << LOG_TAG << "Saved" << arr.size() << "entries," << jsonData.size() << "bytes";
-}
-
-void DapPlatformNotifier::scheduleSave() {
-    if (!m_saveTimer) {
-        m_saveTimer = new QTimer(this);
-        m_saveTimer->setSingleShot(true);
-        m_saveTimer->setInterval(2000); // 2-second debounce
-        connect(m_saveTimer, &QTimer::timeout, this, &DapPlatformNotifier::saveHistory);
-    }
-    m_saveTimer->start();
-}
-
-int DapPlatformNotifier::defaultDuration(int type) const {
-    switch (type) {
-    case static_cast<int>(Type::Info):    return 3000;
-    case static_cast<int>(Type::Warning): return 4000;
-    case static_cast<int>(Type::Error):   return 5000;
-    default:                              return 3000;
-    }
 }
 
 void DapPlatformNotifier::ensureGuiThread(std::function<void()> fn) {

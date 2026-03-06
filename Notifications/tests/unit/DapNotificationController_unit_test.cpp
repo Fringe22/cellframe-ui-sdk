@@ -17,11 +17,10 @@ using Dap::DapPlatformNotifier;
  * - notify / notifyWithTitle API
  * - Convenience methods (info, error, warning)
  * - Toast state properties
- * - Queue management (dismissCurrent, clearQueue, clearAll)
+ * - clearAll
  * - History management
  * - Settings (notificationsEnabled, systemNotificationsEnabled)
  * - Signal emissions
- * - Default duration calculation
  *
  * Note: Since DapPlatformNotifier is a singleton, tests use the
  * real instance. Each test initializes with a fresh temp directory.
@@ -238,40 +237,6 @@ private slots:
 
     // ==================== Queue Control ====================
 
-    void test_dismissCurrent()
-    {
-        m_ctrl->setNotificationsEnabled(true);
-
-        m_ctrl->notify("Dismiss me", 0, 0x1);
-        QCoreApplication::processEvents();
-        QVERIFY(m_ctrl->toastVisible());
-
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-
-        QVERIFY(!m_ctrl->toastVisible());
-    }
-
-    void test_clearQueue()
-    {
-        m_ctrl->setNotificationsEnabled(true);
-
-        // Queue multiple notifications
-        for (int i = 0; i < 5; ++i)
-            m_ctrl->notify(QString("Queued %1").arg(i), 0, 0x1);
-        QCoreApplication::processEvents();
-
-        m_ctrl->clearQueue();
-
-        // Current toast is still showing, but queue is empty
-        // Dismiss current, and no next toast should appear
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-        QTest::qWait(400);  // Wait for 300ms delay + buffer
-
-        QVERIFY(!m_ctrl->toastVisible());
-    }
-
     void test_clearAll()
     {
         m_ctrl->setNotificationsEnabled(true);
@@ -282,7 +247,6 @@ private slots:
         m_ctrl->clearAll();
         QCoreApplication::processEvents();
 
-        QVERIFY(!m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->historyCount(), 0);
     }
 

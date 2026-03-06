@@ -34,7 +34,6 @@ private:
         e.message = QString("Performance test message number %1").arg(index);
         e.type = index % 3;
         e.timestamp = 1700000000000LL + index * 1000;
-        e.displayDurationMs = 3000;
         return e;
     }
 

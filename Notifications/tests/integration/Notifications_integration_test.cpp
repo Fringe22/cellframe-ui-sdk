@@ -149,54 +149,18 @@ private slots:
         QCOMPARE(m_ctrl->historyCount(), 1);
     }
 
-    // ==================== Toast Queue Workflow ====================
+    // ==================== Toast Delivery ====================
 
-    void test_toastQueue_sequential()
+    void test_toast_lastWins()
     {
-        m_ctrl->notify("Toast 1", 0, 0x1, 5000);  // Long duration
-        m_ctrl->notify("Toast 2", 0, 0x1, 5000);
-        m_ctrl->notify("Toast 3", 0, 0x1, 5000);
+        m_ctrl->notify("Toast 1", 0, 0x1);
+        m_ctrl->notify("Toast 2", 0, 0x1);
+        m_ctrl->notify("Toast 3", 0, 0x1);
         QCoreApplication::processEvents();
 
-        // First toast should be visible
-        QVERIFY(m_ctrl->toastVisible());
-        QCOMPARE(m_ctrl->toastMessage(), QString("Toast 1"));
-
-        // Dismiss first, wait for gap (300ms) + buffer
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-        QTest::qWait(500);
-        QCoreApplication::processEvents();
-
-        // Second toast should now be visible
-        QVERIFY(m_ctrl->toastVisible());
-        QCOMPARE(m_ctrl->toastMessage(), QString("Toast 2"));
-
-        // Dismiss second, wait for gap + buffer
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-        QTest::qWait(500);
-        QCoreApplication::processEvents();
-
-        // Third toast
+        // Last notification replaces previous — no queue
         QVERIFY(m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->toastMessage(), QString("Toast 3"));
-    }
-
-    void test_dismissAndShowNext()
-    {
-        m_ctrl->notify("First", 0, 0x1, 10000);  // Long duration
-        m_ctrl->notify("Second", 0, 0x1, 10000);
-        QCoreApplication::processEvents();
-
-        QCOMPARE(m_ctrl->toastMessage(), QString("First"));
-
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-        QTest::qWait(400);  // Wait for 300ms gap
-        QCoreApplication::processEvents();
-
-        QCOMPARE(m_ctrl->toastMessage(), QString("Second"));
     }
 
     // ==================== Settings Affecting Delivery ====================

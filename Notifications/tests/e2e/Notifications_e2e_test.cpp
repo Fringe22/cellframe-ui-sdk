@@ -221,57 +221,19 @@ private slots:
         QVERIFY(foundERR);
     }
 
-    // ==================== Toast Queue E2E ====================
+    // ==================== Toast E2E ====================
 
-    void test_e2e_toastQueueFullCycle()
+    void test_e2e_toastLastWins()
     {
-        // Send 3 toasts with long durations, then manually dismiss each
-        m_ctrl->notify("Toast A", 0, 0x1, 10000);
-        m_ctrl->notify("Toast B", 1, 0x1, 10000);
-        m_ctrl->notify("Toast C", 2, 0x1, 10000);
-        QCoreApplication::processEvents();
-
-        // First toast visible
-        QVERIFY(m_ctrl->toastVisible());
-        QCOMPARE(m_ctrl->toastMessage(), QString("Toast A"));
-
-        // Dismiss first, wait for gap (300ms) + buffer
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-        QTest::qWait(500);
-        QCoreApplication::processEvents();
-
-        QVERIFY(m_ctrl->toastVisible());
-        QCOMPARE(m_ctrl->toastMessage(), QString("Toast B"));
-
-        // Dismiss second
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-        QTest::qWait(500);
+        // Send 3 toasts — last one wins (no queue)
+        m_ctrl->notify("Toast A", 0, 0x1);
+        m_ctrl->notify("Toast B", 1, 0x1);
+        m_ctrl->notify("Toast C", 2, 0x1);
         QCoreApplication::processEvents();
 
         QVERIFY(m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->toastMessage(), QString("Toast C"));
-
-        // Dismiss third
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-
-        QVERIFY(!m_ctrl->toastVisible());
-    }
-
-    void test_e2e_userDismissesToast()
-    {
-        m_ctrl->notify("Dismissable", 0, 0x1, 10000);
-        QCoreApplication::processEvents();
-
-        QVERIFY(m_ctrl->toastVisible());
-
-        // User clicks to dismiss
-        m_ctrl->dismissCurrent();
-        QCoreApplication::processEvents();
-
-        QVERIFY(!m_ctrl->toastVisible());
+        QCOMPARE(m_ctrl->toastType(), 2);
     }
 
     // ==================== Stress Scenarios ====================

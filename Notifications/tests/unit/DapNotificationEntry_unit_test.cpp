@@ -25,8 +25,7 @@ private:
         const QString &title = "Test Title",
         const QString &message = "Test Message",
         int type = 0,
-        qint64 timestamp = 1700000000000LL,
-        int displayDurationMs = 3000)
+        qint64 timestamp = 1700000000000LL)
     {
         DapNotificationEntry e;
         e.id = id;
@@ -34,7 +33,6 @@ private:
         e.message = message;
         e.type = type;
         e.timestamp = timestamp;
-        e.displayDurationMs = displayDurationMs;
         return e;
     }
 
@@ -51,7 +49,6 @@ private slots:
         QVERIFY(e.message.isEmpty());
         QCOMPARE(e.type, 0);
         QCOMPARE(e.timestamp, 0LL);
-        QCOMPARE(e.displayDurationMs, 0);
         QVERIFY(e.metadata.isEmpty());
     }
 
