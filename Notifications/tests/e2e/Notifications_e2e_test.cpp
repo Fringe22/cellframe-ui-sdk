@@ -49,13 +49,13 @@ private slots:
         m_ctrl->initialize(m_tempDir.path());
         m_ctrl->setNotificationsEnabled(true);
         m_ctrl->setSystemNotificationsEnabled(true);
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
     void cleanup()
     {
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
@@ -64,15 +64,13 @@ private slots:
     void test_e2e_fullLifecycle_infoNotification()
     {
         QSignalSpy receivedSpy(m_ctrl, &DapPlatformNotifier::notificationReceived);
-        QSignalSpy visibleSpy(m_ctrl, &DapPlatformNotifier::toastVisibleChanged);
         QSignalSpy historySpy(m_ctrl, &DapPlatformNotifier::historyChanged);
 
-        // 1. Send notification to all in-app targets
-        QString id = m_ctrl->notify("Transaction completed", 0, 0x5, 200);
+        // 1. Send notification to InApp + History
+        m_ctrl->notify("Transaction completed", 0, 0x5);
         QCoreApplication::processEvents();
 
         // 2. Verify received
-        QVERIFY(!id.isEmpty());
         QVERIFY(receivedSpy.count() >= 1);
 
         // 3. Verify toast visible
@@ -83,21 +81,13 @@ private slots:
         // 4. Verify in history
         QCOMPARE(m_ctrl->historyCount(), 1);
         QVERIFY(historySpy.count() >= 1);
-
-        // 5. Wait for auto-dismiss
-        QTest::qWait(600);
-        QCoreApplication::processEvents();
-
-        // 6. Toast should be hidden
-        QVERIFY(!m_ctrl->toastVisible());
     }
 
     void test_e2e_fullLifecycle_errorNotification()
     {
-        QString id = m_ctrl->notifyWithTitle("Error", "Connection failed", 1, 0x5, 200);
+        m_ctrl->notifyWithTitle("Error", "Connection failed", 1, 0x5);
         QCoreApplication::processEvents();
 
-        QVERIFY(!id.isEmpty());
         QVERIFY(m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->toastTitle(), QString("Error"));
         QCOMPARE(m_ctrl->toastMessage(), QString("Connection failed"));
@@ -264,23 +254,20 @@ private slots:
         m_ctrl->setNotificationsEnabled(true);
     }
 
-    void test_e2e_clearAllDuringActivity()
+    void test_e2e_clearHistoryDuringActivity()
     {
-        // Fill queue and history
         for (int i = 0; i < 10; ++i)
         {
-            m_ctrl->notify(QString("Active %1").arg(i), 0, 0x5, 10000);
+            m_ctrl->notify(QString("Active %1").arg(i), 0, 0x5);
         }
         QCoreApplication::processEvents();
 
         QVERIFY(m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->historyCount(), 10);
 
-        // User clears everything
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
 
-        QVERIFY(!m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->historyCount(), 0);
     }
 

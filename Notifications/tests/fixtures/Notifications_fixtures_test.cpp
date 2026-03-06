@@ -75,13 +75,13 @@ private slots:
     {
         m_ctrl = DapPlatformNotifier::instance();
         QVERIFY(m_tempDir.isValid());
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
     void cleanup()
     {
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 

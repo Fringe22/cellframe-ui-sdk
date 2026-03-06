@@ -1,9 +1,7 @@
 /*
  * DapPlatformNotifier — iOS implementation.
- * Compiled only on iOS (see CMakeLists.txt).
  *
- * Uses native UNUserNotificationCenter via the C helpers defined
- * in IOSLocalNotification.mm (same directory).
+ * Uses UNUserNotificationCenter via C helpers in IOSLocalNotification.mm.
  */
 
 #include "DapPlatformNotifier.h"
@@ -12,7 +10,6 @@
 #include <QDebug>
 #include <QMetaObject>
 
-// C helpers implemented in IOSLocalNotification.mm
 extern "C" {
     void ios_initNotifications();
     void ios_requestNotificationPermissions();
@@ -22,61 +19,36 @@ extern "C" {
     void ios_clearNotifications();
 }
 
-static const char* LOG_TAG = "[PlatformNotifier:iOS]";
+static int s_notifId = 0;
 
 namespace Dap {
 
-// ─── Helpers ────────────────────────────────────────────────────────
-
-static void showIOSNotification(const QString& title, const QString& message,
-                                 const QString& identifier, int badge = 0)
-{
-    // Only show if app is in background
-    if (QGuiApplication::applicationState() == Qt::ApplicationActive) {
-        qDebug() << LOG_TAG << "App is in foreground, skipping iOS notification";
-        return;
-    }
-
-    ios_showLocalNotification(
-        title.toUtf8().constData(),
-        message.toUtf8().constData(),
-        identifier.toUtf8().constData(),
-        badge,
-        0.0); // immediate
-
-    qDebug() << LOG_TAG << "iOS notification sent:" << title;
-}
-
-// ─── Platform interface implementation ──────────────────────────────
+// ─── Platform interface ─────────────────────────────────────────────
 
 void DapPlatformNotifier::platformInit(const QString& /*appIcon*/) {
     ios_initNotifications();
-    qInfo() << LOG_TAG << "iOS notifications initialized";
 }
 
 void DapPlatformNotifier::platformCleanup() {
-    // Nothing to clean up on iOS.
+    // Nothing to clean up.
 }
 
-void DapPlatformNotifier::platformShowNotification(const QString& title, const QString& message,
+void DapPlatformNotifier::platformShowNotification(const QString& title,
+                                                    const QString& message,
                                                     int /*type*/)
 {
-    showIOSNotification(title, message, "general", 0);
-}
+    if (QGuiApplication::applicationState() == Qt::ApplicationActive)
+        return;
 
-void DapPlatformNotifier::platformShowApproval(const QString& title, const QString& message) {
-    showIOSNotification(title, message,
-                        QString("approval_%1").arg(m_pendingRequestId), 1);
-}
-
-void DapPlatformNotifier::platformShowProposal(const QString& title, const QString& message) {
-    showIOSNotification(title, message,
-                        QString("proposal_%1").arg(m_pendingProposalId), 1);
+    QString identifier = QString("notification_%1").arg(++s_notifId);
+    ios_showLocalNotification(title.toUtf8().constData(),
+                              message.toUtf8().constData(),
+                              identifier.toUtf8().constData(),
+                              0, 0.0);
 }
 
 void DapPlatformNotifier::platformBringToForeground() {
     // iOS doesn't allow programmatic foreground bringing.
-    // User must tap the notification.
 }
 
 void DapPlatformNotifier::platformAlertWindow() {
@@ -98,22 +70,13 @@ bool DapPlatformNotifier::platformHasPermissions() const {
 // ─── C callback for iOS notification tap ────────────────────────────
 
 extern "C" void iosNotificationCallback(const char* identifier) {
-    qDebug() << LOG_TAG << "iOS notification callback:" << identifier;
-
     QString id = QString::fromUtf8(identifier);
     DapPlatformNotifier* notifier = DapPlatformNotifier::instance();
 
     if (notifier) {
-        QMetaObject::invokeMethod(notifier, [notifier, id]() {
+        QMetaObject::invokeMethod(notifier, [notifier]() {
             notifier->bringToForeground();
-
-            if (id.startsWith("approval_")) {
-                emit notifier->approvalNotificationClicked(id.mid(9));
-            } else if (id.startsWith("proposal_")) {
-                emit notifier->proposalNotificationClicked(id.mid(9));
-            } else {
-                emit notifier->notificationClicked();
-            }
+            emit notifier->notificationClicked();
         }, Qt::QueuedConnection);
     }
 }

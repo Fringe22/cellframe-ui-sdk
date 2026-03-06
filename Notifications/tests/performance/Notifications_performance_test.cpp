@@ -54,7 +54,7 @@ private slots:
         QVERIFY(m_tempDir.isValid());
         m_ctrl->initialize(m_tempDir.path());
         m_ctrl->setNotificationsEnabled(true);
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
@@ -62,7 +62,7 @@ private slots:
     {
         delete m_model;
         m_model = nullptr;
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
@@ -256,7 +256,7 @@ private slots:
 
         for (int i = 0; i < 50; ++i)
         {
-            m_ctrl->notify(QString("InApp perf %1").arg(i), 0, 0x1, 50);
+            m_ctrl->notify(QString("InApp perf %1").arg(i), 0, 0x1);
         }
         QCoreApplication::processEvents();
 

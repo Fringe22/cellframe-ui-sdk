@@ -1,9 +1,8 @@
 /*
  * DapPlatformNotifier — macOS implementation.
- * Compiled only on macOS (see CMakeLists.txt).
  *
- * Uses native UNUserNotificationCenter via the C helpers defined
- * in DapPlatformNotifier_macos.mm (same directory).
+ * Uses native UNUserNotificationCenter via C helpers in
+ * DapPlatformNotifier_macos.mm (same directory).
  */
 
 #include "DapPlatformNotifier.h"
@@ -16,14 +15,12 @@
 #include <QSystemTrayIcon>
 #include <QMenu>
 
-// C helpers implemented in DapPlatformNotifier_macos.mm
 extern "C" void macOSRequestUserAttention();
 extern "C" void macOSActivateApp();
-extern "C" void macOSShowNotification(const char* title, const char* message, const char* identifier);
+extern "C" void macOSShowNotification(const char* title, const char* message,
+                                       const char* identifier);
 extern "C" void macOSRequestNotificationPermissions();
 extern "C" bool macOSHasNotificationPermissions();
-
-static const char* LOG_TAG = "[PlatformNotifier:macOS]";
 
 static QSystemTrayIcon* s_trayIcon = nullptr;
 static QMenu*           s_trayMenu = nullptr;
@@ -33,106 +30,73 @@ namespace Dap {
 
 // ─── Helpers ────────────────────────────────────────────────────────
 
-static void initMacOSTray(DapPlatformNotifier* self, const QString& iconPath)
-{
-    if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-        qWarning() << LOG_TAG << "System tray not available";
+static bool isAppInForeground() {
+    for (QWindow* w : QGuiApplication::topLevelWindows())
+        if (w && w->isActive())
+            return true;
+    return false;
+}
+
+// ─── Platform interface ─────────────────────────────────────────────
+
+void DapPlatformNotifier::platformInit(const QString& appIcon) {
+    macOSRequestNotificationPermissions();
+
+    if (!QSystemTrayIcon::isSystemTrayAvailable())
         return;
-    }
 
     QIcon icon;
-    if (!iconPath.isEmpty())
-        icon = QIcon(iconPath);
-    else {
+    if (!appIcon.isEmpty())
+        icon = QIcon(appIcon);
+    if (icon.isNull())
         icon = QGuiApplication::windowIcon();
-        if (icon.isNull())
-            icon = QIcon(":/icons/app_icon.png");
-    }
+    if (icon.isNull())
+        icon = QIcon(":/icons/app_icon.png");
 
-    s_trayIcon = new QSystemTrayIcon(icon, self);
+    s_trayIcon = new QSystemTrayIcon(icon, this);
 
     s_trayMenu = new QMenu();
-
-    QAction* showAction = s_trayMenu->addAction(QObject::tr("Show Wallet"));
-    QObject::connect(showAction, &QAction::triggered, self, &DapPlatformNotifier::bringToForeground);
-
-    s_trayMenu->addSeparator();
-
-    QAction* notifyAction = s_trayMenu->addAction(QObject::tr("Enable Notifications"));
-    notifyAction->setCheckable(true);
-    notifyAction->setChecked(self->notificationsEnabled());
-    QObject::connect(notifyAction, &QAction::toggled, self, &DapPlatformNotifier::setNotificationsEnabled);
+    auto* showAction = s_trayMenu->addAction(tr("Show Wallet"));
+    connect(showAction, &QAction::triggered, this, &DapPlatformNotifier::bringToForeground);
 
     s_trayMenu->addSeparator();
-
-    QAction* quitAction = s_trayMenu->addAction(QObject::tr("Quit"));
-    QObject::connect(quitAction, &QAction::triggered, qApp, &QGuiApplication::quit);
+    auto* quitAction = s_trayMenu->addAction(tr("Quit"));
+    connect(quitAction, &QAction::triggered, qApp, &QGuiApplication::quit);
 
     s_trayIcon->setContextMenu(s_trayMenu);
-    s_trayIcon->setToolTip(QObject::tr("Cellframe Wallet"));
+    s_trayIcon->setToolTip(tr("Cellframe Wallet"));
 
-    QObject::connect(s_trayIcon, &QSystemTrayIcon::messageClicked, self, [self]() {
-        self->bringToForeground();
-        emit self->notificationClicked();
+    connect(s_trayIcon, &QSystemTrayIcon::messageClicked, this, [this]() {
+        bringToForeground();
+        emit notificationClicked();
     });
-    QObject::connect(s_trayIcon, &QSystemTrayIcon::activated, self,
-                     [self](QSystemTrayIcon::ActivationReason reason) {
+    connect(s_trayIcon, &QSystemTrayIcon::activated, this,
+            [this](QSystemTrayIcon::ActivationReason reason) {
         if (reason == QSystemTrayIcon::DoubleClick || reason == QSystemTrayIcon::Trigger)
-            self->bringToForeground();
+            bringToForeground();
     });
 
     s_trayIcon->show();
-    qInfo() << LOG_TAG << "macOS tray icon initialized";
 }
 
-static void showNativeNotification(const QString& title, const QString& message)
+void DapPlatformNotifier::platformCleanup() {
+    delete s_trayIcon;
+    s_trayIcon = nullptr;
+    delete s_trayMenu;
+    s_trayMenu = nullptr;
+}
+
+void DapPlatformNotifier::platformShowNotification(const QString& title,
+                                                    const QString& message,
+                                                    int /*type*/)
 {
-    // Skip if app is in foreground
-    for (QWindow* w : QGuiApplication::topLevelWindows()) {
-        if (w && w->isActive()) {
-            qDebug() << LOG_TAG << "App is in foreground, skipping notification";
-            return;
-        }
-    }
+    if (isAppInForeground())
+        return;
 
     QString identifier = QString("notification_%1").arg(++s_notifId);
     macOSShowNotification(title.toUtf8().constData(),
                           message.toUtf8().constData(),
                           identifier.toUtf8().constData());
-    qDebug() << LOG_TAG << "macOS native notification shown:" << title;
-}
-
-// ─── Platform interface implementation ──────────────────────────────
-
-void DapPlatformNotifier::platformInit(const QString& appIcon) {
-    macOSRequestNotificationPermissions();
-    initMacOSTray(this, appIcon);
-}
-
-void DapPlatformNotifier::platformCleanup() {
-    if (s_trayIcon) {
-        s_trayIcon->hide();
-        delete s_trayIcon;
-        s_trayIcon = nullptr;
-    }
-    delete s_trayMenu;
-    s_trayMenu = nullptr;
-}
-
-void DapPlatformNotifier::platformShowNotification(const QString& title, const QString& message,
-                                                    int /*type*/)
-{
-    showNativeNotification(title, message);
-}
-
-void DapPlatformNotifier::platformShowApproval(const QString& title, const QString& message) {
-    showNativeNotification(title, message);
-    platformAlertWindow();
-}
-
-void DapPlatformNotifier::platformShowProposal(const QString& title, const QString& message) {
-    showNativeNotification(title, message);
-    platformAlertWindow();
 }
 
 void DapPlatformNotifier::platformBringToForeground() {

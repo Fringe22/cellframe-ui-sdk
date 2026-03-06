@@ -37,7 +37,7 @@ private slots:
         QVERIFY(m_tempDir.isValid());
         m_ctrl->initialize(m_tempDir.path());
         m_ctrl->setNotificationsEnabled(true);
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
@@ -45,7 +45,7 @@ private slots:
     {
         delete m_model;
         m_model = nullptr;
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
@@ -235,22 +235,13 @@ private slots:
         QVERIFY(!m_ctrl->toastVisible());
     }
 
-    void test_security_negativeDuration()
+    void test_security_notifyWithAllTargets()
     {
-        m_ctrl->notify("Negative duration", 0, 0x1, -1000);
+        m_ctrl->notify("All targets", 0, 0x7);
         QCoreApplication::processEvents();
 
-        // Should use default duration, not crash
-        QVERIFY(true);
-    }
-
-    void test_security_zeroDuration()
-    {
-        m_ctrl->notify("Zero duration", 0, 0x1, 0);
-        QCoreApplication::processEvents();
-
-        // 0 means use default
         QVERIFY(m_ctrl->toastVisible());
+        QCOMPARE(m_ctrl->historyCount(), 1);
     }
 
     // ==================== Unicode Security ====================

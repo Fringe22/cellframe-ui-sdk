@@ -19,16 +19,17 @@ class DapNotificationHistoryModel;
 namespace Dap {
 
 /**
- * @brief Unified cross-platform notification system.
+ * @brief Cross-platform notification dispatcher.
  *
- * Manages:
- *  - In-app toast (QML-driven, no C++ queue/timers)
- *  - OS-level system notifications (platform-specific)
- *  - Persistent notification history (JSON)
- *  - Web3 approval / session-proposal notifications
+ * Responsibilities (single):
+ *   Deliver notifications to one or more targets: InApp toast, OS system
+ *   tray, persistent history.
  *
- * Platform-specific behaviour is implemented in separate .cpp files
- * compiled only for their target OS (see CMakeLists.txt):
+ * What this class does NOT do (by design):
+ *   - Business logic (Web3 approvals, transaction results, etc.)
+ *   - QML UI layout — the toast is just a data signal; QML decides how to show it.
+ *
+ * Platform-specific behaviour lives in per-platform .cpp files:
  *   - DapPlatformNotifier.cpp               — common (all platforms)
  *   - os/DapPlatformNotifierDesktop.cpp      — Windows / Linux
  *   - os/macos/DapPlatformNotifierMacOS.cpp  — macOS
@@ -38,28 +39,29 @@ namespace Dap {
 class DapPlatformNotifier : public QObject {
     Q_OBJECT
 
-    // --- Toast state for QML binding ---
-    Q_PROPERTY(bool toastVisible    READ toastVisible    NOTIFY toastVisibleChanged)
-    Q_PROPERTY(QString toastMessage READ toastMessage    NOTIFY toastMessageChanged)
-    Q_PROPERTY(QString toastTitle   READ toastTitle      NOTIFY toastTitleChanged)
-    Q_PROPERTY(int toastType        READ toastType       NOTIFY toastTypeChanged)
+    // ── Toast state for QML binding ──
+    Q_PROPERTY(bool    toastVisible READ toastVisible NOTIFY toastVisibleChanged)
+    Q_PROPERTY(QString toastMessage READ toastMessage NOTIFY toastMessageChanged)
+    Q_PROPERTY(QString toastTitle   READ toastTitle   NOTIFY toastTitleChanged)
+    Q_PROPERTY(int     toastType    READ toastType    NOTIFY toastTypeChanged)
 
-    // --- History model for QML ListView ---
+    // ── History model for QML ListView ──
     Q_PROPERTY(QAbstractListModel* historyModel READ historyModel CONSTANT)
 
-    // --- Settings ---
-    Q_PROPERTY(bool notificationsEnabled READ notificationsEnabled
-               WRITE setNotificationsEnabled NOTIFY notificationsEnabledChanged)
+    // ── Settings ──
+    Q_PROPERTY(bool notificationsEnabled       READ notificationsEnabled
+               WRITE setNotificationsEnabled   NOTIFY notificationsEnabledChanged)
     Q_PROPERTY(bool systemNotificationsEnabled READ systemNotificationsEnabled
                WRITE setSystemNotificationsEnabled NOTIFY systemNotificationsEnabledChanged)
-    Q_PROPERTY(bool soundEnabled READ soundEnabled
-               WRITE setSoundEnabled NOTIFY soundEnabledChanged)
+    Q_PROPERTY(bool soundEnabled               READ soundEnabled
+               WRITE setSoundEnabled           NOTIFY soundEnabledChanged)
 
 public:
-    // --- Enums ---
+    // ── Notification type ──
     enum class Type { Info = 0, Error = 1, Warning = 2 };
     Q_ENUM(Type)
 
+    // ── Delivery target flags ──
     enum TargetFlag {
         None    = 0x0,
         InApp   = 0x1,
@@ -70,62 +72,46 @@ public:
     Q_DECLARE_FLAGS(Target, TargetFlag)
     Q_FLAG(Target)
 
-    // --- Singleton ---
+    // ── Singleton access ──
     static DapPlatformNotifier* instance();
 
-    // --- Initialization (call once at app startup) ---
-    Q_INVOKABLE void initialize(const QString& dataPath, const QString& appIcon = QString());
+    // ── One-time init (call from app startup) ──
+    Q_INVOKABLE void initialize(const QString& dataPath,
+                                const QString& appIcon = QString());
 
-    // ─── Main notification API ──────────────────────────────────────
-    Q_INVOKABLE QString notify(
-        const QString& message,
-        int type   = 0,     // Type::Info
-        int target = 0x5,   // InApp | History
-        int displayDurationMs = 0);
+    // ── Core API ──
+    Q_INVOKABLE void notify(const QString& message,
+                            int type   = 0,      // Type::Info
+                            int target = 0x5);   // InApp | History
 
-    Q_INVOKABLE QString notifyWithTitle(
-        const QString& title,
-        const QString& message,
-        int type   = 0,
-        int target = 0x5,
-        int displayDurationMs = 0);
+    Q_INVOKABLE void notifyWithTitle(const QString& title,
+                                     const QString& message,
+                                     int type   = 0,
+                                     int target = 0x5);
 
-    // --- Convenience shortcuts ---
-    Q_INVOKABLE void info(const QString& message, int target = 0x5);
-    Q_INVOKABLE void error(const QString& message, int target = 0x5);
+    // ── Convenience shortcuts ──
+    Q_INVOKABLE void info   (const QString& message, int target = 0x5);
+    Q_INVOKABLE void error  (const QString& message, int target = 0x5);
     Q_INVOKABLE void warning(const QString& message, int target = 0x5);
 
-    // --- System-only notification ---
-    Q_INVOKABLE void systemNotify(const QString& title, const QString& message, int type = 0);
+    // ── System-only shortcut ──
+    Q_INVOKABLE void systemNotify(const QString& title,
+                                  const QString& message,
+                                  int type = 0);
 
-    // ─── Web3 / dApp specific ───────────────────────────────────────
-    Q_INVOKABLE void showApprovalRequired(
-        const QString& dAppName,
-        const QString& method,
-        const QString& requestId,
-        const QVariantMap& params = QVariantMap());
-
-    Q_INVOKABLE void showSessionProposal(
-        const QString& dAppName,
-        const QString& dAppUrl,
-        const QString& proposalId);
-
-    // ─── Control ────────────────────────────────────────────────────
-    Q_INVOKABLE void clearAll();
-
-    // ─── History ────────────────────────────────────────────────────
+    // ── History ──
     Q_INVOKABLE void clearHistory();
     Q_INVOKABLE int  historyCount() const;
     QAbstractListModel* historyModel() const;
 
-    // ─── Platform helpers ───────────────────────────────────────────
+    // ── Platform helpers ──
     Q_INVOKABLE void bringToForeground();
     Q_INVOKABLE void alertWindow();
     Q_INVOKABLE void clearAllNotifications();
     Q_INVOKABLE void requestPermissions();
     Q_INVOKABLE bool hasPermissions() const;
 
-    // ─── Settings ───────────────────────────────────────────────────
+    // ── Settings accessors ──
     bool notificationsEnabled() const;
     void setNotificationsEnabled(bool enabled);
 
@@ -135,11 +121,11 @@ public:
     bool soundEnabled() const;
     void setSoundEnabled(bool enabled);
 
-    // ─── Toast state (read by QML) ──────────────────────────────────
-    bool toastVisible() const;
+    // ── Toast state (read by QML) ──
+    bool    toastVisible() const;
     QString toastMessage() const;
-    QString toastTitle() const;
-    int toastType() const;
+    QString toastTitle()   const;
+    int     toastType()    const;
 
 signals:
     // Toast
@@ -158,40 +144,26 @@ signals:
     void systemNotificationsEnabledChanged();
     void soundEnabledChanged();
 
-    // Web3
-    void approvalNotificationClicked(const QString& requestId);
-    void proposalNotificationClicked(const QString& proposalId);
+    // Platform
     void permissionsChanged(bool granted);
 
 private:
     explicit DapPlatformNotifier(QObject* parent = nullptr);
-    ~DapPlatformNotifier();
+    ~DapPlatformNotifier() override;
 
     static DapPlatformNotifier* s_instance;
 
-    // ── Sub-systems ──
+    // ── State ──
     DapNotificationHistoryModel* m_historyModel = nullptr;
-
-    // ── Toast state ──
     DapNotificationEntry m_currentToast;
-    bool m_toastVisible = false;
-
-    // ── Storage ──
+    bool    m_toastVisible              = false;
+    bool    m_initialized               = false;
+    bool    m_notificationsEnabled      = true;
+    bool    m_systemNotificationsEnabled = true;
+    bool    m_soundEnabled              = true;
     QString m_dataPath;
-    static constexpr int MAX_STORED_NOTIFICATIONS = 200;
-    static constexpr int MAX_FILE_SIZE_BYTES = 32 * 1024; // 32 KB
 
-    // ── Settings ──
-    bool m_initialized = false;
-    bool m_notificationsEnabled = true;
-    bool m_systemNotificationsEnabled = true;
-    bool m_soundEnabled = true;
-
-    // ── Web3 pending IDs ──
-    QString m_pendingRequestId;
-    QString m_pendingProposalId;
-
-    // ── Private methods ──
+    // ── Private helpers ──
     void deliver(const DapNotificationEntry& entry, int target);
     void showToast(const DapNotificationEntry& entry);
     void addToHistory(const DapNotificationEntry& entry);
@@ -201,13 +173,13 @@ private:
     void ensureGuiThread(std::function<void()> fn);
     QString notificationsFilePath() const;
 
-    // ── Platform-specific private API ──
-    // Implemented in per-platform .cpp files.
+    static constexpr int MAX_HISTORY_ENTRIES  = 200;
+    static constexpr int MAX_FILE_SIZE_BYTES  = 32 * 1024; // 32 KB
+
+    // ── Platform-specific private API (per-platform .cpp) ──
     void platformInit(const QString& appIcon);
     void platformCleanup();
     void platformShowNotification(const QString& title, const QString& message, int type);
-    void platformShowApproval(const QString& title, const QString& message);
-    void platformShowProposal(const QString& title, const QString& message);
     void platformBringToForeground();
     void platformAlertWindow();
     void platformClearAll();
@@ -219,7 +191,7 @@ private:
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(Dap::DapPlatformNotifier::Target)
 
-// ─── Convenience macros (à la dapDebug / dapWarning / dapError) ─────
+// ─── Convenience macros ─────────────────────────────────────────────
 #define dapNotifyInfo(msg)    Dap::DapPlatformNotifier::instance()->info(msg)
 #define dapNotifyError(msg)   Dap::DapPlatformNotifier::instance()->error(msg)
 #define dapNotifyWarning(msg) Dap::DapPlatformNotifier::instance()->warning(msg)

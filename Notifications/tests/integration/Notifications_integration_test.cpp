@@ -43,13 +43,13 @@ private slots:
         m_ctrl->initialize(m_tempDir.path());
         m_ctrl->setNotificationsEnabled(true);
         m_ctrl->setSystemNotificationsEnabled(true);
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
     void cleanup()
     {
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
@@ -169,10 +169,9 @@ private slots:
     {
         m_ctrl->setNotificationsEnabled(false);
 
-        QString id = m_ctrl->notify("Blocked", 0, 0x5);
+        m_ctrl->notify("Blocked", 0, 0x5);
         QCoreApplication::processEvents();
 
-        QVERIFY(id.isEmpty());
         QVERIFY(!m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->historyCount(), 0);
 
@@ -308,18 +307,17 @@ private slots:
         QVERIFY(m_ctrl->toastVisible());
     }
 
-    void test_scenario_clearAllDuringQueue()
+    void test_scenario_clearHistoryDuringActivity()
     {
         for (int i = 0; i < 10; ++i)
         {
-            m_ctrl->notify(QString("Queue %1").arg(i), 0, 0x5, 10000);
+            m_ctrl->notify(QString("Queue %1").arg(i), 0, 0x5);
         }
         QCoreApplication::processEvents();
 
-        m_ctrl->clearAll();
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
 
-        QVERIFY(!m_ctrl->toastVisible());
         QCOMPARE(m_ctrl->historyCount(), 0);
     }
 };

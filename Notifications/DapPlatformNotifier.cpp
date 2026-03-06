@@ -43,15 +43,10 @@ DapPlatformNotifier::DapPlatformNotifier(QObject* parent)
     : QObject(parent)
     , m_historyModel(new DapNotificationHistoryModel(this))
 {
-    // Restore persisted settings
     QSettings settings;
     m_notificationsEnabled       = settings.value("notifications/enabled", true).toBool();
     m_systemNotificationsEnabled = settings.value("notifications/system",  true).toBool();
     m_soundEnabled               = settings.value("notifications/sound",   true).toBool();
-
-    qInfo() << LOG_TAG << "Created, notifications:" << m_notificationsEnabled
-            << "system:" << m_systemNotificationsEnabled
-            << "sound:" << m_soundEnabled;
 }
 
 DapPlatformNotifier::~DapPlatformNotifier() {
@@ -64,53 +59,37 @@ DapPlatformNotifier::~DapPlatformNotifier() {
 // ─── Initialization ─────────────────────────────────────────────────
 
 void DapPlatformNotifier::initialize(const QString& dataPath, const QString& appIcon) {
-    if (m_initialized) {
-        qDebug() << LOG_TAG << "Already initialized";
+    if (m_initialized)
         return;
-    }
 
     m_initialized = true;
-    m_dataPath = dataPath;
+    m_dataPath    = dataPath;
 
-    // Ensure data directory exists
     QDir dir(m_dataPath);
     if (!dir.exists())
         dir.mkpath(".");
 
-    // Initialize platform-specific subsystem (tray icon, native notifications, etc.)
     platformInit(appIcon);
-
-    // Load persisted history
     loadHistory();
 
-    qInfo() << LOG_TAG << "Initialized, data path:" << m_dataPath
-            << ", history entries:" << (m_historyModel ? m_historyModel->count() : 0);
+    qInfo() << LOG_TAG << "Initialized, history:"
+            << (m_historyModel ? m_historyModel->count() : 0);
 }
 
 // ═══════════════════════════════════════════════════════════════════
-//  MAIN NOTIFICATION API
+//  CORE API
 // ═══════════════════════════════════════════════════════════════════
 
-QString DapPlatformNotifier::notify(
-    const QString& message,
-    int type,
-    int target,
-    int displayDurationMs)
-{
-    return notifyWithTitle(QString(), message, type, target, displayDurationMs);
+void DapPlatformNotifier::notify(const QString& message, int type, int target) {
+    notifyWithTitle(QString(), message, type, target);
 }
 
-QString DapPlatformNotifier::notifyWithTitle(
-    const QString& title,
-    const QString& message,
-    int type,
-    int target,
-    int displayDurationMs)
+void DapPlatformNotifier::notifyWithTitle(const QString& title,
+                                           const QString& message,
+                                           int type, int target)
 {
-    Q_UNUSED(displayDurationMs)
-
     if (!m_notificationsEnabled)
-        return QString();
+        return;
 
     DapNotificationEntry entry;
     entry.id        = QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -119,12 +98,9 @@ QString DapPlatformNotifier::notifyWithTitle(
     entry.type      = type;
     entry.timestamp = QDateTime::currentMSecsSinceEpoch();
 
-    // Thread-safe: route to GUI thread
     ensureGuiThread([this, entry, target]() {
         deliver(entry, target);
     });
-
-    return entry.id;
 }
 
 // ─── Convenience shortcuts ──────────────────────────────────────────
@@ -141,65 +117,10 @@ void DapPlatformNotifier::warning(const QString& message, int target) {
     notify(message, static_cast<int>(Type::Warning), target);
 }
 
-// ─── System-only notification ───────────────────────────────────────
-
-void DapPlatformNotifier::systemNotify(const QString& title, const QString& message, int type) {
+void DapPlatformNotifier::systemNotify(const QString& title,
+                                        const QString& message, int type)
+{
     notifyWithTitle(title, message, type, static_cast<int>(System));
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  WEB3 / dApp SPECIFIC
-// ═══════════════════════════════════════════════════════════════════
-
-void DapPlatformNotifier::showApprovalRequired(
-    const QString& dAppName,
-    const QString& method,
-    const QString& requestId,
-    const QVariantMap& params)
-{
-    if (!m_notificationsEnabled) {
-        qDebug() << LOG_TAG << "Notifications disabled, skipping approval notification";
-        return;
-    }
-
-    m_pendingRequestId = requestId;
-
-    QString title   = tr("Approval Required");
-    QString message = tr("%1 requests approval for '%2'").arg(dAppName, method);
-
-    if (params.contains("network"))
-        message += QString("\nNetwork: %1").arg(params["network"].toString());
-    if (params.contains("amount"))
-        message += QString("\nAmount: %1").arg(params["amount"].toString());
-
-    qInfo() << LOG_TAG << "Showing approval notification for" << dAppName << method;
-    platformShowApproval(title, message);
-}
-
-void DapPlatformNotifier::showSessionProposal(
-    const QString& dAppName,
-    const QString& dAppUrl,
-    const QString& proposalId)
-{
-    if (!m_notificationsEnabled)
-        return;
-
-    m_pendingProposalId = proposalId;
-
-    QString title   = tr("Connection Request");
-    QString message = tr("%1 wants to connect\n%2").arg(dAppName, dAppUrl);
-
-    qInfo() << LOG_TAG << "Showing session proposal notification for" << dAppName;
-    platformShowProposal(title, message);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  CONTROL
-// ═══════════════════════════════════════════════════════════════════
-
-void DapPlatformNotifier::clearAll() {
-    clearHistory();
-    clearAllNotifications();
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -222,24 +143,19 @@ QAbstractListModel* DapPlatformNotifier::historyModel() const {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-//  PLATFORM HELPERS (delegate to platform*)
+//  PLATFORM HELPERS
 // ═══════════════════════════════════════════════════════════════════
 
 void DapPlatformNotifier::bringToForeground() {
-    qDebug() << LOG_TAG << "Bringing app to foreground";
     platformBringToForeground();
 }
 
 void DapPlatformNotifier::alertWindow() {
-    qDebug() << LOG_TAG << "Alerting window";
     platformAlertWindow();
 }
 
 void DapPlatformNotifier::clearAllNotifications() {
-    qDebug() << LOG_TAG << "Clearing all platform notifications";
     platformClearAll();
-    m_pendingRequestId.clear();
-    m_pendingProposalId.clear();
 }
 
 void DapPlatformNotifier::requestPermissions() {
@@ -259,13 +175,10 @@ bool DapPlatformNotifier::notificationsEnabled() const {
 }
 
 void DapPlatformNotifier::setNotificationsEnabled(bool enabled) {
-    if (m_notificationsEnabled != enabled) {
-        m_notificationsEnabled = enabled;
-        QSettings settings;
-        settings.setValue("notifications/enabled", enabled);
-        emit notificationsEnabledChanged();
-        qInfo() << LOG_TAG << "Notifications" << (enabled ? "enabled" : "disabled");
-    }
+    if (m_notificationsEnabled == enabled) return;
+    m_notificationsEnabled = enabled;
+    QSettings().setValue("notifications/enabled", enabled);
+    emit notificationsEnabledChanged();
 }
 
 bool DapPlatformNotifier::systemNotificationsEnabled() const {
@@ -273,12 +186,10 @@ bool DapPlatformNotifier::systemNotificationsEnabled() const {
 }
 
 void DapPlatformNotifier::setSystemNotificationsEnabled(bool enabled) {
-    if (m_systemNotificationsEnabled != enabled) {
-        m_systemNotificationsEnabled = enabled;
-        QSettings settings;
-        settings.setValue("notifications/system", enabled);
-        emit systemNotificationsEnabledChanged();
-    }
+    if (m_systemNotificationsEnabled == enabled) return;
+    m_systemNotificationsEnabled = enabled;
+    QSettings().setValue("notifications/system", enabled);
+    emit systemNotificationsEnabledChanged();
 }
 
 bool DapPlatformNotifier::soundEnabled() const {
@@ -286,36 +197,23 @@ bool DapPlatformNotifier::soundEnabled() const {
 }
 
 void DapPlatformNotifier::setSoundEnabled(bool enabled) {
-    if (m_soundEnabled != enabled) {
-        m_soundEnabled = enabled;
-        QSettings settings;
-        settings.setValue("notifications/sound", enabled);
-        emit soundEnabledChanged();
-    }
+    if (m_soundEnabled == enabled) return;
+    m_soundEnabled = enabled;
+    QSettings().setValue("notifications/sound", enabled);
+    emit soundEnabledChanged();
 }
 
 // ═══════════════════════════════════════════════════════════════════
-//  TOAST STATE (read by QML)
+//  TOAST STATE
 // ═══════════════════════════════════════════════════════════════════
 
-bool DapPlatformNotifier::toastVisible() const {
-    return m_toastVisible;
-}
-
-QString DapPlatformNotifier::toastMessage() const {
-    return m_currentToast.message;
-}
-
-QString DapPlatformNotifier::toastTitle() const {
-    return m_currentToast.title;
-}
-
-int DapPlatformNotifier::toastType() const {
-    return m_currentToast.type;
-}
+bool    DapPlatformNotifier::toastVisible() const { return m_toastVisible;          }
+QString DapPlatformNotifier::toastMessage() const { return m_currentToast.message;  }
+QString DapPlatformNotifier::toastTitle()   const { return m_currentToast.title;    }
+int     DapPlatformNotifier::toastType()    const { return m_currentToast.type;     }
 
 // ═══════════════════════════════════════════════════════════════════
-//  PRIVATE — Delivery & Toast
+//  PRIVATE — Delivery
 // ═══════════════════════════════════════════════════════════════════
 
 void DapPlatformNotifier::deliver(const DapNotificationEntry& entry, int target) {
@@ -366,27 +264,19 @@ void DapPlatformNotifier::loadHistory() {
     const QString filePath = notificationsFilePath();
     QFile file(filePath);
 
-    if (!file.exists())
+    if (!file.exists() || !file.open(QIODevice::ReadOnly))
         return;
-
-    if (!file.open(QIODevice::ReadOnly)) {
-        qWarning() << LOG_TAG << "Failed to open" << filePath;
-        return;
-    }
-
-    QByteArray data = file.readAll();
-    file.close();
 
     QJsonParseError parseError;
-    QJsonDocument doc = QJsonDocument::fromJson(data, &parseError);
+    QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
+    file.close();
+
     if (parseError.error != QJsonParseError::NoError) {
         qWarning() << LOG_TAG << "JSON parse error:" << parseError.errorString();
         return;
     }
 
-    QJsonObject root = doc.object();
-    QJsonArray arr = root.value("notifications").toArray();
-
+    QJsonArray arr = doc.object().value("notifications").toArray();
     QVector<DapNotificationEntry> entries;
     entries.reserve(arr.size());
 
@@ -394,7 +284,6 @@ void DapPlatformNotifier::loadHistory() {
         entries.append(DapNotificationEntry::fromJson(val.toObject()));
 
     m_historyModel->setEntries(entries);
-    qDebug() << LOG_TAG << "Loaded" << entries.size() << "history entries";
 }
 
 void DapPlatformNotifier::saveHistory() {
@@ -414,25 +303,16 @@ void DapPlatformNotifier::saveHistory() {
     QJsonDocument doc(root);
     QByteArray jsonData = doc.toJson(QJsonDocument::Compact);
 
-    // Enforce max file size — trim oldest entries if needed
+    // Trim oldest entries if file exceeds size limit
     while (jsonData.size() > MAX_FILE_SIZE_BYTES && arr.size() > 1) {
         arr.removeLast();
         root["notifications"] = arr;
-        doc = QJsonDocument(root);
-        jsonData = doc.toJson(QJsonDocument::Compact);
+        jsonData = QJsonDocument(root).toJson(QJsonDocument::Compact);
     }
 
-    const QString filePath = notificationsFilePath();
-    QFile file(filePath);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        qWarning() << LOG_TAG << "Failed to write" << filePath;
-        return;
-    }
-
-    file.write(jsonData);
-    file.close();
-
-    qDebug() << LOG_TAG << "Saved" << arr.size() << "entries," << jsonData.size() << "bytes";
+    QFile file(notificationsFilePath());
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        file.write(jsonData);
 }
 
 void DapPlatformNotifier::ensureGuiThread(std::function<void()> fn) {

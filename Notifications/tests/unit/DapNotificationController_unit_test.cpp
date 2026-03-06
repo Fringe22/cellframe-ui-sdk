@@ -17,7 +17,7 @@ using Dap::DapPlatformNotifier;
  * - notify / notifyWithTitle API
  * - Convenience methods (info, error, warning)
  * - Toast state properties
- * - clearAll
+ * - clearHistory
  * - History management
  * - Settings (notificationsEnabled, systemNotificationsEnabled)
  * - Signal emissions
@@ -43,8 +43,7 @@ private slots:
 
     void cleanup()
     {
-        m_ctrl->clearAll();
-        // Process pending events (timers, etc.)
+        m_ctrl->clearHistory();
         QCoreApplication::processEvents();
     }
 
@@ -94,30 +93,15 @@ private slots:
 
     // ==================== notify API ====================
 
-    void test_notify_returnsId()
-    {
-        m_ctrl->setNotificationsEnabled(true);
-        QString id = m_ctrl->notify("Test message");
-
-        QVERIFY(!id.isEmpty());
-    }
-
-    void test_notify_uniqueIds()
-    {
-        m_ctrl->setNotificationsEnabled(true);
-        QString id1 = m_ctrl->notify("Message 1");
-        QString id2 = m_ctrl->notify("Message 2");
-
-        QVERIFY(id1 != id2);
-    }
-
-    void test_notify_disabledReturnsEmpty()
+    void test_notify_disabled_noSignal()
     {
         m_ctrl->setNotificationsEnabled(false);
+        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
-        QString id = m_ctrl->notify("Should not work");
+        m_ctrl->notify("Should not work");
+        QCoreApplication::processEvents();
 
-        QVERIFY(id.isEmpty());
+        QCOMPARE(spy.count(), 0);
 
         m_ctrl->setNotificationsEnabled(true);
     }
@@ -140,15 +124,13 @@ private slots:
     void test_notifyWithTitle()
     {
         m_ctrl->setNotificationsEnabled(true);
-        QSignalSpy spy(m_ctrl, &DapPlatformNotifier::notificationReceived);
 
-        m_ctrl->notifyWithTitle("My Title", "My Message", 1);
+        m_ctrl->notifyWithTitle("My Title", "My Message", 1, 0x1);
         QCoreApplication::processEvents();
 
-        QVERIFY(spy.count() >= 1);
-        auto args = spy.first();
-        QCOMPARE(args.at(1).toString(), QString("My Message"));
-        QCOMPARE(args.at(2).toInt(), 1);  // Error type
+        QCOMPARE(m_ctrl->toastMessage(), QString("My Message"));
+        QCOMPARE(m_ctrl->toastTitle(), QString("My Title"));
+        QCOMPARE(m_ctrl->toastType(), 1);
     }
 
     // ==================== Convenience Methods ====================
@@ -235,18 +217,17 @@ private slots:
         QCOMPARE(m_ctrl->toastType(), 1);
     }
 
-    // ==================== Queue Control ====================
+    // ==================== Clear ====================
 
-    void test_clearAll()
+    void test_clearHistory_resetsCount()
     {
         m_ctrl->setNotificationsEnabled(true);
 
-        m_ctrl->notify("Clear all test", 0, 0x5);  // InApp | History
+        m_ctrl->notify("Some test", 0, 0x4);  // History only
         QCoreApplication::processEvents();
+        QVERIFY(m_ctrl->historyCount() > 0);
 
-        m_ctrl->clearAll();
-        QCoreApplication::processEvents();
-
+        m_ctrl->clearHistory();
         QCOMPARE(m_ctrl->historyCount(), 0);
     }
 

@@ -3,23 +3,18 @@
 
 #include <QString>
 #include <QJsonObject>
-#include <QUuid>
-#include <QDateTime>
 #include <QVariantMap>
 
 /**
- * @brief Notification data structure
- *
- * Holds all data for a single notification entry:
- * id, title, message, type, timestamp, metadata.
+ * @brief Plain data structure for a single notification.
  */
 struct DapNotificationEntry
 {
-    QString id;
-    QString title;
-    QString message;
-    int type = 0;               // 0=Info, 1=Error, 2=Warning
-    qint64 timestamp = 0;
+    QString     id;
+    QString     title;
+    QString     message;
+    int         type      = 0;   // 0 = Info, 1 = Error, 2 = Warning
+    qint64      timestamp = 0;
     QVariantMap metadata;
 
     QJsonObject toJson() const
@@ -35,7 +30,7 @@ struct DapNotificationEntry
         return obj;
     }
 
-    static DapNotificationEntry fromJson(const QJsonObject &obj)
+    static DapNotificationEntry fromJson(const QJsonObject& obj)
     {
         DapNotificationEntry e;
         e.id        = obj.value("id").toString();
