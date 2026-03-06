@@ -13,6 +13,7 @@
 #include <DapJsonCpp/DapJsonValue.h>
 #include <string>
 #include <vector>
+#include <algorithm>
 #include <memory>
 
 namespace CommandExecution {
