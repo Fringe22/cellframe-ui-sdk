@@ -48,6 +48,13 @@ void DapNotifyController::tryConnectToNode()
 
     m_node_notify = std::shared_ptr<cellframe_node::notify::CellframeNotificationChannel>(cellframe_node::getCellframeNodeInterface("local")->openNotificationChannel());
 
+    if(!m_node_notify)
+    {
+        qWarning() << "[DapNotifyController] openNotificationChannel returned null, retry later";
+        if(m_initTimer) m_initTimer->start(5000);
+        return;
+    }
+
     m_node_notify->addNotifyDataCallback([this](const std::string &data)
                                          {
                                              rcvData(QJsonDocument::fromJson(data.c_str()).toVariant());

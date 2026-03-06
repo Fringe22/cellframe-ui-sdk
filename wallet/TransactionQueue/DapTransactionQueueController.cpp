@@ -175,7 +175,7 @@ void DapTransactionQueueController::updateInfoHash()
 
                 // Get session from operation or fallback to System session
                 // (this is background monitoring, not user-initiated)
-                auto* session = SessionRegistry::instance()->findSession(QString::fromStdString(op.sessionId));
+                auto* session = SessionRegistry::instance()->findSession(op.sessionId);
                 if(!session)
                 {
                     session = SessionRegistry::instance()->systemSession();
@@ -236,10 +236,10 @@ void DapTransactionQueueController::queueFromJson(const QJsonDocument& document)
             // Session validation on restore
             bool sessionValid = true;
             if(!op.sessionId.empty() &&
-                op.sessionId != CommandExecution::SessionRegistry::UI_SESSION_ID.toStdString())
+                op.sessionId != CommandExecution::SessionRegistry::UI_SESSION_ID)
             {
                 // Web3 session - check if still active
-                if(!sessionRegistry->isSessionActive(QString::fromStdString(op.sessionId)))
+                if(!sessionRegistry->isSessionActive(op.sessionId))
                 {
                     INFO << "Session" << QString::fromStdString(op.sessionId) << "closed, cancelling operation:" << QString::fromStdString(op.queueHash);
                     sessionValid = false;
@@ -515,7 +515,7 @@ void DapTransactionQueueController::executeNextOperation(const QString& walletAd
 
     // Find session
     auto* sessionRegistry = CommandExecution::SessionRegistry::instance();
-    auto* session = sessionRegistry->findSession(QString::fromStdString(op.sessionId));
+    auto* session = sessionRegistry->findSession(op.sessionId);
     
     if(!session)
     {
@@ -888,7 +888,7 @@ void DapTransactionQueueController::walletInfoReceived(const QVariant& requestDa
     
     // Execute the command with effective params
     // Find session for execution
-    auto* session = CommandExecution::SessionRegistry::instance()->findSession(QString::fromStdString(op.sessionId));
+    auto* session = CommandExecution::SessionRegistry::instance()->findSession(op.sessionId);
 
     if(!session)
     {

@@ -8,8 +8,10 @@
 #include "DataManager/DapDataManager.h"
 #include "UIFormatters/DapUIFormatterFactory.h"
 #include "handlers/Core/IExecutionSession.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
 #include <QDebug>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QMetaMethod>
 
@@ -125,7 +127,9 @@ void DapOperationUIManager::sendDataToUI()
     
     auto* session = m_processor->session();
     if (session) {
-        technicalDetails["session"] = session->toVariantMap();
+        DapJsonDocument dapDoc(session->toJson());
+        QJsonDocument qDoc = QJsonDocument::fromJson(QByteArray::fromStdString(dapDoc.toJson()));
+        technicalDetails["session"] = qDoc.object().toVariantMap();
     } else {
         QVariantMap uiSession;
         uiSession["source"] = "UI";

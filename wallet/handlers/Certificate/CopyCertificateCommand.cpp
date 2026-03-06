@@ -76,7 +76,7 @@ DapJsonValue CopyCertificateCommand::executeCommand(const DapJsonObject& params)
     std::string destinationPath = params.value(Dap::KeysParam::PATH_CERT_DIST).toString();
     if(destinationPath.empty())
     {
-        destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
+        destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
     }
 
     if(copyFile(certPath, destinationPath))

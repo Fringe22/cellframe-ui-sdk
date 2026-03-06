@@ -10,6 +10,7 @@
 #include "DataManager/DapDataManager.h"
 #include "handlers/Core/CommandRegistry.h"
 #include "DapCertificateInterface.h"
+#include <DapJsonCpp/DapJsonDocument.h>
 
 #include <QDebug>
 #include <QByteArray>
@@ -217,33 +218,48 @@ bool CommandRouter::isSignatureValid(const CommandExecution::CommandRequest& req
         return false;
     }
     
-    QVariantMap ctx = request.session->executionContext();
-    
-    QString pKeyHash = ctx.value("pKeyHashCert").toString();
-    if(pKeyHash.isEmpty())
+    DapJsonObject ctx = request.session->executionContext();
+
+    std::string pKeyHashStd = ctx.value("pKeyHashCert").toString();
+    if(pKeyHashStd.empty())
     {
         return false;
     }
-    
-    QStringList allowedMethods = ctx.value("allowedMethods").toStringList();
-    if(!allowedMethods.isEmpty())
+    QString pKeyHash = QString::fromStdString(pKeyHashStd);
+
+    DapJsonValue allowedVal = ctx.value("allowedMethods");
+    if(allowedVal.isArray())
     {
+        DapJsonArray allowedArr = allowedVal.toArray();
         QString web3MethodName = request.params.value("_web3MethodName").toString();
         QStringList web3MethodAliases = request.params.value("_web3MethodAliases").toStringList();
-        
-        bool methodAllowed = allowedMethods.contains(web3MethodName);
+
+        bool methodAllowed = false;
+        for(int i = 0; i < allowedArr.size(); ++i)
+        {
+            QString m = QString::fromStdString(allowedArr.at(i).toString());
+            if(m == web3MethodName)
+            {
+                methodAllowed = true;
+                break;
+            }
+        }
         if(!methodAllowed)
         {
             for(const QString& alias : web3MethodAliases)
             {
-                if(allowedMethods.contains(alias))
+                for(int i = 0; i < allowedArr.size(); ++i)
                 {
-                    methodAllowed = true;
-                    break;
+                    if(QString::fromStdString(allowedArr.at(i).toString()) == alias)
+                    {
+                        methodAllowed = true;
+                        break;
+                    }
                 }
+                if(methodAllowed) break;
             }
         }
-        
+
         if(!methodAllowed)
         {
             qWarning() << LOG_TAG << "Method" << web3MethodName
