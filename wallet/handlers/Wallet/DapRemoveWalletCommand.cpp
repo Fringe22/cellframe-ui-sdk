@@ -30,10 +30,7 @@ DapJsonValue DapRemoveWalletCommand::executeCommand(const DapJsonObject& params)
             std::string wallet = key;
 
             // Use DapWalletInterface::deleteWallet which closes wallet via SDK before deletion
-            QString qPath = QString::fromStdString(path);
-            QString qWallet = QString::fromStdString(wallet);
-            
-            if(DapWalletInterface::deleteWallet(qPath, qWallet))
+            if(DapWalletInterface::deleteWallet(path, wallet))
             {
                 ++successCount;
                 
