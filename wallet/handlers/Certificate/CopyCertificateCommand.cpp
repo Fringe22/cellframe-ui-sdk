@@ -50,8 +50,9 @@ DapJsonValue CopyCertificateCommand::executeCommand(const DapJsonObject& params)
         std::string destPath = destinationDirPath + "/" + sourcePath.filename().string();
         if(std::filesystem::exists(destPath))
         {
-            dapDebug() << "[CopyCertificateCommand] The file already exists.";
-            return true;
+            copyError = "Certificate name already exists";
+            dapDebug() << "[CopyCertificateCommand] The file already exists at destination:" << destPath;
+            return false;
         }
 
         if(std::filesystem::exists(sourceFilePath))

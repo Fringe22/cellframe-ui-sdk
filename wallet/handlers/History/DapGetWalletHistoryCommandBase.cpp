@@ -914,6 +914,67 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 txHeader.insert(VALUE_KEY, QString::fromStdString(totalCoins.toCoinsString()));
                 txHeader.insert(TOKEN_KEY, token);
                 txHeader.insert(DIRECTION_KEY, action == "close" ? "from" : "to");
+                // FIXME: Node now provides srv_dex for this action — remove queue fallback below
+                if(action == "open" || action == "close")
+                    qWarning() << "[DEX Mempool] srv_dex section appeared for action" << action
+                               << "— queue fallback in else-branch can be removed";
+            }
+            else if(!typesInfo[MemoolTypes::SECTION_TO].isEmpty())
+            {
+                // Mempool for DEX "use" may not contain srv_dex section;
+                // derive the exchange value from TO items (skip net commission addr)
+                Dap::Coin totalCoins("0.0");
+                QString token;
+                for(const auto& item : typesInfo[MemoolTypes::SECTION_TO])
+                {
+                    if(netInfo.address == item.addr)
+                        continue;
+                    Dap::Coin itemCoins(item.coins);
+                    totalCoins = totalCoins + itemCoins;
+                    if(token.isEmpty())
+                    {
+                        token = item.token;
+                    }
+                }
+                txHeader.insert(VALUE_KEY, totalCoins.toCoinsString());
+                txHeader.insert(TOKEN_KEY, token);
+                txHeader.insert(DIRECTION_KEY, action == "close" ? "from" : "to");
+                // FIXME: Node now provides to-section for this action — remove queue fallback below
+                if(action == "open" || action == "close")
+                    qWarning() << "[DEX Mempool] to-section appeared for action" << action
+                               << "— queue fallback in else-branch can be removed";
+            }
+            else
+            {
+                // Node mempool does not export conditional output amount for DEX open/close.
+                // Fallback: look up the transaction queue which still holds the original VALUE.
+                // FIXME: Remove this fallback once the node provides srv_dex/to sections for open/close.
+                DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
+                if(controller)
+                {
+                    const auto& queue = controller->getQueue();
+                    if(queue.contains(walletAddr))
+                    {
+                        for(const auto& qItem : queue.value(walletAddr))
+                        {
+                            if(qItem.hash == tx_hash)
+                            {
+                                QString qValue = qItem.paramCommand.value(Dap::KeysParam::VALUE).toString();
+                                if(!qValue.isEmpty())
+                                {
+                                    txHeader.insert(VALUE_KEY, qValue);
+                                }
+                                QString tokenSell = qItem.paramCommand.value(Dap::KeysParam::TOKEN_SELL).toString();
+                                if(!tokenSell.isEmpty())
+                                {
+                                    txHeader.insert(TOKEN_KEY, tokenSell);
+                                }
+                                txHeader.insert(DIRECTION_KEY, action == "close" ? "from" : "to");
+                                break;
+                            }
+                        }
+                    }
+                }
             }
             
             // Set fees for DEX
@@ -939,6 +1000,60 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
             }
             
             txHeader.insert(ADDRESS_KEY, "DEX");
+
+            // Add mempool DEX transaction to queue for cross-machine pending display
+            if (!tx_hash.isEmpty())
+            {
+                DapTransactionQueueController *ctrl = DapTransactionQueueController::getTransactionController();
+                if (ctrl)
+                {
+                    // Check if this hash is already tracked in any wallet's queue
+                    bool alreadyTracked = false;
+                    const auto &q = ctrl->getQueue();
+                    for (auto qIt = q.begin(); qIt != q.end() && !alreadyTracked; ++qIt)
+                    {
+                        for (const auto &t : qIt.value())
+                        {
+                            if (t.hash == tx_hash)
+                            {
+                                alreadyTracked = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!alreadyTracked)
+                    {
+                        // Map DEX action to command name (must contain "SrvDex" for queue scanner)
+                        QString nameCmd;
+                        if (action == "open")
+                            nameCmd = "DapTxSrvDexOrderCreate";
+                        else if (action == "close")
+                            nameCmd = "DapTxSrvDexOrderRemove";
+                        else if (action == "use")
+                            nameCmd = "DapTxSrvDexPurchase";
+                        else
+                            nameCmd = "DapTxSrvDex_" + action;
+
+                        QVariantMap queueParams;
+                        queueParams.insert(Dap::KeysParam::WALLET_ADDRESS, walletAddr);
+                        queueParams.insert(Dap::KeysParam::NETWORK_NAME, net);
+                        // NODE_URL is required for MempoolCheckCommand cleanup
+                        queueParams.insert(Dap::KeysParam::NODE_URL,
+                                           params.value(Dap::KeysParam::NODE_URL));
+                        // Mark as discovered from mempool (another device) — incomplete data
+                        queueParams.insert("FROM_MEMPOOL", true);
+
+                        QString queueHash = "mempool_" + tx_hash;
+                        ctrl->addNewTransaction(nameCmd, queueParams, walletAddr, tx_hash, queueHash, true);
+
+                        qDebug() << "[DEX Mempool] Added pending DEX to queue:"
+                                 << "hash:" << tx_hash << "action:" << action
+                                 << "wallet:" << walletAddr << "cmd:" << nameCmd
+                                 << "FROM_MEMPOOL:" << true;
+                    }
+                }
+            }
         }
 
         txHistory.append(std::move(txHeader));
@@ -1036,6 +1151,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 typesInfo.insert(MATCHING_TYPE_MEMPOOL[key], getTypeInfo(item[key]));
             }
         }
+
         if(hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty()))
         {
             setMempoolData();

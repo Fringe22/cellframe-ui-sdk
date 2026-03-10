@@ -78,7 +78,25 @@ std::map<std::string, LedgerSpace::TokensData> DapListTokensResponse::getListTok
             typeKey = "subtype";
         tokenData.type = tokenObj.value(typeKey).toString();
 
-        tokenData.flags = tokenObj.value("flags").toString();
+        // Handle both string and array formats for flags
+        // Backend returns "NONE" as string, but other flags as JSON array like ["ALL_ALLOWED"]
+        DapJsonValue flagsValue = tokenObj.value("flags");
+        if(flagsValue.isArray())
+        {
+            DapJsonArray flagsArray = flagsValue.toArray();
+            std::string flagsList;
+            for(int i = 0; i < flagsArray.size(); ++i)
+            {
+                if(i > 0) flagsList += ", ";
+                flagsList += flagsArray.at(i).toString();
+            }
+            tokenData.flags = flagsList;
+        }
+        else
+        {
+            tokenData.flags = flagsValue.toString();
+        }
+
         tokenData.supplyCurrent = tokenObj.value("supply_current").toString();
         tokenData.supplyTotal = tokenObj.value("supply_total").toString();
         tokenData.decimals = tokenObj.value("decimals").toString();
