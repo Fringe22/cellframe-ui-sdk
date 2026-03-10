@@ -289,12 +289,12 @@ void DapWalletsManager::updateWalletInfo(const QString& walletName)
     if(m_walletsInfo.value(updateWalletName).isNodeWallet)
     {
         if(m_walletsNode) m_walletsNode->updateInfoWallets(updateWalletName);
-        if(m_walletsApp) m_walletsApp->cleareWalletPriority();
+        if(m_walletsApp && !m_walletsApp->isBusy()) m_walletsApp->cleareWalletPriority();
     }
     else
     {
         if(m_walletsApp) m_walletsApp->updateInfoWallets(updateWalletName);
-        if(m_walletsNode) m_walletsNode->cleareWalletPriority();
+        if(m_walletsNode && !m_walletsNode->isBusy()) m_walletsNode->cleareWalletPriority();
     }
 }
 

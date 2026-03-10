@@ -127,7 +127,7 @@ private:
     const QString REMOVED_FILE_NAME = "DapTrQueueRemoved.bin";
     const QString MEMPOOL_CHECK_COMMAND = "MempoolCheckCommand";
 
-    const int TIMEOUT_TRANSACTION = 3600000;
+    const qint64 TIMEOUT_TRANSACTION = 3600;  // 1 hour in seconds (was ms, caused unit mismatch)
     const int TIMEOUT_REQUEST = 5000;
     const qint64 REMOVED_HISTORY_RETENTION_SECS = 7 * 24 * 3600;
 };

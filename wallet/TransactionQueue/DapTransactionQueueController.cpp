@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QDateTime>
 #include <QJsonObject>
+#include <QJsonDocument>
 #include <QJsonArray>
 #include <QDir>
 #include "../DapTypes/DapCoin.h"
@@ -222,7 +223,6 @@ void DapTransactionQueueController::updateInfoHash()
                 QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
                                        ,{Dap::KeysParam::TX_HASH, hash}
                                        ,{Dap::KeysParam::NODE_URL, nodeUrl}};
-
                 DapTaskRunner::run("MempoolCheckCommand", request, this, &DapTransactionQueueController::transactionDataReceived);
             }
         }
@@ -849,7 +849,7 @@ QJsonArray DapTransactionQueueController::getHistoryInfo(const QString &addr)
         }
         
         DapTransactionQueueProcessor::process(itemObject, item.paramCommand, item.nameCommand);
-        
+
         result.append(std::move(itemObject));
     }
 
@@ -893,7 +893,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         qInfo() << QString("[Queue] Transaction with hash %1 from network %2 is still in mempool").arg(hash).arg(networkName);
     }  
     
-    qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+    qint64 currentTime = QDateTime::currentSecsSinceEpoch();
     for(const auto& key: m_queue.keys())
     {
         const auto& transList = m_queue[key];
@@ -908,7 +908,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         {
             continue;
         }
-        if(!inMempool || isError || currentTime - transaction.time <= TIMEOUT_TRANSACTION)
+        if(!inMempool || isError || currentTime - transaction.time >= TIMEOUT_TRANSACTION)
         {
             if(isCurrentTransaction(key, hash))
             {
