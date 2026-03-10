@@ -2,6 +2,7 @@
 #include "UIFormatters/DapUIFormatterFactory.h"
 #include "Helpers/OperationContext.h"
 #include "handlers/DapRequestBoundary.h"
+#include "DapPlatformNotifier.h"
 #include <QVariant>
 #include <QFile>
 #include <QDateTime>
@@ -458,6 +459,9 @@ void DapTransactionQueueController::setTransactionHash(const QString& walletAddr
     m_queue[walletAddr][0].startTime = QDateTime::currentSecsSinceEpoch();
     tryUpdateInfo();
     saveToFile();
+
+    dapNotifyInfo(QObject::tr("Transaction sent to mempool (wallet %1)")
+                      .arg(walletAddr));
 }
 
 bool DapTransactionQueueController::isReady(const QString& walletAddr)
@@ -498,6 +502,10 @@ void DapTransactionQueueController::addOperation(const QueuedOperation& op, bool
     }
     
     saveToFile();
+
+    dapNotifyInfo(QObject::tr("Transaction queued for wallet %1")
+                      .arg(walletAddr));
+
     if(signalUpdate)
     {
         tryUpdateInfo(walletAddr);
@@ -717,10 +725,14 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
     if(isError)
     {
         INFO << "Transaction" << hash << "rejected:" << noErrorText;
+        dapNotifyError(QObject::tr("Transaction %1 rejected: %2")
+                           .arg(hash, noErrorText));
     }
     else if(!inMempool)
     {
         INFO << "Transaction" << hash << "from" << networkName << "left mempool, proceeding to next";
+        dapNotifyInfo(QObject::tr("Transaction confirmed in %1")
+                          .arg(networkName));
     }
     else
     {

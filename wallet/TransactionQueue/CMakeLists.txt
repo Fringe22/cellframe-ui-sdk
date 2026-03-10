@@ -41,6 +41,7 @@ target_link_libraries(${PROJECT_NAME}
     dap_compose
     dap-node-globals
     dap-ui-formatters
+    dap-notifications
     PUBLIC
     dap-wallet-helpers
 )

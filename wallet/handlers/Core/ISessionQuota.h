@@ -11,6 +11,7 @@
 #include <DapJsonCpp/DapJsonObject.h>
 #include <DapJsonCpp/DapJsonArray.h>
 #include <DapJsonCpp/DapJsonValue.h>
+#include <algorithm>
 #include <string>
 #include <vector>
 #include <memory>

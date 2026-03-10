@@ -1,4 +1,5 @@
 #include "DapNotifyController.h"
+#include "DapPlatformNotifier.h"
 
 DapNotifyController::DapNotifyController(QObject * parent)
     : QObject(parent)
@@ -71,12 +72,14 @@ void DapNotifyController::tryConnectToNode()
                                                    m_timerCheckNetPack->start(5000);
                                                    m_isConnected = true;
                                                    emit notifySocketStateChanged(m_isConnected);
+                                                   dapNotifyInfo(tr("Node connected"));
                                                }
                                                else
                                                {
                                                    m_timerCheckNetPack->stop();
                                                    m_isConnected = false;
                                                    emit notifySocketStateChanged(m_isConnected);
+                                                   dapNotifyWarning(tr("Node connection lost"));
                                                }
                                            });
 

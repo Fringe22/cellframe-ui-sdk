@@ -29,4 +29,5 @@ target_link_libraries(${PROJECT_NAME}
     cellframe-ui-appservice
     dap-node-globals
     dap_compose
-) 
+    dap-notifications
+)
