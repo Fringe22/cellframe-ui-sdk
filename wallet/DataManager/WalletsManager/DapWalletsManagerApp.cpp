@@ -663,7 +663,7 @@ void DapWalletsManagerApp::executePendingRemove()
     m_pendingRemoveWalletList.clear();
     m_hasPendingRemove = false;
 
-    DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapWalletsManagerApp::rcvRemoveWallet);
+    AppCommandRunner::runSystem("DapRemoveWalletCommand", request, this, &DapWalletsManagerApp::rcvRemoveWallet);
 }
 
 void DapWalletsManagerApp::rcvRemoveWallet(const QVariant &rcvData)
