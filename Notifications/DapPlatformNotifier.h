@@ -82,17 +82,17 @@ public:
     // ── Core API ──
     Q_INVOKABLE void notify(const QString& message,
                             int type   = 0,      // Type::Info
-                            int target = 0x5);   // InApp | History
+                            int target = 0x7);   // All = InApp | System | History
 
     Q_INVOKABLE void notifyWithTitle(const QString& title,
                                      const QString& message,
                                      int type   = 0,
-                                     int target = 0x5);
+                                     int target = 0x7);
 
     // ── Convenience shortcuts ──
-    Q_INVOKABLE void info   (const QString& message, int target = 0x5);
-    Q_INVOKABLE void error  (const QString& message, int target = 0x5);
-    Q_INVOKABLE void warning(const QString& message, int target = 0x5);
+    Q_INVOKABLE void info   (const QString& message, int target = 0x7);
+    Q_INVOKABLE void error  (const QString& message, int target = 0x7);
+    Q_INVOKABLE void warning(const QString& message, int target = 0x7);
 
     // ── System-only shortcut ──
     Q_INVOKABLE void systemNotify(const QString& title,
