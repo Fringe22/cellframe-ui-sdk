@@ -108,7 +108,7 @@ bool HelpDictionaryServiceController::saveDictionary()
     resultObject["data"] = std::move(treeJson);
     resultObject["version"] = m_nodeVersion;
     QJsonDocument jsonDocument(resultObject);
-    QFile file(Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/dictionary.bin");
+    QFile file(QString::fromStdString(Dap::UiSdkDefines::DEFAULT_DATA_PATH) + "/dictionary.bin");
     if (!file.open(QIODevice::WriteOnly))
     {
         qDebug() << "File is not created";
@@ -121,7 +121,7 @@ bool HelpDictionaryServiceController::saveDictionary()
 
 bool HelpDictionaryServiceController::loadDictionary()
 {
-    QFile file(Dap::UiSdkDefines::DEFAULT_DATA_PATH + "/dictionary.bin");
+    QFile file(QString::fromStdString(Dap::UiSdkDefines::DEFAULT_DATA_PATH) + "/dictionary.bin");
     if (!file.open(QIODevice::ReadOnly))
     {
         qDebug() << "File not opened";

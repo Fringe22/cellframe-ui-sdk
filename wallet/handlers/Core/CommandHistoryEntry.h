@@ -7,198 +7,145 @@
 #ifndef COMMAND_HISTORY_ENTRY_H
 #define COMMAND_HISTORY_ENTRY_H
 
-#include <QString>
-#include <QVariant>
-#include <QVariantMap>
-#include <QJsonObject>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonValue>
-#include <QDateTime>
+#include <DapJsonCpp/DapJsonObject.h>
+#include <DapJsonCpp/DapJsonArray.h>
+#include <DapJsonCpp/DapJsonValue.h>
+#include <string>
+#include <chrono>
+#include <ctime>
+#include <iomanip>
+#include <sstream>
 
 namespace CommandExecution {
 
 /**
  * @brief Entry in command execution history (ring buffer)
- * 
- * Contains complete information about a single command execution:
- * - Identification (requestId, commandName)
- * - Timing (start, end, duration)
- * - Operation context (params, wallet, network, node)
- * - Session data (id, source, peer metadata)
- * - Result (success, error, response)
  */
-struct CommandHistoryEntry {
+struct CommandHistoryEntry
+{
     // === Identification ===
-    QString requestId;              ///< Unique request ID
-    QString commandName;            ///< Command class name (e.g., "DapTxCreate")
-    
+    std::string requestId;
+    std::string commandName;
+
     // === Timing ===
-    qint64 timestampStart = 0;      ///< Unix ms when command started
-    qint64 timestampEnd = 0;        ///< Unix ms when command completed
-    qint64 durationMs = 0;          ///< Execution duration in milliseconds
-    
+    int64_t timestampStart = 0;
+    int64_t timestampEnd = 0;
+    int64_t durationMs = 0;
+
     // === Operation Context ===
-    QVariantMap params;             ///< Command parameters
-    QString queueHash;              ///< Queue hash if applicable
-    QString walletAddress;          ///< Wallet address used
-    QString network;                ///< Network name
-    QString nodeUrl;                ///< Node URL used
-    QString nodeMode;               ///< LOCAL / REMOTE
-    
+    DapJsonObject params;
+    std::string queueHash;
+    std::string walletAddress;
+    std::string network;
+    std::string nodeUrl;
+    std::string nodeMode;
+
     // === Session Data ===
-    QString sessionId;              ///< Session identifier
-    QString sessionSource;          ///< UI, Web3, Internal, Script
-    QString sessionDisplayName;     ///< Human readable session name
-    QJsonObject peerMetadata;       ///< dApp metadata for Web3 sessions
-    
+    std::string sessionId;
+    std::string sessionSource;
+    std::string sessionDisplayName;
+    DapJsonObject peerMetadata;
+
     // === Execution Result ===
-    bool completed = false;         ///< Command has completed (vs still pending)
-    bool success = false;           ///< Command succeeded
-    int errorCode = 0;              ///< Error code if failed
-    QString errorMessage;           ///< Error message if failed
-    QVariant response;              ///< Full response data (truncated for large responses)
-    QString txHash;                 ///< Transaction hash if applicable
-    
-    /**
-     * @brief Serialize entry to JSON
-     */
-    QJsonObject toJson() const {
-        QJsonObject json;
-        
-        // Identification
-        json["requestId"] = requestId;
-        json["commandName"] = commandName;
-        
-        // Timing
-        json["timestampStart"] = timestampStart;
-        json["timestampEnd"] = timestampEnd;
-        json["durationMs"] = durationMs;
-        
-        // Operation context
-        json["params"] = QJsonObject::fromVariantMap(params);
-        json["queueHash"] = queueHash;
-        json["walletAddress"] = walletAddress;
-        json["network"] = network;
-        json["nodeUrl"] = nodeUrl;
-        json["nodeMode"] = nodeMode;
-        
-        // Session data
-        json["sessionId"] = sessionId;
-        json["sessionSource"] = sessionSource;
-        json["sessionDisplayName"] = sessionDisplayName;
-        json["peerMetadata"] = peerMetadata;
-        
-        // Result
-        json["completed"] = completed;
-        json["success"] = success;
-        json["errorCode"] = errorCode;
-        json["errorMessage"] = errorMessage;
-        json["txHash"] = txHash;
-        
-        // Response - store as string if it's a QByteArray or convert to JSON
-        if (response.typeId() == QMetaType::QByteArray) {
-            json["response"] = QString::fromUtf8(response.toByteArray());
-        } else if (response.typeId() == QMetaType::QJsonObject) {
-            json["response"] = response.toJsonObject();
-        } else if (response.typeId() == QMetaType::QJsonArray) {
-            json["response"] = response.toJsonArray();
-        } else if (response.canConvert<QVariantMap>()) {
-            json["response"] = QJsonObject::fromVariantMap(response.toMap());
-        } else {
-            json["response"] = response.toString();
-        }
-        
+    bool completed = false;
+    bool success = false;
+    int errorCode = 0;
+    std::string errorMessage;
+    DapJsonValue response;
+    std::string txHash;
+
+    DapJsonObject toJson() const
+    {
+        DapJsonObject json;
+
+        json.insert("requestId", requestId);
+        json.insert("commandName", commandName);
+
+        json.insert("timestampStart", static_cast<double>(timestampStart));
+        json.insert("timestampEnd", static_cast<double>(timestampEnd));
+        json.insert("durationMs", static_cast<double>(durationMs));
+
+        json.insert("params", DapJsonValue(params));
+        json.insert("queueHash", queueHash);
+        json.insert("walletAddress", walletAddress);
+        json.insert("network", network);
+        json.insert("nodeUrl", nodeUrl);
+        json.insert("nodeMode", nodeMode);
+
+        json.insert("sessionId", sessionId);
+        json.insert("sessionSource", sessionSource);
+        json.insert("sessionDisplayName", sessionDisplayName);
+        json.insert("peerMetadata", DapJsonValue(peerMetadata));
+
+        json.insert("completed", completed);
+        json.insert("success", success);
+        json.insert("errorCode", static_cast<int64_t>(errorCode));
+        json.insert("errorMessage", errorMessage);
+        json.insert("txHash", txHash);
+        json.insert("response", response);
+
         return json;
     }
-    
-    /**
-     * @brief Deserialize entry from JSON
-     */
-    static CommandHistoryEntry fromJson(const QJsonObject& json) {
+
+    static CommandHistoryEntry fromJson(const DapJsonObject& json)
+    {
         CommandHistoryEntry entry;
-        
-        // Identification
-        entry.requestId = json["requestId"].toString();
-        entry.commandName = json["commandName"].toString();
-        
-        // Timing
-        entry.timestampStart = static_cast<qint64>(json["timestampStart"].toDouble());
-        entry.timestampEnd = static_cast<qint64>(json["timestampEnd"].toDouble());
-        entry.durationMs = static_cast<qint64>(json["durationMs"].toDouble());
-        
-        // Operation context
-        entry.params = json["params"].toObject().toVariantMap();
-        entry.queueHash = json["queueHash"].toString();
-        entry.walletAddress = json["walletAddress"].toString();
-        entry.network = json["network"].toString();
-        entry.nodeUrl = json["nodeUrl"].toString();
-        entry.nodeMode = json["nodeMode"].toString();
-        
-        // Session data
-        entry.sessionId = json["sessionId"].toString();
-        entry.sessionSource = json["sessionSource"].toString();
-        entry.sessionDisplayName = json["sessionDisplayName"].toString();
-        entry.peerMetadata = json["peerMetadata"].toObject();
-        
-        // Result
-        entry.completed = json["completed"].toBool();
-        entry.success = json["success"].toBool();
-        entry.errorCode = json["errorCode"].toInt();
-        entry.errorMessage = json["errorMessage"].toString();
-        entry.txHash = json["txHash"].toString();
-        
-        // Response
-        QJsonValue respValue = json["response"];
-        if (respValue.isObject()) {
-            entry.response = respValue.toObject().toVariantMap();
-        } else if (respValue.isArray()) {
-            entry.response = respValue.toArray().toVariantList();
-        } else {
-            entry.response = respValue.toString();
-        }
-        
+
+        entry.requestId = json.value("requestId").toString();
+        entry.commandName = json.value("commandName").toString();
+
+        entry.timestampStart = static_cast<int64_t>(json.value("timestampStart").toDouble());
+        entry.timestampEnd = static_cast<int64_t>(json.value("timestampEnd").toDouble());
+        entry.durationMs = static_cast<int64_t>(json.value("durationMs").toDouble());
+
+        if(json.value("params").isObject())
+            entry.params = json.value("params").toObject();
+        entry.queueHash = json.value("queueHash").toString();
+        entry.walletAddress = json.value("walletAddress").toString();
+        entry.network = json.value("network").toString();
+        entry.nodeUrl = json.value("nodeUrl").toString();
+        entry.nodeMode = json.value("nodeMode").toString();
+
+        entry.sessionId = json.value("sessionId").toString();
+        entry.sessionSource = json.value("sessionSource").toString();
+        entry.sessionDisplayName = json.value("sessionDisplayName").toString();
+        if(json.value("peerMetadata").isObject())
+            entry.peerMetadata = json.value("peerMetadata").toObject();
+
+        entry.completed = json.value("completed").toBool();
+        entry.success = json.value("success").toBool();
+        entry.errorCode = json.value("errorCode").toInt();
+        entry.errorMessage = json.value("errorMessage").toString();
+        entry.txHash = json.value("txHash").toString();
+        entry.response = json.value("response");
+
         return entry;
     }
-    
-    /**
-     * @brief Convert to QVariantMap for QML/debugging
-     */
-    QVariantMap toVariantMap() const {
-        QVariantMap map;
-        
-        map["requestId"] = requestId;
-        map["commandName"] = commandName;
-        map["timestampStart"] = timestampStart;
-        map["timestampEnd"] = timestampEnd;
-        map["durationMs"] = durationMs;
-        map["params"] = params;
-        map["queueHash"] = queueHash;
-        map["walletAddress"] = walletAddress;
-        map["network"] = network;
-        map["nodeUrl"] = nodeUrl;
-        map["nodeMode"] = nodeMode;
-        map["sessionId"] = sessionId;
-        map["sessionSource"] = sessionSource;
-        map["sessionDisplayName"] = sessionDisplayName;
-        map["peerMetadata"] = peerMetadata.toVariantMap();
-        map["completed"] = completed;
-        map["success"] = success;
-        map["errorCode"] = errorCode;
-        map["errorMessage"] = errorMessage;
-        map["txHash"] = txHash;
-        map["response"] = response;
-        
-        // Add human-readable timestamp
-        if (timestampStart > 0) {
-            map["startTimeStr"] = QDateTime::fromMSecsSinceEpoch(timestampStart)
-                                      .toString("yyyy-MM-dd hh:mm:ss.zzz");
-        }
-        if (timestampEnd > 0) {
-            map["endTimeStr"] = QDateTime::fromMSecsSinceEpoch(timestampEnd)
-                                    .toString("yyyy-MM-dd hh:mm:ss.zzz");
-        }
-        
+
+    DapJsonObject toInfoJson() const
+    {
+        DapJsonObject map = toJson();
+
+        auto formatTime = [](int64_t ms) -> std::string
+        {
+            if(ms <= 0) return {};
+            std::time_t t = static_cast<std::time_t>(ms / 1000);
+            std::tm* tm = std::localtime(&t);
+            if(!tm) return {};
+            char buf[64];
+            int millis = static_cast<int>(ms % 1000);
+            size_t len = std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", tm);
+            if(len == 0) return {};
+            std::ostringstream ss;
+            ss << std::string(buf, len) << "." << std::setw(3) << std::setfill('0') << millis;
+            return ss.str();
+        };
+
+        if(timestampStart > 0)
+            map.insert("startTimeStr", formatTime(timestampStart));
+        if(timestampEnd > 0)
+            map.insert("endTimeStr", formatTime(timestampEnd));
+
         return map;
     }
 };
@@ -206,5 +153,3 @@ struct CommandHistoryEntry {
 } // namespace CommandExecution
 
 #endif // COMMAND_HISTORY_ENTRY_H
-
-

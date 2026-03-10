@@ -1,5 +1,4 @@
 #include "DapNodeRestart.h"
-#include "DapRequestBoundary.h"
 #include "RequestValidator/DapExitRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>

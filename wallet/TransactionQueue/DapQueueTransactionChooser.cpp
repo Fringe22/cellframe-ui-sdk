@@ -34,7 +34,7 @@ void DapQueueTransactionChooser::finalizeContextForQueue(
     
     // Set session ID - default to UI session if not set elsewhere
     if (opContext.sessionId.empty()) {
-        opContext.sessionId = CommandExecution::SessionRegistry::UI_SESSION_ID.toStdString();
+        opContext.sessionId = CommandExecution::SessionRegistry::UI_SESSION_ID;
     }
     
     DEBUG << "Finalized context for queue:"

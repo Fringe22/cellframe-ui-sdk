@@ -50,4 +50,3 @@ public:
 };
 
 #endif // I_MANAGER_PROVIDER_H
-

@@ -1,5 +1,4 @@
 #include "ExportPublicCertificateToFileDirectCommand.h"
-#include "CellframeNodeConfig.h"
 #include "CertificateManager/DapCertificateType.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>

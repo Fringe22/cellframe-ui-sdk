@@ -1,5 +1,4 @@
 #include "DapNodeDumpCommand.h"
-#include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeDumpRequest.h"
 #include "Helpers/DapRequestTypes.h"
 #include <DapJsonCpp/DapJsonDocument.h>

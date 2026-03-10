@@ -1,5 +1,4 @@
 #include "DapNodeListCommand.h"
-#include "DapRequestBoundary.h"
 #include "RequestValidator/Node/DapNodeListRequest.h"
 #include <DapJsonCpp/DapJsonDocument.h>
 #include <DapLogCpp/DapLog.h>

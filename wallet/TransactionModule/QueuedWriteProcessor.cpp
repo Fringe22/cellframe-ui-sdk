@@ -45,7 +45,7 @@ QueuedWriteProcessor::QueuedWriteProcessor(
 
     Q_ASSERT_X(m_session, "QueuedWriteProcessor", "Session is required for all commands");
     Q_ASSERT_X(descriptor, "QueuedWriteProcessor", "Descriptor is required for all commands");
-    m_context.sessionId = m_session->sessionId().toStdString();
+    m_context.sessionId = m_session->sessionId();
     
     qInfo() << LOG_TAG << "Created for:" << m_commandName;
 }

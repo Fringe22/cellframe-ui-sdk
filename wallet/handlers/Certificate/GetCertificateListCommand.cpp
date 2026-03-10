@@ -88,8 +88,8 @@ DapJsonValue GetCertificateListCommand::executeCommand(const DapJsonObject& para
     }
     else
     {
-        std::string privateCa = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR.toStdString();
-        std::string publicCa = Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR.toStdString();
+        std::string privateCa = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
+        std::string publicCa = Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR;
         parseDir(privateCa);
         parseDir(publicCa);
         dapDebug() << "[GetCertificateListCommand]" << privateCa.c_str();

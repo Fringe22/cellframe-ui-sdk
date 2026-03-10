@@ -50,7 +50,7 @@ public:
                 }
             };
 
-            auto* session = CommandExecution::SessionRegistry::instance()->findSession(QString::fromStdString(opContext.sessionId));
+            auto* session = CommandExecution::SessionRegistry::instance()->findSession(opContext.sessionId);
             Q_ASSERT_X(session, "DapQueueTransactionChooser::sendTxWithContext",
                        qPrintable(QString("Session required for command: %1, sessionId: %2")
                                   .arg(commandTx, QString::fromStdString(opContext.sessionId))));
