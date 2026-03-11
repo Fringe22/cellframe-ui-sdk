@@ -2,6 +2,9 @@
 
 file(GLOB FIXTURES_TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*_test.cpp")
 
+# Close --start-group at the very end of the link line (see integration/CMakeLists.txt for details).
+set(CMAKE_CXX_STANDARD_LIBRARIES "${CMAKE_CXX_STANDARD_LIBRARIES} -Wl,--end-group")
+
 foreach(test_src ${FIXTURES_TEST_SOURCES})
     get_filename_component(test_name ${test_src} NAME_WE)
     set(test_target "transaction_queue_${test_name}")
@@ -26,6 +29,7 @@ foreach(test_src ${FIXTURES_TEST_SOURCES})
         AUTOMOC ON
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED ON
+        LINK_FLAGS "-Wl,--start-group"
     )
     
     add_test(NAME ${test_target} COMMAND ${test_target})
