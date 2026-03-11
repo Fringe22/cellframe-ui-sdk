@@ -97,6 +97,7 @@ DapTransactionQueueController::~DapTransactionQueueController()
 
 DapTransactionQueueController* DapTransactionQueueController::getTransactionController()
 {
+    bool wasNull = !s_instance;
     if(!s_instance)
     {
         s_instance = new DapTransactionQueueController();
@@ -203,6 +204,9 @@ QJsonDocument DapTransactionQueueController::getJsonQueue() const
         QJsonArray opsArray;
         for(const QueuedOperation& op : it.value())
         {
+            // Skip external operations - they are in-memory only
+            if(op.isExternal) continue;
+            
             QJsonObject obj = QJsonDocument::fromJson(QByteArray::fromStdString(op.toJsonString())).object();
             opsArray.append(obj);
         }
@@ -457,6 +461,7 @@ void DapTransactionQueueController::setTransactionHash(const QString& walletAddr
 
     m_queue[walletAddr][0].txHash = hash.toStdString();
     m_queue[walletAddr][0].startTime = QDateTime::currentSecsSinceEpoch();
+    
     tryUpdateInfo();
     saveToFile();
 }
@@ -581,6 +586,55 @@ void DapTransactionQueueController::clearCurrentOperation(const QString& walletA
     tryUpdateInfo(walletAddr);
 }
 
+void DapTransactionQueueController::addExternalMempoolOperation(const QString& walletAddr, const QString& txHash, 
+                                                                 const QString& network, const QString& commandName)
+{
+    // Check if we already have this tx in queue (local or external)
+    if(m_queue.contains(walletAddr))
+    {
+        for(const auto& op : m_queue[walletAddr])
+        {
+            if(QString::fromStdString(op.txHash) == txHash)
+            {
+                return; // Already tracked
+            }
+        }
+    }
+    
+    // Create external operation (in-memory only)
+    QueuedOperation op;
+    op.commandName = commandName.toStdString();
+    op.txHash = txHash.toStdString();
+    op.walletAddress = walletAddr.toStdString();
+    op.isExternal = true;  // Mark as external - won't be saved to file
+    op.createdAt = QDateTime::currentSecsSinceEpoch();
+    op.effectiveParams[Dap::KeysParam::NETWORK_NAME] = network.toStdString();
+    
+    m_queue[walletAddr].append(op);
+    
+    // NO saveToFile() - external operations are in-memory only
+    emit queueUpdated(walletAddr);
+}
+
+void DapTransactionQueueController::clearExternalOperations(const QString& walletAddr)
+{
+    if(!m_queue.contains(walletAddr)) return;
+    
+    auto& queue = m_queue[walletAddr];
+    queue.erase(
+        std::remove_if(queue.begin(), queue.end(),
+            [](const QueuedOperation& op) { return op.isExternal; }),
+        queue.end());
+    
+    if(queue.isEmpty())
+    {
+        m_queue.remove(walletAddr);
+    }
+    
+    // NO saveToFile() - external operations were never saved
+    emit queueUpdated(walletAddr);
+}
+
 void DapTransactionQueueController::createTransactionRespond(const QVariant& rcvData)
 {
     // Legacy: extract wallet address from response
@@ -689,7 +743,7 @@ QJsonArray DapTransactionQueueController::getHistoryInfo(const QString& addr)
         bool inMempool = !op.txHash.empty();
         item["tx_hash"] = inMempool ? QString::fromStdString(op.txHash) : "UNKNOWN";
         item["status"] = inMempool ? "Pending" : "Queued";
-        
+
         result.append(item);
     }
     
@@ -728,7 +782,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         INFO << "Transaction" << hash << "from" << networkName << "still in mempool";
     }
     
-    qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+    qint64 currentTime = QDateTime::currentSecsSinceEpoch();  // Use seconds to match TIMEOUT_TRANSACTION
     for(const QString& walletAddr : m_queue.keys())
     {
         const auto& ops = m_queue[walletAddr];
@@ -936,6 +990,7 @@ bool DapTransactionQueueController::isCurrentTransaction(const QString& walletAd
     const auto& ops = m_queue.value(walletAddr);
     return !ops.isEmpty() && QString::fromStdString(ops.first().txHash) == hash && !hash.isEmpty();
 }
+
 
 QVector<Command::QueueInfoConteiner> DapTransactionQueueController::getTransactionsInfo(const QString& addr)
 {

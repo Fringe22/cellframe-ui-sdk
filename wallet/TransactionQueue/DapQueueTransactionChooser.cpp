@@ -29,7 +29,7 @@ void DapQueueTransactionChooser::finalizeContextForQueue(
         opContext.createdAt = QDateTime::currentSecsSinceEpoch();
     }
     if (opContext.startTime == 0) {
-        opContext.startTime = QDateTime::currentMSecsSinceEpoch();
+        opContext.startTime = QDateTime::currentSecsSinceEpoch();  // Use seconds to match TIMEOUT_TRANSACTION
     }
     
     // Set session ID - default to UI session if not set elsewhere

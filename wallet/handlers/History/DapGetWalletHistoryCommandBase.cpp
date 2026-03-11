@@ -674,7 +674,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         return tiker.contains("null") ? "UNKNOWN" : tiker;
     };
 
-    auto setMempoolData = [&]()
+    auto setMempoolData = [&, net]()
     {
         QJsonObject txHeader;
 
@@ -967,6 +967,9 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
         }
 
         txHistory.append(std::move(txHeader));
+        
+        // Sync queue with mempool - ensure orphaned mempool transactions are tracked
+        mempoolTransactionFound(walletAddr, tx_hash, net);
 
         hasAddressSelf = false;
 

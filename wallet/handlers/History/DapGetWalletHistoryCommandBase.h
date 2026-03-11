@@ -49,6 +49,7 @@ public:
 
 protected:
     virtual void mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs = "") {}
+    virtual void mempoolTransactionFound(const QString& walletAddr, const QString& txHash, const QString& network) {}
 
 protected:
 

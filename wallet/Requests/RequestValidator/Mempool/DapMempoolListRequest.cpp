@@ -27,5 +27,7 @@ Dap::DapJsonResult DapMempoolListRequest::requestToNode(const Dap::ParamMap& a_p
     if (!chain.empty())
         command += " -chain " + chain;
 
-    return requestToNodeJSON(command, nodeUrl);
+    auto result = requestToNodeJSON(command, nodeUrl);
+
+    return result;
 }

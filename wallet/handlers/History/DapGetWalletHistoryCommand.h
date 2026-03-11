@@ -15,6 +15,7 @@ public:
 
 protected:
     void mempoolTransactionMoved(const QString& walletAddr, const QString& hash, const QString& ladgerTs = "") override;
+    void mempoolTransactionFound(const QString& walletAddr, const QString& txHash, const QString& network) override;
 };
 
 #endif // DAPGETWALLETHISTORYCOMMAND_H

@@ -77,6 +77,18 @@ void DapGetWalletHistoryCommand::mempoolTransactionMoved(const QString& walletAd
     }
 }
 
+void DapGetWalletHistoryCommand::mempoolTransactionFound(const QString& walletAddr, const QString& txHash, const QString& network)
+{
+    // Add external operation to queue (in-memory only) for:
+    // 1. Blocking duplicate transactions
+    // 2. Showing "from another device" in DEX UI
+    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    if(controller)
+    {
+        controller->addExternalMempoolOperation(walletAddr, txHash, network);
+    }
+}
+
 void DapGetWalletHistoryCommand::forceStopAllOperations()
 {
     dapDebug() << "[" << name().c_str() << "] forceStopAllOperations() called - stopping wallet history command";
