@@ -1,5 +1,6 @@
 #include "DapRemoveWalletCommand.h"
 #include "Helpers/CommandKeys.h"
+#include "DapWalletInterface.h"
 #include <DapLogCpp/DapLog.h>
 #include <filesystem>
 #include <regex>
@@ -20,56 +21,50 @@ DapJsonValue DapRemoveWalletCommand::executeCommand(const DapJsonObject& params)
     if(params.contains("walletList"))
     {
         DapJsonObject walletsList = params.value("walletList").toObject();
+        int totalWallets = static_cast<int>(walletsList.keys().size());
+        int successCount = 0;
+
         for(const auto& key : walletsList.keys())
         {
             std::string path = walletsList.value(key).toString();
             std::string wallet = key;
 
-            std::filesystem::path dirPath(path);
-            if(!std::filesystem::exists(dirPath) || !std::filesystem::is_directory(dirPath))
+            // Use DapWalletInterface::deleteWallet which closes wallet via SDK before deletion
+            if(DapWalletInterface::deleteWallet(path, wallet))
             {
-                dapWarning() << "[" LOG_TAG "] Directory not found:" << path;
-            }
-            else
-            {
-                std::vector<std::filesystem::path> filesForRemove;
-                filesForRemove.push_back(dirPath / (wallet + ".dwallet"));
-
-                std::regex backupRegex("^" + wallet + "_\\d*\\.backup$");
-                for(const auto& entry : std::filesystem::directory_iterator(dirPath))
+                ++successCount;
+                
+                // Also remove backup files
+                std::filesystem::path dirPath(path);
+                if(std::filesystem::exists(dirPath) && std::filesystem::is_directory(dirPath))
                 {
-                    if(entry.is_regular_file())
+                    std::regex backupRegex("^" + wallet + "_\\d*\\.backup$");
+                    for(const auto& entry : std::filesystem::directory_iterator(dirPath))
                     {
-                        std::string fileName = entry.path().filename().string();
-                        if(std::regex_match(fileName, backupRegex))
+                        if(entry.is_regular_file())
                         {
-                            filesForRemove.push_back(entry.path());
+                            std::string fileName = entry.path().filename().string();
+                            if(std::regex_match(fileName, backupRegex))
+                            {
+                                if(!std::filesystem::remove(entry.path()))
+                                {
+                                    dapWarning() << "[" LOG_TAG "] Error. Can't remove backup file " << entry.path().string();
+                                }
+                            }
                         }
                     }
                 }
-
-                int success = 0;
-                for(const auto& filePath : filesForRemove)
-                {
-                    if(std::filesystem::remove(filePath))
-                    {
-                        ++success;
-                    }
-                    else
-                    {
-                        dapWarning() << "[" LOG_TAG "] Error. Can't remove file " << filePath.string();
-                    }
-                }
-
-                std::string resultStr = std::to_string(success) + "/" + std::to_string(static_cast<int>(filesForRemove.size()));
-                resultObj.insert(MESSAGE, DapJsonValue(resultStr));
-
-                if(success == static_cast<int>(filesForRemove.size()))
-                {
-                    isDeleted = true;
-                }
+            }
+            else
+            {
+                dapWarning() << "[" LOG_TAG "] Failed to delete wallet:" << wallet << "at path:" << path;
             }
         }
+
+        std::string resultStr = std::to_string(successCount) + "/" + std::to_string(totalWallets);
+        resultObj.insert(MESSAGE, DapJsonValue(resultStr));
+
+        isDeleted = (successCount == totalWallets);
     }
 
     resultObj.insert(SUCCESS, DapJsonValue(isDeleted));

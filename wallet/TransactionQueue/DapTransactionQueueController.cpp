@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QDateTime>
 #include <QJsonObject>
+#include <QJsonDocument>
 #include <QJsonArray>
 #include <QDir>
 #include "../DapTypes/DapCoin.h"
@@ -752,7 +753,7 @@ void DapTransactionQueueController::transactionDataReceived(const QVariant& requ
         const QueuedOperation& op = ops.first();
         if(hash != QString::fromStdString(op.txHash)) continue;
         
-        if(!inMempool || isError || currentTime - op.startTime <= TIMEOUT_TRANSACTION)
+        if(!inMempool || isError || currentTime - op.startTime >= TIMEOUT_TRANSACTION)
         {
             if(isCurrentTransaction(walletAddr, hash))
             {

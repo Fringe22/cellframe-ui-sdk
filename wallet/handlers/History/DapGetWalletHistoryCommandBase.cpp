@@ -914,6 +914,31 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 txHeader.insert(VALUE_KEY, QString::fromStdString(totalCoins.toCoinsString()));
                 txHeader.insert(TOKEN_KEY, token);
                 txHeader.insert(DIRECTION_KEY, action == "close" ? "from" : "to");
+                // FIXME: Node now provides srv_dex for this action — remove queue fallback below
+                if(action == "open" || action == "close")
+                    qWarning() << "[DEX Mempool] srv_dex section appeared for action" << action
+                               << "— queue fallback in else-branch can be removed";
+            }
+            else if(!typesInfo[MemoolTypes::SECTION_TO].isEmpty())
+            {
+                // Mempool for DEX "use" may not contain srv_dex section;
+                // derive the exchange value from TO items (skip net commission addr)
+                Dap::Coin totalCoins("0.0");
+                QString token;
+                for(const auto& item : typesInfo[MemoolTypes::SECTION_TO])
+                {
+                    if(netInfo.address == item.addr)
+                        continue;
+                    Dap::Coin itemCoins(item.coins.toStdString());
+                    totalCoins = totalCoins + itemCoins;
+                    if(token.isEmpty())
+                    {
+                        token = item.token;
+                    }
+                }
+                txHeader.insert(VALUE_KEY, QString::fromStdString(totalCoins.toCoinsString()));
+                txHeader.insert(TOKEN_KEY, token);
+                txHeader.insert(DIRECTION_KEY, action == "close" ? "from" : "to");
             }
             
             // Set fees for DEX
@@ -1036,6 +1061,7 @@ QString DapGetWalletHistoryCommandBase::getMempool(const QString& net, const QSt
                 typesInfo.insert(MATCHING_TYPE_MEMPOOL[key], getTypeInfo(item[key]));
             }
         }
+
         if(hasAddressSelf || (walletAddr.isEmpty() && walletName.isEmpty()))
         {
             setMempoolData();

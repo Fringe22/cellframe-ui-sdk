@@ -48,13 +48,17 @@ void DapNetworksManagerRemote::onRequestTimeout()
 {
     qWarning() << "[DapNetworksManagerRemote] Request timeout - no response received";
     isSendRequest = false;  // Reset flag to allow new requests
-    
+
     m_retryCount++;
-    if (m_retryCount < MAX_RETRY_COUNT) {
+    if (m_retryCount < MAX_RETRY_COUNT)
+    {
         qDebug() << "[DapNetworksManagerRemote] Retry" << m_retryCount << "of" << MAX_RETRY_COUNT;
         m_netListTimer->start(RETRY_INTERVAL_MS);  // Quick retry
-    } else {
-        qWarning() << "[DapNetworksManagerRemote] Max retries reached, will try again in 10 seconds";
+    }
+    else
+    {
+        qWarning() << "[DapNetworksManagerRemote] Max retries reached — node unreachable";
+        setRemoteConnected(false);
         m_retryCount = 0;
         m_netListTimer->start(10000);  // Normal interval after max retries
     }
@@ -77,13 +81,19 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
     QJsonArray resultArr = replyObj[Dap::CommandParamKeys::RESULT_KEY].toArray();
     
     // Check for error response
-    if (replyObj.contains("error") || rcvData.toByteArray().isEmpty()) {
+    if (replyObj.contains("error") || rcvData.toByteArray().isEmpty())
+    {
         qWarning() << "[DapNetworksManagerRemote] Error or empty response received";
         m_retryCount++;
-        if (m_retryCount < MAX_RETRY_COUNT) {
+        if (m_retryCount < MAX_RETRY_COUNT)
+        {
             qDebug() << "[DapNetworksManagerRemote] Retry" << m_retryCount << "of" << MAX_RETRY_COUNT;
             m_netListTimer->start(RETRY_INTERVAL_MS);
-        } else {
+        }
+        else
+        {
+            qWarning() << "[DapNetworksManagerRemote] Max retries reached — node unreachable";
+            setRemoteConnected(false);
             m_retryCount = 0;
             m_netListTimer->start(10000);
         }
@@ -105,8 +115,9 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
         return;
     }
     
-    // Success! Reset retry count
+    // Success! Reset retry count and mark as connected
     m_retryCount = 0;
+    setRemoteConnected(true);
     qDebug() << "[DapNetworksManagerRemote] Network list received:" << resultArr.size() << "networks";
     
     QStringList netList;
@@ -115,7 +126,10 @@ void DapNetworksManagerRemote::networkListRespond(const QVariant &rcvData)
         QString network = itemValue.toString();
         netList.append(network);
     }
-    if(!DapCommonMethods::isEqualStringList(getNetworkList(), netList))
+    // Force update if flag is set (e.g. after reconnection), or if list actually changed
+    bool shouldUpdate = m_forceNextUpdate || !DapCommonMethods::isEqualStringList(getNetworkList(), netList);
+    m_forceNextUpdate = false;  // Reset flag
+    if(shouldUpdate)
     {
         QStringList toRemoveList = DapCommonMethods::getDifference(getNetworkList(), netList);
         if(!toRemoveList.isEmpty())
@@ -145,8 +159,6 @@ void DapNetworksManagerRemote::networksStatesRespond(const QVariant &rcvData)
         NetworkInfo netInfo;
         QJsonObject netObj = item.toObject();
 
-        netInfo.networkName;
-
         netInfo.networkName         = netObj["name"].toString();
         netInfo.networkState        = netObj["networkState"].toString();
         netInfo.targetState         = netObj["targetState"].toString();
@@ -173,6 +185,7 @@ void DapNetworksManagerRemote::clearAndUpdateDataSlot()
     m_netsLoadProgress.clear();
     isSendRequest = false;
     m_retryCount = 0;
+    m_isConnected = false;
     requestNetworkList();
     m_netListTimer->start(10000);
 }
@@ -181,4 +194,26 @@ void DapNetworksManagerRemote::clearAndUpdateDataSlot()
 void DapNetworksManagerRemote::netListClearAndUpdate()
 {
     clearAndUpdateDataSlot();
+}
+
+void DapNetworksManagerRemote::setRemoteConnected(bool connected)
+{
+    if (m_isConnected == connected)
+    {
+        return;
+    }
+
+    m_isConnected = connected;
+    qInfo() << "[DapNetworksManagerRemote] Connection state changed:"
+            << (connected ? "CONNECTED" : "DISCONNECTED");
+
+    // When connection is lost, set flag to force update on reconnect.
+    // We don't call netListClear() here because it triggers wallet list refresh
+    // which can inadvertently reset the current wallet selection.
+    if (!connected)
+    {
+        m_forceNextUpdate = true;
+    }
+
+    emit isConnectedChanged(connected);
 }

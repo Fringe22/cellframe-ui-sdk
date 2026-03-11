@@ -48,13 +48,59 @@ DapJsonValue DapRunCmdCommand::executeCommand(const DapJsonObject& params)
         if(respondObject.contains(Dap::JsonKeys::RESULT_KEY))
         {
             DapJsonValue resultValue = respondObject.value(Dap::JsonKeys::RESULT_KEY);
-            if(resultValue.isObject())
+
+            // Check for JSON-RPC errors in the result array
+            // Node returns errors as: [{"errors":[{"code":-1,"message":"Command X is restricted"}]}]
+            if(resultValue.isArray())
+            {
+                DapJsonArray resultArray = resultValue.toArray();
+                bool hasErrors = false;
+                std::string errorMessages;
+
+                for(int i = 0; i < resultArray.size(); ++i)
+                {
+                    DapJsonValue item = resultArray.at(i);
+                    if(item.isObject())
+                    {
+                        DapJsonObject itemObj = item.toObject();
+                        if(itemObj.contains("errors"))
+                        {
+                            DapJsonValue errorsVal = itemObj.value("errors");
+                            if(errorsVal.isArray())
+                            {
+                                DapJsonArray errorsArray = errorsVal.toArray();
+                                for(int j = 0; j < errorsArray.size(); ++j)
+                                {
+                                    DapJsonValue err = errorsArray.at(j);
+                                    if(err.isObject())
+                                    {
+                                        DapJsonObject errObj = err.toObject();
+                                        std::string msg = errObj.value("message").toString();
+                                        if(!msg.empty())
+                                        {
+                                            if(!errorMessages.empty()) errorMessages += "\n";
+                                            errorMessages += msg;
+                                            hasErrors = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if(hasErrors)
+                {
+                    result = errorMessages;
+                }
+                else
+                {
+                    result = DapJsonDocument(resultArray).toJson(true);
+                }
+            }
+            else if(resultValue.isObject())
             {
                 result = DapJsonDocument(resultValue.toObject()).toJson(true);
-            }
-            else if(resultValue.isArray())
-            {
-                result = DapJsonDocument(resultValue.toArray()).toJson(true);
             }
             else if(resultValue.isString())
             {
