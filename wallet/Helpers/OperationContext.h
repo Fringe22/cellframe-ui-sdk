@@ -74,6 +74,9 @@ struct OperationContext
     // === Request tracking ===
     std::string requestId;
     int64_t startTime = 0;
+    
+    // === External flag (in-memory only, not persisted) ===
+    bool isExternal = false;            ///< True if detected from mempool (another device)
 
     /// Serialize to JSON string for disk storage
     std::string toJsonString() const;

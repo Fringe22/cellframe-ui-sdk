@@ -123,6 +123,14 @@ public slots:
     void walletInfoReceived(const QVariant& requestData);
 
     void updateInfoTransaction(const QString& walletAddr, const QString& hash, const QString& ladgerTs);
+    
+    /// Add external operation detected from mempool (in-memory only, not persisted)
+    void addExternalMempoolOperation(const QString& walletAddr, const QString& txHash, 
+                                      const QString& network, const QString& commandName = "ExternalTransaction");
+    
+    /// Remove external operations for wallet (when mempool clears)
+    void clearExternalOperations(const QString& walletAddr);
+    
     void onInit();
 
     /// Handle transaction result (legacy - extracts wallet from response)
