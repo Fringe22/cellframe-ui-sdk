@@ -44,6 +44,7 @@ public:
 
     void updateWalletInfo(const QString &walletName = "");
     void updateListWallets();
+    void setWalletStatus(const QString &walletName, const QString &status);
 
     void updateData() override;
     void cleareData() override;

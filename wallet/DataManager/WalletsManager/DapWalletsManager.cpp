@@ -304,6 +304,38 @@ void DapWalletsManager::updateListWallets()
     if(m_walletsApp) m_walletsApp->updateListWallets();
 }
 
+void DapWalletsManager::setWalletStatus(const QString &walletName, const QString &status)
+{
+    if (!m_walletsInfo.contains(walletName))
+        return;
+    if (m_walletsInfo[walletName].status == status)
+        return;
+    m_walletsInfo[walletName].status = status;
+
+    bool hasTokenData = false;
+    for (auto it = m_walletsInfo[walletName].walletInfo.begin(); it != m_walletsInfo[walletName].walletInfo.end(); ++it)
+    {
+        if (!it.value().networkInfo.isEmpty()) { hasTokenData = true; break; }
+    }
+
+    if (m_isCachedData && !hasTokenData && m_cache)
+    {
+        auto diskCache = m_cache->load();
+        if (diskCache.contains(walletName) && !diskCache[walletName].walletInfo.isEmpty())
+        {
+            m_walletsInfo[walletName].walletInfo = diskCache[walletName].walletInfo;
+        }
+    }
+
+    if (!m_walletsInfo[walletName].walletInfo.isEmpty())
+    {
+        m_walletsInfo[walletName].isLoad = true;
+    }
+
+    emit walletStatusChanged(walletName);
+    emit walletListChanged();
+}
+
 void DapWalletsManager::updateData()
 {
     if(m_walletsNode) m_walletsNode->updateData();
@@ -472,6 +504,17 @@ void DapWalletsManager::walletListChangedSlot()
                     {
                         it->walletInfo = existing.walletInfo;
                     }
+                    else if (!it->walletInfo.isEmpty() && !existing.walletInfo.isEmpty())
+                    {
+                        for (auto nit = it->walletInfo.begin(); nit != it->walletInfo.end(); ++nit)
+                        {
+                            if (nit->networkInfo.isEmpty() && existing.walletInfo.contains(nit.key())
+                                && !existing.walletInfo[nit.key()].networkInfo.isEmpty())
+                            {
+                                nit->networkInfo = existing.walletInfo[nit.key()].networkInfo;
+                            }
+                        }
+                    }
                     // Preserve publicKeyHash if new data doesn't have it
                     if (it->publicKeyHash.isEmpty() && !existing.publicKeyHash.isEmpty())
                     {
@@ -486,6 +529,11 @@ void DapWalletsManager::walletListChangedSlot()
                     if (it->path.isEmpty() && !existing.path.isEmpty())
                     {
                         it->path = existing.path;
+                    }
+                    // Preserve isLoad from cached data
+                    if (!it->isLoad && existing.isLoad)
+                    {
+                        it->isLoad = existing.isLoad;
                     }
                 }
             }
